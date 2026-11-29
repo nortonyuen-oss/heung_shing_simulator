@@ -535,13 +535,20 @@ const LRT_CROSSING = Object.freeze({ red: 2.2, amber: 3.4, clear: 0.4, step: 0.2
 function lrtCrossingsAbout(placed, plans, crossings) {
   const out = [];
   if (!crossings.size) return out;
+  // (a point a step, into one array; a tile's key only as the search enters it: some thirty steps a set
+  // a frame made as many objects and strings - garbage on a phone at 8x, Norton 2026-11-29)
+  const at = [0, 0];
   placed.forEach((t) => {
     const plan = plans.get(t.line.id);
     const half = lrtSetHalf(t.v);
     const seen = new Map();
+    let lastRow = NaN, lastCol = NaN;
     for (let s = -half - LRT_CROSSING.clear; s <= half + LRT_CROSSING.amber; s += LRT_CROSSING.step) {
-      const [x, y] = tramRoutePointAt(plan.route, (Number(t.v.dist) || 0) + s).pos;
-      const key = `${Math.floor(y)}:${Math.floor(x)}`;
+      tramRoutePositionAt(plan.route, (Number(t.v.dist) || 0) + s, at);
+      const row = Math.floor(at[1]), col = Math.floor(at[0]);
+      if (row === lastRow && col === lastCol) continue;
+      lastRow = row; lastCol = col;
+      const key = `${row}:${col}`;
       if (!crossings.has(key) || seen.has(key)) continue;
       seen.set(key, s - half);
     }

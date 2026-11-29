@@ -61,7 +61,19 @@ function loadFestivalTextures(scene, paths) {
         const url = typeof resolveModelAssetPath === 'function' ? resolveModelAssetPath(p) : p;
         scene.load.image(getFestivalSceneTextureKey(p), url);
       });
-      scene.load.once('complete', () => resolve(missing.every((p) => scene.textures.exists(getFestivalSceneTextureKey(p)))));
+      scene.load.once('complete', () => {
+        // A phone holds festival art at half its size, as it does night art (day-night-lighting.js):
+        // the 年宵 fair alone was some 80 MB of 512-px stalls in six variants each, and with the WebP
+        // fallback (no ASTC) the worst evening came to 606 of 500 MB (Norton 2026-11-29). Drawn at its
+        // full size still: the texture keeps its size, the picture under it is the smaller one.
+        if (typeof shrinkBuildingNightTextureForDevice === 'function') {
+          missing.forEach((p) => {
+            const key = getFestivalSceneTextureKey(p);
+            if (scene.textures.exists(key)) shrinkBuildingNightTextureForDevice(scene, key);
+          });
+        }
+        resolve(missing.every((p) => scene.textures.exists(getFestivalSceneTextureKey(p))));
+      });
       scene.load.start();
     };
     if (scene.load.isLoading()) scene.load.once('complete', start); else start();
@@ -239,7 +251,10 @@ function getFestivalStallCanvasTexture(scene, file, sourceKey, shape, mapping, f
   const height = 2 ** Math.ceil(Math.log2(Math.max(1, Math.ceil((maxY - minY) * resolution) + pad * 2)));
   const key = `festival:stall-canvas:${++festivalStallCanvasSequence}`;
   const texture = scene.textures.createCanvas(key, width, height);
-  const context = texture.getContext(), source = scene.textures.get(sourceKey).getSourceImage();
+  const sourceTexture = scene.textures.get(sourceKey);
+  const context = texture.getContext(), source = sourceTexture.getSourceImage();
+  // (drawn at the texture's size: a phone's festival art is a smaller picture under it)
+  const sourceWidth = sourceTexture.source?.[0]?.width || source.width, sourceHeight = sourceTexture.source?.[0]?.height || source.height;
   for (let n = 0; n < buffers.points.length; n += 3) {
     const p = buffers.points.slice(n, n + 3).map((v) => ({
       sx: v.u * frame.width, sy: v.v * frame.height,
@@ -260,7 +275,7 @@ function getFestivalStallCanvasTexture(scene, file, sourceKey, shape, mapping, f
     context.closePath();
     context.clip();
     context.transform(a, b, c, d, p[0].dx - a * p[0].sx - c * p[0].sy, p[0].dy - b * p[0].sx - d * p[0].sy);
-    context.drawImage(source, 0, 0);
+    context.drawImage(source, 0, 0, sourceWidth, sourceHeight);
     context.restore();
   }
   texture.refresh();

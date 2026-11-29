@@ -448,18 +448,29 @@ const LIGHT_RAIL_CORNER_AT = Object.freeze({ nw: [0, 0], ne: [0, 1], se: [1, 1],
  * disagree by a level (a hillside's low corner beside a plateau's), and track would meet track half a
  * level apart; raised, never sunk, so it never cuts into the ground. Pure with `env`.
  */
+const LIGHT_RAIL_CORNER_LIST = Object.freeze(Object.entries(LIGHT_RAIL_CORNER_AT));
 function lightRailTrackCorners(row, col, state, env) {
+  // (a tile asked for again with the same env and state - a car's three heights a frame - is
+  // worked out once: kept with the env, as its ground corners are; Norton 2026-11-29, the garbage
+  // a phone made at 8x)
+  const memo = env.trackCornerMemo ? (env.trackCornerMemo.get(state) || env.trackCornerMemo.set(state, new Map()).get(state)) : null;
+  const memoKey = row * 100000 + col;
+  const known = memo?.get(memoKey);
+  if (known) return known;
   const tracks = state.tracks || {}, elev = state.trackElev || {};
   const out = { ...lightRailCornersOf(env, row, col) };
-  Object.entries(LIGHT_RAIL_CORNER_AT).forEach(([corner, [vr, vc]]) => {
-    Object.entries(LIGHT_RAIL_CORNER_AT).forEach(([theirs, [dr, dc]]) => {
+  for (let i = 0; i < LIGHT_RAIL_CORNER_LIST.length; i++) {
+    const [corner, [vr, vc]] = LIGHT_RAIL_CORNER_LIST[i];
+    for (let j = 0; j < LIGHT_RAIL_CORNER_LIST.length; j++) {
+      const [theirs, [dr, dc]] = LIGHT_RAIL_CORNER_LIST[j];
       const r = row + vr - dr, c = col + vc - dc;
-      if (r === row && c === col) return;
+      if (r === row && c === col) continue;
       const k = railKey(r, c);
-      if (!tracks[k] || elev[k]) return;
+      if (!tracks[k] || elev[k]) continue;
       out[corner] = Math.max(out[corner], lightRailCornersOf(env, r, c)[theirs]);
-    });
-  });
+    }
+  }
+  memo?.set(memoKey, out);
   return out;
 }
 
@@ -838,6 +849,8 @@ function lightRailMapEnv() {
     return v;
   };
   return {
+    // (lightRailTrackCorners' answers, by state, while this env is in use)
+    trackCornerMemo: new WeakMap(),
     isRoad: lightRailIsRoad,
     bandAt: lightRailBandAt,
     canStreet: canLayLightRailStreetAt,

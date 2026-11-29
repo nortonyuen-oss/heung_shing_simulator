@@ -74,10 +74,10 @@ function setup({ platform = 'web' } = {}) {
 
 test('the browser version streams the songs, the street and storm beds and the festival tracks; the rest stay decoded', () => {
   const { run } = setup();
-  for (const key of ['music_1', 'amb_urban', 'amb_typhoon', 'db_music', 'db_opening', 'db_cheers', 'lny_lion_drums']) {
+  for (const key of ['music_1', 'amb_urban', 'amb_typhoon', 'db_music', 'db_opening', 'db_cheers', 'db_paddles', 'lny_lion_drums', 'event_ice_cream_truck']) {
     assert.equal(run(`isStreamedGameAudio(${JSON.stringify(key)})`), true, key);
   }
-  for (const key of ['amb_rain', 'amb_residential', 'sfx_thunder', 'db_paddles', 'event_ice_cream_truck', 'vessel_horn']) {
+  for (const key of ['amb_rain', 'amb_residential', 'sfx_thunder', 'aircraft_landing', 'vessel_horn']) {
     assert.equal(run(`isStreamedGameAudio(${JSON.stringify(key)})`), false, key);
   }
   // nothing to load before it plays
@@ -95,7 +95,7 @@ test('a streamed sound plays through the Web Audio graph and its element plays o
   run("globalThis.bed = addGameSound(scene, 'amb_urban', { loop: true, volume: 0 }); bed.play();");
   const bed = run('bed');
   assert.equal(bed.streamed, true);
-  assert.equal(elements.length, 6, 'the pool is made up front, for the first tap to let each play');
+  assert.equal(elements.length, 8, 'the pool is made up front, for the first tap to let each play');
   const element = bed.slot.element;
   assert.equal(element.src, 'assets/Soundsurbanm4a');
   assert.equal(element.loop, true);
@@ -164,15 +164,15 @@ test('a hidden tab pauses the streams; a tap starts one the browser held back', 
 
 test('a decoded effect is let go a minute after its last sound, not while one plays', () => {
   const { run, cache, decoded } = setup();
-  cache.set('db_paddles', { length: 1 });
+  cache.set('vessel_horn', { length: 1 });
   cache.set('sfx_thunder', { length: 1 });
   cache.set('amb_rain', { length: 1 });
   run('releaseIdleGameEventAudio(scene, 1000)');
-  assert.equal(cache.has('db_paddles'), true, 'first seen now');
+  assert.equal(cache.has('vessel_horn'), true, 'first seen now');
   decoded.push({ key: 'sfx_thunder', pendingRemove: false });
   assert.equal(run('releaseIdleGameEventAudio(scene, 30000)'), 0);
   assert.equal(run('releaseIdleGameEventAudio(scene, 62000)'), 1);
-  assert.equal(cache.has('db_paddles'), false);
+  assert.equal(cache.has('vessel_horn'), false);
   assert.equal(cache.has('sfx_thunder'), true, 'still playing');
   decoded[0].pendingRemove = true;
   run('releaseIdleGameEventAudio(scene, 70000)');
@@ -180,7 +180,7 @@ test('a decoded effect is let go a minute after its last sound, not while one pl
   assert.equal(cache.has('sfx_thunder'), false);
   assert.equal(cache.has('amb_rain'), true, 'the ambience is not an event effect');
   const desktop = setup({ platform: 'electron' });
-  desktop.cache.set('db_paddles', {});
+  desktop.cache.set('vessel_horn', {});
   desktop.run('releaseIdleGameEventAudio(scene, 0); releaseIdleGameEventAudio(scene, 1e9)');
-  assert.equal(desktop.cache.has('db_paddles'), true, 'the desktop app keeps its sounds');
+  assert.equal(desktop.cache.has('vessel_horn'), true, 'the desktop app keeps its sounds');
 });

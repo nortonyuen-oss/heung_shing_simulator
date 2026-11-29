@@ -78,10 +78,11 @@ const SFX_TRACKS = [
 // element played through the Web Audio graph (Phaser's master mute and volume; and on iOS an
 // element's own volume is fixed at 1), decoding a few seconds at a time, and paused while it is not
 // heard. Short effects stay decoded, and are let go once idle (releaseIdleGameEventAudio).
-const STREAMED_AUDIO_KEYS = new Set(['amb_urban', 'amb_typhoon', 'db_music', 'db_opening', 'db_cheers', 'lny_lion_drums']);
-// as many elements as play at once (a song, two beds, three festival tracks): made up front, so the
-// first tap lets each play (iOS asks a gesture of each element once)
-const STREAMED_AUDIO_POOL_SIZE = 6;
+const STREAMED_AUDIO_KEYS = new Set(['amb_urban', 'amb_typhoon', 'db_music', 'db_opening', 'db_cheers', 'db_paddles',
+  'lny_lion_drums', 'event_ice_cream_truck']);
+// as many elements as play at once (a song, two beds, the dragon boats' four tracks, the ice cream
+// van): made up front, so the first tap lets each play (iOS asks a gesture of each element once)
+const STREAMED_AUDIO_POOL_SIZE = 8;
 const STREAMED_AUDIO_SILENCE = 0.0005;
 const streamedAudioSlots = [];
 const streamedGameSounds = new Set();
@@ -317,7 +318,7 @@ function isGameAudioReady(scene, key) {
 }
 
 // The browser version lets a decoded effect go a minute after its last sound is gone (fetched again
-// from the browser's cache when it next plays): the dragon boat paddles, thunder, the ice cream van.
+// from the browser's cache when it next plays): thunder, the ships' horns, the aircraft.
 const GAME_EVENT_AUDIO_IDLE_MS = 60000;
 function releaseIdleGameEventAudio(scene, now = Date.now()) {
   if (globalThis.HEUNG_SHING_CONFIG?.platform !== 'web' || !scene?.cache?.audio) return 0;

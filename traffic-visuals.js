@@ -2442,13 +2442,15 @@ function startIceCreamEventMusic(scene, event) {
   event.musicElapsedMs = 0;
   event.musicComplete = false;
   const audioCache = scene?.cache?.audio;
-  const audioIsReady = audioCache?.has?.(ICE_CREAM_AUDIO_KEY)
+  // (the browser version streams it: audio.js isStreamedGameAudio)
+  const audioIsReady = (typeof isStreamedGameAudio === 'function' && isStreamedGameAudio(ICE_CREAM_AUDIO_KEY))
+    || (audioCache?.has?.(ICE_CREAM_AUDIO_KEY)
     ?? audioCache?.exists?.(ICE_CREAM_AUDIO_KEY)
-    ?? true;
+    ?? true);
   if (!scene?.sound || scene.sound.locked || !audioIsReady) {
     return;
   }
-  const sound = scene.sound.add(ICE_CREAM_AUDIO_KEY, {
+  const sound = (typeof addGameSound === 'function' ? addGameSound : (s, key, config) => s.sound.add(key, config))(scene, ICE_CREAM_AUDIO_KEY, {
     loop: false,
     volume: getIceCreamEventAudioVolume(scene, event),
   });

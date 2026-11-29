@@ -287,11 +287,24 @@ function invalidateCruiseState() {
   cruiseStateCache = null;
 }
 
+// How many buildings there are, read at most a few times a second (getCruiseState is asked for
+// every ship every frame; a fresh list of every building's id each time was garbage on a phone).
+let cruiseBuildingCountMemo = null;
+function cruiseBuildingCount() {
+  if (typeof buildingData === 'undefined' || !buildingData) return 0;
+  const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const memo = cruiseBuildingCountMemo;
+  if (memo && memo.of === buildingData && now - memo.at >= 0 && now - memo.at < 250) return memo.count;
+  const count = Object.keys(buildingData).length;
+  cruiseBuildingCountMemo = { of: buildingData, at: now, count };
+  return count;
+}
+
 // Every terminal's month and the totals - from the city each pulse.
 function getCruiseState() {
   const tick = typeof city === 'undefined' ? 0 : city.tick;
   const roads = typeof roadTileCount === 'number' ? roadTileCount : 0;
-  const count = typeof buildingData === 'undefined' || !buildingData ? 0 : Object.keys(buildingData).length;
+  const count = cruiseBuildingCount();
   const monthIndex = getCruiseMonthIndex();
   if (cruiseStateCache && cruiseStateCache.tick === tick && cruiseStateCache.roads === roads
     && cruiseStateCache.count === count && cruiseStateCache.monthIndex === monthIndex) return cruiseStateCache.state;
@@ -616,12 +629,23 @@ function updateCruiseShips(scene) {
   if (!scene || typeof buildingData === 'undefined') return;
   // the terminal's art with its berth to the sea: on a load, a turn of the map, a terminal built
   const rotation = typeof mapRotation === 'number' ? mapRotation : 0;
-  const terminals = collectCruiseTerminals();
-  const stamp = `${rotation}|${terminals.map((terminal) => `${terminal.id}:${terminal.record.spriteKey}`).join(',')}`;
-  if (stamp !== cruiseFacingStamp) {
-    cruiseFacingStamp = stamp;
-    cruiseLegCache.clear();
-    refreshCruiseTerminalSprites(scene);
+  // (the terminals found from all the buildings at most twice a second, and on a turn of the map: a
+  // search of every building a frame was garbage a phone could do without - Norton 2026-11-29)
+  const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  let terminals = scene.__cruiseTerminals;
+  if (!terminals || scene.__cruiseTerminalsOf !== buildingData || scene.__cruiseTerminalsRotation !== rotation
+    || !(now - scene.__cruiseTerminalsAt < 500)) {
+    terminals = collectCruiseTerminals();
+    scene.__cruiseTerminals = terminals;
+    scene.__cruiseTerminalsOf = buildingData;
+    scene.__cruiseTerminalsRotation = rotation;
+    scene.__cruiseTerminalsAt = now;
+    const stamp = `${rotation}|${terminals.map((terminal) => `${terminal.id}:${terminal.record.spriteKey}`).join(',')}`;
+    if (stamp !== cruiseFacingStamp) {
+      cruiseFacingStamp = stamp;
+      cruiseLegCache.clear();
+      refreshCruiseTerminalSprites(scene);
+    }
   }
   if (!scene.cruiseShips) scene.cruiseShips = new Map();
   const live = new Set();

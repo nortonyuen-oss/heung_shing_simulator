@@ -595,7 +595,10 @@ function nightArtOnScreenOnly() {
 
 function trimBuildingNightTextures(scene, now = nightTextureClock()) {
   if (!scene?.textures?.list || typeof getMemoryBudgetBytes !== 'function') return;
-  const budget = getMemoryBudgetBytes('nightTextures');
+  // (a phone without GPU-compressed building art - the WebP fallback - holds its day art at four bytes
+  // a pixel, nine times the compressed: less room for the night's; Norton 2026-11-29)
+  const uncompressed = typeof gpuTexturesEnabled === 'function' && !gpuTexturesEnabled(scene.game?.renderer);
+  const budget = getMemoryBudgetBytes(uncompressed ? 'nightTexturesUncompressed' : 'nightTextures');
   if (!Number.isFinite(budget) || now < (scene.__nightTrimAt || 0)) return;
   scene.__nightTrimAt = now + 1500;
   const prefix = BUILDING_NIGHT_TEXTURE_PREFIX;

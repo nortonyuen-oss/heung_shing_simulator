@@ -133,6 +133,111 @@ function getPaddedWorldViewportBounds(camera, padX, padY) {
   };
 }
 
+// ── What the main camera draws ────────────────────────────────────────────────
+// The padded bounds keep a sprite listed and visible by its anchor point - for the tracker cameras,
+// and wide enough that a tall picture anchored off screen still shows. But Phaser 3.60 transforms
+// and batches every visible object each frame, on screen or not, making garbage as it goes: at
+// 屯門's zoom 0.43 on a phone, 1,614 of the 3,633 objects drawn were wholly off screen (Norton
+// 2026-11-29, 8x 閃退). So the main camera skips (cameraFilter) any whose picture - its display box
+// from its origin (a turned one, the circle its diagonal sweeps) - lies wholly outside its view and a
+// tile more (the camera moves up to a tile between passes, culled again at each tile it crosses).
+// An object without a plain box (a container, a strip-culled picture, one not yet given its art)
+// keeps the anchor test.
+const MAIN_CAMERA_DRAW_MARGIN_TILES = 1.1;
+const MAIN_CAMERA_DRAW_REFRESH_MS = 750;
+// sprites their own systems show and hide (the 地底 view, a station's lights...): only kept from the
+// main camera when off screen, their visibility left alone
+// the maps updateSpriteViewportCulling culls
+const MAIN_CAMERA_CULLED_MAPS = Object.freeze([
+  'buildingSprites', 'treeSprites', 'debrisSprites', 'busStopSprites', 'trafficSignalSprites', 'streetLampSprites',
+  'bridgeParapetSprites', 'roadMedianStripSprites', 'roadMedianRailSprites', 'roadMedianTreeSprites',
+  'roadMedianPlanterSprites', 'overheadSignFrameSprites', 'overheadSignFaceSprites', 'pedestrianRailingSprites',
+  'streetFurnitureSprites', 'promenadePropSprites', 'zoneOverlays', 'powerLineSprites', 'bridgeSprites',
+  'districtSignSprites', 'typhoonShelterObjects', 'festivalSprites', 'dragonBoatSprites', 'bunHillSprites',
+  'streetFoodSprites', 'festivalVisitorSprites',
+]);
+const MAIN_CAMERA_FILTER_ONLY_MAPS = Object.freeze([
+  'lightRailTrackSprites', 'lightRailPierSprites', 'lightRailStationSprites',
+  'metroTrackSprites', 'metroPierSprites', 'metroPortalFronts', 'metroPlatformSprites', 'metroUnderSprites',
+]);
+
+function getMainCameraDrawBounds(camera) {
+  const view = getCameraWorldViewRect(camera);
+  const mx = TILE_WIDTH * MAIN_CAMERA_DRAW_MARGIN_TILES;
+  const my = TILE_IMAGE_HEIGHT * MAIN_CAMERA_DRAW_MARGIN_TILES;
+  return { minX: view.x - mx, maxX: view.x + view.width + mx, minY: view.y - my, maxY: view.y + view.height + my };
+}
+
+// false only when the object's picture lies wholly outside `draw` (or, with no plain box, its
+// anchor outside `padded`)
+function objectMayDrawIn(object, draw, padded) {
+  const key = object.texture?.key;
+  const w = Math.abs(Number(object.displayWidth)), h = Math.abs(Number(object.displayHeight));
+  if (object.type === 'Container' || object.__cullX != null || object.parentContainer
+    || !(w > 0) || !(h > 0) || !key || key === '__MISSING' || key === '__DEFAULT'
+    || (object.scrollFactorX ?? 1) !== 1 || (object.scrollFactorY ?? 1) !== 1) {
+    return !padded || isPointWithinCullBounds(object.__cullX ?? object.x, object.__cullY ?? object.y, padded);
+  }
+  let left, right, top, bottom;
+  if (object.rotation) {
+    // (turned - a 懸索橋's cables: no corner is further from the origin than the diagonal)
+    const r = Math.hypot(w, h);
+    left = object.x - r; right = object.x + r; top = object.y - r; bottom = object.y + r;
+  } else {
+    // (a flip mirrors the picture about its origin)
+    const ox = object.originX ?? 0.5, oy = object.originY ?? 0.5;
+    left = object.x - (object.flipX ? 1 - ox : ox) * w;
+    top = object.y - (object.flipY ? 1 - oy : oy) * h;
+    right = left + w;
+    bottom = top + h;
+  }
+  return right >= draw.minX && left <= draw.maxX && bottom >= draw.minY && top <= draw.maxY;
+}
+
+function setMainCameraDraws(object, camera, draws) {
+  if (draws) object.cameraFilter &= ~camera.id;
+  else object.cameraFilter |= camera.id;
+}
+
+// each drawable object a sprite map holds (the shapes cullSpriteMapEntries walks)
+function forEachSpriteMapObject(map, fn) {
+  if (!map?.size) return;
+  const one = (object) => { if (object && typeof object.setVisible === 'function') fn(object); };
+  for (const value of map.values()) {
+    if (!value) continue;
+    if (Array.isArray(value)) { for (const object of value) one(object); }
+    else if (typeof value.setVisible === 'function') one(value);
+    else if (value.sprite) one(value.sprite);
+    else if (value.body || value.top) {
+      one(value.body); one(value.side); one(value.top);
+      if (Array.isArray(value.extra)) value.extra.forEach(one);
+    }
+  }
+}
+
+// The main camera's filter on everything culled or listed above; `padded` is the anchor-point bounds
+// the sprites were culled with.
+function refreshMainCameraDrawFilter(scene, padded = null) {
+  const camera = scene?.cameras?.main;
+  if (!camera || !Number.isFinite(camera.id)) return;
+  const draw = getMainCameraDrawBounds(camera);
+  const pad = padded || getPaddedWorldViewportBounds(camera, TILE_WIDTH * 6,
+    TILE_IMAGE_HEIGHT * 6 + MAX_TERRAIN_HEIGHT * HEIGHT_STEP_PIXELS + TILE_HEIGHT * 4);
+  // (a hidden one is let draw: shown again later, it is drawn until a pass finds it off screen)
+  const apply = (object) => setMainCameraDraws(object, camera, !object.visible || objectMayDrawIn(object, draw, pad));
+  MAIN_CAMERA_CULLED_MAPS.forEach((name) => forEachSpriteMapObject(scene[name], apply));
+  MAIN_CAMERA_FILTER_ONLY_MAPS.forEach((name) => forEachSpriteMapObject(scene[name], apply));
+  // and the terrain tiles listed (some only for a tracker camera)
+  if (scene.activeTerrainSpriteIds instanceof Set && typeof getTileSprite === 'function') {
+    const terrainPad = getPaddedWorldViewportBounds(camera, TILE_WIDTH * 2, TILE_IMAGE_HEIGHT + MAX_TERRAIN_HEIGHT * HEIGHT_STEP_PIXELS + TILE_HEIGHT);
+    for (const id of scene.activeTerrainSpriteIds) {
+      const tile = getTileSprite(scene, Math.floor(id / MAP_WIDTH), id % MAP_WIDTH);
+      if (tile) setMainCameraDraws(tile, camera, objectMayDrawIn(tile, draw, terrainPad));
+    }
+  }
+  scene.__mainCameraDrawFilterAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
+}
+
 function updateTerrainViewportCulling(scene, force = false) {
   if (typeof isWorldGameActive === 'function' && isWorldGameActive()) {
     const cameras = getActiveWorldViewportCameras(scene);
@@ -162,7 +267,12 @@ function updateTerrainViewportCulling(scene, force = false) {
     Math.ceil((view.x + view.width) / TILE_WIDTH),
     Math.ceil((view.y + view.height) / TILE_IMAGE_HEIGHT),
   ].join(':')).join('|');
-  if (!force && scene.terrainViewportCacheKey === cacheKey) return;
+  if (!force && scene.terrainViewportCacheKey === cacheKey) {
+    // (a still camera: what moved or was given its art since the last pass, now and then)
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (now - (scene.__mainCameraDrawFilterAt ?? -Infinity) > MAIN_CAMERA_DRAW_REFRESH_MS) refreshMainCameraDrawFilter(scene);
+    return;
+  }
   scene.terrainViewportCacheKey = cacheKey;
   const cullStartedAt = performance.now();
 
@@ -212,16 +322,14 @@ function updateTerrainViewportCulling(scene, force = false) {
   const terrainEntering = [];
   const terrainExiting = [];
   const mainTerrainBounds = terrainBounds[0];
+  const mainDrawBounds = getMainCameraDrawBounds(camera);
   for (const id of nextActiveTerrainIds) {
     const row = Math.floor(id / MAP_WIDTH);
     const col = id % MAP_WIDTH;
     const tile = getTileSprite(scene, row, col);
     if (!tile || !mainTerrainBounds) continue;
-    if (isPointWithinCullBounds(tile.x, tile.y, mainTerrainBounds)) {
-      tile.cameraFilter &= ~camera.id;
-    } else {
-      tile.cameraFilter |= camera.id;
-    }
+    // (drawn by the main camera only where its picture meets the view: objectMayDrawIn)
+    setMainCameraDraws(tile, camera, objectMayDrawIn(tile, mainDrawBounds, mainTerrainBounds));
   }
   for (const id of scene.activeTerrainSpriteIds) {
     if (nextActiveTerrainIds.has(id)) continue;
@@ -395,5 +503,7 @@ function updateSpriteViewportCulling(scene, bounds) {
   // carts, people and tables a lot, drawn every frame wherever they were until now
   collect(cullSpriteMapEntries(scene.streetFoodSprites, bounds, seen, mainCamera, mainBounds));
   collect(cullSpriteMapEntries(scene.festivalVisitorSprites, bounds, seen, mainCamera, mainBounds));
+  // what the main camera draws of them, by their pictures (refreshMainCameraDrawFilter)
+  refreshMainCameraDrawFilter(scene, mainBounds);
   return totals;
 }

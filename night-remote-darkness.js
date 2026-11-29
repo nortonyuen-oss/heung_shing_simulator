@@ -227,7 +227,10 @@ function collectNightRemoteLitMask(scene) {
   const height = odd ? bounds.colCount : bounds.rowCount;
   const originCol = rotation === 1 ? MAP_HEIGHT - bounds.rowStart - bounds.rowCount : rotation === 2 ? MAP_WIDTH - bounds.colStart - bounds.colCount : rotation === 3 ? bounds.rowStart : bounds.colStart;
   const originRow = rotation === 1 ? bounds.colStart : rotation === 2 ? MAP_HEIGHT - bounds.rowStart - bounds.rowCount : rotation === 3 ? MAP_WIDTH - bounds.colStart - bounds.colCount : bounds.rowStart;
-  const lit = new Uint8Array(width * height);
+  // (the last scan's buffer when it found nothing new: syncNightRemoteDarknessField keeps it)
+  const spare = scene.__nightRemoteSpare;
+  const lit = spare && spare.length === width * height ? spare.fill(0) : new Uint8Array(width * height);
+  scene.__nightRemoteSpare = null;
   const mark = (row, col) => {
     if (row < 0 || col < 0 || row >= MAP_HEIGHT || col >= MAP_WIDTH) return;
     let vizCol = col;
@@ -238,13 +241,21 @@ function collectNightRemoteLitMask(scene) {
     vizCol -= originCol; vizRow -= originRow;
     if (vizCol >= 0 && vizCol < width && vizRow >= 0 && vizRow < height) lit[vizRow * width + vizCol] = 1;
   };
-  const bridges = typeof bridgeMap !== 'undefined' ? bridgeMap : null;
   for (let row = bounds.rowStart; row < bounds.rowStart + bounds.rowCount; row++) {
     const mapRow = mapData[row];
     for (let col = bounds.colStart; col < bounds.colStart + bounds.colCount; col++) {
-      if (mapRow[col] === ROAD || bridges?.get(getTileId(row, col))) mark(row, col);
+      if (mapRow[col] === ROAD) mark(row, col);
     }
   }
+  // the bridges, from their own map - not an id string for each of 65,536 tiles a scan (at 8x a
+  // growing city rescans every 0.4 s: megabytes of garbage a second on a phone, 2026-11-29)
+  const bridges = typeof bridgeMap !== 'undefined' ? bridgeMap : null;
+  bridges?.forEach((value, tileId) => {
+    if (!value || typeof tileId !== 'string') return;
+    const split = tileId.indexOf(':');
+    const row = Number(tileId.slice(0, split)), col = Number(tileId.slice(split + 1));
+    if (row >= bounds.rowStart && row < bounds.rowStart + bounds.rowCount && col >= bounds.colStart && col < bounds.colStart + bounds.colCount) mark(row, col);
+  });
   // one entry per footprint tile, keyed "row:col"
   scene.buildingSprites?.forEach((_sprite, tileId) => {
     const split = tileId.indexOf(':');
@@ -322,6 +333,7 @@ function syncNightRemoteDarknessField(scene) {
   scene.__nightRemoteNextRescanAt = now + NIGHT_REMOTE_DARKNESS_RESCAN_MS;
   const mask = collectNightRemoteLitMask(scene);
   if (!sameNightRemoteMask(mask, scene.__nightRemoteMask)) rebuildNightRemoteDarknessTexture(scene, mask);
+  else scene.__nightRemoteSpare = mask.lit;
 }
 
 // Called from applyNightDarkness every lighting tick (10/s).

@@ -422,6 +422,19 @@ function buildTramLineRoute(geo, stops, { turnBack = 'reverse' } = {}) {
   return { pts, cum, length: cum.at(-1), calls, traffic, loops: [Boolean(loopStart), Boolean(loopEnd)], folds };
 }
 
+// Only where a distance along a line's round trip is (tramRoutePointAt without its way), into `out`
+// [x, y]: for a search along the track each frame that would otherwise make an object a step.
+function tramRoutePositionAt(route, dist, out = [0, 0]) {
+  const { pts, cum } = route;
+  const d = ((dist % route.length) + route.length) % route.length;
+  let lo = 0, hi = cum.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cum[m] <= d) lo = m; else hi = m; }
+  const k = (d - cum[lo]) / Math.max(1e-9, cum[hi] - cum[lo]);
+  out[0] = pts[lo][0] + (pts[hi][0] - pts[lo][0]) * k;
+  out[1] = pts[lo][1] + (pts[hi][1] - pts[lo][1]) * k;
+  return out;
+}
+
 // A point a distance along a line's round trip, and its way there. Pure.
 function tramRoutePointAt(route, dist) {
   const { pts, cum } = route;

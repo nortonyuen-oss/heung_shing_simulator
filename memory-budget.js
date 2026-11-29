@@ -17,6 +17,8 @@ const MEMORY_BUDGET_MB = Object.freeze({
   check: Object.freeze({ textures: 420, heap: 150, audio: 60, heapPeak: 260, total: 500 }),
   // building night art kept loaded (beyond what is on screen now) / zone building art
   nightTextures: Object.freeze({ low: 64, web: 192, desktop: 640 }),
+  // ...where the building art is not GPU-compressed (a phone without ASTC: its day art four times over)
+  nightTexturesUncompressed: Object.freeze({ low: 40, web: 192, desktop: 640 }),
   zoneTextures: Object.freeze({ low: 112, web: 160, desktop: 192 }),
 });
 

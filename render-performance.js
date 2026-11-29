@@ -99,7 +99,10 @@ function reinsertMovedByDepth(items, moved) {
     found.forEach(([, index]) => items.splice(index, 1));
     pulled = found.reverse().map(([item]) => item); // back in their old order
   } else {
-    pulled = [];
+    // (one list, kept on the function: up to a thousand objects move a frame at 8x, and a fresh list
+    // and a Map of them a frame was garbage a phone could do without - Norton 2026-11-29)
+    pulled = (reinsertMovedByDepth.scratch ??= []);
+    pulled.length = 0;
     let write = 0;
     for (let read = 0; read < items.length; read++) {
       const item = items[read];
@@ -108,10 +111,8 @@ function reinsertMovedByDepth(items, moved) {
     }
     items.length = write;
   }
-  if (pulled.length > 1) {
-    const order = new Map(pulled.map((item, index) => [item, index]));
-    pulled.sort((a, b) => (a._depth - b._depth) || (order.get(a) - order.get(b)));
-  }
+  // (Array.prototype.sort is stable: objects of equal depth keep their old order)
+  if (pulled.length > 1) pulled.sort((a, b) => a._depth - b._depth);
   if (pulled.length > ADAPTIVE_DEPTH_SORT_SEARCH_MOVED) {
     // Merge from the back, in place: on equal depth the moved object goes after.
     let rest = items.length - 1;

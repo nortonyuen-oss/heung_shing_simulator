@@ -171,7 +171,7 @@ function updateBuildingPlacementGuide(scene, pointer) {
     const height = typeof getMetroRailHeight === 'function' ? getMetroRailHeight() : 'ground';
     const ok = isMetroTrackTile(tile.row, tile.col)
       || (height === 'under' ? isInsideMap(tile.row, tile.col)
-        : height === 'deck' ? canDeckMetroTrackAt(tile.row, tile.col) : canLayMetroTrackAt(tile.row, tile.col));
+        : height === 'deck' ? canDeckMetroTrackAt(tile.row, tile.col) : canLayMetroTrackAt(tile.row, tile.col, { underLightRailDeck: true }));
     drawFootprintGuide(scene, tile.row, tile.col, 1, 1, ok);
     return;
   }

@@ -93,7 +93,7 @@ function getLightRailLineSets(line, state = lrtState()) {
 const LIGHT_RAIL_STATION_REFUSALS = Object.freeze({
   noTrack: ['lightRail.station.noTrack', '輕鐵站要起喺輕鐵路軌上面。'],
   notStraight: ['lightRail.station.notStraight', '輕鐵站要起喺一段直路軌上：空地要三格直雙軌（月台兩格長）；馬路上要直路，唔可以喺路口、彎位或者窄路入雙線嗰度。'],
-  notGround: ['lightRail.station.notGround', '輕鐵站唔可以起喺平交路、高架或者上落橋上面。'],
+  notGround: ['lightRail.station.notGround', '輕鐵站唔可以起喺平交路、高架或者上落橋上面，亦唔可以喺天橋或者地鐵高架下面。'],
   notFlat: ['lightRail.station.notFlat', '輕鐵站要起喺平地上（唔可以喺山坡）。'],
   taken: ['lightRail.station.taken', '附近已經有輕鐵站。'],
 });

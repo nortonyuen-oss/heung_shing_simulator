@@ -534,7 +534,9 @@ function getFerryPierContext() {
     isShore: (r, c) => [BEACH, GROUND, DIRT].includes(mapData[r][c]) && (typeof getTileHeight !== 'function' || getTileHeight(r, c) === 0)
       && !(typeof isTyphoonShelterPavedTile === 'function' && isTyphoonShelterPavedTile(r, c)),
     isRoad: (r, c) => mapData[r][c] === ROAD,
-    isBridge: (r, c) => typeof isBridgeTile === 'function' && isBridgeTile(r, c),
+    // (and a railway viaduct over the sea: metro-surface.js)
+    isBridge: (r, c) => (typeof isBridgeTile === 'function' && isBridgeTile(r, c))
+      || (mapData[r][c] === WATER && typeof isRailViaductTile === 'function' && isRailViaductTile(r, c)),
     isBlocked: (r, c) => shelter.has(`${r}:${c}`) || !!getFerryPierAt(r, c)
       || !!buildingData[id(r, c)] || !!activeScene?.buildingSprites?.has(id(r, c)),
   };

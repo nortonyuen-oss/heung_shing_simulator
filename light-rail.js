@@ -269,6 +269,8 @@ function lightRailCrossingStopProgress(headwayFactor = 1) {
 // After track is laid or taken up: the kerbside things worked out again.
 function onLightRailTracksChanged(scene) {
   if (!scene) return;
+  // (the 地鐵's viaduct over it: its piers stand or not - metro-surface.js metroDeckSpansTrack)
+  if (typeof syncMetroTracks === 'function' && typeof getMetroTrackElev === 'function' && Object.keys(getMetroTrackElev()).length) syncMetroTracks(scene);
   if (typeof scheduleTrafficSignalRefresh === 'function') scheduleTrafficSignalRefresh(scene);
   if (typeof scheduleStreetLampRefresh === 'function') scheduleStreetLampRefresh(scene);
   if (typeof schedulePedestrianRailingRefresh === 'function') schedulePedestrianRailingRefresh(scene);
@@ -789,8 +791,18 @@ function canLayLightRailGroundAt(row, col) {
   if (typeof isMetroStationTile === 'function' && isMetroStationTile(row, col)) return false;
   if (typeof isUnderseaTunnelTile === 'function' && isUnderseaTunnelTile(row, col)) return false;
   if (typeof isPromenadeTile === 'function' && isPromenadeTile(row, col)) return false;
-  if (typeof metroTrackGroundUse === 'function' && (metroTrackGroundUse(row, col) || 'none') !== 'none') return false;
+  // (on under the 地鐵's viaduct, high enough under it - metro-surface.js; never on its track)
+  const metro = typeof metroTrackGroundUse === 'function' ? (metroTrackGroundUse(row, col) || 'none') : 'none';
+  if (metro === 'ground') return false;
+  if (metro === 'deck' && !(typeof railDeckClearsGroundAt === 'function'
+    && railDeckClearsGroundAt(getMetroTrackElev()[railKey(row, col)], row, col))) return false;
   return true;
+}
+
+// Under the 地鐵's viaduct: track may run there, but no ramp (it would rise into the deck) nor a
+// station (its canopies).
+function isUnderMetroDeck(row, col) {
+  return typeof metroTrackGroundUse === 'function' && metroTrackGroundUse(row, col) === 'deck';
 }
 
 // A tile's corners on the map (levels), the terrain's own way: a hill tile's open sides normalised as
@@ -804,11 +816,16 @@ function lightRailGroundCorners(row, col) {
   return lightRailCornersFrom(level, open);
 }
 
-// Where a viaduct's pier may stand: as the metro's, and not on the metro's or the tram's track.
-function canDeckLightRailAt(row, col) {
-  if (typeof canDeckMetroTrackAt !== 'function' || !canDeckMetroTrackAt(row, col)) return false;
-  if (typeof metroTrackGroundUse === 'function' && (metroTrackGroundUse(row, col) || 'none') !== 'none') return false;
-  return true;
+// Where a viaduct may go: as the metro's (metro-surface.js canStandRailPierAt: the ground, a road or
+// open sea), over the metro's ground track and tunnels too - not its station, ramp, portal or viaduct -
+// with `level` (the deck's, when known) high enough over its ground track.
+function canDeckLightRailAt(row, col, level = null) {
+  if (typeof canStandRailPierAt !== 'function' || !canStandRailPierAt(row, col)) return false;
+  const metro = typeof metroTrackGroundUse === 'function' ? metroTrackGroundUse(row, col) : null;
+  if (metro === 'none' || !metro) return true;
+  if (metro !== 'ground' || getMetroTrackElev()[railKey(row, col)]) return false;
+  if (typeof isMetroSurfaceStationTile === 'function' && isMetroSurfaceStationTile(row, col)) return false;
+  return level == null || railDeckClearsGroundAt(railDeckCodeAt(level), row, col);
 }
 
 function lightRailMapEnv() {
@@ -826,7 +843,8 @@ function lightRailMapEnv() {
     canStreet: canLayLightRailStreetAt,
     canCross: canCrossLightRailAt,
     canGround: canLayLightRailGroundAt,
-    underBridge: (row, col) => typeof isBridgeTile === 'function' && isBridgeTile(row, col),
+    // (a 天橋's deck, or the 地鐵's viaduct: no ramp or station under it)
+    underBridge: (row, col) => (typeof isBridgeTile === 'function' && isBridgeTile(row, col)) || isUnderMetroDeck(row, col),
     rail: {
       level: (row, col) => (isInsideMap(row, col) ? getTileHeight(row, col) : 0),
       openEdges: metroOpenEdges,
@@ -899,9 +917,9 @@ const LIGHT_RAIL_TRACK_REFUSALS = Object.freeze({
   levelJoin: ['lightRail.track.levelJoin', '唔同高度嘅路軌唔可以喺度相交或者駁埋：換個位，或者喺路軌盡頭接駁。'],
   rampShort: ['lightRail.track.rampShort', '上落橋要四格直路：拖長啲先駁到嗰頭。'],
   rampStraight: ['lightRail.track.rampStraight', '上落橋要四格直路：喺上落橋外面先轉彎。'],
-  rampGround: ['lightRail.track.rampGround', '上落橋要起喺四格同一高度嘅空地上（唔可以喺山坡、路或者建築上面）。'],
+  rampGround: ['lightRail.track.rampGround', '上落橋要起喺四格同一高度嘅空地上（唔可以喺山坡、路、建築上面，或者天橋同地鐵高架下面）。'],
   rampHeight: ['lightRail.track.rampHeight', '高度唔夾：上落橋一次上落兩層。'],
-  deckGround: ['lightRail.track.deckGround', '高架橋墩要落喺地面或者馬路上（唔可以喺水、建築或者其他路軌上面）。'],
+  deckGround: ['lightRail.track.deckGround', '高架橋墩要落喺地面、馬路或者海面（唔可以喺建築、避風塘、碼頭附近、車站或者地鐵嘅高架、上落橋同隧道口上面；跨地鐵路軌要高過佢兩層）。'],
   funds: ['lightRail.track.funds', '公司資金唔夠起路軌（要 ${cost}）。'],
   station: ['lightRail.track.station', '輕鐵站嗰三格路軌要保持直路：喺站外面分叉或者轉彎。'],
 });
@@ -1173,7 +1191,7 @@ function syncLightRailTracks(scene = typeof activeScene !== 'undefined' ? active
       const flat = metroFlatTileCentre(scene, row, col);
       sprite.setPosition(flat.x, flat.y - (deck - LIGHT_RAIL_SPEC.deckLevels) * metroLevelPx());
       sprite.__deckLiftPx = deck * metroLevelPx();
-      if (!metroDeckSpansRoad(row, col, mask)) syncLightRailPiers(scene, key, row, col, mask, deck, sprite.depth - 0.001, piers);
+      if (!metroDeckSpansRoad(row, col, mask) && !lightRailDeckSpansTrack(row, col)) syncLightRailPiers(scene, key, row, col, mask, deck, sprite.depth - 0.001, piers);
     } else {
       sprite.__deckLiftPx = 0;
       sprite.setPosition(face.center.x, face.center.y);
@@ -1381,7 +1399,9 @@ let lightRailStateNextId = 1;
 function lightRailTrackSyncKey(scene) {
   const tracks = getLightRailState().tracks;
   if (!lightRailStateIds.has(tracks)) lightRailStateIds.set(tracks, lightRailStateNextId++);
-  return [lightRailStateIds.get(tracks), lightRailTrackRevision, typeof roadTileCount !== 'undefined' ? roadTileCount : 0,
+  // (and the metro's track: a pier stands or not over it - metro-surface.js lightRailDeckSpansTrack)
+  return [lightRailStateIds.get(tracks), lightRailTrackRevision, typeof metroTrackRevisionKey === 'function' ? metroTrackRevisionKey() : 0,
+    typeof roadTileCount !== 'undefined' ? roadTileCount : 0,
     typeof mapRotation === 'number' ? mapRotation : 0, scene.offsetX, scene.offsetY].join('|');
 }
 

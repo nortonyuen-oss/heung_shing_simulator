@@ -53,6 +53,8 @@ function typhoonShelterBaseKind(r, c) {
   if (!isInsideMap(r, c)) return null;
   if (typeof isBridgeTile === 'function' && isBridgeTile(r, c)) return 'bridge';
   if (mapData[r][c] !== WATER) return 'land';
+  // (a railway viaduct over the sea: as a bridge - metro-surface.js)
+  if (typeof isRailViaductTile === 'function' && isRailViaductTile(r, c)) return 'bridge';
   if (buildingData?.[getTileId(r, c)]) return 'blocked';
   return 'water';
 }

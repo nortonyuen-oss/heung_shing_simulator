@@ -970,6 +970,9 @@ function drawTyphoonShelterBoat(scene, id, objectId, point, rotation, facings, s
   if (drawn.night) sprite.clearTint();  // the 漁火 art carries its own night
   else if (sprite.visible && typeof applyNightPropTint === 'function') applyNightPropTint(scene, sprite);
   sprite.setDepth(getBuildingSortDepth(p.y, 1, 1, 0));
+  // under a railway viaduct over the sea: below its deck, as the traffic under one (metro-surface.js)
+  const deck = typeof metroRailDeckDepthOver === 'function' ? metroRailDeckDepthOver(scene, x, y) : null;
+  if (deck != null && sprite.depth > deck - 0.2) sprite.setDepth(deck - 0.2);
 }
 
 function clearTyphoonShelterBoats(scene) {

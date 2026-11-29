@@ -391,12 +391,13 @@ function whyNotMetroSurfaceStation(row, col) {
   if (levels.size !== 1 || !(levels.has('g') || levels.has('d') || levels.has('u'))) {
     return metroT('metro.surfaceStation.level', '月台五格要全部喺地面、全部喺高架橋面，或者全部喺隧道入面（唔可以喺斜坡或者隧道口）。');
   }
-  // (nor under a 天橋 / 懸索橋: the canopies and the concourse would stand through its deck -
-  // road-flyovers.js)
+  // (nor under a 天橋 / 懸索橋, nor the 輕鐵's viaduct: the canopies and the concourse would stand
+  // through its deck - road-flyovers.js, light-rail.js)
   if (!levels.has('u') && typeof isBridgeTile === 'function'
     && [...surfaceStationTiles({ row, col, axis: res.axis }), ...metroGroundStationSideTiles({ surface: true, row, col, axis: res.axis })]
-      .some(([r, c]) => isInsideMap(r, c) && isBridgeTile(r, c))) {
-    return metroT('metro.surfaceStation.bridge', '車站唔可以起喺天橋下面。');
+      .some(([r, c]) => isInsideMap(r, c) && (isBridgeTile(r, c)
+        || (typeof lightRailGroundUse === 'function' && lightRailGroundUse(r, c) === 'deck')))) {
+    return metroT('metro.surfaceStation.bridge', '車站唔可以起喺天橋或者輕鐵高架下面。');
   }
   // (not up a hillside: a platform lies level)
   if (levels.has('g') && typeof metroOpenEdges === 'function'
@@ -435,10 +436,12 @@ function whyNotMetroSurfaceStation(row, col) {
     // and a row of open flat ground each side, for the concourse, stairs and lift)
     const sides = metroGroundStationSideTiles({ surface: true, island: true, row, col, axis: res.axis });
     const under = surfaceStationTiles({ row, col, axis: res.axis });
-    if (under.some(([r, c]) => mapData[r][c] === ROAD || (typeof isBridgeTile === 'function' && isBridgeTile(r, c)))
+    // (nor the sea, nor the 輕鐵's track: a viaduct may cross either - metro-surface.js)
+    if (under.some(([r, c]) => mapData[r][c] === ROAD || mapData[r][c] === WATER || (typeof isBridgeTile === 'function' && isBridgeTile(r, c))
+      || (typeof isLightRailTrackTile === 'function' && isLightRailTrackTile(r, c)))
       || sides.some(([r, c]) => !isInsideMap(r, c) || !canLayMetroTrackAt(r, c) || isMetroTrackTile(r, c)
         || getTileHeight(r, c) !== 0)) {
-      return metroT('metro.surfaceStation.islandSides', '高架站嘅大堂、樓梯同升降機喺地面：月台下面唔可以有路，兩邊各要一行平地空地（冇路、建築、路軌或者水）。');
+      return metroT('metro.surfaceStation.islandSides', '高架站嘅大堂、樓梯同升降機喺地面：月台下面唔可以有路、水或者輕鐵路軌，兩邊各要一行平地空地（冇路、建築、路軌或者水）。');
     }
   }
   return null;
@@ -1325,9 +1328,10 @@ function updateMetroSurfaceTrains(scene) {
             if (!pieces) pieces = metroSlicedCarPieces(car, sprite, car.z > 0.05 ? TILE_HEIGHT * 1.1 : 0);
           }
         }
-        // on the ground under a 天橋 / 懸索橋's deck: under it (road-flyovers.js)
-        const roadDeck = Math.abs(car.z || 0) <= 0.05 && typeof highBridgeDeckDepthOver === 'function'
-          ? highBridgeDeckDepthOver(scene, sprite.x, sprite.y) : null;
+        // on the ground under a 天橋 / 懸索橋's deck or the 輕鐵's viaduct: under it (road-flyovers.js,
+        // metro-surface.js metroDeckDepthOver)
+        const roadDeck = Math.abs(car.z || 0) <= 0.05 && typeof metroDeckDepthOver === 'function'
+          ? metroDeckDepthOver(scene, sprite.x, sprite.y) : null;
         if (roadDeck != null) {
           if (sprite.depth > roadDeck - 0.2) sprite.setDepth(roadDeck - 0.2);
           if (pieces) pieces = pieces.map((piece) => (piece.depth > roadDeck - 0.2 ? { ...piece, depth: roadDeck - 0.2 } : piece));

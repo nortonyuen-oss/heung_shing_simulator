@@ -368,7 +368,7 @@ function planRailAtHeight(height, path0, bits, elev, env) {
         if (!env.canGround(p.row, p.col)) return refuse('ground', p);
         code = '';
       } else {
-        if (L < 1 || !env.canDeck(p.row, p.col)) return refuse(L < 1 ? 'ground' : 'deckGround', p);
+        if (L < 1 || !env.canDeck(p.row, p.col, L)) return refuse(L < 1 ? 'ground' : 'deckGround', p);
         code = railDeckCodeAt(L);
       }
     }
@@ -488,8 +488,9 @@ function metroTrackRevisionKey() {
 }
 
 // Where track may be laid: open ground - the flat, a hilltop, or a hillside falling one way (OpenTTD:
-// the track up it, along it) - nothing built on it.
-function canLayMetroTrackAt(row, col) {
+// the track up it, along it) - nothing built on it. `options.underLightRailDeck`: ground track may run
+// on under the 輕鐵's viaduct (the drag's run, not a ramp, a portal or a station), high enough under it.
+function canLayMetroTrackAt(row, col, options = {}) {
   if (!isInsideMap(row, col)) return false;
   if (mapData[row][col] === WATER || mapData[row][col] === ROAD) return false;
   // (under a 天橋's deck the ground is free: road-flyovers.js)
@@ -500,9 +501,67 @@ function canLayMetroTrackAt(row, col) {
   if (typeof isMetroStationTile === 'function' && isMetroStationTile(row, col)) return false;
   if (typeof isUnderseaTunnelTile === 'function' && isUnderseaTunnelTile(row, col)) return false;
   if (typeof isPromenadeTile === 'function' && isPromenadeTile(row, col)) return false;
-  // (nor on the 輕鐵's track or under its viaduct: light-rail.js)
-  if (typeof lightRailGroundUse === 'function' && lightRailGroundUse(row, col)) return false;
+  // (nor on the 輕鐵's track; under its viaduct only when asked: light-rail.js)
+  const lightRail = typeof lightRailGroundUse === 'function' ? lightRailGroundUse(row, col) : null;
+  if (lightRail && !(options.underLightRailDeck && lightRail === 'deck'
+    && railDeckClearsGroundAt(getLightRailState().trackElev[railKey(row, col)], row, col))) return false;
   return true;
+}
+
+// ── Crossing the other railway, and the sea, on a viaduct (Norton 2026-11-29: 地鐵橋應該可以跨海，
+// 跨輕鐵/電車路軌；輕鐵橋都一樣，可以跨過地鐵路軌同跨海) ────────────────────────────────────────
+// A deck spans the other system's ground track - no pier on its tile, as over a road crossed - two
+// levels (13 m) over its ground at least: the trains are drawn some 2.4 times their height. Never its
+// viaduct or ramp (as high as the deck), nor a station (its canopies). The tram runs on the road,
+// which a deck always could cross.
+const RAIL_CROSSING_CLEARANCE_LEVELS = 2;
+
+// Is a viaduct at `code`'s level high enough over a tile's ground for another railway's trains?
+function railDeckClearsGroundAt(code, row, col) {
+  const level = railDeckLevel(code);
+  return level != null && level - getTileHeight(row, col) >= RAIL_CROSSING_CLEARANCE_LEVELS;
+}
+
+// Open sea a viaduct may cross, as a 天橋 / 懸索橋 may (road-flyovers.js): not a typhoon shelter's
+// basin or breakwater, not within two tiles of a ferry pier (its berths), nor a container port's quay.
+function canDeckRailOverWaterAt(row, col) {
+  if (typeof findTyphoonShelterAt === 'function' && findTyphoonShelterAt(row, col)) return false;
+  if (typeof isNearFerryPier === 'function' && isNearFerryPier(row, col)) return false;
+  if (typeof isHarborFrontageTile === 'function' && isHarborFrontageTile(row, col)) return false;
+  return true;
+}
+
+// Where any railway viaduct's pier may stand: the ground (a hill's too: the deck's level keeps it
+// clear), a road or open sea - nothing built there.
+function canStandRailPierAt(row, col) {
+  if (!isInsideMap(row, col)) return false;
+  if (mapData[row][col] === WATER && !canDeckRailOverWaterAt(row, col)) return false;
+  if (typeof isBridgeTile === 'function' && isBridgeTile(row, col)) return false;
+  const id = getTileId(row, col);
+  if (buildingData[id] || activeScene?.buildingSprites?.has(id)) return false;
+  if (typeof isMetroStationTile === 'function' && isMetroStationTile(row, col)) return false;
+  if (typeof isUnderseaTunnelTile === 'function' && isUnderseaTunnelTile(row, col)) return false;
+  if (typeof isPromenadeTile === 'function' && isPromenadeTile(row, col)) return false;
+  return true;
+}
+
+// A railway viaduct's deck over a tile, either system's (a ferry pier keeps clear of one over the
+// sea, a typhoon shelter takes none in: ferry.js, typhoon-shelter-planning.js).
+function isRailViaductTile(row, col) {
+  return (typeof metroTrackGroundUse === 'function' && metroTrackGroundUse(row, col) === 'deck')
+    || (typeof lightRailGroundUse === 'function' && lightRailGroundUse(row, col) === 'deck');
+}
+
+// The other system's ground track under a deck tile, the deck spanning it with no pier there: the
+// 輕鐵's on open ground or a level crossing under the 地鐵's (its street track along a road keeps
+// the pier in the road's middle, as the trams' does), the 地鐵's under the 輕鐵's.
+function metroDeckSpansTrack(row, col) {
+  if (typeof lightRailGroundUse !== 'function' || lightRailGroundUse(row, col) !== 'ground') return false;
+  return mapData[row]?.[col] !== ROAD || (typeof isLightRailCrossingTile === 'function' && isLightRailCrossingTile(row, col));
+}
+
+function lightRailDeckSpansTrack(row, col) {
+  return typeof metroTrackGroundUse === 'function' && metroTrackGroundUse(row, col) === 'ground';
 }
 
 // ... and level ground, the flat or a hilltop (a ramp's tiles), or the flat (a portal's).
@@ -618,18 +677,16 @@ function getMetroTrackElev() {
   return typeof getMetroState === 'function' ? (getMetroState().trackElev || {}) : {};
 }
 
-// Where a viaduct's pier may stand: the ground (a hill's too: the deck's level keeps it clear) or a
-// road, nothing built there.
-function canDeckMetroTrackAt(row, col) {
-  if (!isInsideMap(row, col)) return false;
-  if (mapData[row][col] === WATER) return false;
-  if (typeof isBridgeTile === 'function' && isBridgeTile(row, col)) return false;
-  const id = getTileId(row, col);
-  if (buildingData[id] || activeScene?.buildingSprites?.has(id)) return false;
-  if (typeof isMetroStationTile === 'function' && isMetroStationTile(row, col)) return false;
-  if (typeof isUnderseaTunnelTile === 'function' && isUnderseaTunnelTile(row, col)) return false;
-  if (typeof isPromenadeTile === 'function' && isPromenadeTile(row, col)) return false;
-  if (typeof lightRailGroundUse === 'function' && lightRailGroundUse(row, col)) return false;
+// Where a viaduct may go (canStandRailPierAt), over the 輕鐵's ground track too - not its station, ramp
+// or viaduct - with `level` (the deck's, when known) high enough over it.
+function canDeckMetroTrackAt(row, col, level = null) {
+  if (!canStandRailPierAt(row, col)) return false;
+  const lightRail = typeof lightRailGroundUse === 'function' ? lightRailGroundUse(row, col) : null;
+  if (lightRail) {
+    if (lightRail !== 'ground' || getLightRailState().trackElev[railKey(row, col)]) return false;
+    if (typeof isLightRailStationTile === 'function' && isLightRailStationTile(row, col)) return false;
+    if (level != null && !railDeckClearsGroundAt(railDeckCodeAt(level), row, col)) return false;
+  }
   return true;
 }
 
@@ -639,7 +696,8 @@ function metroRailEnv() {
     level: (row, col) => (isInsideMap(row, col) ? getTileHeight(row, col) : 0),
     openEdges: metroOpenEdges,
     inside: isInsideMap,
-    canGround: canLayMetroTrackAt,
+    // (the run on under the 輕鐵's viaduct; a ramp or a portal not)
+    canGround: (r, c) => canLayMetroTrackAt(r, c, { underLightRailDeck: true }),
     canRamp: (r, c) => canLayMetroTrackAt(r, c) && !(typeof isBridgeTile === 'function' && isBridgeTile(r, c)),
     canDeck: canDeckMetroTrackAt,
     groundAt: metroGroundMetresAt,
@@ -713,7 +771,7 @@ function planMetroTrack(start, end, height = metroRailHeight) {
 const METRO_TRACK_REFUSALS = Object.freeze({
   locked: ['metro.track.locked', '城市人口要有 30,000 先可以起地鐵。'],
   tooShort: ['metro.track.tooShort', '拖長啲：路軌最少兩格。'],
-  ground: ['metro.track.ground', '路軌要起喺空地上（唔可以喺水、路或者建築上面）：過馬路用高架，過海用地底。'],
+  ground: ['metro.track.ground', '路軌要起喺空地上（唔可以喺水、路或者建築上面）：過馬路用高架，過海用高架或者地底。'],
   junction: ['metro.track.junction', '呢個路軌組合起唔到（例如兩條斜綫交叉、四向分叉）。'],
   deckPoints: ['metro.track.deckPoints', '高架、上落橋同隧道口唔可以有道岔：道岔要起喺地面或者地底。'],
   funds: ['metro.track.funds', '公司資金唔夠起路軌（要 ${cost}）。'],
@@ -735,7 +793,7 @@ const METRO_TRACK_REFUSALS = Object.freeze({
   portalStraight: ['metro.track.portalStraight', '隧道口要四格直路：喺隧道口外面先轉彎。'],
   portalGround: ['metro.track.portalGround', '隧道口要起喺平地空地上（唔可以喺山、路或者建築上面）。'],
   portalFlat: ['metro.track.portalFlat', '落地底要由平地開始：山上面嘅路軌入唔到地底。'],
-  deckGround: ['metro.track.deckGround', '高架橋墩要落喺地面或者馬路上（唔可以喺水或者建築上面）。'],
+  deckGround: ['metro.track.deckGround', '高架橋墩要落喺地面、馬路或者海面（唔可以喺建築、避風塘、碼頭附近、車站或者輕鐵嘅高架同上落橋上面；跨輕鐵路軌要高過佢兩層）。'],
   tunnelPoints: ['metro.track.tunnelPoints', '隧道口同穿山隧道唔可以有道岔：喺地面或者地底分叉。'],
 });
 
@@ -948,7 +1006,7 @@ function syncMetroTracks(scene) {
       sprite.__deckLiftPx = deck * metroLevelPx();
       viaductOrigin();
       sprite.setDepth(getBuildingSortDepth(metroTileTopY(row, col), 1, 1, 0));
-      if (!island.get(key) && !metroDeckSpansRoad(row, col, mask)) syncMetroPiers(scene, key, row, col, mask, deck, sprite.depth - 0.001, piers);
+      if (!island.get(key) && !metroDeckSpansRoad(row, col, mask) && !metroDeckSpansTrack(row, col)) syncMetroPiers(scene, key, row, col, mask, deck, sprite.depth - 0.001, piers);
     } else if (code) {
       // a ramp, from its tile's ground (a hilltop's)
       viaductOrigin();

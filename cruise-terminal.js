@@ -661,6 +661,9 @@ function updateCruiseShips(scene) {
         : { ...isoToScreen(point.c, point.r), depthY: 0 };
       rec.sprite.setPosition(at.x, at.y);
       if (typeof getWorldDepth === 'function') rec.sprite.setDepth(getWorldDepth('object', at.depthY));
+      // under a railway viaduct over the sea: below its deck (metro-surface.js)
+      const deck = typeof metroRailDeckDepthOver === 'function' ? metroRailDeckDepthOver(scene, at.x, at.y) : null;
+      if (deck != null && rec.sprite.depth > deck - 0.2) rec.sprite.setDepth(deck - 0.2);
       // fading at the map edge it comes and goes by
       const legs = getCruiseShipRuns(terminal).legs;
       const H = mapData.length; const W = mapData[0].length;

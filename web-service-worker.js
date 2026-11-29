@@ -40,6 +40,23 @@ async function trim(cache) {
     await cache.delete(row.key); size -= row.bytes;
   }
 }
+// A streamed sound (audio.js createStreamedGameSound) asks for byte ranges: a recording cached whole is
+// sliced (Safari plays media only from a 206), anything else goes to the network as asked (a 206
+// cannot be cached).
+async function rangeResponse(request) {
+  const match = /^bytes=(\d+)-(\d*)$/.exec((request.headers.get('range') || '').trim());
+  const cached = match && ((await (await caches.open(SHELL_CACHE)).match(request.url))
+    || (await (await caches.open(ASSET_CACHE)).match(request.url)));
+  if (!cached) return fetch(request);
+  const body = await cached.arrayBuffer();
+  const size = body.byteLength;
+  const start = Number(match[1]);
+  if (start >= size) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+  const end = Math.min(size - 1, match[2] ? Number(match[2]) : size - 1);
+  return new Response(body.slice(start, end + 1), { status: 206, headers: {
+    'Content-Type': cached.headers.get('Content-Type') || 'application/octet-stream',
+    'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': String(end - start + 1), 'Accept-Ranges': 'bytes' } });
+}
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
@@ -48,6 +65,7 @@ self.addEventListener('fetch', event => {
     return;
   }
   if (!url.pathname.includes('/assets/')) return;
+  if (event.request.headers.has('range')) { event.respondWith(rangeResponse(event.request)); return; }
   event.respondWith((async () => {
     const shell = await caches.open(SHELL_CACHE);
     const core = await shell.match(event.request);

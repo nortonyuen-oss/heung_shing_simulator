@@ -551,11 +551,11 @@ const METRO_PLATFORM_TEXTURES = (() => {
 })();
 const METRO_PLATFORM_ART = Object.freeze({ width: 512, height: 512, centre: [256, 384] });
 
+// The trains' pictures, the first time a surface line runs (the stations' are loaded as each wants
+// one, ensureRailTexture; the cars' lights at dusk, syncMetroCarLight).
 function loadMetroSurfaceTextures(scene) {
-  const wanted = [
-    ...METRO_PLATFORM_TEXTURES,
-    ...(typeof METRO_TRAIN_ART !== 'undefined' ? Object.values(METRO_TRAIN_ART).flatMap((a) => [{ key: a.key, path: a.path }, ...(a.lit ? [a.lit] : [])]) : []),
-  ].filter((t) => !scene.textures.exists(t.key));
+  const wanted = (typeof METRO_TRAIN_ART !== 'undefined' ? Object.values(METRO_TRAIN_ART).map((a) => ({ key: a.key, path: a.path })) : [])
+    .filter((t) => !scene.textures.exists(t.key));
   if (!wanted.length) return Promise.resolve(true);
   if (scene.__metroSurfaceLoading) return scene.__metroSurfaceLoading;
   scene.__metroSurfaceLoading = new Promise((resolve) => {
@@ -586,10 +586,9 @@ function syncMetroPlatforms(scene) {
   if (!scene?.add || typeof getTransportExpansionState !== 'function') return;
   if (!scene.metroPlatformSprites) scene.metroPlatformSprites = new Map();
   const stations = (getTransportExpansionState()?.metro?.stations || []).filter((s) => s.surface);
-  if (stations.length && METRO_PLATFORM_TEXTURES.some((t) => !scene.textures.exists(t.key))) {
-    loadMetroSurfaceTextures(scene).then(() => syncMetroPlatforms(scene));
-    return;
-  }
+  // (each picture is loaded as a station first wants it: ensureRailTexture; the lights at night)
+  const redraw = () => syncMetroPlatforms(scene);
+  const lit = metroStationLightsWanted(scene);
   const wanted = new Set();
   const half = Math.floor(METRO_SURFACE.platformTiles / 2);
   stations.forEach((station) => {
@@ -603,7 +602,7 @@ function syncMetroPlatforms(scene) {
         [['base', getBuildingSortDepth(metroTileTopY(row, col), 1, 1, 0)], ['island', metroIslandStripDepth(isoY)]].forEach(([layer, depth]) => {
           const id = `${station.id}|${k}|${layer}`;
           const texture = piece[layer].key;
-          if (!scene.textures.exists(texture)) return;
+          if (!ensureRailTexture(scene, texture, 'metroPlatforms', redraw)) return;
           wanted.add(id);
           let sprite = scene.metroPlatformSprites.get(id);
           if (!sprite) {
@@ -625,7 +624,7 @@ function syncMetroPlatforms(scene) {
           sprite.setPosition(face.center.x, face.center.y);
           sprite.setDepth(depth);
           if (typeof applyNightPropTint === 'function') applyNightPropTint(scene, sprite);
-          if (piece[`${layer}_lit`]) {
+          if (piece[`${layer}_lit`] && (lit || scene.metroPlatformSprites.has(`${id}|lit`))) {
             wanted.add(`${id}|lit`);
             syncMetroStationLight(scene, `${id}|lit`, sprite, piece[`${layer}_lit`].key);
           }
@@ -640,7 +639,7 @@ function syncMetroPlatforms(scene) {
         [['base', getWorldDepth('object', isoY - TILE_HEIGHT * 0.6)], ['front', getWorldDepth('object', isoY + TILE_HEIGHT * 1.1)]].forEach(([layer, depth]) => {
           const id = `${station.id}|g${k}|${layer}`;
           const texture = piece[layer].key;
-          if (!scene.textures.exists(texture)) return;
+          if (!ensureRailTexture(scene, texture, 'metroPlatforms', redraw)) return;
           wanted.add(id);
           let sprite = scene.metroPlatformSprites.get(id);
           if (!sprite) {
@@ -660,7 +659,7 @@ function syncMetroPlatforms(scene) {
           sprite.setPosition(face.center.x, face.center.y);
           sprite.setDepth(depth);
           if (typeof applyNightPropTint === 'function') applyNightPropTint(scene, sprite);
-          if (piece[`${layer}_lit`]) {
+          if (piece[`${layer}_lit`] && (lit || scene.metroPlatformSprites.has(`${id}|lit`))) {
             wanted.add(`${id}|lit`);
             syncMetroStationLight(scene, `${id}|lit`, sprite, piece[`${layer}_lit`].key);
           }
@@ -689,6 +688,7 @@ function syncMetroPlatforms(scene) {
         const id = `${station.id}|${i}|${layer}`;
         wanted.add(id);
         const texture = `metro_${layer}_${axis}_${kind}`;
+        if (!ensureRailTexture(scene, texture, 'metroPlatforms', redraw)) return;
         let sprite = scene.metroPlatformSprites.get(id);
         if (!sprite) {
           sprite = scene.add.image(0, 0, texture);
@@ -725,7 +725,7 @@ function syncMetroPlatforms(scene) {
         const id = `xo|${line.id}|${terminus.id}|${k}`;
         wanted.add(id);
         const texture = `metro_track_crossover_${visualAxis}_${k}`;
-        if (!scene.textures.exists(texture)) return;
+        if (!ensureRailTexture(scene, texture, 'metroPlatforms', redraw)) return;
         const level = (state.trackElev || {})[`${row}:${col}`];
         const up = level === 'd';
         // (in a tunnel: only in the 地底 view, down at its depth)
@@ -788,7 +788,7 @@ function getMetroIslandTileTextures(turn = typeof mapRotation === 'number' ? map
 // A 高架站 strip's lights (metro-station-art.js `*_lit`): the station as lit, over the layer, by the
 // buildings' light strength (updateMetroStationLights keeps it with the night as it changes).
 function syncMetroStationLight(scene, id, host, key) {
-  if (!scene.textures.exists(key)) return;
+  if (!ensureRailTexture(scene, key, 'metroPlatforms', () => syncMetroPlatforms(scene))) return;
   let lit = scene.metroPlatformSprites.get(id);
   if (!lit) {
     lit = scene.add.image(0, 0, key);
@@ -811,11 +811,22 @@ function updateMetroStationLight(scene, lit) {
   lit.setVisible(strength > 0.01);
 }
 
+// The stations' light pictures are loaded once their lights come on, not in the day.
+function metroStationLightsWanted(scene) {
+  return (Number(scene?.buildingLightStrength) || 0) > 0.01;
+}
+
 // Each frame (updateMetroSurfaceTrains): the stations' lights with the night.
 function updateMetroStationLights(scene) {
   const strength = Number(scene.buildingLightStrength) || 0;
   if (scene.__metroStationLightStrength === strength) return;
   scene.__metroStationLightStrength = strength;
+  // (dusk: the lights' pictures asked for, the stations drawn with them)
+  const lit = metroStationLightsWanted(scene);
+  if (lit !== Boolean(scene.__metroStationLitDrawn)) {
+    scene.__metroStationLitDrawn = lit;
+    if (lit) syncMetroPlatforms(scene);
+  }
   scene.metroPlatformSprites?.forEach((s) => { if (s.__stationLight) updateMetroStationLight(scene, s); });
   // and the 地底站 entrances' (metro.js)
   scene.metroStationSprites?.forEach((s) => { if (s.__lit && typeof updateMetroEntranceLight === 'function') updateMetroEntranceLight(scene, s.__lit); });
@@ -1441,7 +1452,7 @@ function metroCarTextureMapping(scene, key) {
 // place, crop and order, a hair after it, added (as the buses' deck tubes), by the lamps' strength.
 function syncMetroCarLight(scene, host, strength) {
   const key = `${host.texture?.key}_lit`;
-  const on = host.visible && strength > 0.01 && scene.textures.exists(key);
+  const on = host.visible && strength > 0.01 && ensureRailTexture(scene, key);
   let lit = host.__lit;
   if (!on) {
     if (lit) lit.setVisible(false);

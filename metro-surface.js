@@ -929,10 +929,8 @@ function syncMetroTracks(scene) {
   const metro = getTransportExpansionState()?.metro;
   const bits = metro?.tracks || {};
   const elev = metro?.trackElev || {};
-  // the viaduct's pictures are loaded the first time there is one
-  if (Object.keys(elev).length && METRO_VIADUCT_TEXTURES.some((t) => !scene.textures.exists(t.key))) {
-    loadMetroViaductTextures(scene).then(() => syncMetroTracks(scene));
-  }
+  // (the viaduct's pictures are loaded as a tile wants one: ensureRailTexture)
+  const redraw = () => syncMetroTracks(scene);
   scene.metroTrackSprites.forEach((sprite, key) => {
     const [row,col] = key.split(':').map(Number);
     if (!bits[key] || (typeof shouldRenderWorldTile === 'function' && !shouldRenderWorldTile(row,col)) || Boolean(elev[key]) !== Boolean(sprite.__elevated)) { sprite.destroy(); scene.metroTrackSprites.delete(key); }
@@ -969,7 +967,7 @@ function syncMetroTracks(scene) {
       else if (code) texture = metroViaductTextureKey(mask, code);
       else texture = slopeUp ? `metro_track_slope_${slopeUp}` : metroTrackTextureKey(mask);
     }
-    if (!texture || !scene.textures.exists(texture)) return;
+    if (!texture || !ensureRailTexture(scene, texture, 'metroTracks', redraw)) return;
     let sprite = scene.metroTrackSprites.get(key);
     if (!sprite) {
       sprite = scene.add.image(0, 0, texture);
@@ -1113,7 +1111,7 @@ function liftMetroDecksOverFarBuildings(scene, force = true) {
 // the trains in it - sorted past any car on the tile (cars are sorted by their middle).
 function syncMetroPortalFront(scene, key, row, col, code) {
   const texture = `${metroViaductTextureKey(0, code).replace(/_front$/, '')}_front`;
-  if (!scene.textures.exists(texture)) return;
+  if (!ensureRailTexture(scene, texture, 'metroTracks', () => syncMetroTracks(scene))) return;
   let sprite = scene.metroPortalFronts.get(key);
   if (!sprite) {
     sprite = scene.add.image(0, 0, texture);
@@ -1134,7 +1132,7 @@ function syncMetroPortalFront(scene, key, row, col, code) {
 // A hill tunnel's mouth seen from behind: its front (the beam across the portal, the near wall's
 // coping), after the trains on the tile so they go in under it.
 function syncMetroHillMouthFront(scene, key, row, col, texture) {
-  if (!scene.textures.exists(texture)) return;
+  if (!ensureRailTexture(scene, texture, 'metroTracks', () => syncMetroTracks(scene))) return;
   let sprite = scene.metroPortalFronts.get(key);
   if (!sprite) {
     sprite = scene.add.image(0, 0, texture);
@@ -1215,7 +1213,7 @@ function syncMetroPiers(scene, key, row, col, mask, deck, depth, wanted) {
   const half = METRO_RAIL.hillLevelMetres / 2;
   const k = Math.max(1, Math.min(24, Math.round((deck * METRO_RAIL.hillLevelMetres - ground) / half)));
   const texture = `metro_pier_${k}`;
-  if (!scene.textures.exists(texture)) return;
+  if (!ensureRailTexture(scene, texture, 'metroTracks', () => syncMetroTracks(scene))) return;
   [...spots.values()].forEach(([c, r], i) => {
     const id = `${key}|${i}`;
     wanted.add(id);
@@ -1370,6 +1368,87 @@ const METRO_VIADUCT_TEXTURES = (() => {
   })));
   return out;
 })();
+
+// ── The railways' pictures, loaded as a tile first wants one ───────────────────
+// Every metro picture used to load the first time a city had a viaduct or a surface station - on a
+// phone some 260 MB for Norton's 屯門 (two 高架站 and an L of viaduct: no 地面站, portal or ramp), with
+// night, 年宵, the trains and 8x past what the browser would give the tab (2026-11-29). Now a sprite
+// asks for its picture: what is asked in a frame is loaded together, and what asked is drawn again
+// once it is in (the map turned, the other axis's pictures then).
+let railTexturePaths = null;
+function railTexturePath(key) {
+  if (!railTexturePaths) {
+    railTexturePaths = new Map();
+    [METRO_VIADUCT_TEXTURES, typeof METRO_PLATFORM_TEXTURES !== 'undefined' ? METRO_PLATFORM_TEXTURES : [],
+      typeof LIGHT_RAIL_VIADUCT_TEXTURES !== 'undefined' ? LIGHT_RAIL_VIADUCT_TEXTURES : [],
+      // (the cars' lights)
+      typeof METRO_TRAIN_ART !== 'undefined' ? Object.values(METRO_TRAIN_ART).map((a) => a.lit).filter(Boolean) : []]
+      .forEach((list) => list.forEach((t) => railTexturePaths.set(t.key, t.path)));
+  }
+  return railTexturePaths.get(key) || null;
+}
+
+// true when the picture is in; else it is asked for, and `redraw` (by its name, once) is called when
+// it has come
+function ensureRailTexture(scene, key, redrawName = null, redraw = null) {
+  if (!key || !scene?.textures) return false;
+  if (scene.textures.exists(key)) return true;
+  const path = railTexturePath(key);
+  if (!path || !scene.load) return false;
+  const queue = (scene.__railTextureQueue ??= { keys: new Set(), redraws: new Map(), inflight: new Map(), failed: new Set(), scheduled: false });
+  if (queue.failed.has(key)) return false;
+  // (on its way: drawn with its batch)
+  const batch = queue.inflight.get(key);
+  if (batch) {
+    if (redrawName && redraw) batch.redraws.set(redrawName, redraw);
+    return false;
+  }
+  queue.keys.add(key);
+  if (redrawName && redraw) queue.redraws.set(redrawName, redraw);
+  if (!queue.scheduled) {
+    queue.scheduled = true;
+    Promise.resolve().then(() => flushRailTextureQueue(scene));
+  }
+  return false;
+}
+
+function flushRailTextureQueue(scene) {
+  const queue = scene.__railTextureQueue;
+  queue.scheduled = false;
+  const keys = [...queue.keys].filter((key) => !scene.textures.exists(key) && !queue.inflight.has(key));
+  queue.keys.clear();
+  const batch = { redraws: new Map(queue.redraws) };
+  queue.redraws.clear();
+  let drawn = false;
+  const done = () => {
+    if (drawn) return;
+    drawn = true;
+    batch.redraws.forEach((fn) => { try { fn(); } catch (error) { console.warn('[rail textures]', error); } });
+  };
+  if (!keys.length) { done(); return; }
+  // Drawn as soon as these are in, not when the loader next falls idle: at night on a phone it is
+  // busy for many seconds with the buildings' lights, and the viaduct stayed undrawn meanwhile.
+  // (Phaser takes files while it loads.)
+  const waiting = new Set(keys);
+  const settle = (key, ok) => {
+    if (!waiting.delete(key)) return;
+    queue.inflight.delete(key);
+    // (a picture that will not load is not asked for again)
+    if (!ok) queue.failed.add(key);
+    if (!waiting.size) { scene.load.off('loaderror', onError); done(); }
+  };
+  const onError = (file) => settle(file?.key, false);
+  scene.load.on('loaderror', onError);
+  keys.forEach((key) => {
+    queue.inflight.set(key, batch);
+    const path = railTexturePath(key);
+    scene.load.once(`filecomplete-image-${key}`, () => settle(key, true));
+    scene.load.image(key, typeof resolveModelAssetPath === 'function' ? resolveModelAssetPath(path) : path);
+  });
+  // (and anything not heard of, when the loader is done)
+  scene.load.once('complete', () => keys.forEach((key) => settle(key, scene.textures.exists(key))));
+  scene.load.start();
+}
 
 function loadMetroViaductTextures(scene) {
   const wanted = METRO_VIADUCT_TEXTURES.filter((t) => !scene.textures.exists(t.key));

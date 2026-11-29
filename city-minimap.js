@@ -87,20 +87,32 @@ function invertCityMinimapViewCoords(c, r, grid) {
   return { gridRow: r, gridCol: c };
 }
 
+// The colours are fixed arrays, the hillside's one array written again for each tile: the minimap is
+// drawn again every two seconds, 65,536 tiles, and a fresh array a tile (and a view point a tile)
+// was some 3 MB of garbage a second on a phone (2026-11-29). A caller uses the colour at once.
+const CITY_MINIMAP_TILE_COLORS = Object.freeze({
+  water: [74, 112, 140], road: [70, 72, 76], residential: [104, 170, 96], commercial: [92, 136, 196],
+  industrial: [204, 168, 72], beach: [214, 201, 160], dirt: [150, 128, 96],
+});
+const cityMinimapHillColor = [0, 0, 0];
 function cityMinimapTileColor(row, col) {
   const tile = mapData[row]?.[col];
-  if (tile === WATER) return [74, 112, 140];
-  if (tile === ROAD) return [70, 72, 76];
+  if (tile === WATER) return CITY_MINIMAP_TILE_COLORS.water;
+  if (tile === ROAD) return CITY_MINIMAP_TILE_COLORS.road;
   const zone = zoneMap[row]?.[col];
-  if (zone === ZONE_RES) return [104, 170, 96];
-  if (zone === ZONE_COM) return [92, 136, 196];
-  if (zone === ZONE_IND) return [204, 168, 72];
-  if (tile === BEACH) return [214, 201, 160];
-  if (tile === DIRT) return [150, 128, 96];
+  if (zone === ZONE_RES) return CITY_MINIMAP_TILE_COLORS.residential;
+  if (zone === ZONE_COM) return CITY_MINIMAP_TILE_COLORS.commercial;
+  if (zone === ZONE_IND) return CITY_MINIMAP_TILE_COLORS.industrial;
+  if (tile === BEACH) return CITY_MINIMAP_TILE_COLORS.beach;
+  if (tile === DIRT) return CITY_MINIMAP_TILE_COLORS.dirt;
   const rise = Math.min(1, Math.max(0, heightMap[row]?.[col] ?? 0) / MAX_TERRAIN_HEIGHT);
-  return [118 + 34 * rise, 148 - 4 * rise, 98 + 22 * rise];
+  cityMinimapHillColor[0] = 118 + 34 * rise;
+  cityMinimapHillColor[1] = 148 - 4 * rise;
+  cityMinimapHillColor[2] = 98 + 22 * rise;
+  return cityMinimapHillColor;
 }
 
+let cityMinimapImage = null;
 function drawCityMinimap() {
   const canvas = document.getElementById('city-minimap-canvas');
   const ctx = canvas?.getContext('2d');
@@ -121,7 +133,10 @@ function drawCityMinimap() {
   }
 
   const width = canvas.width;
-  const image = ctx.createImageData(width, canvas.height);
+  // (one image, cleared, while the canvas keeps its size)
+  let image = cityMinimapImage;
+  if (!image || image.width !== width || image.height !== canvas.height) image = cityMinimapImage = ctx.createImageData(width, canvas.height);
+  else image.data.fill(0);
   const data = image.data;
   // Takes a real (row, col) - converts to the grid cell it falls in (step-scaled, clipped to the
   // grid's own bounds) so every caller below keeps iterating real tile/building positions.
@@ -129,7 +144,11 @@ function drawCityMinimap() {
     const gridRow = Math.floor((row - grid.rowStart) / grid.step);
     const gridCol = Math.floor((col - grid.colStart) / grid.step);
     if (gridRow < 0 || gridRow >= grid.gridHeight || gridCol < 0 || gridCol >= grid.gridWidth) return;
-    const { c, r } = getCityMinimapViewCoords(gridRow, gridCol, grid);
+    // (getCityMinimapViewCoords, without an object a tile)
+    let c = gridCol, r = gridRow;
+    if (mapRotation === 1) { c = grid.gridHeight - 1 - gridRow; r = gridCol; }
+    else if (mapRotation === 2) { c = grid.gridWidth - 1 - gridCol; r = grid.gridHeight - 1 - gridRow; }
+    else if (mapRotation === 3) { c = gridRow; r = grid.gridWidth - 1 - gridCol; }
     const idx = (((c + r) >> 1) * width + (c - r + grid.gridWidth)) * 4;
     data[idx] = rgb[0];
     data[idx + 1] = rgb[1];

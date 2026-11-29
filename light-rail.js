@@ -1089,10 +1089,8 @@ function syncLightRailTracks(scene = typeof activeScene !== 'undefined' ? active
   if (!scene.lightRailPierSprites) scene.lightRailPierSprites = new Map();
   const env = lightRailMapEnv();
   const turn = typeof mapRotation === 'number' ? mapRotation : 0;
-  // the viaduct's pictures and the reservation's paving, loaded the first time they are needed
-  if (Object.keys(state.trackElev).length && LIGHT_RAIL_VIADUCT_TEXTURES.some((tx) => !scene.textures.exists(tx.key))) {
-    loadLightRailViaductTextures(scene).then(() => syncLightRailTracks(scene));
-  }
+  // the viaduct's pictures as a tile wants one (metro-surface.js ensureRailTexture); the
+  // reservation's paving the first time it is needed
   const geo = getLightRailStreetGeometry(state);
   if ([...geo.tiles.values()].some((c) => c.paving) && typeof TRAM_PAVING_TEXTURES !== 'undefined'
     && TRAM_PAVING_TEXTURES.some((tx) => !scene.textures.exists(tx.key))) {
@@ -1180,7 +1178,7 @@ function syncLightRailTracks(scene = typeof activeScene !== 'undefined' ? active
       return;
     }
     const texture = lightRailViaductTextureKey(mask, code);
-    if (!texture || !scene.textures.exists(texture)) return;
+    if (!texture || !ensureRailTexture(scene, texture, 'lightRailTracks', () => syncLightRailTracks(scene))) return;
     const sprite = spriteFor(key, texture, 'objectLayer');
     sprite.setScale(TILE_WIDTH / 512);
     viaductOrigin(sprite);
@@ -1365,7 +1363,7 @@ function syncLightRailPiers(scene, key, row, col, mask, deck, depth, wanted) {
   const half = METRO_RAIL.hillLevelMetres / 2;
   const k = Math.max(1, Math.min(18, Math.round((deck * METRO_RAIL.hillLevelMetres - ground) / half)));
   const texture = `lrt_pier_${k}`;
-  if (!scene.textures.exists(texture)) return;
+  if (!ensureRailTexture(scene, texture, 'lightRailTracks', () => syncLightRailTracks(scene))) return;
   [...spots.values()].forEach(([c, r], i) => {
     const id = `${key}|${i}`;
     wanted.add(id);

@@ -70,8 +70,275 @@ const SFX_TRACKS = [
   { key: 'aircraft_takeoff', file: 'Sounds/aircraftTakeoff.m4a' },
 ];
 
+// ── Streamed sound (the browser version) ───────────────────────────────────────
+// Web Audio decodes a recording whole before it plays, four bytes a sample a channel at the phone's
+// own rate (48 kHz) whatever the file: a 4-minute song is 70-90 MB, the street bed 38 MB, the dragon
+// boat music 76 MB, the drums 31. With night, a festival, viaduct trains, traffic and 8x on together a
+// phone closed the game (Norton 2026-11-29). The long recordings are streamed instead: an <audio>
+// element played through the Web Audio graph (Phaser's master mute and volume; and on iOS an
+// element's own volume is fixed at 1), decoding a few seconds at a time, and paused while it is not
+// heard. Short effects stay decoded, and are let go once idle (releaseIdleGameEventAudio).
+const STREAMED_AUDIO_KEYS = new Set(['amb_urban', 'amb_typhoon', 'db_music', 'db_opening', 'db_cheers', 'lny_lion_drums']);
+// as many elements as play at once (a song, two beds, three festival tracks): made up front, so the
+// first tap lets each play (iOS asks a gesture of each element once)
+const STREAMED_AUDIO_POOL_SIZE = 6;
+const STREAMED_AUDIO_SILENCE = 0.0005;
+const streamedAudioSlots = [];
+const streamedGameSounds = new Set();
+let streamedAudioBound = false;
+
+function isStreamedGameAudio(key) {
+  if (globalThis.HEUNG_SHING_CONFIG?.platform !== 'web' || typeof Audio !== 'function') return false;
+  if (STREAMED_AUDIO_KEYS.has(key)) return true;
+  return typeof MUSIC_TRACKS !== 'undefined' && MUSIC_TRACKS.some((track) => track.key === key);
+}
+
+function getGameAudioFile(key) {
+  const tracks = [...AMBIENT_TRACKS, ...SFX_TRACKS, ...(typeof MUSIC_TRACKS !== 'undefined' ? MUSIC_TRACKS : [])];
+  return tracks.find((track) => track.key === key)?.file || null;
+}
+
+function makeStreamedAudioSlot() {
+  const element = new Audio();
+  element.preload = 'none';
+  element.setAttribute?.('playsinline', '');
+  return { element, owner: null, source: null, gain: null, unlocked: false };
+}
+
+// (a MediaElementSource is made once an element, ever)
+function connectStreamedAudioSlot(slot, scene) {
+  const manager = scene?.sound;
+  const context = manager?.context;
+  if (slot.source || typeof context?.createMediaElementSource !== 'function') return;
+  try {
+    slot.source = context.createMediaElementSource(slot.element);
+    slot.gain = context.createGain();
+    slot.source.connect(slot.gain);
+    slot.gain.connect(manager.destination || context.destination);
+  } catch {
+    slot.source = null;
+    slot.gain = null;
+  }
+}
+
+// The first tap (and any after it): each idle element is let play from now on, and a sound the browser
+// held back for want of a gesture starts.
+function unlockStreamedAudio() {
+  streamedAudioSlots.forEach((slot) => {
+    if (slot.owner) {
+      if (slot.owner.isAudible() && slot.element.paused) slot.owner.syncElement();
+      return;
+    }
+    if (slot.unlocked) return;
+    try { slot.element.load(); } catch { /* not yet */ }
+    slot.unlocked = true;
+  });
+}
+
+function bindStreamedAudio() {
+  if (streamedAudioBound || typeof document === 'undefined' || typeof Audio !== 'function') return;
+  streamedAudioBound = true;
+  while (streamedAudioSlots.length < STREAMED_AUDIO_POOL_SIZE) streamedAudioSlots.push(makeStreamedAudioSlot());
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach((type) => {
+    document.addEventListener(type, unlockStreamedAudio, { capture: true, passive: true });
+  });
+  // a hidden tab plays nothing (Phaser only suspends its own graph on blur)
+  document.addEventListener('visibilitychange', () => streamedGameSounds.forEach((sound) => sound.syncElement()));
+}
+
+function takeStreamedAudioSlot(scene, owner) {
+  bindStreamedAudio();
+  let slot = streamedAudioSlots.find((candidate) => !candidate.owner);
+  if (!slot) {
+    slot = makeStreamedAudioSlot();
+    streamedAudioSlots.push(slot);
+  }
+  slot.owner = owner;
+  connectStreamedAudioSlot(slot, scene);
+  return slot;
+}
+
+function releaseStreamedAudioSlot(slot) {
+  if (!slot) return;
+  const { element } = slot;
+  try {
+    element.pause();
+    element.removeAttribute('src');
+    element.load();   // lets the decoder and its buffers go
+  } catch { /* gone */ }
+  if (slot.gain) slot.gain.gain.value = 0;
+  slot.owner = null;
+}
+
+// A streamed recording with the part of Phaser's sound API the game uses: play (from the start),
+// pause, resume, stop, setVolume, destroy, isPlaying / isPaused, and 'complete' when a sound that does
+// not loop ends.
+function createStreamedGameSound(scene, key, config = {}) {
+  const listeners = new Map();
+  const sound = {
+    key,
+    streamed: true,
+    loop: !!config.loop,
+    volume: Math.max(0, Number(config.volume ?? 1) || 0),
+    isPlaying: false,
+    isPaused: false,
+    pendingRemove: false,
+    slot: null,
+    on(event, fn) {
+      if (!listeners.has(event)) listeners.set(event, []);
+      listeners.get(event).push(fn);
+      return sound;
+    },
+    once(event, fn) {
+      const wrapped = (...args) => { sound.off(event, wrapped); fn(...args); };
+      wrapped.original = fn;
+      return sound.on(event, wrapped);
+    },
+    off(event, fn) {
+      if (!fn) listeners.delete(event);
+      else listeners.set(event, (listeners.get(event) || []).filter((f) => f !== fn && f.original !== fn));
+      return sound;
+    },
+    emit(event, ...args) {
+      [...(listeners.get(event) || [])].forEach((fn) => fn(...args));
+    },
+    isAudible() {
+      return sound.isPlaying && !sound.pendingRemove && sound.volume > STREAMED_AUDIO_SILENCE
+        && !(typeof document !== 'undefined' && document.hidden);
+    },
+    // the element decodes only while the sound is heard
+    syncElement() {
+      const element = sound.slot?.element;
+      if (!element || sound.slot.owner !== sound) return;
+      if (sound.isAudible()) {
+        if (element.paused) {
+          const started = element.play();
+          if (started && typeof started.catch === 'function') started.catch(() => {});
+        }
+      } else if (!element.paused) element.pause();
+    },
+    applyVolume() {
+      const slot = sound.slot;
+      if (!slot) return;
+      if (slot.gain) slot.gain.gain.value = sound.volume;
+      else slot.element.volume = Math.min(1, sound.volume);
+    },
+    play() {
+      if (sound.pendingRemove) return false;
+      try { sound.slot.element.currentTime = 0; } catch { /* not loaded yet */ }
+      sound.isPlaying = true;
+      sound.isPaused = false;
+      sound.syncElement();
+      return true;
+    },
+    pause() {
+      if (!sound.isPlaying) return false;
+      sound.isPlaying = false;
+      sound.isPaused = true;
+      sound.syncElement();
+      return true;
+    },
+    resume() {
+      if (!sound.isPaused) return false;
+      sound.isPlaying = true;
+      sound.isPaused = false;
+      sound.syncElement();
+      return true;
+    },
+    stop() {
+      if (sound.pendingRemove) return false;
+      sound.isPlaying = false;
+      sound.isPaused = false;
+      sound.syncElement();
+      try { sound.slot.element.currentTime = 0; } catch { /* not loaded yet */ }
+      return true;
+    },
+    setVolume(value) {
+      sound.volume = Math.max(0, Number(value) || 0);
+      sound.applyVolume();
+      sound.syncElement();
+      return sound;
+    },
+    destroy() {
+      if (sound.pendingRemove) return;
+      sound.pendingRemove = true;
+      sound.isPlaying = false;
+      sound.isPaused = false;
+      listeners.clear();
+      const slot = sound.slot;
+      if (slot) {
+        slot.element.removeEventListener('ended', onEnded);
+        slot.element.removeEventListener('error', onError);
+      }
+      releaseStreamedAudioSlot(slot);
+      sound.slot = null;
+      streamedGameSounds.delete(sound);
+      scene?.streamedSounds?.delete(sound);
+    },
+  };
+  const onEnded = () => {
+    if (sound.loop || sound.pendingRemove) return;
+    sound.isPlaying = false;
+    sound.emit('complete', sound);
+  };
+  // (a song that will not load: the jukebox goes on to the next after a moment)
+  const onError = () => {
+    if (sound.loop || sound.pendingRemove || !sound.isPlaying) return;
+    setTimeout(() => { if (!sound.pendingRemove && sound.isPlaying) onEnded(); }, 3000);
+  };
+  sound.slot = takeStreamedAudioSlot(scene, sound);
+  const element = sound.slot.element;
+  element.loop = sound.loop;
+  element.preload = 'auto';
+  element.addEventListener('ended', onEnded);
+  element.addEventListener('error', onError);
+  const file = getGameAudioFile(key);
+  element.src = typeof resolveBundledAssetPath === 'function' ? resolveBundledAssetPath(file) : file;
+  sound.applyVolume();
+  streamedGameSounds.add(sound);
+  if (scene) (scene.streamedSounds ??= new Set()).add(sound);
+  return sound;
+}
+
+// The game's sounds by key, decoded or streamed; a new one, streamed where the browser version
+// streams it.
+function getGameSounds(scene, key) {
+  const sounds = [...(scene?.sound?.getAll?.(key) || [])];
+  scene?.streamedSounds?.forEach((sound) => { if (sound.key === key && !sound.pendingRemove) sounds.push(sound); });
+  return sounds;
+}
+
+function addGameSound(scene, key, config = {}) {
+  return isStreamedGameAudio(key) ? createStreamedGameSound(scene, key, config) : scene.sound.add(key, config);
+}
+
+function isGameAudioReady(scene, key) {
+  return isStreamedGameAudio(key) || !!scene?.cache?.audio?.exists?.(key);
+}
+
+// The browser version lets a decoded effect go a minute after its last sound is gone (fetched again
+// from the browser's cache when it next plays): the dragon boat paddles, thunder, the ice cream van.
+const GAME_EVENT_AUDIO_IDLE_MS = 60000;
+function releaseIdleGameEventAudio(scene, now = Date.now()) {
+  if (globalThis.HEUNG_SHING_CONFIG?.platform !== 'web' || !scene?.cache?.audio) return 0;
+  const lastHeard = (scene.webAudioLastHeard ??= new Map());
+  let released = 0;
+  SFX_TRACKS.forEach(({ key }) => {
+    if (isStreamedGameAudio(key) || !scene.cache.audio.exists(key)) return;
+    if ((scene.sound?.getAll?.(key) || []).some((sound) => !sound.pendingRemove) || !lastHeard.has(key)) {
+      lastHeard.set(key, now);
+      return;
+    }
+    if (now - lastHeard.get(key) < GAME_EVENT_AUDIO_IDLE_MS) return;
+    scene.cache.audio.remove(key);
+    lastHeard.delete(key);
+    released += 1;
+  });
+  return released;
+}
+
 function ensureGameEventAudio(scene, key, callback = null) {
-  if (globalThis.HEUNG_SHING_CONFIG?.platform !== 'web' || scene?.cache?.audio?.exists(key)) return true;
+  if (globalThis.HEUNG_SHING_CONFIG?.platform !== 'web' || isStreamedGameAudio(key) || scene?.cache?.audio?.exists(key)) return true;
   if (!scene?.load) return false;
   const track = SFX_TRACKS.find(track => track.key === key);
   if (!track) return false;
@@ -419,7 +686,9 @@ function changeTrack(direction) {
 // The browser version keeps one song in memory. A song is decoded whole into memory (65-104 MB a
 // song), and every song the jukebox shuffled through stayed there: half an hour in, a phone held some
 // 500 MB of music and closed the game (v6.1.0, Norton: 手機版成日閃退，退回主畫面). The others are let
-// go when a song starts - fetched again (from the browser's cache) if they come round again.
+// go when a song starts - fetched again (from the browser's cache) if they come round again. (Since
+// v6.2.9 the browser version streams its songs, createStreamedGameSound: none is decoded; this stays
+// for a song decoded all the same.)
 function releaseWebMusicExcept(scene, keepKey) {
   if (!scene?.cache?.audio) return 0;
   let released = 0;
@@ -435,7 +704,7 @@ function releaseWebMusicExcept(scene, keepKey) {
 
 function playTrack(trackIndex) {
   if (!activeScene) return;
-  if (globalThis.HEUNG_SHING_CONFIG?.platform === 'web' && !activeScene.cache.audio.exists(MUSIC_TRACKS[trackIndex].key)) {
+  if (globalThis.HEUNG_SHING_CONFIG?.platform === 'web' && !isGameAudioReady(activeScene, MUSIC_TRACKS[trackIndex].key)) {
     const key = MUSIC_TRACKS[trackIndex].key;
     if (activeScene.pendingWebMusic === key) return;
     activeScene.pendingWebMusic = key;
@@ -465,7 +734,8 @@ function playTrack(trackIndex) {
   // 'Loop One': Phaser loops the track natively.
   // 'Loop All' / 'Shuffle': play once, then advance on 'complete'.
   const loopNatively = (musicLoopMode === 'one');
-  activeMusic = activeScene.sound.add(MUSIC_TRACKS[trackIndex].key, {
+  // (the browser version streams it: createStreamedGameSound)
+  activeMusic = addGameSound(activeScene, MUSIC_TRACKS[trackIndex].key, {
     loop: loopNatively,
     volume,
   });
@@ -524,7 +794,9 @@ function startAmbientSoundscape(scene) {
   scene.ambientVolumes = {};
   AMBIENT_TRACKS.forEach((track) => {
     const channel = track.key.replace(/^amb_/, '');
-    const sound = scene.sound.add(track.key, { loop: true, volume: 0 });
+    // (the street and the storm are streamed in the browser version, paused while silent)
+    if (!isGameAudioReady(scene, track.key)) return;
+    const sound = addGameSound(scene, track.key, { loop: true, volume: 0 });
     sound.play();
     scene.ambientSounds[channel] = sound;
     scene.ambientVolumes[channel] = 0;
@@ -536,6 +808,7 @@ function startAmbientSoundscape(scene) {
       if (scene.scene?.isVisible && !scene.scene.isVisible()) return;
       updateAmbientSoundscape(scene);
       updateWeatherEffectsTier(scene);
+      releaseIdleGameEventAudio(scene);
     }, AMBIENT_UPDATE_MS);
   }
 }
@@ -625,7 +898,7 @@ function dragonBoatAudioPlan(run, minute) {
 
 function stopDragonBoatAudio(scene) {
   const sounds=new Set(Object.values(scene?.dragonBoatAudio?.sounds || {}));
-  scene?.sound?.getAll?.('db_music').forEach(sound=>sounds.add(sound));
+  getGameSounds(scene, 'db_music').forEach(sound=>sounds.add(sound));
   sounds.forEach(sound => {
     sound.stop();sound.destroy();
   });
@@ -671,13 +944,13 @@ function updateDragonBoatAudio(scene) {
     const key = 'db_' + channel;
     if (!ensureGameEventAudio(scene, key)) return;
     if(channel==='music') {
-      const matches=(scene.sound.getAll?.(key)||[]).filter(s=>!s.pendingRemove);
+      const matches=getGameSounds(scene, key).filter(s=>!s.pendingRemove);
       const existing=matches.find(s=>s.isPlaying||s.isPaused)||sounds[channel];
       if(existing)sounds[channel]=existing;
       matches.forEach(s=>{if(s!==existing){s.stop();s.destroy();}});
     }
-    if (!sounds[channel] && !simPaused && scene.cache.audio.exists(key)) {
-      sounds[channel] = scene.sound.add(key, {loop:true, volume:0});
+    if (!sounds[channel] && !simPaused && isGameAudioReady(scene, key)) {
+      sounds[channel] = addGameSound(scene, key, {loop:true, volume:0});
       sounds[channel].play();
     }
     const sound = sounds[channel];
@@ -694,7 +967,7 @@ const LION_DANCE_AUDIO_BASE_VOLUME = .55;
 
 function stopLionDanceAudio(scene) {
   const sounds = new Set(scene?.lionDanceAudio?.sound ? [scene.lionDanceAudio.sound] : []);
-  scene?.sound?.getAll?.(LION_DANCE_AUDIO_KEY).forEach(sound => sounds.add(sound));
+  getGameSounds(scene, LION_DANCE_AUDIO_KEY).forEach(sound => sounds.add(sound));
   sounds.forEach(sound => { sound.stop(); sound.destroy(); });
   if (scene) scene.lionDanceAudio = null;
 }
@@ -722,12 +995,12 @@ function updateLionDanceAudio(scene, sources = []) {
   if (!scene.sound || scene.sound.locked) return;
 
   if (!ensureGameEventAudio(scene, LION_DANCE_AUDIO_KEY)) return;
-  const matches = (scene.sound.getAll?.(LION_DANCE_AUDIO_KEY) || []).filter(sound => !sound.pendingRemove);
+  const matches = getGameSounds(scene, LION_DANCE_AUDIO_KEY).filter(sound => !sound.pendingRemove);
   const existing = matches.find(sound => sound.isPlaying || sound.isPaused) || scene.lionDanceAudio?.sound;
   matches.forEach(sound => { if (sound !== existing) { sound.stop(); sound.destroy(); } });
   let sound = existing;
-  if (!sound && !simPaused && scene.cache?.audio?.exists(LION_DANCE_AUDIO_KEY)) {
-    sound = scene.sound.add(LION_DANCE_AUDIO_KEY, { loop: true, volume: 0 });
+  if (!sound && !simPaused && isGameAudioReady(scene, LION_DANCE_AUDIO_KEY)) {
+    sound = addGameSound(scene, LION_DANCE_AUDIO_KEY, { loop: true, volume: 0 });
     sound.play();
   }
   if (!sound) return;

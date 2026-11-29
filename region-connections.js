@@ -277,7 +277,18 @@ function getRegionTransitSummary() {
 
 // Edge roads that leave the map and join the city's network, one connection per run of adjacent
 // edge tiles (the lanes of a carriageway).
+// The edge scan reads a thousand tiles, each road's carriageway band too; a bus at a 區外站 asks for it
+// every frame (isTransportStopOnTile) - on Norton's 屯門, three 區外站, some 8 MB of garbage a second
+// on a phone (2026-11-29: 8x 速度同時出現，就會跳出閃退). Asked again within a second with as many
+// road tiles, the last answer stands.
+const REGION_CONNECTION_REUSE_MS = 1000;
 function detectRegionConnections() {
+  const reuseCount = typeof roadTileCount === 'number' ? roadTileCount : null;
+  const now = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+  if (reuseCount != null && regionConnectionCache.roadCount === reuseCount && regionConnectionCache.at != null
+    && now - regionConnectionCache.at >= 0 && now - regionConnectionCache.at < REGION_CONNECTION_REUSE_MS) {
+    return regionConnectionCache.connections;
+  }
   const roads = [];
   const edges = {
     n: (i) => [0, i],
@@ -296,7 +307,11 @@ function detectRegionConnections() {
   // the road count too: an edge road joins the network only once the roads behind it are built
   const roadCount = typeof roadTileCount === 'number' ? roadTileCount : 0;
   const key = `${roads.join('|')}#${roadCount}`;
-  if (key === regionConnectionCache.key) return regionConnectionCache.connections;
+  if (key === regionConnectionCache.key) {
+    regionConnectionCache.at = now;
+    regionConnectionCache.roadCount = reuseCount;
+    return regionConnectionCache.connections;
+  }
 
   const reachesNetwork = (row, col) => {
     const seen = new Set([row * MAP_WIDTH + col]);
@@ -336,7 +351,7 @@ function detectRegionConnections() {
       run = null;
     }
   });
-  regionConnectionCache = { key, connections };
+  regionConnectionCache = { key, connections, at: now, roadCount: reuseCount };
   return connections;
 }
 
@@ -426,19 +441,49 @@ function addRegionTrafficLoad(addLoad) {
 
 // ── Signs at the edge: 「往觀塘」 ─────────────────────────────────────────────
 
+// The sign's green plate, a picture made once a size: it was a Graphics, and Phaser 3.60 cuts a
+// Graphics' rounded shapes into triangles and lines anew every frame, on screen or not - eight signs
+// on Norton's 屯門 were a good part of the garbage a phone made at 8x (2026-11-29).
+const REGION_SIGN_PLATE_RESOLUTION = 2;
+function regionSignPlateTexture(scene, width, height) {
+  const key = `region_sign_plate_${width}x${height}`;
+  if (scene.textures.exists(key)) return key;
+  const k = REGION_SIGN_PLATE_RESOLUTION;
+  const canvas = document.createElement('canvas');
+  canvas.width = width * k;
+  canvas.height = height * k;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(k, k);
+  const rounded = (x, y, w, h, r) => {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  };
+  ctx.fillStyle = '#1d6e45';
+  rounded(0, 0, width, height, 5);
+  ctx.fill();
+  ctx.strokeStyle = '#f5f4ea';
+  ctx.lineWidth = 3;
+  rounded(2, 2, width - 4, height - 4, 4);
+  ctx.stroke();
+  // (drawn, then added: a canvas texture made empty and refreshed has no mipmaps to show)
+  scene.textures.addCanvas(key, canvas);
+  return key;
+}
+
 function drawRegionConnectionSign(scene, connection) {
   const name = getRegionNeighbourName(connection.neighbour);
   const englishName = getRegionNeighbourName(connection.neighbour, 'en');
   const chinese = t('region.to', { name });
   const english = `To ${englishName}`;
-  const width = Math.max(110, Math.min(240, Math.max(Array.from(chinese).length * 21, english.length * 8.5) + 34));
+  const width = Math.round(Math.max(110, Math.min(240, Math.max(Array.from(chinese).length * 21, english.length * 8.5) + 34)));
   const height = 58;
   const container = scene.add.container(0, 0);
-  const plate = scene.add.graphics();
-  plate.fillStyle(0x1d6e45, 1);
-  plate.fillRoundedRect(-width / 2, -height / 2, width, height, 5);
-  plate.lineStyle(3, 0xf5f4ea, 1);
-  plate.strokeRoundedRect(-width / 2 + 2, -height / 2 + 2, width - 4, height - 4, 4);
+  const plate = scene.add.image(0, 0, regionSignPlateTexture(scene, width, height)).setScale(1 / REGION_SIGN_PLATE_RESOLUTION);
   const englishLabel = scene.add.text(0, -12, english, {
     color: '#ffffff',
     fontFamily: 'Arial Narrow, Helvetica Neue, Arial, sans-serif',

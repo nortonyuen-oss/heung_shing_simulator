@@ -51,6 +51,11 @@
   Object.assign(messages.hk, { original: '下載轉換前原檔' });
   Object.assign(messages.tw, { original: '下載轉換前原檔' });
   Object.assign(messages.ja, { original: '変換前のバックアップを保存' });
+  Object.assign(messages.en, { resumed: 'The page was reloaded; your city has been reopened.',
+    gpuLost: 'The phone took back the graphics memory. Saving and reloading your city…' });
+  Object.assign(messages.hk, { resumed: '頁面重新載入咗，已經幫你接返個城市。', gpuLost: '手機收回咗繪圖記憶體，正在存檔並重新載入城市…' });
+  Object.assign(messages.tw, { resumed: '頁面已重新載入，已為你重新開啟城市。', gpuLost: '手機收回了繪圖記憶體，正在存檔並重新載入城市…' });
+  Object.assign(messages.ja, { resumed: 'ページが再読み込みされたため、都市を開き直しました。', gpuLost: 'グラフィックメモリが解放されました。保存して都市を再読み込みしています…' });
   const playing = () => typeof gameReady !== 'undefined' && gameReady && typeof activeScene !== 'undefined'
     && activeScene && document.getElementById('landing-screen')?.style.display === 'none'
     && !(typeof isTerrainCreatorMode !== 'undefined' && isTerrainCreatorMode)
@@ -176,6 +181,74 @@
     }
     if (elapsed % 60 === 0 && HeungShingStorage.writable) saveGame(true);
   }, 1000);
+  // ── 閃退保護 (Norton 2026-11-29: 手機版還是會閃退) ──────────────────────────────
+  // A phone browser closes a tab whose memory runs short, or takes the game's GPU memory back (the
+  // WebGL context lost: the map never draws again). The city is saved as the tab is hidden, and
+  // before a lost context reloads the page; a tab that opens again in the middle of a city (closed
+  // by the browser, crashed, reloaded) goes back into that city - twice running at most, so a city
+  // this phone cannot open does not loop.
+  const resumeKey = 'heung-shing.resume-city.v1';
+  const readResume = () => { try { return JSON.parse(sessionStorage.getItem(resumeKey) || 'null'); } catch { return null; } };
+  const writeResume = (value) => {
+    try { if (value) sessionStorage.setItem(resumeKey, JSON.stringify(value)); else sessionStorage.removeItem(resumeKey); } catch { /* private mode */ }
+  };
+  const resumableId = () => (playing() && typeof currentSaveId !== 'undefined' && currentSaveId != null
+    && !(typeof isWorldGameActive === 'function' && isWorldGameActive()) ? currentSaveId : null);
+  let resumeSettled = false;
+  root.setInterval(() => {
+    if (!resumeSettled) return;
+    const id = resumableId();
+    const resume = readResume();
+    if (id == null) {
+      // (back at the title on purpose: nothing to go back into)
+      if (resume && document.getElementById('landing-screen')?.style.display !== 'none') writeResume(null);
+      return;
+    }
+    if (!resume || resume.id !== id) writeResume({ id, tries: 0, since: Date.now() });
+    else if (resume.tries && Date.now() - resume.since > 60000) writeResume({ id, tries: 0, since: resume.since });
+  }, 1000);
+  const tryResume = async () => {
+    const resume = readResume();
+    if (!resume?.id || (resume.tries || 0) >= 2 || !HeungShingStorage.writable) {
+      if (resume?.id && (resume.tries || 0) >= 2) writeResume(null);
+      resumeSettled = true;
+      return;
+    }
+    writeResume({ ...resume, tries: (resume.tries || 0) + 1, since: Date.now() });
+    try {
+      if (await loadSaveById(resume.id, activeScene)) {
+        if (typeof hideLandingScreen === 'function') hideLandingScreen();
+        showToast(text('resumed'), 'success');
+      }
+    } catch (error) { console.warn('[Resume]', error); }
+    resumeSettled = true;
+  };
+  const bootWait = root.setInterval(() => {
+    if (typeof gameReady === 'undefined' || !gameReady || typeof activeScene === 'undefined' || !activeScene) return;
+    root.clearInterval(bootWait);
+    HeungShingStorage.initialize().then(tryResume, () => { resumeSettled = true; });
+  }, 500);
+  let lastHiddenSave = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'hidden' || !playing() || !HeungShingStorage.writable) return;
+    if (Date.now() - lastHiddenSave < 20000) return;
+    lastHiddenSave = Date.now();
+    saveGame(true);
+  });
+  let contextLost = false;
+  // (the event does not bubble: heard on the way down to the game's canvas)
+  document.addEventListener('webglcontextlost', (event) => {
+    if (contextLost || !(event.target instanceof HTMLCanvasElement) || event.target !== activeScene?.game?.canvas) return;
+    contextLost = true;
+    const id = resumableId();
+    showToast(text('gpuLost'), 'warning');
+    const reload = () => {
+      if (id != null) writeResume({ id, tries: 0, since: Date.now() });
+      root.location.reload();
+    };
+    Promise.resolve(id != null && HeungShingStorage.writable ? saveGame(true) : null)
+      .catch(() => {}).finally(() => root.setTimeout(reload, 400));
+  }, true);
   const settings = document.querySelector('[data-menu="settings"] .menu-dropdown');
   if (settings && root.caches) {
     const clear = document.createElement('button'); clear.className = 'menu-drop-item'; clear.dataset.platformLabel = 'clear'; clear.textContent = text('clear');

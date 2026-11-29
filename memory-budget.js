@@ -12,7 +12,9 @@ const MEMORY_BUDGET_MB = Object.freeze({
   // the release check's limits, for the game's own use on a phone (a big city, a 懸索橋, day and night)
   // (a big city's day art alone - its buildings, landmarks, roads and props - is ~280 MB, so the
   // textures' share is the bigger one)
-  check: Object.freeze({ textures: 420, heap: 150, total: 500 }),
+  // (sound: what is decoded - the long recordings are streamed; heapPeak: the heap between garbage
+  // collections, as a phone holds it at the top speed - Norton 2026-11-29)
+  check: Object.freeze({ textures: 420, heap: 150, audio: 60, heapPeak: 260, total: 500 }),
   // building night art kept loaded (beyond what is on screen now) / zone building art
   nightTextures: Object.freeze({ low: 64, web: 192, desktop: 640 }),
   zoneTextures: Object.freeze({ low: 112, web: 160, desktop: 192 }),

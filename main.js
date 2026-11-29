@@ -821,7 +821,8 @@ function preload() {
   (globalThis.HEUNG_SHING_CONFIG?.platform === 'web' ? [] : MUSIC_TRACKS).forEach((track) => {
     this.load.audio(track.key, track.file);
   });
-  AMBIENT_TRACKS.forEach((track) => {
+  // (the browser version streams the street and the storm: audio.js isStreamedGameAudio)
+  AMBIENT_TRACKS.filter((track) => !isStreamedGameAudio(track.key)).forEach((track) => {
     this.load.audio(track.key, track.file);
   });
   (globalThis.HEUNG_SHING_CONFIG?.platform === 'web' ? [] : SFX_TRACKS).forEach((track) => {
@@ -2972,6 +2973,8 @@ function createTerrainTileSprite(scene, row, col) {
   const x = pos.x + scene.offsetX;
   const y = pos.y + scene.offsetY + getTerrainTileVisualOffset(row, col, key);
   const tile = scene.make.image({ x, y, key: resolveTileTextureKey(key), add: false });
+  // (its terrain picture, kept: the sea's shimmer asks it of every water tile in view on each step)
+  tile.__terrainTextureKey = resolveTileTextureKey(key);
   tile.vehicleTrackerTerrain = true;
   addToRenderLayer(scene, tile, 'terrainLayer');
   tile.setVisible(false);
@@ -3032,6 +3035,7 @@ function refreshTileSprite(scene, tileRow, tileCol) {
     return;
   }
   sprite.setTexture(baseTextureKey);
+  sprite.__terrainTextureKey = baseTextureKey;
   sprite.setPosition(pos.x + scene.offsetX, pos.y + scene.offsetY + getTerrainTileVisualOffset(tileRow, tileCol, key));
   sprite.setDepth(getTerrainTileDepth(tileRow, tileCol, key, pos.y));
   applyTileVisualStyle(sprite, tileRow, tileCol, key);
@@ -3200,6 +3204,7 @@ function refreshAllTiles(scene) {
     const baseTextureKey = resolveTileTextureKey(key);
     const pos = isoToScreen(col, row);
     sprite.setTexture(baseTextureKey);
+    sprite.__terrainTextureKey = baseTextureKey;
     sprite.setPosition(pos.x + scene.offsetX, pos.y + scene.offsetY + getTerrainTileVisualOffset(row, col, key));
     sprite.setDepth(getTerrainTileDepth(row, col, key, pos.y));
     applyTileVisualStyle(sprite, row, col, key);

@@ -21,10 +21,12 @@ function drawMapEdgeSkirt(scene) {
   graphics.clear();
 
   const halfW = TILE_WIDTH / 2;
-  const face = (color, points) => {
-    graphics.fillStyle(color, 1);
-    graphics.fillPoints(points, true);
-  };
+  // Each face as two triangles, a colour's faces together: Phaser 3.60 draws a Graphics again every
+  // frame, and a filled path is cut into triangles anew each time (earcut, a few arrays a face) -
+  // the skirt alone was a few MB of garbage a second on a phone (2026-11-29). A triangle is drawn
+  // as it is.
+  const faces = { left: [], right: [] };
+  const face = (side, points) => faces[side].push(points);
 
   // A tile's art ends at its base (sprite origin is bottom centre), the side faces running
   // half a tile up from the base to the left and right corners; the skirt continues those
@@ -43,13 +45,13 @@ function drawMapEdgeSkirt(scene) {
     const viewCol = Math.round((u + v) / 2);
     const viewRow = Math.round((v - u) / 2);
     if (viewCol === MAP_WIDTH - 1) {
-      face(MAP_EDGE_SKIRT_COLORS.right, [
+      face('right', [
         { x: x + halfW, y: base - TILE_HEIGHT / 2 }, { x, y: base },
         { x, y: ground }, { x: x + halfW, y: ground - TILE_HEIGHT / 2 },
       ]);
     }
     if (viewRow === MAP_HEIGHT - 1) {
-      face(MAP_EDGE_SKIRT_COLORS.left, [
+      face('left', [
         { x: x - halfW, y: base - TILE_HEIGHT / 2 }, { x, y: base },
         { x, y: ground }, { x: x - halfW, y: ground - TILE_HEIGHT / 2 },
       ]);
@@ -64,6 +66,14 @@ function drawMapEdgeSkirt(scene) {
     drawTile(i, 0);
     drawTile(i, MAP_WIDTH - 1);
   }
+  ['left', 'right'].forEach((side) => {
+    if (!faces[side].length) return;
+    graphics.fillStyle(MAP_EDGE_SKIRT_COLORS[side], 1);
+    faces[side].forEach(([a, b, c, d]) => {
+      graphics.fillTriangle(a.x, a.y, b.x, b.y, c.x, c.y);
+      graphics.fillTriangle(a.x, a.y, c.x, c.y, d.x, d.y);
+    });
+  });
 }
 
 // Edits reach here tile by tile; coalesce them into one redraw a frame.

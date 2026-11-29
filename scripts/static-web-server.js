@@ -20,6 +20,21 @@ http.createServer((request, response) => {
     if (/\bbr\b/.test(request.headers['accept-encoding'] || '') && ['.html', '.js', '.json', '.css'].includes(ext)) {
       body = zlib.brotliCompressSync(body, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 } });
       response.setHeader('Content-Encoding', 'br'); response.setHeader('Vary', 'Accept-Encoding');
+    } else {
+      // byte ranges, as the host serves them: streamed sounds (audio.js createStreamedGameSound)
+      response.setHeader('Accept-Ranges', 'bytes');
+      const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.range || '');
+      if (range && (range[1] || range[2])) {
+        const size = body.length;
+        const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+        const end = range[1] && range[2] ? Math.min(size - 1, Number(range[2])) : size - 1;
+        if (start >= size || start > end) {
+          response.writeHead(416, { 'Content-Range': `bytes */${size}` }); response.end(); return;
+        }
+        response.statusCode = 206;
+        response.setHeader('Content-Range', `bytes ${start}-${end}/${size}`);
+        body = body.subarray(start, end + 1);
+      }
     }
     response.setHeader('Content-Length', body.length); response.end(body);
   } catch { response.writeHead(404, { 'Content-Type': 'text/plain' }); response.end('Not found'); }

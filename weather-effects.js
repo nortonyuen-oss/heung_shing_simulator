@@ -360,10 +360,11 @@ function generateSeaFlowTextures(scene, tier = 'moderate', sunBucket = 0) {
 }
 
 // Only walks the small camera-local set updateTerrainViewportCulling() already
-// maintains (a few hundred tiles at most), so this stays cheap regardless of the
-// 256x256 map size. Re-derives each tile's real key from live game state rather than
-// caching it at tile-creation time, so terraforming a water tile into land (or vice
-// versa) is picked up automatically instead of going stale.
+// maintains (a few hundred tiles at most - two thousand zoomed out), so this stays cheap
+// regardless of the 256x256 map size. Each tile's real picture is the one its sprite was last
+// given (main.js __terrainTextureKey: made, refreshed, the map turned), so terraforming a water
+// tile into land (or back) is picked up; working the key out again for every tile on every step
+// was some 3 MB of garbage a second on a phone (2026-11-29).
 function updateSeaFlowAnimation(scene, time) {
   if (!scene?.activeTerrainSpriteIds?.size || !isSeaFlowEnabled()) return;
   const tier = typeof getSeaStateTier === 'function' ? getSeaStateTier() : 'moderate';
@@ -380,7 +381,7 @@ function updateSeaFlowAnimation(scene, time) {
     const col = id % MAP_WIDTH;
     const tile = getTileSprite(scene, row, col);
     if (!tile) continue;
-    if (resolveTileTextureKey(getTileKey(row, col)) !== SEA_FLOW_BASE_KEY) continue;
+    if ((tile.__terrainTextureKey ?? resolveTileTextureKey(getTileKey(row, col))) !== SEA_FLOW_BASE_KEY) continue;
     const phase = (scene.seaFlowFrame + row + col) % SEA_FLOW_FRAME_COUNT;
     const frameKey = `${SEA_FLOW_BASE_KEY}_flow_${comboKey}_${phase}`;
     if (scene.textures.exists(frameKey) && tile.texture?.key !== frameKey) {

@@ -6,9 +6,14 @@
 //
 // Plays the built browser game (release/web) in a phone-sized Chrome: the 太子 showcase city - the
 // biggest bundled one - with a 懸索橋 over its longest stretch of sea and a 天橋, at speed through
-// several days and nights, the camera moving about the city as a player's does. Samples what the
-// game holds: its textures (the texture manager's sizes, four bytes a pixel and the mip chains) and
-// its JavaScript heap after a garbage collection. Fails when a peak passes the budget.
+// several days and nights, the camera moving about the city as a player's does; then the worst
+// evening (Norton 2026-11-29: 夜晚，架空鐵路，節日，交通，8x 速度同時出現，就會跳出閃退) - night, the
+// 年宵 fair, a typhoon, music and every event sound at once at the top speed - and the ordinary
+// evening after it, a minute on (its event sounds let go). Samples what the game holds: its textures
+// (the texture manager's sizes, four bytes a pixel and the mip chains), its decoded sound (Web Audio
+// buffers: four bytes a sample a channel, whatever the file), its JavaScript heap after a garbage
+// collection, and the heap at its highest between collections (the garbage a phone holds too).
+// Fails when a peak passes the budget.
 //
 // The browser's own share (its processes, the compositor) is not the game's to budget and is not
 // measured: it cannot be read on a phone either.
@@ -58,8 +63,18 @@ function probeInPage() {
     });
   });
   Object.keys(groups).forEach((k) => { groups[k] = Math.round(groups[k]); });
+  // decoded sound held (audio.js streams the long recordings in the browser version)
+  let audio = 0;
+  const audioKeys = [];
+  (s.cache.audio.getKeys?.() || []).forEach((key) => {
+    const buffer = s.cache.audio.get(key);
+    if (!buffer || typeof buffer.length !== 'number' || !buffer.numberOfChannels) return;
+    const mb = (buffer.length * buffer.numberOfChannels * 4) / 1048576;
+    audio += mb;
+    audioKeys.push(`${key}:${Math.round(mb)}`);
+  });
   return {
-    textures: Math.round(total / 1048576), groups, gpuTextures: gpu.count,
+    textures: Math.round(total / 1048576), groups, gpuTextures: gpu.count, audio: Math.round(audio), audioKeys,
     hour: Math.floor((city.timeOfDayMinutes || 0) / 60), day: city.day, sprites: s.children.list.length,
   };
 }
@@ -125,22 +140,34 @@ async function main() {
     });
     console.log(`city: ${setup.buildings} buildings; 懸索橋 ${setup.bridgeTiles} tiles over ${setup.sea} tiles of sea`);
     const samples = [];
-    const peaks = { textures: 0, heap: 0, total: 0 };
+    const peaks = { textures: 0, heap: 0, audio: 0, heapPeak: 0, total: 0 };
     let peakAt = null;
+    // the heap as the page holds it, garbage and all, every quarter second for `ms`
+    const watchHeap = async (ms) => {
+      const until = Date.now() + ms;
+      while (Date.now() < until) {
+        const used = Math.round((await cdp.send('Runtime.getHeapUsage')).usedSize / 1048576);
+        if (used > peaks.heapPeak) peaks.heapPeak = used;
+        await page.waitForTimeout(250);
+      }
+    };
+    const take = async (label) => {
+      await cdp.send('HeapProfiler.collectGarbage');
+      const heap = Math.round((await cdp.send('Runtime.getHeapUsage')).usedSize / 1048576);
+      const p = await page.evaluate(probeInPage);
+      const sample = { t: Math.round((Date.now() - t0) / 1000), label, heap, ...p, total: heap + p.textures + p.audio };
+      samples.push(sample);
+      ['textures', 'heap', 'audio'].forEach((kind) => { if (sample[kind] > peaks[kind]) peaks[kind] = sample[kind]; });
+      if (sample.total > peaks.total) { peaks.total = sample.total; peakAt = sample; }
+      console.log(`  ${String(sample.t).padStart(3)}s ${String(sample.hour).padStart(2)}:00 ${label ? `${label} ` : ''} textures ${sample.textures} MB  sound ${sample.audio} MB  heap ${heap} MB (highest yet ${peaks.heapPeak})  ${JSON.stringify(p.groups)}${p.gpuTextures ? `  (${p.gpuTextures} compressed)` : ''}${label ? `  [${p.audioKeys.join(' ')}]` : ''}`);
+      return sample;
+    };
     const startDay = await page.evaluate(() => city.day + city.month * 31);
     let k = 0;
     // run until DAYS game days have gone by (and two minutes at least, five at most)
     const t0 = Date.now();
     for (;;) {
-      await cdp.send('HeapProfiler.collectGarbage');
-      const heap = Math.round((await cdp.send('Runtime.getHeapUsage')).usedSize / 1048576);
-      const p = await page.evaluate(probeInPage);
-      const sample = { t: Math.round((Date.now() - t0) / 1000), heap, ...p, total: heap + p.textures };
-      samples.push(sample);
-      if (sample.textures > peaks.textures) peaks.textures = sample.textures;
-      if (sample.heap > peaks.heap) peaks.heap = sample.heap;
-      if (sample.total > peaks.total) { peaks.total = sample.total; peakAt = sample; }
-      console.log(`  ${String(sample.t).padStart(3)}s ${String(sample.hour).padStart(2)}:00  textures ${sample.textures} MB  heap ${heap} MB  ${JSON.stringify(p.groups)}${p.gpuTextures ? `  (${p.gpuTextures} compressed)` : ''}`);
+      await take('');
       const days = (await page.evaluate(() => city.day + city.month * 31)) - startDay;
       const elapsed = Date.now() - t0;
       if ((days >= DAYS && elapsed > 120000) || elapsed > 300000) break;
@@ -152,14 +179,41 @@ async function main() {
         centerCameraOnTile(activeScene, r, c);
         activeScene.cameras.main.setZoom([1, 0.6, 1.5, 0.8][k % 4]);
       }, k++);
-      await page.waitForTimeout(10000);
+      await watchHeap(10000);
     }
+    // the worst evening: night, the 年宵 fair, a typhoon, music and every event sound, at the top speed
+    const worst = await page.evaluate(() => {
+      activeScene.sound.unlock?.();
+      activeScene.sound.context?.resume?.();
+      if (typeof setVisualRouteCalibrationTestModeEnabled === 'function') setVisualRouteCalibrationTestModeEnabled(true);
+      const fair = typeof startFestivalEventTest === 'function' && startFestivalEventTest('lunarNewYear', 20 * 60, activeScene, null);
+      activeScene.cameras.main.setZoom(1);
+      city.weather = { ...city.weather, condition: 'typhoon', typhoonStage: 'signal8', rainWarning: 'red', rainfall: 60 };
+      if (typeof playTrack === 'function') playTrack(typeof getFirstGameplayMusicTrackIndex === 'function' ? getFirstGameplayMusicTrackIndex() : 0);
+      if (typeof SFX_TRACKS !== 'undefined') SFX_TRACKS.forEach((track) => ensureGameEventAudio(activeScene, track.key));
+      setGameSpeed(GAME_SPEEDS.FAST);
+      return { fair: !!fair };
+    });
+    for (let i = 0; i < 3; i++) {
+      await watchHeap(10000);
+      await page.evaluate(() => { if (city.timeOfDayMinutes < 19 * 60 || city.timeOfDayMinutes > 23 * 60) city.timeOfDayMinutes = 20 * 60; });
+      await take(`worst evening${worst.fair ? '' : ' (no fair)'}`);
+    }
+    // an ordinary evening, a minute on: the event sounds let go
+    await page.evaluate(() => {
+      city.weather = { ...city.weather, condition: 'clear', typhoonStage: 'none', rainWarning: 'none', rainfall: 0 };
+      city.month = 3;
+      city.timeOfDayMinutes = 21 * 60;
+      setGameSpeed(GAME_SPEEDS.NORMAL);
+    });
+    await watchHeap(70000);
+    await take('ordinary evening after');
     const budget = MEMORY_BUDGET_MB.check;
-    const over = ['textures', 'heap', 'total'].filter((kind) => peaks[kind] > budget[kind]);
+    const over = ['textures', 'heap', 'audio', 'heapPeak', 'total'].filter((kind) => peaks[kind] > budget[kind]);
     const report = { url, setup, budget, peaks, peakAt, samples, errors, ok: over.length === 0 && errors.length === 0 };
     fs.mkdirSync(path.dirname(REPORT), { recursive: true });
     fs.writeFileSync(REPORT, JSON.stringify(report, null, 1));
-    console.log(`peaks: textures ${peaks.textures}/${budget.textures} MB, heap ${peaks.heap}/${budget.heap} MB, total ${peaks.total}/${budget.total} MB`);
+    console.log(`peaks: textures ${peaks.textures}/${budget.textures} MB, sound ${peaks.audio}/${budget.audio} MB, heap ${peaks.heap}/${budget.heap} MB (highest between collections ${peaks.heapPeak}/${budget.heapPeak}), total ${peaks.total}/${budget.total} MB`);
     if (peakAt) console.log(`at the peak (${peakAt.hour}:00): ${JSON.stringify(peakAt.groups)}`);
     if (errors.length) console.log(`page errors: ${errors.slice(0, 5).join(' | ')}`);
     console.log(report.ok ? 'PASS memory budget' : `FAIL memory budget: ${over.join(', ') || 'page errors'} (report: ${path.relative(ROOT, REPORT)})`);

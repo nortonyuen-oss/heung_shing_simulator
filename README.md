@@ -1,6 +1,6 @@
-# 香城模擬器 (Heung Shing Simulator) v6.2.9 — 【天橋底下】
+# 香城模擬器 (Heung Shing Simulator) v6.2.10 — 【天橋底下】
 
-香城模擬器 (Heung Shing Simulator) v6.2.9 — 【天橋底下】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
+香城模擬器 (Heung Shing Simulator) v6.2.10 — 【天橋底下】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
 
 Website and downloads: https://nortonyuen-oss.github.io/heung_shing_simulator/
 
@@ -9,6 +9,10 @@ Read public posts and replies on the website; sign in to GitHub to confirm a new
 post or reply. Website messages are tracked with the `website-feedback` issue label.
 
 ![The Heung Shing skyline at night, zoomed out: dense lights, the airport and the harbour](docs/assets/gameplay/nightSkyline.webp)
+
+## New in v6.2.10
+
+A big city runs lighter and faster on a phone, at top speed above all. The game now draws only what is on screen: in a large city at night over a third of what it drew each frame was off screen, which cost time and left garbage for the browser to clear. In a test on an emulated phone the frame rate nearly doubled and the garbage made at top speed fell by about a third. Festival decorations are held at half resolution on a phone, as night lights already are (the Lunar New Year fair from 120 MB to 30 MB), the dragon boat paddles and the ice cream van now stream, and the thunder is mono. The worst evening (night, a festival, a typhoon and every sound at top speed) went from 392 to 313 MB on most phones, and from 606 to 474 MB on older phones without compressed textures.
 
 ## New in v6.2.9
 

@@ -1,3 +1,29 @@
+# Heung Shing Simulator v6.2.10 — 【天橋底下】
+
+- 廣東話／台灣中文：【天橋底下】
+- English: 【Under the Flyover】
+- 日本語：【高架の下で】
+
+## 手機大城市更順、更慳記憶體
+
+- **只畫畫面入面嘅嘢**：以前大城市夜晚每幀要畫嘅物件有三成幾喺畫面外，照樣要計算，又產生大量記憶體垃圾。依家主鏡頭只畫睇得到嘅部分。模擬手機測試：每幀畫嘅物件 3633 → 2596，畫面由每秒 4 格升到 7 格，8x 速度產生嘅垃圾少咗約三分之一。
+- **少咗每幀嘅垃圾**：深度排序、輕鐵路軌高度同平交道、郵輪碼頭、夜晚郊區暗化，唔再每幀新建一大堆臨時資料。
+- **手機節日裝飾半解像度**：好似夜景燈光咁，手機上嘅節日裝飾用一半解像度，年宵市場由 120 MB 減到 30 MB，放大睇都清楚。
+- **聲音**：龍舟扒艇聲同雪糕車音樂改為邊播邊解；行雷聲轉單聲道（原本兩聲道一樣，聽落冇分別）。
+- 最壞情況（夜晚、節日、打風、所有聲音、最高速度）：一般手機 392 → 313 MB；冇壓縮貼圖嘅舊手機 606 → 474 MB。
+
+**台灣中文：** 大城市在手機上更流暢、更省記憶體。過去大城市夜間每格畫面要處理的物件有三成多在畫面外，仍要計算並產生大量記憶體垃圾；現在主鏡頭只繪製看得見的部分。模擬手機測試：每格繪製物件 3633 → 2596，畫面由每秒 4 格升至 7 格，最高速度產生的垃圾減少約三分之一。深度排序、輕鐵軌道高度與平交道、郵輪碼頭、夜間郊區暗化不再每格建立大量暫存資料。手機上的節日裝飾改用一半解析度（如同夜景燈光），年宵市場由 120 MB 降至 30 MB。龍舟划槳聲與雪糕車音樂改為串流播放，雷聲改為單聲道。最壞情況（夜晚、節日、颱風、所有聲音、最高速度）：一般手機 392 → 313 MB，沒有壓縮貼圖的舊手機 606 → 474 MB。
+
+**English:** A big city runs lighter and faster on a phone. Over a third of what the game drew each frame in a large city at night was off screen, still costing time and leaving garbage for the browser to clear; the main camera now draws only what it shows. On an emulated phone: 3,633 objects drawn a frame became 2,596, the frame rate went from 4 to 7, and top speed made about a third less garbage. The depth sort, the light rail's track heights and level crossings, the cruise terminals and the darker nights away from the city no longer make a pile of temporary data every frame. Festival decorations are held at half resolution on a phone, as night lights are (the Lunar New Year fair 120 MB to 30 MB). The dragon boat paddles and the ice cream van stream; the thunder is mono (its two channels were identical). The worst evening (night, a festival, a typhoon and every sound at top speed): 392 to 313 MB on most phones, 606 to 474 MB on older phones without compressed textures.
+
+**日本語:** スマートフォンで大きな都市がより軽く、なめらかに。夜の大都市では毎フレーム描く物の3割以上が画面外にあり、それでも計算されてメモリのゴミを生んでいました。メインカメラは見えている部分だけを描くように。スマートフォンのエミュレーションで、毎フレームの描画数 3633 → 2596、フレームレート 4 → 7、最高速度時のゴミは約3分の1減。深度ソート、軽鉄の線路の高さと踏切、クルーズ埠頭、郊外の暗い夜は毎フレーム大量の一時データを作らなくなりました。祭りの飾りはスマートフォンでは夜景の明かりと同じく半分の解像度に（旧正月の花市 120 MB → 30 MB）。ドラゴンボートの櫂の音とアイスクリーム車の音楽はストリーミング、雷はモノラルに（左右が同じ音だったため）。最悪の夜（夜・祭り・台風・すべての音・最高速度）：一般的なスマートフォン 392 → 313 MB、圧縮テクスチャ非対応の旧機種 606 → 474 MB。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.2.9 — 【天橋底下】
 
 - 廣東話／台灣中文：【天橋底下】

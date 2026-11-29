@@ -1,3 +1,30 @@
+# Heung Shing Simulator v6.2.9 — 【天橋底下】
+
+- 廣東話／台灣中文：【天橋底下】
+- English: 【Under the Flyover】
+- 日本語：【高架の下で】
+
+## 高架跨海、手機大城市夜晚更穩定
+
+- **高架跨海、跨路軌**：地鐵同輕鐵嘅高架可以跨海（避風塘、碼頭泊位附近同海濱除外），亦可以跨過對方嘅地面路軌同電車路。跨路軌要高過對方兩層，路軌上面唔起橋墩；船同郵輪喺高架下面穿過。
+- **手機版慳記憶體**：網頁版嘅長聲音（音樂、街道聲、打風聲、龍舟音樂、鑼鼓）改為邊播邊解，唔再成首解壓放入記憶體，播完嘅活動音效一分鐘後釋放。地鐵、輕鐵嘅圖用到先載，車站燈光到夜晚先載。8x 速度時產生嘅垃圾少咗近四成。
+  - 屯門大城市夜晚＋年宵：貼圖 719 → 441 MB，聲音 114 → 10 MB
+  - 最壞情況（夜晚、年宵、打風、音樂、所有活動聲、最高速度）：720 → 384 MB
+- **修正**：手機上高架站要等 40 秒以上先出現、列車喺半空行，依家幾秒就畫好。
+- **閃退保護（網頁版）**：收埋分頁時自動存檔；手機收回繪圖記憶體時，先存檔再自動重新載入；頁面重新載入後自動接返玩緊嘅城市。
+
+**台灣中文：** 地鐵與輕鐵的高架可跨海（避風塘、碼頭泊位附近與海濱除外），也可跨越對方的地面軌道與電車軌道：跨軌道時要高出兩層，軌道上不設橋墩，船隻與郵輪可在高架下通過。手機版大幅節省記憶體：網頁版的長音訊（音樂、街道聲、颱風聲、龍舟音樂、鑼鼓）改為串流播放，不再整首解壓，活動音效播完一分鐘後釋放；地鐵、輕鐵圖像用到才載入，車站燈光入夜才載入；最高速度時產生的記憶體垃圾減少近四成。修正手機上高架車站要等 40 秒以上才出現、列車懸空行駛的問題。網頁版新增閃退保護：切換分頁時自動存檔，手機收回繪圖記憶體時先存檔再重新載入，頁面重新載入後自動回到進行中的城市。
+
+**English:** Metro and light rail viaducts now cross the sea (not a typhoon shelter, a ferry pier's berths or the harbour front) and each other's ground track, tram track included: a viaduct over the other railway runs two levels above it with no pier on its track, and boats and cruise ships pass underneath. A big city at night on a phone holds far less memory: the browser version streams its long recordings (music, the street and typhoon beds, the dragon boat music, the drums) instead of decoding them whole and lets event sounds go a minute after they finish; metro and light rail pictures load only as they are needed, station lights at dusk; and top speed makes nearly 40% less garbage. Fixed: on a busy phone a 高架站 could take 40 seconds or more to appear, its trains running on thin air. Crash protection in the browser version: it saves when its tab is hidden, saves and reloads if the phone takes back its graphics memory, and goes back into your city when the page reloads.
+
+**日本語:** 地下鉄と軽鉄の高架が海を越え（避風塘・フェリー桟橋付近・海沿いを除く）、相手の地上線路や路面電車の線路もまたげるように：線路の上は2階分高く、線路上には橋脚を立てません。船やクルーズ船は高架の下を通ります。スマートフォンで大きな都市の夜もメモリを大幅に節約：ブラウザー版の長い音声（音楽・街の音・台風の音・ドラゴンボートの音楽・銅鑼）はストリーミング再生になり、イベント効果音は終了1分後に解放。地下鉄・軽鉄の画像は必要な分だけ、駅の明かりは夕方に読み込み、最高速度時のガベージも約4割減。混雑したスマートフォンで高架駅の表示に40秒以上かかり列車が宙に浮いていた不具合を修正。ブラウザー版のクラッシュ対策：タブを隠すと自動保存、グラフィックメモリが回収されると保存して再読み込み、ページ再読み込み後はプレイ中の都市に自動で戻ります。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.2.8 — 【天橋底下】
 
 - 廣東話／台灣中文：【天橋底下】

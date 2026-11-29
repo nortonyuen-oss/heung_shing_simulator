@@ -37,7 +37,7 @@ node --check save.js
 Norton, 2026-11-28: a phone browser closed the game after a while of play - the game held ~1.2 GB
 (building night art, a suspension bridge's cables). The game's own memory on a phone must stay
 within `MEMORY_BUDGET_MB.check` in `memory-budget.js`: **textures 420 MB, JavaScript heap 150 MB,
-500 MB together**.
+decoded sound 60 MB, 500 MB together; the heap between garbage collections 260 MB**.
 
 ```bash
 npm run build:web
@@ -45,8 +45,12 @@ npm run test:memory
 ```
 
 It plays the built browser game in a phone-sized Chrome: the 太子 showcase city with a 懸索橋 over
-its longest stretch of sea, at speed through several days and nights, the camera moving about.
-It prints each sample (textures by kind, the heap after a garbage collection) and the peaks, and
+its longest stretch of sea, at speed through several days and nights, the camera moving about; then
+the worst evening (Norton 2026-11-29, the phone closed the game with all of these on together):
+night, the 年宵 fair, a typhoon, music and every event sound at the top speed, and an ordinary
+evening a minute after (the event sounds let go).
+It prints each sample (textures by kind, decoded sound, the heap after a garbage collection and its
+highest between collections) and the peaks, and
 writes `.data/memory-check/report.json`. A FAIL blocks the release: look at the kind that grew
 (`buildingNight`, `bridges`, `festivals`, `zoneBuildings`...) and fix it, or - only with Norton's
 say-so - change the budget.

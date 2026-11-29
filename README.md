@@ -1,6 +1,6 @@
-# 香城模擬器 (Heung Shing Simulator) v6.2.8 — 【天橋底下】
+# 香城模擬器 (Heung Shing Simulator) v6.2.9 — 【天橋底下】
 
-香城模擬器 (Heung Shing Simulator) v6.2.8 — 【天橋底下】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
+香城模擬器 (Heung Shing Simulator) v6.2.9 — 【天橋底下】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
 
 Website and downloads: https://nortonyuen-oss.github.io/heung_shing_simulator/
 
@@ -9,6 +9,10 @@ Read public posts and replies on the website; sign in to GitHub to confirm a new
 post or reply. Website messages are tracked with the `website-feedback` issue label.
 
 ![The Heung Shing skyline at night, zoomed out: dense lights, the airport and the harbour](docs/assets/gameplay/nightSkyline.webp)
+
+## New in v6.2.9
+
+Metro and light rail viaducts now cross the sea (not a typhoon shelter, a ferry pier's berths or the harbour front) and each other's ground track, tram track included: a viaduct over the other railway runs two levels above it, with no pier on its track, and boats and cruise ships pass underneath. A big city at night on a phone holds far less memory: in the browser version long recordings (music, the street and typhoon beds, the dragon boat music, the drums) now stream instead of being decoded whole, metro and light rail pictures load only as they are needed, and the game makes much less garbage at top speed. On a busy phone a 高架站 could take 40 seconds or more to appear, its trains running on thin air; it now appears in a few seconds. The browser version also saves when its tab is hidden, saves and reloads if the phone takes back its graphics memory, and goes back into your city when the page reloads.
 
 ## New in v6.2.8
 

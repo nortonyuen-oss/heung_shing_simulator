@@ -52,10 +52,10 @@
   Object.assign(messages.tw, { original: '下載轉換前原檔' });
   Object.assign(messages.ja, { original: '変換前のバックアップを保存' });
   Object.assign(messages.en, { resumed: 'The page was reloaded; your city has been reopened.',
-    gpuLost: 'The phone took back the graphics memory. Saving and reloading your city…' });
-  Object.assign(messages.hk, { resumed: '頁面重新載入咗，已經幫你接返個城市。', gpuLost: '手機收回咗繪圖記憶體，正在存檔並重新載入城市…' });
-  Object.assign(messages.tw, { resumed: '頁面已重新載入，已為你重新開啟城市。', gpuLost: '手機收回了繪圖記憶體，正在存檔並重新載入城市…' });
-  Object.assign(messages.ja, { resumed: 'ページが再読み込みされたため、都市を開き直しました。', gpuLost: 'グラフィックメモリが解放されました。保存して都市を再読み込みしています…' });
+    gpuLost: 'Graphics stopped responding. Saving and reopening in compatibility mode…' });
+  Object.assign(messages.hk, { resumed: '頁面重新載入咗，已經幫你接返個城市。', gpuLost: '繪圖暫時用唔到，正在存檔並以相容模式重新開啟…' });
+  Object.assign(messages.tw, { resumed: '頁面已重新載入，已為你重新開啟城市。', gpuLost: '繪圖暫時無法使用，正在存檔並以相容模式重新開啟…' });
+  Object.assign(messages.ja, { resumed: 'ページが再読み込みされたため、都市を開き直しました。', gpuLost: '描画が停止しました。保存して互換モードで開き直しています…' });
   const playing = () => typeof gameReady !== 'undefined' && gameReady && typeof activeScene !== 'undefined'
     && activeScene && document.getElementById('landing-screen')?.style.display === 'none'
     && !(typeof isTerrainCreatorMode !== 'undefined' && isTerrainCreatorMode)
@@ -238,16 +238,24 @@
   let contextLost = false;
   // (the event does not bubble: heard on the way down to the game's canvas)
   document.addEventListener('webglcontextlost', (event) => {
-    if (contextLost || !(event.target instanceof HTMLCanvasElement) || event.target !== activeScene?.game?.canvas) return;
+    const gameCanvas = activeScene?.game?.canvas || document.querySelector('#game-container canvas');
+    if (contextLost || !(event.target instanceof HTMLCanvasElement) || event.target !== gameCanvas) return;
     contextLost = true;
-    const id = resumableId();
     showToast(text('gpuLost'), 'warning');
-    const reload = () => {
-      if (id != null) writeResume({ id, tries: 0, since: Date.now() });
-      root.location.reload();
+    const recover = async () => {
+      // An unsaved new city needs a regular save to obtain a resumable slot.
+      // Reloading the same failed WebGL renderer caused repeated reloads on iOS.
+      if (playing() && HeungShingStorage.writable) await saveGame();
     };
-    Promise.resolve(id != null && HeungShingStorage.writable ? saveGame(true) : null)
-      .catch(() => {}).finally(() => root.setTimeout(reload, 400));
+    const reload = () => {
+      const id = resumableId();
+      if (id != null) writeResume({ id, tries: 0, since: Date.now() });
+      try { sessionStorage.setItem(GAME_RENDERER_SESSION_KEY, 'canvas'); } catch { /* URL also carries the recovery choice. */ }
+      const url = new URL(root.location.href);
+      url.searchParams.set('renderer', 'canvas');
+      root.location.replace(url.href);
+    };
+    recover().catch(() => {}).finally(() => root.setTimeout(reload, 400));
   }, true);
   const settings = document.querySelector('[data-menu="settings"] .menu-dropdown');
   if (settings && root.caches) {

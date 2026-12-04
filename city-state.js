@@ -275,6 +275,8 @@ const city = {
   },
   citizenActivityDigest: null,
   showDistrictSigns: true,
+  showBusStopSigns: true,
+  busStopSignStyle: 'kmb',
   districtSigns: [],
   aiNews: {
     headline: '',
@@ -488,6 +490,8 @@ function resetGameState() {
   };
   city.citizenActivityDigest = null;
   city.showDistrictSigns = true;
+  city.showBusStopSigns = true;
+  city.busStopSignStyle = 'kmb';
   city.districtSigns = [];
   city.aiNews = {
     headline: '',
@@ -884,6 +888,8 @@ function normalizeCityFinanceState() {
     ? city.citizenActivityDigest
     : null;
   city.showDistrictSigns = city.showDistrictSigns !== false;
+  city.showBusStopSigns = city.showBusStopSigns !== false;
+  city.busStopSignStyle = city.busStopSignStyle === 'citybus' ? 'citybus' : 'kmb';
   if (!isNormalizedCityStateObject(city.districtSigns)) {
     const seenDistrictSignIds = new Set();
     city.districtSigns = rememberNormalizedCityStateObject((Array.isArray(city.districtSigns) ? city.districtSigns : [])

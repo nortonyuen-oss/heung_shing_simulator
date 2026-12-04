@@ -80,7 +80,9 @@ function mobileSelectTool(tool) {
   if (tool !== 'typhoon-shelter' && typeof closeTyphoonShelterPanel === 'function' && typeof typhoonShelterSelectedId !== 'undefined' && typhoonShelterSelectedId) closeTyphoonShelterPanel();
   mobileCancelBuild();
   mobileMode = tool;
-  if (typeof isTransportModeActive !== 'undefined' && isTransportModeActive) setTransportModeActive(false);
+  // Bus construction belongs to the same Transport Mode as route planning.
+  // Other tools return to city mode; closing a panel keeps the map's mode.
+  if (typeof setTransportModeActive === 'function') setTransportModeActive(TOUCH_BUS_TOOLS.includes(tool));
   // The desktop selection has no ownership of the draft; this merely keeps profile switching tidy.
   selectedTool = tool;
   // the shelter outline goes with its tool (it is drawn while the tool is in use)
@@ -331,6 +333,9 @@ function mobileOpenPage(page, category = null) {
   mobileReleaseNative();
   mobilePanelHistory = category ? [{ page, category: null }] : [];
   mobileCancelBuild();
+  if (typeof setTransportModeActive === 'function' && (page === 'transport' || page === 'build')) {
+    setTransportModeActive(page === 'transport');
+  }
   activeScene?.mapTouchInput?.controller.cancelAll('panel');
   document.getElementById('inspect-panel').style.display = 'none';
   mobilePage = page;
@@ -421,6 +426,7 @@ function mobileRequestNativeClose(key) {
 }
 function mobileShowNative(key) {
   if (key === 'council' && !isCouncilMeetingUnlocked()) { showToast(t('legislative.windowLocked'), 'warning'); return; }
+  if (key.startsWith('transport-') && typeof setTransportModeActive === 'function') setTransportModeActive(true);
   mobileNativeConfig(key)?.open();
 }
 function mobileBack() {
@@ -548,10 +554,11 @@ function mobileRenderPage() {
     if (typeof updateViewMenu === 'function') updateViewMenu();
     body.innerHTML = `<h3>${mobileText('file')}</h3><div class="m-list">${rows.map(([action, key, icon]) => mobileRow(`data-mobile-menu="${action}"`, mobileText(key), '', icon)).join('')}${mobileRow('data-mobile-action="rename"', mobileText('rename'), '', '✏️')}</div>
       <h3>${mobileText('settings')}</h3><div class="m-list">${mobileRow('data-mobile-native="jukebox"', t('jukebox.title'), '', '🎵')}${mobileRow('data-mobile-native="roads"', t('roadTileSet.windowTitle'), '', '🛣️')}${dialogs.map(([action, key, icon]) => mobileRow(`data-mobile-dialog="${action}"`, document.querySelector(`[data-menu-action="${action}"]`)?.textContent || t(key), '', icon)).join('')}</div>
-      <h3>${mobileText('display')}</h3><div class="m-list">${['district-signs', 'weather-effects', 'dynamic-lighting', 'building-lights', 'night-brightness', 'night-remote-darkness', 'sea-flow', 'vessel-wakes', 'shore-reflections', 'yulan-night-tint', 'auto-replace-plants', 'festivals', 'transport-expansion', 'attract-mode'].map((key) => {
+      <h3>${mobileText('display')}</h3><div class="m-list">${['district-signs', 'bus-stop-signs', 'weather-effects', 'dynamic-lighting', 'building-lights', 'night-brightness', 'night-remote-darkness', 'sea-flow', 'vessel-wakes', 'shore-reflections', 'yulan-night-tint', 'auto-replace-plants', 'festivals', 'transport-expansion', 'attract-mode'].map((key) => {
         const source = document.getElementById(`menu-${key}`);
         return source ? mobileRow(`data-mobile-setting="toggle-${key}" aria-pressed="${source.classList.contains('menu-checked')}"`, source.textContent.trim(), '', source.classList.contains('menu-checked') ? '✓' : '○') : '';
       }).join('')}${mobileRow(`data-mobile-setting="toggle-mobile-ticker" aria-pressed="${isMobileTickerEnabled()}"`, mobileText('showTicker'), '', isMobileTickerEnabled() ? '✓' : '○')}</div>
+      <label>${t('menu.busStopSignStyle')} <select data-mobile-bus-stop-sign-style>${['kmb', 'citybus'].map(style => `<option value="${style}" ${getBusStopSignStyle() === style ? 'selected' : ''}>${t(`transport.busStopSigns.style.${style}`)}</option>`).join('')}</select></label>
       <label>${mobileText('language')} <select data-mobile-language>${Object.entries(LANGUAGES).map(([key, label]) => `<option value="${key}" ${getCurrentLanguage() === key ? 'selected' : ''}>${label}</option>`).join('')}</select></label>
       <label>${mobileText('profile')} ${mobileProfileSelect()}</label><p>${mobileText('beta')}</p>`;
   } else if (mobilePage === 'manage') {
@@ -765,6 +772,7 @@ function setupMobileUi() {
     if (event.target.id === 'mobile-speed') setSimSpeed(Number(event.target.value));
     if (event.target.matches('[data-mobile-profile]')) setUiProfilePreference(event.target.value);
     if (event.target.matches('[data-mobile-language]')) setLanguage(event.target.value);
+    if (event.target.matches('[data-mobile-bus-stop-sign-style]')) setBusStopSignStyle(event.target.value);
   });
   // Reachable from the existing desktop Settings menu (not shown on the landing screen itself).
   const desktopSetting = document.createElement('label');

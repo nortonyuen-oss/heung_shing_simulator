@@ -40,6 +40,9 @@ function setupMenuBar() {
   });
 
   document.addEventListener('click', closeAllMenus);
+  document.getElementById('menu-bus-stop-sign-style')?.addEventListener('change', (event) => {
+    setBusStopSignStyle(event.target.value);
+  });
 
   // ── Dropdown item actions ──────────────────────────────────────────────────
   topBar.addEventListener('click', (e) => {
@@ -167,6 +170,11 @@ function handleMenuAction(action) {
       }
       if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
       updateViewMenu();
+      break;
+    case 'toggle-bus-stop-signs':
+      setBusStopSignsVisible(!areBusStopSignsVisible());
+      if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
+      updateSettingsMenu();
       break;
     case 'toggle-weather-effects':
       if (typeof setWeatherEffectsEnabled === 'function') {
@@ -401,6 +409,10 @@ function populateNewsMenu() {
 // ── Settings menu ─────────────────────────────────────────────────────────────
 
 function updateSettingsMenu() {
+  const busStopStyleSelect = document.getElementById('menu-bus-stop-sign-style');
+  if (busStopStyleSelect && typeof getBusStopSignStyle === 'function') busStopStyleSelect.value = getBusStopSignStyle();
+  document.getElementById('menu-bus-stop-signs')
+    ?.classList.toggle('menu-checked', typeof areBusStopSignsVisible === 'function' && areBusStopSignsVisible());
   if (typeof updateRoadTileSetControls === 'function') updateRoadTileSetControls();
   document.getElementById('menu-auto-replace-plants')
     ?.classList.toggle('menu-checked', !!city.autoReplacePowerPlants);

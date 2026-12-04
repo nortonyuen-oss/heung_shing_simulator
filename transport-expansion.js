@@ -981,8 +981,8 @@ function isTransportStopPresent(stop) {
 }
 
 // §15 auto-naming: a stop with no player-chosen name is labelled after its
-// district (a nearby district sign, or else one of the 18 auto-scattered
-// HK districts, per city-districts.js) plus a template suffix - a compass
+// district (a nearby district sign, a real locality, or a seeded district
+// for fictional terrain, per city-districts.js). Fictional names add a compass
 // direction picked from the stop's real position relative to that district's
 // centre, "碼頭" only when the stop is actually near water, and the other
 // templates picked deterministically (per stop.id, stable across reloads)
@@ -992,6 +992,9 @@ function getTransportStopAutoName(stop) {
   if (!stop || typeof getDistrictNameForTile !== 'function') return null;
   const district = getDistrictNameForTile(stop.row, stop.col);
   if (!district) return null;
+  // Real localities already have a real name; do not invent a "New Town" or
+  // "Plaza" on top of it. Custom names and player district signs still win.
+  if (district.sourceId?.startsWith('real:')) return { zh: district.zhRoot, en: district.en };
   const random = typeof createRandom === 'function' ? createRandom(`transport-stop-name:${stop.id}`) : Math.random;
 
   const dRow = stop.row - district.center.row;

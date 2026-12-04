@@ -1739,16 +1739,24 @@ function refreshTransportStopInspectorBody(root) {
   root.querySelector('[data-transport-inspector-body]').innerHTML = rows + routesLabel + routeChips + actions;
 }
 
+let transportStopRenamePending = false;
 async function renameTransportStopPrompt(stopId) {
+  if (transportStopRenamePending) return;
   const stop = typeof getTransportStopById === 'function' ? getTransportStopById(stopId) : null;
   if (!stop) return;
-  const input = await showTextPromptDialog(t('transport.stopInspector.renamePrompt'), stop.name || '');
-  if (input === null) return;
-  renameTransportStop(stopId, input);
-  refreshTransportInspector();
-  refreshTransportUi();
-  if (typeof invalidateTransportVisuals === 'function') invalidateTransportVisuals(activeScene);
-  if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
+  const editingCity = city;
+  transportStopRenamePending = true;
+  try {
+    const input = await showTextPromptDialog(t('transport.stopInspector.renamePrompt'), stop.name || '', { maxLength: 60 });
+    if (input === null || city !== editingCity || getTransportStopById(stopId) !== stop || !isTransportStopPresent(stop)) return;
+    renameTransportStop(stopId, input);
+    refreshTransportInspector();
+    refreshTransportUi();
+    if (typeof invalidateTransportVisuals === 'function') invalidateTransportVisuals(activeScene);
+    if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
+  } finally {
+    transportStopRenamePending = false;
+  }
 }
 
 function resetTransportUiForCityChange() {

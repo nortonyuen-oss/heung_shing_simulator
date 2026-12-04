@@ -97,3 +97,79 @@ test('a district sign overrides the base HK district for tiles within its radius
   const outside = context.getDistrictNameForTile(200, 200);
   assert.equal(outside.sourceId.startsWith('base:'), true);
 });
+
+function createRealDistrictsVm(overrides = {}) {
+  const context = createDistrictsVm(overrides);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'hk-district-maps.js'), 'utf8'), context);
+  return context;
+}
+
+test('all 24 real map presets have researched localities in their own map coordinates', () => {
+  const context = createRealDistrictsVm();
+  const maps = vm.runInContext('HK_DISTRICT_MAPS', context);
+  assert.equal(maps.length, 24);
+  for (const map of maps) {
+    context.currentSeed = `hk-district:${map.id}:v1`;
+    const districts = context.getBaseCityDistricts();
+    assert.ok(districts.length >= 3, `${map.id} needs local locality coverage`);
+    for (const district of districts) {
+      assert.ok(district.sourceId.startsWith('real:'));
+      assert.equal(context.getDistrictNameForTile(district.row, district.col).zh, district.zh);
+    }
+  }
+});
+
+test('opposite sides of Victoria Harbour have their real names, including legacy saves', () => {
+  const context = createRealDistrictsVm({ currentSeed: 'hk-district:victoria-harbour:v1' });
+  const names = context.getBaseCityDistricts();
+  const central = names.find((entry) => entry.zh === '中環');
+  const tst = names.find((entry) => entry.zh === '尖沙咀');
+  assert.ok(central.row > tst.row);
+  assert.equal(context.getDistrictNameForTile(central.row, central.col).zh, '中環');
+  assert.equal(context.getDistrictNameForTile(tst.row, tst.col).zh, '尖沙咀');
+  assert.ok(!names.some((entry) => entry.zh === '元朗區'));
+});
+
+test('real naming follows geography rather than city seed and invalidates on a source change', () => {
+  const context = createRealDistrictsVm({ currentTerrainMetadata: { features: ['hk-district:sha-tin'] } });
+  const original = JSON.stringify(context.getBaseCityDistricts());
+  context.currentSeed = 'another-seed';
+  assert.equal(JSON.stringify(context.getBaseCityDistricts()), original);
+  context.currentTerrainMetadata = { features: ['hk-district:tai-po'] };
+  assert.notEqual(JSON.stringify(context.getBaseCityDistricts()), original);
+  assert.ok(context.getBaseCityDistricts().some((entry) => entry.zh === '大埔墟'));
+  context.currentTerrainMetadata = { features: ['original-terrain'] };
+  assert.equal(context.getBaseCityDistricts().length, 18);
+  assert.ok(context.getBaseCityDistricts().every((entry) => entry.zh.endsWith('區')));
+});
+
+test('all eight sampled-terrain orientations keep names on the corresponding terrain tile', () => {
+  const context = createRealDistrictsVm();
+  const locality = { zh: 'test', en: 'test', e: 1810, n: -810 };
+  const expected = [[40, 90], [165, 40], [215, 165], [90, 215], [40, 165], [165, 215], [215, 90], [90, 40]];
+  for (let index = 0; index < 8; index++) {
+    const point = context.projectHkLocalityToTile(locality, { westE: 0, northN: 0, turns: index % 4, mirror: index >= 4 });
+    assert.deepEqual([point.row, point.col], expected[index]);
+  }
+});
+
+test('an isolated real window uses the nearest real locality without random district fallback', () => {
+  const context = createRealDistrictsVm({ currentTerrainMetadata: { features: ['hk-sample:10,10,0'] } });
+  assert.equal(context.getBaseCityDistricts().length, 0);
+  assert.ok(context.getDistrictNameForTile(128, 128).sourceId.startsWith('real:'));
+});
+
+test('a player sign still overrides real geography', () => {
+  const context = createRealDistrictsVm({
+    currentSeed: 'hk-district:sha-tin:v1',
+    getDistrictSignForTile: () => ({ id: 'custom', name: '新名字', englishName: 'New name', row: 128, col: 128 }),
+  });
+  assert.equal(context.getDistrictNameForTile(128, 128).sourceId, 'sign:custom');
+});
+
+test('a fictional map stays random even when its player-entered seed resembles a preset id', () => {
+  const context = createRealDistrictsVm({ currentSeed: 'hk-district:sha-tin:v1',
+    currentTerrainMetadata: { profileType: 'hk-any', features: ['original-terrain'] } });
+  assert.equal(context.getBaseCityDistricts().length, 18);
+  assert.ok(context.getBaseCityDistricts().every((entry) => !entry.sourceId));
+});

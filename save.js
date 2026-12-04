@@ -755,6 +755,7 @@ function buildSavePayload({ autosave = false, manualSaveId = currentSaveId } = {
       mapWidth:      MAP_WIDTH,
       mapHeight:     MAP_HEIGHT,
       seed:          currentSeed,
+      terrainMetadata: typeof currentTerrainMetadata === 'undefined' ? null : currentTerrainMetadata,
       roadTileSetId: typeof getCurrentRoadTileSetId === 'function'
         ? getCurrentRoadTileSetId()
         : ROAD_TILE_SET_DEFAULT_ID,
@@ -1525,6 +1526,12 @@ function applySaveData(scene, save) {
 
   // Restore terrain
   currentSeed = save.seed ?? currentSeed;
+  // Never carry a previous city's real-world reference into a loaded fictional map.
+  currentTerrainMetadata = save.terrainMetadata && typeof save.terrainMetadata === 'object'
+    ? { profileType: String(save.terrainMetadata.profileType || 'custom'), seed: currentSeed,
+      generatorVersion: Number(save.terrainMetadata.generatorVersion) || 3,
+      features: Array.isArray(save.terrainMetadata.features) ? save.terrainMetadata.features.filter((entry) => typeof entry === 'string') : [] }
+    : null;
   if (typeof setRoadTileSet === 'function') {
     // No stored set: the save predates the field, when every city used the classic tiles.
     setRoadTileSet(save.roadTileSetId ?? 'classic', { refresh: false });

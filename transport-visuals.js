@@ -9,6 +9,7 @@
 const TRANSPORT_VISUAL_CONFIG = Object.freeze({
   maxManagedVehicles: 48,
   zoomMin: 1.0,   // the same as the ambient traffic (TRAFFIC_VISUAL_CONFIG)
+  busStopSignZoomMin: 1.0,
   overlayRefreshMs: 200,
   // §1 restore: fraction of a stop-adjacent leg spent easing rather than at
   // cruise speed - OpenTTD-style slow-in/slow-out around a dwell, purely a
@@ -95,6 +96,11 @@ function clearTransportStopLabels(state) {
   if (state?.stopLabels) state.stopLabels.length = 0;
 }
 
+function clearBusStopSigns(state) {
+  state?.busStopSigns?.root.remove();
+  if (state) state.busStopSigns = null;
+}
+
 function clearTransportVisuals(scene, options = {}) {
   const state = scene?.transportVisualState;
   if (!state) return;
@@ -106,8 +112,217 @@ function clearTransportVisuals(scene, options = {}) {
     state.routeGraphic?.clear?.();
   }
   clearTransportStopLabels(state);
+  clearBusStopSigns(state);
   state.dirty = true;
   state.lastOverlaySignature = '';
+}
+
+// Screen-space signs sit above the WebGL buildings, like OpenTTD's station
+// labels. DOM buttons also stay legible when zoomed out and work with touch.
+function areBusStopSignsVisible() {
+  return typeof city !== 'undefined' && city.showBusStopSigns !== false;
+}
+
+function getBusStopSignStyle() {
+  return typeof city !== 'undefined' && city.busStopSignStyle === 'citybus' ? 'citybus' : 'kmb';
+}
+
+function setBusStopSignStyle(style) {
+  city.busStopSignStyle = style === 'citybus' ? 'citybus' : 'kmb';
+  const scene = typeof activeScene !== 'undefined' ? activeScene : null;
+  const signs = scene?.transportVisualState?.busStopSigns;
+  if (signs) { signs.viewKey = ''; signs.nextRefresh = -Infinity; }
+  if (typeof updateSettingsMenu === 'function') updateSettingsMenu();
+  if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
+}
+
+function setBusStopSignsVisible(visible) {
+  city.showBusStopSigns = visible !== false;
+  const scene = typeof activeScene !== 'undefined' ? activeScene : null;
+  const signs = scene?.transportVisualState?.busStopSigns;
+  if (signs) {
+    signs.viewKey = '';
+    signs.nextRefresh = -Infinity;
+    if (!city.showBusStopSigns) clearBusStopSigns(scene.transportVisualState);
+  }
+}
+
+function getBusStopSignRouteCode(route) {
+  const name = String(route.name || '').trim();
+  return name.match(/(?:^|[^A-Za-z0-9])([A-Za-z]{0,3}\d{1,4}[A-Za-z]{0,2})(?=$|[^A-Za-z0-9])/)?.[1] || name;
+}
+
+function getBusStopSignScreenPoint(scene, stop, canvasRect) {
+  const camera = scene.cameras.main;
+  const point = getTileFaceGeometry(stop.row, stop.col, scene.offsetX, scene.offsetY).center;
+  const origin = mapCameraOrigin(camera);
+  return {
+    x: canvasRect.left + ((camera.x || 0) + origin.x + (point.x - camera.scrollX - origin.x) * camera.zoom) * canvasRect.width / scene.scale.width,
+    y: canvasRect.top + ((camera.y || 0) + origin.y + (point.y - camera.scrollY - origin.y) * camera.zoom) * canvasRect.height / scene.scale.height,
+  };
+}
+
+function getBusStopSignViewport(canvasRect) {
+  const bounds = { left: canvasRect.left, right: canvasRect.right, top: canvasRect.top, bottom: canvasRect.bottom };
+  if (typeof isTouchUiProfile !== 'function' || !isTouchUiProfile()) return bounds;
+  const mobile = document.getElementById('mobile-ui');
+  if (!mobile || mobile.hidden) return bounds;
+  const header = mobile.querySelector('.m-top');
+  if (header) {
+    const padding = getComputedStyle(header);
+    bounds.left += Number.parseFloat(padding.paddingLeft) || 0;
+    bounds.right -= Number.parseFloat(padding.paddingRight) || 0;
+  }
+  for (const selector of ['.m-top', '.m-ticker']) {
+    const rect = mobile.querySelector(selector)?.getBoundingClientRect();
+    if (rect?.width && rect.height) bounds.top = Math.max(bounds.top, rect.bottom + 6);
+  }
+  for (const selector of ['.m-nav', '#mobile-route-picker']) {
+    const rect = mobile.querySelector(selector)?.getBoundingClientRect();
+    if (rect?.width && rect.height) bounds.bottom = Math.min(bounds.bottom, rect.top - 6);
+  }
+  return bounds;
+}
+
+function createBusStopSignOverlay(state) {
+  const root = document.createElement('div');
+  root.id = 'bus-stop-signs';
+  root.addEventListener('pointerdown', (event) => event.stopPropagation());
+  root.addEventListener('pointerup', (event) => event.stopPropagation());
+  root.addEventListener('dblclick', (event) => event.stopPropagation());
+  root.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-stop-id]');
+    if (!button) return;
+    event.stopPropagation();
+    const stop = getTransportStopById(button.dataset.stopId);
+    if (!stop || !isTransportStopPresent(stop)) return;
+    if (button.dataset.action === 'pick' && isTransportRoutePicking()) {
+      handleTransportRouteMapClick(stop.row, stop.col);
+    } else if (button.dataset.action === 'rename') {
+      renameTransportStopPrompt(stop.id).catch((error) => console.warn('[Bus stop sign rename]', error));
+    }
+  });
+  document.body.appendChild(root);
+  state.busStopSigns = { root, entries: new Map(), stops: [], routes: [], nextRefresh: -Infinity, viewKey: '' };
+  return state.busStopSigns;
+}
+
+function updateBusStopSigns(scene, state, time) {
+  if (typeof document === 'undefined') return;
+  const visible = typeof isTransportModeActive !== 'undefined' && isTransportModeActive
+    && areBusStopSignsVisible() && !(typeof isTerrainCreatorMode !== 'undefined' && isTerrainCreatorMode)
+    && scene.cameras.main.zoom >= TRANSPORT_VISUAL_CONFIG.busStopSignZoomMin
+    && scene.sys?.isVisible() !== false;
+  if (!visible) {
+    // Release old painted layers when zooming out or leaving Transport Mode.
+    // Returning to the map builds signs from the current stops and camera.
+    clearBusStopSigns(state);
+    return;
+  }
+  const signs = state.busStopSigns || createBusStopSignOverlay(state);
+  signs.root.hidden = false;
+  const refresh = time >= signs.nextRefresh;
+  if (refresh) {
+    signs.stops = listTransportStopSites(); // includes unserved stops while creating the first route
+    signs.routes = getTransportExpansionState().routes;
+    signs.nextRefresh = time + 200;
+  }
+  const camera = scene.cameras.main;
+  const rect = scene.game.canvas.getBoundingClientRect();
+  const mobileLayout = typeof isTouchUiProfile === 'function' && isTouchUiProfile()
+    ? document.getElementById('mobile-ui')?.className : '';
+  const viewKey = [camera.scrollX, camera.scrollY, camera.zoom, mapRotation, rect.left, rect.top, rect.width, rect.height, scene.offsetX, scene.offsetY, mobileLayout].join(':');
+  if (!refresh && signs.viewKey === viewKey) return;
+  signs.viewKey = viewKey;
+  const labelViewport = getBusStopSignViewport(rect);
+  const selectedIds = getTransportRouteEditorStopIds();
+  const picking = isTransportRoutePicking();
+  const style = getBusStopSignStyle();
+  const signHeight = style === 'citybus' ? 128 : 123;
+  const liveIds = new Set();
+  const boxes = [];
+  const servingRoutes = new Map();
+  for (const route of signs.routes) for (const id of route.stopIds || []) {
+    if (!servingRoutes.has(id)) servingRoutes.set(id, []);
+    servingRoutes.get(id).push(route);
+  }
+  for (const stop of signs.stops) {
+    const point = getBusStopSignScreenPoint(scene, stop, rect);
+    if (point.x < rect.left || point.x > rect.right || point.y < rect.top || point.y > rect.bottom) continue;
+    liveIds.add(stop.id);
+    let entry = signs.entries.get(stop.id);
+    if (!entry) {
+      const element = document.createElement('div');
+      element.className = 'bus-stop-sign';
+      const leader = document.createElement('i');
+      leader.className = 'bus-stop-sign-leader';
+      leader.setAttribute('aria-hidden', 'true');
+      const flag = document.createElement('button');
+      flag.type = 'button'; flag.className = 'bus-stop-flag';
+      flag.dataset.action = 'pick'; flag.dataset.stopId = stop.id;
+      const nameplate = document.createElement('button');
+      nameplate.type = 'button'; nameplate.className = 'bus-stop-nameplate';
+      nameplate.dataset.action = 'rename'; nameplate.dataset.stopId = stop.id;
+      element.append(leader, flag, nameplate);
+      signs.root.appendChild(element);
+      entry = { element, leader, flag, nameplate, signature: '' };
+      signs.entries.set(stop.id, entry);
+    }
+    const name = getTransportStopDisplayName(stop);
+    const auto = stop.name ? null : getTransportStopAutoName(stop);
+    const english = auto && auto.en !== name ? auto.en : '';
+    const routes = servingRoutes.get(stop.id) || [];
+    const codes = routes.map(getBusStopSignRouteCode);
+    const selected = selectedIds.indexOf(stop.id);
+    const signature = JSON.stringify([name, english, codes, selected, picking, style, getCurrentLanguage()]);
+    if (entry.signature !== signature) {
+      entry.element.dataset.style = style;
+      entry.element.style.setProperty('--bus-stop-sign-height', `${signHeight}px`);
+      const escape = transportEscapeHtml;
+      const cells = codes.length > 4 ? [...codes.slice(0, 3), `+${codes.length - 3}`] : codes;
+      const slots = cells.length ? [...cells] : ['—'];
+      // Real flags retain their empty route cells: two rows on the circle,
+      // three on the upright Citybus board, with the stop name above them.
+      while (slots.length < (style === 'citybus' ? 6 : 4)) slots.push('');
+      entry.flag.innerHTML = (style === 'citybus'
+        ? '<span class="bus-stop-brand bus-stop-citybus-brand" aria-hidden="true"><i></i><span>城巴 <small>Citybus</small></span></span>'
+        : '<span class="bus-stop-brand" aria-hidden="true">KMB</span>')
+        + `<span class="bus-stop-route-grid" aria-hidden="true">${slots.map((code) => `<span${code.length > 3 ? ' class="is-long-route"' : ''}>${escape(code)}</span>`).join('')}</span>`
+        + (style === 'kmb' ? `<span class="bus-stop-flag-locality" aria-hidden="true">${escape(name)}</span>` : '')
+        + (selected >= 0 ? `<b class="bus-stop-selection">${selected + 1}</b>` : '');
+      entry.flag.title = `${name}\n${routes.map((route) => route.name).join(' · ')}${picking ? `\n${t('transport.busStopSigns.pick')}` : ''}`;
+      entry.flag.setAttribute('aria-label', entry.flag.title);
+      entry.flag.tabIndex = picking ? 0 : -1;
+      if (picking) entry.flag.setAttribute('aria-pressed', String(selected >= 0));
+      else entry.flag.removeAttribute('aria-pressed');
+      entry.nameplate.innerHTML = `<strong>${escape(name)}</strong>${english ? `<small>${escape(english)}</small>` : ''}<span class="bus-stop-edit" aria-hidden="true">✎</span>`;
+      entry.nameplate.title = `${name} — ${t('transport.busStopSigns.rename')}`;
+      entry.nameplate.setAttribute('aria-label', entry.nameplate.title);
+      entry.element.classList.toggle('is-selected', selected >= 0);
+      entry.element.classList.toggle('is-picking', picking);
+      entry.signature = signature;
+    }
+    // Stagger nearby boards, retaining a leader to their exact stop tile.
+    let left = Math.max(labelViewport.left, Math.min(labelViewport.right - 112, point.x - 56));
+    let top = labelViewport.top;
+    for (let level = 0; level < 4; level++) {
+      const candidate = Math.max(labelViewport.top, Math.min(labelViewport.bottom - signHeight,
+        point.y - signHeight - 12 - level * (signHeight + 6)));
+      top = candidate;
+      if (!boxes.some((box) => left < box.left + 114 && left + 114 > box.left && top < box.top + box.height && top + signHeight + 4 > box.top)) break;
+    }
+    boxes.push({ left, top, height: signHeight + 4 });
+    // Ordinary positioning repaints both the old and new rectangles. A moving
+    // filtered/translated wrapper can retain old pixels in WebKit (322424).
+    entry.element.style.left = `${left}px`;
+    entry.element.style.top = `${top}px`;
+    const dx = point.x - left - 56, dy = point.y - top - signHeight;
+    entry.leader.style.height = `${Math.hypot(dx, dy)}px`;
+    entry.leader.style.transform = `rotate(${Math.atan2(dy, dx) - Math.PI / 2}rad)`;
+  }
+  for (const [id, entry] of signs.entries) if (!liveIds.has(id)) {
+    entry.element.remove(); signs.entries.delete(id);
+  }
 }
 
 function invalidateTransportVisuals(scene, clear = false) {
@@ -584,6 +799,7 @@ function updateTransportVisuals(time, delta) {
   const scene = this;
   const state = getTransportVisualState(scene);
   if (!state || !scene?.cameras?.main) return;
+  updateBusStopSigns(scene, state, time);
   const routeEntries = typeof getTransportRoutesForVisuals === 'function'
     ? getTransportRoutesForVisuals()
     : [];

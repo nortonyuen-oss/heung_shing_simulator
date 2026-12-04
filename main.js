@@ -741,7 +741,7 @@ function getBuildingSubLabel(type, levelOrWealthTier) {
 let mapData = createFilledTypedMap(Uint8Array, GROUND);
 
 const config = {
-  type: Phaser.AUTO,
+  type: getGameRendererPreference() === 'canvas' ? Phaser.CANVAS : Phaser.AUTO,
   parent: 'game-container',
   backgroundColor: '#87ceeb',
   render: {

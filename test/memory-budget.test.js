@@ -33,6 +33,16 @@ test('a texture is counted by the picture it holds: four bytes a pixel, a third 
   assert.equal(bytes({ source: [{ width: 1024, height: 512, image: { width: 512, height: 256 } }] }), 512 * 256 * 4 * 4 / 3);
 });
 
+test('web graphics recovery selects Canvas for the current tab, with an explicit URL override', () => {
+  const globals = { HEUNG_SHING_CONFIG: { platform: 'web' }, URLSearchParams,
+    sessionStorage: { getItem: () => 'canvas' } };
+  assert.equal(load(globals)('getGameRendererPreference()'), 'canvas');
+  assert.equal(load({ ...globals, location: { search: '?renderer=auto' } })('getGameRendererPreference()'), 'auto');
+  assert.equal(load({ ...globals, location: { search: '?renderer=canvas' } })('getGameRendererPreference()'), 'canvas');
+  assert.equal(load({ ...globals, HEUNG_SHING_CONFIG: { platform: 'desktop' } })('getGameRendererPreference()'), 'auto');
+  assert.equal(load({ ...globals, sessionStorage: { getItem() { throw Error('blocked'); } } })('getGameRendererPreference()'), 'auto');
+});
+
 test('the release check budget is the 500 MB Norton set, and the check is wired into the release steps', () => {
   const { MEMORY_BUDGET_MB } = require('../memory-budget.js');
   assert.equal(MEMORY_BUDGET_MB.check.total, 500);

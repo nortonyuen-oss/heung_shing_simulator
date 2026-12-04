@@ -24,6 +24,21 @@ const MEMORY_BUDGET_MB = Object.freeze({
 
 let memoryProfileCache = null;
 
+// Canvas is a recovery path for browsers that repeatedly lose their WebGL
+// context. Keep the choice in this tab only; a desktop app keeps its renderer.
+const GAME_RENDERER_SESSION_KEY = 'heung-shing.renderer.v1';
+
+function getGameRendererPreference() {
+  if (globalThis.HEUNG_SHING_CONFIG?.platform !== 'web') return 'auto';
+  try {
+    const choice = new URLSearchParams(globalThis.location?.search || '').get('renderer');
+    if (choice === 'canvas' || choice === 'auto') return choice;
+    return globalThis.sessionStorage?.getItem(GAME_RENDERER_SESSION_KEY) === 'canvas' ? 'canvas' : 'auto';
+  } catch {
+    return 'auto';
+  }
+}
+
 function getMemoryProfile() {
   if (memoryProfileCache) return memoryProfileCache;
   const config = globalThis.HEUNG_SHING_CONFIG;
@@ -63,5 +78,6 @@ function estimateTextureBytes(texture) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { MEMORY_BUDGET_MB, getMemoryProfile, getMemoryBudgetBytes, estimateTextureBytes };
+  module.exports = { MEMORY_BUDGET_MB, getMemoryProfile, getMemoryBudgetBytes, estimateTextureBytes,
+    GAME_RENDERER_SESSION_KEY, getGameRendererPreference };
 }

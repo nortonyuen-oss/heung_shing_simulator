@@ -2704,6 +2704,46 @@
       white-space: nowrap;
     }
 
+    /* Transport station labels stay readable above every map building. */
+    #bus-stop-signs { position:fixed; inset:0; z-index:8; overflow:hidden; pointer-events:none; }
+    #bus-stop-signs[hidden], body:not(.transport-mode) #bus-stop-signs { display:none; }
+    .bus-stop-sign { position:absolute; top:0; left:0; width:112px; height:var(--bus-stop-sign-height,123px); }
+    .bus-stop-sign:hover, .bus-stop-sign:focus-within { z-index:2; }
+    .bus-stop-sign button { position:absolute; box-sizing:border-box; padding:0; margin:0; cursor:pointer; pointer-events:auto; touch-action:manipulation; font-family:inherit; -webkit-tap-highlight-color:transparent; box-shadow:0 2px 3px #0008; }
+    .bus-stop-sign .bus-stop-flag { cursor:default; }
+    .bus-stop-sign.is-picking .bus-stop-flag { cursor:pointer; }
+    /* Photo references and estimated proportions: docs/real-map-localities.md. */
+    .bus-stop-flag { top:0; left:14px; width:84px; height:84px; border:2px solid #821520; border-radius:50%; background:#bd202b; color:white; display:block; }
+    .bus-stop-brand { position:absolute; top:8px; left:0; right:0; font:bold italic 9px/11px Arial,sans-serif; letter-spacing:.8px; text-align:center; }
+    .bus-stop-route-grid { position:absolute; top:19px; left:50%; transform:translateX(-50%); box-sizing:border-box; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); width:63px; height:40px; background:#fffcef; color:#171717; border:1px solid #72121a; }
+    .bus-stop-route-grid > span { min-width:0; font:bold 14px/18px 'Arial Narrow',Arial,sans-serif; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center; border:.5px solid #b4b1a6; }
+    .bus-stop-route-grid > span.is-long-route { font-size:11px; letter-spacing:-.25px; }
+    .bus-stop-flag-locality { position:absolute; top:63px; left:50%; transform:translateX(-50%); width:52px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:bold 8px/10px Arial,sans-serif; text-align:center; }
+    .bus-stop-sign[data-style="kmb"] .bus-stop-flag::after { content:''; position:absolute; top:100%; left:50%; width:2px; height:10px; background:#c9c9c0; transform:translateX(-50%); }
+    .bus-stop-nameplate { top:92px; left:0; width:112px; height:31px; border:1px solid #f4ead2; border-top:4px solid #bd202b; background:#292c29; color:#fffaf0; text-align:left; padding:2px 14px 2px 5px !important; border-radius:2px; }
+    .bus-stop-nameplate strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; font-weight:700; line-height:13px; }
+    .bus-stop-nameplate small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:7px/8px Arial,sans-serif; text-transform:uppercase; }
+    .bus-stop-edit { position:absolute; right:3px; top:6px; color:#f5dfae; font-size:11px; }
+    .bus-stop-sign-leader { position:absolute; top:var(--bus-stop-sign-height,123px); left:55px; width:2px; background:#f3e8d0; border-left:1px solid #343c36; transform-origin:50% 0; }
+    .bus-stop-sign button:hover, .bus-stop-sign button:focus-visible { outline:2px solid #fff0a6; outline-offset:2px; }
+    .bus-stop-sign.is-selected .bus-stop-flag { outline:3px solid #ffd54f; outline-offset:2px; }
+    .bus-stop-sign[data-style="citybus"] .bus-stop-flag { left:24px; width:64px; height:128px; border-radius:3px; border-color:#17447f; background:#ffdc27; color:#123c79; }
+    .bus-stop-citybus-brand { top:4px; display:flex; justify-content:center; align-items:center; gap:3px; font-style:normal; letter-spacing:0; }
+    .bus-stop-citybus-brand i { width:13px; height:13px; border-radius:50%; background:conic-gradient(from 45deg,transparent 0 80deg,#d82f38 80deg 360deg); }
+    .bus-stop-citybus-brand small { display:block; font:italic bold 8px/9px Arial,sans-serif; }
+    .bus-stop-sign[data-style="citybus"] .bus-stop-route-grid { top:52px; width:54px; height:68px; grid-template-rows:repeat(3,minmax(0,1fr)); background:#ffdc27; border-color:#173e75; }
+    .bus-stop-sign[data-style="citybus"] .bus-stop-route-grid > span { background:#173e75; color:#fff; border-color:#ffdc27; font-size:13px; line-height:21px; }
+    .bus-stop-sign[data-style="citybus"] .bus-stop-route-grid > span.is-long-route { font-size:10px; }
+    .bus-stop-sign[data-style="citybus"] .bus-stop-nameplate { top:27px; left:26px; width:60px; height:24px; padding:1px 9px 1px 3px !important; background:#ffdc27; color:#123c79; border:0; border-bottom:1px solid #173e75; border-radius:0; }
+    .bus-stop-sign[data-style="citybus"] .bus-stop-nameplate strong { font-size:9px; line-height:11px; }
+    .bus-stop-sign[data-style="citybus"] .bus-stop-nameplate small { font-size:6px; line-height:7px; }
+    .bus-stop-sign[data-style="citybus"] .bus-stop-edit { right:1px; top:4px; color:#123c79; font-size:9px; }
+    .bus-stop-sign[data-style="citybus"] .bus-stop-sign-leader { background:#ffdc27; border-color:#173e75; }
+    .bus-stop-sign.is-selected[data-style="citybus"] .bus-stop-flag { outline-color:#69e3ff; }
+    .bus-stop-style-setting { flex-direction:column; align-items:stretch !important; gap:5px; }
+    .bus-stop-style-setting select { font:inherit; padding:5px; border:1px solid var(--ui-border); border-radius:4px; background:#fff; color:var(--ui-text); }
+    .bus-stop-selection { position:absolute; top:-5px; right:-8px; min-width:17px; height:17px; border-radius:50%; background:#ffd54f; color:#222; font:bold 11px/17px Arial,sans-serif; }
+
     /* ── HUD (top-right) ──────────────────────────────────────────────────── */
 
     #hud {
@@ -6877,6 +6917,14 @@
       <div class="menu-item" data-menu="settings">
         <button class="menu-btn" data-i18n="menu.settings">Settings</button>
         <div class="menu-dropdown">
+          <button class="menu-drop-item" data-menu-action="toggle-bus-stop-signs" id="menu-bus-stop-signs" data-i18n="menu.showBusStopSigns">Bus stop signs in Transport Mode</button>
+          <div class="menu-drop-slider menu-no-close bus-stop-style-setting">
+            <label for="menu-bus-stop-sign-style" data-i18n="menu.busStopSignStyle">Bus stop sign design</label>
+            <select id="menu-bus-stop-sign-style">
+              <option value="kmb" data-i18n="transport.busStopSigns.style.kmb">KMB · red circle</option>
+              <option value="citybus" data-i18n="transport.busStopSigns.style.citybus">Citybus · yellow rectangle</option>
+            </select>
+          </div>
           <button class="menu-drop-item" data-menu-action="open-road-tile-set" data-i18n="menu.roadTileSet">Road Tile Set…</button>
           <button class="menu-drop-item" data-menu-action="toggle-auto-replace-plants" id="menu-auto-replace-plants" data-i18n="menu.autoReplacePowerPlants">Auto-replace aged power plants</button>
           <button class="menu-drop-item" data-menu-action="open-ai-news-settings" id="menu-ai-news" data-i18n="menu.aiNews">AI News…</button>

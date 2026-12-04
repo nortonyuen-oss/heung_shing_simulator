@@ -467,7 +467,9 @@ function setupLandingScreen() {
       if (roadTileSetSelect) roadTileSetSelect.value = ROAD_TILE_SET_DEFAULT_ID;
     }
     renderSetupScreen();
-    if (mode === 'newCity') {
+    // On iOS, opening the keyboard here also resizes the GPU canvas while
+    // terrain previews are being prepared. Let touch players pick a map first.
+    if (mode === 'newCity' && !(typeof isTouchUiProfile === 'function' && isTouchUiProfile())) {
       nameInput.focus();
       nameInput.select();
     }

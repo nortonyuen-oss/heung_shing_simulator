@@ -1323,7 +1323,9 @@ function registerVehicleTrackingSprite(entity, type, options = {}) {
   sprite.setInteractive({ cursor: 'pointer' });
   sprite.on('pointerdown', (pointer) => {
     const inspectActive = typeof selectedTool !== 'undefined' && selectedTool === 'inspect';
-    const transportActive = typeof isTransportModeActive !== 'undefined' && isTransportModeActive;
+    // (on a phone Transport Mode means a bus tool is drafting: only the inspect tool tracks)
+    const transportActive = typeof isTransportModeActive !== 'undefined' && isTransportModeActive
+      && !(typeof isTouchUiProfile === 'function' && isTouchUiProfile());
     if (!inspectActive && !transportActive && options.always !== true) return;
     pointer?.event?.stopPropagation?.();
     openVehicleTrackingWindow(type, entity.id, pointer);

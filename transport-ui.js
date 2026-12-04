@@ -1460,7 +1460,9 @@ function refreshTransportModeHeader() {
 // map/camera and city simulation are untouched (unlike terrain-editor-mode,
 // nothing here pauses the sim or stops the clock). Mirrors
 // setTerrainEditorUiActive()'s body-class + window-cleanup shape.
-function setTransportModeActive(active) {
+// explainLocked: entering the mode while the company is locked opens the routes window, which
+// says why. The phone's Transport page lists that window itself, so phone navigation passes false.
+function setTransportModeActive(active, { explainLocked = true } = {}) {
   const next = !!active;
   if (isTransportModeActive === next) return;
   isTransportModeActive = next;
@@ -1500,7 +1502,7 @@ function setTransportModeActive(active) {
   refreshTransportChecklist();
   refreshTransportToolHint();
   // not switched on yet, or not unlocked: the routes window says why and how
-  if (next) {
+  if (next && explainLocked) {
     const state = getTransportExpansionState();
     if (!state.enabled || !state.unlocked) openTransportPanel('routes');
   }

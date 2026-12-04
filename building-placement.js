@@ -295,9 +295,11 @@ function placeSpriteBuilding(scene, row, col, key, options = {}) {
       && isVisualRouteCalibrationInputCaptured(scene)) return;
     // §10: in Transport Mode, clicking a depot opens its Depot window with
     // any tool active - except the bus-depot tool itself, whose click still
-    // means "rotate this depot".
+    // means "rotate this depot". Not from a finger: a phone's bus tools take
+    // their taps through the touch controller, and its 車隊 row opens depots.
     if (
       typeof isTransportModeActive !== 'undefined' && isTransportModeActive
+      && !(typeof isTouchUiProfile === 'function' && isTouchUiProfile())
       && selectedTool !== 'bus-depot'
       && buildingData[getTileId(building.mapRow, building.mapCol)]?.type === 'bus_depot'
       && typeof openTransportDepotWindowFor === 'function'

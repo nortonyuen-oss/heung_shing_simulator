@@ -397,6 +397,8 @@ function createManagedTransportVehicle(scene, route, runtime, model, vehicleId, 
   sprite.setInteractive({ cursor: 'pointer' });
   sprite.on('pointerdown', (pointer) => {
     if (typeof isTransportModeActive === 'undefined' || !isTransportModeActive) return;
+    // (a phone's taps belong to its touch controller and bus tools)
+    if (typeof isTouchUiProfile === 'function' && isTouchUiProfile()) return;
     if (typeof openTransportVehicleInspector === 'function') openTransportVehicleInspector(vehicleId, pointer);
   });
   const badge = scene.add.text(0, 0, String(lineNumber), {

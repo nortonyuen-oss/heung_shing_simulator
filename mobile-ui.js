@@ -82,7 +82,7 @@ function mobileSelectTool(tool) {
   mobileMode = tool;
   // Bus construction belongs to the same Transport Mode as route planning.
   // Other tools return to city mode; closing a panel keeps the map's mode.
-  if (typeof setTransportModeActive === 'function') setTransportModeActive(TOUCH_BUS_TOOLS.includes(tool));
+  if (typeof setTransportModeActive === 'function') setTransportModeActive(TOUCH_BUS_TOOLS.includes(tool), { explainLocked: false });
   // The desktop selection has no ownership of the draft; this merely keeps profile switching tidy.
   selectedTool = tool;
   // the shelter outline goes with its tool (it is drawn while the tool is in use)
@@ -334,7 +334,8 @@ function mobileOpenPage(page, category = null) {
   mobilePanelHistory = category ? [{ page, category: null }] : [];
   mobileCancelBuild();
   if (typeof setTransportModeActive === 'function' && (page === 'transport' || page === 'build')) {
-    setTransportModeActive(page === 'transport');
+    // (a locked company must not cover this page with its routes window: the page lists it)
+    setTransportModeActive(page === 'transport', { explainLocked: false });
   }
   activeScene?.mapTouchInput?.controller.cancelAll('panel');
   document.getElementById('inspect-panel').style.display = 'none';
@@ -426,7 +427,7 @@ function mobileRequestNativeClose(key) {
 }
 function mobileShowNative(key) {
   if (key === 'council' && !isCouncilMeetingUnlocked()) { showToast(t('legislative.windowLocked'), 'warning'); return; }
-  if (key.startsWith('transport-') && typeof setTransportModeActive === 'function') setTransportModeActive(true);
+  if (key.startsWith('transport-') && typeof setTransportModeActive === 'function') setTransportModeActive(true, { explainLocked: false });
   mobileNativeConfig(key)?.open();
 }
 function mobileBack() {

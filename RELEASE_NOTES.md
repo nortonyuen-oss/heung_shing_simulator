@@ -1,3 +1,33 @@
+# Heung Shing Simulator v6.2.11 — 【天橋底下】
+
+- 廣東話／台灣中文：【天橋底下】
+- English: 【Under the Flyover】
+- 日本語：【高架の下で】
+
+## 新巴士站牌、實景地圖用真實地名
+
+- **巴士站牌**：交通模式每個巴士站都有站牌，兩款任揀（設定 → 巴士站牌款式，跟城市儲存）：
+  - 九巴：紅色圓牌、白色路線框，下面黑底站名板
+  - 城巴：黃色長方形直牌，藍底白字路線格，黃底藍字站名
+  - 顯示途經嘅路線編號，超過四條以「+N」顯示；擋喺高樓後面都睇到，引線指住實際車站。
+  - 編輯路線時撳路線牌就加入／移除呢個站；撳站名板改名（留空恢復預設名）。
+  - 可以喺「設定 → 交通模式顯示巴士站牌」（手機：更多 → 顯示）關閉；地圖縮細到 1x 以下會自動收埋。
+- **實景地圖用真實地名**：24 張實景預設、香港實景隨機地圖同香港全境，改用地政總署 212 個真實地方／屋邨名稱同座標。維港兩岸圖有中環亦有尖沙咀；隨機地圖點樣轉、點樣鏡像，地名都跟返地形。新車站自動用真實地名（唔再有「中環新城」之類）。原創地圖照用隨機 18 區；自己放嘅分區路牌同自訂站名照樣優先。
+  - 舊存檔：實景預設嘅舊城市會轉用真實地名；未改名嘅車站名會跟住變。舊嘅隨機實景存檔冇記錄取樣位置，繼續用舊命名。
+- **手機網頁版**：繪圖失效（WebGL context lost）時先存檔，再以相容模式（Canvas）重新開啟，唔會不停重新載入同一個失敗嘅繪圖；未存過檔嘅新城市都會存埋。手機開新城市唔會即刻彈出鍵盤。
+
+**台灣中文：** 交通模式的每個公車站都有站牌，可選九巴紅色圓牌（白色路線框、黑底站名板）或城巴黃色長方形直牌（藍底白字路線格），設定 → 巴士站牌款式，隨城市儲存。站牌顯示途經路線（超過四條以 +N 顯示），被高樓遮住也看得到；編輯路線時點路線牌加入／移除車站，點站名板改名。可在設定中關閉，地圖縮小到 1x 以下會自動隱藏。24 張實景預設、香港實景隨機地圖與香港全境改用地政總署 212 個真實地名與屋邨，維港兩岸圖同時有中環與尖沙咀，隨機地圖的旋轉與鏡像也會跟著換算；新車站直接使用真實地名。原創地圖仍用隨機 18 區，玩家的分區路牌與自訂站名繼續優先。舊的實景預設城市會改用真實地名，未改名的車站名稱會跟著改變。網頁版手機繪圖失效時會先存檔，再以相容模式（Canvas）重新開啟，不再反覆重新載入；手機開新城市不會立即彈出鍵盤。
+
+**English:** Bus stops get signs in Transport Mode, in one of two designs (Settings → Bus stop sign design, saved with the city): a KMB red disc with a white route box and a black name board, or a Citybus yellow upright board with white-on-blue route cells. Each shows the routes that call (more than four as +N), stays readable behind a tower with a line down to the stop, and responds to a click or a tap: the route board adds or removes the stop while you edit a route, the name board renames it. Switch them off in Settings (on a phone: More → Display); they hide below 1x zoom. Real maps (the 24 presets, random Hong Kong windows and the whole territory) now use 212 real place and estate names and positions from the Lands Department: the harbour map has Central and Tsim Sha Tsui, names follow a random window however it is turned or mirrored, and a new stop is called after the real place. Made-up maps keep the shuffled 18 districts; your district signs and stop names still come first. Cities on the real presets switch to the real names, so a stop you never renamed may change its name. In the browser version, if a phone's graphics fail, the game saves and reopens in compatibility (Canvas) mode rather than reloading the same failing renderer again and again, and a new city on a phone no longer pops the keyboard up at once.
+
+**日本語:** 交通モードのバス停に標識を表示。KMBの赤い丸型（白い路線枠と黒い停留所名板）か、Citybusの黄色い縦長（青地に白の路線欄）の2種類から選べます（設定 → バス停標識のデザイン、都市ごとに保存）。経由する路線を表示し（5路線以上は +N）、高層ビルの後ろでも見え、線が実際の停留所を指します。路線編集中は路線標識で停留所を追加・削除、停留所名板で名前を変更。設定でオフにでき、1x未満にズームアウトすると隠れます。実景マップ（24のプリセット、香港実景、香港全域）は地政総署の実在の地名・団地名212か所と座標を使用：ハーバーのマップには中環と尖沙咀、ランダムな切り出しの回転・反転にも追従し、新しい停留所は実在の地名に。オリジナル地形は従来どおりランダムな18区、プレイヤーの地区標識と停留所名が優先です。実景プリセットの既存の都市は実在の地名に切り替わり、名前を変えていない停留所は名前が変わることがあります。ブラウザー版でスマートフォンの描画が止まったら、保存して互換モード（Canvas）で開き直し、同じ描画の再読み込みを繰り返しません。スマートフォンで新しい都市を作るときにキーボードがすぐ出なくなりました。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.2.10 — 【天橋底下】
 
 - 廣東話／台灣中文：【天橋底下】

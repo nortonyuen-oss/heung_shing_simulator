@@ -1,6 +1,6 @@
-# 香城模擬器 (Heung Shing Simulator) v6.2.10 — 【天橋底下】
+# 香城模擬器 (Heung Shing Simulator) v6.2.11 — 【天橋底下】
 
-香城模擬器 (Heung Shing Simulator) v6.2.10 — 【天橋底下】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
+香城模擬器 (Heung Shing Simulator) v6.2.11 — 【天橋底下】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
 
 Website and downloads: https://nortonyuen-oss.github.io/heung_shing_simulator/
 
@@ -9,6 +9,10 @@ Read public posts and replies on the website; sign in to GitHub to confirm a new
 post or reply. Website messages are tracked with the `website-feedback` issue label.
 
 ![The Heung Shing skyline at night, zoomed out: dense lights, the airport and the harbour](docs/assets/gameplay/nightSkyline.webp)
+
+## New in v6.2.11
+
+Bus stops get real-looking signs in Transport Mode: a KMB red disc with a black name board, or a Citybus yellow upright board (Settings → Bus stop sign design, saved with the city). Each sign shows the routes that call there, stays readable even when the stop is behind a tower, and works with a mouse or a finger: tap the route board while editing a route to add or remove the stop, or the name board to rename it. Signs can be switched off, and hide when zoomed out below 1x. Real maps (the 24 presets, random Hong Kong windows and the whole territory) now name their ground after 212 real places and estates from the Lands Department, so the harbour map has Central on one side and Tsim Sha Tsui on the other, and a new stop is simply called after the place it stands in; made-up maps keep the shuffled 18 districts, and your own district signs still win. In the browser version, if a phone's graphics stop working the game saves and reopens in compatibility (Canvas) mode instead of reloading again and again, and starting a new city on a phone no longer pops the keyboard up straight away.
 
 ## New in v6.2.10
 

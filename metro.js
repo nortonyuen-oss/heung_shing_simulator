@@ -88,6 +88,8 @@ function normalizeMetroState(raw) {
         ...(s.underground === true && s.elevated !== true ? { underground: true } : {}),
       } : {}),
       name: String(s.name || '').slice(0, 40),
+      // named after its place until the player renames it (transit-station-names.js)
+      ...((typeof isTransitStationAutoNamed === 'function' ? isTransitStationAutoNamed('metro', s) : s?.autoName === true) ? { autoName: true } : {}),
       // its queue for each line that calls (fractional, so a quiet station's few riders an hour
       // still add up), and of those the riders come from another line, who have paid to board
       waitingByLine: queues(s.waitingByLine),
@@ -515,9 +517,10 @@ function placeMetroStation(scene, row, col) {
   const state = getMetroState();
   const n = state.nextId++;
   state.stations.push({
-    id: `station-${n}`, row, col, facing: res.facing, name: metroT('metro.station.name', '地鐵站 {n}', { n }),
+    id: `station-${n}`, row, col, facing: res.facing, name: metroT('metro.station.name', '地鐵站 {n}', { n }), autoName: true,
     waitingByLine: {}, transferByLine: {}, servedMonths: 0, lastPropertyIncome: 0,
   });
+  if (typeof syncTransitStationNames === 'function') syncTransitStationNames(true);
   metroNetworkRevision += 1;
   syncMetroStations(scene);
   if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
@@ -536,6 +539,7 @@ function demolishMetroStationAt(scene, row, col) {
   }
   state.stations = state.stations.filter((s) => s !== station);
   if (metroLineDraft?.stationIds?.includes(station.id)) metroLineDraft = null;
+  if (typeof syncTransitStationNames === 'function') syncTransitStationNames(true);
   metroNetworkRevision += 1;
   syncMetroStations(scene);
   if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();

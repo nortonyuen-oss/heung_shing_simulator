@@ -480,9 +480,10 @@ function placeMetroSurfaceStation(scene, row, col) {
   state.stations.push({
     id: `station-${n}`, row, col, facing: 's', surface: true, axis,
     ...(elevated ? { elevated: true, island: true } : {}), ...(level === 'u' ? { underground: true } : {}),
-    name: metroT('metro.station.name', '地鐵站 {n}', { n }),
+    name: metroT('metro.station.name', '地鐵站 {n}', { n }), autoName: true,
     waitingByLine: {}, transferByLine: {}, servedMonths: 0, lastPropertyIncome: 0,
   });
+  if (typeof syncTransitStationNames === 'function') syncTransitStationNames(true);
   if (typeof metroNetworkRevision !== 'undefined') metroNetworkRevision += 1;
   syncMetroStations(scene);
   if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();

@@ -23,6 +23,8 @@ function normalizeTramState(raw) {
   const stops = list(src.stops).map((st) => ({
     id: String(st.id), row: Math.floor(num(st.row, -1)), col: Math.floor(num(st.col, -1)),
     axis: st.axis === 'ew' ? 'ew' : 'ns', band: Boolean(st.band), name: text(st.name, '電車站'),
+    // named after its place until the player renames it (transit-station-names.js)
+    ...((typeof isTransitStationAutoNamed === 'function' ? isTransitStationAutoNamed('tram', st) : st?.autoName === true) ? { autoName: true } : {}),
     waitingByLine: {},
   })).filter((st) => st.id && st.row >= 0 && st.col >= 0);
   const stopIds = new Set(stops.map((st) => st.id));

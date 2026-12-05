@@ -177,8 +177,8 @@ function handleTramUiAction(action, button) {
     if (stop && typeof showTextPromptDialog === 'function') {
       showTextPromptDialog(tramT('tram.ui.renameStopPrompt', '電車站名稱'), stop.name || '').then((input) => {
         if (input === null) return;
-        stop.name = String(input).trim().slice(0, 40) || stop.name;
-        if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
+        // (left empty: named after its place again, transit-station-names.js)
+        renameTransitStation('tram', stop, input);
         refreshTramUi();
       }).catch((error) => console.warn('[tram stop rename]', error));
     }

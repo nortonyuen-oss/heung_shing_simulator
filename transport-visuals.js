@@ -113,6 +113,7 @@ function clearTransportVisuals(scene, options = {}) {
   }
   clearTransportStopLabels(state);
   clearBusStopSigns(state);
+  if (typeof clearStationSigns === 'function') clearStationSigns(state);
   state.dirty = true;
   state.lastOverlaySignature = '';
 }
@@ -145,6 +146,8 @@ function setBusStopSignsVisible(visible) {
     signs.nextRefresh = -Infinity;
     if (!city.showBusStopSigns) clearBusStopSigns(scene.transportVisualState);
   }
+  // (the one setting shows the stations' signs too: station-signs.js)
+  if (!city.showBusStopSigns && scene?.transportVisualState && typeof clearStationSigns === 'function') clearStationSigns(scene.transportVisualState);
 }
 
 function getBusStopSignRouteCode(route) {
@@ -323,6 +326,9 @@ function updateBusStopSigns(scene, state, time) {
   for (const [id, entry] of signs.entries) if (!liveIds.has(id)) {
     entry.element.remove(); signs.entries.delete(id);
   }
+  // (the station signs keep clear of these: station-signs.js)
+  signs.boxes = boxes.map((box) => ({ ...box, width: 114 }));
+  signs.layoutVersion = (signs.layoutVersion || 0) + 1;
 }
 
 function invalidateTransportVisuals(scene, clear = false) {
@@ -802,6 +808,8 @@ function updateTransportVisuals(time, delta) {
   const state = getTransportVisualState(scene);
   if (!state || !scene?.cameras?.main) return;
   updateBusStopSigns(scene, state, time);
+  // 電車站, 地鐵站, 碼頭, 輕鐵站 (station-signs.js)
+  if (typeof updateStationSigns === 'function') updateStationSigns(scene, state, time);
   const routeEntries = typeof getTransportRoutesForVisuals === 'function'
     ? getTransportRoutesForVisuals()
     : [];

@@ -1255,6 +1255,8 @@ function syncTransportRoutePickingLayout(panel) {
 }
 
 function refreshTransportUi(options = {}) {
+  // (a station's name follows its place: transit-station-names.js)
+  if (typeof syncTransitStationNames === 'function') syncTransitStationNames();
   for (const id of TRANSPORT_PANEL_IDS) refreshTransportPanel(id, options);
   if (typeof mobileSyncRoutePicker === 'function') mobileSyncRoutePicker();
   refreshPlayModeSwitch();

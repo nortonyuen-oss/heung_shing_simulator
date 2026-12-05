@@ -230,8 +230,8 @@ function handleMetroUiAction(action, button) {
     if (station && typeof showTextPromptDialog === 'function') {
       showTextPromptDialog(metroT('metro.ui.renameStationPrompt', '地鐵站名稱'), station.name || '').then((input) => {
         if (input === null) return;
-        station.name = String(input).trim().slice(0, 40) || station.name;
-        if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
+        // (left empty: named after its place again, transit-station-names.js)
+        renameTransitStation('metro', station, input);
         refreshMetroUi();
       }).catch((error) => console.warn('[metro station rename]', error));
     }

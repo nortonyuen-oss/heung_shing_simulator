@@ -2744,6 +2744,56 @@
     .bus-stop-style-setting select { font:inherit; padding:5px; border:1px solid var(--ui-border); border-radius:4px; background:#fff; color:var(--ui-text); }
     .bus-stop-selection { position:absolute; top:-5px; right:-8px; min-width:17px; height:17px; border-radius:50%; background:#ffd54f; color:#222; font:bold 11px/17px Arial,sans-serif; }
 
+    /* ── Station signs: 電車站, 地鐵站, 碼頭, 輕鐵站 (station-signs.js, docs/station-signs.md) ── */
+    #station-signs { position:fixed; inset:0; z-index:8; overflow:hidden; pointer-events:none; }
+    #station-signs[hidden], body:not(.transport-mode) #station-signs { display:none; }
+    .station-sign { position:absolute; top:0; left:0; }
+    .station-sign:hover, .station-sign:focus-within { z-index:2; }
+    .station-sign-board { position:absolute; inset:0; box-sizing:border-box; display:flex; flex-direction:column; align-items:stretch; padding:0; margin:0; border:0; background:none; color:inherit; text-align:center; cursor:pointer; pointer-events:auto; touch-action:manipulation; font-family:inherit; -webkit-tap-highlight-color:transparent; }
+    .station-sign-board:hover, .station-sign-board:focus-visible { outline:2px solid #fff0a6; outline-offset:2px; }
+    .station-sign.is-selected .station-sign-board { outline:3px solid #ffd54f; outline-offset:2px; }
+    .station-sign-board strong, .station-sign-board small { display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .station-sign-leader { position:absolute; top:var(--station-sign-height,60px); left:0; width:2px; background:#f3e8d0; border-left:1px solid #343c36; transform-origin:50% 0; pointer-events:none; }
+    .station-sign-order { position:absolute; top:-6px; right:-8px; min-width:17px; height:17px; border-radius:50%; background:#ffd54f; color:#222; font:bold 11px/17px Arial,sans-serif; }
+    /* 電車站: the tram stop's own sign (white over tram green, both ways' codes, the tram head-on) */
+    .station-sign[data-kind="tram"] .station-sign-board { border:2px solid #2a2c2a; border-radius:2px; background:#fff; color:#151515; box-shadow:0 2px 3px #0008; overflow:hidden; }
+    .tram-sign-name { flex:0 0 34px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; padding:2px 6px; text-align:left; }
+    .tram-sign-name strong { font:900 14px/17px "PingFang HK","PingFang TC","Noto Sans CJK TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",sans-serif; }
+    .tram-sign-name small { font:bold 8px/10px Arial,Helvetica,sans-serif; }
+    .tram-sign-green { flex:1; display:grid; grid-template-columns:minmax(0,1fr) 38px minmax(0,1fr); align-items:stretch; gap:2px; padding:3px 4px; background:#1f5b3c; color:#fff; }
+    .tram-sign-dir { display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; min-width:0; text-align:left; }
+    .tram-sign-dir:last-child { align-items:flex-end; text-align:right; }
+    .tram-sign-dir b { font:bold 15px/16px Arial,Helvetica,sans-serif; }
+    .tram-sign-dir small { display:block; font:bold 7px/8px "PingFang HK","Microsoft JhengHei",Arial,sans-serif; white-space:nowrap; }
+    .tram-sign-pictogram { align-self:center; display:block; width:38px; height:38px; color:#1f5b3c; }
+    .tram-sign-pictogram svg { display:block; width:100%; height:100%; }
+    /* 地鐵站: the platform wall's mosaic in the station's colour, bold 黑體 over English; its lines' colours */
+    .station-sign[data-kind="metro"] .station-sign-board { gap:4px; }
+    .metro-sign-wall { flex:0 0 58px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:0 6px 2px; background-size:100% 100%; border-radius:1px; box-shadow:0 2px 3px #0008; }
+    .metro-sign-wall strong { max-width:100%; font:900 21px/25px "PingFang HK","PingFang TC","Noto Sans CJK TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",sans-serif; letter-spacing:1px; }
+    .metro-sign-wall small { max-width:100%; font:bold 9px/11px "Helvetica Neue",Helvetica,Arial,sans-serif; }
+    .metro-sign-lines { display:flex; justify-content:center; gap:3px; height:6px; }
+    .metro-sign-lines i { width:16px; height:6px; box-sizing:border-box; border-radius:3px; border:1px solid #fff; box-shadow:0 1px 2px #0007; }
+    /* 輕鐵站: the platform board (navy, the yellow LRV, 明體) over the vermilion band with its routes */
+    .station-sign[data-kind="lightRail"] .station-sign-board { box-shadow:0 2px 3px #0008; }
+    .lrt-sign-board { flex:0 0 32px; box-sizing:border-box; display:flex; align-items:center; gap:6px; padding:0 8px; background:#0c0e22; color:#fff; text-align:left; }
+    .lrt-sign-icon { flex:0 0 18px; display:block; width:18px; height:18px; }
+    .lrt-sign-icon svg { display:block; width:100%; height:100%; }
+    .lrt-sign-names { display:flex; align-items:baseline; gap:5px; min-width:0; }
+    .lrt-sign-names strong { flex:0 0 auto; max-width:100%; font:bold 15px/18px "Songti TC","PMingLiU","MingLiU","Noto Serif CJK TC","Noto Serif TC","Source Han Serif TC",serif; }
+    .lrt-sign-names small { font:9px/11px "Myriad Pro","Segoe UI","Helvetica Neue",Arial,sans-serif; }
+    .lrt-sign-band { flex:0 0 16px; display:flex; justify-content:center; align-items:flex-start; background:#b8391d; }
+    .lrt-sign-routes { display:flex; gap:5px; padding:1px 7px 2px; background:#0c0e22; color:#fff; }
+    .lrt-sign-routes b { font:bold 10px/12px "Arial Narrow","Helvetica Neue",Arial,sans-serif; }
+    /* 碼頭: an old pier's plaque (皇后碼頭) - brush 楷書 on off-white in a dark frame - its sailings hung below */
+    .pier-sign-plaque { flex:0 0 40px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; padding:0 6px; border:3px solid #34332f; background:#f2eee2; color:#111; box-shadow:inset 0 0 0 1px #b9b2a0, 0 2px 3px #0008; }
+    .pier-sign-plaque strong { font:bold 20px/24px "Kaiti TC","BiauKai","STKaiti","DFKai-SB","KaiTi","TW-Kai","Songti TC","PMingLiU",serif; letter-spacing:4px; text-indent:4px; }
+    .pier-sign-english { flex:0 0 9px; font:italic 8px/9px Georgia,"Times New Roman",serif; color:#f6efdc; text-shadow:0 1px 2px #000; }
+    .pier-sign-sailings { position:relative; display:flex; flex-direction:column; align-items:center; gap:2px; margin-top:4px; }
+    .pier-sign-sailings::before, .pier-sign-sailings::after { content:''; position:absolute; top:-5px; width:1px; height:6px; background:#34332f; }
+    .pier-sign-sailings::before { left:38%; } .pier-sign-sailings::after { right:38%; }
+    .pier-sign-sailings span { box-sizing:border-box; max-width:100%; padding:1px 8px; border:1px solid #f2eee2; background:#1f4f3a; color:#f6f2e6; font:bold 11px/15px "Kaiti TC","BiauKai","STKaiti","DFKai-SB","KaiTi","Songti TC","PMingLiU",serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; box-shadow:0 1px 2px #0007; }
+
     /* ── HUD (top-right) ──────────────────────────────────────────────────── */
 
     #hud {
@@ -6917,7 +6967,7 @@
       <div class="menu-item" data-menu="settings">
         <button class="menu-btn" data-i18n="menu.settings">Settings</button>
         <div class="menu-dropdown">
-          <button class="menu-drop-item" data-menu-action="toggle-bus-stop-signs" id="menu-bus-stop-signs" data-i18n="menu.showBusStopSigns">Bus stop signs in Transport Mode</button>
+          <button class="menu-drop-item" data-menu-action="toggle-bus-stop-signs" id="menu-bus-stop-signs" data-i18n="menu.showBusStopSigns">Station and stop signs in Transport Mode</button>
           <div class="menu-drop-slider menu-no-close bus-stop-style-setting">
             <label for="menu-bus-stop-sign-style" data-i18n="menu.busStopSignStyle">Bus stop sign design</label>
             <select id="menu-bus-stop-sign-style">
@@ -8679,6 +8729,7 @@ Airport           Council project: population 80,000, income $12,000, surplus $2
   <script src="typhoon-shelter-planning.js"></script>
   <script src="typhoon-shelter-sprites.js"></script>
   <script src="typhoon-shelter-calibrator.js"></script>
+  <script src="transit-station-names.js"></script>
   <script src="ferry.js"></script>
   <script src="ferry-ui.js"></script>
   <script src="railway-track.js"></script>
@@ -8698,6 +8749,7 @@ Airport           Council project: population 80,000, income $12,000, surplus $2
   <script src="light-rail-station-art.js"></script>
   <script src="light-rail-lines.js"></script>
   <script src="light-rail-ui.js"></script>
+  <script src="station-signs.js"></script>
   <script src="water-effects.js"></script>
   <script src="promenade.js"></script>
   <script src="festival-assets.js"></script>

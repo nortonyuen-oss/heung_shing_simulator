@@ -139,8 +139,10 @@ function placeTramStop(scene, row, col) {
   }
   const state = tramState();
   const n = state.stops.length + 1;
-  const stop = { id: `tstop-${state.nextId++}`, ...res.site, name: tramT('tram.stop.name', '電車站 {n}', { n }), waitingByLine: {} };
+  const stop = { id: `tstop-${state.nextId++}`, ...res.site, name: tramT('tram.stop.name', '電車站 {n}', { n }), autoName: true, waitingByLine: {} };
   state.stops.push(stop);
+  // (named after its place: transit-station-names.js)
+  if (typeof syncTransitStationNames === 'function') syncTransitStationNames(true);
   onTramStopsChanged(scene, stop);
   return say('tram.stop.built', '起咗「{name}」。用「電車路線」工具一個個站撳，開一條電車綫。', { name: stop.name }, 'success');
 }
@@ -153,6 +155,7 @@ function removeTramStop(scene, stop) {
   state.stops = state.stops.filter((s) => s !== stop);
   state.lines.forEach((line) => { line.stopIds = line.stopIds.filter((id) => id !== stop.id); });
   state.lines.filter((l) => l.stopIds.length < 2).forEach((l) => removeTramLine(l.id));
+  if (typeof syncTransitStationNames === 'function') syncTransitStationNames(true);
   onTramStopsChanged(scene, stop);
   return true;
 }

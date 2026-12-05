@@ -860,6 +860,8 @@ function restoreExpansionState(rawExpansions) {
   };
   resetTransportRuntime();
   syncTransportStops();
+  // stations named after their place (transit-station-names.js)
+  if (typeof syncTransitStationNames === 'function') syncTransitStationNames(true);
   updateTransportUnlockState({ notify: false });
   seedLegacyTransportWaitingQueues();
   if (typeof resetTransportUiForCityChange === 'function') resetTransportUiForCityChange();

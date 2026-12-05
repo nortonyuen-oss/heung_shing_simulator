@@ -66,6 +66,8 @@ function normalizeFerryState(raw) {
     const row = Math.floor(Number(p?.row)); const col = Math.floor(Number(p?.col));
     if (!p?.id || !Number.isFinite(row) || !Number.isFinite(col) || !FERRY_DIRS[p.land]) return null;
     return { id: String(p.id).slice(0, 40), row, col, land: p.land, name: String(p.name || '').slice(0, 40),
+      // named after its place until the player renames it (transit-station-names.js)
+      ...((typeof isTransitStationAutoNamed === 'function' ? isTransitStationAutoNamed('ferry', p) : p?.autoName === true) ? { autoName: true } : {}),
       // its queue: fractional, so a quiet pier's few riders an hour still add up
       waiting: Math.max(0, Math.min(9999, Number(p.waiting) || 0)),
       // riders held back by a storm signal (as for bus stops, transport-expansion.js)
@@ -568,7 +570,9 @@ function placeFerryPier(scene, row, col) {
   ferryPierHalfTiles(row, col, res.land).forEach(([r, c]) => { if (typeof removeTree === 'function') removeTree(scene, r, c); });
   const state = getFerryState();
   const n = state.nextId++;
-  state.piers.push({ id: `pier-${n}`, row, col, land: res.land, name: ferryT('ferry.pier.name', '渡輪碼頭 {n}', { n }), waiting: 0 });
+  state.piers.push({ id: `pier-${n}`, row, col, land: res.land, name: ferryT('ferry.pier.name', '渡輪碼頭 {n}', { n }), autoName: true, waiting: 0 });
+  // (named after its place: transit-station-names.js)
+  if (typeof syncTransitStationNames === 'function') syncTransitStationNames(true);
   ferryNetworkRevision += 1;
   syncFerryPiers(scene);
   if (typeof showToast === 'function') showToast(ferryT('ferry.pier.built', '起好渡輪碼頭。用「渡輪航線」連接兩個碼頭。'), 'success');
@@ -588,6 +592,7 @@ function demolishFerryPierAt(scene, row, col, { confirmed = false } = {}) {
   // its routes close: their ferries are sold where they lie
   routes.forEach((r) => removeFerryRoute(r.id));
   state.piers = state.piers.filter((p) => p !== pier);
+  if (typeof syncTransitStationNames === 'function') syncTransitStationNames(true);
   if (ferryRouteDraft === pier.id) ferryRouteDraft = null;
   ferryNetworkRevision += 1;
   syncFerryPiers(scene);

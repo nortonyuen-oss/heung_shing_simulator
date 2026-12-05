@@ -38,7 +38,17 @@ const LRT_SET = Object.freeze({
 });
 
 const LIGHT_RAIL_LINE_COLORS = Object.freeze(['#e8711a', '#c0392b', '#2471a3', '#7d3c98', '#17a589', '#d4ac0d', '#2e8b57', '#a04000']);
-const LIGHT_RAIL_LINE_NAMES = Object.freeze(['505綫', '610綫', '614綫', '615綫', '705綫', '751綫', '761P綫', '507綫']);
+// A line's route number (light-rail.js LIGHT_RAIL_ROUTE_SERIES): the lowest free in the series its length
+// gives (5xx short, 6xx middling, 7xx long), and its name "505綫" until the player renames it. Again at
+// each station while it is first drawn (lightRailLineDraft.numbering); after that it is kept.
+function numberLightRailLine(line, state) {
+  const taken = new Set(state.lines.filter((l) => l !== line).map((l) => l.routeNumber).filter(Boolean));
+  const stationsById = new Map(state.stations.map((st) => [st.id, st]));
+  const number = pickLightRailRouteNumber(lightRailTerminusTiles(line, stationsById), taken);
+  if (number === line.routeNumber) return;
+  if (!line.name || line.name === `${line.routeNumber}綫`) line.name = `${number}綫`;
+  line.routeNumber = number;
+}
 
 let lightRailLineDraft = null;
 let lightRailNetworkRevision = 0;
@@ -110,8 +120,10 @@ function placeLightRailStation(scene, row, col) {
     return lrtSay('lightRail.station.funds', '公司資金唔夠起輕鐵站（要 ${cost}）。', { cost: LIGHT_RAIL_SERVICE.stationCost.toLocaleString() }, 'warning');
   }
   const n = state.stations.length + 1;
-  const station = { id: `lst-${state.nextId++}`, ...res.site, name: lightRailT('lightRail.station.name', '輕鐵站 {n}', { n }), waitingByLine: {} };
+  const station = { id: `lst-${state.nextId++}`, ...res.site, name: lightRailT('lightRail.station.name', '輕鐵站 {n}', { n }), autoName: true, waitingByLine: {} };
   state.stations.push(station);
+  // (named after its place: transit-station-names.js)
+  if (typeof syncTransitStationNames === 'function') syncTransitStationNames(true);
   lightRailNetworkRevision += 1;
   if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
   return lrtSay('lightRail.station.built', '起咗「{name}」。用「輕鐵路線」工具一個個站撳，開一條輕鐵綫。', { name: station.name }, 'success');
@@ -123,6 +135,7 @@ function removeLightRailStation(scene, station) {
   state.stations = state.stations.filter((st) => st !== station);
   state.lines.forEach((line) => { line.stationIds = line.stationIds.filter((id) => id !== station.id); });
   state.lines.filter((l) => l.stationIds.length < 2).forEach((l) => removeLightRailLine(l.id));
+  if (typeof syncTransitStationNames === 'function') syncTransitStationNames(true);
   lightRailNetworkRevision += 1;
   if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
 }
@@ -261,6 +274,7 @@ function handleLightRailLineClick(scene, row, col) {
   }
   if (draftLine) {
     draftLine.stationIds.push(station.id);
+    if (lightRailLineDraft?.numbering) numberLightRailLine(draftLine, state);
     lightRailNetworkRevision += 1;
     if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
     return lrtSay('lightRail.line.extended', '「{line}」延長到「{name}」。撳下一個站，或者再撳「{name}」完成。', { line: draftLine.name, name: station.name }, 'success');
@@ -268,12 +282,13 @@ function handleLightRailLineClick(scene, row, col) {
   const index = state.lines.length;
   const line = {
     id: `lline-${state.nextId++}`,
-    name: LIGHT_RAIL_LINE_NAMES[index % LIGHT_RAIL_LINE_NAMES.length],
+    name: '',
     color: LIGHT_RAIL_LINE_COLORS[index % LIGHT_RAIL_LINE_COLORS.length],
     stationIds: [pending.id, station.id], status: 'active', monthToDatePassengers: 0, monthToDateRevenue: 0, history: [],
   };
+  numberLightRailLine(line, state);
   state.lines.push(line);
-  lightRailLineDraft = { lineId: line.id };
+  lightRailLineDraft = { lineId: line.id, numbering: true };
   lightRailNetworkRevision += 1;
   line.newsPending = true;
   const bought = buyLightRailCar(line.id).ok;

@@ -31,6 +31,69 @@ const LIGHT_RAIL_KIND_COST = Object.freeze({
   ramp: LIGHT_RAIL.rampCostPerTile,
 });
 
+// ── Route numbers ───────────────────────────────────────────────────────────────
+// Norton 2026-12-05: three digits, the first by the line's length (its two termini apart, straight):
+// 5xx short, 6xx middling, 7xx long, as the real 505 / 610 / 751. The lowest free in its series; set
+// while the line is first drawn, then kept (extended or renamed alike). No P (no peak-only lines).
+const LIGHT_RAIL_ROUTE_SERIES = Object.freeze([
+  { digit: 5, first: 505, maxTiles: 60 },    // up to 1.2 km at 20 m a tile
+  { digit: 6, first: 610, maxTiles: 120 },   // up to 2.4 km
+  { digit: 7, first: 705, maxTiles: Infinity },
+]);
+
+function lightRailRouteSeriesFor(tiles) {
+  return LIGHT_RAIL_ROUTE_SERIES.find((s) => tiles <= s.maxTiles) || LIGHT_RAIL_ROUTE_SERIES.at(-1);
+}
+
+function isLightRailRouteNumber(value) {
+  return /^[1-9]\d{2}$/.test(String(value ?? ''));
+}
+
+// Pure: the number for a line whose termini are `tiles` apart, none of `taken` (a Set of strings).
+function pickLightRailRouteNumber(tiles, taken) {
+  const series = lightRailRouteSeriesFor(Number(tiles) || 0);
+  const order = [series, ...LIGHT_RAIL_ROUTE_SERIES.filter((s) => s !== series)];
+  for (const s of order) {
+    for (let n = s.first; n < (s.digit + 1) * 100; n++) if (!taken.has(String(n))) return String(n);
+    for (let n = s.digit * 100; n < s.first; n++) if (!taken.has(String(n))) return String(n);
+  }
+  for (let n = 100; n < 1000; n++) if (!taken.has(String(n))) return String(n);
+  return '999';
+}
+
+function lightRailTerminusTiles(line, stationsById) {
+  const a = stationsById.get(line.stationIds?.[0]);
+  const b = stationsById.get(line.stationIds?.at(-1));
+  return a && b ? Math.hypot(a.row - b.row, a.col - b.col) : 0;
+}
+
+// Pure: gives every line of a loaded state a number (kept from the save, or read from its old name
+// "505綫"); the second of two with the same number, and any without, a new one.
+function assignLightRailRouteNumbers(lines, stations) {
+  const stationsById = new Map((stations || []).map((s) => [s.id, s]));
+  const taken = new Set();
+  const later = [];
+  (lines || []).forEach((line) => {
+    const kept = isLightRailRouteNumber(line.routeNumber) ? String(line.routeNumber)
+      : (String(line.name || '').match(/(?:^|\D)([1-9]\d{2})(?!\d)/)?.[1] || '');
+    if (kept && !taken.has(kept)) { line.routeNumber = kept; taken.add(kept); } else later.push(line);
+  });
+  later.forEach((line) => {
+    const old = String(line.routeNumber || line.name?.match(/(?:^|\D)([1-9]\d{2})(?!\d)/)?.[1] || '');
+    line.routeNumber = pickLightRailRouteNumber(lightRailTerminusTiles(line, stationsById), taken);
+    taken.add(line.routeNumber);
+    // a name that was only the old (now another line's) number follows the new one
+    if (old && String(line.name || '') === `${old}綫`) line.name = `${line.routeNumber}綫`;
+  });
+  return lines;
+}
+
+// An old save's '輕鐵站 3' (or none) is its place's name from now on (transit-station-names.js).
+function lightRailStationAutoNamed(raw) {
+  if (typeof isTransitStationAutoNamed === 'function') return isTransitStationAutoNamed('lightRail', raw);
+  return raw?.autoName === true;
+}
+
 function normalizeLightRailState(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
   const tracks = {};
@@ -51,17 +114,21 @@ function normalizeLightRailState(raw) {
   const stations = list(src.stations).map((st) => ({
     id: String(st.id), row: Math.floor(num(st.row, -1)), col: Math.floor(num(st.col, -1)),
     axis: st.axis === 'ew' ? 'ew' : 'ns', name: text(st.name, '輕鐵站'), waitingByLine: {},
+    // named after its place until the player renames it (transit-station-names.js)
+    ...(lightRailStationAutoNamed(st) ? { autoName: true } : {}),
     ...(st.street === true ? { street: true, band: st.band === true } : {}),
   })).filter((st) => st.id && st.row >= 0 && st.col >= 0);
   const stationIds = new Set(stations.map((st) => st.id));
   const lines = list(src.lines).map((l) => ({
     id: String(l.id), name: text(l.name, '輕鐵綫'), color: /^#[0-9a-f]{6}$/i.test(l.color) ? l.color : '#e8711a',
+    ...(isLightRailRouteNumber(l.routeNumber) ? { routeNumber: String(l.routeNumber) } : {}),
     stationIds: (Array.isArray(l.stationIds) ? l.stationIds.map(String) : []).filter((id) => stationIds.has(id)),
     status: l.status === 'suspended' ? 'suspended' : 'active',
     monthToDatePassengers: Math.max(0, num(l.monthToDatePassengers)), monthToDateRevenue: Math.max(0, num(l.monthToDateRevenue)),
     history: list(l.history).slice(-24),
     ...(l.newsPending ? { newsPending: true } : {}),
   })).filter((l) => l.id && l.stationIds.length >= 2);
+  assignLightRailRouteNumbers(lines, stations);
   const lineIds = new Set(lines.map((l) => l.id));
   // a car (or two coupled back to back) on a line
   const cars = list(src.cars).map((v) => ({
@@ -1439,5 +1506,7 @@ if (typeof module !== 'undefined' && module.exports) {
     planLightRailTrackPure, lightRailRoadCrossingProblem, buildLightRailGeometry, lightRailHeightAt, lightRailInTrafficAt, whyNotLightRailStationAt, lightRailStationTiles,
     lightRailCornersFrom, lightRailSurfaceLevel, lightRailGroundMetres, lightRailVisualCornerLifts, lightRailTrackCorners, lightRailVisualFold,
     isLightRailUnlocked, grantLightRailFunding, spendLightRailFunds,
+    LIGHT_RAIL_ROUTE_SERIES, lightRailRouteSeriesFor, isLightRailRouteNumber, pickLightRailRouteNumber,
+    lightRailTerminusTiles, assignLightRailRouteNumbers,
   };
 }

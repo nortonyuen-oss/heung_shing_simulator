@@ -175,8 +175,8 @@ function handleLightRailUiAction(action, button) {
     if (station && typeof showTextPromptDialog === 'function') {
       showTextPromptDialog(lightRailT('lightRail.ui.renameStationPrompt', '輕鐵站名稱'), station.name || '').then((input) => {
         if (input === null) return;
-        station.name = String(input).trim().slice(0, 40) || station.name;
-        if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
+        // (left empty: named after its place again, transit-station-names.js)
+        renameTransitStation('lightRail', station, input);
         refreshLightRailUi();
       }).catch((error) => console.warn('[light rail station rename]', error));
     }

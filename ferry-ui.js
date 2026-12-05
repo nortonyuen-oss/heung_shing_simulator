@@ -208,8 +208,8 @@ async function renameFerryPierPrompt(pierId) {
   if (!pier || typeof showTextPromptDialog !== 'function') return;
   const input = await showTextPromptDialog(ferryT('ferry.pier.renamePrompt', '碼頭名稱'), pier.name || '');
   if (input === null) return;
-  pier.name = String(input).trim().slice(0, 40) || pier.name;
-  if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
+  // (left empty: named after its place again, transit-station-names.js)
+  renameTransitStation('ferry', pier, input);
   refreshFerryUi();
 }
 

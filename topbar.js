@@ -237,7 +237,9 @@ function handleMenuAction(action) {
       if (typeof openForumHistory === 'function') openForumHistory();
       break;
     case 'open-campaign':
-      if (typeof openCampaignSelect === 'function') openCampaignSelect();
+      // (from a city: left first, the chapter map full screen over the title screen - campaign.js)
+      if (typeof openCampaignChapterMap === 'function') openCampaignChapterMap();
+      else if (typeof openCampaignSelect === 'function') openCampaignSelect();
       break;
     case 'open-medal-cabinet':
       if (typeof openMedalCabinet === 'function') openMedalCabinet();

@@ -823,7 +823,7 @@
     else if (action === 'ack' && run && spec) {
       acknowledgeCampaignTutorialStep(run, spec);
       if (run.tutorial?.done) announceTutorialDone();
-    } else if (action === 'chapters') openCampaignSelect();
+    } else if (action === 'chapters') { openCampaignChapterMap(); return; }
     else return;
     renderCampaignPanel();
   }
@@ -1426,6 +1426,14 @@
     renderCampaignSelect();
   }
 
+  // Norton 2026-12-05: the chapter map is the title screen's page. From a city (a chapter just won, or
+  // any other) the city is saved and left first (returnToMainMenu) and the map opens full screen over
+  // the title screen - not under the city's own bars and panels, as it did on a phone.
+  async function openCampaignChapterMap() {
+    if (!isLandingVisible() && typeof returnToMainMenu === 'function') await returnToMainMenu();
+    return openCampaignSelect();
+  }
+
   function closeCampaignSelect() {
     const dialog = document.getElementById('campaign-select-dialog');
     if (dialog) dialog.style.display = 'none';
@@ -1776,7 +1784,7 @@
   loadCampaignProfile();
 
   Object.assign(globalThis, {
-    startCampaignChapter, openCampaignSelect, closeCampaignSelect, onCampaignCityLoaded, exportCampaignStart,
+    startCampaignChapter, openCampaignSelect, openCampaignChapterMap, closeCampaignSelect, onCampaignCityLoaded, exportCampaignStart,
     onCampaignSaveWritten, resumeCampaignChapter,
     buildCampaignSnapshot, renderCampaignPanel, playCampaignDialogue, playCampaignPrologue, getCampaignPrologueScene,
     getCampaignProfile: () => runtime.profile, openCampaignMayorPanel,

@@ -1439,6 +1439,28 @@
       line-height: 1;
     }
     .save-list-del-btn:hover { background: #e8d1cf; border-color: #8d4e4a; }
+    /* 載入 leads; 下載城市存檔 and the backup beside it are plainer */
+    .save-list-actions .save-list-load-btn:not(:first-child) { background: #f3f5f1; color: #19312c; border-color: #8a9a94; }
+    .save-list-actions .save-list-load-btn:not(:first-child):hover { background: #e3ebe6; }
+
+    /* Every row only as wide as the list, whatever its city's name: a grid item's min-content (the
+       unbroken name, the row's buttons) widened the list past the dialog, and a phone showed half a
+       row scrolled sideways (Norton 2026-12-05). */
+    .save-list-items { grid-template-columns: minmax(0, 1fr); container-type: inline-size; }
+    .save-list-meta { flex: 1 1 auto; }
+    .save-list-detail { overflow-wrap: anywhere; }
+    /* A narrow list (a phone, a narrow window): each city a card - its name, details and date above;
+       載入 and the bin side by side under them, 下載城市存檔 (and the backup) a row each below. */
+    @container (max-width: 460px) {
+      .save-list-item { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; }
+      .save-list-name { font-size: 17px; white-space: normal; overflow-wrap: anywhere; }
+      .save-list-detail { font-size: 14px; line-height: 1.45; }
+      .save-list-date { font-size: 12px; }
+      .save-list-actions { display: grid; grid-template-columns: minmax(0, 1fr) 52px; gap: 8px; }
+      .save-list-actions .save-list-load-btn:first-child { grid-area: 1 / 1; }
+      .save-list-actions .save-list-del-btn { grid-area: 1 / 2; }
+      .save-list-actions .save-list-load-btn:not(:first-child) { grid-column: 1 / -1; }
+    }
 
     #save-list-modal .dialog-footer {
       border-top: 1px solid rgba(57, 92, 99, 0.28);

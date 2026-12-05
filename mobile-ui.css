@@ -31,9 +31,12 @@
 [data-ui-profile="touch"] .m-date { margin-left: auto; overflow: hidden; }
 /* Mirrors the desktop ticker + forum pill (#status-ticker-main) as one slim, always-visible,
    always-tappable strip rather than two controls, so it stays simple and costs little height. */
-[data-ui-profile="touch"] #mobile-ui .m-ticker { position: absolute; top: calc(var(--mobile-top) + env(safe-area-inset-top)); left: 0; right: 0; height: var(--mobile-ticker); min-height: var(--mobile-ticker); min-width: 0; display: flex; align-items: center; gap: 6px; border: 0; border-radius: 0; padding: 0 max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left)); background: rgba(18, 63, 56, 0.78); color: #ecf4f0; font-size: 11px; font-weight: 600; text-align: left; justify-content: flex-start; }
+[data-ui-profile="touch"] #mobile-ui .m-ticker { position: absolute; top: calc(var(--mobile-top) + env(safe-area-inset-top)); left: 0; right: 0; height: var(--mobile-ticker); min-height: var(--mobile-ticker); min-width: 0; display: flex; align-items: center; gap: 6px; border: 0; border-radius: 0; padding: 0 max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left)); background: rgba(18, 63, 56, 0.78); color: #ecf4f0; font-size: 11px; font-weight: 600; text-align: left; justify-content: flex-start; pointer-events: auto; touch-action: manipulation; cursor: pointer; }
+/* (#mobile-ui passes touches through to the map; the strip takes them: a tap opens 香城討論區) */
 [data-ui-profile="touch"] .m-ticker-icon { flex: none; font-size: 13px; }
-[data-ui-profile="touch"] .m-ticker-text { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* 走馬燈 (Norton 2026-12-05): the headline glides right to left across the strip (hud-ticker.js) */
+[data-ui-profile="touch"] .m-ticker-text { position: relative; flex: 1; align-self: stretch; min-width: 0; overflow: hidden; white-space: nowrap; }
+[data-ui-profile="touch"] #mobile-ticker-inner { position: absolute; top: 50%; left: 0; white-space: nowrap; transform: translate3d(0, -50%, 0); will-change: transform; }
 /* "Show ticker" setting (mobile-only, see isMobileTickerEnabled): collapses --mobile-ticker back
    to 0 so the panel/nudge pad/inspect panel/toasts that key off it reclaim the strip's height. */
 [data-ui-profile="touch"] #mobile-ui.ticker-hidden { --mobile-ticker: 0px; }
@@ -221,6 +224,13 @@
 [data-ui-profile="touch"] .sim-dialog :is(.forum-history-nav, .dialog-footer) { flex-wrap: wrap; }
 [data-ui-profile="touch"] .sim-dialog .dialog-body { overflow-x: auto; }
 [data-ui-profile="touch"] .sim-dialog .dialog-title-bar { position: sticky; top: 0; z-index: 1; min-height: 44px; }
+/* 已儲存遊戲: over the touch UI's bars as every dialog (its own z-index 500 - above the title screen -
+   outranked the touch dialogs' 2000, so in a city the bars covered its title and 關閉); the title and 關閉
+   stay put, the cities scroll between them (not the whole dialog) */
+[data-ui-profile="touch"] #save-list-modal { z-index: 2000; }
+[data-ui-profile="touch"] #save-list-modal .dialog-box { display: flex; flex-direction: column; overflow: hidden; }
+[data-ui-profile="touch"] #save-list-modal .save-list-items { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain; }
+[data-ui-profile="touch"] #save-list-modal :is(.dialog-title-bar, .dialog-footer) { flex: 0 0 auto; }
 @media (orientation: portrait) {
   [data-ui-profile="touch"] #mobile-ui #mobile-route-picker { bottom: calc(var(--mobile-nav) + 8px + env(safe-area-inset-bottom)); }
 }
@@ -242,11 +252,8 @@
 [data-ui-profile="touch"] #mobile-ui .m-native .council-roster { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 [data-ui-profile="touch"] #mobile-ui .m-native :is(.transport-vehicle-class-row, .transport-vehicle-row) { flex-wrap: wrap; }
 [data-ui-profile="touch"] #mobile-ui .m-native :is(.transport-route-name, .transport-company-meta, .council-detail-name) { min-width: 0; overflow-wrap: anywhere; }
-#mobile-beta-notice { display: none; }
-[data-ui-profile="touch"] #mobile-beta-notice { display: block; max-width: 560px; margin: 8px auto; padding: 8px 12px; border: 1px solid #c59a48; border-radius: 10px; color: #ffe7b0; background: #362818; font: 13px/1.4 system-ui, sans-serif; }
 [data-ui-profile="touch"] #mobile-ui .m-city { flex-direction: column; line-height: 14px; }
 [data-ui-profile="touch"] #mobile-ui .m-city #mobile-city-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-[data-ui-profile="touch"] #mobile-ui .m-city .m-beta { color: #ffe7b0; font-size: 9px; line-height: 10px; font-weight: 800; }
 [data-ui-profile="touch"] #mobile-build-funding { display: block; line-height: 14px; color: #1a6553; }
 [data-ui-profile="touch"] #mobile-stop-options { display: inline-flex; flex-shrink: 0; gap: 4px; }
 [data-ui-profile="touch"] #mobile-recreation-select { min-width: 0; max-width: min(280px, 55vw); }

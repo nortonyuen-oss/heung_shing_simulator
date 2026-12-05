@@ -9,7 +9,7 @@
 const UI_PROFILE_STORAGE_KEY = 'heung-shing.ui-profile.v1';
 const UI_PROFILE_MODES = Object.freeze(['auto', 'desktop', 'touch']);
 const UI_PROFILE_AUTO_MAX_WIDTH = 1100;
-// Mobile is released as Beta. Resolve automatically on load; explicit preferences
+// Resolve automatically on load (phones get the touch interface); explicit preferences
 // remain available, and rotation never changes the chosen interface mid-session.
 const UI_PROFILE_AUTO_ENABLED = true;
 const UI_PROFILE_VIEWPORT_CONTENT = 'width=device-width, initial-scale=1, viewport-fit=cover';

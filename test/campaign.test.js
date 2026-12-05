@@ -248,7 +248,7 @@ test('wiring: scripts, the title-screen button, the menu, the city\'s field, loa
   assert.ok(at('campaign.js') < at('landing-screen.js') || at('landing-screen.js') > 0);
   assert.match(html, /<button id="btn-campaign" class="landing-btn primary" data-i18n-html="landing\.campaign">/);
   assert.match(html, /data-menu-action="open-campaign" data-i18n="menu\.campaign"/);
-  assert.match(source('topbar.js'), /case 'open-campaign':\s+if \(typeof openCampaignSelect === 'function'\) openCampaignSelect\(\);/);
+  assert.match(source('topbar.js'), /case 'open-campaign':[^]*?if \(typeof openCampaignChapterMap === 'function'\) openCampaignChapterMap\(\);/);
   const i18n = source('i18n.js');
   ['landing.campaign', 'menu.campaign'].forEach((key) => {
     assert.equal(i18n.match(new RegExp(`'${key.replace('.', '\\.')}'`, 'g'))?.length, 3, `${key} in en, zh, ja`);

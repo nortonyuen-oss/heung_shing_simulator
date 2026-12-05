@@ -267,8 +267,25 @@
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('web-service-worker.js').then(registration => {
     let applyingUpdate = false;
     let offeredWorker = null;
+    let quietUpdate = false;
+    // Norton 2026-12-05: before a city is open there is nothing to save, so a new version goes in
+    // without asking - unless a new city is being set up, a map is being drawn or a dialog is open
+    // (that waits; asked again below). In a city the button still asks, and saves first.
+    const busyBeforePlay = () => {
+      if (typeof isTerrainCreatorMode !== 'undefined' && isTerrainCreatorMode) return true;
+      const setup = document.getElementById('landing-setup');
+      if (setup && getComputedStyle(setup).display !== 'none') return true;
+      return [...document.querySelectorAll('.sim-dialog')].some(dialog => getComputedStyle(dialog).display !== 'none');
+    };
     const offer = () => {
       if (!registration.waiting || offeredWorker === registration.waiting) return;
+      if (!playing()) {
+        if (busyBeforePlay()) return;
+        offeredWorker = registration.waiting;
+        applyingUpdate = true; quietUpdate = true;
+        registration.waiting.postMessage({ type: 'ACTIVATE' });
+        return;
+      }
       offeredWorker = registration.waiting;
       const button = document.createElement('button'); button.textContent = text('update');
       button.style.cssText = 'position:fixed;bottom:12px;right:12px;z-index:9999;max-width:360px;padding:12px';
@@ -288,9 +305,15 @@
     root.setInterval(() => {
       if (document.visibilityState === 'visible' && navigator.onLine) registration.update().catch(() => {});
     }, 15 * 60 * 1000);
+    // (a version left waiting - the setup was open, or another tab - is taken up again: quietly while
+    // there is still no city, by the button once there is)
+    root.setInterval(offer, 30 * 1000);
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (applyingUpdate) location.reload(); });
     navigator.serviceWorker.addEventListener('message', event => {
-      if (event.data?.type === 'CLOSE_OTHER_TABS') alert(text('locked'));
+      if (event.data?.type !== 'CLOSE_OTHER_TABS') return;
+      // a quiet update with another tab open waits, unasked, until that tab closes
+      if (quietUpdate) { quietUpdate = false; applyingUpdate = false; offeredWorker = null; return; }
+      alert(text('locked'));
     });
   }).catch(error => console.warn('[Offline cache]', error.message));
 })(globalThis);

@@ -551,9 +551,19 @@ function startTicker() {
     initializeHeungShingSimulatorAdForum();
   }
   if (typeof maybeAnnounceCaacaantengAd === 'function') maybeAnnounceCaacaantengAd();
-  const track = document.getElementById('tip-ticker-track');
-  const inner = document.getElementById('tip-ticker-inner');
-  if (!track || !inner) return;
+  const desktopTrack = document.getElementById('tip-ticker-track');
+  const desktopInner = document.getElementById('tip-ticker-inner');
+  if (!desktopTrack || !desktopInner) return;
+  // Norton 2026-12-05: the phone's ticker strip (mobile-ui.js) scrolls the same headlines as a 走馬燈.
+  // Each headline runs on whichever of the two is on screen (the phone's while the touch interface
+  // shows it; the desktop's is hidden then and would only skip a headline every 1.2 s).
+  const tickerElements = () => {
+    const phoneTrack = document.getElementById('mobile-ticker-text');
+    const phoneInner = document.getElementById('mobile-ticker-inner');
+    if (phoneTrack && phoneInner && phoneTrack.offsetWidth > 0) return { track: phoneTrack, inner: phoneInner, speed: 60 };
+    return { track: desktopTrack, inner: desktopInner, speed: 78 };
+  };
+  const inners = [desktopInner, document.getElementById('mobile-ticker-inner')].filter(Boolean);
 
   if (tickerAdvanceTimer) {
     clearTimeout(tickerAdvanceTimer);
@@ -561,7 +571,7 @@ function startTicker() {
   }
 
   if (tickerTransitionEndHandler) {
-    inner.removeEventListener('transitionend', tickerTransitionEndHandler);
+    inners.forEach((element) => element.removeEventListener('transitionend', tickerTransitionEndHandler));
     tickerTransitionEndHandler = null;
   }
 
@@ -579,13 +589,17 @@ function startTicker() {
     lastTickerTopicId = headline.id;
     const cityName = city.name || getDefaultCityName();
     const nextText = String(headline?.text || '').trim() || t('news.fallback.1', { city: cityName });
-    inner.textContent = nextText;
-    track.style.cursor = headline.clickable ? 'pointer' : 'default';
+    const { track, inner, speed: SPEED } = tickerElements();
+    // (the other strip keeps the headline too, still, for when it comes back on screen)
+    inners.forEach((element) => {
+      element.textContent = nextText;
+      if (element !== inner) { element.style.transition = 'none'; element.style.transform = 'translate3d(0, -50%, 0)'; }
+    });
+    desktopTrack.style.cursor = headline.clickable ? 'pointer' : 'default';
 
     // Measure actual rendered width after setting content
     const trackW   = track.offsetWidth;
     const textW    = inner.scrollWidth;
-    const SPEED    = 78;
     if (trackW <= 0 || textW <= 0) {
       inner.style.transition = 'none';
       inner.style.left = '0px';
@@ -618,9 +632,9 @@ function startTicker() {
     showNextTip();
   };
 
-  track.removeEventListener('click', handleTickerClick);
-  track.addEventListener('click', handleTickerClick);
-  inner.addEventListener('transitionend', tickerTransitionEndHandler);
+  desktopTrack.removeEventListener('click', handleTickerClick);
+  desktopTrack.addEventListener('click', handleTickerClick);
+  inners.forEach((element) => element.addEventListener('transitionend', tickerTransitionEndHandler));
 }
 
 // Module-level so repeated startTicker() calls (new/loaded city) replace rather than stack listeners.

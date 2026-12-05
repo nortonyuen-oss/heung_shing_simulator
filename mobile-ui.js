@@ -561,7 +561,7 @@ function mobileRenderPage() {
       }).join('')}${mobileRow(`data-mobile-setting="toggle-mobile-ticker" aria-pressed="${isMobileTickerEnabled()}"`, mobileText('showTicker'), '', isMobileTickerEnabled() ? '✓' : '○')}</div>
       <label>${t('menu.busStopSignStyle')} <select data-mobile-bus-stop-sign-style>${['kmb', 'citybus'].map(style => `<option value="${style}" ${getBusStopSignStyle() === style ? 'selected' : ''}>${t(`transport.busStopSigns.style.${style}`)}</option>`).join('')}</select></label>
       <label>${mobileText('language')} <select data-mobile-language>${Object.entries(LANGUAGES).map(([key, label]) => `<option value="${key}" ${getCurrentLanguage() === key ? 'selected' : ''}>${label}</option>`).join('')}</select></label>
-      <label>${mobileText('profile')} ${mobileProfileSelect()}</label><p>${mobileText('beta')}</p>`;
+      <label>${mobileText('profile')} ${mobileProfileSelect()}</label>`;
   } else if (mobilePage === 'manage') {
     const windows = [['finance', 'budget.label', '💰'], ['budget', 'budget.windowTitle', '📋'], ['council', 'council.windowTitle', '🏛️'], ['stocks', 'stockExchange.windowTitle', '🏦'], ['charts', 'chart.title', '📈']];
     // 洋紫荊勳章: the desktop opens the cabinet from the top bar's KPI and the menu (Norton 2026-11-21: 手機版查看唔到勳章)
@@ -598,7 +598,7 @@ function setupMobileUi() {
   mobileUi.hidden = true;
   mobileUi.innerHTML = `
     <header class="m-top">
-      <span class="m-city"><span id="mobile-city-name"></span><small class="m-beta" data-mobile-text="betaBadge"></small></span>
+      <span class="m-city"><span id="mobile-city-name"></span></span>
       <button type="button" class="m-funds m-kpi" data-mobile-page="manage"><small data-mobile-text="funds"></small><strong id="mobile-funds"></strong></button>
       <span class="m-kpi"><small data-mobile-text="population"></small><strong id="mobile-population"></strong></span>
       <span class="m-kpi m-date"><small id="mobile-date"></small><strong id="mobile-weather"></strong></span>
@@ -607,7 +607,7 @@ function setupMobileUi() {
     </header>
     <button type="button" class="m-ticker" id="mobile-ticker" data-mobile-aria="openForum">
       <span class="m-ticker-icon" aria-hidden="true">💬</span>
-      <span class="m-ticker-text" id="mobile-ticker-text"></span>
+      <span class="m-ticker-text" id="mobile-ticker-text"><span id="mobile-ticker-inner"></span></span>
     </button>
     <div class="m-rotate" role="group"><button type="button" id="mobile-rotate-ccw" data-i18n-aria="tool.rotateCCW" data-i18n-title="tool.rotateCCW">↺</button><button type="button" id="mobile-rotate-cw" data-i18n-aria="tool.rotateCW" data-i18n-title="tool.rotateCW">↻</button></div>
     <section class="m-panel" id="mobile-panel" hidden aria-labelledby="mobile-panel-title">
@@ -649,9 +649,6 @@ function setupMobileUi() {
       <footer class="m-confirm"><div class="m-confirm-description"><strong id="mobile-build-name"></strong><span id="mobile-build-status" role="status" aria-live="polite"></span><small id="mobile-build-funding" hidden></small></div><span id="mobile-build-cost"></span><button type="button" id="mobile-cancel" data-mobile-text="cancel"></button><button type="button" id="mobile-confirm" class="m-primary" disabled></button></footer>
     </div>`;
   document.body.appendChild(mobileUi);
-  const betaNotice = document.createElement('p');
-  betaNotice.id = 'mobile-beta-notice';
-  document.querySelector('.landing-tagline').after(betaNotice);
   mobileBuildSession = createBuildSession({
     preview: (draft) => previewTouchToolAction(activeScene, draft),
     commit: (draft, plan) => commitTouchToolAction(activeScene, draft, plan),
@@ -784,7 +781,6 @@ function setupMobileUi() {
     if (event.target.matches('[data-mobile-profile]')) setUiProfilePreference(event.target.value);
   });
   const translate = () => {
-    betaNotice.textContent = mobileText('betaNotice');
     mobileUi.querySelectorAll('[data-mobile-text]').forEach((el) => { el.textContent = mobileText(el.dataset.mobileText); });
     mobileUi.querySelectorAll('[data-mobile-aria]').forEach((el) => { el.setAttribute('aria-label', mobileText(el.dataset.mobileAria)); });
     // Buttons that reuse an existing (non-mobile-prefixed) i18n key, like the shelter mode and
@@ -840,8 +836,7 @@ function mobileUpdateStatus() {
   const dateLabel = mobileIsPortrait() ? fullDate.replace(/\s*星期[日一二三四五六]$/, '') : fullDate;
   document.getElementById('mobile-date').textContent = `${dateLabel} ${read('topbar-time')}`;
   document.getElementById('mobile-weather').textContent = `${read('topbar-weather-icon')} ${read('topbar-weather-temp')}`;
-  // Mirrors the desktop ticker's own rotation (hud-ticker.js) rather than re-running it here.
-  document.getElementById('mobile-ticker-text').textContent = read('tip-ticker-inner');
+  // (the strip's headlines scroll by themselves: hud-ticker.js runs them on it as a 走馬燈)
   document.getElementById('mobile-pause').textContent = simPaused ? '▶' : '⏸';
   document.getElementById('mobile-pause').setAttribute('aria-pressed', String(simPaused));
   document.getElementById('mobile-speed').value = String(simSpeedMul);

@@ -339,7 +339,10 @@ jobs:
         run: |
           if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             release_title="$(sed -n '1s/^# //p' RELEASE_NOTES.md)"
-            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --title "$release_title" --notes-file RELEASE_NOTES.md
+            # This release's own notes, the top section: the whole file has grown past GitHub's
+            # 125,000-character limit for a release body (v6.3.1's first publish failed on it).
+            awk 'NR > 1 && /^---$/ { exit } { print }' RELEASE_NOTES.md > release-notes-latest.md
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --title "$release_title" --notes-file release-notes-latest.md
           fi
           gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber release-assets/*
           mkdir -p release

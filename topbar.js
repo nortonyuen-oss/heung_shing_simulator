@@ -246,6 +246,7 @@ function handleMenuAction(action) {
       break;
     case 'language-en':      setLanguage('en');      break;
     case 'language-zhHant':  setLanguage('zhHant');  break;
+    case 'language-zhTW':    setLanguage('zhTW');    break;
     case 'language-ja':      setLanguage('ja');      break;
     case 'open-road-tile-set':
       if (typeof openRoadTileSetWindow === 'function') openRoadTileSetWindow();
@@ -426,7 +427,7 @@ function updateSettingsMenu() {
     ?.classList.toggle('menu-checked', typeof areFestivalsEnabled === 'function' && areFestivalsEnabled());
   document.getElementById('menu-attract-mode')
     ?.classList.toggle('menu-checked', typeof isAttractModeEnabled !== 'function' || isAttractModeEnabled());
-  ['en', 'zhHant', 'ja'].forEach((language) => {
+  ['en', 'zhHant', 'zhTW', 'ja'].forEach((language) => {
     document.getElementById(`menu-lang-${language}`)
       ?.classList.toggle('menu-checked', getCurrentLanguage() === language);
   });

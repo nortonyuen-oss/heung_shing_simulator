@@ -21,7 +21,7 @@ async function checkPanelLayouts(page, cdp) {
   ]) {
     await page.setViewportSize({ width, height });
     await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets });
-    for (const language of ['en', 'zhHant', 'ja']) {
+    for (const language of ['en', 'zhHant', 'zhTW', 'ja']) {
       await page.evaluate(language => setLanguage(language), language);
       const failures = [];
       for (const key of keys) {
@@ -189,7 +189,7 @@ async function checkPanelLayouts(page, cdp) {
     ]) {
       await page.setViewportSize({ width, height });
       await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets });
-      for (const language of ['en', 'zhHant', 'ja']) {
+      for (const language of ['en', 'zhHant', 'zhTW', 'ja']) {
         await page.evaluate(language => setLanguage(language), language);
         const geom = await page.evaluate(() => {
           const panel = document.getElementById('mobile-panel').getBoundingClientRect();

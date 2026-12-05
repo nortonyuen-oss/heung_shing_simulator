@@ -24,6 +24,18 @@ function getSenderWindow(event) {
   return targetWindow && !targetWindow.isDestroyed() ? targetWindow : null;
 }
 
+// The game's first language follows the computer's (Norton 2026-12-05): the system's own preferred
+// languages (zh-Hant-HK, zh-Hant-TW, ja-JP ...). Chromium's locale alone would not do - it has one
+// Traditional Chinese (zh-TW), so a Hong Kong computer would read as Taiwan.
+ipcMain.on('system-languages:get', (event) => {
+  let languages = [];
+  try { languages = typeof app.getPreferredSystemLanguages === 'function' ? app.getPreferredSystemLanguages() : []; } catch { /* older systems */ }
+  // (a scripted check stands in for another computer: HEUNG_SHING_SYSTEM_LANGUAGES=zh-Hant-TW,en-US)
+  if (process.env.HEUNG_SHING_SYSTEM_LANGUAGES) languages = process.env.HEUNG_SHING_SYSTEM_LANGUAGES.split(',').map((tag) => tag.trim());
+  if (!languages.length) languages = [app.getLocale()];
+  event.returnValue = languages.filter((tag) => typeof tag === 'string' && tag);
+});
+
 ipcMain.handle(WINDOW_FULLSCREEN_GET_CHANNEL, (event) => {
   const targetWindow = getSenderWindow(event);
   return targetWindow ? targetWindow.isFullScreen() : false;

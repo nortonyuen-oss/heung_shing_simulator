@@ -317,7 +317,9 @@ function buildCouncilNewsPrompt(language, facts) {
     `3. tone 只可為以下之一：${toneCeiling.join(', ')}（不可超過 event.absurdity 所容許的荒誕度）。`,
     '4. 直接引述（quote）只能由 event.quoteSpeakerId 指定角色說出，語氣須符合該角色 tone；沒有 quoteSpeakerId 時 quote 必須為空字串。',
     '5. relatedCharacterIds 必須是 CHARACTER_JSON 內已有角色 id 的子集。',
-    (language === 'zhHant'
+    (language === 'zhTW'
+      ? '6. 用自然的台灣繁體中文（台灣用語，不用粵語）寫作；headline 最多 24 個中文字，subhead 最多 38 個中文字，body 80–140 個中文字。'
+      : language === 'zhHant'
       ? '6. 用自然繁體中文寫作；headline 最多 24 個中文字，subhead 最多 38 個中文字，body 80–140 個中文字。'
       : '6. Write naturally; headline at most 24 words, subhead at most 32 words, body 60–110 words.'),
     '7. headline、subhead 及 body 必須自然地使用 CHARACTER_JSON 的 displayName；不可只寫職位而略去姓名。',
@@ -364,7 +366,7 @@ function readCouncilNewsResponse(responseText, facts) {
 }
 
 async function generateOllamaCouncilNews(input = {}, options = {}) {
-  const language = ['en', 'zhHant', 'ja'].includes(input.language) ? input.language : 'en';
+  const language = ['en', 'zhHant', 'zhTW', 'ja'].includes(input.language) ? input.language : 'en';
   const provider = input.provider === 'cloud' ? 'cloud' : 'local';
   const apiKey = provider === 'cloud' ? String(options.apiKey || '').trim() : '';
   const facts = sanitizeCouncilFacts(input.facts);
@@ -457,7 +459,7 @@ async function generateOllamaCouncilNews(input = {}, options = {}) {
 }
 
 async function generateOllamaForumComments(input = {}, options = {}) {
-  const language = ['en', 'zhHant', 'ja'].includes(input.language) ? input.language : 'en';
+  const language = ['en', 'zhHant', 'zhTW', 'ja'].includes(input.language) ? input.language : 'en';
   const provider = input.provider === 'cloud' ? 'cloud' : 'local';
   const apiKey = provider === 'cloud' ? String(options.apiKey || '').trim() : '';
   const headline = sanitizeText(input.facts?.headline, 220);
@@ -482,7 +484,9 @@ async function generateOllamaForumComments(input = {}, options = {}) {
     error.code = 'MODEL_NOT_FOUND';
     throw error;
   }
-  const languageRule = language === 'zhHant'
+  const languageRule = language === 'zhTW'
+    ? '使用自然、簡短的台灣繁體中文及台灣網路用語（不用粵語）。'
+    : language === 'zhHant'
     ? '使用自然、簡短的香港繁體中文及港式網絡語氣。'
     : language === 'ja' ? '自然で短い日本語の掲示板口調で書く。' : 'Write in concise, natural English forum style.';
   const prompt = [
@@ -566,6 +570,9 @@ async function generateOllamaForumComments(input = {}, options = {}) {
 }
 
 function getPromptInstruction(language) {
+  if (language === 'zhTW') {
+    return '以新聞編採語氣，用自然的台灣繁體中文（台灣用語，不用粵語）寫新聞跑馬燈，每條45至90個中文字。';
+  }
   if (language === 'zhHant') {
     return '以香港本地新聞編採語氣，用自然繁體中文寫新聞跑馬燈，每條45至90個中文字。';
   }
@@ -680,7 +687,7 @@ function rememberCache(key, value) {
 }
 
 async function generateOllamaNews(input = {}, options = {}) {
-  const language = ['en', 'zhHant', 'ja'].includes(input.language) ? input.language : 'en';
+  const language = ['en', 'zhHant', 'zhTW', 'ja'].includes(input.language) ? input.language : 'en';
   const provider = input.provider === 'cloud' ? 'cloud' : 'local';
   const apiKey = provider === 'cloud' ? String(options.apiKey || '').trim() : '';
   const facts = sanitizeFacts(input.facts);

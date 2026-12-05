@@ -284,6 +284,7 @@ if (typeof onGameClockEvent === 'function') onGameClockEvent('gameclock:month', 
 
 function airportSay(text) {
   if (!text || typeof text !== 'object') return String(text || '');
+  if (typeof pickLocalizedText === 'function') return pickLocalizedText(text);
   const lang = typeof getCurrentLanguage === 'function' ? getCurrentLanguage() : (typeof currentLanguage !== 'undefined' ? currentLanguage : 'zhHant');
   return text[lang] || text.zhHant || text.en || '';
 }

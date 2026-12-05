@@ -27,7 +27,7 @@ function listDistrictMapSources() {
   const maps = typeof HK_DISTRICT_MAPS !== 'undefined' ? HK_DISTRICT_MAPS : [];
   return maps.map((district) => {
     const info = HK_DISTRICT_INFO[district.id] ?? {};
-    const localize = (texts) => texts?.[currentLanguage] ?? texts?.en ?? '';
+    const localize = (texts) => (texts ? (typeof pickLocalizedText === 'function' ? pickLocalizedText(texts, currentLanguage) : texts?.[currentLanguage] ?? texts?.en) : '') ?? '';
     return {
       kind: 'district',
       id: `hk-district:${district.id}`,

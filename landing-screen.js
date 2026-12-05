@@ -279,7 +279,7 @@ function setupLandingScreen() {
     // 香港實景: say which part of Hong Kong the window came from
     const nearInfo = terrain.nearDistrictId && typeof HK_DISTRICT_INFO !== 'undefined' ? HK_DISTRICT_INFO[terrain.nearDistrictId] : null;
     if (previewName && nearInfo) {
-      const nearName = nearInfo.names?.[currentLanguage] ?? nearInfo.names?.en;
+      const nearName = (typeof pickLocalizedText === 'function' ? pickLocalizedText(nearInfo.names, currentLanguage) : nearInfo.names?.[currentLanguage] ?? nearInfo.names?.en);
       previewName.textContent = `${getMapSourceProfileLabel(source.profileType)} · ${t('landing.nearDistrict', { name: nearName })}`;
     }
     if (previewStats) {

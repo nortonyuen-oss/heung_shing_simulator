@@ -1,15 +1,19 @@
 const I18N_STORAGE_KEY = 'citybuilder.language';
 let appVersion = '6.2.13';
 let appReleaseTheme = '【天橋底下】';
-const APP_RELEASE_THEMES = {"en":"【Under the Flyover】","zhHant":"【天橋底下】","ja":"【高架の下で】"};
+const APP_RELEASE_THEMES = {"en":"【Under the Flyover】","zhHant":"【天橋底下】","zhTW":"【天橋底下】","ja":"【高架の下で】"};
 function localizedReleaseTheme() {
   if (currentLanguage === 'zhHant' && /^zh-(hk|mo)\b/i.test(navigator.language || '')) return appReleaseTheme;
   return APP_RELEASE_THEMES[currentLanguage] || appReleaseTheme;
 }
 
+// Norton 2026-12-05: Chinese is two languages - 香港中文 (zhHant, written Cantonese, the original) and
+// 台灣中文 (zhTW, Taiwan Mandarin). zhTW has no dictionary of its own: each Hong Kong string is given
+// in Taiwan Chinese by zh-tw.js (toTaiwanChinese: its translations, else its phrase conversion).
 const LANGUAGES = {
   en: 'English',
-  zhHant: '繁體中文',
+  zhHant: '香港中文',
+  zhTW: '台灣中文',
   ja: '日本語',
 };
 
@@ -108,6 +112,96 @@ const I18N = {
     'typhoonShelter.legal': 'Feasible',
     'typhoonShelter.illegal': 'Not yet feasible',
     'typhoonShelter.confirmDelete': 'Delete the plan “{name}”?',
+    // (keys the 2026-12-05 translation audit found used but undefined - English and Japanese showed Chinese)
+    "ferry.route.pickSecond": "From “{name}”: click another pier, or the sea at the map’s edge (to sail off the map).",
+    "ferry.route.cancelled": "Cancelled.",
+    "ferry.route.max": "You already have the most ferry routes allowed.",
+    "ferry.route.pickPier": "Click a ferry pier.",
+    "ferry.route.exists": "These two piers already have a route between them.",
+    "ferry.route.noWater": "No waterway joins “{a}” and “{b}”.",
+    "road.dual.water": "A dual road is built on the ground: to cross water, choose Flyover or Suspension.",
+    "metro.surfaceStation.islandRoom": "An elevated station has an island platform: each end needs one more straight tile of viaduct, where the tracks part.",
+    "typhoonShelter.floatingRestaurant.stormDemolish": "A floating restaurant cannot be pulled down during a storm.",
+    "typhoonShelter.floatingRestaurant.confirmDemolish": "Pull down the floating restaurant at “{name}”? There is no refund.",
+    "typhoonShelter.floatingRestaurant.demolished": "The floating restaurant at “{name}” has been pulled down.",
+    "typhoonShelter.floatingRestaurant.built": "A floating restaurant is moored at “{name}”.",
+    "typhoonShelter.fishery.built": "“{name}” adds {facility} (${cost}).",
+    "typhoonShelter.use": "Use",
+    "typhoonShelter.fishery.jobs": "Fishing jobs",
+    "typhoonShelter.fishery.capBerths": "Berths",
+    "typhoonShelter.fishery.capLabour": "Crew",
+    "typhoonShelter.fishery.capMarket": "Fish market",
+    "typhoonShelter.fishery.caps": "Fleet limit",
+    "typhoonShelter.fishery.bottleneck": "Held back by",
+    "typhoonShelter.fishery.lastMonth": "Last month’s catch",
+    "typhoonShelter.fishery.income": "Treasury income",
+    "typhoonShelter.fishery.tax": "Fishing tax",
+    "typhoonShelter.fishery.commission": "Market commission",
+    "typhoonShelter.fishery.facilities": "Facilities",
+    "typhoonShelter.fishery.none": "None yet",
+    "typhoonShelter.fishery.auto": "Expand automatically",
+    "typhoonShelter.fishery.suggest": "Suggested",
+    "typhoonShelter.fishery.noRoom": "No room to expand",
+    "typhoonShelter.fishery.hintNoMarket": "No fish market: the catch is sold at the shore, with no commission",
+    "typhoonShelter.fishery.hintLanding": "Not enough landing space",
+    "typhoonShelter.fishery.hintLabour": "Not enough crew",
+    "typhoonShelter.fishery.hints": "Tips",
+    "typhoonShelter.market": "Fish market",
+    "typhoonShelter.marketNone": "None yet: build a fish wholesale market from the Marine Department so the boats have somewhere to land their catch",
+    "typhoonShelter.marketRoad": "Lorries",
+    "typhoonShelter.marketRoadNote": "The road at its gate does not join any other road, so lorries cannot reach it",
+    "typhoonShelter.storm.worksPaused": "Works stop during a storm: build, expand or demolish once the signal is lowered and the boats are back out.",
+    "typhoonShelter.toast.expanded": "“{name}” has been changed.",
+    "typhoonShelter.toast.builtMustStayLegal": "A built shelter must stay feasible after the change: {reason}",
+    "typhoonShelter.cancel": "Cancel",
+    "typhoonShelter.works": "Works",
+    "typhoonShelter.expand": "Expand",
+    "typhoonShelter.confirmDeleteBuilt": "“{name}” is built: deleting it pulls everything down, with no refund. Continue?",
+    "typhoonShelter.toast.expandHow": "Drag outward from the shelter’s water to mark the water to add, then press Confirm expansion.",
+    "typhoonShelter.hint.expand": "Expand: drag outward from the shelter’s water; Shift+drag to cut; then press Confirm expansion.",
+    "typhoonShelter.area": "Water",
+    "typhoonShelter.shore": "Shore",
+    "typhoonShelter.breakwater": "Breakwater",
+    "typhoonShelter.entrances": "Entrances",
+    "typhoonShelter.berths": "Berths",
+    "typhoonShelter.protection": "Protection",
+    "typhoonShelter.cost": "Works cost (estimate)",
+    "typhoonShelter.monthly": "Monthly upkeep",
+    "typhoonShelter.change": "This change",
+    "typhoonShelter.confirmExpand": "Confirm expansion",
+    "typhoonShelter.confirmEdit": "Confirm changes",
+    "typhoonShelter.approveBlocked": "The plan is not yet feasible and cannot be built",
+    "typhoonShelter.state.operationalShort": "In service",
+    "typhoonShelter.state.waitingRoadShort": "No road",
+    "typhoonShelter.worksBuilt": "Built",
+    "typhoonShelter.monthlyBuilt": "Upkeep",
+    "typhoonShelter.berthsReal": "Usable berths",
+    "typhoonShelter.fleet": "Fleet",
+    "typhoonShelter.fleetNow": "now",
+    "typhoonShelter.catchToday": "Last night’s catch",
+    "typhoonShelter.moratorium": "Fishing moratorium",
+    "typhoonShelter.moratoriumNote": "May to August: trawlers stay in port",
+    "typhoonShelter.repairing": "Under repair",
+    "typhoonShelter.storm.standby": "Standby: deep-sea boats stay in",
+    "typhoonShelter.storm.recall": "Recall: all boats return to port",
+    "typhoonShelter.storm.shelter": "Sheltering: all boats in port",
+    "typhoonShelter.storm.waiting": "Easing: boats go back out two safe hours later",
+    "typhoonShelter.storm.recovery": "Back out: visiting boats are leaving",
+    "typhoonShelter.storm.title": "Storm",
+    "typhoonShelter.storm.visitors": "Visiting boats",
+    "typhoonShelter.storm.riskLow": "Low",
+    "typhoonShelter.storm.riskMid": "Medium",
+    "typhoonShelter.storm.riskHigh": "High",
+    "typhoonShelter.storm.risk": "Storm risk",
+    "typhoonShelter.storm.lastRepair": "Last storm damage",
+    "typhoonShelter.toast.promenadeRebuilt": "The promenade at “{name}” has been rebuilt ({count} sections).",
+    "typhoonShelter.storm.newsShort": "The shelters recall their boats; {demand} visiting boats ask to shelter, and with too few places {turnedAway} must go to other harbours.",
+    "typhoonShelter.storm.newsRecall": "The shelters recall their boats; about {demand} visiting boats are expected to shelter.",
+    "typhoonShelter.storm.newsLate": "Signal No. 8 is up and the shelter entrances are closed; {count} boats that did not get in must go to other harbours.",
+    "typhoonShelter.storm.newsSafe": "After the typhoon the shelters are unharmed, and the boats head back out.",
+    "typhoonShelter.storm.newsDamage": "After the typhoon: shelter repairs cost ${cost}; {boats} boats damaged.",
+    "typhoonShelter.rebuildPromenade": "Rebuild the promenade ({count} sections, ${cost})",
+    "typhoonShelter.notEnoughFunds": "The treasury is short: this needs ${cost}, and it has ${budget}",
     'toolRow.airport': 'Airport',
     'resolution.roseGardenAirportProject.title': 'I Love the Rose Garden Project',
     'resolution.roseGardenAirportProject.desc': 'Authorises planning and construction of a new international airport after population, revenue, fiscal and economic tests are met.',
@@ -2689,6 +2783,96 @@ const I18N = {
     'typhoonShelter.legal': '可行',
     'typhoonShelter.illegal': '未可行',
     'typhoonShelter.confirmDelete': '刪除「{name}」嘅規劃？',
+    // (keys the 2026-12-05 translation audit found used but undefined - English and Japanese showed Chinese)
+    "ferry.route.pickSecond": "由「{name}」開出：再撳另一個碼頭，或者地圖邊嘅海面（開去區外）。",
+    "ferry.route.cancelled": "取消咗。",
+    "ferry.route.max": "航線數目已經到上限。",
+    "ferry.route.pickPier": "撳一個渡輪碼頭。",
+    "ferry.route.exists": "呢兩個碼頭之間已經有航線。",
+    "ferry.route.noWater": "「{a}」同「{b}」之間冇水路連接。",
+    "road.dual.water": "雙線來回路要起喺地面：過海揀「天橋」或者「懸索橋」。",
+    "metro.surfaceStation.islandRoom": "高架站係島式月台：兩頭仲要各多一格直嘅高架橋面（路軌喺嗰度分開）。",
+    "typhoonShelter.floatingRestaurant.stormDemolish": "打風期間唔可以拆海鮮舫。",
+    "typhoonShelter.floatingRestaurant.confirmDemolish": "拆走「{name}」嘅海鮮舫？唔會退款。",
+    "typhoonShelter.floatingRestaurant.demolished": "「{name}」嘅海鮮舫已經拆走。",
+    "typhoonShelter.floatingRestaurant.built": "「{name}」泊咗一艘海鮮舫。",
+    "typhoonShelter.fishery.built": "「{name}」加建{facility}（${cost}）。",
+    "typhoonShelter.use": "用途",
+    "typhoonShelter.fishery.jobs": "漁業職位",
+    "typhoonShelter.fishery.capBerths": "泊位",
+    "typhoonShelter.fishery.capLabour": "人手",
+    "typhoonShelter.fishery.capMarket": "魚市場",
+    "typhoonShelter.fishery.caps": "船隊上限",
+    "typhoonShelter.fishery.bottleneck": "限於",
+    "typhoonShelter.fishery.lastMonth": "上月漁獲",
+    "typhoonShelter.fishery.income": "市庫收入",
+    "typhoonShelter.fishery.tax": "漁業稅",
+    "typhoonShelter.fishery.commission": "佣金",
+    "typhoonShelter.fishery.facilities": "設施",
+    "typhoonShelter.fishery.none": "未有",
+    "typhoonShelter.fishery.auto": "自動擴建",
+    "typhoonShelter.fishery.suggest": "建議",
+    "typhoonShelter.fishery.noRoom": "冇位擴建",
+    "typhoonShelter.fishery.hintNoMarket": "冇魚市場：漁獲喺岸邊賣，冇佣金",
+    "typhoonShelter.fishery.hintLanding": "卸魚位不足",
+    "typhoonShelter.fishery.hintLabour": "人手不足",
+    "typhoonShelter.fishery.hints": "提示",
+    "typhoonShelter.market": "魚市場",
+    "typhoonShelter.marketNone": "未有：喺海事處起魚類批發市場，漁船先有地方卸魚",
+    "typhoonShelter.marketRoad": "貨車",
+    "typhoonShelter.marketRoadNote": "門口條路未接通其他馬路，貨車駛唔埋",
+    "typhoonShelter.storm.worksPaused": "風暴期間暫停工程：等風球除下、漁船復航之後先可以興建、擴建或者拆除。",
+    "typhoonShelter.toast.expanded": "「{name}」已經改好。",
+    "typhoonShelter.toast.builtMustStayLegal": "已建成嘅避風塘改完之後都要可行：{reason}",
+    "typhoonShelter.cancel": "取消",
+    "typhoonShelter.works": "設施",
+    "typhoonShelter.expand": "擴建",
+    "typhoonShelter.confirmDeleteBuilt": "「{name}」已經建成，刪除會拆走全部設施，唔會退款。繼續？",
+    "typhoonShelter.toast.expandHow": "由避風塘水域邊向外拖曳，劃出要加嘅水域，然後撳「確定擴建」。",
+    "typhoonShelter.hint.expand": "擴建：由避風塘水域邊向外拖曳；Shift＋拖曳削減；然後撳「確定擴建」。",
+    "typhoonShelter.area": "水域",
+    "typhoonShelter.shore": "岸線",
+    "typhoonShelter.breakwater": "防波堤",
+    "typhoonShelter.entrances": "出入口",
+    "typhoonShelter.berths": "泊位",
+    "typhoonShelter.protection": "保護度",
+    "typhoonShelter.cost": "工程費（估算）",
+    "typhoonShelter.monthly": "每月維護",
+    "typhoonShelter.change": "今次改動",
+    "typhoonShelter.confirmExpand": "確定擴建",
+    "typhoonShelter.confirmEdit": "確定修改",
+    "typhoonShelter.approveBlocked": "規劃未可行，未能興建",
+    "typhoonShelter.state.operationalShort": "運作中",
+    "typhoonShelter.state.waitingRoadShort": "未接路",
+    "typhoonShelter.worksBuilt": "已建成",
+    "typhoonShelter.monthlyBuilt": "維護",
+    "typhoonShelter.berthsReal": "可用泊位",
+    "typhoonShelter.fleet": "船隊",
+    "typhoonShelter.fleetNow": "而家",
+    "typhoonShelter.catchToday": "最近一晚漁獲",
+    "typhoonShelter.moratorium": "休漁期",
+    "typhoonShelter.moratoriumNote": "5 月至 8 月：拖網船留港",
+    "typhoonShelter.repairing": "維修中",
+    "typhoonShelter.storm.standby": "戒備：遠航漁船唔出海",
+    "typhoonShelter.storm.recall": "召回：全部漁船返港",
+    "typhoonShelter.storm.shelter": "避風：全部留港",
+    "typhoonShelter.storm.waiting": "風勢減弱：安全兩小時後復航",
+    "typhoonShelter.storm.recovery": "復航：外來船陸續離開",
+    "typhoonShelter.storm.title": "風暴",
+    "typhoonShelter.storm.visitors": "外來船",
+    "typhoonShelter.storm.riskLow": "低",
+    "typhoonShelter.storm.riskMid": "中",
+    "typhoonShelter.storm.riskHigh": "高",
+    "typhoonShelter.storm.risk": "風災風險",
+    "typhoonShelter.storm.lastRepair": "上次風災",
+    "typhoonShelter.toast.promenadeRebuilt": "「{name}」嘅海濱步道重建好咗（{count} 段）。",
+    "typhoonShelter.storm.newsShort": "各避風塘召回漁船，{demand} 艘外來船要求入塘避風，避風位不足，{turnedAway} 艘要轉往其他港口。",
+    "typhoonShelter.storm.newsRecall": "各避風塘召回漁船，預計有 {demand} 艘外來船入塘避風。",
+    "typhoonShelter.storm.newsLate": "八號風球生效，避風塘入口關閉，{count} 艘未及入塘的船要轉往其他港口。",
+    "typhoonShelter.storm.newsSafe": "颱風過後，各避風塘安然無恙，漁船陸續復航。",
+    "typhoonShelter.storm.newsDamage": "颱風過後：避風塘修復費 ${cost}，{boats} 艘船受損。",
+    "typhoonShelter.rebuildPromenade": "重建海濱步道（{count} 段，${cost}）",
+    "typhoonShelter.notEnoughFunds": "市庫唔夠錢：要 ${cost}，而家得 ${budget}",
     'toolRow.airport': '機場',
     'resolution.roseGardenAirportProject.title': '【我愛玫瑰園計劃】',
     'resolution.roseGardenAirportProject.desc': '具備足夠人口、政府收入、財政盈餘及經濟表現後，授權規劃及興建新國際機場。',
@@ -7309,6 +7493,96 @@ const I18N = {
     'typhoonShelter.legal': '実施可能',
     'typhoonShelter.illegal': '未実施可能',
     'typhoonShelter.confirmDelete': '「{name}」の計画を削除しますか？',
+    // (keys the 2026-12-05 translation audit found used but undefined - English and Japanese showed Chinese)
+    "ferry.route.pickSecond": "「{name}」から出航：もう一つの桟橋か、マップ端の海面（区外行き）をクリック。",
+    "ferry.route.cancelled": "取り消しました。",
+    "ferry.route.max": "航路数が上限に達しました。",
+    "ferry.route.pickPier": "フェリー桟橋をクリックしてください。",
+    "ferry.route.exists": "この2つの桟橋の間にはすでに航路があります。",
+    "ferry.route.noWater": "「{a}」と「{b}」をつなぐ水路がありません。",
+    "road.dual.water": "往復分離道路は地上に建設します。海を渡るには「高架橋」か「吊り橋」を選んでください。",
+    "metro.surfaceStation.islandRoom": "高架駅は島式ホームです。線路が分かれる両端に、直線の高架橋がもう1マスずつ必要です。",
+    "typhoonShelter.floatingRestaurant.stormDemolish": "台風の間は海上レストランを撤去できません。",
+    "typhoonShelter.floatingRestaurant.confirmDemolish": "「{name}」の海上レストランを撤去しますか？返金はありません。",
+    "typhoonShelter.floatingRestaurant.demolished": "「{name}」の海上レストランを撤去しました。",
+    "typhoonShelter.floatingRestaurant.built": "「{name}」に海上レストランが停泊しました。",
+    "typhoonShelter.fishery.built": "「{name}」に{facility}を増設（${cost}）。",
+    "typhoonShelter.use": "用途",
+    "typhoonShelter.fishery.jobs": "漁業の雇用",
+    "typhoonShelter.fishery.capBerths": "係留枠",
+    "typhoonShelter.fishery.capLabour": "人手",
+    "typhoonShelter.fishery.capMarket": "魚市場",
+    "typhoonShelter.fishery.caps": "船団の上限",
+    "typhoonShelter.fishery.bottleneck": "制約",
+    "typhoonShelter.fishery.lastMonth": "先月の漁獲",
+    "typhoonShelter.fishery.income": "市の収入",
+    "typhoonShelter.fishery.tax": "漁業税",
+    "typhoonShelter.fishery.commission": "手数料",
+    "typhoonShelter.fishery.facilities": "施設",
+    "typhoonShelter.fishery.none": "なし",
+    "typhoonShelter.fishery.auto": "自動で増設",
+    "typhoonShelter.fishery.suggest": "おすすめ",
+    "typhoonShelter.fishery.noRoom": "増設の余地なし",
+    "typhoonShelter.fishery.hintNoMarket": "魚市場なし：漁獲は岸で売られ、手数料は入りません",
+    "typhoonShelter.fishery.hintLanding": "水揚げ場所が不足",
+    "typhoonShelter.fishery.hintLabour": "人手不足",
+    "typhoonShelter.fishery.hints": "ヒント",
+    "typhoonShelter.market": "魚市場",
+    "typhoonShelter.marketNone": "なし：海事処で魚の卸売市場を建てると、漁船が水揚げできます",
+    "typhoonShelter.marketRoad": "トラック",
+    "typhoonShelter.marketRoadNote": "入口の道路がほかの道路につながっておらず、トラックが入れません",
+    "typhoonShelter.storm.worksPaused": "暴風の間は工事を停止します。シグナルが解除され漁船が出漁を再開してから、建設・拡張・撤去ができます。",
+    "typhoonShelter.toast.expanded": "「{name}」の変更が完了しました。",
+    "typhoonShelter.toast.builtMustStayLegal": "建設済みの避難港は変更後も実現可能である必要があります：{reason}",
+    "typhoonShelter.cancel": "キャンセル",
+    "typhoonShelter.works": "施設",
+    "typhoonShelter.expand": "拡張",
+    "typhoonShelter.confirmDeleteBuilt": "「{name}」は建設済みです。削除するとすべての施設を撤去し、返金はありません。続けますか？",
+    "typhoonShelter.toast.expandHow": "避難港の水域の縁から外へドラッグして追加する水域を描き、「拡張を確定」を押してください。",
+    "typhoonShelter.hint.expand": "拡張：避難港の水域から外へドラッグ、Shift＋ドラッグで縮小、そのあと「拡張を確定」。",
+    "typhoonShelter.area": "水域",
+    "typhoonShelter.shore": "岸線",
+    "typhoonShelter.breakwater": "防波堤",
+    "typhoonShelter.entrances": "出入口",
+    "typhoonShelter.berths": "係留枠",
+    "typhoonShelter.protection": "保護度",
+    "typhoonShelter.cost": "工事費（見積もり）",
+    "typhoonShelter.monthly": "毎月の維持費",
+    "typhoonShelter.change": "今回の変更",
+    "typhoonShelter.confirmExpand": "拡張を確定",
+    "typhoonShelter.confirmEdit": "変更を確定",
+    "typhoonShelter.approveBlocked": "計画がまだ実現できないため、建設できません",
+    "typhoonShelter.state.operationalShort": "運用中",
+    "typhoonShelter.state.waitingRoadShort": "道路未接続",
+    "typhoonShelter.worksBuilt": "建設済み",
+    "typhoonShelter.monthlyBuilt": "維持費",
+    "typhoonShelter.berthsReal": "使用可能な係留枠",
+    "typhoonShelter.fleet": "船団",
+    "typhoonShelter.fleetNow": "現在",
+    "typhoonShelter.catchToday": "直近の一晩の漁獲",
+    "typhoonShelter.moratorium": "休漁期",
+    "typhoonShelter.moratoriumNote": "5月〜8月：トロール船は港に残ります",
+    "typhoonShelter.repairing": "修理中",
+    "typhoonShelter.storm.standby": "警戒：遠洋漁船は出漁しません",
+    "typhoonShelter.storm.recall": "召還：全漁船が帰港",
+    "typhoonShelter.storm.shelter": "避難：全船が港内に待機",
+    "typhoonShelter.storm.waiting": "風が弱まっています：安全確認の2時間後に出漁再開",
+    "typhoonShelter.storm.recovery": "出漁再開：外来船が順次出港",
+    "typhoonShelter.storm.title": "暴風",
+    "typhoonShelter.storm.visitors": "外来船",
+    "typhoonShelter.storm.riskLow": "低",
+    "typhoonShelter.storm.riskMid": "中",
+    "typhoonShelter.storm.riskHigh": "高",
+    "typhoonShelter.storm.risk": "台風被害リスク",
+    "typhoonShelter.storm.lastRepair": "前回の台風被害",
+    "typhoonShelter.toast.promenadeRebuilt": "「{name}」の海浜プロムナードを再建しました（{count} 区間）。",
+    "typhoonShelter.storm.newsShort": "各避難港が漁船を召還。外来船 {demand} 隻が避難を求めましたが場所が足りず、{turnedAway} 隻は他の港へ向かいます。",
+    "typhoonShelter.storm.newsRecall": "各避難港が漁船を召還。外来船 約{demand} 隻が避難する見込みです。",
+    "typhoonShelter.storm.newsLate": "シグナル8号発令で避難港の入口を閉鎖。間に合わなかった {count} 隻は他の港へ向かいます。",
+    "typhoonShelter.storm.newsSafe": "台風が過ぎ、各避難港は無事。漁船は順次出漁を再開しています。",
+    "typhoonShelter.storm.newsDamage": "台風の後：避難港の修理費 ${cost}、{boats} 隻が損傷。",
+    "typhoonShelter.rebuildPromenade": "海浜プロムナードを再建（{count} 区間、${cost}）",
+    "typhoonShelter.notEnoughFunds": "市の資金が不足：必要額 ${cost}、残高 ${budget}",
     'toolRow.publicMarket': '公設市場',
     'building.publicMarket': '公設市場',
     'toolRow.communityCentre': 'コミュニティセンター',
@@ -7856,18 +8130,72 @@ Object.entries(MOBILE_TRANSLATIONS).forEach(([language, entries]) => {
 
 let currentLanguage = detectInitialLanguage();
 
+// The first language (Norton 2026-12-05): the player's own choice once made; before that the browser's
+// languages, or on the desktop the computer's (electron-preload.js systemLanguages), the first of
+// them the game speaks. Chinese by its region: Taiwan 台灣中文, Hong Kong and Macau 香港中文; with no
+// region, by the clock's time zone (Taipei, or Hong Kong and Macau); Simplified Chinese reads
+// 台灣中文 (Mandarin) more easily than Cantonese.
+function languageForLocale(locale, timeZone = '') {
+  const tag = String(locale || '').toLowerCase().replace(/_/g, '-');
+  if (/^ja\b/.test(tag)) return 'ja';
+  if (/^en\b/.test(tag)) return 'en';
+  if (/^yue\b/.test(tag)) return 'zhHant'; // Cantonese, wherever the computer's region is
+  if (!/^zh\b/.test(tag)) return null;
+  if (/-tw\b/.test(tag)) return 'zhTW';
+  if (/-(hk|mo)\b/.test(tag)) return 'zhHant';
+  if (/asia\/taipei/i.test(timeZone)) return 'zhTW';
+  if (/asia\/(hong_kong|macau)/i.test(timeZone)) return 'zhHant';
+  if (/-(cn|sg|my|hans)\b/.test(tag) || tag === 'zh') return 'zhTW';
+  return 'zhHant';
+}
+
 function detectInitialLanguage() {
   const saved = localStorage.getItem(I18N_STORAGE_KEY);
   if (saved && LANGUAGES[saved]) return saved;
 
-  const language = navigator.language || '';
-  if (/^ja\b/i.test(language)) return 'ja';
-  if (/^zh-(tw|hk|mo|hant)\b/i.test(language) || /^zh-hant\b/i.test(language)) return 'zhHant';
+  const desktop = globalThis.heungShingDesktop?.systemLanguages;
+  const preferred = [
+    ...(Array.isArray(desktop) ? desktop : []),
+    ...(Array.isArray(navigator.languages) ? navigator.languages : []),
+    navigator.language || '',
+  ];
+  let timeZone = '';
+  try { timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* none */ }
+  for (const locale of preferred) {
+    const language = languageForLocale(locale, timeZone);
+    if (language) return language;
+  }
   return 'en';
 }
 
+// Either Chinese (for code that picks Chinese text over English or Japanese).
+function isChineseLanguage(language = currentLanguage) {
+  return language === 'zhHant' || language === 'zhTW';
+}
+
+// A Hong Kong Chinese text in a Chinese language: as it is in 香港中文, in Taiwan Chinese in 台灣中文.
+function zhTextFor(language, text) {
+  return language === 'zhTW' && typeof toTaiwanChinese === 'function' ? toTaiwanChinese(text) : text;
+}
+
+// A { zhHant, en, ja } text (the data files' builders) in a language: zhTW takes its own zhTW if it
+// has one, else the Hong Kong text in Taiwan Chinese.
+function pickLocalizedText(text, language = currentLanguage) {
+  if (!text || typeof text !== 'object') return String(text ?? '');
+  if (language === 'zhTW') return text.zhTW || zhTextFor('zhTW', text.zhHant || '') || text.en || '';
+  return text[language] || text.zhHant || text.en || '';
+}
+
+// The locale for numbers and dates.
+function getLanguageLocale(language = currentLanguage) {
+  return { zhHant: 'zh-Hant-HK', zhTW: 'zh-Hant-TW', ja: 'ja-JP' }[language] || 'en';
+}
+
 function t(key, params = {}) {
-  const template = I18N[currentLanguage]?.[key] ?? I18N.en[key] ?? key;
+  if (key === undefined || key === null) return ''; // (a missing key reads as nothing, not a crash)
+  let template = I18N[currentLanguage]?.[key];
+  if (template === undefined && currentLanguage === 'zhTW' && I18N.zhHant[key] !== undefined) template = zhTextFor('zhTW', I18N.zhHant[key]);
+  template = template ?? I18N.en[key] ?? key;
   const values = { version: appVersion, theme: localizedReleaseTheme(), ...params };
   return template.replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');
 }
@@ -7918,7 +8246,7 @@ function setLanguage(language) {
 
 function applyTranslations(root = document) {
   document.title = `香城模擬器 | Heung Shing Simulator v${appVersion} — ${localizedReleaseTheme()}`;
-  document.documentElement.lang = currentLanguage === 'zhHant' ? 'zh-Hant' : currentLanguage;
+  document.documentElement.lang = currentLanguage === 'zhHant' ? 'zh-Hant-HK' : currentLanguage === 'zhTW' ? 'zh-Hant-TW' : currentLanguage;
 
   root.querySelectorAll('[data-i18n]').forEach((el) => {
     el.textContent = t(el.dataset.i18n);

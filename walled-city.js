@@ -57,6 +57,7 @@ function walledCityUiT(key, fallback, vars = {}) {
 
 function walledCitySay(text) {
   if (!text || typeof text !== 'object') return String(text || '');
+  if (typeof pickLocalizedText === 'function') return pickLocalizedText(text);
   const lang = typeof getCurrentLanguage === 'function' ? getCurrentLanguage() : (typeof currentLanguage !== 'undefined' ? currentLanguage : 'zhHant');
   return text[lang] || text.zhHant || text.en || '';
 }

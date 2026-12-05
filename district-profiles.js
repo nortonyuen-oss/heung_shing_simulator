@@ -178,7 +178,7 @@ function updateDistrictProfilePanel() {
   section.hidden = !profile;
   if (!profile) return;
   const info = typeof HK_DISTRICT_INFO !== 'undefined' ? HK_DISTRICT_INFO[districtId] : null;
-  const name = info?.names?.[currentLanguage] ?? info?.names?.en ?? districtId;
+  const name = (info?.names ? (typeof pickLocalizedText === 'function' ? pickLocalizedText(info.names, currentLanguage) : info.names?.[currentLanguage] ?? info.names?.en) : null) || districtId;
   const title = document.getElementById('budget-district-name');
   const stars = document.getElementById('budget-district-difficulty');
   if (title) title.textContent = `${t('district.sectionTitle')}：${name}`;

@@ -103,9 +103,9 @@ function computeRegionNeighbours({ districtId = '', features = [] } = {}) {
 
 function getRegionNeighbourName(districtId, language = typeof currentLanguage !== 'undefined' ? currentLanguage : 'en') {
   const info = districtId && typeof HK_DISTRICT_INFO !== 'undefined' ? HK_DISTRICT_INFO[districtId] : null;
-  if (info) return info.names?.[language] ?? info.names?.en;
+  if (info) return info.names ? (typeof pickLocalizedText === 'function' ? pickLocalizedText(info.names, language) : info.names?.[language] ?? info.names?.en) : undefined;
   // a neutral 鄰區, in the language asked for (the sign's English line asks for 'en')
-  const generic = typeof I18N !== 'undefined' ? I18N[language]?.['region.generic'] : null;
+  const generic = typeof I18N !== 'undefined' ? (I18N[language === 'zhTW' ? 'zhHant' : language]?.['region.generic'] ?? null) : null;
   return generic ?? t('region.generic');
 }
 
@@ -193,7 +193,7 @@ function getRegionDestination(side, destinationId) {
 
 function getRegionDestinationName(destinationId, language = typeof currentLanguage !== 'undefined' ? currentLanguage : 'en') {
   const place = REGION_TRANSIT_PLACE_NAMES[destinationId];
-  if (place) return place[language] ?? place.en;
+  if (place) return (typeof pickLocalizedText === 'function' ? pickLocalizedText(place, language) : place?.[language] ?? place?.en);
   return getRegionNeighbourName(destinationId === REGION_GENERIC_DESTINATION ? null : destinationId, language);
 }
 

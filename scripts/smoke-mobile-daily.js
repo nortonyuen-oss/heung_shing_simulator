@@ -128,7 +128,7 @@ function check(name, ok, detail) {
     }
     for (const [orientation, width, height, insets] of [['portrait', 393, 852, { top: 59, left: 0, right: 0, bottom: 34 }], ['landscape', 852, 393, { top: 0, left: 59, right: 59, bottom: 0 }]]) {
       await page.setViewportSize({ width, height }); await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets });
-      for (const language of ['en', 'zhHant', 'ja']) {
+      for (const language of ['en', 'zhHant', 'zhTW', 'ja']) {
         await page.evaluate(language => setLanguage(language), language);
         for (const tool of ['park', 'district-sign']) {
           await choose(tool === 'park' ? 'parks' : 'maps', tool); await tapTile(105, 100);

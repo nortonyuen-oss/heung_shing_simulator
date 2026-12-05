@@ -27,7 +27,7 @@ function updateWorldCityMinimapControls() {
     const e = geo.westE + (focus.col + .5) * geo.tileMetres, n = geo.northN - (focus.row + .5) * geo.tileMetres;
     let nearest, distance = Infinity;
     for (const district of HK_DISTRICT_MAPS) { const d = (district.centre.e - e) ** 2 + (district.centre.n - n) ** 2; if (d < distance) { distance = d; nearest = district; } }
-    const names = HK_DISTRICT_INFO[nearest?.id]?.names, name = names?.[currentLanguage] || names?.en;
+    const names = HK_DISTRICT_INFO[nearest?.id]?.names, name = names ? (typeof pickLocalizedText === 'function' ? pickLocalizedText(names, currentLanguage) : names?.[currentLanguage] ?? names?.en) : undefined;
     location.textContent = distance < 100000000 && name ? t('minimap.near', { name }) : t('landing.territoryName');
   }
 }

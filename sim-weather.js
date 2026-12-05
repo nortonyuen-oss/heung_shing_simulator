@@ -162,7 +162,7 @@ function getTyphoonDisplayName(englishName) {
   const entry = getTyphoonNameEntry(englishName);
   if (!entry) return englishName;
   const lang = typeof getCurrentLanguage === 'function' ? getCurrentLanguage() : 'en';
-  if (lang === 'zhHant') return entry.zh || entry.en;
+  if (lang === 'zhHant' || lang === 'zhTW') return entry.zh || entry.en; // (a typhoon's Chinese name is a name)
   if (lang === 'ja') return entry.ja || entry.en;
   return entry.en;
 }

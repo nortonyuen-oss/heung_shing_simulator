@@ -926,7 +926,7 @@ function normalizeCityFinanceState() {
     headline: String(savedAiNews.headline || '').slice(0, 220),
     model: String(savedAiNews.model || '').slice(0, 120),
     provider: ['local', 'cloud'].includes(savedAiNews.provider) ? savedAiNews.provider : '',
-    language: ['en', 'zhHant', 'ja'].includes(savedAiNews.language) ? savedAiNews.language : '',
+    language: ['en', 'zhHant', 'zhTW', 'ja'].includes(savedAiNews.language) ? savedAiNews.language : '',
     generatedAtTick: Math.floor(toFiniteOr(savedAiNews.generatedAtTick, -1)),
     lastRequestKey: String(savedAiNews.lastRequestKey || '').slice(0, 160),
     pendingDisplay: !!savedAiNews.pendingDisplay,

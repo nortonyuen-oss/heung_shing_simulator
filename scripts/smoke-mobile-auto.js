@@ -32,7 +32,7 @@ const out = path.resolve('.data/mobile-auto');
     ]) {
       await page.setViewportSize({ width, height });
       await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets });
-      for (const language of ['en', 'zhHant', 'ja']) {
+      for (const language of ['en', 'zhHant', 'zhTW', 'ja']) {
         const layout = await page.evaluate(language => {
           setLanguage(language); mobileUpdateStatus();
           const rects = selector => [...document.querySelectorAll(selector)].map(el => el.getBoundingClientRect()).filter(rect => rect.height > 0);

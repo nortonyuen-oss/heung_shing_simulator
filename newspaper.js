@@ -103,12 +103,24 @@ function getForumCategoryLabel(category) {
 
 function getForumAiLabel() {
   const language = typeof getCurrentLanguage === 'function' ? getCurrentLanguage() : 'en';
-  return language === 'zhHant' ? 'AI 生成' : language === 'ja' ? 'AI生成' : 'AI generated';
+  return newsIsChineseLanguage(language) ? 'AI 生成' : language === 'ja' ? 'AI生成' : 'AI generated';
 }
 
 function getForumOfficialBadgeLabel() {
   const language = typeof getCurrentLanguage === 'function' ? getCurrentLanguage() : 'en';
-  return language === 'zhHant' ? '官方回應' : language === 'ja' ? '公式回答' : 'Official reply';
+  return newsIsChineseLanguage(language) ? forumDisplayText('官方回應') : language === 'ja' ? '公式回答' : 'Official reply';
+}
+
+// Either Chinese (i18n.js isChineseLanguage, spelled out: the tests load this file alone).
+function newsIsChineseLanguage(language) {
+  return language === 'zhHant' || language === 'zhTW';
+}
+
+// A post's text as shown: in 台灣中文 its Hong Kong Chinese is given in Taiwan Chinese (zh-tw.js) - the
+// posts keep the language they were written in, an old save's too.
+function forumDisplayText(text) {
+  if (typeof zhTextFor !== 'function' || typeof getCurrentLanguage !== 'function') return text ?? '';
+  return zhTextFor(getCurrentLanguage(), text ?? '');
 }
 
 function renderForumComments(container, comments) {
@@ -117,7 +129,7 @@ function renderForumComments(container, comments) {
     const row = document.createElement('div');
     row.className = 'forum-comment';
     const author = document.createElement('strong');
-    author.textContent = comment.author || '香城街坊';
+    author.textContent = forumDisplayText(comment.author || '香城街坊');
     row.appendChild(author);
     if (comment.official) {
       const officialBadge = document.createElement('span');
@@ -131,7 +143,7 @@ function renderForumComments(container, comments) {
       badge.textContent = getForumAiLabel();
       row.appendChild(badge);
     }
-    row.appendChild(document.createTextNode(comment.text));
+    row.appendChild(document.createTextNode(forumDisplayText(comment.text)));
     return row;
   }));
 }
@@ -235,14 +247,14 @@ function showResolutionNewspaper(article, postId = '') {
   setTextContent('newspaper-masthead', t('forum.title'));
   setTextContent('newspaper-ribbon', `🔥 ${t('forum.hot')}`);
   setTextContent('newspaper-date', `${t('forum.cityTrending')} · ${tMonth(city.month)} ${city.year}`);
-  setTextContent('newspaper-headline', article.headline || '');
-  setTextContent('newspaper-subhead', article.subhead || '');
+  setTextContent('newspaper-headline', forumDisplayText(article.headline || ''));
+  setTextContent('newspaper-subhead', forumDisplayText(article.subhead || ''));
   const forumImage = document.getElementById('forum-post-image');
   if (forumImage) {
     const imagePath = resolveForumImageSrc(article.image);
     forumImage.hidden = !imagePath;
     forumImage.src = imagePath;
-    forumImage.alt = article.headline || '';
+    forumImage.alt = forumDisplayText(article.headline || '');
   }
 
   const body = document.getElementById('newspaper-body');
@@ -250,7 +262,7 @@ function showResolutionNewspaper(article, postId = '') {
     const paragraphs = Array.isArray(article.body) ? article.body : [article.body];
     body.replaceChildren(...paragraphs.filter(Boolean).map((text) => {
       const paragraph = document.createElement('p');
-      paragraph.textContent = text;
+      paragraph.textContent = forumDisplayText(text);
       return paragraph;
     }));
     const adLink = createForumAdLink(article);
@@ -261,7 +273,7 @@ function showResolutionNewspaper(article, postId = '') {
   const quoteBlock = document.getElementById('newspaper-quote-block');
   if (quoteBlock) {
     quoteBlock.hidden = !article.quote;
-    setTextContent('newspaper-quote', article.quote || '');
+    setTextContent('newspaper-quote', forumDisplayText(article.quote || ''));
     setTextContent('newspaper-quote-attribution', speaker ? getCouncilNewsOfficialDisplayName(speaker.id) : '');
   }
 
@@ -613,7 +625,7 @@ function buildLoversForumTopic(monthIndex, language) {
     metroRiders: transport?.lastModeTotals?.metro || 0,
   }, city.loversStories, monthIndex);
   if (!def) return null;
-  const copy = (key) => def[key][language] || def[key].en;
+  const copy = (key) => (typeof pickLocalizedText === 'function' ? pickLocalizedText(def[key], language) : def[key][language] || def[key].en);
   return { category: def.ending ? '城中熱話' : '開心些牙', headline: copy('headline'), body: copy('body'), comment: copy('comment'), image: def.image, loversStoryId: def.id, ending: !!def.ending };
 }
 
@@ -654,7 +666,9 @@ function generateMonthlyForumPost(monthIndex = getCityMonthIndex()) {
   if (!city || Number(city.lastForumMonthIndex) >= monthIndex) return null;
   city.lastForumMonthIndex = monthIndex;
   const language = typeof getCurrentLanguage === 'function' ? getCurrentLanguage() : 'en';
-  const zh = language === 'zhHant';
+  const zh = newsIsChineseLanguage(language);
+  // 台灣中文: each story told for Taiwan, the way its films were dubbed (Norton 2026-12-05, 香蕉你個芭樂)
+  const zw = (hk, tw) => (language === 'zhTW' ? tw : hk);
   const officials = getForumNamedOfficials();
   const renamedIds = new Set(Object.keys(city.council?.customNames || {}));
   const renamedOfficials = officials.filter((item) => renamedIds.has(item.id));
@@ -690,101 +704,101 @@ function generateMonthlyForumPost(monthIndex = getCityMonthIndex()) {
   // 麒麟撞議員: one of the black bauhinia's four absurd events, once the story runs (medals.js)
   let kirinStory = null;
   if ([1, 2].includes(city.month)) topics.push(kirinStory = { ...forumStory('城中熱話',
-    zh ? `${business}賀歲合照再爭C位　旗袍議員被舞麒麟師傅意外撞跌` : `${business} battles for centre stage as councillor is knocked over by a dancing lion`,
-    zh ? `賀歲活動合照期間場面混亂，${business}被網民追問爭位是否比城市政策更重要。` : `A chaotic Lunar New Year photo has users asking whether positioning mattered more than policy.`,
-    zh ? '張相最清楚嗰個，始終係隻麒麟。' : 'The lion was still the clearest subject in the photo.', 'UI/news/sideNewsNewYearEvent.webp'), medalStoryId: 'kirinCouncillor' });
+    zh ? zw(`${business}賀歲合照再爭C位　旗袍議員被舞麒麟師傅意外撞跌`, `${business}賀歲合照又搶C位　旗袍議員被舞麒麟師傅意外撞倒`) : `${business} battles for centre stage as councillor is knocked over by a dancing lion`,
+    zh ? zw(`賀歲活動合照期間場面混亂，${business}被網民追問爭位是否比城市政策更重要。`, `賀歲活動合照時場面混亂，${business}被網友追問：搶位是不是比城市政策更重要？`) : `A chaotic Lunar New Year photo has users asking whether positioning mattered more than policy.`,
+    zh ? zw('張相最清楚嗰個，始終係隻麒麟。', '整張照片最清楚的，還是那隻麒麟，笑死。') : 'The lion was still the clearest subject in the photo.', 'UI/news/sideNewsNewYearEvent.webp'), medalStoryId: 'kirinCouncillor' });
   if (policyActive('arcticPenguinReserve')) topics.push(forumStory('城市發展',
-    zh ? `${tourism}成功爭取北極企鵝保育區　網民先問企鵝點樣返工` : `${tourism} secures an Arctic penguin reserve`,
-    zh ? `保育區被形容為旅遊新亮點，預計提升城市吸引力，但交通與營運成本亦受到關注。` : `The reserve may boost tourism, though users are debating transport and operating costs.`,
-    zh ? '北極有冇地鐵站？企鵝有冇兩蚊優惠？' : 'Does the Arctic have a metro station?', 'UI/news/northPolePenguin.webp'));
+    zh ? zw(`${tourism}成功爭取北極企鵝保育區　網民先問企鵝點樣返工`, `${tourism}成功爭取北極企鵝保育區　網友只想知道企鵝要怎麼通勤`) : `${tourism} secures an Arctic penguin reserve`,
+    zh ? zw(`保育區被形容為旅遊新亮點，預計提升城市吸引力，但交通與營運成本亦受到關注。`, `保育區被形容為旅遊新亮點，預計能提升城市吸引力，但交通和營運成本也受到關注。`) : `The reserve may boost tourism, though users are debating transport and operating costs.`,
+    zh ? zw('北極有冇地鐵站？企鵝有冇兩蚊優惠？', '北極有地鐵站嗎？企鵝搭車有沒有敬老優惠？') : 'Does the Arctic have a metro station?', 'UI/news/northPolePenguin.webp'));
   // 香城夜繽週: the event grounds' nightly 大排檔 - only once there is a ground for it to fill
   if (policyActive('nightBazaarWeekend') && (typeof countNightBazaarGroundTiles !== 'function' || countNightBazaarGroundTiles() > 0)) topics.push(forumStory('城中熱話',
-    zh ? `【香城夜繽週】正式開鑼　${chief}親自巡視放豪言：「日夜都繽週！」` : `Night Bloom Weekends opens as ${chief} tours the stalls: "Bloom by day and by night!"`,
-    zh ? `活動空地晚晚開大排檔，車仔檔、摺枱同燈串坐滿街坊；商戶話生意升逾三成，${culture}就表示會加強清潔同人流管理。` : `Event grounds fill every night with hawker carts, folding tables and string lights; stallholders report business up more than 30%, and ${culture} promises more cleaning and crowd control.`,
-    zh ? '日夜都繽週，咁我幾點瞓？' : 'Blooming day and night - so when do I sleep?', 'UI/news/nightBazaarWeekend.webp'));
+    zh ? zw(`【香城夜繽週】正式開鑼　${chief}親自巡視放豪言：「日夜都繽週！」`, `【香城夜繽週】正式開跑　${chief}親自巡視放話：「日夜都繽週！」`) : `Night Bloom Weekends opens as ${chief} tours the stalls: "Bloom by day and by night!"`,
+    zh ? zw(`活動空地晚晚開大排檔，車仔檔、摺枱同燈串坐滿街坊；商戶話生意升逾三成，${culture}就表示會加強清潔同人流管理。`, `活動空地每晚都開大排檔，小吃攤、摺疊桌和燈串坐滿街坊；商家說生意成長三成以上，${culture}則表示會加強清潔和人流管理。`) : `Event grounds fill every night with hawker carts, folding tables and string lights; stallholders report business up more than 30%, and ${culture} promises more cleaning and crowd control.`,
+    zh ? zw('日夜都繽週，咁我幾點瞓？', '日夜都繽週，那我到底幾點睡？') : 'Blooming day and night - so when do I sleep?', 'UI/news/nightBazaarWeekend.webp'));
   if (policyActive('busSeatbeltMandate')) topics.push(forumStory('交通台',
-    zh ? '巴士乘客被安全帶卡住　消防員到場解困' : 'Bus passenger trapped by mandatory seat belt; firefighters called',
-    zh ? `市民質疑座位乘客被綁實，但企位乘客反而沒有保障；${police}表示會研究執行情況。` : `Users question why seated passengers are restrained while standing passengers remain unprotected; ${police} promised a review.`,
-    zh ? '安全到要消防員先可以落車。' : 'So safe that firefighters are needed to get off.', 'UI/news/busSeatBeltAct.webp'));
+    zh ? zw('巴士乘客被安全帶卡住　消防員到場解困', '公車乘客被安全帶卡住　消防員到場救援') : 'Bus passenger trapped by mandatory seat belt; firefighters called',
+    zh ? zw(`市民質疑座位乘客被綁實，但企位乘客反而沒有保障；${police}表示會研究執行情況。`, `市民質疑坐著的乘客被綁得死死的，站著的反而沒有保障；${police}表示會研究執行情況。`) : `Users question why seated passengers are restrained while standing passengers remain unprotected; ${police} promised a review.`,
+    zh ? zw('安全到要消防員先可以落車。', '安全到要消防員來才下得了車，很可以。') : 'So safe that firefighters are needed to get off.', 'UI/news/busSeatBeltAct.webp'));
   if (policyActive('elderlyTwoDollarFare')) topics.push(forumStory('交通台',
-    zh ? '長者兩蚊搭巴士出門打口袋怪物　財政司睇住開支眉頭緊皺' : 'Elderly riders use $2 fare to tour game arenas as treasury watches costs',
-    zh ? `長者表示優惠令生活圈大增，${treasury}則提醒乘車量上升會增加公共開支。` : `Older residents say the fare expanded their social lives, while ${treasury} warned of rising costs.`,
-    zh ? '兩蚊由屋企打到總站，抵過買道具。' : 'Two dollars from home to the final arena.', 'UI/news/elderyCitizenBusFareSubsidary.webp'));
+    zh ? zw('長者兩蚊搭巴士出門打口袋怪物　財政司睇住開支眉頭緊皺', '長者兩塊錢搭公車出門抓寶　財政司看著開支眉頭深鎖') : 'Elderly riders use $2 fare to tour game arenas as treasury watches costs',
+    zh ? zw(`長者表示優惠令生活圈大增，${treasury}則提醒乘車量上升會增加公共開支。`, `長者表示優惠讓生活圈大增，${treasury}則提醒乘車量上升會增加公共開支。`) : `Older residents say the fare expanded their social lives, while ${treasury} warned of rising costs.`,
+    zh ? zw('兩蚊由屋企打到總站，抵過買道具。', '兩塊錢從家裡一路抓到總站，比買道具還划算。') : 'Two dollars from home to the final arena.', 'UI/news/elderyCitizenBusFareSubsidary.webp'));
   if (policyActive('publicSafety') && crime < 0.28) topics.push(forumStory('城中熱話',
     zh ? `${police}建議官員開拍警匪片《無X道前傳》宣傳施政` : `${police} proposes a crime-film prequel to promote government policy`,
-    zh ? `構思被指將政府宣傳娛樂化，網民開始競猜哪位改名官員適合飾演臥底。` : `The proposal has users casting renamed officials as undercover officers.`,
-    zh ? '最緊要唔好用公帑拍足三部曲。' : 'Just do not fund an entire trilogy.', 'UI/news/chiefPoliceActingInFlim.webp'));
+    zh ? zw(`構思被指將政府宣傳娛樂化，網民開始競猜哪位改名官員適合飾演臥底。`, `構想被批把政府宣傳娛樂化，網友開始猜哪位改了名的官員最適合演臥底。`) : `The proposal has users casting renamed officials as undercover officers.`,
+    zh ? zw('最緊要唔好用公帑拍足三部曲。', '最重要的是，千萬別用公帑拍成三部曲。') : 'Just do not fund an entire trilogy.', 'UI/news/chiefPoliceActingInFlim.webp'));
   if (policyActive('publicSafety') && hasBuildingType('heritage_church') && Math.abs(monthIndex) % 4 === 0) topics.push(forumStory('開心些牙',
-    zh ? `${religion}陪伴更新人士打機　讓在囚人士輕鬆度日` : `${religion} plays video games with inmates in rehabilitation programme`,
-    zh ? `計劃以遊戲協助減壓、建立關係及重整生活，部分網民大讚有人情味。` : `The programme uses games to reduce stress, build trust and support rehabilitation.`,
-    zh ? '打機可以重來，人生都應該有再開一局嘅機會。' : 'Games allow restarts; people deserve another round too.', 'UI/news/fatherWithPrisoner.webp'));
+    zh ? zw(`${religion}陪伴更新人士打機　讓在囚人士輕鬆度日`, `${religion}陪更生人打電動　讓受刑人輕鬆度日`) : `${religion} plays video games with inmates in rehabilitation programme`,
+    zh ? zw(`計劃以遊戲協助減壓、建立關係及重整生活，部分網民大讚有人情味。`, `計畫用遊戲協助減壓、建立關係及重整生活，部分網友大讚很有人情味。`) : `The programme uses games to reduce stress, build trust and support rehabilitation.`,
+    zh ? zw('打機可以重來，人生都應該有再開一局嘅機會。', '電動可以重來，人生也應該有再開一局的機會。') : 'Games allow restarts; people deserve another round too.', 'UI/news/fatherWithPrisoner.webp'));
   if (hasBuildingType('university') && (Number(city.educationHigherIndex) || 0) >= 0.72 && city.population >= 50000) topics.push(forumStory('城市發展',
-    zh ? `${chief}指香城大學繼續榮登全球100大　投資教育有很好回報` : `${chief} says university remains in global top 100`,
-    zh ? `高等教育指數升至 ${Math.round((Number(city.educationHigherIndex) || 0) * 100)}，學生與網民討論排名能否轉化成更多職位。` : `Higher education reached ${Math.round((Number(city.educationHigherIndex) || 0) * 100)}, prompting debate over jobs.`,
-    zh ? '排名有升，canteen飯價可唔可以唔升？' : 'Can the ranking rise without canteen prices rising?', 'UI/news/academicUniversityRank.webp'));
+    zh ? zw(`${chief}指香城大學繼續榮登全球100大　投資教育有很好回報`, `${chief}稱香城大學繼續榮登全球百大　投資教育回報很好`) : `${chief} says university remains in global top 100`,
+    zh ? zw(`高等教育指數升至 ${Math.round((Number(city.educationHigherIndex) || 0) * 100)}，學生與網民討論排名能否轉化成更多職位。`, `高等教育指數升至 ${Math.round((Number(city.educationHigherIndex) || 0) * 100)}，學生和網友討論排名能不能換成更多工作機會。`) : `Higher education reached ${Math.round((Number(city.educationHigherIndex) || 0) * 100)}, prompting debate over jobs.`,
+    zh ? zw('排名有升，canteen飯價可唔可以唔升？', '排名升了，學餐的價錢可以不要跟著升嗎？') : 'Can the ranking rise without canteen prices rising?', 'UI/news/academicUniversityRank.webp'));
   if ((Number(city.weather?.temperatureC) || 0) >= 35) topics.push(forumStory('城中熱話',
-    zh ? `35°C仍拒開冷氣　${observatory}：風扇好夠` : `At 35°C, ${observatory} still says a fan is enough`,
-    zh ? `天文台辦公室錄得高溫，網民質疑節能示範是否已變成耐熱挑戰。` : `Users question whether an energy-saving example has become a heat endurance test.`,
-    zh ? '建議將個風扇列入文化遺產。' : 'Please list that fan as cultural heritage.', 'UI/news/tooHotToShutDownAitCond.webp'));
+    zh ? zw(`35°C仍拒開冷氣　${observatory}：風扇好夠`, `35°C仍拒開冷氣　${observatory}：電風扇就很夠了`) : `At 35°C, ${observatory} still says a fan is enough`,
+    zh ? zw(`天文台辦公室錄得高溫，網民質疑節能示範是否已變成耐熱挑戰。`, `天文台辦公室錄得高溫，網友質疑節能示範是不是已經變成耐熱挑戰。`) : `Users question whether an energy-saving example has become a heat endurance test.`,
+    zh ? zw('建議將個風扇列入文化遺產。', '建議把那台電風扇列為文化資產。') : 'Please list that fan as cultural heritage.', 'UI/news/tooHotToShutDownAitCond.webp'));
   if (['red', 'black'].includes(city.weather?.rainWarning)) topics.push(forumStory('城中熱話',
-    zh ? '市民投訴落雨咁大又唔掛黑雨　放工先嚟黑雨' : 'Residents ask why black rain warning arrived only after work',
-    zh ? `暴雨期間交通受阻，討論區大量留言追問警告時間，${observatory}成為最多人點名官員。` : `Transport was disrupted as users questioned warning timing and tagged ${observatory}.`,
-    zh ? '返到公司先紅雨，收工前一秒先黑雨。' : 'Red at the office, black one second before going home.', 'UI/news/rainstorm.webp'));
+    zh ? zw('市民投訴落雨咁大又唔掛黑雨　放工先嚟黑雨', '雨下這麼大卻不掛黑雨　市民抱怨下班才來黑雨') : 'Residents ask why black rain warning arrived only after work',
+    zh ? zw(`暴雨期間交通受阻，討論區大量留言追問警告時間，${observatory}成為最多人點名官員。`, `暴雨期間交通受阻，討論區大量留言追問警告時間，${observatory}成為最多人點名的官員。`) : `Transport was disrupted as users questioned warning timing and tagged ${observatory}.`,
+    zh ? zw('返到公司先紅雨，收工前一秒先黑雨。', '到了公司才紅雨，下班前一秒才黑雨，有夠會挑時間。') : 'Red at the office, black one second before going home.', 'UI/news/rainstorm.webp'));
   if (city.weather?.rainWarning === 'black' && Number(city.weather?.rainfallMm) >= 80) topics.push(forumStory('交通台',
-    zh ? '香城暴雨水浸　市民發現call車app多了橡皮艇選項' : 'Ride-hailing app adds inflatable-boat option during flooding',
-    zh ? `多區道路受水浸影響，網民笑稱橡皮艇動態收費比的士更進取。` : `Flooded roads prompted jokes that surge-priced boats now cost more than taxis.`,
-    zh ? '司機話目的地只可以揀碼頭。' : 'The driver says destinations are limited to piers.', 'UI/news/rainstorm02.webp'));
+    zh ? zw('香城暴雨水浸　市民發現call車app多了橡皮艇選項', '香城暴雨淹水　市民發現叫車App多了橡皮艇選項') : 'Ride-hailing app adds inflatable-boat option during flooding',
+    zh ? zw(`多區道路受水浸影響，網民笑稱橡皮艇動態收費比的士更進取。`, `多區道路淹水，網友笑說橡皮艇的動態加價比計程車還敢。`) : `Flooded roads prompted jokes that surge-priced boats now cost more than taxis.`,
+    zh ? zw('司機話目的地只可以揀碼頭。', '司機說目的地只能選碼頭。') : 'The driver says destinations are limited to piers.', 'UI/news/rainstorm02.webp'));
   if ([6, 7, 8, 9].includes(city.month) && Math.abs(monthIndex) % 3 === 0) topics.push(forumStory('吹水台',
-    zh ? '商場promote雪糕派曬　排隊市民怒懟工作人員' : 'Shopping-centre ice cream giveaway runs out; queue turns angry',
-    zh ? `免費雪糕在宣傳時段開始不久便派完，商場解釋數量有限，網民則開始計算排隊時間成本。` : `The free ice cream ran out early, prompting users to calculate the cost of queueing.`,
-    zh ? '最凍唔係雪糕，係工作人員個眼神。' : 'The coldest thing was the staff member’s stare.', 'UI/news/sideNewsFreeIceCream.webp'));
+    zh ? zw('商場promote雪糕派曬　排隊市民怒懟工作人員', '商場推廣冰淇淋發完了　排隊民眾怒嗆工作人員') : 'Shopping-centre ice cream giveaway runs out; queue turns angry',
+    zh ? zw(`免費雪糕在宣傳時段開始不久便派完，商場解釋數量有限，網民則開始計算排隊時間成本。`, `免費冰淇淋在宣傳時段開始沒多久就發完，商場解釋數量有限，網友則開始計算排隊的時間成本。`) : `The free ice cream ran out early, prompting users to calculate the cost of queueing.`,
+    zh ? zw('最凍唔係雪糕，係工作人員個眼神。', '最冷的不是冰淇淋，是工作人員的眼神。') : 'The coldest thing was the staff member’s stare.', 'UI/news/sideNewsFreeIceCream.webp'));
   if (Math.abs(monthIndex) % 7 === 0) topics.push(forumStory('吹水台',
-    zh ? '過氣知名歌星搭的士爭落車地點　粗口對話被車cam全程錄影' : 'Former pop star’s taxi argument captured on dashcam',
-    zh ? `片段上載後迅速流傳，網民逐秒分析雙方語氣，亦有人提醒不要公開乘客個人資料。` : `The clip went viral as users analysed every second while warning against exposing personal data.`,
-    zh ? '成首新歌都冇呢段錄音咁多人聽。' : 'More people heard this than the singer’s latest song.', 'UI/news/sideNewsSinger.webp'));
+    zh ? zw('過氣知名歌星搭的士爭落車地點　粗口對話被車cam全程錄影', '過氣歌星搭計程車爭下車地點　飆罵全程被行車紀錄器拍下') : 'Former pop star’s taxi argument captured on dashcam',
+    zh ? zw(`片段上載後迅速流傳，網民逐秒分析雙方語氣，亦有人提醒不要公開乘客個人資料。`, `影片上傳後迅速瘋傳，網友逐秒分析雙方語氣，也有人提醒不要公開乘客個資。`) : `The clip went viral as users analysed every second while warning against exposing personal data.`,
+    zh ? zw('成首新歌都冇呢段錄音咁多人聽。', '整首新歌都沒有這段錄音紅，扎心了。') : 'More people heard this than the singer’s latest song.', 'UI/news/sideNewsSinger.webp'));
   if ((city.council?.activePrograms || []).some((program) => program.resolutionId === 'fantasyFingHeungShing')) topics.push(forumStory('城中熱話',
-    zh ? `${business}要求《幻彩 fing 香城》全年365日上演　稱：「成功城市就要日日閃。」` : `${business} demands Fantasy fing Heung Shing run 365 days a year`,
-    zh ? `建議在討論區引發噪音、電費及無人機航道爭議，${observatory}未有承諾每日批准飛行。` : `The proposal sparked debate over noise, power costs and flight paths; ${observatory} made no daily-flight commitment.`,
-    zh ? '日日閃之前，可唔可以先確保唔好飛去隔離城？' : 'Before flashing daily, can we keep the drones in our own city?', 'UI/news/nightDroneShowSucceed.webp'));
+    zh ? zw(`${business}要求《幻彩 fing 香城》全年365日上演　稱：「成功城市就要日日閃。」`, `${business}要求《幻彩 fing 香城》全年365天上演　稱：「成功的城市就要天天閃。」`) : `${business} demands Fantasy fing Heung Shing run 365 days a year`,
+    zh ? zw(`建議在討論區引發噪音、電費及無人機航道爭議，${observatory}未有承諾每日批准飛行。`, `建議在討論區引發噪音、電費及無人機航道爭議，${observatory}沒有承諾每天批准飛行。`) : `The proposal sparked debate over noise, power costs and flight paths; ${observatory} made no daily-flight commitment.`,
+    zh ? zw('日日閃之前，可唔可以先確保唔好飛去隔離城？', '天天閃之前，可以先確保不要飛到隔壁城市嗎？') : 'Before flashing daily, can we keep the drones in our own city?', 'UI/news/nightDroneShowSucceed.webp'));
   if ((city.temporaryEffects || []).some((effect) => effect.sourceId === 'tourEverywhere')) topics.push(forumStory('城中熱話',
-    zh ? `${chief}落實「無處不旅遊」　自由行到公屋天台參觀阿婆曬果皮被指擾民` : `${chief} sends tourists to public-housing rooftop under Tour Everywhere campaign`,
-    zh ? `旅客把居民日常生活當成景點拍攝，文化部門呼籲尊重私人空間，附近街坊要求限制旅行團。` : `Residents objected after visitors treated daily rooftop life as an attraction.`,
-    zh ? '果皮係阿婆嘅，景點係邊個批嘅？' : 'The peels belong to grandma—who approved the attraction?', 'UI/news/touringEverywhere.webp'));
+    zh ? zw(`${chief}落實「無處不旅遊」　自由行到公屋天台參觀阿婆曬果皮被指擾民`, `${chief}落實「無處不旅遊」　自由行跑到公屋頂樓參觀阿嬤曬果皮被批擾民`) : `${chief} sends tourists to public-housing rooftop under Tour Everywhere campaign`,
+    zh ? zw(`旅客把居民日常生活當成景點拍攝，文化部門呼籲尊重私人空間，附近街坊要求限制旅行團。`, `旅客把居民的日常生活當成景點拍，文化部門呼籲尊重私人空間，附近街坊要求限制旅行團。`) : `Residents objected after visitors treated daily rooftop life as an attraction.`,
+    zh ? zw('果皮係阿婆嘅，景點係邊個批嘅？', '果皮是阿嬤的，景點是誰批准的啦？') : 'The peels belong to grandma—who approved the attraction?', 'UI/news/touringEverywhere.webp'));
   if (traffic >= 0.62) topics.push({
     category: '交通台',
-    headline: zh ? `${cityName}塞車塞到市民開始在車上食晚飯` : `${cityName} commuters begin eating dinner in traffic`,
-    body: zh ? `繁忙時間交通指數持續高企，網民要求${official.name}親身乘車測試道路。` : `Rush-hour congestion remains high, and users want ${official.name} to test the roads in person.`,
-    comment: zh ? '我架車今個月行得仲少過我對腳。' : 'My car travelled less than my feet this month.',
+    headline: zh ? zw(`${cityName}塞車塞到市民開始在車上食晚飯`, `${cityName}塞車塞到市民開始在車上吃晚餐`) : `${cityName} commuters begin eating dinner in traffic`,
+    body: zh ? zw(`繁忙時間交通指數持續高企，網民要求${official.name}親身乘車測試道路。`, `尖峰時段交通指數持續居高不下，網友要求${official.name}親自搭車試試看。`) : `Rush-hour congestion remains high, and users want ${official.name} to test the roads in person.`,
+    comment: zh ? zw('我架車今個月行得仲少過我對腳。', '我的車這個月跑的路，比我的腳還少。') : 'My car travelled less than my feet this month.',
   });
   if (pollution >= 65) topics.push({
     category: '環境台',
-    headline: zh ? `香城天空今日係灰色，網民問係天氣定污染濾鏡` : 'Residents ask whether the grey sky is weather or a pollution filter',
-    body: zh ? `污染指數升至 ${Math.round(pollution)}，${official.name}成為討論區最多人 tag 的官員。` : `Pollution reached ${Math.round(pollution)}, making ${official.name} the forum's most-tagged official.`,
-    comment: zh ? '影相已經唔使再加復古濾鏡。' : 'Photos no longer need a vintage filter.',
+    headline: zh ? zw(`香城天空今日係灰色，網民問係天氣定污染濾鏡`, `香城天空今天灰濛濛，網友問這是天氣還是汙染濾鏡`) : 'Residents ask whether the grey sky is weather or a pollution filter',
+    body: zh ? zw(`污染指數升至 ${Math.round(pollution)}，${official.name}成為討論區最多人 tag 的官員。`, `汙染指數升到 ${Math.round(pollution)}，${official.name}成為討論區最多人標記的官員。`) : `Pollution reached ${Math.round(pollution)}, making ${official.name} the forum's most-tagged official.`,
+    comment: zh ? zw('影相已經唔使再加復古濾鏡。', '拍照已經不用再加復古濾鏡了。') : 'Photos no longer need a vintage filter.',
   });
   if (crime >= 0.38) topics.push({
     category: '治安台',
-    headline: zh ? `街坊自製罪案地圖爆紅　${official.name}被瘋狂點名` : `Resident-made crime map goes viral as ${official.name} is repeatedly tagged`,
+    headline: zh ? zw(`街坊自製罪案地圖爆紅　${official.name}被瘋狂點名`, `街坊自製犯罪地圖爆紅　${official.name}被瘋狂點名`) : `Resident-made crime map goes viral as ${official.name} is repeatedly tagged`,
     body: zh ? `市民在香城討論區交換治安情報，要求政府公開巡邏安排。` : 'Forum users are exchanging safety reports and asking the government to publish patrol plans.',
-    comment: zh ? '個地圖更新得快過官方公告。' : 'The map updates faster than official notices.',
+    comment: zh ? zw('個地圖更新得快過官方公告。', '這張地圖更新得比官方公告還快。') : 'The map updates faster than official notices.',
   });
   if (unemployment >= 0.12) topics.push({
     category: '返工台',
-    headline: zh ? `求職帖逼爆香城討論區　網民叫${official.name}落區請人` : `Job-search threads flood the forum as users call on ${official.name}`,
-    body: zh ? `失業率升至 ${(unemployment * 100).toFixed(1)}%，商業及工業職位成為熱門討論。` : `Unemployment reached ${(unemployment * 100).toFixed(1)}%, putting commercial and industrial jobs in focus.`,
-    comment: zh ? '份工未搵到，求職帖已經識背。' : 'No job yet, but I know every recruitment post by heart.',
+    headline: zh ? zw(`求職帖逼爆香城討論區　網民叫${official.name}落區請人`, `求職文塞爆香城討論區　網友叫${official.name}親自下鄉徵人`) : `Job-search threads flood the forum as users call on ${official.name}`,
+    body: zh ? zw(`失業率升至 ${(unemployment * 100).toFixed(1)}%，商業及工業職位成為熱門討論。`, `失業率升到 ${(unemployment * 100).toFixed(1)}%，商業及工業職缺成為熱門話題。`) : `Unemployment reached ${(unemployment * 100).toFixed(1)}%, putting commercial and industrial jobs in focus.`,
+    comment: zh ? zw('份工未搵到，求職帖已經識背。', '工作還沒找到，求職文倒是都會背了。') : 'No job yet, but I know every recruitment post by heart.',
   });
   if (net < 0) topics.push({
     category: '財經台',
-    headline: zh ? `市府月月赤字　網民幫${official.name}開慳錢攻略帖` : `Forum opens a money-saving guide for ${official.name} amid city deficit`,
+    headline: zh ? zw(`市府月月赤字　網民幫${official.name}開慳錢攻略帖`, `市府月月赤字　網友幫${official.name}開省錢攻略文`) : `Forum opens a money-saving guide for ${official.name} amid city deficit`,
     body: zh ? `本月收支差額為 $${Math.round(net).toLocaleString()}，有人建議先停止購買無人機。` : `The monthly balance is $${Math.round(net).toLocaleString()}, prompting calls to stop buying drones.`,
-    comment: zh ? '第一步：唔好再批奇怪大型活動。' : 'Step one: stop approving strange mega-events.',
+    comment: zh ? zw('第一步：唔好再批奇怪大型活動。', '第一步：不要再批准奇怪的大型活動了。') : 'Step one: stop approving strange mega-events.',
   });
   if (happiness >= 0.78) topics.push({
     category: '開心些牙',
-    headline: zh ? `${cityName}幸福度高企　街坊爭論係公園定低稅率功勞` : `${cityName} debates whether parks or low taxes deserve credit for high happiness`,
+    headline: zh ? zw(`${cityName}幸福度高企　街坊爭論係公園定低稅率功勞`, `${cityName}幸福度居高不下　街坊爭論到底是公園還是低稅率的功勞`) : `${cityName} debates whether parks or low taxes deserve credit for high happiness`,
     body: zh ? `${official.name}表示歡迎市民繼續在討論區提供「有建設性又好笑」的意見。` : `${official.name} welcomed more “constructive and funny” suggestions from residents.`,
-    comment: zh ? '最開心係今個月冇新奇怪議案。' : 'Best part: no strange new resolution this month.',
+    comment: zh ? zw('最開心係今個月冇新奇怪議案。', '最開心的是這個月沒有新的奇怪議案。') : 'Best part: no strange new resolution this month.',
   });
   const loversTopic = buildLoversForumTopic(monthIndex, language);
   if (loversTopic) topics.push(loversTopic);
@@ -795,9 +809,9 @@ function generateMonthlyForumPost(monthIndex = getCityMonthIndex()) {
   }
   topics.push({
     category: '吹水台',
-    headline: zh ? `${cityName}人口突破 ${Number(city.population || 0).toLocaleString()}　網民研究邊區茶餐廳最多` : `${cityName} reaches ${Number(city.population || 0).toLocaleString()} residents as users rank local cafés`,
-    body: zh ? `${official.name}意外在帖文被 tag，回應指城市發展數據比奶茶甜度更值得關注。` : `${official.name} was unexpectedly tagged and said city data mattered more than drink sweetness.`,
-    comment: zh ? '官員識回帖，但係未答邊間最好食。' : 'The official replied but still did not name the best café.',
+    headline: zh ? zw(`${cityName}人口突破 ${Number(city.population || 0).toLocaleString()}　網民研究邊區茶餐廳最多`, `${cityName}人口突破 ${Number(city.population || 0).toLocaleString()}　網友研究哪區茶餐廳最多`) : `${cityName} reaches ${Number(city.population || 0).toLocaleString()} residents as users rank local cafés`,
+    body: zh ? zw(`${official.name}意外在帖文被 tag，回應指城市發展數據比奶茶甜度更值得關注。`, `${official.name}意外在貼文被標記，回應說城市發展數據比奶茶甜度更值得關注。`) : `${official.name} was unexpectedly tagged and said city data mattered more than drink sweetness.`,
+    comment: zh ? zw('官員識回帖，但係未答邊間最好食。', '官員會回文，但還是沒說哪間最好吃。') : 'The official replied but still did not name the best café.',
   });
   // 一年撞一次 (Norton 2026-11-17): the kirin runs every Lunar New Year - January's lead story if no
   // other story leads, February's whatever leads
@@ -823,7 +837,7 @@ function generateMonthlyForumPost(monthIndex = getCityMonthIndex()) {
     image: topic.image || '',
     body: loversStoryId ? [topic.body] : [
       topic.body,
-      language === 'zhHant'
+      newsIsChineseLanguage(language)
         ? `${secondOfficial.name}回應指會「密切留意」，網民笑稱香城最穩定的公共服務，可能就是密切留意本身。`
         : language === 'ja'
           ? `${secondOfficial.name}は「注意深く見守る」と回答。掲示板では、香城で最も安定した公共サービスは「見守ること」そのものだと皮肉られた。`
@@ -838,12 +852,12 @@ function generateMonthlyForumPost(monthIndex = getCityMonthIndex()) {
       comments: loversStoryId ? [
         { author: getExamForumCitizenName(`${monthIndex}:resident`), text: topic.comment },
         { author: getExamForumCitizenName(`${monthIndex}:neighbour`), text: topic.ending
-          ? zh ? '回憶係真，告別都係真。願佢哋各自安好。' : language === 'ja' ? '思い出も、別れも本当。二人とも元気で。' : 'The memories were real, and so is goodbye. Wishing them both well.'
-          : zh ? '記得呢對情侶，原來又多咗一頁回憶。' : language === 'ja' ? '見覚えのある二人。また一ページ、思い出が増えましたね。' : 'I recognise this couple. Another page for their album.' },
+          ? zh ? zw('回憶係真，告別都係真。願佢哋各自安好。', '回憶是真的，告別也是真的。祝他們各自安好。') : language === 'ja' ? '思い出も、別れも本当。二人とも元気で。' : 'The memories were real, and so is goodbye. Wishing them both well.'
+          : zh ? zw('記得呢對情侶，原來又多咗一頁回憶。', '記得這對情侶，原來又多了一頁回憶。') : language === 'ja' ? '見覚えのある二人。また一ページ、思い出が増えましたね。' : 'I recognise this couple. Another page for their album.' },
       ] : [
         { author: getExamForumCitizenName(`${monthIndex}:resident`), text: topic.comment },
-        { author: official.name, text: zh ? '已收到大家意見，相關部門會認真研究。' : language === 'ja' ? '皆さんの意見は受け取りました。担当部門で検討します。' : 'Your views have been noted for departmental review.' },
-        { author: secondOfficial.name, text: zh ? '研究完成前會先成立小組研究點樣研究。' : language === 'ja' ? '検討開始前に、検討方法を検討する会議体を設置します。' : 'Before the review is complete, a group will study how the review should be studied.' },
+        { author: official.name, text: zh ? zw('已收到大家意見，相關部門會認真研究。', '已收到大家的意見，相關部門會認真研究。') : language === 'ja' ? '皆さんの意見は受け取りました。担当部門で検討します。' : 'Your views have been noted for departmental review.' },
+        { author: secondOfficial.name, text: zh ? zw('研究完成前會先成立小組研究點樣研究。', '研究完成前，會先成立小組研究怎麼研究。') : language === 'ja' ? '検討開始前に、検討方法を検討する会議体を設置します。' : 'Before the review is complete, a group will study how the review should be studied.' },
       ],
     },
   }, { id: loversStoryId ? `lovers-${loversStoryId}` : `monthly-forum-${monthIndex}`, category: topic.category,
@@ -979,9 +993,9 @@ function renderForumHistory(filter = 'all') {
     const summary = document.createElement('summary');
     if (post.image) summary.classList.add('has-image');
     const category = document.createElement('span'); category.className = 'forum-thread-category'; category.textContent = getForumCategoryLabel(post.category);
-    const title = document.createElement('span'); title.className = 'forum-thread-title'; title.textContent = post.headline;
+    const title = document.createElement('span'); title.className = 'forum-thread-title'; title.textContent = forumDisplayText(post.headline);
     const stats = document.createElement('span'); stats.className = 'forum-thread-stats'; stats.textContent = `💬 ${post.social?.commentCount || 0}　👁 ${post.social?.shares || 0}`;
-    const meta = document.createElement('span'); meta.className = 'forum-thread-meta'; meta.textContent = `${post.author} · ${post.date}`;
+    const meta = document.createElement('span'); meta.className = 'forum-thread-meta'; meta.textContent = `${forumDisplayText(post.author)} · ${post.date}`;
     summary.appendChild(category);
     if (post.image) {
       const thumbnail = document.createElement('img');
@@ -997,11 +1011,11 @@ function renderForumHistory(filter = 'all') {
       const image = document.createElement('img');
       image.className = 'forum-thread-image';
       image.src = resolveForumImageSrc(post.image);
-      image.alt = post.headline;
+      image.alt = forumDisplayText(post.headline);
       image.loading = 'lazy';
       content.appendChild(createForumAdLink(post, image));
     }
-    (post.body || []).forEach((text) => { const p = document.createElement('p'); p.textContent = text; content.appendChild(p); });
+    (post.body || []).forEach((text) => { const p = document.createElement('p'); p.textContent = forumDisplayText(text); content.appendChild(p); });
     const adLink = createForumAdLink(post);
     if (adLink) content.appendChild(adLink);
     const reaction = document.createElement('div'); reaction.className = 'forum-reactions'; reaction.textContent = `👍 ${post.social?.likes || 0}　😂 ${post.social?.laughs || 0}　😡 ${post.social?.angry || 0}　↗ ${post.social?.shares || 0}　🤡 ${post.social?.clowns || 0}`; content.appendChild(reaction);
@@ -1345,6 +1359,8 @@ function maybeAnnounceAnnualCityFortune(monthIndex = getCityMonthIndex()) {
     postId,
   }].slice(-10);
 
+  // 台灣中文: the lines of the fortune in Taiwan Chinese as the post is written (zh-tw.js has them)
+  const fz = (text) => (typeof zhTextFor === 'function' && typeof getCurrentLanguage === 'function' ? zhTextFor(getCurrentLanguage(), text) : text);
   const cultureName = getAnnualFortuneOfficialName('culture_head', '康文署署長');
   const governmentName = getAnnualFortuneOfficialName(
     fortune.governmentInterpretation?.officialId,
@@ -1352,8 +1368,8 @@ function maybeAnnounceAnnualCityFortune(monthIndex = getCityMonthIndex()) {
   );
   const originalGovernmentName = fortune.governmentInterpretation?.officialNameZh || '';
   const governmentText = originalGovernmentName
-    ? String(fortune.governmentInterpretation?.textZh || '').split(originalGovernmentName).join(governmentName)
-    : String(fortune.governmentInterpretation?.textZh || '');
+    ? fz(String(fortune.governmentInterpretation?.textZh || '')).split(originalGovernmentName).join(governmentName)
+    : fz(String(fortune.governmentInterpretation?.textZh || ''));
   const poemText = (fortune.poem || []).join('；');
   const imageByGrade = {
     upper: 'UI/news/lunarYearGoodLuck.webp',
@@ -1368,7 +1384,7 @@ function maybeAnnounceAnnualCityFortune(monthIndex = getCityMonthIndex()) {
       `香城新年求籤儀式今早在廟內舉行，${cultureName}代表全城市民抽出第${fortune.number}籤「${fortune.titleZh}」，屬${fortune.gradeZh}。`,
       `籤文：${poemText}`,
       `政府解籤｜${governmentText}`,
-      `廟祝解籤｜${fortune.templeKeeperInterpretation?.textZh || ''}`,
+      `廟祝解籤｜${fz(fortune.templeKeeperInterpretation?.textZh || '')}`,
     ],
     source: 'local',
     social: {
@@ -1379,7 +1395,7 @@ function maybeAnnounceAnnualCityFortune(monthIndex = getCityMonthIndex()) {
       shares: 1800,
       comments: (fortune.forumResponses || []).slice(0, 3).map((comment) => ({
         author: comment.author,
-        text: comment.textZh,
+        text: fz(comment.textZh),
       })),
     },
   };

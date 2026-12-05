@@ -152,12 +152,15 @@ function buildCouncilResolutionNewsEvent(resolutionId, outcome, extra = {}) {
   };
 }
 
+// (newspaper.js newsIsChineseLanguage when loaded with it; the tests load this file alone)
+const councilNewsIsChinese = (language) => language === 'zhHant' || language === 'zhTW';
+
 function getResolutionNewsLanguage() {
   return typeof getCurrentLanguage === 'function' ? getCurrentLanguage() : 'en';
 }
 
 function getResolutionCanonicalFacts(resolutionId, outcome, extra = {}) {
-  const zh = getResolutionNewsLanguage() === 'zhHant';
+  const zh = councilNewsIsChinese(getResolutionNewsLanguage());
   const title = t(getCouncilResolutionDefinition(resolutionId)?.titleKey || '');
   // The two building projects (approval unlocks the building; they cannot fail). This airport copy
   // once sat here with the article's headline/subhead/quote and its undeclared `lead`, so the
@@ -223,7 +226,7 @@ function getResolutionCanonicalFacts(resolutionId, outcome, extra = {}) {
 
 function buildLocalResolutionArticle(event) {
   const language = getResolutionNewsLanguage();
-  const zh = language === 'zhHant';
+  const zh = councilNewsIsChinese(language);
   const { resolutionId, outcome, ...extra } = event.gameplayOutcome;
   const names = event.characterIds.map(getCouncilNewsOfficialDisplayName);
   const lead = names[0] || '';
@@ -381,7 +384,7 @@ function localizeResolutionArticleJapanese(article, event, names) {
 }
 
 function buildResolutionForumActivity(event, names) {
-  const zh = getResolutionNewsLanguage() === 'zhHant';
+  const zh = councilNewsIsChinese(getResolutionNewsLanguage());
   const { resolutionId, outcome } = event.gameplayOutcome;
   const ridicule = Math.max(0, Number(city.cityRidicule) || 0);
   const seed = typeof hashCouncilEffectSeed === 'function'
@@ -489,17 +492,17 @@ async function announceCouncilResolutionNews(resolutionId, outcome, extra = {}) 
         let body = generated.body;
         const generatedText = `${generated.headline} ${subhead} ${body}`;
         if (leadName && !generatedText.includes(leadName)) {
-          subhead = newsLanguage === 'zhHant'
+          subhead = councilNewsIsChinese(newsLanguage)
             ? `${leadName}回應事件　${subhead}`
             : newsLanguage === 'ja' ? `${leadName}が事件に回答　${subhead}` : `${leadName} responds — ${subhead}`;
         }
         if (partnerName && !`${generated.headline} ${subhead} ${body}`.includes(partnerName)) {
-          body += newsLanguage === 'zhHant'
+          body += councilNewsIsChinese(newsLanguage)
             ? ` ${partnerName}亦有參與交代事件。`
             : newsLanguage === 'ja' ? ` ${partnerName}も結果について説明した。` : ` ${partnerName} also addressed the result.`;
         }
         if (criticName && !`${generated.headline} ${subhead} ${body}`.includes(criticName)) {
-          body += newsLanguage === 'zhHant'
+          body += councilNewsIsChinese(newsLanguage)
             ? ` ${criticName}表示會成立小組研究事件，網民則追問小組會否再成立另一個小組。`
             : newsLanguage === 'ja' ? ` ${criticName}は検討会の設置を表明。掲示板では、その検討会が別の検討会を作るのかと皮肉られた。` : ` ${criticName} proposed a review group, prompting users to ask whether it would create another review group.`;
         }

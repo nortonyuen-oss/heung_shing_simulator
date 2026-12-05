@@ -68,7 +68,7 @@ test('every resolution outcome has council.outcome copy in all three languages',
 test('every resolution builds its news article for every outcome and language without throwing', () => {
   const context = loadCouncilNews(loadI18N());
   const defs = vm.runInContext('COUNCIL_RESOLUTION_DEFS', context);
-  for (const language of ['zhHant', 'en', 'ja']) {
+  for (const language of ['zhHant', 'zhTW', 'en', 'ja']) {
     context.language = language;
     for (const definition of defs) for (const outcome of possibleOutcomes(definition)) {
       context.args = [definition.id, outcome, { refundCost: 1234, showCount: 4, successCount: 2, failureCount: 1, cancelledCount: 1 }];

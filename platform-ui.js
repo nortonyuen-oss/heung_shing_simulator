@@ -42,8 +42,8 @@
   };
   function text(key) {
     const language = typeof currentLanguage === 'undefined' ? 'en' : currentLanguage;
-    const locale = language === 'ja' ? 'ja' : language === 'zhHant'
-      ? (/^zh-(hk|mo)/i.test(navigator.language) ? 'hk' : 'tw') : 'en';
+    // (香港中文 and 台灣中文 each have their own set)
+    const locale = language === 'ja' ? 'ja' : language === 'zhHant' ? 'hk' : language === 'zhTW' ? 'tw' : 'en';
     return messages[locale][key] || messages.en[key];
   }
   root.platformText = text;

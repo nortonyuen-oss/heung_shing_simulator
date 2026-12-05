@@ -443,7 +443,7 @@ function mobileBack() {
   mobileRenderPanelHeading();
 }
 function mobileRenderPanelHeading() {
-  document.getElementById('mobile-panel-title').textContent = mobileNative ? (mobileNative.config.getTitle?.() || t(mobileNative.key === 'overlay' ? OVERLAY_TITLES[activeOverlay] : mobileNative.config.title))
+  document.getElementById('mobile-panel-title').textContent = mobileNative ? (mobileNative.config.getTitle?.() || t(mobileNative.key === 'overlay' ? OVERLAY_TITLES[activeOverlay] || 'toolCategory.maps' : mobileNative.config.title))
     : mobileCategory ? document.querySelector(`[data-tool-category="${mobileCategory}"] .tool-category-title`)?.textContent || mobileText(mobilePage)
       : mobileText(mobilePage === 'manage' ? 'overview' : mobilePage);
   document.getElementById('mobile-panel-back').hidden = !mobilePanelHistory.length;
@@ -826,7 +826,7 @@ function mobileUpdateStatus() {
   if (mobileWorldMap !== mapData) mobileInvalidateWorld();
   const read = (id) => document.getElementById(id)?.textContent.trim() || '';
   document.getElementById('mobile-city-name').textContent = read('topbar-city-name-zh') || city.name;
-  const compact = (value) => new Intl.NumberFormat(getCurrentLanguage() === 'zhHant' ? 'zh-Hant' : getCurrentLanguage(), { notation: 'compact', maximumFractionDigits: 1 }).format(value);
+  const compact = (value) => new Intl.NumberFormat(typeof getLanguageLocale === 'function' ? getLanguageLocale() : 'en', { notation: 'compact', maximumFractionDigits: 1 }).format(value);
   document.getElementById('mobile-funds').textContent = mobileIsPortrait() ? `$${compact(city.budget)}` : formatMoney(city.budget);
   document.getElementById('mobile-funds').parentElement.setAttribute('aria-label', `${mobileText('funds')} ${formatMoney(city.budget)}`);
   document.getElementById('mobile-population').textContent = mobileIsPortrait() ? compact(city.population || 0) : Number(city.population || 0).toLocaleString();

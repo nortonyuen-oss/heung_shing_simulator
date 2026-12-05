@@ -2607,6 +2607,8 @@
   function getCampaignText(text, language) {
     if (!text) return '';
     if (typeof text === 'string') return text;
+    // 台灣中文: its own zhTW, else the Hong Kong text in Taiwan Chinese (zh-tw.js)
+    if (language === 'zhTW') return text.zhTW || (typeof toTaiwanChinese === 'function' ? toTaiwanChinese(text.zhHant || '') : text.zhHant) || text.en || '';
     return text[language] || text.zhHant || text.en || '';
   }
 

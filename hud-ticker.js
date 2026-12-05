@@ -588,7 +588,9 @@ function startTicker() {
     currentTickerHeadline = headline;
     lastTickerTopicId = headline.id;
     const cityName = city.name || getDefaultCityName();
-    const nextText = String(headline?.text || '').trim() || t('news.fallback.1', { city: cityName });
+    const rawText = String(headline?.text || '').trim() || t('news.fallback.1', { city: cityName });
+    // (a headline kept in Hong Kong Chinese reads in Taiwan Chinese in 台灣中文: zh-tw.js)
+    const nextText = typeof zhTextFor === 'function' ? zhTextFor(getCurrentLanguage(), rawText) : rawText;
     const { track, inner, speed: SPEED } = tickerElements();
     // (the other strip keeps the headline too, still, for when it comes back on screen)
     inners.forEach((element) => {

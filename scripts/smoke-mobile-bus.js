@@ -98,7 +98,7 @@ function check(name, ok, detail) {
     await tapTile(90, 84);
     state = await draft();
     check('stop preview shows both shoulders and walking coverage without placing', state.plan.cost === 40 && state.plan.sides.length === 2 && await page.evaluate(() => !getBusStopSides(90, 84) && activeScene.busStopHighlightGraphic.commandBuffer.length > 0 && activeScene.mobileBusPlacementLabels.every(label => label.visible)));
-    for (const language of ['en', 'zhHant', 'ja']) {
+    for (const language of ['en', 'zhHant', 'zhTW', 'ja']) {
       await page.evaluate(language => setLanguage(language), language);
       const layout = await page.evaluate(() => {
         const footer = document.querySelector('.m-confirm').getBoundingClientRect();
@@ -135,7 +135,7 @@ function check(name, ok, detail) {
     await page.waitForFunction(() => !mobileBuildSession.getState());
     check('rotation cancels the unconfirmed stop without spending', beforeRotation === await snapshot());
     await choose('bus-stop'); await tapTile(90, 96);
-    for (const language of ['en', 'zhHant', 'ja']) {
+    for (const language of ['en', 'zhHant', 'zhTW', 'ja']) {
       await page.evaluate(language => setLanguage(language), language);
       const layout = await page.evaluate(() => {
         const footer = document.querySelector('.m-confirm').getBoundingClientRect();

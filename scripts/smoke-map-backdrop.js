@@ -70,7 +70,9 @@ function state(page) {
     const landscape = activeScene.regionalLandscape;
     return {
       built: !!backdrop, visible: !!backdrop?.containers.every((c) => c.visible), layers,
-      ring: landscape ? { trees: landscape.trees, roads: landscape.roads, fog: landscape.fogQuads.length, visible: landscape.containers.every((c) => c.visible) } : null,
+      ring: landscape ? { trees: landscape.trees, roads: landscape.roads, fog: landscape.fogQuads.length, visible: landscape.containers.every((c) => c.visible),
+        // (laid flat on the ground: the map's road pictures hang kerbs past the tile, which stood up on the open ring)
+        flatRoads: landscape.containers.flatMap((c) => c.list).filter((image) => String(image.texture?.key).startsWith('landscape_road_')).length } : null,
       grassSkirt: typeof getLandscapeSkirtFill === 'function' && !!getLandscapeSkirtFill(activeScene),
       skyline: !!backdrop?.skyline,
       anchors: backdrop?.containers.map((c) => [c.backdropMatrix.tx, c.backdropMatrix.ty]),
@@ -102,6 +104,7 @@ function state(page) {
     assert.deepEqual(s.anchors[0], s.corner, 'the strips stand at the top corner of the ring around the drawn map');
     assert.ok(s.ring && s.ring.visible && s.ring.trees > 100 && s.ring.fog > 0, `the ring around the map: ${JSON.stringify(s.ring)}`);
     assert.equal(s.ring.roads, LANDSCAPE_RING_TILES_IN_TEST, 'the road off the map runs on across the ring');
+    assert.equal(s.ring.flatRoads, LANDSCAPE_RING_TILES_IN_TEST, 'flat on the ground, the road picture\'s top face only');
     assert.ok(s.grassSkirt, 'the near edges\' faces are grass with the ring there');
     await page.screenshot({ path: path.join(OUT, 'top-corner.png') });
     console.log('PASS: built on sight, land and sea layers, the ring with its forest, road and fog', JSON.stringify(s.layers), JSON.stringify(s.ring));

@@ -183,6 +183,14 @@ test('at night the ring takes the map edge\'s own extra darkness beside it and a
   assert.ok(dim(5, -2) > 0 && dim(5, -2) < 0.5, 'rising on the way out');
   assert.equal(dim(5, -4), 0.5, 'the countryside four tiles out: all of it');
   assert.equal(context.getLandscapeRemoteDim({ nightRemoteExtraAlpha: 0 }, 40, 30, 5, -10), 0, 'none by day');
+  // a street's lamps light one column of the edge: the ring beside it follows tile by tile, blended
+  // between tiles as the map's own layer is drawn
+  const street = new Float32Array(40 * 30).map((_, i) => (i % 40 === 10 ? 0 : 1));
+  const lamps = { nightRemoteExtraAlpha: 0.5, __nightRemoteField: { field: street, width: 40, height: 30, originCol: 0, originRow: 0 } };
+  const lit = (u, v) => context.getLandscapeRemoteDim(lamps, 40, 30, u, v);
+  assert.equal(lit(10.5, 0), 0, 'beside the lit tile: lit');
+  assert.equal(lit(10, 0), 0.25, 'at its side: halfway, as the map draws it');
+  assert.equal(lit(12.5, 0), 0.5, 'two tiles along: dark');
 });
 
 // ── What lies past each side (landscape-scenery.js) ────────────────────────────────────────────

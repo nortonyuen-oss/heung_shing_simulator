@@ -37,6 +37,7 @@ const LANDSCAPE_NEAR_TREE_DEPTH = 299000; // after every map object (200000 + y)
 const LANDSCAPE_NEAR_FOG_DEPTH = 299900;
 const LANDSCAPE_TILE_PX = 48; // ground picture pixels per tile
 const LANDSCAPE_PATTERN_TILES = 8; // tiles a ground picture covers each way
+const LANDSCAPE_ROAD_PX = 128; // a flat road piece's picture, pixels a side
 const LANDSCAPE_LIP_TILES = 0.45; // how far the near edges' cover reaches (an edge tile's side is 15 px, 0.3)
 const LANDSCAPE_CHUNK_TILES = 16;
 const LANDSCAPE_NIGHT_DEPTH_OFFSET = -0.5; // with night-remote-darkness.js's layer: over the ground and its pass, under every object
@@ -109,6 +110,41 @@ function ensureLandscapeGroundTexture(scene, key, tileKey) {
   for (let x = 0; x < LANDSCAPE_PATTERN_TILES; x++) for (let y = 0; y < LANDSCAPE_PATTERN_TILES; y++) out.drawImage(tile, x * size, y * size);
   scene.textures.addCanvas(key, pattern);
   return true;
+}
+
+// A road tile's top face alone as a square picture (unsquashed, as the ground's), for the ring's
+// roads. The map's road pictures are wider than a tile, their kerbs and banks hanging past it, and on
+// the map the tiles in front cover that; on the ring's open ground they stood up like a causeway,
+// the first piece past a near edge most of all (Norton 2026-12-05: 「有兩塊道路的邊邊突了出來」).
+// Its neighbours' copies along `axis` ('u' or 'v', the way the road runs) fill its rim, so the pieces
+// join without a seam; across the road the rim is left open to the grass.
+function ensureLandscapeRoadTexture(scene, textureKey, axis) {
+  const key = `landscape_road_${textureKey}_${axis}`;
+  if (scene.textures.exists(key)) return key;
+  if (!scene.textures.exists(textureKey)) return null;
+  const frame = scene.textures.getFrame(textureKey);
+  const source = frame?.source?.image;
+  if (!source) return null;
+  // the tile's face inside the picture (drawn at this scale, its foot at the tile image's foot)
+  const scale = typeof getRoadTextureDisplayScale === 'function' ? getRoadTextureDisplayScale(scene.textures.get(textureKey)) || 1 : 1;
+  const w = TILE_WIDTH / scale;
+  const face = w / 2;
+  const x0 = frame.cutWidth / 2 - w / 2;
+  const y0 = frame.cutHeight - TILE_IMAGE_HEIGHT / scale;
+  const size = LANDSCAPE_ROAD_PX;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const k1 = face / size;
+  const k2 = face / 2 / size;
+  ctx.setTransform(1 / (2 * k1), -1 / (2 * k1), 1 / (2 * k2), 1 / (2 * k2), -face / (2 * k1), face / (2 * k1));
+  const along = axis === 'u' ? [[face, -w / 4], [-face, w / 4]] : [[-face, -w / 4], [face, w / 4]];
+  for (const [dx, dy] of [...along, [0, 0]]) {
+    ctx.drawImage(source, frame.cutX + x0, frame.cutY + y0, w, face, dx, dy, w, face);
+  }
+  scene.textures.addCanvas(key, canvas);
+  return key;
 }
 
 // The ring's land (0 sea .. 1 land) at a ring tile: from the map edge it faces, smoothed along that
@@ -223,9 +259,17 @@ function getLandscapeRemoteDim(scene, cols, rows, u, v, lit = 0) {
   const info = scene.__nightRemoteField;
   let edge = extra;
   if (info?.field) {
-    const c = Math.max(0, Math.min(info.width - 1, Math.max(0, Math.min(cols - 1, Math.floor(u))) - (info.originCol || 0)));
-    const r = Math.max(0, Math.min(info.height - 1, Math.max(0, Math.min(rows - 1, Math.floor(v))) - (info.originRow || 0)));
-    edge = extra * info.field[r * info.width + c];
+    // the map's layer at the edge point nearest: its picture, a texel a tile, blended between tiles
+    // as the GPU draws it (so the two meet tile by tile, not just at a parcel's corners)
+    const x = Math.max(0, Math.min(info.width - 1, Math.max(0, Math.min(cols, u)) - 0.5 - (info.originCol || 0)));
+    const y = Math.max(0, Math.min(info.height - 1, Math.max(0, Math.min(rows, v)) - 0.5 - (info.originRow || 0)));
+    const [c0, r0] = [Math.floor(x), Math.floor(y)];
+    const [c1, r1] = [Math.min(info.width - 1, c0 + 1), Math.min(info.height - 1, r0 + 1)];
+    const [fx, fy] = [x - c0, y - r0];
+    const at = (c, r) => info.field[r * info.width + c];
+    const top = at(c0, r0) + (at(c1, r0) - at(c0, r0)) * fx;
+    const bottom = at(c0, r1) + (at(c1, r1) - at(c0, r1)) * fx;
+    edge = extra * (top + (bottom - top) * fy);
   }
   const out = Math.max(0, -u, -v, u - cols, v - rows) / LANDSCAPE_REMOTE_TILES;
   const t = Math.min(1, out);
@@ -459,7 +503,8 @@ function buildRegionalLandscape(scene, edges) {
       const key = typeof getTileKey === 'function' ? getTileKey(row, col) : null;
       const texture = key && typeof resolveTileTextureKey === 'function' ? resolveTileTextureKey(key) : key;
       if (!texture || !scene.textures.exists(texture)) continue;
-      for (let k = 1; k <= ring; k++) roadTiles.push({ u: u + du * k, v: v + dv * k, texture, overLip: k === 1 && side.startsWith('near') });
+      const axis = du ? 'u' : 'v';
+      for (let k = 1; k <= ring; k++) roadTiles.push({ u: u + du * k, v: v + dv * k, texture, axis, overLip: k === 1 && side.startsWith('near') });
     }
   }
   roadTiles.sort((a, b) => (a.u + a.v) - (b.u + b.v)); // back to front, as the terrain is
@@ -468,11 +513,12 @@ function buildRegionalLandscape(scene, edges) {
   roads.vehicleTrackerUiOverlay = true;
   lipRoads.vehicleTrackerUiOverlay = true;
   containers.push(roads, lipRoads);
+  // (flat on the ground, the road picture's top face only: ensureLandscapeRoadTexture)
   for (const tile of roadTiles) {
-    const top = screenOf(tile.u, tile.v);
-    const image = new Phaser.GameObjects.Image(scene, top.x, top.y + TILE_IMAGE_HEIGHT, tile.texture).setOrigin(0.5, 1);
-    if (typeof applyTileTextureDisplayScale === 'function') applyTileTextureDisplayScale(image);
-    (tile.overLip ? lipRoads : roads).add(image);
+    const flat = ensureLandscapeRoadTexture(scene, tile.texture, tile.axis);
+    if (!flat) continue;
+    const image = new Phaser.GameObjects.Image(scene, tile.u, tile.v, flat).setOrigin(0, 0).setScale(1 / LANDSCAPE_ROAD_PX);
+    (tile.overLip ? lip : ground).add(image);
   }
   // rail running off the map - the 地鐵's and the 輕鐵's track on open ground - carries on across the
   // ring too, a straight piece a tile (its picture fetched as the map's track's is: placeLandscapeRails)
@@ -687,7 +733,18 @@ function buildRegionalLandscape(scene, edges) {
     }
     return count ? sum / count : 0;
   };
-  const nightRects = typeof getLandscapeParcels === 'function' ? getLandscapeParcels(cols, rows, ring) : [];
+  // (by parcel, but the ones against the map's edges a tile wide along it: there the ring meets the
+  // map's own darkness, which changes tile by tile - a street's lamps light only the street)
+  const nightRects = [];
+  for (const parcel of typeof getLandscapeParcels === 'function' ? getLandscapeParcels(cols, rows, ring) : []) {
+    const alongU = (parcel.v1 === 0 || parcel.v0 === rows) && parcel.u0 >= 0 && parcel.u1 <= cols;
+    const alongV = (parcel.u1 === 0 || parcel.u0 === cols) && parcel.v0 >= 0 && parcel.v1 <= rows;
+    if (!alongU && !alongV) { nightRects.push(parcel); continue; }
+    const [from, to] = alongU ? [parcel.u0, parcel.u1] : [parcel.v0, parcel.v1];
+    for (let a = from; a < to; a++) {
+      nightRects.push(alongU ? { ...parcel, u0: a, u1: a + 1 } : { ...parcel, v0: a, v1: a + 1 });
+    }
+  }
   for (const parcel of nightRects) {
     const [u0, u1, v0, v1] = [reach(parcel.u0), parcel.u1, reach(parcel.v0), parcel.v1];
     const quad = new Phaser.GameObjects.Image(scene, u0, v0, '__WHITE').setOrigin(0, 0).setDisplaySize(u1 - u0, v1 - v0)

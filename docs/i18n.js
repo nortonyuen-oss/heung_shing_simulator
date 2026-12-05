@@ -306,6 +306,7 @@ const SITE_FEATURE_LIST = {
 // ── Changelog ─────────────────────────────────────────────────────────────────
 const SITE_CHANGELOG = {
   "zh-HK": [
+    {"version":"v6.2.13","date":"2026-12-05","dateLabel":"2026年12月5日","title":"天橋底下","items":["地圖外面嘅天空唔再係單一顏色：由天頂到地平線嘅漸層，加上慢慢飄動嘅雲；中午藍天白雲、日落珊瑚粉橙、黃昏紫色，天氣越差雲越多、越灰越暗。地圖填滿畫面時唔畫，幾乎唔佔資源。","手機版轉正：刪除 Beta 告示；訊息欄改為走馬燈，撳落去開香城討論區；載入城市面板改為直排卡片，唔再切走城市名同刪除掣。","《玩轉18區》喺城市撳章節地圖會先離開城市、全螢幕選關；未開城市時有新版本會直接更新，唔再彈出詢問。"]},
     {"version":"v6.2.12","date":"2026-12-05","dateLabel":"2026年12月5日","title":"天橋底下","items":["電車站、地鐵站、碼頭同輕鐵站有自己嘅站牌：電車綠底雙向站號（01E／04W）、地鐵紙皮石牆（太子紫、尖沙咀黃，17 個真站用真顏色）、舊碼頭毛筆牌匾連「往 X」航線、輕鐵深藍月台牌連路綫號碼。同巴士站牌一樣，交通模式放大到 1x 或以上先出。","車站自動用所在地名（唔再叫「地鐵站 3」），同一個地方兩三個站加（北）（南）或（西）（東）；改名留空就用返地名。","輕鐵路綫號碼按兩個總站距離分 5、6、7 字頭（505、610、705 起），唔會再撞號。"]},
     {"version":"v6.2.11","date":"2026-12-05","dateLabel":"2026年12月5日","title":"天橋底下","items":["交通模式新巴士站牌：九巴紅色圓牌或城巴黃色直牌（設定 → 巴士站牌款式），顯示途經路線，擋喺高樓後面都睇到；撳路線牌加減車站，撳站名板改名。","實景地圖（24 張預設、香港實景、香港全境）用返地政總署 212 個真實地名同屋邨：維港兩岸有中環同尖沙咀，自動車站名直接用真實地名。","網頁版手機繪圖失效時會存檔，再以相容模式（Canvas）重新開啟，唔再不停重新載入；手機開新城市唔會即刻彈出鍵盤。"]},
     {"version":"v6.2.10","date":"2026-11-29","dateLabel":"2026年11月29日","title":"天橋底下","items":["手機大城市更順：只畫畫面入面嘅嘢，模擬手機每秒畫面由 4 格升到 7 格，8x 產生嘅記憶體垃圾少咗約三分之一。","手機節日裝飾用一半解像度（年宵市場 120 → 30 MB）；龍舟扒艇聲同雪糕車音樂改為邊播邊解，行雷聲轉單聲道。","最壞情況（夜晚、節日、打風、所有聲音、最高速度）：一般手機 392 → 313 MB，舊手機 606 → 474 MB。"]},
@@ -715,6 +716,7 @@ const SITE_CHANGELOG = {
 // title/items text.
 const SITE_CHANGELOG_TRANSLATIONS = {
   "zh-TW": {
+    "v6.2.13": {"title":"天橋底下","items":["地圖外的天空不再是單一顏色：由天頂到地平線的漸層，加上緩緩飄動的雲；中午藍天白雲、日落珊瑚粉橙、黃昏紫色，天氣越差雲越多、越灰越暗。地圖填滿畫面時不繪製，幾乎不耗資源。","手機版轉正：移除 Beta 告示；訊息欄改為跑馬燈，點一下開啟香城討論區；載入城市面板改為直排卡片，不再切掉城市名稱與刪除按鈕。","《玩轉18區》在城市中點章節地圖會先離開城市、全螢幕選關；尚未開啟城市時有新版本會直接更新，不再跳出詢問。"]},
     "v6.2.12": {"title":"天橋底下","items":["電車站、地鐵站、碼頭與輕鐵站有專屬站牌：電車綠底雙向站號（01E／04W）、地鐵馬賽克磁磚牆（太子紫、尖沙咀黃，17 個真實車站用真實顏色）、舊碼頭毛筆牌匾附「往 X」航線、輕鐵深藍月台牌附路線號碼。與公車站牌相同，交通模式放大到 1x 以上才顯示。","車站自動使用所在地名（不再叫「地鐵站 3」），同一地點兩三個站加（北）（南）或（西）（東）；改名留空即恢復地名。","輕鐵路線號碼依兩個總站距離分為 5、6、7 字頭（505、610、705 起），不再重複。"]},
     "v6.2.11": {"title":"天橋底下","items":["交通模式全新公車站牌：九巴紅色圓牌或城巴黃色直牌（設定 → 巴士站牌款式），顯示途經路線，被高樓遮住也看得到；點路線牌加減車站，點站名板改名。","實景地圖（24 張預設、香港實景、香港全境）改用地政總署 212 個真實地名與屋邨：維港兩岸有中環與尖沙咀，自動車站名直接使用真實地名。","網頁版手機繪圖失效時會先存檔，再以相容模式（Canvas）重新開啟，不再反覆重新載入；手機開新城市不會立即彈出鍵盤。"]},
     "v6.2.10": {"title":"天橋底下","items":["手機大城市更流暢：只繪製畫面內的物件，模擬手機每秒畫面由 4 格升至 7 格，最高速度的記憶體垃圾減少約三分之一。","手機節日裝飾改用一半解析度（年宵市場 120 → 30 MB）；龍舟划槳聲與雪糕車音樂改為串流播放，雷聲改為單聲道。","最壞情況（夜晚、節日、颱風、所有聲音、最高速度）：一般手機 392 → 313 MB，舊手機 606 → 474 MB。"]},
@@ -1117,6 +1119,7 @@ const SITE_CHANGELOG_TRANSLATIONS = {
     ] },
   },
   en: {
+    "v6.2.13": {"title":"Under the Flyover","items":["The sky around the map is no longer one flat colour: a gradient from the zenith to the horizon with slowly drifting cloud, deep blue with white cloud at noon, coral at sunset, purple at dusk, greyer, darker and cloudier as the weather worsens. Nothing is drawn while the map fills the view, so it costs next to nothing.","The phone version is out of beta: no Beta notice; the news strip scrolls as a marquee and a tap opens the Heung Shing Forum; saved cities show as cards, no longer cut off at the sides.","In the 18-district campaign, the chapter map from a city leaves the city first and opens full screen; with no city open, a new version installs without asking."]},
     "v6.2.12": {"title":"Under the Flyover","items":["Tram stops, metro stations, piers and light rail stops get their own signs: tram green with both ways' codes (01E / 04W), the metro's mosaic platform wall (17 real stations in their real colours: Prince Edward purple, Tsim Sha Tsui yellow), an old pier's brush-lettered plaque with its sailings, and the light rail's navy platform board with route numbers. As with bus stops, they show in Transport Mode at 1x zoom or nearer.","Stations are named after where they stand (no more “Metro Station 3”); two or three in one place get (North)/(South) or (West)/(East). Rename one to an empty name to give it back its place's.","Light rail route numbers follow the line's length: 5xx short, 6xx middling, 7xx long (from 505, 610, 705), never two the same."]},
     "v6.2.11": {"title":"Under the Flyover","items":["New bus stop signs in Transport Mode: a KMB red disc or a Citybus yellow upright board (Settings → Bus stop sign design), showing the routes that call, readable even behind a tower; tap the route board to add or remove the stop, the name board to rename it.","Real maps (the 24 presets, random Hong Kong windows and the whole territory) use 212 real place and estate names from the Lands Department: Central and Tsim Sha Tsui on either side of the harbour, and stops are named after the real place.","If a phone's graphics fail in the browser version, the game saves and reopens in compatibility (Canvas) mode instead of reloading again and again; a new city on a phone no longer pops up the keyboard at once."]},
     "v6.2.10": {"title":"Under the Flyover","items":["Big cities run smoother on a phone: only what is on screen is drawn; on an emulated phone the frame rate went from 4 to 7 and top speed made about a third less garbage.","Festival decorations at half resolution on a phone (the Lunar New Year fair 120 to 30 MB); the dragon boat paddles and the ice cream van stream, and the thunder is mono.","The worst evening (night, a festival, a typhoon, every sound, top speed): 392 to 313 MB on most phones, 606 to 474 MB on older ones."]},
@@ -1519,6 +1522,7 @@ const SITE_CHANGELOG_TRANSLATIONS = {
     ] },
   },
   ja: {
+    "v6.2.13": {"title":"高架の下で","items":["マップの外の空が単色ではなくなりました：天頂から地平線へのグラデーションと、ゆっくり流れる雲。昼は青空と白い雲、日没はコーラル、夕暮れは紫。天気が悪いほど雲が増え、灰色で暗く。マップが画面を埋めているときは描画しないので、負荷はほとんどありません。","スマートフォン版がベータを卒業：ベータ表示を削除。ニュース帯は流れる電光掲示板になり、タップで香城掲示板を開きます。保存した都市はカード表示になり、左右が切れなくなりました。","「18区をめぐる」で都市から章マップを開くと、都市を離れて全画面で表示。都市を開く前は新しいバージョンを確認なしで更新します。"]},
     "v6.2.12": {"title":"高架の下で","items":["電停・地下鉄駅・埠頭・軽鉄駅に専用の標識：路面電車の緑地に両方向の停留所番号（01E／04W）、地下鉄のモザイクタイルの壁（太子は紫、尖沙咀は黄、実在の17駅は本来の色）、昔の埠頭の毛筆の扁額と「往 X」航路板、軽鉄の紺色のホーム標識と路線番号。バス停標識と同じく、交通モードで1x以上に拡大すると表示されます。","駅は所在地の地名に（「地下鉄駅 3」ではなく）、同じ場所に2～3駅あれば（北）（南）または（西）（東）を付けます。名前を空欄にすると地名に戻ります。","軽鉄の路線番号は両端の距離で5・6・7番台（505・610・705から）、重複しません。"]},
     "v6.2.11": {"title":"高架の下で","items":["交通モードに新しいバス停標識：KMBの赤い丸型かCitybusの黄色い縦長（設定 → バス停標識のデザイン）。経由する路線を表示し、高層ビルの後ろでも見えます。路線標識で停留所を追加・削除、停留所名をクリックで名前を変更。","実景マップ（24のプリセット、香港実景、香港全域）は地政総署の実在の地名・団地名212か所を使用：ビクトリア・ハーバーの両岸に中環と尖沙咀、停留所の自動名も実在の地名に。","ブラウザー版でスマートフォンの描画が止まったら、保存して互換モード（Canvas）で開き直し、再読み込みを繰り返さないように。スマートフォンで新しい都市を作るときにキーボードがすぐ出なくなりました。"]},
     "v6.2.10": {"title":"高架の下で","items":["スマートフォンで大都市がなめらかに：画面内の物だけを描画、エミュレーションでフレームレート 4 → 7、最高速度時のメモリのゴミを約3分の1削減。","スマートフォンの祭りの飾りは半分の解像度（旧正月の花市 120 → 30 MB）。ドラゴンボートの櫂の音とアイスクリーム車はストリーミング、雷はモノラルに。","最悪の夜（夜・祭り・台風・すべての音・最高速度）：一般的なスマートフォン 392 → 313 MB、旧機種 606 → 474 MB。"]},
@@ -1946,8 +1950,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城模擬器",
       title: "香城模擬器",
-      versionBadge: "v6.2.12 — 【天橋底下】",
-      versionDesc: "6.2.12【天橋底下】：天橋、青馬式懸索橋、雙線來回道路，地鐵輕鐵高架可以跨海；巴士站、電車站、地鐵站、碼頭同輕鐵站都有真實款站牌，車站用返真實地名。",
+      versionBadge: "v6.2.13 — 【天橋底下】",
+      versionDesc: "6.2.13【天橋底下】：天橋、青馬式懸索橋、雙線來回道路；巴士站、電車站、地鐵站、碼頭同輕鐵站都有真實款站牌，仲有跟住時間同天氣變色嘅天空雲彩。",
       lede: "一款向 SimCity 2000 致敬、以香港城市生活為靈感嘅城市建設遊戲。起街道、規劃社區、經營自己嘅香城巴士公司、處理議會同天氣，再睇住一座有性格嘅香城慢慢成長。",
       freeLabel: "完全免費 · 瀏覽器 + macOS + Windows · 本機存檔",
       downloadBtn: "【免費下載】",
@@ -2060,8 +2064,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城模擬器",
       title: "香城模擬器",
-      versionBadge: "v6.2.12 — 【天橋底下】",
-      versionDesc: "6.2.12【天橋底下】：天橋、青馬式懸索橋、雙線來回道路，地鐵輕鐵高架可跨海；公車站、電車站、地鐵站、碼頭與輕鐵站都有真實款站牌，車站使用真實地名。",
+      versionBadge: "v6.2.13 — 【天橋底下】",
+      versionDesc: "6.2.13【天橋底下】：天橋、青馬式懸索橋、雙線來回道路；公車站、電車站、地鐵站、碼頭與輕鐵站都有真實款站牌，還有隨時間與天氣變色的天空雲彩。",
       lede: "一款向 SimCity 2000 致敬、以香港城市生活為靈感的城市建設遊戲。興建街道、規劃社區、經營自己的香城公車公司、處理議會與天氣，看著一座有個性的香城慢慢成長。",
       freeLabel: "完全免費 · 瀏覽器 + macOS + Windows · 本機存檔",
       downloadBtn: "【免費下載】",
@@ -2174,8 +2178,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "Heung Shing Simulator",
       title: "Heung Shing Simulator",
-      versionBadge: "v6.2.12 — 【Under the Flyover】",
-      versionDesc: "6.2.12 【Under the Flyover】: flyovers, Tsing Ma-style suspension bridges and dual roads; metro and light rail viaducts cross the sea, and bus stops, tram stops, metro stations, piers and light rail stops wear real-looking signs, named after real places.",
+      versionBadge: "v6.2.13 — 【Under the Flyover】",
+      versionDesc: "6.2.13 【Under the Flyover】: flyovers, Tsing Ma-style suspension bridges and dual roads; real-looking signs at every kind of stop and station, and a sky of colour and cloud that follows the hour and the weather.",
       lede: "A city-building game inspired by Hong Kong life and made in tribute to SimCity 2000. Build streets, shape neighbourhoods, run your own Heung Shing Bus Company, navigate council politics and weather, then watch a city with real personality grow.",
       freeLabel: "Completely free · Browser + macOS + Windows · Local saves",
       downloadBtn: "【Free Download】",
@@ -2289,8 +2293,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城シミュレーター",
       title: "香城シミュレーター",
-      versionBadge: "v6.2.12 — 【高架の下で】",
-      versionDesc: "6.2.12【高架の下で】：高架道路・青馬大橋風の吊り橋・往復4車線道路、海を越える地下鉄・軽鉄の高架に加え、バス停・電停・地下鉄駅・埠頭・軽鉄駅に本物そっくりの標識、駅名は実在の地名に。",
+      versionBadge: "v6.2.13 — 【高架の下で】",
+      versionDesc: "6.2.13【高架の下で】：高架道路・青馬大橋風の吊り橋・往復4車線道路、すべての停留所・駅に本物そっくりの標識、時刻と天気で色を変える空と雲。",
       lede: "香港の都市生活から着想を得た、SimCity 2000へのオマージュとなる都市建設ゲーム。道路を築き、地区を計画し、自分だけの香城バス会社を経営し、議会や天候に向き合いながら、個性ある香城の成長を見守ります。",
       freeLabel: "完全無料 · ブラウザー + macOS + Windows · ローカルセーブ",
       downloadBtn: "【無料ダウンロード】",

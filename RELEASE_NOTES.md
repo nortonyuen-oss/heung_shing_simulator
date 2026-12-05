@@ -1,3 +1,33 @@
+# Heung Shing Simulator v6.2.13 — 【天橋底下】
+
+- 廣東話／台灣中文：【天橋底下】
+- English: 【Under the Flyover】
+- 日本語：【高架の下で】
+
+## 天空雲彩、手機版轉正
+
+- **天空雲彩**：地圖外面嘅天空唔再係單一顏色，由天頂到地平線有漸層，加上一層慢慢飄動嘅雲。
+  - 跟時間：中午深藍天白雲、黃金時段金黃、日落珊瑚粉橙配灰紫雲帶、黃昏紫藍配粉紫雲、夜晚星空。
+  - 跟天氣：多雲、驟雨、暴雨逐級雲多啲、灰啲、暗啲；打風時雲飄得快。
+  - 幾乎唔佔資源：每格只多兩個繪圖指令、開機畫一次約 0.5 MB 嘅雲紋圖，之後只係染色同移動；地圖填滿畫面時完全唔畫。網頁版相容模式（Canvas）照用單色天空。
+- **手機版轉正**：刪除標題畫面嘅 Beta 告示、頂部列嘅 BETA 字樣同設定入面嘅「（Beta）」。
+- **手機訊息欄**：新聞標題由右向左走馬燈，唔再用「…」截斷；撳訊息欄開香城討論區（之前撳落去會穿過去地圖）。
+- **手機載入城市**：每個存檔變成一張卡：城市名、資料、日期；「載入」同垃圾桶並排，「下載城市存檔」一行。唔會再打橫溢出切走兩邊；喺城市入面打開都唔會俾頂部列同導航遮住。
+- **《玩轉18區》選關**：喺城市入面撳「章節地圖」（例如破關後）或者選單揀 18 區，會先存檔、離開城市，再喺標題畫面全螢幕顯示選關，唔會再俾遊戲介面遮住。
+- **網頁版／Android app 更新**：未開城市（標題畫面）時搵到新版本會直接更新，唔再彈出詢問；開新城市設定中、編輯地圖或者開住對話框就等陣先更新。入咗城市照舊先問、先存檔。
+
+**台灣中文：** 地圖外的天空不再是單一顏色：由天頂到地平線的漸層，加上緩緩飄動的雲，隨時間變化（中午藍天白雲、日落珊瑚粉橙、黃昏紫色、夜晚星空），也隨天氣變化（越差雲越多、越灰越暗，颱風時雲飄得快）；每格只多兩個繪圖指令與約 0.5 MB 貼圖，地圖填滿畫面時完全不繪製。手機版轉正：移除 Beta 告示與標記；訊息欄改為跑馬燈，點一下開啟香城討論區；載入城市面板改為直排卡片，不再切掉兩側，在城市中開啟也不會被頂部列與導航遮住。《玩轉18區》在城市中開啟章節地圖會先存檔離開城市，再全螢幕選關。網頁版與 Android app 在尚未開啟城市時找到新版本會直接更新，不再詢問；在城市中仍會先詢問並存檔。
+
+**English:** The sky around the map is no longer one flat colour: a gradient from the zenith to the horizon with a layer of slowly drifting cloud, following the hour (deep blue with white cloud at noon, gold before sunset, coral under a grey-violet band at sunset, purple with pink-violet cloud at dusk, stars at night) and the weather (more cloud, greyer and darker through cloudy, showers and rainstorms, racing cloud under a typhoon signal). It costs next to nothing: two extra quads a frame and half a megabyte of cloud painted once, tinted and moved rather than redrawn, and nothing at all while the map fills the view; the browser version's compatibility (Canvas) mode keeps the plain colour. The phone version is out of beta: no Beta notice, badge or label. Its news strip scrolls as a marquee, and a tap opens the Heung Shing Forum (taps used to fall through to the map). Saved cities show as cards that fit the screen (name, details and date; Load beside the bin, Download City below), and the dialog is no longer covered by the bars in a city. In the 18-district campaign, opening the chapter map from a city (after winning a chapter, say) saves and leaves the city and shows the map full screen. In the browser version and the Android app, a new version found before any city is open installs without asking (not while a new city is being set up, a map drawn or a dialog open); in a city it still asks, and saves first.
+
+**日本語:** マップの外の空が単色ではなくなりました。天頂から地平線へのグラデーションと、ゆっくり流れる雲の層が、時刻（昼は青空と白い雲、日没前は金色、日没はコーラルと灰紫の雲の帯、夕暮れは紫と桃紫の雲、夜は星空）と天気（曇り・にわか雨・大雨ほど雲が増えて灰色で暗く、台風では雲が速く流れる）に合わせて変わります。負荷はほとんどなく、1フレームあたり描画2回分と一度だけ描く約0.5 MBの雲のテクスチャのみ。マップが画面を埋めているときは描画しません。ブラウザー版の互換モード（Canvas）は従来の単色です。スマートフォン版はベータを卒業：ベータ表示を削除。ニュース帯は流れる電光掲示板になり、タップで香城掲示板が開きます（以前はタップがマップに抜けていました）。保存した都市は画面に収まるカード表示になり、都市の中で開いても上下のバーに隠れません。「18区をめぐる」で都市から章マップを開くと、保存して都市を離れ、全画面で表示します。ブラウザー版とAndroidアプリは、都市を開く前に見つけた新しいバージョンを確認なしで更新します（新しい都市の設定中・マップ編集中・ダイアログ表示中は待ちます）。都市の中では従来どおり確認して保存してから更新します。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.2.12 — 【天橋底下】
 
 - 廣東話／台灣中文：【天橋底下】

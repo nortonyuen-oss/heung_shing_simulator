@@ -1,6 +1,6 @@
-# 香城模擬器 (Heung Shing Simulator) v6.2.12 — 【天橋底下】
+# 香城模擬器 (Heung Shing Simulator) v6.2.13 — 【天橋底下】
 
-香城模擬器 (Heung Shing Simulator) v6.2.12 — 【天橋底下】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
+香城模擬器 (Heung Shing Simulator) v6.2.13 — 【天橋底下】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
 
 Website and downloads: https://nortonyuen-oss.github.io/heung_shing_simulator/
 
@@ -9,6 +9,10 @@ Read public posts and replies on the website; sign in to GitHub to confirm a new
 post or reply. Website messages are tracked with the `website-feedback` issue label.
 
 ![The Heung Shing skyline at night, zoomed out: dense lights, the airport and the harbour](docs/assets/gameplay/nightSkyline.webp)
+
+## New in v6.2.13
+
+The sky around the map is no longer one flat colour. It runs from the zenith down to the horizon and carries a layer of slowly drifting cloud, both following the hour (deep blue with white cloud at noon, gold in the last hour of daylight, coral under a grey-violet band at sunset, purple with pink-violet cloud at dusk, stars at night) and the weather (more cloud, greyer and darker through cloudy, showers and rainstorms, racing cloud under a typhoon signal). It is built to cost next to nothing: two extra quads a frame, half a megabyte of texture painted once, no redrawing, and nothing at all while the map fills the view; the browser version's compatibility (Canvas) mode keeps the plain colour. The phone version is out of beta: the Beta notice and badge are gone, the news strip scrolls its headlines as a marquee and a tap on it opens the Heung Shing Forum (taps used to fall through to the map), and the saved cities list shows each city as a card that fits the screen, with nothing over its title or Close in a city. In the 18-district campaign, the chapter map opened from a city (after winning a chapter, say) now saves and leaves the city and opens full screen over the title screen, instead of under the city's own bars. In the browser version and the Android app, a new version found before any city is open now installs without asking; in a city it still asks, and saves first.
 
 ## New in v6.2.12
 

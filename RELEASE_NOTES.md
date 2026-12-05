@@ -1,3 +1,31 @@
+# Heung Shing Simulator v6.3.0 — 【香蕉你個芭樂】
+
+- 廣東話／台灣中文：【香蕉你個芭樂】
+- English: 【Banana Your Guava】
+- 日本語：【バナナ・ユア・グァバ】
+
+## 香港中文、台灣中文
+
+- **中文分開兩種語言**：「香港中文」即係原本嘅廣東話版；新增「台灣中文」。喺設定或者選單「語言」揀。
+- **台灣中文係在地化，唔係逐字轉**：介面、教學、《玩轉18區》成套劇本、香城討論區、報紙同側欄新聞、議會辯論、勳章、求籤同戀人故事，全部用台灣國語同台灣人嘅講法重寫，好似當年台灣配音港產片咁。「香蕉你個芭樂」就係咁嚟，今個版本亦因此得名。
+  - 一般詞轉台灣講法：巴士→公車、的士→計程車、軟件→軟體。
+  - 香港專名照留：九巴、城巴、天星小輪、所有地名。
+- **預設語言跟你部機**：第一次開遊戲，網頁版同 Android app 跟瀏覽器語言，電腦版跟系統語言。香港／澳門或者廣東話→香港中文，台灣→台灣中文，日文→日本語；其他中文睇時區（簡體中文用台灣中文），其他語言→English。自己揀過語言就一直用你揀嗰個。
+- **補翻譯**：英文同日文版漏咗嘅 89 句補返。
+- **修正**：手機版未揀地圖圖層就打開「地圖」面板會出錯。
+
+**台灣中文：** 中文分為「香港中文」與「台灣中文」兩種語言，可在設定或選單「語言」切換。台灣中文不是逐字轉換，而是在地化：介面、教學、《玩轉18區》整套劇本、香城討論區、報紙與側欄新聞、議會辯論、勳章、求籤與戀人故事，全部以台灣國語和台灣用語重寫，就像當年台灣配音港片那樣；「香蕉你個芭樂」就是這樣來的，這個版本也以此命名。一般用語改為台灣說法（巴士→公車、的士→計程車、軟件→軟體），香港專有名詞保留（九巴、城巴、天星小輪、所有地名）。第一次開啟遊戲會跟隨裝置語言：網頁版與 Android app 跟隨瀏覽器，電腦版跟隨系統語言（香港／澳門或粵語→香港中文、台灣→台灣中文、日文→日本語，其他中文依時區判斷，簡體中文使用台灣中文，其他語言→English）；選過語言後就一直使用你的選擇。另補上英文與日文版漏掉的 89 句翻譯，並修正手機版還沒選地圖圖層時開啟「地圖」面板會出錯的問題。
+
+**English:** Chinese is now two languages, Hong Kong Chinese and Taiwan Chinese, chosen under Language in Settings or the menu. Taiwan Chinese is a localisation, not a word-for-word conversion: the interface, tutorial, the whole 18-district campaign script, the Heung Shing Forum, newspapers and side news, council debates, medals, fortune sticks and the lovers' stories are rewritten in Taiwan Mandarin and Taiwan's own idiom, the way Taiwan dubbed Hong Kong films; that is where 香蕉你個芭樂 ("banana your guava") comes from, and the release is named after it. Everyday words take their Taiwan forms (巴士 → 公車 for bus, 的士 → 計程車 for taxi, 軟件 → 軟體 for software); Hong Kong names stay (KMB, Citybus, the Star Ferry, every place name). The game now starts in your device's language: the browser version and the Android app follow the browser, the desktop version the system language (Hong Kong, Macau or Cantonese → Hong Kong Chinese, Taiwan → Taiwan Chinese, Japanese → 日本語, other Chinese by time zone with Simplified Chinese getting Taiwan Chinese, anything else → English). A language you pick yourself is kept. Also: 89 strings missing from English and Japanese are filled in, and on phones the Maps panel no longer fails when opened before a map is chosen.
+
+**日本語:** 中国語を「香港中国語」と「台湾中国語」の2言語に分けました。設定またはメニューの「言語」で切り替えられます。台湾中国語は逐語変換ではなくローカライズです。画面、チュートリアル、「18区をめぐる」のシナリオ全編、香城掲示板、新聞とサイドニュース、議会の討論、勲章、おみくじ、恋人たちの物語まで、すべて台湾華語と台湾の言い回しで書き直しました。かつて台湾で香港映画を吹き替えたときのように。「香蕉你個芭樂」はそこから生まれた言葉で、今回のバージョン名の由来です。一般的な語は台湾の言い方に（巴士→公車、的士→計程車、軟件→軟體）、香港の固有名詞はそのまま（九巴、城巴、スターフェリー、すべての地名）。初回起動時は端末の言語に合わせます：ブラウザー版とAndroidアプリはブラウザーの言語、PC版はシステムの言語（香港・マカオ・広東語→香港中国語、台湾→台湾中国語、日本語→日本語、その他の中国語はタイムゾーンで判断し簡体字中国語は台湾中国語、その他→English）。一度自分で選んだ言語はそのまま使われます。また、英語版・日本語版で抜けていた89件の翻訳を追加し、スマートフォンで地図を選ぶ前に「地図」パネルを開くとエラーになる問題を修正しました。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.2.13 — 【天橋底下】
 
 - 廣東話／台灣中文：【天橋底下】

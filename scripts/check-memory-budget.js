@@ -181,6 +181,24 @@ async function main() {
       }, k++);
       await watchHeap(10000);
     }
+    // the scenery past the far edges (map-backdrop.js), seen once from the top corner: its pictures
+    // stay loaded, so every sample after this carries them; then back to where the tour left off
+    const tour = await page.evaluate(() => {
+      const camera = activeScene.cameras.main;
+      const before = { x: camera.scrollX, y: camera.scrollY, zoom: camera.zoom };
+      camera.setZoom(0.4);
+      camera.centerOn(ORIGIN_X + activeScene.offsetX, activeScene.offsetY - TILE_IMAGE_HEIGHT + 260);
+      if (typeof onMapViewChanged === 'function') onMapViewChanged(activeScene);
+      return before;
+    });
+    await watchHeap(5000);
+    await take(`far edge (backdrop ${await page.evaluate(() => activeScene.mapBackdrop?.images.length ?? 0)} pieces)`);
+    await page.evaluate((before) => {
+      const camera = activeScene.cameras.main;
+      camera.setZoom(before.zoom);
+      camera.setScroll(before.x, before.y);
+      if (typeof onMapViewChanged === 'function') onMapViewChanged(activeScene);
+    }, tour);
     // the worst evening: night, the 年宵 fair, a typhoon, music and every event sound, at the top speed
     const worst = await page.evaluate(() => {
       activeScene.sound.unlock?.();

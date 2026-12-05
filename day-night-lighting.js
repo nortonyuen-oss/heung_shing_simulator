@@ -1142,6 +1142,8 @@ function updateDynamicLighting(scene) {
     scene.starField?.setAlpha(0);
     scene.moonSprite?.setAlpha(0);
     hideSky(scene);
+    // the scenery past the far edges stays, in plain daylight (map-backdrop.js)
+    if (typeof updateMapBackdrop === 'function') updateMapBackdrop(scene, 12 * 60, 0, false);
     camera?.setBackgroundColor?.(
       typeof SKY_BACKGROUND_DEFAULT_COLOR === 'number' ? SKY_BACKGROUND_DEFAULT_COLOR : 0x87ceeb,
     );
@@ -1167,6 +1169,8 @@ function updateDynamicLighting(scene) {
   const rawNightAlpha = typeof getNightOverlayAlpha === 'function' ? getNightOverlayAlpha(timeMinutes) : 0;
   const deepNightDepth = typeof getDeepNightDepth === 'function' ? getDeepNightDepth(timeMinutes) : 0;
   applyNightDarkness(scene, rawNightAlpha, deepNightDepth);
+  // the scenery past the map's far edges, coloured with the sky (map-backdrop.js)
+  if (typeof updateMapBackdrop === 'function') updateMapBackdrop(scene, timeMinutes, rawNightAlpha);
   // Cache the vehicle-lamp strength once per lighting tick; every road vehicle
   // reads scene.trafficLightStrength instead of recomputing it per frame.
   if (typeof computeRuntimeTrafficLightStrength === 'function') {

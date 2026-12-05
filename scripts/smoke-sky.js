@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // The sky around the map (Norton 2026-12-05): a zenith-to-horizon gradient and drifting cloud,
 // coloured by the hour and the weather; nothing drawn while the map fills the view; Canvas mode
-// keeps the plain colour. Screenshots of the hours and weathers in test-results/sky/.
+// keeps the plain colour. With the scenery round the map (map-backdrop.js) the sky is iso: the
+// screen's gradient is the horizon's haze, the zenith and the cloud lie along the far lines
+// (scripts/smoke-map-backdrop.js covers the scenery). Screenshots in test-results/sky/.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -51,6 +53,12 @@ async function openCity(browser, server, query, errors) {
       ['showers', 15 * 60, { condition: 'showers' }],
       ['typhoon-8', 14 * 60, { condition: 'windy', typhoonStage: 'signal8' }],
     ];
+    // the scenery round the map, built once its far edges are in view (its pictures load first)
+    await page.waitForFunction(() => {
+      activeScene.mapBackdropCheckedAt = 0;
+      updateDynamicLighting(activeScene);
+      return !!activeScene.mapBackdrop && !activeScene.mapBackdropLoading;
+    }, null, { timeout: 30000, polling: 250 });
     for (const [name, minutes, weather] of scenes) {
       const state = await page.evaluate(([m, w]) => {
         city.timeOfDayMinutes = m;
@@ -58,20 +66,29 @@ async function openCity(browser, server, query, errors) {
         updateDynamicLighting(activeScene); updateHUD?.();
         const g = activeScene.skyGradient; const c = activeScene.skyClouds;
         const expected = getSkyVisualState(getGameTimeOfDayMinutes(), getCloudDensityTier());
+        const backdrop = activeScene.mapBackdrop;
+        const zenith = backdrop.skies.find((sky) => sky.backdropSkySolid);
         return {
-          time: formatGameTimeOfDay(), visible: g.visible && c.visible,
-          top: g.tintTopLeft, bottom: g.tintBottomLeft, cloud: c.tintTopLeft, expected,
+          time: formatGameTimeOfDay(), expected,
+          // the screen's own gradient: the haze below the far lines, one colour; its cloud hidden
+          visible: g.visible && !c.visible, top: g.tintTopLeft, bottom: g.tintBottomLeft,
+          // over the far lines: the zenith; the cloud in bands along them
+          zenith: zenith.visible ? zenith.tintTopLeft : null,
+          cloud: backdrop.clouds.every((band) => band.visible) ? backdrop.clouds[0].tintTopLeft : null,
+          cover: backdrop.clouds[0].alphaBottomLeft,
           covers: g.displayWidth >= activeScene.scale.width / activeScene.cameras.main.zoom - 1,
         };
       }, [minutes, weather]);
-      assert.ok(state.visible, `${name}: the sky shows round a zoomed-out map`);
-      assert.equal(state.top, state.expected.zenith, `${name}: zenith colour`);
-      assert.equal(state.bottom, state.expected.horizon, `${name}: horizon colour`);
+      assert.ok(state.visible, `${name}: the sky shows round a zoomed-out map (the haze; the screen's cloud gives way to the bands)`);
+      assert.equal(state.top, state.expected.horizon, `${name}: haze colour`);
+      assert.equal(state.bottom, state.expected.horizon, `${name}: haze colour (one colour)`);
+      assert.equal(state.zenith, state.expected.zenith, `${name}: zenith over the far lines`);
       assert.equal(state.cloud, state.expected.cloud, `${name}: cloud tint`);
+      assert.ok(Math.abs(state.cover - state.expected.cover) < 1e-6, `${name}: cloud cover`);
       assert.ok(state.covers, `${name}: the gradient covers the view`);
       await page.waitForTimeout(150);
       await page.screenshot({ path: path.join(OUT, `${name}.png`) });
-      console.log(name, state.time, `#${state.top.toString(16).padStart(6, '0')} -> #${state.bottom.toString(16).padStart(6, '0')} cloud #${state.cloud.toString(16).padStart(6, '0')} cover ${state.expected.cover}`);
+      console.log(name, state.time, `zenith #${state.zenith.toString(16).padStart(6, '0')} haze #${state.top.toString(16).padStart(6, '0')} cloud #${state.cloud.toString(16).padStart(6, '0')} cover ${state.expected.cover}`);
     }
     // the cloud sheet tiles without a seam (its left edge meets its right, its top its bottom)
     const seam = await page.evaluate(() => {
@@ -84,12 +101,13 @@ async function openCity(browser, server, query, errors) {
       return { lr, tb };
     });
     assert.ok(seam.lr < 30 && seam.tb < 30, `the cloud sheet tiles without a seam: ${JSON.stringify(seam)}`);
-    // the cloud drifts
+    // the cloud drifts along the far lines
     const drift = await page.evaluate(async () => {
-      const a = activeScene.skyClouds.tilePositionX;
+      const band = activeScene.mapBackdrop.clouds[0];
+      const a = band.tilePositionX;
       await new Promise((resolve) => setTimeout(resolve, 1200));
       updateDynamicLighting(activeScene);
-      return activeScene.skyClouds.tilePositionX - a;
+      return band.tilePositionX - a;
     });
     assert.ok(Math.abs(drift) > 1, `the cloud drifts (${drift})`);
     // close in on the middle of the map: no sky to draw
@@ -101,9 +119,10 @@ async function openCity(browser, server, query, errors) {
       camera.preRender?.();
       onMapViewChanged(activeScene);
       updateDynamicLighting(activeScene);
-      return { gradient: activeScene.skyGradient.visible, clouds: activeScene.skyClouds.visible };
+      return { gradient: activeScene.skyGradient.visible, clouds: activeScene.skyClouds.visible,
+        scenery: activeScene.mapBackdrop.containers.some((container) => container.visible) };
     });
-    assert.deepEqual(hidden, { gradient: false, clouds: false }, 'nothing drawn while the map fills the view');
+    assert.deepEqual(hidden, { gradient: false, clouds: false, scenery: false }, 'nothing drawn while the map fills the view');
     // dynamic lighting off: the plain colour
     const off = await page.evaluate(() => {
       setDynamicLightingEnabled?.(false);

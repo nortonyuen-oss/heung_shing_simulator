@@ -2,7 +2,9 @@
 // cut through hillsides), so along the two edges nearest the camera each raised tile gets a
 // rock face from the bottom of its art down to sea level - a cross-section instead of a slab
 // floating over the background. The renderer treats ground outside the map as level with the
-// edge tile (tile-keys.js), so edge tiles never slope down into nothing.
+// edge tile (tile-keys.js), so edge tiles never slope down into nothing. With the 區域景觀延伸 ring
+// around the map (regional-landscape.js) the faces are grass instead, shading down from the edge
+// tile's own darkness to the ring's ground - a hillside going down to it, not a cut over the void.
 
 // Lit (left, facing the sun from the north-west) and shaded (right) faces.
 const MAP_EDGE_SKIRT_COLORS = { left: 0x7b6b56, right: 0x5c5043 };
@@ -26,7 +28,7 @@ function drawMapEdgeSkirt(scene) {
   // the skirt alone was a few MB of garbage a second on a phone (2026-11-29). A triangle is drawn
   // as it is.
   const faces = { left: [], right: [] };
-  const face = (side, points) => faces[side].push(points);
+  const face = (side, points, shade) => { points.shade = shade; faces[side].push(points); };
 
   // A tile's art ends at its base (sprite origin is bottom centre), the side faces running
   // half a tile up from the base to the left and right corners; the skirt continues those
@@ -38,6 +40,7 @@ function drawMapEdgeSkirt(scene) {
     const ground = pos.y + scene.offsetY;
     const base = ground + getTerrainTileVisualOffset(row, col, getTileKey(row, col));
     if (base >= ground) return;
+    const shade = Math.max(0, 1 - getTileHeight(row, col) * 0.08); // as applyTileVisualStyle darkens it
     // View column/row of this tile: the near edges are view column MAP_WIDTH - 1 (faces down
     // right) and view row MAP_HEIGHT - 1 (faces down left), whatever the rotation.
     const u = (pos.x - ORIGIN_X) / halfW;
@@ -48,13 +51,13 @@ function drawMapEdgeSkirt(scene) {
       face('right', [
         { x: x + halfW, y: base - TILE_HEIGHT / 2 }, { x, y: base },
         { x, y: ground }, { x: x + halfW, y: ground - TILE_HEIGHT / 2 },
-      ]);
+      ], shade);
     }
     if (viewRow === MAP_HEIGHT - 1) {
       face('left', [
         { x: x - halfW, y: base - TILE_HEIGHT / 2 }, { x, y: base },
         { x, y: ground }, { x: x - halfW, y: ground - TILE_HEIGHT / 2 },
-      ]);
+      ], shade);
     }
   };
 
@@ -66,11 +69,22 @@ function drawMapEdgeSkirt(scene) {
     drawTile(i, 0);
     drawTile(i, MAP_WIDTH - 1);
   }
+  const grass = typeof getLandscapeSkirtFill === 'function' ? getLandscapeSkirtFill(scene) : null;
   ['left', 'right'].forEach((side) => {
     if (!faces[side].length) return;
-    graphics.fillStyle(MAP_EDGE_SKIRT_COLORS[side], 1);
-    faces[side].forEach(([a, b, c, d]) => {
+    if (!grass) graphics.fillStyle(MAP_EDGE_SKIRT_COLORS[side], 1);
+    faces[side].forEach((points) => {
+      const [a, b, c, d] = points;
+      if (!grass) {
+        graphics.fillTriangle(a.x, a.y, b.x, b.y, c.x, c.y);
+        graphics.fillTriangle(a.x, a.y, c.x, c.y, d.x, d.y);
+        return;
+      }
+      // (a WebGL gradient fill colours a triangle's three corners in order as TL, TR, BL)
+      const { top, bottom } = grass(side, points.shade);
+      graphics.fillGradientStyle(top, top, bottom, bottom, 1);
       graphics.fillTriangle(a.x, a.y, b.x, b.y, c.x, c.y);
+      graphics.fillGradientStyle(top, bottom, bottom, bottom, 1);
       graphics.fillTriangle(a.x, a.y, c.x, c.y, d.x, d.y);
     });
   });

@@ -90,3 +90,31 @@ test('the railways\' sprites are kept from the main camera off screen, their vis
   assert.equal(track.visible, true);
   assert.equal(hiddenByView.visible, false, 'not shown by the filter');
 });
+
+// The view stays over the map (Norton 2026-12-05): the camera's centre on the map's diamond as
+// drawn, at every turn; inside it, nothing moves.
+test('the camera\'s centre is kept on the map\'s diamond, whichever way the map is turned', () => {
+  const c = load();
+  c.ORIGIN_X = 1000;
+  c.MAP_WIDTH = 40;
+  c.MAP_HEIGHT = 20;
+  const scene = { offsetX: 0, offsetY: 0 };
+  const view = { width: 800, height: 600, zoom: 0.5, originX: 0.5, originY: 0.5 };
+  const centre = (cam) => [cam.scrollX + cam.width / 2, cam.scrollY + cam.height / 2];
+  const at = (u, v) => [1000 + (u - v) * 50, -65 + (u + v) * 25];
+  const lookAt = ([x, y]) => ({ ...view, scrollX: x - 400, scrollY: y - 300 });
+  c.mapRotation = 0;
+  const inside = lookAt(at(20, 10));
+  assert.equal(c.clampCameraToMapDiamond(scene, inside), false, 'inside the diamond: left alone');
+  assert.deepEqual(centre(inside), at(20, 10));
+  const beyond = lookAt(at(20, -30)); // far past the far right edge
+  assert.equal(c.clampCameraToMapDiamond(scene, beyond), true);
+  assert.deepEqual(centre(beyond).map(Math.round), at(20, 0), 'back onto that edge, along it where it was');
+  const corner = lookAt(at(-50, -50)); // far above the top corner
+  c.clampCameraToMapDiamond(scene, corner);
+  assert.deepEqual(centre(corner).map(Math.round), at(0, 0));
+  c.mapRotation = 1; // turned: 20 tiles along, 40 down
+  const turned = lookAt(at(30, 10));
+  c.clampCameraToMapDiamond(scene, turned);
+  assert.deepEqual(centre(turned).map(Math.round), at(20, 10), 'the turned map is 20 tiles across');
+});

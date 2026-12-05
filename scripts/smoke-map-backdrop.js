@@ -119,6 +119,23 @@ function state(page) {
     }
     console.log('PASS: follows all four turns of the map');
 
+    // the view stays over the map: dragged far past the top corner, its centre stops on it
+    const held = await page.evaluate(() => {
+      const camera = activeScene.cameras.main;
+      camera.setZoom(0.4);
+      camera.scrollX -= 200000;
+      camera.scrollY -= 200000;
+      updateTerrainViewportCulling(activeScene, true);
+      const { row, col } = backdropVisualToTile(0, 0);
+      const corner = getTileFaceGeometry(row, col, activeScene.offsetX, activeScene.offsetY).top;
+      return { centre: [camera.scrollX + camera.width / 2, camera.scrollY + camera.height / 2].map(Math.round), corner: [corner.x, corner.y].map(Math.round) };
+    });
+    assert.deepEqual(held.centre, held.corner, `dragged off the map, the view stops at its top corner: ${JSON.stringify(held)}`);
+    await page.evaluate(() => { onMapViewChanged(activeScene); activeScene.mapBackdropCheckedAt = 0; updateDynamicLighting(activeScene); });
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(OUT, 'furthest-view.png') });
+    console.log('PASS: the view stays over the map');
+
     // close in on the middle: nothing drawn
     const hidden = await page.evaluate(() => {
       const camera = activeScene.cameras.main;

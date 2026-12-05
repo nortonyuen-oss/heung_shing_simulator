@@ -15,6 +15,32 @@ function getCameraWorldViewRect(camera) {
   };
 }
 
+// The view stays over the map (Norton 2026-12-05: 「限制唔好 view 到去太遠既地圖邊緣…只限菱形實際位置」):
+// the camera's centre is kept on the map's diamond as drawn, whichever way it is turned - at an edge
+// half the view shows the scenery past it (區域景觀延伸), never more. Run before every culling pass,
+// so a drag, the wheel, a pinch, the keys or a jump all meet the same edge. True when it moved.
+function clampCameraToMapDiamond(scene, camera = scene?.cameras?.main) {
+  if (!camera || typeof ORIGIN_X !== 'number' || typeof MAP_WIDTH !== 'number' || !(MAP_WIDTH > 0) || !(MAP_HEIGHT > 0)) return false;
+  const turned = (typeof mapRotation === 'number' ? mapRotation : 0) % 2 === 1;
+  const cols = turned ? MAP_HEIGHT : MAP_WIDTH;
+  const rows = turned ? MAP_WIDTH : MAP_HEIGHT;
+  const centreX = (Number(camera.scrollX) || 0) + (Number(camera.width) || 0) * (Number.isFinite(camera.originX) ? camera.originX : 0.5);
+  const centreY = (Number(camera.scrollY) || 0) + (Number(camera.height) || 0) * (Number.isFinite(camera.originY) ? camera.originY : 0.5);
+  // the centre on the tiles' top faces, in the turned map's tile space (isoToScreen backwards)
+  const left = ORIGIN_X + (scene?.offsetX || 0);
+  const top = (scene?.offsetY || 0) - TILE_IMAGE_HEIGHT;
+  const a = (centreX - left) / (TILE_WIDTH / 2);
+  const b = (centreY - top) / (TILE_HEIGHT / 2);
+  const u = (a + b) / 2;
+  const v = (b - a) / 2;
+  const clampedU = Math.max(0, Math.min(cols, u));
+  const clampedV = Math.max(0, Math.min(rows, v));
+  if (clampedU === u && clampedV === v) return false;
+  camera.scrollX += left + (clampedU - clampedV) * (TILE_WIDTH / 2) - centreX;
+  camera.scrollY += top + (clampedU + clampedV) * (TILE_HEIGHT / 2) - centreY;
+  return true;
+}
+
 function setTerrainSpriteViewportActive(tile, active, scene = null) {
   if (!tile) return;
   if (active) {
@@ -254,6 +280,7 @@ function updateTerrainViewportCulling(scene, force = false) {
   ) {
     return;
   }
+  clampCameraToMapDiamond(scene, camera);
 
   // Phaser's cached camera.worldView can lag behind direct scrollX/scrollY
   // changes until pre-render. Derive views from live camera properties. The

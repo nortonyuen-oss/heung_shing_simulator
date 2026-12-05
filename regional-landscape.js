@@ -19,7 +19,10 @@
 // nothing at all while the map fills the view. Ground, roads and the far trees sit under the
 // terrain, so the night pass darkens them with the map; the near trees stand in front of everything
 // on the map (nothing on the map is nearer the viewer than the ring in front of it) and take the
-// tint the map's trees take; the near fog takes the night pass's darkening itself.
+// tint the map's trees take; the near fog takes the night pass's darkening itself. Away from the
+// city's lights the map goes darker still at night (night-remote-darkness.js, map-shaped): the
+// ring takes that too - the map edge's own amount beside it, the full countryside amount a few
+// tiles out - so the ground does not stay light round a dark map.
 
 const LANDSCAPE_GROUND_DEPTH = -45; // over the strips (-50), under the terrain (0+)
 const LANDSCAPE_ROAD_DEPTH = -44.95;
@@ -32,6 +35,8 @@ const LANDSCAPE_TILE_PX = 48; // ground picture pixels per tile
 const LANDSCAPE_PATTERN_TILES = 8; // tiles a ground picture covers each way
 const LANDSCAPE_LIP_TILES = 0.45; // how far the near edges' cover reaches (an edge tile's side is 15 px, 0.3)
 const LANDSCAPE_CHUNK_TILES = 16;
+const LANDSCAPE_NIGHT_DEPTH_OFFSET = -0.5; // with night-remote-darkness.js's layer: over the ground and its pass, under every object
+const LANDSCAPE_REMOTE_TILES = 4; // the ring reaches the full countryside darkness this far out
 // Fog at the far line, by cloud tier (the near side always melts fully into the haze at its end),
 // and how soon it rises on the way out (a smooth curve to that power: below 1, sooner - rain).
 const LANDSCAPE_FAR_FOG = Object.freeze({ minimal: 0.3, light: 0.4, moderate: 0.55, heavy: 0.7, extreme: 0.85 });
@@ -51,8 +56,8 @@ function landscapeHash(u, v, salt = 0) {
 
 // The ring's tiles in the map's visual space (vizCol u, vizRow v; the map is 0..cols x 0..rows),
 // drawn through the iso projection: local (u, v) in tiles to the screen, from the map's top corner.
-function createLandscapeIsoContainer(scene, depth) {
-  const corner = { x: ORIGIN_X + (scene.offsetX || 0), y: (scene.offsetY || 0) - TILE_IMAGE_HEIGHT };
+function createLandscapeIsoContainer(scene, depth, shiftY = 0) {
+  const corner = { x: ORIGIN_X + (scene.offsetX || 0), y: (scene.offsetY || 0) - TILE_IMAGE_HEIGHT + shiftY };
   const container = scene.add.container(0, 0).setDepth(depth);
   container.vehicleTrackerUiOverlay = true;
   const matrix = new Phaser.GameObjects.Components.TransformMatrix(TILE_WIDTH / 2, TILE_HEIGHT / 2, -TILE_WIDTH / 2, TILE_HEIGHT / 2, corner.x, corner.y);
@@ -191,6 +196,24 @@ function addLandscapeGround(scene, container, region, u0, u1, v0, v1, shadeAt = 
   }
 }
 
+// Night's extra darkness away from the lights (0..extra) at a point of the ring: the map's own
+// amount at the edge tile beside it, rising to the whole of it a few tiles out (the ring is all
+// countryside). 0 by day, with the lighting off, or with that darkness switched off.
+function getLandscapeRemoteDim(scene, cols, rows, u, v) {
+  const extra = scene?.nightRemoteExtraAlpha || 0;
+  if (extra <= 0) return 0;
+  const info = scene.__nightRemoteField;
+  let edge = extra;
+  if (info?.field) {
+    const c = Math.max(0, Math.min(info.width - 1, Math.max(0, Math.min(cols - 1, Math.floor(u))) - (info.originCol || 0)));
+    const r = Math.max(0, Math.min(info.height - 1, Math.max(0, Math.min(rows - 1, Math.floor(v))) - (info.originRow || 0)));
+    edge = extra * info.field[r * info.width + c];
+  }
+  const out = Math.max(0, -u, -v, u - cols, v - rows) / LANDSCAPE_REMOTE_TILES;
+  const t = Math.min(1, out);
+  return edge + (extra - edge) * t * t * (3 - 2 * t);
+}
+
 function destroyRegionalLandscape(scene) {
   const landscape = scene?.regionalLandscape;
   if (!landscape) return;
@@ -221,6 +244,7 @@ function createLandscapeChunkSprites(scene, landscape, chunk) {
   chunk.sprites = chunk.places.map((tree) => {
     const sprite = new Phaser.GameObjects.Image(scene, tree.x, tree.y, tree.key).setOrigin(0.5, 1).setScale(tree.scale);
     sprite.landscapeNear = !tree.far;
+    sprite.landscapeTile = [tree.u, tree.v];
     const container = tree.far ? landscape.farTrees : landscape.nearTrees;
     const list = container.list;
     let lo = 0;
@@ -366,7 +390,7 @@ function buildRegionalLandscape(scene, edges) {
           const tree = {
             x: top.x + (landscapeHash(u, v, 5 + n) - 0.5) * 44,
             y: top.y + TILE_IMAGE_HEIGHT + footOffset + (landscapeHash(u, v, 7 + n) - 0.5) * 20,
-            key: kind.tallKey, scale: 0.28 * (0.85 + landscapeHash(u, v, 9 + n) * 0.35), far: u < 0 || v < 0,
+            key: kind.tallKey, scale: 0.28 * (0.85 + landscapeHash(u, v, 9 + n) * 0.35), far: u < 0 || v < 0, u, v,
           };
           const id = `${Math.floor(u / LANDSCAPE_CHUNK_TILES)},${Math.floor(v / LANDSCAPE_CHUNK_TILES)}`;
           let chunk = chunks.get(id);
@@ -404,8 +428,38 @@ function buildRegionalLandscape(scene, edges) {
     }
   }
 
-  scene.regionalLandscape = { containers, chunks, farTrees, nearTrees, trees: treeCount, roads: roadTiles.length, fogQuads, cols, rows,
-    viewKey: '', nightTint: undefined, fogKey: '' };
+  // night's extra darkness away from the lights, over the ring's ground, roads and far trees (the
+  // near trees, over it, take it in their tint): along each edge in steps, out in two
+  // (laid as night-remote-darkness.js lays the map's - its diamond sits a tile's side, 15 px, lower
+  // than the tiles' top faces - so the two meet edge to edge, no lighter or darker seam between)
+  const night = createLandscapeIsoContainer(scene, (typeof getWorldDepth === 'function' ? getWorldDepth('object') : 200000) + LANDSCAPE_NIGHT_DEPTH_OFFSET,
+    TILE_IMAGE_HEIGHT - TILE_HEIGHT);
+  containers.push(night);
+  const nightQuads = [];
+  for (const region of regions) {
+    const along = (from, to) => { const out = []; for (let x = from; x < to; x += LANDSCAPE_PATTERN_TILES) out.push(x); out.push(to); return out; };
+    const outward = (from, to, nearEdge) => (nearEdge === from ? [from, from + LANDSCAPE_REMOTE_TILES, to] : [from, to - LANDSCAPE_REMOTE_TILES, to]);
+    // (laid 15 px low, the far line is reached 0.3 of a tile further out: 15 px across the 50 px a
+    // tile's far edge drops)
+    const reach = (value) => (value === -LANDSCAPE_RING_TILES ? value - 0.3 : value);
+    const uSteps = region.along === 'u' ? along(region.u0, region.u1) : outward(reach(region.u0), region.u1, region.u0 === cols ? cols : region.u1);
+    const vSteps = region.along === 'v' ? along(region.v0, region.v1) : outward(reach(region.v0), region.v1, region.v0 === rows ? rows : region.v1);
+    for (let i = 0; i < uSteps.length - 1; i++) {
+      for (let j = 0; j < vSteps.length - 1; j++) {
+        const [u0, u1, v0, v1] = [uSteps[i], uSteps[i + 1], vSteps[j], vSteps[j + 1]];
+        const quad = new Phaser.GameObjects.Image(scene, u0, v0, '__WHITE').setOrigin(0, 0).setDisplaySize(u1 - u0, v1 - v0)
+          .setTint(typeof NIGHT_REMOTE_DARKNESS_COLOR === 'number' ? NIGHT_REMOTE_DARKNESS_COLOR : 0x020713).setVisible(false);
+        // (not setAlpha(0): a whole-object 0 marks it not to be drawn, and the four-corner alpha set
+        // later does not lift that)
+        quad.landscapeCorners = [[u0, v0], [u1, v0], [u0, v1], [u1, v1]];
+        night.add(quad);
+        nightQuads.push(quad);
+      }
+    }
+  }
+
+  scene.regionalLandscape = { containers, chunks, farTrees, nearTrees, trees: treeCount, roads: roadTiles.length, fogQuads, nightQuads, cols, rows,
+    viewKey: '', nightTint: undefined, fogKey: '', remoteKey: '' };
   if (typeof scheduleMapEdgeSkirtRedraw === 'function') scheduleMapEdgeSkirtRedraw(scene); // grass slopes now
   return scene.regionalLandscape;
 }
@@ -419,7 +473,20 @@ function updateRegionalLandscape(scene, showing, timeMinutes, lightingOn = true)
   if (!showing) return;
   const view = scene.cameras?.main?.worldView;
   const viewKey = view ? `${Math.round(view.x)},${Math.round(view.y)},${Math.round(view.width)},${Math.round(view.height)}` : '';
-  const nightTint = lightingOn ? scene.__nightPropTint : null;
+  // night's extra darkness away from the lights: the quads over the ring, and in the near trees' tint
+  const extra = lightingOn ? (scene.nightRemoteExtraAlpha || 0) : 0;
+  const remoteKey = `${extra.toFixed(3)}|${extra > 0 ? (scene.__nightRemoteField?.field?.length ?? 0) : 0}|${scene.__nightRemoteField ? 1 : 0}`;
+  const remoteChanged = remoteKey !== landscape.remoteKey || (extra > 0 && landscape.remoteField !== scene.__nightRemoteField);
+  if (remoteChanged) {
+    landscape.remoteKey = remoteKey;
+    landscape.remoteField = scene.__nightRemoteField;
+    for (const quad of landscape.nightQuads) {
+      quad.setAlpha(...quad.landscapeCorners.map(([u, v]) => (extra > 0 ? getLandscapeRemoteDim(scene, landscape.cols, landscape.rows, u, v) : 0)));
+      quad.setVisible(extra > 0);
+    }
+  }
+  const baseTint = lightingOn ? scene.__nightPropTint : null;
+  const nightTint = extra > 0 ? `${baseTint}|${remoteKey}` : baseTint;
   const tintChanged = nightTint !== landscape.nightTint;
   if (viewKey !== landscape.viewKey || tintChanged) {
     landscape.viewKey = viewKey;
@@ -431,11 +498,13 @@ function updateRegionalLandscape(scene, showing, timeMinutes, lightingOn = true)
       if (visible && !chunk.sprites) createLandscapeChunkSprites(scene, landscape, chunk);
       (chunk.sprites || []).forEach((sprite) => {
         sprite.setVisible(visible);
-        // the near trees stand over the ground's night pass: they take the map's trees' tint
+        // the near trees stand over the ground's night pass: they take the map's trees' tint, and
+        // the countryside's extra darkness where they stand
         if (visible && sprite.landscapeNear && sprite.landscapeTint !== nightTint) {
           sprite.landscapeTint = nightTint;
-          if (nightTint === null || nightTint === undefined) sprite.clearTint();
-          else sprite.setTint(nightTint);
+          const remote = extra > 0 ? getLandscapeRemoteDim(scene, landscape.cols, landscape.rows, ...sprite.landscapeTile) : 0;
+          if ((baseTint === null || baseTint === undefined) && remote <= 0.004) sprite.clearTint();
+          else sprite.setTint(typeof scaleNightTint === 'function' ? scaleNightTint(baseTint ?? 0xffffff, 1 - remote) : (baseTint ?? 0xffffff));
         }
       });
     });

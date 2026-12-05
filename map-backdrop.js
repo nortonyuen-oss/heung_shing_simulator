@@ -365,6 +365,11 @@ function updateMapBackdrop(scene, timeMinutes, nightAlpha = 0, lightingOn = true
   const night = lightingOn ? Math.max(0, Math.min(1, (nightAlpha / 0.54) * 1.25)) : 0;
   const haze = typeof getSkyVisualState === 'function' ? getSkyVisualState(lightingOn ? timeMinutes : 12 * 60, tier).horizon : 0xc4d7da;
   const farLineFog = typeof LANDSCAPE_FAR_FOG !== 'undefined' ? (LANDSCAPE_FAR_FOG[tier] ?? LANDSCAPE_FAR_FOG.minimal) : 0.3;
+  // at night the countryside goes darker still away from the city's lights (night-remote-darkness.js):
+  // the scenery is all countryside, so it takes the whole of that, as the ring's outer tiles do
+  const remote = lightingOn ? Math.max(0, Math.min(1, scene.nightRemoteExtraAlpha || 0)) : 0;
+  const shade = (color) => (remote > 0 ? backdropMixColor(color, 0x000000, remote) : color);
+  const dimmed = shade(0xffffff);
   // the cloud: along the edges here, so not square to the screen as well
   const sky = lightingOn && typeof getSkyVisualState === 'function' ? getSkyVisualState(timeMinutes, tier) : null;
   if (sky) {
@@ -393,8 +398,9 @@ function updateMapBackdrop(scene, timeMinutes, nightAlpha = 0, lightingOn = true
     const strength = layer.night ? night : 1;
     const [left, right] = image.backdropAlpha;
     image.setAlpha(left * strength, right * strength, left * strength, right * strength);
+    image.setTint(dimmed);
     const fog = (farLineFog + (1 - farLineFog) * layer.depthFog) * strength;
-    image.backdropFog.setTintFill(haze);
+    image.backdropFog.setTintFill(shade(haze));
     image.backdropFog.setAlpha(left * fog, right * fog, left * fog, right * fog);
   }
 }

@@ -135,9 +135,11 @@ function state(page) {
       city.timeOfDayMinutes = 17 * 60 + 52;
       updateDynamicLighting(activeScene);
       const fog = activeScene.mapBackdrop.images.find((i) => i.backdropLayer.id === 'farLand').backdropFog;
-      return { fog: fog.tintTopLeft, fill: fog.tintFill, horizon: getSkyVisualState(17 * 60 + 52, getCloudDensityTier()).horizon };
+      // (the sky's horizon colour, darkened as the countryside is once night's extra darkness begins)
+      const haze = backdropMixColor(getSkyVisualState(17 * 60 + 52, getCloudDensityTier()).horizon, 0x000000, activeScene.nightRemoteExtraAlpha || 0);
+      return { fog: fog.tintTopLeft, fill: fog.tintFill, haze };
     });
-    assert.deepEqual(sunset, { fog: sunset.horizon, fill: true, horizon: sunset.horizon }, 'the far range is fogged in the sunset sky\'s colour');
+    assert.deepEqual(sunset, { fog: sunset.haze, fill: true, haze: sunset.haze }, 'the far range is fogged in the sunset sky\'s colour');
     const off = await page.evaluate(() => {
       setDynamicLightingEnabled(false); updateDynamicLighting(activeScene);
       const result = { visible: activeScene.mapBackdrop.containers.every((c) => c.visible), tint: activeScene.mapBackdrop.images[0].tintTopLeft };
@@ -157,10 +159,23 @@ function state(page) {
       camera.preRender?.();
       onMapViewChanged(activeScene);
       updateDynamicLighting(activeScene);
-      const near = activeScene.regionalLandscape.nearTrees.list.filter((sprite) => sprite.visible);
-      return { count: near.length, tinted: near.filter((sprite) => sprite.tintTopLeft === activeScene.__nightPropTint).length, tint: activeScene.__nightPropTint };
+      const landscape = activeScene.regionalLandscape;
+      const near = landscape.nearTrees.list.filter((sprite) => sprite.visible);
+      const extra = activeScene.nightRemoteExtraAlpha || 0;
+      // the ring takes night's extra darkness away from the lights as the map does (2026-12-05: the
+      // map went dark at night and the ring stayed light); the outer corner of a quad has all of it
+      const outer = landscape.nightQuads.filter((quad) => quad.visible).map((quad) => Math.max(quad.alphaTopLeft, quad.alphaTopRight, quad.alphaBottomLeft, quad.alphaBottomRight));
+      const strip = activeScene.mapBackdrop.images.find((image) => image.backdropLayer.id === 'near');
+      return {
+        count: near.length, extra, quads: outer.length, quadMax: Math.max(0, ...outer),
+        tinted: near.filter((sprite) => sprite.tintTopLeft === scaleNightTint(activeScene.__nightPropTint ?? 0xffffff, 1 - getLandscapeRemoteDim(activeScene, landscape.cols, landscape.rows, ...sprite.landscapeTile))).length,
+        stripTint: strip.tintTopLeft, stripExpected: backdropMixColor(0xffffff, 0x000000, extra), tint: activeScene.__nightPropTint,
+      };
     });
-    assert.ok(night.count > 0 && night.tinted === night.count && night.tint !== 0xffffff, `the near trees in view take the night tint: ${JSON.stringify(night)}`);
+    assert.ok(night.extra > 0, `night has its extra darkness away from the lights here: ${JSON.stringify(night)}`);
+    assert.ok(night.quads > 0 && Math.abs(night.quadMax - night.extra) < 1e-6, `the ring takes it, all of it out in the countryside: ${JSON.stringify(night)}`);
+    assert.equal(night.stripTint, night.stripExpected, 'the painted scenery takes it too');
+    assert.ok(night.count > 0 && night.tinted === night.count && night.tint !== 0xffffff, `the near trees in view take the night tint and that darkness: ${JSON.stringify(night)}`);
     await page.screenshot({ path: path.join(OUT, 'near-night.png') });
     console.log('PASS: sunset colour, lighting off, near trees at night', JSON.stringify(night));
 

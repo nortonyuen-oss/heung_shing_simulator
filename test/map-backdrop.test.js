@@ -170,3 +170,16 @@ test('the ring\'s ground starts as dark as the map\'s edge beside it and lighten
   assert.equal(shade(-12, 15), plain, 'plain ground ten tiles out');
   assert.equal(shade(20, -3), plain, 'beside plain ground: plain');
 });
+
+test('at night the ring takes the map edge\'s own extra darkness beside it and all of it a few tiles out', () => {
+  const context = load();
+  // the map's field: lit (0) in its west half, fully remote (1) in its east half, 40 x 30 in view order
+  const field = new Float32Array(40 * 30).map((_, i) => (i % 40 < 20 ? 0 : 1));
+  const scene = { nightRemoteExtraAlpha: 0.5, __nightRemoteField: { field, width: 40, height: 30, originCol: 0, originRow: 0 } };
+  const dim = (u, v) => context.getLandscapeRemoteDim(scene, 40, 30, u, v);
+  assert.equal(dim(5, 0), 0, 'beside the lit part of the edge: none');
+  assert.equal(dim(30, 0), 0.5, 'beside the dark part: all of it');
+  assert.ok(dim(5, -2) > 0 && dim(5, -2) < 0.5, 'rising on the way out');
+  assert.equal(dim(5, -4), 0.5, 'the countryside four tiles out: all of it');
+  assert.equal(context.getLandscapeRemoteDim({ nightRemoteExtraAlpha: 0 }, 40, 30, 5, -10), 0, 'none by day');
+});

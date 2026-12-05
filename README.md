@@ -1,6 +1,6 @@
-# 香城模擬器 (Heung Shing Simulator) v6.3.0 — 【香蕉你個芭樂】
+# 香城模擬器 (Heung Shing Simulator) v6.3.1 — 【香蕉你個芭樂】
 
-香城模擬器 (Heung Shing Simulator) v6.3.0 — 【香蕉你個芭樂】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
+香城模擬器 (Heung Shing Simulator) v6.3.1 — 【香蕉你個芭樂】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
 
 Website and downloads: https://nortonyuen-oss.github.io/heung_shing_simulator/
 
@@ -10,7 +10,7 @@ post or reply. Website messages are tracked with the `website-feedback` issue la
 
 ![The Heung Shing skyline at night, zoomed out: dense lights, the airport and the harbour](docs/assets/gameplay/nightSkyline.webp)
 
-## New in v6.3.0 — 【香蕉你個芭樂】 / 【Banana Your Guava】
+## New in v6.3.1 — 【香蕉你個芭樂】 / 【Banana Your Guava】
 
 Chinese is now two languages. 香港中文 (Hong Kong Chinese) is the game as it was, in written Cantonese. 台灣中文 (Taiwan Chinese) is new, and it is a localisation rather than a conversion: the interface, the tutorial, the whole 18-district campaign script, the Heung Shing Forum, newspapers and side news, council debates, medals, fortune sticks and the lovers' stories are rewritten in Taiwan Mandarin and Taiwan's own idiom. It follows the Taiwan dubs of Hong Kong films, which turned a Cantonese curse into 香蕉你個芭樂 ("banana your guava"), and the release takes its name from that line. Everyday words take their Taiwan forms (巴士 becomes 公車, 的士 計程車, 軟件 軟體); Hong Kong's proper names stay (KMB, Citybus, the Star Ferry, every place name). The game now starts in your device's language: the browser version and the Android app follow the browser's languages, the desktop version the operating system's. zh-HK, zh-MO and Cantonese (yue) give Hong Kong Chinese, zh-TW Taiwan Chinese and Japanese 日本語; other Chinese goes by the time zone (Simplified Chinese gets Taiwan Chinese, the nearer to Mandarin), and anything else English. A language you pick yourself is kept. Also: 89 strings missing from English and Japanese are filled in, and on phones the Maps panel no longer fails when opened before a map is chosen.
 

@@ -1,3 +1,33 @@
+# Heung Shing Simulator v6.3.1 — 【香蕉你個芭樂】
+
+- 廣東話／台灣中文：【香蕉你個芭樂】
+- English: 【Banana Your Guava】
+- 日本語：【バナナ・ユア・グァバ】
+
+## 區域景觀延伸：地圖唔再浮喺半空
+
+- **外圍地帶**：地圖四邊加咗一圈 16 格嘅裝飾地帶，唔可以起嘢、唔參與任何模擬，純粹畫出嚟。
+  - 地圖邊係海就延伸海，係陸地就延伸草地同樹林。
+  - 直衝出地圖嘅道路（「往元朗」嗰啲區外連線出口）會一直延伸出去。
+- **遠景**：外圍最遠嗰條邊企住近景樹林、中景山同電塔、遠山；海邊係海岸同小島。
+  - 維港、油尖旺、灣仔、中西區、東區、九龍城、觀塘喺海對岸見到天際線，夜晚亮燈。
+- **一切慢慢過渡**：外圍由地圖邊嘅深淺同樹木密度開始，越出越多霧，最後融入地平線色；遠景用同一套霧，唔會見到分層色邊。
+- **天空跟等角世界**：遠景以上係天空漸層，以下係霧色；雲沿住地圖邊斜飄。日落帶暖色、夜晚變暗、落雨打風霧濃，遠山消失喺霧入面。
+- **近邊**：凸起地形嘅岩石切面改成草坡，順住落去外圍地面。
+- **慳資源**：地圖填滿畫面時唔畫；樹按區塊入鏡先建立；網頁版相容模式同香港全境模式冇呢層。
+
+**台灣中文：** 地圖不再懸在半空。四周加上一圈 16 格的「區域景觀延伸」，不能建造、不參與模擬，依地圖邊緣延伸海、草地與樹林；直通地圖外的道路（「往元朗」那些）會一路延伸出去。外圍最遠處立著遠景：近景樹林、中景山丘與電塔、遠山，海邊是海岸與小島；維港一帶的地區在對岸看得到天際線，晚上亮燈。一切慢慢過渡：外圍從地圖邊緣的深淺與樹木密度開始，越往外霧越濃，最後融入地平線的顏色，遠景也用同一套霧，不會出現分層的色帶；天空與雲也順著等角方向，隨日落、夜晚、下雨、颱風變化。近側隆起地形的岩石切面改為草坡。地圖填滿畫面時不繪製，樹木按區塊才建立；網頁版相容模式與香港全境模式沒有這一層。
+
+**English:** The map no longer floats in the air. A ring 16 tiles wide runs round it, not built on and not simulated, carrying on the map's sea, grass and forest, and every road that runs off the map (the "to Yuen Long" exits) runs on across it. Scenery stands on its far side: a near canopy, hills with pylons and a far range, a coast with islands by the sea, and in the harbour districts the skyline across the water, lit at night. Everything grades in: the ring starts as dark and as wooded as the map beside it and thickens outward into fog in the horizon's colour, the scenery fogged the same way, so there are no bands of colour; the sky and its cloud follow the isometric world through sunset, night, rain and typhoons. Raised ground at the near edges now slopes down in grass instead of a rock cut. Nothing is drawn while the map fills the view and trees are made a chunk at a time; the browser version's compatibility mode and the whole-territory world have none of it.
+
+**日本語:** マップが宙に浮かなくなりました。周囲に幅16マスの「周辺景観」を追加（建設不可・シミュレーション対象外）。マップの端に合わせて海・草地・森が続き、マップの外へ抜ける道路（「元朗方面」など）はそのまま延びていきます。奥には手前の森、鉄塔の立つ丘、遠い山並み、海側には島の浮かぶ海岸。ビクトリア・ハーバー周辺の地区では対岸に摩天楼が見え、夜は灯がともります。周辺はマップの端と同じ濃さ・木の多さから始まり、外へ行くほど霞んで地平線の色に溶け込み、遠景も同じ霞で色の段差はありません。空と雲も等角の向きに合わせ、夕焼け・夜・雨・台風で変化します。手前の端の盛り上がった地形は岩の断面から草の斜面に。マップが画面を埋めているときは描画せず、木は区画ごとに必要なときだけ作成。ブラウザー版の互換モードと香港全域モードでは表示されません。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.3.0 — 【香蕉你個芭樂】
 
 - 廣東話／台灣中文：【香蕉你個芭樂】

@@ -1,5 +1,5 @@
 const I18N_STORAGE_KEY = 'citybuilder.language';
-let appVersion = '6.3.1';
+let appVersion = '6.3.2';
 let appReleaseTheme = '【香蕉你個芭樂】';
 const APP_RELEASE_THEMES = {"en":"【Banana Your Guava】","zhHant":"【香蕉你個芭樂】","zhTW":"【香蕉你個芭樂】","ja":"【バナナ・ユア・グァバ】"};
 function localizedReleaseTheme() {

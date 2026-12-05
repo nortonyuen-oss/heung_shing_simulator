@@ -1,3 +1,28 @@
+# Heung Shing Simulator v6.3.2 — 【香蕉你個芭樂】
+
+- 廣東話／台灣中文：【香蕉你個芭樂】
+- English: 【Banana Your Guava】
+- 日本語：【バナナ・ユア・グァバ】
+
+## 修正：夜晚地圖外圍跟住變暗
+
+- **之前**：冇燈嘅郊區（例如元朗）夜晚差唔多全黑，但 6.3.1 加嘅外圍地帶、近邊嘅樹同遠景仲係光嘅，好似地圖外面開咗燈。
+- **而家**：外圍貼住地圖邊用地圖邊嗰格嘅暗度，大約 4 格內慢慢過渡到郊野嘅全暗。
+- **遠景同近邊嘅樹**：遠山同佢嘅霧、近邊嘅樹都跟住暗落去，變成夜空前面嘅黑影；天空本身唔變。
+- **接縫**：遠邊同近邊都對齊，唔會見到光線或者暗線。
+
+**台灣中文：** 夜晚地圖外圍跟著一起變暗。沒有燈光的郊區（例如元朗）夜晚幾乎全黑，但 6.3.1 加入的外圍地帶、近側的樹與遠景之前仍然是亮的，好像地圖外面開了燈。現在外圍緊貼地圖邊緣使用相同的暗度，約 4 格內慢慢過渡到郊野的全暗；遠山與霧、近側的樹也跟著變暗，成為夜空前的剪影，天空不變；遠側與近側的接縫對齊，不會出現亮線或暗線。
+
+**English:** At night the ring round the map now darkens with it. Unlit countryside (Yuen Long, say) goes almost black after dark, but the ring added in 6.3.1, the trees along the near edges and the far scenery stayed light, as if the lights were on outside the map. The ring now starts as dark as the map's edge beside it and eases into full countryside dark within about four tiles; the far hills and their haze and the near trees darken too, silhouettes against a night sky that is unchanged, and the joins on the far and near sides line up with no light or dark seam.
+
+**日本語:** 夜、マップの周辺景観もマップと一緒に暗くなるようになりました。明かりのない郊外（元朗など）は夜になるとほぼ真っ暗ですが、6.3.1で加えた周辺の地帯・手前の木・遠景は明るいままで、マップの外だけ灯りがついているようでした。周辺はマップの端と同じ暗さから始まり、約4マスで郊外の暗さへなめらかにつながります。遠い山と霞、手前の木も暗くなり、夜空を背にしたシルエットに。空はそのままです。奥と手前の継ぎ目もそろい、明るい線や暗い線は出ません。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.3.1 — 【香蕉你個芭樂】
 
 - 廣東話／台灣中文：【香蕉你個芭樂】

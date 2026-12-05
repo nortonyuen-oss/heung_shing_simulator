@@ -6,6 +6,7 @@ const {
   computeNightRemoteExtraAlpha,
   computeNightRemoteField,
   scaleNightTint,
+  rebuildNightRemoteDarknessTexture,
 } = require('../night-remote-darkness.js');
 
 // main.js's city passes at the ordinary night peak and in the small hours
@@ -74,4 +75,36 @@ test('scaleNightTint darkens each channel', () => {
   assert.equal(scaleNightTint(0xffffff, 0.5), 0x808080);
   assert.equal(scaleNightTint(0x9aa3b4, 1), 0x9aa3b4);
   assert.equal(scaleNightTint(0x9aa3b4, 0), 0);
+});
+
+test('a city of another map size gets its darkness picture made anew, not resized', () => {
+  // (resized in place, a canvas texture kept its WebGL texture's power-of-two filtering and drew
+  // solid black: the whole map at full countryside darkness, lit streets and all)
+  const made = [];
+  const canvasTexture = (width, height) => {
+    const pixels = { putImageData: (data) => { texture.data = data; }, createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) };
+    const texture = { width, height, refreshed: 0, getContext: () => pixels, refresh: () => { texture.refreshed += 1; }, setSize: () => { throw new Error('resized in place'); } };
+    return texture;
+  };
+  const scene = {
+    textures: {
+      remove: (key) => made.push(['remove', key]),
+      createCanvas: (key, width, height) => { made.push(['create', key, width, height]); return canvasTexture(width, height); },
+    },
+  };
+  let shown = null;
+  scene.nightRemoteDarknessLayer = { texture: canvasTexture(256, 256), image: { setTexture: (key) => { shown = key; } } };
+  const lit = new Uint8Array(120 * 60);
+  lit[30 * 120 + 119] = 1;
+  rebuildNightRemoteDarknessTexture(scene, { lit, width: 120, height: 60, rotation: 0, originCol: 0, originRow: 0 });
+  assert.deepEqual(made.map((entry) => entry[0]), ['remove', 'create']);
+  assert.deepEqual(made[1].slice(2), [120, 60]);
+  assert.equal(shown, made[1][1], 'the layer shows the new picture');
+  const { texture } = scene.nightRemoteDarknessLayer;
+  assert.equal(texture.width, 120);
+  assert.equal(texture.refreshed, 1);
+  assert.equal(texture.data.data[(30 * 120 + 119) * 4 + 3], 0, 'the lit tile is clear');
+  made.length = 0;
+  rebuildNightRemoteDarknessTexture(scene, { lit, width: 120, height: 60, rotation: 0, originCol: 0, originRow: 0 });
+  assert.deepEqual(made, [], 'the same size: drawn into the same picture');
 });

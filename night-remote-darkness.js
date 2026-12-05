@@ -300,8 +300,17 @@ function rebuildNightRemoteDarknessTexture(scene, mask) {
   if (!layer) return;
   const settings = getNightRemoteDarknessSettings();
   const field = computeNightRemoteField(mask.lit, mask.width, mask.height, settings.litRadius, settings.fadeTiles);
-  const { texture } = layer;
-  if (texture.width !== mask.width || texture.height !== mask.height) texture.setSize(mask.width, mask.height);
+  let { texture } = layer;
+  if (texture.width !== mask.width || texture.height !== mask.height) {
+    // Made anew at the new size, not resized: a canvas texture resized in place keeps its WebGL
+    // texture's power-of-two filtering (and its empty mipmaps), so a 256 x 256 map's layer turned
+    // 120 x 60 by a new city sampled as solid black - the whole map at full countryside darkness,
+    // its lit streets too (found 2026-12-05 beside the ring's roads at night).
+    scene.textures.remove(NIGHT_REMOTE_DARKNESS_TEXTURE_KEY);
+    texture = scene.textures.createCanvas(NIGHT_REMOTE_DARKNESS_TEXTURE_KEY, mask.width, mask.height);
+    layer.texture = texture;
+    layer.image.setTexture(NIGHT_REMOTE_DARKNESS_TEXTURE_KEY);
+  }
   const context = texture.getContext();
   const imageData = context.createImageData(mask.width, mask.height);
   const data = imageData.data;
@@ -400,6 +409,7 @@ const nightRemoteDarknessApi = {
   setNightRemoteDarknessPreview,
   markNightRemoteDarknessDirty,
   createNightRemoteDarknessLayer,
+  rebuildNightRemoteDarknessTexture,
   updateNightRemoteDarkness,
   getNightRemoteDimAt,
   scaleNightTint,

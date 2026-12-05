@@ -5,7 +5,8 @@
 // comes into view, standing on the far side whichever way the map is turned, forest on land and
 // coast on sea, the harbour skyline only in a harbour district, hidden while the map fills the view,
 // kept in plain daylight with the lighting off, the near trees darkened at night, absent in Canvas
-// mode. Screenshots in test-results/map-backdrop/.
+// mode; what lies across each side (landscape-scenery.js) - 元朗's farmland, fish ponds and
+// villages, the town beside a far edge carried on behind it. Screenshots in test-results/map-backdrop/.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -168,7 +169,8 @@ function state(page) {
       const strip = activeScene.mapBackdrop.images.find((image) => image.backdropLayer.id === 'near');
       return {
         count: near.length, extra, quads: outer.length, quadMax: Math.max(0, ...outer),
-        tinted: near.filter((sprite) => sprite.tintTopLeft === scaleNightTint(activeScene.__nightPropTint ?? 0xffffff, 1 - getLandscapeRemoteDim(activeScene, landscape.cols, landscape.rows, ...sprite.landscapeTile))).length,
+        tinted: near.filter((sprite) => sprite.tintTopLeft === scaleNightTint(activeScene.__nightPropTint ?? 0xffffff,
+          1 - getLandscapeRemoteDim(activeScene, landscape.cols, landscape.rows, ...sprite.landscapeTile, landscape.tileLit(...sprite.landscapeTile)))).length,
         stripTint: strip.tintTopLeft, stripExpected: backdropMixColor(0xffffff, 0x000000, extra), tint: activeScene.__nightPropTint,
       };
     });
@@ -178,6 +180,68 @@ function state(page) {
     assert.ok(night.count > 0 && night.tinted === night.count && night.tint !== 0xffffff, `the near trees in view take the night tint and that darkness: ${JSON.stringify(night)}`);
     await page.screenshot({ path: path.join(OUT, 'near-night.png') });
     console.log('PASS: sunset colour, lighting off, near trees at night', JSON.stringify(night));
+
+    // 方案三, what lies across each side: 元朗's ring has farmland, fish ponds and villages (the
+    // game's 丁屋 and 祠堂, fetched as a browser needs them)
+    await openCity(page, 'yuen-long');
+    await lookAtTopCorner(page);
+    const rural = await (await page.waitForFunction(() => {
+      activeScene.mapBackdropCheckedAt = 0;
+      updateDynamicLighting(activeScene);
+      const landscape = activeScene.regionalLandscape;
+      if (!landscape?.farBuildingSprites.length) return null;
+      const { cols, rows } = getBackdropVisualSize();
+      return { parcels: landscape.parcels, plots: landscape.plots, houses: landscape.farBuildingSprites.length, scenery: getLandscapeSideScenery(cols, rows),
+        pictures: ['veg', 'sprout', 'fallow', 'rough', 'pond', 'pondAerated'].every((kind) => activeScene.textures.exists(`landscape_field_${kind}_u`)) };
+    }, null, { timeout: 60000, polling: 250 })).jsonValue();
+    assert.ok(Object.values(rural.scenery).includes('plains'), `元朗's sides: ${JSON.stringify(rural.scenery)}`);
+    assert.ok(rural.plots > 0 && rural.parcels.field + rural.parcels.pond > 0 && rural.pictures, `farmland and fish ponds: ${JSON.stringify(rural)}`);
+    assert.ok(rural.parcels.village > 0 && rural.houses > 0, `villages: ${JSON.stringify(rural)}`);
+    await page.screenshot({ path: path.join(OUT, 'yuen-long.png') });
+    console.log('PASS: 元朗 - farmland, fish ponds, villages', JSON.stringify(rural.parcels));
+
+    // the town beside the far edge carries on behind it (never in front), its art kept from eviction,
+    // and at night the houses there darken as the map's unlit ones do, in their own haze
+    const placed = await page.evaluate(() => {
+      const models = houseModelSets.house2x2.filter((model) => !model.legacy);
+      let count = 0;
+      for (let col = 0; col < 38; col += 2) {
+        const model = models[col % models.length];
+        if (!canPlaceBuildingFootprint(0, col, 2, 2)) continue;
+        placeHouseModel(activeScene, 0, col, 'house2x2', model.key);
+        count += 1;
+      }
+      return count;
+    });
+    const town = await (await page.waitForFunction((placed) => {
+      const standing = Object.values(buildingData).filter((record) => record?.type === 'residential').length;
+      if (standing < placed) return null;
+      activeScene.__landscapeSceneryKeyAt = 0;
+      activeScene.mapBackdropCheckedAt = 0;
+      updateDynamicLighting(activeScene);
+      const landscape = activeScene.regionalLandscape;
+      if (!landscape?.townSprites.length) return null;
+      const keys = getRegionalLandscapeTextureKeys();
+      return {
+        town: landscape.parcels.town, sprites: landscape.townSprites.length,
+        allFar: landscape.farBuildingSprites.every((sprite) => sprite.landscapeTile[0] < 0 || sprite.landscapeTile[1] < 0),
+        kept: landscape.townSprites.every((sprite) => keys.has(sprite.landscapeDayKey)),
+      };
+    }, placed, { timeout: 60000, polling: 250 })).jsonValue();
+    assert.ok(placed > 0 && town.town > 0 && town.sprites > 0, `the town carried on: ${JSON.stringify({ placed, ...town })}`);
+    assert.ok(town.allFar, 'houses and town only behind the far edges');
+    assert.ok(town.kept, 'their art is kept from the zone art\'s eviction');
+    const farNight = await page.evaluate(() => {
+      city.timeOfDayMinutes = 22 * 60;
+      updateDynamicLighting(activeScene);
+      updateDynamicLighting(activeScene);
+      const sprites = activeScene.regionalLandscape.farBuildingSprites.filter((sprite) => sprite.visible && !String(sprite.texture.key).startsWith('bl_night__'));
+      return { count: sprites.length, dark: sprites.filter((sprite) => sprite.tintTopLeft !== 0xffffff).length,
+        hazed: sprites.filter((sprite) => sprite.landscapeFogTwin?.tintFill).length };
+    });
+    assert.ok(farNight.count > 0 && farNight.dark === farNight.count && farNight.hazed === farNight.count, `far houses at night: ${JSON.stringify(farNight)}`);
+    await page.screenshot({ path: path.join(OUT, 'town-night.png') });
+    console.log('PASS: the town carried on behind the map, its houses at night', JSON.stringify(town), JSON.stringify(farNight));
 
     // a harbour district: the skyline on its long stretch of sea
     await openCity(page, 'victoria-harbour');

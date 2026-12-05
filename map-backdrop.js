@@ -201,7 +201,11 @@ function getBackdropSignature(scene, edges) {
   const pack = (edge) => edge.map((v) => (v >= 0.5 ? 1 : 0)).join('');
   return [MAP_WIDTH, MAP_HEIGHT, mapRotation, scene.offsetX, scene.offsetY, district, pack(edges.right), pack(edges.left),
     pack(edges.nearLeft), pack(edges.nearRight), ...Object.values(edges.codes || {}),
-    ...Object.values(edges.shades || {}).map((list) => list.map((v) => Math.round(v * 12).toString(16)).join(''))].join('|');
+    ...Object.values(edges.shades || {}).map((list) => list.map((v) => Math.round(v * 12).toString(16)).join('')),
+    // what lies across each side and the buildings beside the far edges (landscape-scenery.js)
+    typeof getLandscapeSceneryKey === 'function' ? getLandscapeSceneryKey(scene) : '',
+    // where rail runs off the map (regional-landscape.js carries it on)
+    typeof getLandscapeRailTiles === 'function' ? getLandscapeRailTiles(getBackdropVisualSize().cols, getBackdropVisualSize().rows, 1).map((tile) => `${tile.u},${tile.v}`).join(';') : ''].join('|');
 }
 
 // The layers this map needs, loaded once (and kept: they are small).

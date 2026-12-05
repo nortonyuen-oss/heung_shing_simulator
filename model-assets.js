@@ -633,6 +633,8 @@ function evictUnusedZoneTextures(scene) {
   const budget = typeof getMemoryBudgetBytes === 'function' ? getMemoryBudgetBytes('zoneTextures') : ZONE_TEXTURE_BUDGET_BYTES;
   if (totalBytes <= budget) return;
   const referenced = new Set(Object.values(buildingData ?? {}).map((record) => record?.spriteKey).filter(Boolean));
+  // (the ring round the map stands its villages and town in zone art too: regional-landscape.js)
+  if (typeof getRegionalLandscapeTextureKeys === 'function') getRegionalLandscapeTextureKeys(scene).forEach((key) => referenced.add(key));
   const candidates = loaded
     .filter(({ model }) => !referenced.has(model.key) && !initialZoneTextureKeys.has(model.key))
     .sort((a, b) => (zoneTextureLastUsed.get(a.model.key) ?? 0) - (zoneTextureLastUsed.get(b.model.key) ?? 0));

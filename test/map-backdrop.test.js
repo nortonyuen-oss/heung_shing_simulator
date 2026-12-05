@@ -38,6 +38,7 @@ function load({ width = 40, height = 30, land = () => true, heights = () => 0 } 
   context.getRoadEdgeExitSide = (row, col) => (col === 0 && context.mapData[row][1] === 2 ? 'w' : null);
   vm.runInContext(isoToScreenSource(), context);
   vm.runInContext(source('map-backdrop.js'), context, { filename: 'map-backdrop.js' });
+  vm.runInContext(source('landscape-scenery.js'), context, { filename: 'landscape-scenery.js' });
   vm.runInContext(source('regional-landscape.js'), context, { filename: 'regional-landscape.js' });
   return context;
 }
@@ -182,4 +183,120 @@ test('at night the ring takes the map edge\'s own extra darkness beside it and a
   assert.ok(dim(5, -2) > 0 && dim(5, -2) < 0.5, 'rising on the way out');
   assert.equal(dim(5, -4), 0.5, 'the countryside four tiles out: all of it');
   assert.equal(context.getLandscapeRemoteDim({ nightRemoteExtraAlpha: 0 }, 40, 30, 5, -10), 0, 'none by day');
+});
+
+// ── What lies past each side (landscape-scenery.js) ────────────────────────────────────────────
+
+test('each edge as drawn knows which side of the map it is, at every turn', () => {
+  const context = load({ width: 40, height: 30 });
+  const expected = [
+    { right: 'n', left: 'w', nearLeft: 's', nearRight: 'e' },
+    { right: 'w', left: 's', nearLeft: 'e', nearRight: 'n' },
+    { right: 's', left: 'e', nearLeft: 'n', nearRight: 'w' },
+    { right: 'e', left: 'n', nearLeft: 'w', nearRight: 's' },
+  ];
+  for (let rotation = 0; rotation < 4; rotation++) {
+    context.mapRotation = rotation;
+    const { cols, rows } = context.getBackdropVisualSize();
+    assert.deepEqual({ ...context.getLandscapeGridSides(cols, rows) }, expected[rotation], `turn ${rotation}`);
+  }
+});
+
+test('a side shows its neighbouring district, else the map\'s own, else the generic countryside', () => {
+  const context = load({ width: 40, height: 30 });
+  assert.deepEqual({ ...context.getLandscapeSideScenery(40, 30) }, { right: 'generic', left: 'generic', nearLeft: 'generic', nearRight: 'generic' });
+  context.city = { districtProfileId: 'yuen-long', regionNeighbours: { n: 'sheung-shui', e: null, s: 'tuen-mun', w: 'tin-shui-wai' } };
+  assert.deepEqual({ ...context.getLandscapeSideScenery(40, 30) }, { right: 'farmland', left: 'plains', nearLeft: 'newTown', nearRight: 'plains' });
+  context.mapRotation = 2; // the south now far: 屯門 behind the map
+  assert.equal(context.getLandscapeSideScenery(40, 30).right, 'newTown');
+});
+
+test('the ring\'s parcels cover it once, never the map; each knows its side and how far out it is', () => {
+  const context = load({ width: 38, height: 30 });
+  const ring = 16;
+  const parcels = context.getLandscapeParcels(38, 30, ring);
+  const seen = new Map();
+  for (const parcel of parcels) {
+    assert.ok(parcel.u1 - parcel.u0 <= 4 && parcel.v1 - parcel.v0 <= 4);
+    assert.ok(parcel.band >= 0 && parcel.band <= 3);
+    for (let u = parcel.u0; u < parcel.u1; u++) for (let v = parcel.v0; v < parcel.v1; v++) {
+      assert.ok(!(u >= 0 && u < 38 && v >= 0 && v < 30), `(${u}, ${v}) is the map`);
+      seen.set(`${u},${v}`, (seen.get(`${u},${v}`) || 0) + 1);
+    }
+  }
+  assert.equal(seen.size, (38 + 2 * ring) * (30 + 2 * ring) - 38 * 30);
+  assert.ok([...seen.values()].every((n) => n === 1));
+  const at = (u, v) => parcels.find((p) => u >= p.u0 && u < p.u1 && v >= p.v0 && v < p.v1);
+  assert.deepEqual([at(10, -1).side, at(10, -1).band], ['right', 0]);
+  assert.deepEqual([at(10, -16).side, at(10, -16).band], ['right', 3]);
+  assert.deepEqual([at(-6, 10).side, at(-6, 10).band], ['left', 1]);
+  assert.equal(at(10, 31).side, 'nearLeft');
+  assert.equal(at(40, 10).side, 'nearRight');
+});
+
+test('a parcel\'s use: the edge beside it at first, the scenery across it further out; no town in front of the map', () => {
+  const context = load();
+  const pick = (parcel, beside, scenery, flags = {}) => {
+    const uses = new Map();
+    for (let i = 0; i < 200; i++) {
+      const use = context.pickLandscapeParcelUse(parcel, beside, scenery, { town: true, ...flags }, (i + 0.5) / 200);
+      uses.set(use, (uses.get(use) || 0) + 1);
+    }
+    return uses;
+  };
+  const builtEdge = { built: 1, trees: 0, hill: 0 };
+  const near = pick({ side: 'right', band: 0 }, builtEdge, 'country');
+  assert.equal(near.get('town'), 200, 'a built-up edge carries on as town behind the map');
+  const out = pick({ side: 'right', band: 3 }, builtEdge, 'country');
+  assert.ok((out.get('forest') || 0) > 100, 'and turns into the countryside across that side');
+  assert.ok(!pick({ side: 'nearLeft', band: 0 }, builtEdge, 'urban').has('town'), 'never in front of the map');
+  const plains = pick({ side: 'left', band: 3 }, { built: 0, trees: 0, hill: 0 }, 'plains');
+  assert.ok(plains.get('pond') > 0 && plains.get('field') > 0 && plains.get('village') > 0, '元朗: ponds, fields, villages');
+  assert.ok(!pick({ side: 'left', band: 3 }, { built: 0, trees: 0, hill: 0 }, 'plains', { road: true }).has('pond'), 'no plots across a road');
+  assert.ok(!pick({ side: 'left', band: 3 }, { built: 0, trees: 0, hill: 0 }, 'plains', { coast: true }).has('field'), 'nor at the coast');
+  assert.ok(!pick({ side: 'nearLeft', band: 0 }, { built: 0, trees: 0, hill: 0 }, 'plains').has('village'), 'no village right in front of the map');
+  assert.equal(context.pickLandscapeParcelUse({ side: 'right', band: 1 }, builtEdge, 'urban', { sea: true }, 0.5), 'sea');
+});
+
+test('the plan lays plots off the roads, keeps the town behind the map and under the far line', () => {
+  const context = load({ width: 40, height: 30 });
+  context.city = { districtProfileId: 'yuen-long', regionNeighbours: { n: 'yau-tsim-mong', e: null, s: null, w: null } };
+  const ring = 16;
+  const roadCells = new Set(Array.from({ length: ring }, (_, k) => `${-1 - k},12`));
+  const tower = { key: 'tower', size: 2, originX: 0.5, originY: 1, scaleX: 1, scaleY: 1, offsetX: 0, offsetY: 0, rise: 520 };
+  const house = { key: 'house', size: 1, originX: 0.5, originY: 1, scaleX: 1, scaleY: 1, offsetX: 0, offsetY: 0, rise: 80 };
+  const env = {
+    cols: 40, rows: 30, ring, roadCells,
+    landAt: () => 1, codeAt: () => 'l', treesBeside: () => 0,
+    edgeBuildings: { built: { right: Array(40).fill(1), left: Array(30).fill(0), nearLeft: Array(40).fill(1), nearRight: Array(30).fill(0) },
+      sources: { right: [tower, house], left: [] } },
+    scenery: context.getLandscapeSideScenery(40, 30),
+    fallbackTown: [],
+    villageModels: { houses: [{ key: 'house1-03' }], halls: [{ key: 'house1-01' }] },
+  };
+  const plan = context.planLandscapeScenery(env);
+  const again = context.planLandscapeScenery(env);
+  assert.deepEqual(plan.parcels.map((p) => p.use), again.parcels.map((p) => p.use), 'the same map, the same countryside');
+  assert.ok(plan.counts.town > 0 && plan.counts.pond + plan.counts.field > 0 && plan.counts.village > 0, JSON.stringify(plan.counts));
+  for (const plot of plan.plots) {
+    for (let u = plot.u0; u < plot.u1; u++) for (let v = plot.v0; v < plot.v1; v++) assert.ok(!roadCells.has(`${u},${v}`), 'a plot on the road');
+  }
+  const town = plan.buildings.filter((b) => b.type === 'town');
+  assert.ok(town.length > 0);
+  for (const building of town) {
+    assert.ok(building.v < 0 && building.u >= -ring, 'town only behind the far edges (here the right one)');
+    const out = Math.max(-building.u, -building.v);
+    assert.ok(building.source.rise <= (ring - out) * 50 * 0.9, 'nothing rises past the far line');
+  }
+  assert.ok(town.some((b) => b.source.key === 'tower') && town.some((b) => b.source.key === 'house'));
+  const lots = new Set();
+  for (const building of plan.buildings) {
+    for (let a = building.u - building.size + 1; a <= building.u; a++) for (let b = building.v - building.size + 1; b <= building.v; b++) {
+      assert.ok(!lots.has(`${a},${b}`), 'two buildings on one tile');
+      assert.ok(!roadCells.has(`${a},${b}`), 'a building on the road');
+      lots.add(`${a},${b}`);
+    }
+  }
+  const none = context.planLandscapeScenery({ ...env, villageModels: { houses: [], halls: [] } });
+  assert.equal(none.counts.village, 0, 'no village without its art');
 });

@@ -6,7 +6,11 @@
 //    the game's own grass and sea; the near edges' earth sides covered, so the map sits in it;
 //  - trees: forest on the land (the green kinds, a flowering one now and then), thick off hills,
 //    thin off open ground and roads, thickening outward;
-//  - roads: every road that runs off the map (區外連線, "往元朗") runs on straight across it;
+//  - roads: every road that runs off the map (區外連線, "往元朗") runs on straight across it, and
+//    so does ground rail (地鐵, 輕鐵);
+//  - what lies past each side (landscape-scenery.js): in parcels, farmland, fish ponds, villages and
+//    - behind the map only - the town beside its far edges carried on, from what the edge holds
+//    toward what the neighbouring district across that side holds;
 //  - atmospheric fog (大氣霧化): the further out, the more of the horizon's colour, until the near
 //    side melts into the haze and the far side meets the painted mountains (map-backdrop.js) - the
 //    colour following the hour and the weather with the sky.
@@ -36,6 +40,7 @@ const LANDSCAPE_PATTERN_TILES = 8; // tiles a ground picture covers each way
 const LANDSCAPE_LIP_TILES = 0.45; // how far the near edges' cover reaches (an edge tile's side is 15 px, 0.3)
 const LANDSCAPE_CHUNK_TILES = 16;
 const LANDSCAPE_NIGHT_DEPTH_OFFSET = -0.5; // with night-remote-darkness.js's layer: over the ground and its pass, under every object
+const LANDSCAPE_FAR_BUILDING_DEPTH_OFFSET = -0.25; // over that too, as the map's buildings are; under every object on the map
 const LANDSCAPE_REMOTE_TILES = 4; // the ring reaches the full countryside darkness this far out
 // Fog at the far line, by cloud tier (the near side always melts fully into the haze at its end),
 // and how soon it rises on the way out (a smooth curve to that power: below 1, sooner - rain).
@@ -108,8 +113,20 @@ function ensureLandscapeGroundTexture(scene, key, tileKey) {
 
 // The ring's land (0 sea .. 1 land) at a ring tile: from the map edge it faces, smoothed along that
 // edge; the four corner squares take the map's corner tile.
+// (an edge's smoothed land at each whole tile, worked out once: the ring asks it of every tile)
+const landscapeLandCache = new WeakMap();
 function getLandscapeLand(edges, cols, rows, u, v) {
-  const at = (edge, s) => backdropLandAt(edge, Math.max(0, Math.min(edge.length - 1, s)));
+  const at = (edge, s) => {
+    const i = Math.max(0, Math.min(edge.length - 1, s));
+    if (!Number.isInteger(i)) return backdropLandAt(edge, i);
+    let cache = landscapeLandCache.get(edge);
+    if (!cache) {
+      cache = new Float32Array(edge.length).fill(-1);
+      landscapeLandCache.set(edge, cache);
+    }
+    if (cache[i] < 0) cache[i] = backdropLandAt(edge, i);
+    return cache[i];
+  };
   if (v < 0 && u >= 0 && u < cols) return at(edges.right, u);
   if (u < 0 && v >= 0 && v < rows) return at(edges.left, v);
   if (v >= rows && u >= 0 && u < cols) return at(edges.nearLeft, u);
@@ -197,9 +214,10 @@ function addLandscapeGround(scene, container, region, u0, u1, v0, v1, shadeAt = 
 }
 
 // Night's extra darkness away from the lights (0..extra) at a point of the ring: the map's own
-// amount at the edge tile beside it, rising to the whole of it a few tiles out (the ring is all
-// countryside). 0 by day, with the lighting off, or with that darkness switched off.
-function getLandscapeRemoteDim(scene, cols, rows, u, v) {
+// amount at the edge tile beside it, rising to the whole of it a few tiles out where the ring is
+// countryside (less where it is town or village: lit). 0 by day, with the lighting off, or with that
+// darkness switched off.
+function getLandscapeRemoteDim(scene, cols, rows, u, v, lit = 0) {
   const extra = scene?.nightRemoteExtraAlpha || 0;
   if (extra <= 0) return 0;
   const info = scene.__nightRemoteField;
@@ -211,7 +229,9 @@ function getLandscapeRemoteDim(scene, cols, rows, u, v) {
   }
   const out = Math.max(0, -u, -v, u - cols, v - rows) / LANDSCAPE_REMOTE_TILES;
   const t = Math.min(1, out);
-  return edge + (extra - edge) * t * t * (3 - 2 * t);
+  // (lit: how much of the ring there is town or village, with lights of its own)
+  const target = extra * (1 - Math.max(0, Math.min(1, lit)));
+  return edge + (target - edge) * t * t * (3 - 2 * t);
 }
 
 function destroyRegionalLandscape(scene) {
@@ -238,21 +258,162 @@ function getLandscapeSkirtFill(scene) {
   };
 }
 
-// A chunk's tree sprites, made on its first showing and slotted into their container by their foot
-// (each container draws its children in order: back to front).
-function createLandscapeChunkSprites(scene, landscape, chunk) {
-  chunk.sprites = chunk.places.map((tree) => {
-    const sprite = new Phaser.GameObjects.Image(scene, tree.x, tree.y, tree.key).setOrigin(0.5, 1).setScale(tree.scale);
-    sprite.landscapeNear = !tree.far;
-    sprite.landscapeTile = [tree.u, tree.v];
-    const container = tree.far ? landscape.farTrees : landscape.nearTrees;
+// The ring's rail tiles: from each edge tile whose ground track (地鐵 or 輕鐵) runs out of the map,
+// straight on outward, LANDSCAPE_RING_TILES of them; texture: the straight piece along that way.
+function getLandscapeRailTiles(cols, rows, ring = LANDSCAPE_RING_TILES) {
+  if (typeof railVisualMask !== 'function' || typeof railBitsOf !== 'function' || typeof RAIL_BIT_SIDES === 'undefined'
+    || typeof getRailwayTrackLayout !== 'function') return [];
+  const systems = [];
+  if (typeof getMetroTrackBits === 'function') systems.push([getMetroTrackBits() || {}, typeof getMetroTrackElev === 'function' ? getMetroTrackElev() || {} : {}]);
+  if (typeof getLightRailState === 'function') {
+    const state = getLightRailState();
+    if (state?.tracks) systems.push([state.tracks, state.trackElev || {}]);
+  }
+  if (!systems.some(([bits]) => Object.keys(bits).length)) return [];
+  // (in the drawn frame: n is a row up the screen's left-to-right diagonal, as railVisualMask turns it)
+  const sides = {
+    right: { out: 'n', step: [0, -1], along: [cols, (i) => [i, 0]], straight: ['n', 's'] },
+    left: { out: 'w', step: [-1, 0], along: [rows, (i) => [0, i]], straight: ['e', 'w'] },
+    nearLeft: { out: 's', step: [0, 1], along: [cols, (i) => [i, rows - 1]], straight: ['n', 's'] },
+    nearRight: { out: 'e', step: [1, 0], along: [rows, (i) => [cols - 1, i]], straight: ['e', 'w'] },
+  };
+  const tiles = [];
+  for (const [side, { out, step, along: [count, at], straight }] of Object.entries(sides)) {
+    const texture = getRailwayTrackLayout(railBitFor(...straight))?.asset;
+    if (!texture) continue;
+    for (let i = 0; i < count; i++) {
+      const [u, v] = at(i);
+      const { row, col } = backdropVisualToTile(u, v);
+      const key = `${row}:${col}`;
+      const leaves = systems.some(([bits, elev]) => bits[key] && !elev[key]
+        && railBitsOf(railVisualMask(bits[key])).some((bit) => RAIL_BIT_SIDES[bit].includes(out)));
+      if (!leaves) continue;
+      for (let k = 1; k <= ring; k++) tiles.push({ u: u + step[0] * k, v: v + step[1] * k, texture, overLip: k === 1 && side.startsWith('near') });
+    }
+  }
+  return tiles;
+}
+
+// The rail pieces, once their picture is in (it is fetched the first time any track wants it).
+function placeLandscapeRails(scene, landscape) {
+  if (scene.regionalLandscape !== landscape || !landscape.railTiles.length || landscape.rails >= landscape.railTiles.length) return;
+  const [roads, lipRoads] = [landscape.roadContainer, landscape.lipRoadContainer];
+  const corner = { x: ORIGIN_X + (scene.offsetX || 0), y: (scene.offsetY || 0) - TILE_IMAGE_HEIGHT };
+  const waiting = [];
+  for (const tile of landscape.railTiles) {
+    if (tile.placed) continue;
+    const ready = typeof ensureRailTexture === 'function'
+      ? ensureRailTexture(scene, tile.texture, 'landscapeRails', () => placeLandscapeRails(scene, landscape)) : scene.textures.exists(tile.texture);
+    if (!ready) { waiting.push(tile); continue; }
+    const x = corner.x + (tile.u - tile.v) * (TILE_WIDTH / 2);
+    const y = corner.y + (tile.u + tile.v) * (TILE_HEIGHT / 2) + TILE_HEIGHT / 2;
+    const image = new Phaser.GameObjects.Image(scene, x, y, tile.texture).setScale(TILE_WIDTH / (typeof RAILWAY_TRACK_TILE !== 'undefined' ? RAILWAY_TRACK_TILE.width : 512));
+    (tile.overLip ? lipRoads : roads).add(image);
+    tile.placed = true;
+    landscape.rails += 1;
+  }
+}
+
+// One tree or building of a chunk: a tree as it is; a building (landscape-scenery.js) at its lot's
+// foot with its own fit - a village house's once its art is in (null until then).
+function createLandscapePlaceSprite(scene, place) {
+  if (!place.building) return new Phaser.GameObjects.Image(scene, place.x, place.y, place.key).setOrigin(0.5, 1).setScale(place.scale);
+  const fit = place.fit || (typeof getLandscapeModelFit === 'function' ? getLandscapeModelFit(scene, place.model) : null);
+  const key = place.key || place.model?.key;
+  if (!fit || !key || !scene.textures.exists(key)) return null;
+  const sprite = new Phaser.GameObjects.Image(scene, place.x + fit.offsetX, place.y + fit.offsetY, key)
+    .setOrigin(fit.originX, fit.originY).setScale(fit.scaleX, fit.scaleY);
+  if (fit.flipX) sprite.setFlipX(true);
+  if (place.fit?.sprite) {
+    sprite.landscapeDayKey = key;
+    sprite.landscapeSource = place.fit.sprite;
+  }
+  return sprite;
+}
+
+// The town carried on wears what the map's building it copies wears - its lit windows at night (the
+// baked night art is fitted to the day art's size) - and its day art when that is gone or its night
+// art has been let go.
+function syncLandscapeTownSprite(scene, sprite) {
+  const source = sprite.landscapeSource;
+  let want = source?.active && !source.__artPending && typeof source.texture?.key === 'string' ? source.texture.key : sprite.landscapeDayKey;
+  if (!scene.textures.exists(want)) want = sprite.landscapeDayKey;
+  if (sprite.texture?.key === want) return false;
+  sprite.setTexture(want);
+  sprite.landscapeFogTwin?.setTexture(want);
+  return true;
+}
+
+// The far side's houses and town stand over the ground's night pass, as the map's buildings do: by
+// night, one in day art takes that pass as a tint (and the countryside's extra darkness where it
+// stands); one in its lit night art takes nothing. Its fog twin: the haze at its foot, darkened as
+// the ground's fog is under those passes.
+function updateLandscapeFarBuildings(scene, landscape, { horizon, farEnd, rise, groundNight, extra }) {
+  const groundTint = groundNight > 0 ? scene.__nightGroundTint : null;
+  const nightPrefix = typeof BUILDING_NIGHT_TEXTURE_PREFIX === 'string' ? BUILDING_NIGHT_TEXTURE_PREFIX : 'bl_night__';
+  const fogColor = backdropMixColor(horizon, 0x020713, groundNight);
+  for (const sprite of landscape.farBuildingSprites) {
+    if (!sprite.visible) continue;
+    const [u, v] = sprite.landscapeTile;
+    const remote = extra > 0 ? getLandscapeRemoteDim(scene, landscape.cols, landscape.rows, u, v, landscape.tileLit?.(u, v) ?? 0) : 0;
+    const lit = String(sprite.texture?.key || '').startsWith(nightPrefix);
+    if (lit || ((groundTint === null || groundTint === undefined) && remote <= 0.004)) sprite.clearTint();
+    else sprite.setTint(typeof scaleNightTint === 'function' ? scaleNightTint(groundTint ?? 0xffffff, 1 - remote) : (groundTint ?? 0xffffff));
+    const twin = sprite.landscapeFogTwin;
+    if (!twin) continue;
+    twin.setTintFill(remote > 0 ? backdropMixColor(fogColor, 0x000000, remote) : fogColor);
+    twin.setAlpha(getLandscapeFog(landscape.cols, landscape.rows, u + 0.5, v + 0.5, farEnd, rise));
+  }
+}
+
+// A chunk's sprites, made on its first showing and slotted into their container by their foot
+// (each container draws its children in order: back to front). A house whose art is still on its
+// way waits in chunk.waiting (addLandscapeWaitingSprites).
+function createLandscapeChunkSprites(scene, landscape, chunk, places = chunk.places) {
+  chunk.sprites = chunk.sprites || [];
+  chunk.waiting = [];
+  for (const place of places) {
+    const sprite = createLandscapePlaceSprite(scene, place);
+    if (!sprite) { chunk.waiting.push(place); continue; }
+    sprite.landscapeNear = !place.far;
+    sprite.landscapeTile = [place.u, place.v];
+    sprite.landscapeSortY = place.sortY ?? place.y;
+    sprite.setVisible(chunk.visible);
+    const farBuilding = place.building && place.far;
+    const container = farBuilding ? landscape.farBuildings : place.far ? landscape.farTrees : landscape.nearTrees;
     const list = container.list;
     let lo = 0;
     let hi = list.length;
-    while (lo < hi) { const mid = (lo + hi) >> 1; if (list[mid].y <= tree.y) lo = mid + 1; else hi = mid; }
+    while (lo < hi) { const mid = (lo + hi) >> 1; if ((list[mid].landscapeSortY ?? list[mid].y) <= sprite.landscapeSortY) lo = mid + 1; else hi = mid; }
     container.addAt(sprite, lo);
-    return sprite;
+    chunk.sprites.push(sprite);
+    if (farBuilding) {
+      // its haze: the same picture filled with the fog's colour over it (a tint only darkens)
+      const twin = new Phaser.GameObjects.Image(scene, sprite.x, sprite.y, sprite.texture.key)
+        .setOrigin(sprite.originX, sprite.originY).setScale(sprite.scaleX, sprite.scaleY).setFlipX(sprite.flipX).setVisible(chunk.visible);
+      twin.landscapeSortY = sprite.landscapeSortY;
+      sprite.landscapeFogTwin = twin;
+      container.addAt(twin, lo + 1);
+      chunk.sprites.push(twin);
+      landscape.farBuildingSprites.push(sprite);
+      landscape.farBuildingsDirty = true;
+    }
+    if (sprite.landscapeSource) {
+      landscape.townSprites.push(sprite);
+      syncLandscapeTownSprite(scene, sprite);
+    }
+  }
+}
+
+// Art the villages wait for has come in: the chunks already made take their houses now (re-tinted
+// on the next tick).
+function addLandscapeWaitingSprites(scene, landscape) {
+  if (!landscape || scene.regionalLandscape !== landscape) return;
+  landscape.chunks.forEach((chunk) => {
+    if (!chunk.sprites || !chunk.waiting?.length) return;
+    createLandscapeChunkSprites(scene, landscape, chunk, chunk.waiting);
   });
+  landscape.nightTint = undefined;
 }
 
 function buildRegionalLandscape(scene, edges) {
@@ -313,16 +474,22 @@ function buildRegionalLandscape(scene, edges) {
     if (typeof applyTileTextureDisplayScale === 'function') applyTileTextureDisplayScale(image);
     (tile.overLip ? lipRoads : roads).add(image);
   }
-  const roadCells = new Set(roadTiles.map((tile) => `${tile.u},${tile.v}`));
+  // rail running off the map - the 地鐵's and the 輕鐵's track on open ground - carries on across the
+  // ring too, a straight piece a tile (its picture fetched as the map's track's is: placeLandscapeRails)
+  const railTiles = getLandscapeRailTiles(cols, rows, ring);
+  const roadCells = new Set([...roadTiles, ...railTiles].map((tile) => `${tile.u},${tile.v}`));
 
   // trees: forest on the ring's land - thick off hills, thinner off open ground and roads,
   // thickening outward. Only their places are worked out here; a chunk's sprites are made the first
   // time it is in view.
   const farTrees = scene.add.container(0, 0).setDepth(LANDSCAPE_FAR_TREE_DEPTH);
   const nearTrees = scene.add.container(0, 0).setDepth(LANDSCAPE_NEAR_TREE_DEPTH);
+  const farBuildings = scene.add.container(0, 0)
+    .setDepth((typeof getWorldDepth === 'function' ? getWorldDepth('object') : 200000) + LANDSCAPE_FAR_BUILDING_DEPTH_OFFSET);
   farTrees.vehicleTrackerUiOverlay = true;
   nearTrees.vehicleTrackerUiOverlay = true;
-  containers.push(farTrees, nearTrees);
+  farBuildings.vehicleTrackerUiOverlay = true;
+  containers.push(farTrees, nearTrees, farBuildings);
   const kinds = typeof TREE_SPECIES !== 'undefined'
     ? TREE_SPECIES.filter((entry) => LANDSCAPE_TREE_WEIGHTS[entry.id] && scene.textures.exists(entry.tallKey)) : [];
   const totalWeight = kinds.reduce((sum, entry) => sum + LANDSCAPE_TREE_WEIGHTS[entry.id], 0);
@@ -370,36 +537,105 @@ function buildRegionalLandscape(scene, edges) {
     return past[0][1][past[0][2]] ?? 0;
   };
   const chunks = new Map();
+  const addPlace = (place, bounds) => {
+    const id = `${Math.floor(place.u / LANDSCAPE_CHUNK_TILES)},${Math.floor(place.v / LANDSCAPE_CHUNK_TILES)}`;
+    let chunk = chunks.get(id);
+    if (!chunk) { chunk = { places: [], sprites: null, left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity, visible: false }; chunks.set(id, chunk); }
+    chunk.places.push(place);
+    chunk.left = Math.min(chunk.left, place.x - bounds.side);
+    chunk.right = Math.max(chunk.right, place.x + bounds.side);
+    chunk.top = Math.min(chunk.top, place.y - bounds.up);
+    chunk.bottom = Math.max(chunk.bottom, place.y + 10);
+  };
+
+  // what each parcel of the ring is (landscape-scenery.js): forest, open grass, farmland, fish
+  // ponds, a village or town, from what the map holds beside it toward what lies across that side
+  const plan = typeof planLandscapeScenery === 'function' ? planLandscapeScenery({
+    edges, cols, rows, ring, roadCells,
+    landAt: (u, v) => getLandscapeLand(edges, cols, rows, u, v),
+    codeAt: edgeCode,
+    treesBeside: besideAt,
+    edgeBuildings: readLandscapeEdgeBuildings(scene, cols, rows),
+    scenery: getLandscapeSideScenery(cols, rows),
+    fallbackTown: getLandscapeFallbackTownSources(scene),
+    villageModels: {
+      houses: LANDSCAPE_VILLAGE_HOUSES.map(findLandscapeHouseModel).filter(Boolean),
+      halls: LANDSCAPE_VILLAGE_HALLS.map(findLandscapeHouseModel).filter(Boolean),
+    },
+  }) : null;
+  // farmland and fish ponds on the ground (under the roads, the fog and the night's darkness)
+  if (plan?.plots.length && ensureLandscapeFieldTextures(scene)) {
+    const px = LANDSCAPE_FIELD_PX;
+    const grass = scene.landscapeAverageColors?.landscape_ground || [110, 130, 80];
+    const earth = grass.map((value, i) => Math.round(value + ([156, 146, 116][i] - value) * 0.6));
+    const bundColor = (earth[0] << 16) | (earth[1] << 8) | earth[2];
+    for (const plot of plan.plots) {
+      const w = plot.u1 - plot.u0 - plot.inset * 2;
+      const h = plot.v1 - plot.v0 - plot.inset * 2;
+      if (w <= 0 || h <= 0) continue;
+      const corners = [[plot.u0, plot.v0], [plot.u1, plot.v0], [plot.u0, plot.v1], [plot.u1, plot.v1]];
+      const tints = (color, sheen = [1, 1, 1, 1]) => corners.map(([u, v], i) => {
+        const k = shadeAt(u, v) * sheen[i];
+        return (Math.round(((color >> 16) & 0xff) * k) << 16) | (Math.round(((color >> 8) & 0xff) * k) << 8) | Math.round((color & 0xff) * k);
+      });
+      if (plot.use === 'pond') {
+        // its bund: a bank of bare earth round the water
+        const bund = new Phaser.GameObjects.Image(scene, plot.u0 + 0.05, plot.v0 + 0.05, '__WHITE').setOrigin(0, 0)
+          .setDisplaySize(plot.u1 - plot.u0 - 0.1, plot.v1 - plot.v0 - 0.1);
+        bund.setTint(...tints(bundColor));
+        ground.add(bund);
+      }
+      const image = new Phaser.GameObjects.Image(scene, plot.u0 + plot.inset, plot.v0 + plot.inset, `landscape_field_${plot.kind}_${plot.along}`)
+        .setOrigin(0, 0).setScale(1 / px).setCrop(0, 0, w * px, h * px);
+      // (a pond takes the sky's sheen at its far corner)
+      image.setTint(...tints(0xffffff, plot.use === 'pond' ? [1, 0.92, 0.92, 0.84] : undefined));
+      ground.add(image);
+    }
+  }
+  // the villages' houses and the town carried on, at their lots' feet (the lowest tile)
+  const textureKeys = new Set();
+  const villageKeys = new Map();
+  for (const building of plan?.buildings || []) {
+    const top = screenOf(building.u, building.v);
+    const size = building.size || 1;
+    const x = top.x;
+    const y = top.y + TILE_HEIGHT;
+    // (sorted as the map sorts a lot: a bigger one a little further back)
+    const sortY = y - Math.max(0, (size * 2 - 2) * (TILE_HEIGHT / 4)) - 1;
+    if (building.type === 'town') {
+      textureKeys.add(building.source.key);
+      addPlace({ building: true, key: building.source.key, fit: building.source, x, y, sortY, far: true, u: building.u, v: building.v },
+        { side: 60 * size + 40, up: building.source.rise + 20 });
+    } else {
+      textureKeys.add(building.model.key);
+      villageKeys.set(building.model.key, building.model);
+      addPlace({ building: true, model: building.model, x, y, sortY, far: building.far, u: building.u, v: building.v }, { side: 80, up: 160 });
+    }
+  }
   let treeCount = 0;
   if (kinds.length) {
     for (let u = -ring; u < cols + ring; u++) {
       for (let v = -ring; v < rows + ring; v++) {
         if (u >= 0 && u < cols && v >= 0 && v < rows) { v = rows - 1; continue; } // the map itself
         if (roadCells.has(`${u},${v}`) || getLandscapeLand(edges, cols, rows, u, v) < 0.6) continue;
+        if (plan?.taken.has(`${u},${v}`)) continue; // a plot, a house or a building
         const outTiles = Math.max(-u, -v, u - cols + 1, v - rows + 1);
         const code = edgeCode(u, v);
-        // as wooded as the map beside it at first, thickening to forest (thicker off hills)
+        // as wooded as the map beside it at first, thickening to forest (thicker off hills); the
+        // parcel's use thins it (open grass, villages, town)
         const beside = code === 'r' ? 0.05 : besideAt(u, v);
         const forest = code === 'h' ? 0.8 : 0.6;
         const t = Math.max(0, Math.min(1, (outTiles - 1) / (ring * 0.7)));
-        const density = beside + (forest - beside) * t * t * (3 - 2 * t);
+        const density = (beside + (forest - beside) * t * t * (3 - 2 * t)) * (plan?.treeFactor.get(`${u},${v}`) ?? 1);
         const count = landscapeHash(u, v, 1) < density ? (landscapeHash(u, v, 2) < density * 0.6 ? 2 : 1) : 0;
         for (let n = 0; n < count; n++) {
           const kind = pickKind(landscapeHash(u, v, 3 + n));
           const top = screenOf(u, v);
-          const tree = {
+          addPlace({
             x: top.x + (landscapeHash(u, v, 5 + n) - 0.5) * 44,
             y: top.y + TILE_IMAGE_HEIGHT + footOffset + (landscapeHash(u, v, 7 + n) - 0.5) * 20,
             key: kind.tallKey, scale: 0.28 * (0.85 + landscapeHash(u, v, 9 + n) * 0.35), far: u < 0 || v < 0, u, v,
-          };
-          const id = `${Math.floor(u / LANDSCAPE_CHUNK_TILES)},${Math.floor(v / LANDSCAPE_CHUNK_TILES)}`;
-          let chunk = chunks.get(id);
-          if (!chunk) { chunk = { places: [], sprites: null, left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity, visible: false }; chunks.set(id, chunk); }
-          chunk.places.push(tree);
-          chunk.left = Math.min(chunk.left, tree.x - 40);
-          chunk.right = Math.max(chunk.right, tree.x + 40);
-          chunk.top = Math.min(chunk.top, tree.y - 90);
-          chunk.bottom = Math.max(chunk.bottom, tree.y + 10);
+          }, { side: 40, up: 90 });
           treeCount += 1;
         }
       }
@@ -436,32 +672,50 @@ function buildRegionalLandscape(scene, edges) {
     TILE_IMAGE_HEIGHT - TILE_HEIGHT);
   containers.push(night);
   const nightQuads = [];
-  for (const region of regions) {
-    const along = (from, to) => { const out = []; for (let x = from; x < to; x += LANDSCAPE_PATTERN_TILES) out.push(x); out.push(to); return out; };
-    const outward = (from, to, nearEdge) => (nearEdge === from ? [from, from + LANDSCAPE_REMOTE_TILES, to] : [from, to - LANDSCAPE_REMOTE_TILES, to]);
-    // (laid 15 px low, the far line is reached 0.3 of a tile further out: 15 px across the 50 px a
-    // tile's far edge drops)
-    const reach = (value) => (value === -LANDSCAPE_RING_TILES ? value - 0.3 : value);
-    const uSteps = region.along === 'u' ? along(region.u0, region.u1) : outward(reach(region.u0), region.u1, region.u0 === cols ? cols : region.u1);
-    const vSteps = region.along === 'v' ? along(region.v0, region.v1) : outward(reach(region.v0), region.v1, region.v0 === rows ? rows : region.v1);
-    for (let i = 0; i < uSteps.length - 1; i++) {
-      for (let j = 0; j < vSteps.length - 1; j++) {
-        const [u0, u1, v0, v1] = [uSteps[i], uSteps[i + 1], vSteps[j], vSteps[j + 1]];
-        const quad = new Phaser.GameObjects.Image(scene, u0, v0, '__WHITE').setOrigin(0, 0).setDisplaySize(u1 - u0, v1 - v0)
-          .setTint(typeof NIGHT_REMOTE_DARKNESS_COLOR === 'number' ? NIGHT_REMOTE_DARKNESS_COLOR : 0x020713).setVisible(false);
-        // (not setAlpha(0): a whole-object 0 marks it not to be drawn, and the four-corner alpha set
-        // later does not lift that)
-        quad.landscapeCorners = [[u0, v0], [u1, v0], [u0, v1], [u1, v1]];
-        night.add(quad);
-        nightQuads.push(quad);
-      }
+  // (laid 15 px low, the far line is reached 0.3 of a tile further out: 15 px across the 50 px a
+  // tile's far edge drops)
+  const reach = (value) => (value === -ring ? value - 0.3 : value);
+  // a corner's lit share: the town and villages on the ring tiles round it
+  const tileLit = (u, v) => LANDSCAPE_USE_LIT[plan?.useAt.get(`${u},${v}`)] ?? 0;
+  const cornerLit = (u, v) => {
+    let sum = 0;
+    let count = 0;
+    for (const [a, b] of [[u - 1, v - 1], [u, v - 1], [u - 1, v], [u, v]]) {
+      if (!plan?.useAt.has(`${a},${b}`)) continue;
+      sum += tileLit(a, b);
+      count += 1;
     }
+    return count ? sum / count : 0;
+  };
+  const nightRects = typeof getLandscapeParcels === 'function' ? getLandscapeParcels(cols, rows, ring) : [];
+  for (const parcel of nightRects) {
+    const [u0, u1, v0, v1] = [reach(parcel.u0), parcel.u1, reach(parcel.v0), parcel.v1];
+    const quad = new Phaser.GameObjects.Image(scene, u0, v0, '__WHITE').setOrigin(0, 0).setDisplaySize(u1 - u0, v1 - v0)
+      .setTint(typeof NIGHT_REMOTE_DARKNESS_COLOR === 'number' ? NIGHT_REMOTE_DARKNESS_COLOR : 0x020713).setVisible(false);
+    // (not setAlpha(0): a whole-object 0 marks it not to be drawn, and the four-corner alpha set
+    // later does not lift that)
+    quad.landscapeCorners = [[u0, v0], [u1, v0], [u0, v1], [u1, v1]];
+    quad.landscapeLit = [[parcel.u0, parcel.v0], [parcel.u1, parcel.v0], [parcel.u0, parcel.v1], [parcel.u1, parcel.v1]].map(([u, v]) => cornerLit(u, v));
+    night.add(quad);
+    nightQuads.push(quad);
   }
 
-  scene.regionalLandscape = { containers, chunks, farTrees, nearTrees, trees: treeCount, roads: roadTiles.length, fogQuads, nightQuads, cols, rows,
-    viewKey: '', nightTint: undefined, fogKey: '', remoteKey: '' };
+  const landscape = {
+    containers, chunks, farTrees, nearTrees, farBuildings, roadContainer: roads, lipRoadContainer: lipRoads, farBuildingSprites: [], farBuildingsDirty: false, trees: treeCount, roads: roadTiles.length, fogQuads, nightQuads, cols, rows,
+    viewKey: '', nightTint: undefined, fogKey: '', remoteKey: '',
+    parcels: plan?.counts || null, plots: plan?.plots.length || 0, buildings: plan?.buildings.length || 0, textureKeys,
+    townSprites: [], tileLit, railTiles, rails: 0,
+  };
+  scene.regionalLandscape = landscape;
+  placeLandscapeRails(scene, landscape);
+  // the village art the browser has not fetched yet (the desktop has it all): the houses join their
+  // chunks when it comes in
+  villageKeys.forEach((model, key) => {
+    if (scene.textures.exists(key) || typeof requestZoneModelTexture !== 'function') return;
+    requestZoneModelTexture(scene, model, (loaded) => { if (loaded) addLandscapeWaitingSprites(scene, landscape); });
+  });
   if (typeof scheduleMapEdgeSkirtRedraw === 'function') scheduleMapEdgeSkirtRedraw(scene); // grass slopes now
-  return scene.regionalLandscape;
+  return landscape;
 }
 
 // Each lighting tick, with the backdrop: shown only with the sky in view; tree chunks in view; the
@@ -481,7 +735,7 @@ function updateRegionalLandscape(scene, showing, timeMinutes, lightingOn = true)
     landscape.remoteKey = remoteKey;
     landscape.remoteField = scene.__nightRemoteField;
     for (const quad of landscape.nightQuads) {
-      quad.setAlpha(...quad.landscapeCorners.map(([u, v]) => (extra > 0 ? getLandscapeRemoteDim(scene, landscape.cols, landscape.rows, u, v) : 0)));
+      quad.setAlpha(...quad.landscapeCorners.map(([u, v], i) => (extra > 0 ? getLandscapeRemoteDim(scene, landscape.cols, landscape.rows, u, v, quad.landscapeLit?.[i] ?? 0) : 0)));
       quad.setVisible(extra > 0);
     }
   }
@@ -494,6 +748,7 @@ function updateRegionalLandscape(scene, showing, timeMinutes, lightingOn = true)
     landscape.chunks.forEach((chunk) => {
       const visible = !view || (chunk.right >= view.x - 50 && chunk.left <= view.right + 50 && chunk.bottom >= view.y - 50 && chunk.top <= view.bottom + 50);
       if (visible === chunk.visible && !(visible && tintChanged)) return;
+      if (visible !== chunk.visible) landscape.farBuildingsDirty = true; // (what showed again is brought up to date)
       chunk.visible = visible;
       if (visible && !chunk.sprites) createLandscapeChunkSprites(scene, landscape, chunk);
       (chunk.sprites || []).forEach((sprite) => {
@@ -502,12 +757,17 @@ function updateRegionalLandscape(scene, showing, timeMinutes, lightingOn = true)
         // the countryside's extra darkness where they stand
         if (visible && sprite.landscapeNear && sprite.landscapeTint !== nightTint) {
           sprite.landscapeTint = nightTint;
-          const remote = extra > 0 ? getLandscapeRemoteDim(scene, landscape.cols, landscape.rows, ...sprite.landscapeTile) : 0;
+          const remote = extra > 0 ? getLandscapeRemoteDim(scene, landscape.cols, landscape.rows, ...sprite.landscapeTile, landscape.tileLit?.(...sprite.landscapeTile) ?? 0) : 0;
           if ((baseTint === null || baseTint === undefined) && remote <= 0.004) sprite.clearTint();
           else sprite.setTint(typeof scaleNightTint === 'function' ? scaleNightTint(baseTint ?? 0xffffff, 1 - remote) : (baseTint ?? 0xffffff));
         }
       });
     });
+  }
+  // the town wears its map buildings' art (night, day), checked every tick: night art let go this
+  // tick (day-night-lighting.js trims it) must not be drawn
+  for (const sprite of landscape.townSprites) {
+    if (sprite.visible && syncLandscapeTownSprite(scene, sprite)) landscape.farBuildingsDirty = true;
   }
   // the fog: the horizon's colour, thicker in worse weather; the near fog sits over the ground's
   // night pass, so it takes that darkening itself to meet the darkened haze beyond the ring
@@ -515,10 +775,16 @@ function updateRegionalLandscape(scene, showing, timeMinutes, lightingOn = true)
   const sky = typeof getSkyVisualState === 'function' ? getSkyVisualState(lightingOn ? timeMinutes : 12 * 60, tier) : { horizon: 0xc4d7da };
   const groundNight = lightingOn ? (scene.groundNightOverlay?.alpha ?? 0) : 0;
   const fogKey = `${sky.horizon}|${tier}|${groundNight.toFixed(3)}`;
-  if (fogKey === landscape.fogKey) return;
-  landscape.fogKey = fogKey;
   const farEnd = LANDSCAPE_FAR_FOG[tier] ?? LANDSCAPE_FAR_FOG.minimal;
   const rise = LANDSCAPE_FOG_RISE[tier] ?? 1;
+  const buildingsKey = `${fogKey}|${remoteKey}`;
+  if (landscape.farBuildingsDirty || buildingsKey !== landscape.farBuildingsKey) {
+    landscape.farBuildingsDirty = false;
+    landscape.farBuildingsKey = buildingsKey;
+    updateLandscapeFarBuildings(scene, landscape, { horizon: sky.horizon, farEnd, rise, groundNight, extra });
+  }
+  if (fogKey === landscape.fogKey) return;
+  landscape.fogKey = fogKey;
   const nearColor = backdropMixColor(sky.horizon, 0x020713, groundNight);
   for (const quad of landscape.fogQuads) {
     quad.setTint(quad.landscapeNearFog ? nearColor : sky.horizon);

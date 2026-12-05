@@ -679,6 +679,9 @@ function getDayNightVisualState(timeMinutes, astronomy = getAstronomyVisualDay()
   const toSun = SUN_LIGHT_KEYFRAMES[to.key];
   return {
     minute,
+    fromKey: from.key,
+    toKey: to.key,
+    blend: localT,
     backgroundColor: lerpColorChannels(
       SKY_BACKGROUND_KEYFRAMES[from.key],
       SKY_BACKGROUND_KEYFRAMES[to.key],
@@ -693,6 +696,51 @@ function getDayNightVisualState(timeMinutes, astronomy = getAstronomyVisualDay()
 
 function getSkyBackgroundColor(timeMinutes) {
   return getDayNightVisualState(timeMinutes).backgroundColor;
+}
+
+// ── The sky around the map (Norton 2026-12-05) ────────────────────────────────
+// A gradient from the zenith (top of the screen) to the horizon (bottom), with cloud over it, so
+// the sky is never one flat colour. Colours from Norton's photographs: the clear day's deep blue
+// and pale horizon, the golden hour, the coral sunset under a grey-violet band, the purple dusk
+// with pink-violet cloud. `cloud` is the clouds' tint at that hour.
+const SKY_GRADIENT_KEYFRAMES = {
+  midnight: { zenith: 0x02040a, horizon: 0x111829, cloud: 0x1e2536 },
+  predawn: { zenith: 0x0a1024, horizon: 0x2b3050, cloud: 0x343a5a },
+  dawn: { zenith: 0x39426e, horizon: 0x9c8cab, cloud: 0x9486b0 },
+  sunrise: { zenith: 0x6f8fc4, horizon: 0xe9bba6, cloud: 0xf4c9b8 },
+  noon: { zenith: 0x3f72c2, horizon: 0xaed0ee, cloud: 0xffffff },
+  lateAfternoon: { zenith: 0x4a7cc4, horizon: 0xb9d4ea, cloud: 0xf9f7f1 },
+  goldenHour: { zenith: 0x6f8cbf, horizon: 0xe9d3a4, cloud: 0xfbe3b8 },
+  sunset: { zenith: 0x8a7cae, horizon: 0xe9756d, cloud: 0xf0a08a },
+  dusk: { zenith: 0x5657c3, horizon: 0xc49ab8, cloud: 0x9575d0 },
+  night: { zenith: 0x0b1020, horizon: 0x262139, cloud: 0x2c2842 },
+};
+
+// The weather over that: how much cloud (its opacity), how grey and how dark the sky goes, and how
+// fast the cloud drifts - by the same tiers as the clouds over the city (getCloudDensityTier).
+const SKY_WEATHER_TIERS = {
+  minimal: { cover: 0.34, grey: 0, dark: 0, drift: 1 },
+  light: { cover: 0.62, grey: 0.25, dark: 0.04, drift: 1.3 },
+  moderate: { cover: 0.82, grey: 0.55, dark: 0.14, drift: 1.6 },
+  heavy: { cover: 0.94, grey: 0.75, dark: 0.3, drift: 2.2 },
+  extreme: { cover: 1, grey: 0.85, dark: 0.45, drift: 3.5 },
+};
+
+function weatherSkyColor(color, grey, dark) {
+  const r = (color >> 16) & 0xff; const g = (color >> 8) & 0xff; const b = color & 0xff;
+  const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+  const mix = (c) => Math.round((c + (luma - c) * grey) * (1 - dark));
+  return (mix(r) << 16) | (mix(g) << 8) | mix(b);
+}
+
+// Pure: the sky at a minute of the day under a cloud tier: { zenith, horizon, cloud, cover, drift }.
+function getSkyVisualState(timeMinutes, tier = 'minimal', astronomy = getAstronomyVisualDay()) {
+  const state = getDayNightVisualState(timeMinutes, astronomy);
+  const from = SKY_GRADIENT_KEYFRAMES[state.fromKey] || SKY_GRADIENT_KEYFRAMES.noon;
+  const to = SKY_GRADIENT_KEYFRAMES[state.toKey] || SKY_GRADIENT_KEYFRAMES.noon;
+  const weather = SKY_WEATHER_TIERS[tier] || SKY_WEATHER_TIERS.minimal;
+  const blend = (key) => weatherSkyColor(lerpColorChannels(from[key], to[key], state.blend), weather.grey, weather.dark);
+  return { zenith: blend('zenith'), horizon: blend('horizon'), cloud: blend('cloud'), cover: weather.cover, drift: weather.drift };
 }
 
 function getNightOverlayAlpha(timeMinutes, astronomy = getAstronomyVisualDay()) {

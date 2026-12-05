@@ -207,7 +207,120 @@ function generateMoonPhaseTextures(scene) {
   }
 }
 
+// ── The sky around the map (Norton 2026-12-05) ──────────────────────────────────
+// A gradient from the zenith to the horizon and a layer of cloud over it, coloured by the hour and
+// the weather (sim-weather.js getSkyVisualState), instead of one flat colour. Cheap by design:
+//  - the gradient is one quad of Phaser's white texture with a four-corner tint - nothing painted;
+//  - the clouds are one TileSprite of a cloud sheet painted once at start-up (512 x 256, half a
+//    megabyte), tinted and scrolled - no canvas is redrawn and no texture uploaded after that;
+//  - both are hidden whenever the map fills the view (the usual close-up), so they cost nothing
+//    then, and in Canvas mode (no corner tint there), where the plain background colour stays.
+const SKY_CLOUD_SHEET = Object.freeze({ width: 512, height: 256, scale: 1.7, driftPxPerSecond: 5 });
+
+// Soft, flat-bottomed cloud: streaks and patches of horizontally stretched soft blobs in loose
+// bands (as the photographs' altocumulus and the sunset's long band), wrapped so the sheet tiles
+// without a seam.
+function generateSkyCloudTexture(scene) {
+  if (scene.textures.exists('fx_sky_clouds')) return;
+  const { width: w, height: h } = SKY_CLOUD_SHEET;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  const seed = { value: 0x53_4b_59 };
+  const random = () => seededCelestialRandom(seed);
+  const blob = (rawX, rawY, r, stretch, alpha) => {
+    // (folded into the sheet first, so a copy one sheet across always meets the other edge)
+    const x = ((rawX % w) + w) % w;
+    const y = ((rawY % h) + h) % h;
+    for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) {
+      const cx = x + dx; const cy = y + dy;
+      if (cx + r * stretch < 0 || cx - r * stretch > w || cy + r < 0 || cy - r > h) continue;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(stretch, 1);
+      const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+      gradient.addColorStop(0, `rgba(255,255,255,${alpha})`);
+      gradient.addColorStop(0.55, `rgba(255,255,255,${alpha * 0.45})`);
+      gradient.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  };
+  // a few bands across the sheet, each a run of patches; small wisps scattered between
+  for (let band = 0; band < 5; band++) {
+    const bandY = (band + 0.3 + random() * 0.4) * (h / 5);
+    let x = random() * w;
+    const patches = 4 + Math.floor(random() * 4);
+    for (let i = 0; i < patches; i++) {
+      x += 40 + random() * 90;
+      const y = bandY + (random() - 0.5) * 22;
+      const puffs = 3 + Math.floor(random() * 5);
+      for (let p = 0; p < puffs; p++) {
+        blob(x + (random() - 0.5) * 70, y + (random() - 0.5) * 12, 10 + random() * 22, 2.2 + random() * 2.2, 0.18 + random() * 0.32);
+      }
+    }
+  }
+  for (let i = 0; i < 40; i++) blob(random() * w, random() * h, 4 + random() * 8, 2.5 + random() * 3, 0.1 + random() * 0.2);
+  scene.textures.addCanvas('fx_sky_clouds', canvas);
+}
+
+function setupSky(scene) {
+  if (scene.sys?.game?.renderer?.type !== Phaser.WEBGL) return; // Canvas: the plain colour stays
+  generateSkyCloudTexture(scene);
+  scene.skyGradient = scene.add.image(0, 0, '__WHITE');
+  // under everything - the stars and moon (-100, -99) and the 香港全境 world's far terrain (world-lod.js,
+  // -1000000) all go over it
+  scene.skyGradient.setOrigin(0, 0).setScrollFactor(0).setDepth(-2000002).setVisible(false);
+  scene.skyClouds = scene.add.tileSprite(0, 0, scene.scale.width, scene.scale.height, 'fx_sky_clouds');
+  scene.skyClouds.setOrigin(0, 0).setScrollFactor(0).setDepth(-2000001).setVisible(false);
+  // never in a vehicle tracker's little camera (vehicle-tracker.js)
+  scene.skyGradient.vehicleTrackerUiOverlay = true;
+  scene.skyClouds.vehicleTrackerUiOverlay = true;
+}
+
+// Whether any sky shows: some corner of the view off the map's diamond (with a tile to spare for
+// the edge tiles' sides). The diamond and the view are both convex, so the corners settle it.
+function isSkyInView(scene) {
+  const view = scene.cameras?.main?.worldView;
+  if (!view || typeof screenToIso !== 'function') return true;
+  const margin = 2;
+  return [[view.x, view.y], [view.right, view.y], [view.x, view.bottom], [view.right, view.bottom]].some(([x, y]) => {
+    const tile = screenToIso(x - (scene.offsetX || 0), y - (scene.offsetY || 0));
+    return tile.x < margin || tile.y < margin || tile.x > MAP_WIDTH - margin || tile.y > MAP_HEIGHT - margin;
+  });
+}
+
+function hideSky(scene) {
+  scene.skyGradient?.setVisible(false);
+  scene.skyClouds?.setVisible(false);
+}
+
+// Each lighting tick (every 100 ms): the hour's colours, the weather's cloud, the drift.
+function updateSky(scene, timeMinutes) {
+  if (!scene.skyGradient || !scene.skyClouds) return;
+  if (!isSkyInView(scene)) { hideSky(scene); return; }
+  const tier = typeof getCloudDensityTier === 'function' ? getCloudDensityTier() : 'minimal';
+  const sky = getSkyVisualState(timeMinutes, tier);
+  scene.skyGradient.setVisible(true).setTint(sky.zenith, sky.zenith, sky.horizon, sky.horizon);
+  // thicker toward the horizon, thinner overhead
+  scene.skyClouds.setVisible(true).setTint(sky.cloud);
+  scene.skyClouds.setAlpha(sky.cover * 0.55, sky.cover * 0.55, sky.cover, sky.cover);
+  const now = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
+  scene.skyClouds.tilePositionX = (now * SKY_CLOUD_SHEET.driftPxPerSecond * sky.drift) % SKY_CLOUD_SHEET.width;
+}
+
+// With the view: the gradient covers it, the cloud keeps its size on screen whatever the zoom.
+function syncSkyToCamera(scene, x, y, w, h, zoom) {
+  scene.skyGradient?.setPosition(x, y).setDisplaySize(w, h);
+  scene.skyClouds?.setSize(w, h).setPosition(x, y).setTileScale(SKY_CLOUD_SHEET.scale / zoom, SKY_CLOUD_SHEET.scale / zoom);
+}
+
 function setupCelestialBackground(scene) {
+  setupSky(scene);
   generateStarFieldTexture(scene);
   generateMoonPhaseTextures(scene);
   scene.starField = scene.add.tileSprite(0, 0, scene.scale.width, scene.scale.height, 'fx_starfield');
@@ -1028,6 +1141,7 @@ function updateDynamicLighting(scene) {
     if (typeof updateHighBridgeLights === 'function') updateHighBridgeLights(scene);
     scene.starField?.setAlpha(0);
     scene.moonSprite?.setAlpha(0);
+    hideSky(scene);
     camera?.setBackgroundColor?.(
       typeof SKY_BACKGROUND_DEFAULT_COLOR === 'number' ? SKY_BACKGROUND_DEFAULT_COLOR : 0x87ceeb,
     );
@@ -1046,6 +1160,8 @@ function updateDynamicLighting(scene) {
   camera?.setBackgroundColor?.(
     typeof getSkyBackgroundColor === 'function' ? getSkyBackgroundColor(timeMinutes) : 0x87ceeb,
   );
+  // the sky's gradient and cloud over that colour where the view leaves the map (Norton 2026-12-05)
+  updateSky(scene, timeMinutes);
   // rawNightAlpha keeps the original 0..0.54 curve: the vehicle and building
   // lamp ramps below are calibrated against it and must not shift.
   const rawNightAlpha = typeof getNightOverlayAlpha === 'function' ? getNightOverlayAlpha(timeMinutes) : 0;

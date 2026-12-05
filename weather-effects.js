@@ -98,6 +98,7 @@ function syncWeatherFxToCamera(scene) {
   scene.yulanNightOverlay?.setSize(w, h).setPosition(x, y);
   scene.lightningFlash?.setSize(w, h).setPosition(x, y);
   scene.starField?.setSize(w, h).setPosition(x, y).setTileScale(1 / zoom, 1 / zoom);
+  if (typeof syncSkyToCamera === 'function') syncSkyToCamera(scene, x, y, w, h, zoom);
   // setPosition() is safe here (see the big comment on applyRainState() for why plain
   // property assignment of x/y is NOT), and only touches x/y — it won't disturb the
   // speedX/speedY/etc ops applyRainState() manages.

@@ -217,3 +217,29 @@ test('a night tint step re-tints what is on screen now and the rest as it comes 
   assert.equal(read('offBuilding.tints.length'), 1, 'buildings catch up too');
   assert.match(main, /if \(sprite\.__nightTintDirty && typeof applyDeferredNightTint === 'function'\) applyDeferredNightTint\(sprite\);/, 'the culling calls it');
 });
+
+// Norton 2026-12-05: the sky around the map is a gradient with cloud, by the hour and the weather.
+test('sky: a zenith-to-horizon gradient by the hour, greyer and darker and cloudier with the weather', () => {
+  const context = createWeatherContext(recordFor(6, 21));
+  const sky = (minutes, tier) => vm.runInContext(`getSkyVisualState(${minutes}, '${tier}')`, context);
+  const noon = sky(12 * 60 + 30, 'minimal');
+  assert.notEqual(noon.zenith, noon.horizon, 'never one flat colour');
+  assert.equal(noon.zenith, 0x3f72c2, 'the clear day\'s deep blue overhead at the sun\'s height');
+  assert.equal(noon.cloud, 0xffffff, 'white cloud at noon');
+  const sunset = sky(recordFor(6, 21).sunsetMinutes, 'minimal');
+  assert.equal(sunset.horizon, 0xe9756d, 'the coral horizon at sunset');
+  const blueOf = (c) => c & 0xff; const redOf = (c) => (c >> 16) & 0xff;
+  assert.ok(redOf(sunset.horizon) > blueOf(sunset.horizon), 'warm at the horizon');
+  const dusk = sky(recordFor(6, 21).sunsetMinutes + recordFor(6, 21).civilTwilightMinutes, 'minimal');
+  assert.ok(blueOf(dusk.zenith) > redOf(dusk.zenith), 'purple-blue dusk overhead');
+  // the weather: more cloud, greyer, darker
+  const luma = (c) => 0.299 * ((c >> 16) & 0xff) + 0.587 * ((c >> 8) & 0xff) + 0.114 * (c & 0xff);
+  const chroma = (c) => { const r = (c >> 16) & 0xff; const g = (c >> 8) & 0xff; const b = c & 0xff; return Math.max(r, g, b) - Math.min(r, g, b); };
+  const tiers = ['minimal', 'light', 'moderate', 'heavy', 'extreme'].map((tier) => sky(12 * 60 + 30, tier));
+  for (let i = 1; i < tiers.length; i++) {
+    assert.ok(tiers[i].cover > tiers[i - 1].cover, 'more cloud');
+    assert.ok(chroma(tiers[i].zenith) < chroma(tiers[i - 1].zenith), 'greyer');
+    assert.ok(luma(tiers[i].zenith) < luma(tiers[i - 1].zenith), 'darker');
+    assert.ok(tiers[i].drift > tiers[i - 1].drift, 'faster');
+  }
+});

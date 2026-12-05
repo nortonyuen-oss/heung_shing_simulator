@@ -1,3 +1,41 @@
+# Heung Shing Simulator v6.3.3 — 【香蕉你個芭樂】
+
+- 廣東話／台灣中文：【香蕉你個芭樂】
+- English: 【Banana Your Guava】
+- 日本語：【バナナ・ユア・グァバ】
+
+## 區域景觀延伸（二）：地圖外面有田、有村、有城市
+
+- **按區揀景觀**：外圍每邊睇嗰邊嘅鄰區（同區外連線一樣用真實地理），冇鄰區就用地圖本身嗰區。
+  - 元朗、天水圍：農田、魚塘、村屋。
+  - 上水：農地。
+  - 西貢、大嶼山、南丫島：郊野森林。
+  - 觀塘、油尖旺等市區：喺地圖後面延續市區。
+- **慢慢過渡**：貼住地圖邊嗰圈跟返地圖邊有嘅嘢（樓、樹、山），越出越似鄰區；同類景觀成片出現，唔會一格一格咁亂。
+- **農田同魚塘**：菜田、新苗、翻土同荒廢農地；魚塘有泥基圍同水面反光，有啲有打氧機水花。
+- **村屋**：丁屋，大啲嘅村有祠堂，多數沿路同沿路軌聚集。
+- **市區延續**：地圖遠邊嘅建築喺地圖後面延續，越出越矮，融入霧中；夜晚跟返原本嗰棟樓亮燈。只放喺遠邊，唔會擋住地圖。
+- **鐵路延伸**：地鐵、輕鐵嘅地面路軌去到地圖邊，會好似道路咁一路伸出去。
+
+## 修正
+
+- **道路**：延伸出外圍嘅道路唔再好似凸起嘅堤壩，改為平鋪喺地面。
+- **夜晚接縫**：外圍逐格對準地圖嘅暗度，亮燈道路旁邊唔再有一條光邊。
+- **夜晚暗層**：開咗唔同大細嘅地圖之後，夜晚「遠離城市燈光」嗰層唔會再成張地圖暗晒，有街燈嘅地方會照返光。
+- **鏡頭範圍**：鏡頭只可以喺地圖菱形入面郁，去到地圖邊或者角就停，唔會拖到好遠嘅空白位置。
+
+**台灣中文：** 地圖外圍有農田、村落與城市了。外圍每一側依照該側的鄰近地區（與區外連線相同，採用真實地理）決定景觀，沒有鄰區時使用地圖本身的地區：元朗、天水圍是農田、魚塭與村屋，上水是農地，西貢、大嶼山、南丫島是郊野森林，觀塘、油尖旺等市區則在地圖後方延續市區。緊貼地圖邊緣的部分延續地圖邊上的建築、樹木與山丘，越往外越像鄰區，同類景觀成片出現。農田有菜田、新苗、翻土與荒廢農地；魚塭有土堤與水面反光，部分有打氣機的水花；村落是丁屋，較大的村有祠堂，多沿道路與鐵路聚集；城市延續在遠側，越往外越矮，融入霧中，晚上跟著原本的大樓亮燈，不會擋住地圖。地鐵與輕鐵的地面軌道到達地圖邊緣時會一路延伸出去。修正：延伸到外圍的道路改為平鋪在地面，不再像突起的堤防；晚上外圍逐格對齊地圖的暗度，亮燈道路旁不再有亮邊；換成不同大小的地圖後，夜晚「遠離城市燈光」的暗層不再整張地圖全暗；鏡頭只能在地圖菱形範圍內移動，到地圖邊緣或角落就會停下。
+
+**English:** The land round the map now has farmland, villages and town. Each side shows what lies across it: the neighbouring district there (from real geography, as the region connections use), else the map's own. Yuen Long and Tin Shui Wai bring farmland, fish ponds and villages; Sheung Shui farmland; Sai Kung, Lantau and Lamma country forest; Kwun Tong, Yau Tsim Mong and the other urban districts carry the town on behind the map. Next to the map it carries on what the map's edge holds (its buildings, trees and hills) and turns into the neighbour further out, each kind of land in stretches rather than tile by tile. Farmland comes as vegetable beds, sprouts, ploughed ground and abandoned fields; fish ponds have earth bunds, a sheen and here and there an aerator's splash; villages are the game's village houses with an ancestral hall in the bigger ones, gathered along roads and railways; the town behind the map grows lower further out and fades into the haze, lit at night as the buildings it copies are, and never stands in front of the map. Metro and light rail track on the ground that reaches the map's edge runs on out. Fixes: roads running off the map lie flat instead of standing up like a causeway; at night the land round the map meets the map's darkness tile by tile, with no light band beside a lit road; after a map of another size, the countryside darkness at night no longer covers the whole map, lit streets included; the view stays over the map, stopping at its edges and corners instead of drifting off into empty space.
+
+**日本語:** マップの周りに田畑・村・街が広がりました。各辺の景観は、その先の隣接地区（地域接続と同じく実際の地理）で決まり、隣接地区がなければマップ自身の地区になります。元朗・天水圍は田畑・養魚池・村、上水は農地、西貢・大嶼山・南丫島は郊外の森、観塘・油尖旺などの市街地はマップの奥に街が続きます。マップのすぐ外は端にある建物・木・山を引き継ぎ、外へ行くほど隣接地区らしくなり、同じ種類の景観はまとまって現れます。田畑は菜園・新芽・耕した土・耕作放棄地、養魚池には土手と水面の照り返し、ところどころに曝気装置の水しぶき。村は丁屋で、大きな村には祠堂があり、道路や線路沿いに集まります。奥に続く街は外へ行くほど低くなって霞に溶け、夜は元の建物と同じく灯がともり、マップの手前には置かれません。マップの端に達した地下鉄・ライトレールの地上線路はそのまま外へ延びます。修正：マップの外へ延びる道路が土手のように浮き上がらず、地面に平らに敷かれるように。夜はマップの暗さと1マスずつそろい、明かりのついた道路の横に明るい帯が出なくなりました。別の大きさのマップに変えた後、夜の「街の明かりから遠い暗さ」がマップ全体を覆わなくなりました。視点はマップのひし形の中だけを動き、端や角で止まります。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.3.2 — 【香蕉你個芭樂】
 
 - 廣東話／台灣中文：【香蕉你個芭樂】

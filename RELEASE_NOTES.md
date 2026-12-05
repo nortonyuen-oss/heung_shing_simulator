@@ -1,3 +1,31 @@
+# Heung Shing Simulator v6.2.12 — 【天橋底下】
+
+- 廣東話／台灣中文：【天橋底下】
+- English: 【Under the Flyover】
+- 日本語：【高架の下で】
+
+## 電車站、地鐵站、碼頭、輕鐵站新站牌
+
+- **電車站牌**：跟電車真站牌，上面白底寫站名，下面電車綠底。一塊牌寫齊兩個方向：左邊東行、右邊西行，站號跟真電車咁編（東行單數由最西數起，西行雙數由最東數起，例如 01E／04W），中間係白色圓形入面嘅正面電車。南北走向嘅街用北行／南行。
+- **地鐵站牌**：紙皮石月台牆，中文粗體、下面英文。真港鐵站名用返真顏色（佐敦、金鐘、鑽石山、尖沙咀、中環、長沙灣、大窩口、油麻地、柴灣、太子、旺角、深水埗、灣仔、銅鑼灣、天后、鰂魚涌、炮台山共 17 個），其他站固定用一隻經典紙皮石色；深色磚白字，淺色磚黑字。牌下面顯示經過嘅地鐵綫顏色。
+- **碼頭牌匾**：舊碼頭牌匾款，米白底、深色框、黑色毛筆楷書（用系統楷體；冇楷體嘅手機會用明體），下面吊住「往 X」航線牌。
+- **輕鐵站牌**：深藍月台牌、黃色輕鐵車頭、明體站名，下面橙紅色帶寫途經路綫號碼。
+- **顯示**：同巴士站牌一樣，只喺交通模式、地圖放大到 1x 或以上先出；「設定 → 交通模式顯示站牌」一個開關管晒。撳站牌改名；拎住該種車站嘅路綫工具時撳站牌就揀站。
+- **車站用地名**：地鐵站、電車站、輕鐵站同碼頭唔再叫「地鐵站 3」，自動用所在地名（真實地圖用真實地名），碼頭加「碼頭」。同一個地方有兩三個站，就加（北）（南）或者（西）（東），好似真嘅大興（北）同大興（南）。改名時留空，就用返地名。舊存檔嘅預設名會改用地名；自己改過嘅名照用。
+- **輕鐵路綫號碼**：新綫按兩個總站嘅距離自動編號：短途 5 字頭（505 起）、中途 6 字頭（610 起）、長途 7 字頭（705 起），攞最細一個未用嘅號碼，唔會再撞號；畫完條綫之後號碼固定，之後延長都唔變。舊存檔裏面兩條同號嘅綫，會將撞號嗰條按長度重新編號。
+
+**台灣中文：** 交通模式中，電車站、地鐵站、碼頭與輕鐵站都有仿照真實款式的站牌。電車站牌上方白底站名、下方電車綠底，一塊牌寫齊兩個方向的站號（如 01E 東行／04W 西行），中間是正面電車；地鐵站牌是馬賽克磁磚月台牆，17 個真實港鐵站用真實顏色，其他車站固定一種經典顏色，下方顯示經過的路線顏色；碼頭用舊碼頭毛筆牌匾，下方掛「往 X」航線牌；輕鐵站牌是深藍月台牌與黃色車頭，紅帶上寫路線號碼。與公車站牌相同，只在交通模式放大到 1x 以上顯示，設定中一個開關控制全部；點站牌可改名，手持該路線工具時點站牌即可選站。車站自動使用所在地名，同一地點兩三個站加（北）（南）或（西）（東），改名留空即恢復地名，舊存檔的預設名稱也會改用地名。輕鐵路線號碼依總站距離分為 5、6、7 字頭（505、610、705 起），不再重複。
+
+**English:** Tram stops, metro stations, ferry piers and light rail stops get signs in Transport Mode, each in the style of the real thing. A tram stop's sign is white over tram green with both ways' stop codes (01E Eastbound, 04W Westbound, numbered as the real trams: eastbound odd from the west end, westbound even from the east end) and the tram head-on in a white disc. A metro station's is a mosaic platform wall in its own colour (the 17 real stations we know in their real colours, any other in a fixed colour of the same palette), with the colours of the lines that call underneath. A pier wears an old pier's brush-lettered plaque (the system's 楷書 font; phones without it use a 明體) with boards hung below for where its ferries sail. A light rail stop has the navy platform board with the yellow LRV and its route numbers on the vermilion band. Like the bus stop signs they show only in Transport Mode at 1x zoom or nearer, under the same Settings switch; click one to rename the station, or, with that kind's line tool, to pick it. Stations are named after where they stand instead of "Metro Station 3" (a pier adds "Pier"); two or three in one place get (North)/(South) or (West)/(East), and an empty name gives a station back its place's. Old saves' numbered names become place names; your own names stay. Light rail lines are numbered by their length, 5xx short, 6xx middling, 7xx long (from 505, 610 and 705), the lowest free number, never two the same, kept once the line is drawn; an old save's two lines with one number are told apart.
+
+**日本語:** 交通モードで、電停・地下鉄駅・埠頭・軽鉄駅にも本物を模した標識が付きました。電停は白地に停留所名、下が路面電車の緑で、両方向の停留所番号（01E 東行／04W 西行、実際の番号の付け方どおり）と正面向きの電車。地下鉄駅はモザイクタイルのホームの壁で、実在の17駅は本来の色（太子は紫、尖沙咀は黄、中環は赤）、他の駅は同じパレットの決まった色、下に停車する路線の色。埠頭は昔の埠頭の毛筆の扁額（システムの楷書体、ない端末は明朝体）と行き先の航路板。軽鉄駅は紺色のホーム標識と黄色い車両、朱色の帯に路線番号。バス停標識と同じく、交通モードで1x以上に拡大したときだけ表示され、設定の同じスイッチで切り替えます。クリックで駅名を変更、路線ツールを持っているときはその駅を選択。駅名は「地下鉄駅 3」ではなく所在地の地名になり（埠頭は「碼頭」付き）、同じ場所に2～3駅あれば（北）（南）や（西）（東）が付きます。空欄にすると地名に戻ります。古いセーブの番号付きの名前も地名に、自分で付けた名前はそのまま。軽鉄の路線番号は両端の距離で5・6・7番台（505・610・705から）、空いている最小の番号で重複しません。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.2.11 — 【天橋底下】
 
 - 廣東話／台灣中文：【天橋底下】

@@ -1,6 +1,6 @@
-# 香城模擬器 (Heung Shing Simulator) v6.2.11 — 【天橋底下】
+# 香城模擬器 (Heung Shing Simulator) v6.2.12 — 【天橋底下】
 
-香城模擬器 (Heung Shing Simulator) v6.2.11 — 【天橋底下】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
+香城模擬器 (Heung Shing Simulator) v6.2.12 — 【天橋底下】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
 
 Website and downloads: https://nortonyuen-oss.github.io/heung_shing_simulator/
 
@@ -9,6 +9,10 @@ Read public posts and replies on the website; sign in to GitHub to confirm a new
 post or reply. Website messages are tracked with the `website-feedback` issue label.
 
 ![The Heung Shing skyline at night, zoomed out: dense lights, the airport and the harbour](docs/assets/gameplay/nightSkyline.webp)
+
+## New in v6.2.12
+
+Tram stops, metro stations, ferry piers and light rail stops get signs of their own in Transport Mode, each in the style of the real thing. A tram stop's sign is white over tram green with both ways' stop codes (01E Eastbound, 04W Westbound, numbered as the real trams are) and the tram head-on in a white disc. A metro station's is a mosaic platform wall in the station's own colour, its name in bold over English: the 17 real stations we know wear their real colours (Prince Edward purple, Tsim Sha Tsui yellow, Central red), any other a fixed one of the same palette, with the colours of the lines that call underneath. A pier wears an old pier's plaque, brush-lettered on off-white in a dark frame, with small boards hung below for where its ferries sail. A light rail stop has the navy platform board with the yellow LRV, and its route numbers on the vermilion band below. They show as the bus stop signs do (in Transport Mode, at 1x zoom or nearer, one switch in Settings for all of them); click one to rename the station, or, with that kind's line tool, to pick it. Stations are now named after the place they stand in rather than "Metro Station 3": two or three in one place get (North)/(South) or (West)/(East), as the real 大興（北）and 大興（南）, and renaming one to an empty name gives it back its place's name. Light rail lines get proper route numbers by their length (5xx short, 6xx middling, 7xx long, from 505, 610 and 705), never two the same.
 
 ## New in v6.2.11
 

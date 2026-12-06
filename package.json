@@ -1,7 +1,7 @@
 {
   "name": "city-builder",
-  "version": "6.3.3",
-  "releaseTheme": "【香蕉你個芭樂】",
+  "version": "6.4.0",
+  "releaseTheme": "【上車】",
   "description": "Hong Kong city builder for desktop and browsers, with local and portable city saves",
   "author": "The City of Heung Shing",
   "repository": {
@@ -142,9 +142,9 @@
   },
   "license": "SEE LICENSE IN LICENSE",
   "releaseThemes": {
-    "zh-HK": "【香蕉你個芭樂】",
-    "zh-TW": "【香蕉你個芭樂】",
-    "en": "【Banana Your Guava】",
-    "ja": "【バナナ・ユア・グァバ】"
+    "zh-HK": "【上車】",
+    "zh-TW": "【上車】",
+    "en": "【All Aboard】",
+    "ja": "【ご乗車ください】"
   }
 }

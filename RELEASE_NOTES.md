@@ -1,3 +1,39 @@
+# Heung Shing Simulator v6.4.0 — 【上車】
+
+- 廣東話／台灣中文：【上車】
+- English: 【All Aboard】
+- 日本語：【ご乗車ください】
+
+## 買巴士：好似 OpenTTD 咁，睇住架車揀
+
+- **購買清單**：車廠「買巴士」改成 OpenTTD 式清單。每款車有縮圖，揀咗嗰款喺右邊放大，撳個圖可以轉方向睇。列出價錢、載客量、最高速度、每月載客上限、營運成本、車身（米／層／軸）同車隊現有幾多部；可以按設計、最平、載客最多或者最快排序。
+- **路線加車**：路線卡「＋加車…」會打開同一張清單，頂部寫住派往邊條路線；喺度買嘅車即刻出車，嗰條路線之後預設用呢款。
+- **十款巴士**，每款有自己嘅載客量、速度、價錢同營運成本：
+  - 九巴雙層巴士：70 人、70 km/h、$280
+  - 城巴特快巴士：45 人、88 km/h、$210
+  - 新巴雙層巴士：80 人、67 km/h、$260
+  - 九巴舊款雙層巴士、中巴舊款雙層巴士：10 米兩軸，60 人、60 km/h、$150；平，但細、慢、多維修
+  - 九巴紅白雙層巴士：80 人、67 km/h、$250
+  - 中巴空調巴士（白）、中巴空調巴士（米藍）：75 人、70 km/h、$270
+  - 龍運機場巴士：50 人、84 km/h、$320，最快
+  - 新巴新款雙層巴士：85 人、74 km/h、$320，載客最多
+  - 中巴舊款同中巴空調（米藍）各有兩款車身，每部車隨機一款。
+- **每部車跟自己款式**：公司巴士喺路上用返自己款式嘅樣（以前唔理款式，九巴同城巴輪流出），載客量同速度跟款式；路線載客量按每部車自己嘅款式計。舊存檔入面嘅標準巴士會變九巴樣，特快巴士變城巴樣。
+- **車燈**：新巴士夜晚有車頭燈同車尾燈；巴士唔再開車廂光管。
+- **巴士資料**：「車型」改為顯示車款名（以前出咗程式入面嘅代號），另外加咗載客量同最高速度。
+
+**台灣中文：** 買公車改成像 OpenTTD 一樣，看著車子挑。車廠的「買巴士」改為 OpenTTD 式清單：每款車都有縮圖，選中的那款在右邊放大，點圖片可以轉方向看；列出價格、載客量、最高速度、每月載客上限、營運成本、車身（公尺／層／軸）與車隊現有數量，可以依設計、最便宜、載客最多或最快排序。路線卡的「＋加車…」會開啟同一份清單，上方註明派往哪條路線，在這裡買的車立刻出車，該路線之後預設用這款。共十款公車，各有載客量、速度、價格與營運成本：九巴雙層、城巴特快、新巴雙層、九巴舊款與中巴舊款（10 公尺兩軸，便宜但小、慢、常要維修）、九巴紅白雙層、中巴空調（白）與中巴空調（米藍）、龍運機場巴士（最快）、新巴新款雙層（載客最多）；中巴舊款與中巴空調（米藍）各有兩款車身，每輛車隨機一款。公司的公車在路上以自己的款式出現（以前不分款式，九巴與城巴輪流），載客量與速度也依款式；舊存檔裡的標準公車會變成九巴的樣子，特快公車變成城巴的樣子。新公車晚上有頭燈與尾燈；公車不再開車廂燈管。公車資料的「車型」改為顯示車款名稱，並加上載客量與最高速度。
+
+**English:** Buying buses works like OpenTTD now: you choose by looking at them. The depot's Buy tab is an OpenTTD-style list with a picture of every design; the one you pick shows large on the right, and clicking it turns the bus round. It lists the price, capacity, top speed, riders a month at most, running cost, the body (length, decks, axles) and how many you already run, sorted by design, cheapest, most riders or fastest. A route's "+ Bus…" opens the same list for that route: a bus bought there goes straight into service, and the route takes that design from then on. Ten designs, each with its own capacity, speed, price and running cost: the KMB double-decker, the Citybus express, the NWFB double-decker, the KMB and CMB classics (10 m two-axles: cheap, but small, slow and often in the workshop), the KMB cream-and-red, the CMB air-cons in white and in cream, the Long Win Airbus (the fastest) and the NWFB new double-decker (the most riders); the CMB classic and the cream CMB air-con come in two liveries, each bus one of them. The company's buses now look like their own design on the road (before, KMB and Citybus pictures took turns whatever the bus), with its capacity and speed, and a route's capacity counts each bus by its design; in old saves the standard buses take the KMB look and the express ones Citybus's. The new buses have head and tail lamps at night, and no bus lights interior tubes any more. The bus inspector names the design (it showed an internal code) and adds capacity and top speed.
+
+**日本語:** バスの購入が OpenTTD 風になり、見た目で選べるようになりました。車庫の「バス購入」は OpenTTD 風の一覧になり、各デザインに縮小画像付き。選んだ車種は右側に大きく表示され、クリックで向きを変えられます。価格・定員・最高速度・月間乗客上限・運行費・車体（全長／階数／軸数）・保有台数を表示し、デザイン順・安い順・定員の多い順・速い順に並べ替えられます。路線カードの「＋増車…」は同じ一覧をその路線向けに開き、ここで買ったバスはすぐ運行を始め、その路線の標準車種になります。全10車種、それぞれ定員・速度・価格・運行費が異なります：九巴二階建て、城巴急行、新巴二階建て、九巴旧型と中巴旧型（全長10mの2軸車、安いが小さく遅く整備がかさむ）、九巴赤白二階建て、中巴冷房バス（白）と（クリーム）、龍運エアポートバス（最速）、新巴新型二階建て（定員最多）。中巴旧型と中巴冷房（クリーム）は塗装が2種類あり、車ごとにどちらか。会社のバスは道路でも自分の車種の姿で走り（以前は車種に関係なく九巴と城巴の絵が交互）、定員と速度も車種どおり、路線の輸送力も車ごとの車種で計算します。古いセーブでは標準バスが九巴、急行バスが城巴の姿になります。新しいバスは夜にヘッドライトとテールライトが点き、バスの車内蛍光灯は点かなくなりました。バス情報の「車種」は車種名を表示し（以前は内部コード）、定員と最高速度も表示します。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.3.3 — 【香蕉你個芭樂】
 
 - 廣東話／台灣中文：【香蕉你個芭樂】

@@ -306,6 +306,7 @@ const SITE_FEATURE_LIST = {
 // ── Changelog ─────────────────────────────────────────────────────────────────
 const SITE_CHANGELOG = {
   "zh-HK": [
+    {"version":"v6.4.0","date":"2026-12-06","dateLabel":"2026年12月6日","title":"上車","items":["車廠「買巴士」改成 OpenTTD 式清單：每款車有縮圖，揀咗嗰款喺右邊放大，撳圖轉方向睇；列出價錢、載客量、最高速度、每月載客上限、營運成本、車身同車隊現有幾多部，可以排序。", "路線卡「＋加車…」打開同一張清單，寫住派往邊條路線；買咗即刻出車，條路線之後預設用呢款。", "十款巴士，各有載客量、速度、價錢同營運成本：九巴雙層、城巴特快、新巴雙層、九巴舊款同中巴舊款（平但細、慢）、九巴紅白、中巴空調白同米藍、龍運機場巴士（最快）、新巴新款（載客最多）；中巴舊款同中巴空調米藍各有兩款車身。", "公司巴士喺路上用返自己款式嘅樣，載客量同速度跟款式；新巴士夜晚有車頭燈同車尾燈，巴士唔再開車廂光管；巴士資料顯示車款名、載客量同最高速度。"]},
     {"version":"v6.3.3","date":"2026-12-06","dateLabel":"2026年12月6日","title":"香蕉你個芭樂","items":["地圖外圍按鄰區揀景觀：元朗、天水圍出農田、魚塘同村屋，上水出農地，西貢、大嶼山、南丫島出郊野，觀塘、油尖旺等市區喺地圖後面延續市區；貼住地圖邊跟返地圖邊有嘅嘢，越出越似鄰區。","農田有菜田、新苗、翻土同荒廢農地；魚塘有泥基圍同反光；村屋係丁屋，大啲嘅村有祠堂，沿路同路軌聚集；延續嘅市區越出越矮、融入霧中，夜晚跟原本嗰棟樓亮燈。","地鐵、輕鐵地面路軌去到地圖邊會一路伸出去；延伸出外圍嘅道路改為平鋪，唔再好似凸起嘅堤壩。","鏡頭只可以喺地圖菱形入面郁，去到邊同角就停；夜晚外圍逐格對準地圖暗度；換咗地圖大細之後夜晚唔會再成張地圖暗晒。"]},
     {"version":"v6.3.2","date":"2026-12-05","dateLabel":"2026年12月5日","title":"香蕉你個芭樂","items":["夜晚地圖外圍跟住地圖一齊變暗：冇燈嘅郊區（例如元朗）夜晚差唔多全黑，但外圍地帶、近邊嘅樹同遠景之前仲係光嘅。而家外圍貼住地圖邊用同一個暗度，再慢慢過渡到郊野嘅全暗；近邊嘅樹同遠山變成夜空前面嘅黑影，天空唔變。"]},
     {"version":"v6.3.1","date":"2026-12-05","dateLabel":"2026年12月5日","title":"香蕉你個芭樂","items":["地圖唔再浮喺半空：四邊加咗一圈 16 格嘅「區域景觀延伸」，唔可以起嘢、唔參與模擬，按地圖邊延伸海、草地同樹林；直衝出地圖嘅道路（「往元朗」嗰啲）會一直延伸出去。","地圖背面企住遠景：近景樹林、中景山同電塔、遠山，海邊係海岸小島；維港一帶嘅地區喺海對岸見到天際線，夜晚亮燈。","一切慢慢過渡：外圍由地圖邊嘅深淺同樹木密度開始，越出越多霧，最後融入地平線色；天空同雲都跟等角方向，日落、夜晚、落雨、打風跟住變。近邊凸起地形嘅岩石切面改成草坡。","慳資源：地圖填滿畫面時唔畫，樹按區塊先至建立；網頁版相容模式同香港全境模式冇呢層。"]},
@@ -720,6 +721,7 @@ const SITE_CHANGELOG = {
 // title/items text.
 const SITE_CHANGELOG_TRANSLATIONS = {
   "zh-TW": {
+    "v6.4.0": {"title":"上車","items":["車廠的「買巴士」改為 OpenTTD 式清單：每款車都有縮圖，選中的在右邊放大，點圖片轉方向看；列出價格、載客量、最高速度、每月載客上限、營運成本、車身與車隊現有數量，可以排序。", "路線卡的「＋加車…」開啟同一份清單並註明派往哪條路線；買了立刻出車，該路線之後預設用這款。", "十款公車，各有載客量、速度、價格與營運成本：九巴雙層、城巴特快、新巴雙層、九巴舊款與中巴舊款（便宜但小、慢）、九巴紅白、中巴空調白與米藍、龍運機場巴士（最快）、新巴新款（載客最多）；中巴舊款與中巴空調米藍各有兩款車身。", "公司的公車在路上以自己的款式出現，載客量與速度也依款式；新公車晚上有頭燈與尾燈，公車不再開車廂燈管；公車資料顯示車款名稱、載客量與最高速度。"]},
     "v6.3.3": {"title":"香蕉你個芭樂","items":["地圖外圍依鄰近地區決定景觀：元朗、天水圍是農田、魚塭與村屋，上水是農地，西貢、大嶼山、南丫島是郊野，觀塘、油尖旺等市區在地圖後方延續市區；緊貼地圖邊緣的部分延續邊上的景物，越往外越像鄰區。","農田有菜田、新苗、翻土與荒廢農地；魚塭有土堤與反光；村落是丁屋，較大的村有祠堂，沿道路與鐵路聚集；延續的市區越往外越矮、融入霧中，晚上跟著原本的大樓亮燈。","地鐵、輕鐵的地面軌道到達地圖邊緣會一路延伸出去；延伸到外圍的道路改為平鋪，不再像突起的堤防。","鏡頭只能在地圖菱形範圍內移動，到邊緣與角落就停下；晚上外圍逐格對齊地圖的暗度；換成不同大小的地圖後，夜晚不再整張地圖全暗。"]},
     "v6.3.2": {"title":"香蕉你個芭樂","items":["夜晚地圖外圍跟著地圖一起變暗：沒有燈光的郊區（例如元朗）夜晚幾乎全黑，但外圍地帶、近側的樹與遠景之前仍然是亮的。現在外圍緊貼地圖邊緣使用相同的暗度，再慢慢過渡到郊野的全暗；近側的樹與遠山成為夜空前的剪影，天空不變。"]},
     "v6.3.1": {"title":"香蕉你個芭樂","items":["地圖不再懸在半空：四周加上一圈 16 格的「區域景觀延伸」，不能建造、不參與模擬，依地圖邊緣延伸海、草地與樹林；直通地圖外的道路（「往元朗」那些）會一路延伸出去。","地圖後方立著遠景：近景樹林、中景山丘與電塔、遠山，海邊是海岸小島；維港一帶的地區在對岸看得到天際線，晚上亮燈。","一切慢慢過渡：外圍從地圖邊緣的深淺與樹木密度開始，越往外霧越濃，最後融入地平線的顏色；天空與雲也順著等角方向，隨日落、夜晚、下雨、颱風變化。近側隆起地形的岩石切面改為草坡。","節省資源：地圖填滿畫面時不繪製，樹木按區塊才建立；網頁版相容模式與香港全境模式沒有這一層。"]},
@@ -1127,6 +1129,7 @@ const SITE_CHANGELOG_TRANSLATIONS = {
     ] },
   },
   en: {
+    "v6.4.0": {"title":"All Aboard","items":["The depot's Buy tab is an OpenTTD-style list with a picture of every design; the one you pick shows large (click it to turn it round) with its price, capacity, top speed, riders a month, running cost, body and how many you run, sorted as you like.", "A route's \"+ Bus…\" opens the same list for that route: the bus goes straight into service, and the route takes that design from then on.", "Ten designs with their own capacity, speed, price and running cost: the KMB double-decker, the Citybus express, the NWFB double-decker, the KMB and CMB classics (cheap but small and slow), the KMB cream-and-red, the CMB air-cons in white and in cream, the Long Win Airbus (the fastest) and the NWFB new double-decker (the most riders); the CMB classic and the cream air-con come in two liveries.", "The company's buses wear their own design on the road, with its capacity and speed; the new buses have head and tail lamps at night and no bus lights interior tubes any more; the bus inspector names the design and shows capacity and top speed."]},
     "v6.3.3": {"title":"Banana Your Guava","items":["The land round the map shows what lies across each side: farmland, fish ponds and villages past Yuen Long and Tin Shui Wai, farmland past Sheung Shui, country forest past Sai Kung, Lantau and Lamma, and the town carried on behind the map in Kwun Tong, Yau Tsim Mong and the other urban districts; next to the map it carries on what the map's edge holds.","Farmland as vegetable beds, sprouts, ploughed ground and abandoned fields; fish ponds with earth bunds and a sheen; villages of village houses, an ancestral hall in the bigger ones, gathered along roads and railways; the town behind the map growing lower into the haze, lit at night like the buildings it copies.","Metro and light rail track on the ground runs on past the map's edge; roads running off the map lie flat instead of standing up like a causeway.","The view stays over the map, stopping at its edges and corners; at night the land round the map meets the map's darkness tile by tile; after a map of another size the night no longer darkens the whole map."]},
     "v6.3.2": {"title":"Banana Your Guava","items":["At night the ring round the map darkens with it: unlit countryside (Yuen Long, say) goes almost black after dark, but the ring, the trees along the near edges and the far scenery stayed light. The ring now starts as dark as the map's edge beside it and eases into full countryside dark; the near trees and far hills turn to silhouettes against the night sky, which is unchanged."]},
     "v6.3.1": {"title":"Banana Your Guava","items":["The map no longer floats in the air: a ring 16 tiles wide runs round it, not built on and not simulated, carrying on the map's sea, grass and forest; every road that runs off the map (the \"to Yuen Long\" exits) runs on across it.","Scenery stands behind the map: a near canopy, hills with pylons and a far range, a coast with islands by the sea, and in the harbour districts the skyline across the water, lit at night.","Everything grades in: the ring starts as dark and as wooded as the map beside it and thickens into fog toward the horizon's colour; the sky and its cloud follow the isometric world, through sunset, night, rain and typhoons. Raised ground at the near edges now slopes down in grass instead of a rock cut.","Light on resources: nothing is drawn while the map fills the view and trees are made a chunk at a time; the browser version's compatibility mode and the whole-territory world have none of it."]},
@@ -1534,6 +1537,7 @@ const SITE_CHANGELOG_TRANSLATIONS = {
     ] },
   },
   ja: {
+    "v6.4.0": {"title":"ご乗車ください","items":["車庫の「バス購入」が OpenTTD 風の一覧に。各車種に縮小画像があり、選んだ車種は右に大きく表示（クリックで向きを変更）。価格・定員・最高速度・月間乗客上限・運行費・車体・保有台数を表示し、並べ替えもできます。", "路線カードの「＋増車…」は同じ一覧をその路線向けに開きます。購入したバスはすぐ運行し、その路線の標準車種になります。", "全10車種、定員・速度・価格・運行費はそれぞれ異なります：九巴二階建て、城巴急行、新巴二階建て、九巴旧型と中巴旧型（安いが小さく遅い）、九巴赤白、中巴冷房バス白とクリーム、龍運エアポートバス（最速）、新巴新型（定員最多）。中巴旧型と中巴冷房クリームは塗装が2種類。", "会社のバスは道路でも自分の車種の姿で走り、定員と速度も車種どおり。新しいバスは夜にヘッドライトとテールライトが点き、車内蛍光灯は点かなくなりました。バス情報に車種名・定員・最高速度を表示。"]},
     "v6.3.3": {"title":"バナナ・ユア・グァバ","items":["マップの周りの景観は各辺の隣接地区で決まります：元朗・天水圍の先は田畑・養魚池・村、上水の先は農地、西貢・大嶼山・南丫島の先は郊外の森、観塘・油尖旺などの市街地ではマップの奥に街が続きます。マップのすぐ外は端にあるものを引き継ぎます。","田畑は菜園・新芽・耕した土・耕作放棄地、養魚池には土手と照り返し。村は丁屋で、大きな村には祠堂があり、道路や線路沿いに集まります。奥の街は外へ行くほど低く霞に溶け、夜は元の建物と同じく灯がともります。","地上の地下鉄・ライトレールの線路はマップの端から外へ延びます。外へ延びる道路は土手のように浮かず、平らに敷かれます。","視点はマップのひし形の中だけを動き、端や角で止まります。夜はマップの暗さと1マスずつそろい、別の大きさのマップに変えた後も夜にマップ全体が暗くなりません。"]},
     "v6.3.2": {"title":"バナナ・ユア・グァバ","items":["夜、マップの周辺景観もマップと一緒に暗くなるようになりました：明かりのない郊外（元朗など）は夜になるとほぼ真っ暗ですが、周辺の地帯・手前の木・遠景は明るいままでした。周辺はマップの端と同じ暗さから始まり、郊外の暗さへなめらかにつながります。手前の木と遠い山は夜空を背にしたシルエットに。空はそのままです。"]},
     "v6.3.1": {"title":"バナナ・ユア・グァバ","items":["マップが宙に浮かなくなりました：周囲に幅16マスの「周辺景観」を追加（建設不可・シミュレーション対象外）。マップの端に合わせて海・草地・森が続き、マップの外へ抜ける道路（「元朗方面」など）はそのまま延びていきます。","マップの奥には遠景：手前の森、鉄塔の立つ丘、遠い山並み、海側には島の浮かぶ海岸。ビクトリア・ハーバー周辺の地区では対岸に摩天楼が見え、夜は灯がともります。","すべてがなめらかにつながります：周辺はマップの端と同じ濃さ・木の多さから始まり、外へ行くほど霞んで地平線の色に溶け込みます。空と雲も等角の向きに合わせ、夕焼け・夜・雨・台風で変化。手前の端の盛り上がった地形は岩の断面から草の斜面に。","軽い負荷：マップが画面を埋めているときは描画せず、木は区画ごとに必要なときだけ作成。ブラウザー版の互換モードと香港全域モードでは表示されません。"]},
@@ -1966,8 +1970,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城模擬器",
       title: "香城模擬器",
-      versionBadge: "v6.3.3 — 【香蕉你個芭樂】",
-      versionDesc: "6.3.3【香蕉你個芭樂】：地圖外圍按鄰區出農田魚塘、村屋或者延續落去嘅市區，慢慢融入霧中，唔再浮喺半空；中文分開香港中文同台灣中文，台灣版全部用台灣講法重寫；遊戲預設跟你部機嘅語言。仲有天橋、懸索橋、各款站牌同跟住時間天氣變色嘅天空雲彩。",
+      versionBadge: "v6.4.0 — 【上車】",
+      versionDesc: "6.4.0【上車】：買巴士好似 OpenTTD 咁睇住縮圖揀，十款巴士（九巴、城巴、新巴、中巴、龍運機場巴士，新舊款都有）各有載客量、速度同價錢，路上用返自己款式，夜晚亮車頭車尾燈。仲有地圖外圍按鄰區出農田魚塘、村屋或者延續落去嘅市區；中文分開香港中文同台灣中文；天橋、懸索橋、各款站牌同跟住時間天氣變色嘅天空雲彩。",
       lede: "一款向 SimCity 2000 致敬、以香港城市生活為靈感嘅城市建設遊戲。起街道、規劃社區、經營自己嘅香城巴士公司、處理議會同天氣，再睇住一座有性格嘅香城慢慢成長。",
       freeLabel: "完全免費 · 瀏覽器 + macOS + Windows · 本機存檔",
       downloadBtn: "【免費下載】",
@@ -2080,8 +2084,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城模擬器",
       title: "香城模擬器",
-      versionBadge: "v6.3.3 — 【香蕉你個芭樂】",
-      versionDesc: "6.3.3【香蕉你個芭樂】：地圖外圍依鄰區出現農田魚塭、村落或延續的市區，慢慢融入霧中，不再懸在半空；中文分為香港中文與台灣中文，台灣版全部以台灣用語重新在地化；遊戲預設跟隨裝置的語言。還有天橋、懸索橋、各式站牌與隨時間天氣變色的天空雲彩。",
+      versionBadge: "v6.4.0 — 【上車】",
+      versionDesc: "6.4.0【上車】：買公車像 OpenTTD 一樣看著縮圖挑，十款公車（九巴、城巴、新巴、中巴、龍運機場巴士，新舊款都有）各有載客量、速度與價格，路上以自己的款式出現，晚上亮頭燈尾燈。還有地圖外圍依鄰區出現農田魚塭、村落或延續的市區；中文分為香港中文與台灣中文；天橋、懸索橋、各式站牌與隨時間天氣變色的天空雲彩。",
       lede: "一款向 SimCity 2000 致敬、以香港城市生活為靈感的城市建設遊戲。興建街道、規劃社區、經營自己的香城公車公司、處理議會與天氣，看著一座有個性的香城慢慢成長。",
       freeLabel: "完全免費 · 瀏覽器 + macOS + Windows · 本機存檔",
       downloadBtn: "【免費下載】",
@@ -2194,8 +2198,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "Heung Shing Simulator",
       title: "Heung Shing Simulator",
-      versionBadge: "v6.3.3 — 【Banana Your Guava】",
-      versionDesc: "6.3.3 【Banana Your Guava】: the map no longer floats - farmland, fish ponds, villages or the town run on round it, each side as the district across it, and fade into the haze. Chinese now comes as Hong Kong Chinese and Taiwan Chinese, the Taiwan version localised throughout in Taiwan's own idiom, and the game starts in your device's language. Plus flyovers, suspension bridges, station signs and a sky of colour and cloud.",
+      versionBadge: "v6.4.0 — 【All Aboard】",
+      versionDesc: "6.4.0 【All Aboard】: buy buses as in OpenTTD, choosing by their pictures - ten designs (KMB, Citybus, NWFB, CMB and the Long Win Airbus, old and new) with their own capacity, speed and price, each wearing its own look on the road and lit front and back at night. Plus the land round the map as the district across each side, Chinese as Hong Kong Chinese and Taiwan Chinese, flyovers, suspension bridges, station signs and a sky of colour and cloud.",
       lede: "A city-building game inspired by Hong Kong life and made in tribute to SimCity 2000. Build streets, shape neighbourhoods, run your own Heung Shing Bus Company, navigate council politics and weather, then watch a city with real personality grow.",
       freeLabel: "Completely free · Browser + macOS + Windows · Local saves",
       downloadBtn: "【Free Download】",
@@ -2309,8 +2313,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城シミュレーター",
       title: "香城シミュレーター",
-      versionBadge: "v6.3.3 — 【バナナ・ユア・グァバ】",
-      versionDesc: "6.3.3【バナナ・ユア・グァバ】：マップの周りに、隣接地区に合わせて田畑・養魚池・村や街が続き、霞の中へ溶け込みます。中国語を香港中国語と台湾中国語に分け、台湾版は台湾の言い回しで全面ローカライズ。ゲームは端末の言語で始まります。高架道路・吊り橋・駅の標識・色づく空と雲も。",
+      versionBadge: "v6.4.0 — 【ご乗車ください】",
+      versionDesc: "6.4.0【ご乗車ください】：バスは OpenTTD 風に縮小画像を見て選べます。全10車種（九巴・城巴・新巴・中巴・龍運エアポートバス、新旧とも）はそれぞれ定員・速度・価格が異なり、道路でも自分の姿で走り、夜はライトが点きます。マップ周りの隣接地区の景観、香港中国語と台湾中国語、高架道路・吊り橋・駅の標識・色づく空と雲も。",
       lede: "香港の都市生活から着想を得た、SimCity 2000へのオマージュとなる都市建設ゲーム。道路を築き、地区を計画し、自分だけの香城バス会社を経営し、議会や天候に向き合いながら、個性ある香城の成長を見守ります。",
       freeLabel: "完全無料 · ブラウザー + macOS + Windows · ローカルセーブ",
       downloadBtn: "【無料ダウンロード】",

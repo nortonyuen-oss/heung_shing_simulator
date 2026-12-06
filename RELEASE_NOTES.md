@@ -1,3 +1,27 @@
+# Heung Shing Simulator v6.4.1 — 【上車】
+
+- 廣東話／台灣中文：【上車】
+- English: 【All Aboard】
+- 日本語：【ご乗車ください】
+
+## 巴士比例：喺路上唔再瘦長
+
+- **跟九巴比例**：九巴紅白雙層巴士、新巴雙層巴士、龍運機場巴士、中巴空調巴士（白）同中巴空調巴士（米藍）原本跟真車比例畫，喺路上同九巴雙層巴士擺埋一齊顯得太瘦太長。而家車身長度、車頭闊度同車高都跟返九巴雙層巴士；九巴紅白同新巴嘅車頭再窄少少。
+- **維持原樣**：新巴新款、九巴舊款同中巴舊款唔變。
+- **車燈**：改咗比例嘅巴士，車頭燈同車尾燈跟新車身重新擺位。
+
+**台灣中文：** 公車比例：在路上不再又瘦又長。九巴紅白、新巴雙層、龍運機場巴士、中巴空調（白）與中巴空調（米藍）原本照真車比例繪製，在路上和九巴雙層並排時顯得太瘦太長；現在車身長度、車頭寬度與車高都比照九巴雙層，九巴紅白與新巴的車頭再窄一點。新巴新款、九巴舊款與中巴舊款維持原樣。改了比例的公車，頭燈與尾燈也跟著新車身重新定位。
+
+**English:** Bus proportions: no more thin, long buses on the road. The KMB cream-and-red, the NWFB double-decker, the Long Win Airbus and the CMB air-cons in white and in cream were drawn to a real bus's proportions, and beside the KMB double-decker on the road they looked too thin and long. Their length, width and height now match the KMB double-decker's, with the cream-and-red and the NWFB a little narrower again. The NWFB new double-decker and the KMB and CMB classics are unchanged. The reshaped buses' head and tail lamps are set to their new bodies.
+
+**日本語:** バスの比率：道路で細長く見えなくなりました。九巴赤白・新巴二階建て・龍運エアポートバス・中巴冷房バス（白）と（クリーム）は実車の比率で描かれていたため、道路で九巴二階建ての隣に並ぶと細長すぎました。全長・車幅・車高を九巴二階建てに合わせ、九巴赤白と新巴は車幅をさらに少し細くしています。新巴新型・九巴旧型・中巴旧型は変更なし。比率を変えたバスはヘッドライトとテールライトも新しい車体に合わせて配置し直しました。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.4.0 — 【上車】
 
 - 廣東話／台灣中文：【上車】

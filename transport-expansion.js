@@ -76,6 +76,11 @@ const TRANSPORT_DEFAULT_VEHICLE_CLASS_ID = 'standard_double_decker';
 // genuinely drives ~20k tiles/month), keeping running costs a small fraction
 // of peak revenue so the strategic risk is ridership falling short, not
 // fixed costs - see docs/transport-ttd-spec.md §9.
+// 2026-12-06 (Norton: 買巴士參考 OpenTTD，揀嘅時候顯示巴士縮圖，按設計揀): each class is one
+// design - its own picture (skin = a traffic model in traffic-visuals.js, drawn for every bus
+// of the class) and its own figures in the depot's buying list. lengthMetres/decks/axles are
+// shown there only; topSpeed in km/h is TRANSPORT_BASE_SPEED_KMH x speedFactor.
+const TRANSPORT_BASE_SPEED_KMH = 70;
 const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
   standard_double_decker: Object.freeze({
     id: 'standard_double_decker',
@@ -86,6 +91,9 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
     monthlyRidershipCap: 4200,
     monthlyUpkeep: 3,
     tileRunningCost: 0.0001,
+    lengthMetres: 12,
+    decks: 2,
+    axles: 3,
   }),
   express_single_deck: Object.freeze({
     id: 'express_single_deck',
@@ -96,8 +104,156 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
     monthlyRidershipCap: 2700,
     monthlyUpkeep: 3,
     tileRunningCost: 0.0001,
+    lengthMetres: 12,
+    decks: 2,
+    axles: 3,
+  }),
+  // 新巴 1998 livery (scripts/source-art/buses): more riders than the KMB design for less, but a
+  // little slower and dearer to keep on the road.
+  triaxle_double_decker: Object.freeze({
+    id: 'triaxle_double_decker',
+    skin: 'bus_nwfb',
+    capacity: 80,
+    speedFactor: 0.95,
+    purchasePrice: 260,
+    monthlyRidershipCap: 4800,
+    monthlyUpkeep: 4,
+    tileRunningCost: 0.00012,
+    lengthMetres: 12,
+    decks: 2,
+    axles: 3,
+  }),
+  // the older designs: cheap to buy, small, slow and dear to keep going
+  kmb_classic_double_decker: Object.freeze({
+    id: 'kmb_classic_double_decker',
+    skin: 'bus_kmb_classic',
+    capacity: 60,
+    speedFactor: 0.85,
+    purchasePrice: 150,
+    monthlyRidershipCap: 3600,
+    monthlyUpkeep: 4,
+    tileRunningCost: 0.00014,
+    lengthMetres: 10,
+    decks: 2,
+    axles: 2,
+  }),
+  cmb_classic_double_decker: Object.freeze({
+    id: 'cmb_classic_double_decker',
+    skin: 'bus_cmb_classic_a',
+    skins: Object.freeze(['bus_cmb_classic_a', 'bus_cmb_classic_b']),
+    capacity: 60,
+    speedFactor: 0.85,
+    purchasePrice: 150,
+    monthlyRidershipCap: 3600,
+    monthlyUpkeep: 4,
+    tileRunningCost: 0.00014,
+    lengthMetres: 10,
+    decks: 2,
+    axles: 2,
+  }),
+  kmb_cream_red_double_decker: Object.freeze({
+    id: 'kmb_cream_red_double_decker',
+    skin: 'bus_kmb_triaxle',
+    capacity: 80,
+    speedFactor: 0.95,
+    purchasePrice: 250,
+    monthlyRidershipCap: 4800,
+    monthlyUpkeep: 4,
+    tileRunningCost: 0.00012,
+    lengthMetres: 12,
+    decks: 2,
+    axles: 3,
+  }),
+  cmb_aircon_white: Object.freeze({
+    id: 'cmb_aircon_white',
+    skin: 'bus_cmb_aircon_white',
+    capacity: 75,
+    speedFactor: 1.0,
+    purchasePrice: 270,
+    monthlyRidershipCap: 4500,
+    monthlyUpkeep: 3.5,
+    tileRunningCost: 0.00011,
+    lengthMetres: 12,
+    decks: 2,
+    axles: 3,
+  }),
+  cmb_aircon_cream: Object.freeze({
+    id: 'cmb_aircon_cream',
+    skin: 'bus_cmb_aircon_cream_a',
+    skins: Object.freeze(['bus_cmb_aircon_cream_a', 'bus_cmb_aircon_cream_b']),
+    capacity: 75,
+    speedFactor: 1.0,
+    purchasePrice: 270,
+    monthlyRidershipCap: 4500,
+    monthlyUpkeep: 3.5,
+    tileRunningCost: 0.00011,
+    lengthMetres: 12,
+    decks: 2,
+    axles: 3,
+  }),
+  // luggage racks for seats: fewer riders, the fastest double-decker
+  airport_express: Object.freeze({
+    id: 'airport_express',
+    skin: 'bus_lwb_airbus',
+    capacity: 50,
+    speedFactor: 1.2,
+    purchasePrice: 320,
+    monthlyRidershipCap: 3000,
+    monthlyUpkeep: 4,
+    tileRunningCost: 0.00013,
+    lengthMetres: 12,
+    decks: 2,
+    axles: 3,
+  }),
+  // the newest: the most riders and quick, the dearest
+  nwfb_modern_double_decker: Object.freeze({
+    id: 'nwfb_modern_double_decker',
+    skin: 'bus_nwfb_modern',
+    capacity: 85,
+    speedFactor: 1.05,
+    purchasePrice: 320,
+    monthlyRidershipCap: 5100,
+    monthlyUpkeep: 3,
+    tileRunningCost: 0.0001,
+    lengthMetres: 12,
+    decks: 2,
+    axles: 3,
   }),
 });
+
+// A design's liveries: most have one; a design drawn in two (skins) runs both, each bus keeping its own.
+function getTransportVehicleClassSkins(vehicleClass) {
+  return Array.isArray(vehicleClass?.skins) && vehicleClass.skins.length ? vehicleClass.skins : [vehicleClass?.skin].filter(Boolean);
+}
+
+function getTransportVehicleSkin(vehicle) {
+  const skins = getTransportVehicleClassSkins(getTransportVehicleClass(vehicle?.classId));
+  if (skins.length <= 1) return skins[0] || null;
+  let hash = 0;
+  for (const ch of String(vehicle?.id || '')) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return skins[hash % skins.length];
+}
+
+function getTransportVehicleClassTopSpeed(vehicleClass) {
+  return Math.round(TRANSPORT_BASE_SPEED_KMH * (Number(vehicleClass?.speedFactor) || 1));
+}
+
+// A month's running cost at the usual mileage (TRANSPORT_ESTIMATED_TILES_PER_MONTH), as the
+// route planner estimates it.
+function getTransportVehicleClassMonthlyRunningCost(vehicleClass) {
+  return transportRoundMoney((Number(vehicleClass?.monthlyUpkeep) || 0)
+    + (Number(vehicleClass?.tileRunningCost) || 0) * TRANSPORT_ESTIMATED_TILES_PER_MONTH);
+}
+
+// The riders a route's buses can carry in a month: each bus by its own design (a route may run
+// more than one design), the route's design for a bus not yet out.
+function getTransportRouteRidershipCapPerBus(route) {
+  const vehicles = typeof getTransportRouteVehicles === 'function' ? getTransportRouteVehicles(route?.id) : [];
+  const running = vehicles.filter((vehicle) => vehicle.status === 'active' || vehicle.status === 'broken_down');
+  const counted = running.length ? running : vehicles;
+  if (!counted.length) return getTransportVehicleClass(route?.vehicleClassId).monthlyRidershipCap;
+  return counted.reduce((sum, vehicle) => sum + getTransportVehicleClass(vehicle.classId).monthlyRidershipCap, 0) / counted.length;
+}
 // §10/§12: mandatory periodic servicing and the lightweight breakdown model,
 // timed on the display clock (one sky-day = one calendar month, see
 // game-clock.js). Every four sky-days a working bus goes home for a
@@ -1224,10 +1380,9 @@ function getTransportOffMapSummary() {
     const runtime = transportRuntime.routeRuntime.get(route.id);
     if (!stop || runtime?.status !== 'active') continue;
     const riders = Math.max(0, Number(route.history.at(-1)?.offMapPassengers) || 0);
-    const vehicleClass = getTransportVehicleClass(route.vehicleClassId);
     summary.lines += 1;
     summary.riders += riders;
-    summary.capacity += Math.max(0, runtime.effectiveBuses || 0) * vehicleClass.monthlyRidershipCap;
+    summary.capacity += Math.max(0, runtime.effectiveBuses || 0) * getTransportRouteRidershipCapPerBus(route);
     summary.byDestination[stop.offMap.destination] = (summary.byDestination[stop.offMap.destination] || 0) + riders;
   }
   return summary;
@@ -1404,6 +1559,17 @@ function buyTransportVehicle(depotId, classId) {
   state.vehicles.push(vehicle);
   if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
   return vehicle;
+}
+
+// The design a route runs (route.vehicleClassId): what its "+ 巴士" picks first in the buying list
+// and what the route planner estimates with. Set when a bus is bought for the route.
+function setTransportRouteVehicleClass(routeId, classId) {
+  const route = getTransportExpansionState().routes.find((entry) => entry.id === routeId);
+  if (!route || !TRANSPORT_VEHICLE_CLASSES[classId]) return false;
+  route.vehicleClassId = classId;
+  route.servicePlan = { ...(route.servicePlan || {}), vehicleClassId: classId };
+  markTransportRouteDirty(routeId);
+  return true;
 }
 
 // §10 Fleet tab "Assign to route": pass routeId: null to unassign back to
@@ -2876,10 +3042,9 @@ function updateTransportSimulation() {
     // stay meaningful mid-month instead of reading as near-zero on day 1.
     // computeTransportRouteMetrics remains available separately as the
     // route editor's "potential ridership" ceiling preview (§13).
-    const vehicleClass = getTransportVehicleClass(route.vehicleClassId);
     const dayFraction = getTransportMonthDayFraction();
     const potentialSoFar = potentialPassengers * dayFraction;
-    const capacitySoFar = runtime.effectiveBuses * vehicleClass.monthlyRidershipCap * dayFraction;
+    const capacitySoFar = runtime.effectiveBuses * getTransportRouteRidershipCapPerBus(route) * dayFraction;
     const servedPassengers = route.monthToDatePassengers;
     const averageFareDistanceTiles = servedPassengers > 0
       ? (Math.max(0, Number(route.monthToDatePassengerTiles) || 0) / servedPassengers)
@@ -3294,6 +3459,7 @@ const transportExpansionTestApi = {
   TRANSPORT_STOP_WAITING_CAP,
   TRANSPORT_DEFAULT_VEHICLE_CLASS_ID,
   TRANSPORT_VEHICLE_CLASSES,
+  TRANSPORT_BASE_SPEED_KMH,
   TRANSPORT_SERVICE_INTERVAL_DISPLAY_DAYS,
   TRANSPORT_SERVICE_INTERVAL_MINUTES,
   TRANSPORT_SERVICE_DURATION_MINUTES,
@@ -3330,6 +3496,12 @@ const transportExpansionTestApi = {
   getTransportFrequencyFactor,
   getTransportVehicleClass,
   listTransportVehicleClasses,
+  getTransportVehicleClassTopSpeed,
+  getTransportVehicleClassSkins,
+  getTransportVehicleSkin,
+  getTransportVehicleClassMonthlyRunningCost,
+  getTransportRouteRidershipCapPerBus,
+  setTransportRouteVehicleClass,
   computeTransportRouteMetrics,
   findTransportPath,
   getTransportDepotFrontageTiles,

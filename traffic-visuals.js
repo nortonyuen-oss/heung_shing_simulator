@@ -147,6 +147,8 @@ const TRAFFIC_LIGHT_PROFILES = Object.freeze({
 // for that view. createTrafficModel merges this in when the call passes no
 // lightAnchors of its own; a model absent here falls back to the category default.
 const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
+  // No bus lights its deck tubes (Norton 2026-12-06: 巴士唔要光管 - the KMB's were off already):
+  // their endpoints stay for the calibrator, every one switched off.
   bus_kmb: {
     ne: { headL: [-17.05, -9.05, 0], headR: [21.99, -11.62], tailL: [-21.32, 1.04], tailR: [-12.21, 5.41], deckUpL: [17.09, -14.96, 0], deckUpR: [-8.95, -1.33, 0], deckLoL: [-10.66, -7.97, 0], deckLoR: [18.53, -23.03, 0] },
     nw: { headL: [-23.08, -12.03], headR: [-11.24, 12.57, 0], tailL: [14.11, 5.12], tailR: [21.72, 0.36], deckUpL: [11.88, -8.02, 0], deckUpR: [-20.43, -24.44, 0], deckLoL: [8.89, -0.48, 0], deckLoR: [-16.08, -13.23, 0] },
@@ -154,10 +156,75 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
     sw: { headL: [-13.15, 4.51], headR: [-21.17, 0.97], tailL: [21.86, -11.02], tailR: [33.96, -1.78, 0], deckUpL: [18.68, -23.16, 0], deckUpR: [-5.87, -11.09, 0], deckLoL: [18.14, -23.38, 0], deckLoR: [-7.51, -10.75, 0] },
   },
   bus_citybus: {
-    ne: { headL: [10.29, -21.97, 0], headR: [22.13, -10.95], tailL: [-21.05, 1.04], tailR: [-12.61, 5.54], deckUpL: [20.97, -27.57], deckUpR: [-11.88, -11.02], deckLoL: [18.93, -16.23], deckLoR: [-7.93, -2.79] },
-    nw: { headL: [-22.13, -10.95], headR: [-10.29, -21.97, 0], tailL: [12.61, 5.54], tailR: [21.05, 1.04], deckUpL: [11.88, -11.02], deckUpR: [-20.97, -27.57], deckLoL: [7.93, -2.79], deckLoR: [-18.93, -16.23] },
-    se: { headL: [22.81, 1.52], headR: [14.91, 5.87], tailL: [-5.81, -19.73, 0], tailR: [-23.09, -11.7], deckUpL: [-21.26, -28.87], deckUpR: [12.14, -12.45], deckLoL: [-19.36, -17.11], deckLoR: [7.38, -3.96] },
-    sw: { headL: [-14.91, 5.87], headR: [-22.81, 1.52], tailL: [23.09, -11.7], tailR: [5.81, -19.73, 0], deckUpL: [-12.14, -12.45], deckUpR: [21.26, -28.87], deckLoL: [-7.38, -3.96], deckLoR: [19.36, -17.11] },
+    ne: { headL: [10.29, -21.97, 0], headR: [22.13, -10.95], tailL: [-21.05, 1.04], tailR: [-12.61, 5.54], deckUpL: [20.97, -27.57, 0], deckUpR: [-11.88, -11.02, 0], deckLoL: [18.93, -16.23, 0], deckLoR: [-7.93, -2.79, 0] },
+    nw: { headL: [-22.13, -10.95], headR: [-10.29, -21.97, 0], tailL: [12.61, 5.54], tailR: [21.05, 1.04], deckUpL: [11.88, -11.02, 0], deckUpR: [-20.97, -27.57, 0], deckLoL: [7.93, -2.79, 0], deckLoR: [-18.93, -16.23, 0] },
+    se: { headL: [22.81, 1.52], headR: [14.91, 5.87], tailL: [-5.81, -19.73, 0], tailR: [-23.09, -11.7], deckUpL: [-21.26, -28.87, 0], deckUpR: [12.14, -12.45, 0], deckLoL: [-19.36, -17.11, 0], deckLoR: [7.38, -3.96, 0] },
+    sw: { headL: [-14.91, 5.87], headR: [-22.81, 1.52], tailL: [23.09, -11.7], tailR: [5.81, -19.73, 0], deckUpL: [-12.14, -12.45, 0], deckUpR: [21.26, -28.87, 0], deckLoL: [-7.38, -3.96, 0], deckLoR: [19.36, -17.11, 0] },
+  },
+  // 新巴三軸 (2026-12-06): read off its squared art (scripts/source-art/buses) - lamps from the
+  // lamp clusters, the deck tubes along the window bands - not yet trimmed in the calibrator.
+  bus_nwfb: {
+    ne: { headL: [14.11, -14.35, 0], headR: [20.7, -11.15], tailL: [-21.26, 2.77], tailR: [-14.68, 5.97], deckUpL: [18.44, -22.91, 0], deckUpR: [-11.67, -7.86, 0], deckLoL: [18.44, -13.5, 0], deckLoR: [-11.67, 1.55, 0] },
+    nw: { headL: [-20.51, -9.45], headR: [-13.74, -12.65, 0], tailL: [14.86, 5.41], tailR: [21.64, 2.4], deckUpL: [11.67, -7.39, 0], deckUpR: [-18.82, -22.63, 0], deckLoL: [11.67, 2.02, 0], deckLoR: [-18.82, -13.22, 0] },
+    se: { headL: [20.13, 4.1], headR: [13.92, 6.73], tailL: [-15.81, -14.16, 0], tailR: [-22.01, -11.14], deckUpL: [-19.94, -23.19, 0], deckUpR: [10.73, -7.85, 0], deckLoL: [-19.94, -13.59, 0], deckLoR: [10.73, 1.74, 0] },
+    sw: { headL: [-13.74, 6.54], headR: [-20.13, 3.91], tailL: [21.64, -12.09], tailR: [15.24, -14.72, 0], deckUpL: [19.57, -23.57, 0], deckUpR: [-10.54, -8.51, 0], deckLoL: [19.57, -14.16, 0], deckLoR: [-10.54, 0.9, 0] },
+  },
+  // The company's other designs, squared by scripts/source-art/buses/skew-bus.py (2026-12-06; the white CMB
+  // boxed by bus-box.py): lamps set on the end faces at a share of the body's height, carried through the
+  // same transform; not yet calibrator-trimmed.
+  bus_kmb_classic: {
+    ne: { headL: [12.08, -12.8, 0], headR: [18.86, -9.58], tailL: [-18.0, 1.31], tailR: [-12.19, 4.07], deckUpL: [15.41, -19.04, 0], deckUpR: [-7.45, -7.72, 0], deckLoL: [15.41, -12.79, 0], deckLoR: [-7.45, -1.48, 0] },
+    nw: { headL: [-19.05, -9.36], headR: [-12.79, -12.65, 0], tailL: [12.54, 4.7], tailR: [17.91, 1.87], deckUpL: [-15.52, -18.98, 0], deckUpR: [7.81, -7.34, 0], deckLoL: [-15.52, -12.61, 0], deckLoR: [7.81, -0.97, 0] },
+    se: { headL: [17.82, 2.18], headR: [11.99, 5.07], tailL: [-12.25, -14.21, 0], tailR: [-19.04, -10.84], deckUpL: [-15.59, -19.13, 0], deckUpR: [7.25, -7.25, 0], deckLoL: [-15.59, -13.06, 0], deckLoR: [7.25, -1.18, 0] },
+    sw: { headL: [-12.33, 5.48], headR: [-17.96, 2.76], tailL: [18.94, -10.89], tailR: [12.37, -14.07, 0], deckUpL: [15.45, -18.52, 0], deckUpR: [-7.6, -6.27, 0], deckLoL: [15.45, -12.81, 0], deckLoR: [-7.6, -0.56, 0] },
+  },
+  bus_cmb_classic_a: {
+    ne: { headL: [11.71, -11.51, 0], headR: [18.77, -8.05], tailL: [-18.03, 1.68], tailR: [-11.98, 4.65], deckUpL: [15.37, -16.96, 0], deckUpR: [-7.23, -6.37, 0], deckLoL: [15.37, -11.07, 0], deckLoR: [-7.23, -0.49, 0] },
+    nw: { headL: [-18.99, -8.7], headR: [-12.47, -12.02, 0], tailL: [12.33, 4.68], tailR: [17.92, 1.83], deckUpL: [-15.5, -17.43, 0], deckUpR: [7.6, -6.35, 0], deckLoL: [-15.5, -11.61, 0], deckLoR: [7.6, -0.52, 0] },
+    se: { headL: [17.65, 2.85], headR: [11.08, 5.37], tailL: [-11.36, -13.46, 0], tailR: [-19.03, -10.52], deckUpL: [-15.74, -18.67, 0], deckUpR: [6.32, -6.84, 0], deckLoL: [-15.74, -12.69, 0], deckLoR: [6.32, -0.86, 0] },
+    sw: { headL: [-11.03, 5.24], headR: [-17.8, 3.11], tailL: [18.85, -10.3], tailR: [10.96, -12.78, 0], deckUpL: [15.59, -18.78, 0], deckUpR: [-6.27, -7.29, 0], deckLoL: [15.59, -12.65, 0], deckLoR: [-6.27, -1.15, 0] },
+  },
+  bus_cmb_classic_b: {
+    ne: { headL: [11.9, -11.76, 0], headR: [18.89, -8.32], tailL: [-17.93, 1.73], tailR: [-11.94, 4.69], deckUpL: [15.48, -17.75, 0], deckUpR: [-7.19, -6.91, 0], deckLoL: [15.48, -11.56, 0], deckLoR: [-7.19, -0.71, 0] },
+    nw: { headL: [-19.09, -8.63], headR: [-12.25, -12.09, 0], tailL: [11.9, 4.86], tailR: [17.76, 1.88], deckUpL: [-15.65, -18.0, 0], deckUpR: [7.16, -6.79, 0], deckLoL: [-15.65, -11.8, 0], deckLoR: [7.16, -0.59, 0] },
+    se: { headL: [17.65, 2.72], headR: [11.23, 5.46], tailL: [-11.58, -12.77, 0], tailR: [-19.07, -9.56], deckUpL: [-15.74, -18.0, 0], deckUpR: [6.47, -6.81, 0], deckLoL: [-15.74, -11.91, 0], deckLoR: [6.47, -0.72, 0] },
+    sw: { headL: [-11.9, 5.61], headR: [-18.11, 3.14], tailL: [18.66, -9.69], tailR: [11.41, -12.58, 0], deckUpL: [15.29, -18.31, 0], deckUpR: [-7.15, -6.95, 0], deckLoL: [15.29, -12.1, 0], deckLoR: [-7.15, -0.75, 0] },
+  },
+  bus_kmb_triaxle: {
+    ne: { headL: [15.19, -13.8, 0], headR: [21.49, -11.07], tailL: [-21.56, 3.81], tailR: [-16.16, 6.15], deckUpL: [17.23, -21.64, 0], deckUpR: [-10.7, -7.59, 0], deckLoL: [17.23, -14.55, 0], deckLoR: [-10.7, -0.5, 0] },
+    nw: { headL: [-21.48, -10.8], headR: [-14.96, -14.49, 0], tailL: [15.94, 5.91], tailR: [21.53, 2.75], deckUpL: [-17.26, -20.09, 0], deckUpR: [10.48, -6.37, 0], deckLoL: [-17.26, -13.72, 0], deckLoR: [10.48, -0.01, 0] },
+    se: { headL: [20.32, 3.61], headR: [14.48, 6.72], tailL: [-15.82, -15.91, 0], tailR: [-22.63, -12.29], deckUpL: [-18.46, -21.0, 0], deckUpR: [9.01, -6.78, 0], deckLoL: [-18.46, -14.46, 0], deckLoR: [9.01, -0.24, 0] },
+    sw: { headL: [-15.01, 6.6], headR: [-20.74, 3.89], tailL: [22.24, -12.8], tailR: [15.56, -15.96, 0], deckUpL: [18.04, -21.5, 0], deckUpR: [-9.54, -7.04, 0], deckLoL: [18.04, -14.95, 0], deckLoR: [-9.54, -0.48, 0] },
+  },
+  bus_lwb_airbus: {
+    ne: { headL: [14.48, -14.4, 0], headR: [21.84, -10.96], tailL: [-21.01, 2.32], tailR: [-14.71, 5.27], deckUpL: [17.76, -21.41, 0], deckUpR: [-9.22, -8.04, 0], deckLoL: [17.76, -14.44, 0], deckLoR: [-9.22, -1.06, 0] },
+    nw: { headL: [-21.46, -11.07], headR: [-14.78, -14.62, 0], tailL: [15.8, 5.78], tailR: [21.53, 2.73], deckUpL: [-17.26, -21.52, 0], deckUpR: [10.33, -7.66, 0], deckLoL: [-17.26, -14.5, 0], deckLoR: [10.33, -0.64, 0] },
+    se: { headL: [20.25, 2.82], headR: [14.05, 6.34], tailL: [-15.4, -16.73, 0], tailR: [-22.63, -12.62], deckUpL: [-18.53, -22.06, 0], deckUpR: [8.57, -7.87, 0], deckLoL: [-18.53, -15.08, 0], deckLoR: [8.57, -0.89, 0] },
+    sw: { headL: [-14.7, 6.26], headR: [-20.76, 2.99], tailL: [22.15, -12.57], tailR: [15.09, -16.38, 0], deckUpL: [18.02, -22.0, 0], deckUpR: [-9.22, -7.93, 0], deckLoL: [18.02, -15.04, 0], deckLoR: [-9.22, -0.98, 0] },
+  },
+  bus_cmb_aircon_white: {
+    ne: { headL: [15.44, -13.72, 0], headR: [21.85, -10.51], tailL: [-21.18, 3.88], tailR: [-15.69, 6.63], deckUpL: [17.61, -18.6, 0], deckUpR: [-10.22, -4.68, 0], deckLoL: [17.61, -12.88, 0], deckLoR: [-10.22, 1.03, 0] },
+    nw: { headL: [-22.07, -10.87], headR: [-15.66, -14.07, 0], tailL: [15.46, 6.27], tailR: [20.96, 3.52], deckUpL: [-17.83, -18.95, 0], deckUpR: [10.0, -5.04, 0], deckLoL: [-17.83, -13.24, 0], deckLoR: [10.0, 0.68, 0] },
+    se: { headL: [20.96, 4.06], headR: [15.46, 6.81], tailL: [-15.66, -14.97, 0], tailR: [-22.07, -11.76], deckUpL: [-17.83, -19.13, 0], deckUpR: [10.0, -5.21, 0], deckLoL: [-17.83, -13.42, 0], deckLoR: [10.0, 0.5, 0] },
+    sw: { headL: [-15.61, 6.69], headR: [-21.1, 3.95], tailL: [21.93, -11.88], tailR: [15.52, -15.08, 0], deckUpL: [17.69, -19.25, 0], deckUpR: [-10.15, -5.33, 0], deckLoL: [17.69, -13.53, 0], deckLoR: [-10.15, 0.39, 0] },
+  },
+  bus_cmb_aircon_cream_a: {
+    ne: { headL: [13.69, -13.83, 0], headR: [21.45, -10.03], tailL: [-21.32, 2.46], tailR: [-14.66, 5.71], deckUpL: [17.44, -19.81, 0], deckUpR: [-9.17, -6.81, 0], deckLoL: [17.44, -13.23, 0], deckLoR: [-9.17, -0.23, 0] },
+    nw: { headL: [-21.43, -9.69], headR: [-13.74, -13.62, 0], tailL: [14.76, 5.39], tailR: [21.35, 2.02], deckUpL: [-17.41, -18.97, 0], deckUpR: [9.27, -6.49, 0], deckLoL: [-17.41, -12.71, 0], deckLoR: [9.27, -0.23, 0] },
+    se: { headL: [20.3, 4.03], headR: [13.99, 6.88], tailL: [-15.19, -14.54, 0], tailR: [-22.55, -11.21], deckUpL: [-18.47, -20.99, 0], deckUpR: [8.51, -7.55, 0], deckLoL: [-18.47, -13.89, 0], deckLoR: [8.51, -0.45, 0] },
+    sw: { headL: [-13.53, 6.09], headR: [-20.38, 3.37], tailL: [22.35, -11.74], tailR: [14.37, -14.92, 0], deckUpL: [18.37, -22.38, 0], deckUpR: [-8.03, -9.2, 0], deckLoL: [18.37, -14.8, 0], deckLoR: [-8.03, -1.62, 0] },
+  },
+  bus_cmb_aircon_cream_b: {
+    ne: { headL: [13.52, -12.98, 0], headR: [21.37, -9.11], tailL: [-21.39, 2.82], tailR: [-14.66, 6.14], deckUpL: [17.37, -17.07, 0], deckUpR: [-9.16, -4.54, 0], deckLoL: [17.37, -11.53, 0], deckLoR: [-9.16, 1.0, 0] },
+    nw: { headL: [-21.43, -8.8], headR: [-13.46, -12.83, 0], tailL: [14.49, 6.01], tailR: [21.31, 2.55], deckUpL: [-17.44, -16.65, 0], deckUpR: [8.99, -4.44, 0], deckLoL: [-17.44, -11.2, 0], deckLoR: [8.99, 1.01, 0] },
+    se: { headL: [20.25, 4.03], headR: [13.74, 6.62], tailL: [-14.96, -14.23, 0], tailR: [-22.55, -11.21], deckUpL: [-18.51, -20.32, 0], deckUpR: [8.25, -7.08, 0], deckLoL: [-18.51, -13.64, 0], deckLoR: [8.25, -0.4, 0] },
+    sw: { headL: [-13.53, 6.6], headR: [-20.41, 3.96], tailL: [22.31, -11.18], tailR: [14.28, -14.26, 0], deckUpL: [18.34, -20.62, 0], deckUpR: [-8.03, -7.42, 0], deckLoL: [18.34, -13.75, 0], deckLoR: [-8.03, -0.55, 0] },
+  },
+  bus_nwfb_modern: {
+    ne: { headL: [13.76, -13.81, 0], headR: [21.08, -10.11], tailL: [-21.77, 3.18], tailR: [-15.5, 6.35], deckUpL: [16.99, -20.47, 0], deckUpR: [-10.01, -6.91, 0], deckLoL: [16.99, -13.52, 0], deckLoR: [-10.01, 0.04, 0] },
+    nw: { headL: [-21.26, -9.97], headR: [-14.01, -13.56, 0], tailL: [15.4, 6.15], tailR: [21.61, 3.07], deckUpL: [-17.16, -20.29, 0], deckUpR: [9.92, -7.0, 0], deckLoL: [-17.16, -13.39, 0], deckLoR: [9.92, -0.1, 0] },
+    se: { headL: [19.86, 2.37], headR: [11.74, 5.86], tailL: [-13.11, -14.89, 0], tailR: [-22.58, -10.83], deckUpL: [-18.85, -20.5, 0], deckUpR: [6.2, -8.04, 0], deckLoL: [-18.85, -13.54, 0], deckLoR: [6.2, -1.08, 0] },
+    sw: { headL: [-12.23, 5.54], headR: [-20.22, 2.46], tailL: [22.26, -11.72], tailR: [12.94, -15.31, 0], deckUpL: [18.5, -21.89, 0], deckUpR: [-6.69, -9.08, 0], deckLoL: [18.5, -14.61, 0], deckLoR: [-6.69, -1.8, 0] },
   },
   car_hrv: {
     ne: { headL: [4.74, -11.17, 0], headR: [8.44, -5.45], tailL: [-7.62, -3.26], tailR: [-3.25, -2.32] },
@@ -639,6 +706,49 @@ const TRAFFIC_MODEL_REGISTRY = Object.freeze([
   createTrafficModel({
     id: 'bus_citybus', category: 'bus', folder: 'bus', baseName: 'cityBus',
     scale: 0.18816, weight: 4, speedFactor: 1, headwayFactor: 1.38, lengthTiles: 0.75, originY: 0.79,
+  }),
+  createTrafficModel({
+    // the transport company's 新巴三軸 only (TRANSPORT_VEHICLE_CLASSES): weight 0, never ambient traffic
+    id: 'bus_nwfb', category: 'bus', folder: 'bus', baseName: 'nwfb',
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.4, lengthTiles: 0.76, originY: 0.79,
+  }),
+  // the rest of the company's designs (skew-bus.py): 10 m two-axle buses drawn 0.63 tiles long, set a
+  // little lower on their sprite (originY) so their footprint sits on the lane as the 12 m ones do
+  createTrafficModel({
+    id: 'bus_kmb_classic', category: 'bus', folder: 'bus', baseName: 'kmbClassic',
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.2, lengthTiles: 0.63, originY: 0.82,
+  }),
+  createTrafficModel({
+    id: 'bus_cmb_classic_a', category: 'bus', folder: 'bus', baseName: 'cmbClassicA',
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.2, lengthTiles: 0.63, originY: 0.82,
+  }),
+  createTrafficModel({
+    id: 'bus_cmb_classic_b', category: 'bus', folder: 'bus', baseName: 'cmbClassicB',
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.2, lengthTiles: 0.63, originY: 0.82,
+  }),
+  createTrafficModel({
+    id: 'bus_kmb_triaxle', category: 'bus', folder: 'bus', baseName: 'kmbTriaxle',
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.4, lengthTiles: 0.76, originY: 0.79,
+  }),
+  createTrafficModel({
+    id: 'bus_lwb_airbus', category: 'bus', folder: 'bus', baseName: 'lwbAirbus',
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.4, lengthTiles: 0.76, originY: 0.79,
+  }),
+  createTrafficModel({
+    id: 'bus_cmb_aircon_white', category: 'bus', folder: 'bus', baseName: 'cmbAirconWhite',
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.4, lengthTiles: 0.76, originY: 0.79,
+  }),
+  createTrafficModel({
+    id: 'bus_cmb_aircon_cream_a', category: 'bus', folder: 'bus', baseName: 'cmbAirconCreamA',
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.4, lengthTiles: 0.76, originY: 0.79,
+  }),
+  createTrafficModel({
+    id: 'bus_cmb_aircon_cream_b', category: 'bus', folder: 'bus', baseName: 'cmbAirconCreamB',
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.4, lengthTiles: 0.76, originY: 0.79,
+  }),
+  createTrafficModel({
+    id: 'bus_nwfb_modern', category: 'bus', folder: 'bus', baseName: 'nwfbModern',
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.4, lengthTiles: 0.76, originY: 0.79,
   }),
   createTrafficModel({
     id: 'car_hrv', category: 'car', folder: 'car', baseName: 'hrv',

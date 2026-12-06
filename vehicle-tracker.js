@@ -1037,7 +1037,13 @@ function getVehicleTrackerConditionRows(info) {
   const conditionPct = vehicle ? `${Math.round(Math.max(0, Math.min(1, Number(vehicle.condition ?? 1))) * 100)}%` : '—';
   const rows = [
     [vehicleTrackerText('transport.inspector.status', {}, 'Status'), info?.status || '—'],
-    [vehicleTrackerText('transport.inspector.class', {}, 'Class'), vehicleClass?.label || vehicleClass?.name || vehicleClass?.id || '—'],
+    [vehicleTrackerText('transport.inspector.class', {}, 'Class'), vehicleClass?.id
+      ? vehicleTrackerText(`transport.vehicleClass.${vehicleClass.id}`, {}, vehicleClass.id) : '—'],
+    // the design's own figures (TRANSPORT_VEHICLE_CLASSES)
+    ...(vehicleClass?.id ? [
+      [vehicleTrackerText('transport.inspector.capacity', {}, 'Capacity'), vehicleTrackerText('transport.buy.capacityValue', { count: vehicleClass.capacity }, `${vehicleClass.capacity}`)],
+      [vehicleTrackerText('transport.inspector.topSpeed', {}, 'Top speed'), `${typeof getTransportVehicleClassTopSpeed === 'function' ? getTransportVehicleClassTopSpeed(vehicleClass) : Math.round(70 * (vehicleClass.speedFactor || 1))} km/h`],
+    ] : []),
     [vehicleTrackerText('transport.inspector.condition', {}, 'Condition'), conditionPct],
     [vehicleTrackerText('transport.inspector.age', {}, 'Age'), vehicle ? `${Math.max(0, Math.floor(Number(vehicle.ageMonths) || 0))}` : '—'],
     [vehicleTrackerText('transport.inspector.odometer', {}, 'Odometer'), vehicle ? `${Math.max(0, Math.floor(Number(vehicle.odometerTiles) || 0))}` : '—'],

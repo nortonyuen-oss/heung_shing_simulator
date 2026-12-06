@@ -1,0 +1,11 @@
+{
+  "kmbClassic": {"source": "kmbClassic.png", "base": "kmbClassic", "lengthM": 10, "widthM": 2.5, "heightM": 4.3, "originY": 0.82},
+  "cmbClassic113": {"source": "cmbClassic113.png", "base": "cmbClassicA", "lengthM": 10, "widthM": 2.5, "heightM": 4.3, "originY": 0.82},
+  "cmbClassic78": {"source": "cmbClassic78.png", "base": "cmbClassicB", "lengthM": 10, "widthM": 2.5, "heightM": 4.3, "originY": 0.82},
+  "kmbTriaxle": {"source": "kmbTriaxle.png", "base": "kmbTriaxle", "lengthM": 12, "widthM": 2.5, "heightM": 4.4, "originY": 0.79},
+  "lwbAirbus": {"source": "lwbAirbus.png", "base": "lwbAirbus", "lengthM": 12, "widthM": 2.5, "heightM": 4.4, "originY": 0.79},
+  "cmbAircon106": {"source": "cmbAircon106.png", "base": "cmbAirconWhite", "lengthM": 12, "widthM": 2.5, "heightM": 4.4, "originY": 0.79, "method": "box"},
+  "cmbAircon537a": {"source": "cmbAircon537a.png", "base": "cmbAirconCreamA", "lengthM": 12, "widthM": 2.5, "heightM": 4.4, "originY": 0.79},
+  "cmbAircon537b": {"source": "cmbAircon537b.png", "base": "cmbAirconCreamB", "lengthM": 12, "widthM": 2.5, "heightM": 4.4, "originY": 0.79},
+  "nwfbModern": {"source": "nwfbModern.png", "base": "nwfbModern", "lengthM": 12, "widthM": 2.5, "heightM": 4.4, "originY": 0.79}
+}

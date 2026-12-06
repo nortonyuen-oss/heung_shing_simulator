@@ -1,0 +1,13 @@
+{
+  "nwfb": {
+    "source": "nwfbTriaxle.png",
+    "base": "nwfb",
+    "width": 236,
+    "views": {
+      "TL": { "dir": "ne", "down": 23.0, "up": 25.7 },
+      "TR": { "dir": "nw", "down": 26.3, "up": 23.7 },
+      "BL": { "dir": "sw", "down": 22.6, "up": 26.2 },
+      "BR": { "dir": "se", "down": 26.3, "up": 23.1 }
+    }
+  }
+}

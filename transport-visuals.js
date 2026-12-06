@@ -372,15 +372,17 @@ function getTransportVisualSignature(routeEntries) {
   )).join('|');
 }
 
-function getTransportBusModels(scene) {
-  const candidates = ['bus_kmb', 'bus_citybus']
-    .map((id) => typeof TRAFFIC_MODEL_BY_ID !== 'undefined' ? TRAFFIC_MODEL_BY_ID.get(id) : null)
-    .filter(Boolean);
-  const ready = candidates.filter((model) => trafficModelTexturesAreReady(scene, model));
-  if (ready.length < candidates.length && typeof requestTrafficModels === 'function') {
-    requestTrafficModels(scene, candidates.filter((model) => !ready.includes(model)));
-  }
-  return ready;
+// Each bus wears its own design's picture (its class's skin, transport-expansion.js), 2026-12-06;
+// before, the company's buses took the KMB and Citybus pictures in turn whatever their class.
+// null until that picture has loaded (asked for here; the next sync draws the bus).
+function getTransportBusModelForVehicle(scene, vehicle) {
+  if (typeof TRAFFIC_MODEL_BY_ID === 'undefined') return null;
+  const skin = typeof getTransportVehicleSkin === 'function' ? getTransportVehicleSkin(vehicle) : null;
+  const model = TRAFFIC_MODEL_BY_ID.get(skin) || TRAFFIC_MODEL_BY_ID.get('bus_kmb');
+  if (!model) return null;
+  if (trafficModelTexturesAreReady(scene, model)) return model;
+  if (typeof requestTrafficModels === 'function') requestTrafficModels(scene, [model]);
+  return null;
 }
 
 function createManagedTransportVehicle(scene, route, runtime, model, vehicleId, lineNumber) {
@@ -535,17 +537,14 @@ function syncManagedTransportVehicles(scene, state, routeEntries, vehicleById) {
     }
   }
 
-  const models = getTransportBusModels(scene);
-  if (models.length === 0) return;
   const existingIds = new Set(state.vehicles.map((visual) => visual.vehicleId));
-  let modelCursor = state.vehicles.length;
   for (const vehicleId of visibleIds) {
     if (existingIds.has(vehicleId)) continue;
     const vehicleEntity = vehicleById.get(vehicleId);
     const entry = vehicleEntity ? runtimeByRoute.get(vehicleEntity.routeId) : null;
     if (!entry) continue;
-    const model = models[modelCursor % models.length];
-    modelCursor++;
+    const model = getTransportBusModelForVehicle(scene, vehicleEntity);
+    if (!model) continue;
     const lineNumber = routeEntries.findIndex((candidate) => candidate.route.id === entry.route.id) + 1;
     const visual = createManagedTransportVehicle(scene, entry.route, entry.runtime, model, vehicleId, lineNumber);
     if (visual) state.vehicles.push(visual);

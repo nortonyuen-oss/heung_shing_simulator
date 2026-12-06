@@ -408,6 +408,45 @@ play doesn't hit the ~1.5-2 game year target.
 Future phase (not this spec): commission real distinct low-floor/minibus art
 and widen the catalog. Track as a follow-up, don't block v1 on it.
 
+**2026-12-06: designs and the buying list.** Each class is now a *design*: every company bus is
+drawn with its own class's skin (`getTransportBusModelForVehicle`, transport-visuals.js) instead of
+the KMB and Citybus pictures in turn, and the depot's Buy tab is an OpenTTD-style list
+(`renderTransportBuyChooser`) - a thumbnail per design, the chosen one big (click to turn it),
+price, capacity, top speed (`TRANSPORT_BASE_SPEED_KMH` 70 x speedFactor), riders a month, running
+cost, body. A route's "+ 巴士" opens the list for that route; buying there sends the bus out and
+makes it the route's design (`setTransportRouteVehicleClass`). Route capacity counts each bus by its
+own design (`getTransportRouteRidershipCapPerBus`). Labels now name the design (九巴雙層巴士,
+城巴特快巴士); ids are unchanged so saves load as before.
+
+| classId | skin | capacity | speedFactor | purchasePrice | monthlyRidershipCap | monthlyUpkeep | tileRunningCost |
+|---|---|---|---|---|---|---|---|
+| `triaxle_double_decker` (新巴雙層巴士) | bus_nwfb | 80 | 0.95 | 260 | 4,800 | 4 | 0.00012 |
+| `kmb_classic_double_decker` (九巴舊款, 10 m) | bus_kmb_classic | 60 | 0.85 | 150 | 3,600 | 4 | 0.00014 |
+| `cmb_classic_double_decker` (中巴舊款, 10 m) | bus_cmb_classic_a / _b | 60 | 0.85 | 150 | 3,600 | 4 | 0.00014 |
+| `kmb_cream_red_double_decker` (九巴紅白) | bus_kmb_triaxle | 80 | 0.95 | 250 | 4,800 | 4 | 0.00012 |
+| `cmb_aircon_white` (中巴空調白) | bus_cmb_aircon_white | 75 | 1.0 | 270 | 4,500 | 3.5 | 0.00011 |
+| `cmb_aircon_cream` (中巴空調米藍) | bus_cmb_aircon_cream_a / _b | 75 | 1.0 | 270 | 4,500 | 3.5 | 0.00011 |
+| `airport_express` (龍運機場巴士) | bus_lwb_airbus | 50 | 1.2 | 320 | 3,000 | 4 | 0.00013 |
+| `nwfb_modern_double_decker` (新巴新款) | bus_nwfb_modern | 85 | 1.05 | 320 | 5,100 | 3 | 0.0001 |
+
+A design drawn in two liveries lists both in `skins`; each bus keeps one (`getTransportVehicleSkin`,
+by its id). No bus lights its deck tubes (Norton: 巴士唔要光管).
+
+New bus art: a 2x2 sheet in `scripts/source-art/buses/original`, squared to the 2:1 grid per view
+by an up-down skew (both slopes alike) and the x:y scale that makes them 26.57 deg - the 新巴 by
+`square-bus.py` (slopes in `params.json`), the others by `skew-bus.py` (`bus-params.json`), which
+measures the slopes on the art's own lines (`bus-detect.py`). There the bus's width runs at the BACK's
+slope in all four views: these fronts are raked in (Norton: 個頭係往裡面有些少斜), and squaring a front
+tipped the whole bus up as it turned. Each view is scaled to the bus's length; art drawn from a low
+eye comes out tall, so a whole sheet is shrunk if a view would stand over 248 px - or, as for the white
+CMB (`"method": "box"`, `bus-box.py`), each view is cut into end face, side and roof and each mapped onto
+one box of the game's height, the art's two ends measured apart. The sheet is split into its four buses
+by each bus's own outline (`square-bus.py` views): a straight cut through a 3:2 sheet, whose rows overlap
+in height, took the roofs off the lower buses. Both set the bus
+bottom-centre in 256 px as the release staging leaves it; lamps in `TRAFFIC_LIGHT_ANCHOR_OVERRIDES`
+are placed on the art (trim them in 車燈位置微調 if need be). A company-only skin gets `weight: 0` in
+`TRAFFIC_MODEL_REGISTRY` so ambient traffic never draws it.
+
 ## 10. Depot: buy / sell / service
 
 The depot building already exists (3×3, 4-directional, `bus_depot`). In

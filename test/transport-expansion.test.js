@@ -1372,3 +1372,50 @@ test('a company with $100,000 and more keeps it through a save; only a pre-v0.6 
   });
   assert.equal(legacy.company.cash, -40, 'the old x10,000 scale is still repaired');
 });
+
+test('bus designs: each has its own figures, a route counts each bus by its own design', () => {
+  const classes = transport.TRANSPORT_VEHICLE_CLASSES;
+  assert.deepEqual(Object.keys(classes), [
+    'standard_double_decker', 'express_single_deck', 'triaxle_double_decker',
+    'kmb_classic_double_decker', 'cmb_classic_double_decker', 'kmb_cream_red_double_decker',
+    'cmb_aircon_white', 'cmb_aircon_cream', 'airport_express', 'nwfb_modern_double_decker',
+  ]);
+  assert.equal(classes.triaxle_double_decker.skin, 'bus_nwfb');
+  assert.equal(transport.getTransportVehicleClassTopSpeed(classes.standard_double_decker), 70);
+  assert.equal(transport.getTransportVehicleClassTopSpeed(classes.express_single_deck), 88);
+  assert.equal(transport.getTransportVehicleClassTopSpeed(classes.triaxle_double_decker), 67);
+  for (const vehicleClass of Object.values(classes)) {
+    // riders a month in step with the seats (60 a seat), as the planned economy has it
+    assert.equal(vehicleClass.monthlyRidershipCap, vehicleClass.capacity * 60, vehicleClass.id);
+    for (const field of ['lengthMetres', 'decks', 'axles']) assert.ok(vehicleClass[field] > 0, `${vehicleClass.id} ${field}`);
+  }
+
+  const context = createTransportVm();
+  vm.runInContext(`
+    setExpansionEnabled('transport', true, { notify: false, autosave: false });
+    stopIds = listTransportStopSites().map((stop) => stop.id);
+    ensureTransportStopPairs(stopIds, null);
+    route = createTransportRoute({ stopIds, fare: 35 });
+    depotId = getConnectedCommissionedTransportDepots()[0].id;
+    capBefore = getTransportRouteRidershipCapPerBus(route);
+    cashBefore = getTransportExpansionState().company.cash;
+    nwfb = buyTransportVehicle(depotId, 'triaxle_double_decker');
+    paid = cashBefore - getTransportExpansionState().company.cash;
+    kmb = buyTransportVehicle(depotId, 'standard_double_decker');
+    assignTransportVehicleToRoute(nwfb.id, route.id);
+    assignTransportVehicleToRoute(kmb.id, route.id);
+    capMixed = getTransportRouteRidershipCapPerBus(route);
+    set = setTransportRouteVehicleClass(route.id, 'triaxle_double_decker');
+    routeClass = route.vehicleClassId;
+    planClass = route.servicePlan.vehicleClassId;
+    rejected = setTransportRouteVehicleClass(route.id, 'flying_saucer');
+  `, context);
+  assert.equal(context.capBefore, 4200, 'no bus yet: the route\'s design');
+  assert.equal(context.paid, 260);
+  assert.equal(context.nwfb.classId, 'triaxle_double_decker');
+  assert.equal(context.capMixed, (4800 + 4200) / 2);
+  assert.equal(context.set, true);
+  assert.equal(context.routeClass, 'triaxle_double_decker');
+  assert.equal(context.planClass, 'triaxle_double_decker');
+  assert.equal(context.rejected, false);
+});

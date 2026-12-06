@@ -174,7 +174,9 @@
 [data-ui-profile="touch"] #mobile-ui .m-native :is(.budget-window-table, .transport-table, .gov-stock-table) { font-size: 13px; }
 [data-ui-profile="touch"] #mobile-ui .m-native :is(th, td) { white-space: normal; overflow-wrap: anywhere; }
 [data-ui-profile="touch"] #mobile-ui .m-native :is(.council-tabs, .transport-panel-tabs, .vehicle-tracker-tabs) { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
-[data-ui-profile="touch"] #mobile-ui .m-native :is(.council-roster-layout, .council-laws-layout, .transport-fields, .transport-company-form, .transport-buy-catalog) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 0; }
+[data-ui-profile="touch"] #mobile-ui .m-native :is(.council-roster-layout, .council-laws-layout, .transport-fields, .transport-company-form, .transport-buy-layout) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 0; }
+[data-ui-profile="touch"] #mobile-ui .m-native .transport-buy-list { max-height: none; overflow: visible; }
+[data-ui-profile="touch"] #mobile-ui .m-native .transport-buy-row { min-height: 64px; }
 [data-ui-profile="touch"] #mobile-ui .m-native :is(.council-roster, .council-policy-list, .council-person-detail, .council-policy-detail) { max-height: none; overflow: visible; min-width: 0; }
 [data-ui-profile="touch"] #mobile-ui .m-native :is(.transport-summary, .transport-metrics, #chart-metrics) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 [data-ui-profile="touch"] #mobile-ui .m-native :is(.transport-editor-actions, .transport-stop-picker, .transport-depots) { display: flex; flex-wrap: wrap; gap: 6px; }

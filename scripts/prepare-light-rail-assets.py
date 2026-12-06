@@ -1,46 +1,40 @@
-"""輕鐵 (九廣鐵路輕便鐵路第一期, Comeng LRV, 1988): the game's pictures from Norton's 8-direction atlas
-(scripts/source-art/lightRail/original/HeungShing_LRV_Comeng_PhaseI_8Dir_atlas.png, kept as it is: a
-4 x 2 grid of 640 x 420 cells on a clear background). Norton chose it over his first sheet
-(lightRail.png - scripts/prepare-light-rail-assets-v1.py) on 2026-11-15: a longer, slimmer car, all
-eight ways drawn (end on too), every lettering the right way round.
+"""輕鐵 car designs (Norton, 2026-12-06: 我想好似巴士咁俾多幾款輕鐵玩家選擇): the game's pictures of each design,
+from Norton's 8-direction sheets in scripts/source-art/lightRail/original/designs/ (kept as they are: on
+black, NW N NE over W E over SW S SE, each labelled, a footer under them).
 
-  rise_rear   row 0 col 0   the car down-left to up-right, its back (tail lamps) toward the viewer
-  horiz_right row 0 col 1   side on, its cab to the right
-  fall_front  row 0 col 2   down-right to up-left, its cab (元朗 615) toward the viewer
-  vert_front  row 0 col 3   end on, its cab toward the viewer
-  rise_front  row 1 col 0
-  horiz_left  row 1 col 1
-  fall_rear   row 1 col 2
-  vert_rear   row 1 col 3
+Every design is drawn as the one car the game had until then (the Comeng atlas,
+HeungShing_LRV_Comeng_PhaseI_8Dir_atlas.png; its script is this file in git before 2026-12-06): each view
+squared as that car's were and then made that car's size - its side's and its end's x spans and its wall
+(REF) - so every design stands on the track as long, as wide and as tall as the others, a pair's two cars
+meet, and the lamps sit where that car's did (LAMPS, read by hand off it, from the footprint's middle).
 
-Its renders are not quite the game's 2:1 and not quite one another's (Norton: 修正新圖角度等問題):
+輕鐵只有一邊有門 (Norton): the doors are on the car's left, in all eight views of every sheet. A pair's second
+car (coupled back to back) is drawn mirrored in the game, so its doors are on the same side
+(light-rail-lines.js); nothing here is mirrored for it.
 
-- The four diagonal views are seen from a lower camera than the game's - the backs from 26-27 degrees
-  up, the cabs from 21-22 - and the cabs are drawn some 10% bigger. Each is squared as the 電車 are
-  (scripts/prepare-tram-assets.py, Norton-approved): column by column, the wall under the roof's near
-  edge (the cant rail's highlight over the top stripe) scaled as uprights (cos 30 / cos e), the roof
-  between its near and far edges laid at 0.5 each way, the pantograph and roof boxes standing on it
-  upright again; nothing moves up or across but that. Then each is made the reference view's car
-  (rise_rear, the camera nearest the game's): its side's and its end's x spans and its wall's height.
-  The fall views are squared as rise views, flipped, and flipped back.
-- The side views are true side elevations; their length is set to the reference's side ground span
-  (a world diagonal across the screen is sqrt 2 times a map axis's x span), their wall to its height,
-  their roof as deep as the car's width seen down the screen (the end's x span / sqrt 2).
-- The end-on views are drawn from a low camera too: the roof, the car's whole length seen from above,
-  is far too short. Across, the car is made the reference's width (the end's x span x sqrt 2); the
-  near end's wall its height; the roof between its near and far ends the car's length seen down the
-  screen (the side's x span / sqrt 2); the pantograph upright.
+Fixed on the way in - slips in every one of the sheets:
+- E (side on, its cab to the right): the roof's pantograph and boxes in the W view's order, not turned round
+  (the pantograph stood over the front half, over the back half in every other view): the roof between its
+  end caps turned end for end.
+- N (end on, its back to the viewer): the pantograph at the far end of the roof (the front): the roof's
+  pantograph moved down to the near end and its boxes up (turn_end_roof).
 
-Size: a car's length, 20.2 m, at the world's 20 m a tile (docs/world-scale.md), then DRAW_SCALE -
-Norton, 2026-11-15: by the buses' rule (1.32 times the world's) 太大; at the world's, 再細少少. The scale is
-set by the side's x span (the reference's, which every diagonal view is made), so a car is drawn exactly
-LIGHT_RAIL_CAR_TILES long - in the art file too: a coupled pair's second car is placed by it.
+Per view, as the atlas car's (scripts/prepare-tram-assets.py's squaring, Norton-approved):
+- The four diagonal views: the two slopes off the art's own straight lines and the near corner where the
+  end's lines give way to the side's (scripts/source-art/buses/bus-detect.py); the roof's far edge off the
+  outline where nothing stands on it, its near edge the brightest line under it (the cant rail's
+  highlight). Squared column by column (the wall upright, the roof laid at 0.5 each way, what stands on it
+  upright), then made REF's car. The fall views are squared as rise views, flipped, and flipped back.
+- The side views: true side elevations, the roof's near edge the brightest row under its top; length, wall
+  and roof made REF's.
+- The end views: the end face's top found off the art (the destination board's top over the windscreen at
+  the cab; the upper red lamps' at the back), then made REF's width, wall and length down the screen.
+`pins` in DESIGNS set any of these by hand where the reading goes wrong.
 
-Writes the squared pictures to scripts/source-art/lightRail/squared/ (gitignored; *_check.png overlays
-and contact.png to look at), the game's textures to Models/lightRail/ (power-of-two canvases, an 8-px
-clear margin, colour carried out under clear pixels, at the squared pictures' own resolution) and
-light-rail-art.js: each view's anchor (the footprint's middle on the ground), lamps (heads: the cab's
-two headlamps; tails: the back's two red lamps - where each shows) and the scale for TILE_WIDTH 100.
+Writes Models/lightRail/lrv_<design>_<view>.png (power-of-two canvases, an 8-px clear margin, colour carried
+out under clear pixels; diagonal views tilted for a ramp too, _r / _l), light-rail-art.js, and to
+scripts/source-art/lightRail/squared/<design>/ (gitignored) the squared pictures, *_check.png overlays and
+contact.png (the eight round one spot, on the footprint, at the game's size x2).
 Run: .venv/bin/python -B scripts/prepare-light-rail-assets.py
 """
 import importlib.util
@@ -51,113 +45,223 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
-ATLAS = ROOT / 'scripts/source-art/lightRail/original/HeungShing_LRV_Comeng_PhaseI_8Dir_atlas.png'
+SHEETS = ROOT / 'scripts/source-art/lightRail/original/designs'
 OUT = ROOT / 'scripts/source-art/lightRail/squared'
 GAME = ROOT / 'Models/lightRail'
 ART_JS = ROOT / 'light-rail-art.js'
-CELL_W, CELL_H = 640, 420
 GUTTER = 8
 
-_spec = importlib.util.spec_from_file_location('tram_assets', ROOT / 'scripts/prepare-tram-assets.py')
-tram = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(tram)
-best_slope = tram.best_slope
 
-# Each view: its cell (row, col), what it is, and points read off it by hand (px of the cell cropped to
-# its picture; a fall view's FLIPPED to a rise view, as it is squared): the near corner's x (where the
-# side meets the end), the end view's near roof edge (the top of the flat end face, under the roof's
-# curved cap: just over the 元朗 615 board / the upper red lamps), the lamps.
-VIEWS = {
-    'rise_rear': dict(cell=(0, 0), kind='diag', corner=56, lamps={'tails': [(8.3, 136.7), (43.3, 151)]}),
-    'rise_front': dict(cell=(1, 0), kind='diag', corner=66, lamps={'heads': [(12.3, 216.7), (47.7, 230)]}),
-    'fall_front': dict(cell=(0, 2), kind='diag', flip=True, corner=70, lamps={'heads': [(12.3, 208.3), (51.7, 223.3)]}),
-    'fall_rear': dict(cell=(1, 2), kind='diag', flip=True, corner=56, lamps={'tails': [(8.3, 136.7), (45.7, 151.7)]}),
-    'horiz_right': dict(cell=(0, 1), kind='side', lamps={'heads': [(499.7, 136.7)], 'tails': [(11.7, 73.3)]}),
-    'horiz_left': dict(cell=(1, 1), kind='side', lamps={'heads': [(5, 145)], 'tails': [(494.3, 77.3)]}),
-    'vert_front': dict(cell=(0, 3), kind='end', near=142, lamps={'heads': [(24, 241), (81.5, 241)]}),
-    'vert_rear': dict(cell=(1, 3), kind='end', near=160, lamps={'tails': [(25, 177.5), (76.5, 177.5)]}),
+def _load(name, rel):
+    spec = importlib.util.spec_from_file_location(name, ROOT / rel)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+bd = _load('bus_detect', 'scripts/source-art/buses/bus-detect.py')
+sq = _load('square_bus', 'scripts/source-art/buses/square-bus.py')
+
+# The designs, in the buying list's order (light-rail-lines.js LIGHT_RAIL_DESIGNS has their figures).
+DESIGNS = {
+    'comeng1988': dict(sheet='lrv-comeng-1988.png'),         # 第一期 Comeng, 1988 原裝
+    'kawasaki1992': dict(sheet='lrv-kawasaki-1992.png'),     # 第二期 Kawasaki, 1992 原裝
+    'comengKcr': dict(sheet='lrv-comeng-kcr.png'),           # 第一期 Comeng, 九鐵色 (1997-)
+    'goninanKcr': dict(sheet='lrv-goninan-kcr.png'),         # 第三期 Goninan, 九鐵色
+    'kawasakiKcr': dict(sheet='lrv-kawasaki-kcr.png'),       # 第二期 Kawasaki, 九鐵色 (2002-2007)
+    'phase4Mtr': dict(sheet='lrv-phase4-mtr.png',            # 第四期 UGL/CSR, 港鐵色 (2009-)
+                      pins={'vert_front': {'near': 140}}),   # (its board sits in a black mask)
+    'comengRefurb': dict(sheet='lrv-comeng-refurb.png'),     # 翻新第一期, 港鐵色 (2011-); two doors (Norton: 用2對門先)
 }
-REFERENCE = 'rise_rear'
+DEFAULT_DESIGN = 'comeng1988'
+
+SHEET_ORDER = ('NW', 'N', 'NE', 'W', 'E', 'SW', 'S', 'SE')
+# each sheet view as the game's: rise_* down-left to up-right, fall_* down-right to up-left, horiz_* side on,
+# vert_* end on; _front / _rear the end toward the viewer (horiz: the way its cab points)
+VIEW_OF = {'NE': 'rise_rear', 'SW': 'rise_front', 'NW': 'fall_rear', 'SE': 'fall_front',
+           'E': 'horiz_right', 'W': 'horiz_left', 'S': 'vert_front', 'N': 'vert_rear'}
+
+# The atlas car, squared (its rise_rear, the reference then): px, and the game's size for it
+REF = dict(side_x=264.0, end_x=56.7, wall=114.3)
 LRV_M = (20.2, 2.65)
-PX_PER_M = 100 / 2 / 20          # a tile edge's x span at TILE_WIDTH 100, over its 20 m
-DRAW_SCALE = 0.85
+DRAW_SCALE = 0.85              # Norton, 2026-11-15: at the world's 20 m a tile, 再細少少
 LRV_CAR_TILES = LRV_M[0] / 20 * DRAW_SCALE
-TILE_X_PX = 100 / 2                # a tile edge's x span at TILE_WIDTH 100
+TILE_X_PX = 100 / 2            # a tile edge's x span at TILE_WIDTH 100
 SQRT2 = np.sqrt(2)
+SCALE = LRV_CAR_TILES * TILE_X_PX / REF['side_x']
+
+# The atlas car's lamps, px from the footprint's middle at SCALE (heads: the cab's two headlamps; tails:
+# the back's two upper red lamps - where each shows)
+LAMPS = {
+    'rise_front': {'heads': [(-153.3, 26.1), (-120.6, 42.8)]},
+    'rise_rear': {'tails': [(-151.4, -42.8), (-116.4, -25.5)]},
+    'fall_front': {'heads': [(149.5, 25.1), (118.2, 43.1)]},
+    'fall_rear': {'tails': [(150.9, -44.2), (113.9, -26.8)]},
+    'horiz_left': {'heads': [(-183.7, -12.8)], 'tails': [(179.5, -87.0)]},
+    'horiz_right': {'heads': [(182.8, -17.2)], 'tails': [(-178.7, -86.0)]},
+    'vert_front': {'heads': [(-22.0, 64.8), (23.2, 64.8)]},
+    'vert_rear': {'tails': [(-21.2, -0.8), (20.9, -0.8)]},
+}
 
 
-def cut(cell):
-    r, c = cell
-    im = Image.open(ATLAS).convert('RGBA').crop((c * CELL_W, r * CELL_H, (c + 1) * CELL_W, (r + 1) * CELL_H))
-    return im.crop(im.getbbox())
+# ── the sheet ───────────────────────────────────────────────────────────────────────────────────────
+def grow(mask, n):
+    for _ in range(n):
+        mask = mask | np.roll(mask, 1, 0) | np.roll(mask, -1, 0) | np.roll(mask, 1, 1) | np.roll(mask, -1, 1)
+    return mask
 
 
-def orange(a):
-    r, g, b = (a[..., i].astype(int) for i in range(3))
-    return (a[..., 3] > 0) & (r > 190) & (g > 60) & (g < 160) & (b < 90)
+def cut_views(path):
+    """The sheet's eight cars, keyed off the black: {sheet view: RGBA picture}. Each car's own outline (the
+    biggest blob, its antialiased rim kept), never a straight cut through the sheet."""
+    rgb = np.asarray(Image.open(path).convert('RGB'))
+    H, W, _ = rgb.shape
+    mask = rgb.max(2) > 6
+    rule = [y for y in range(int(0.8 * H), H) if mask[y].mean() > 0.7]    # the footer's rule
+    mask[rule[0] if rule else int(0.86 * H):] = False
+    comps = [c for c in sq.components(grow(mask, 3)) if c[0] > 8000 and c[1][3] - c[1][1] > 100]
+    assert len(comps) == 8, (path.name, [c[1] for c in comps])
+    comps.sort(key=lambda c: c[2][1])
+    rows = [comps[:3], comps[3:5], comps[5:]]
+    ordered = [c for row in rows for c in sorted(row, key=lambda c: c[2][0])]
+    out = {}
+    for name, (_, (x0, y0, x1, y1), _) in zip(SHEET_ORDER, ordered):
+        sub = rgb[y0:y1, x0:x1]
+        alpha = np.clip((sub.max(2).astype(np.int16) - 3) * 40, 0, 255).astype(np.uint8)
+        alpha[~grow(sq.largest(alpha > 128), 2)] = 0
+        a = np.dstack([sub, alpha])
+        a[alpha == 0, :3] = 0
+        img = Image.fromarray(a, 'RGBA')
+        out[name] = img.crop(img.getbbox())
+    return out
 
 
-def stripe_edges(a, top_only=False):
-    o = orange(a)
-    up = np.zeros_like(o); up[1:] = o[1:] & ~o[:-1]
-    if top_only:
-        return up
-    dn = np.zeros_like(o); dn[:-1] = o[:-1] & ~o[1:]
-    return up | dn
-
-
-def top_stripe(a, slope, cols):
-    """The top orange stripe's top edge along `slope` over columns `cols` (lo, hi): its intercept -
-    the least with a good share of edge pixels (perspective spreads it)."""
-    ys, xs = np.nonzero(stripe_edges(a, top_only=True))
-    m = (xs >= cols[0]) & (xs < cols[1])
-    c = ys[m] - slope * xs[m]
-    hist = np.bincount(np.round(c - c.min()).astype(int))
-    return c.min() + int(np.nonzero(hist >= 0.3 * hist.max())[0][0])
-
-
-def cant_rail(a, slope, c_top, cols):
-    """How far above the top stripe the roof's near edge is: the bright highlight where the side
-    turns into the roof - the brightest line along `slope` 6-30 px above the stripe."""
-    lum = a[..., :3].astype(float).mean(2)
+def turn_side_roof(img):
+    """A side view's roof between its end caps turned end for end (the E views kept the W views' order)."""
+    a = np.asarray(img).copy()
     al = a[..., 3] > 100
-    best = (0.0, 18)
-    for off in range(6, 31):
-        vals = [lum[y, x] for x in range(int(cols[0]), int(cols[1]), 2)
-                for y in [int(round(c_top + slope * x)) - off] if 0 <= y < a.shape[0] and al[y, x]]
-        if vals and np.mean(vals) > best[0]:
-            best = (float(np.mean(vals)), off)
-    return best[1]
+    xs = np.nonzero(al.any(0))[0]
+    x0, x1 = int(xs[0]), int(xs[-1])
+    spans = np.array([(np.nonzero(r)[0][-1] - np.nonzero(r)[0][0]) if r.any() else 0 for r in al])
+    top = int(np.nonzero(spans > 0.9 * (x1 - x0))[0][0])        # the body's top: the roof's near edge
+    margin = int(0.09 * (x1 - x0))
+    m0, m1 = x0 + margin, x1 + 1 - margin                          # (about the body's middle)
+    a[:top + 2, m0:m1] = a[:top + 2, m0:m1][:, ::-1].copy()
+    return Image.fromarray(a, 'RGBA')
+
+
+def turn_end_roof(img, near):
+    """An end-on view from behind: its roof, far end to near, in the order the other views give - the sheets
+    drew the pantograph at the far end (the front) and the boxes nearer. Between the roof's far end and the
+    end face (`near`) the roof is cut where nothing stands on it: the boxes go up to the far end as drawn,
+    the pantograph (its arms reaching over what is beyond it, as they reached over the far end) down by the
+    end face, plain roof laid where they were."""
+    a = np.asarray(img).copy()
+    al = a[..., 3] > 100
+    h, w = al.shape
+    lum = a[..., :3].astype(float).mean(2)
+    cols = slice(int(0.3 * w), int(0.7 * w))
+    spans = np.array([(np.nonzero(r)[0][-1] - np.nonzero(r)[0][0]) if r.any() else 0 for r in al])
+    body = spans[int(near) + 5]
+    top = int(np.nonzero(al[:, cols].any(1))[0][0])                  # the pantograph's head
+    roof_top = int(np.nonzero(spans >= 0.8 * body)[0][0])           # the roof's far end
+    # nothing on the roof across the middle: its grey, even (a pantograph's bar is even too, but red)
+    sat = (a[..., :3].max(2).astype(int) - a[..., :3].min(2).astype(int))[:, cols]
+    plain = (lum[:, cols].std(1) < 9) & al[:, cols].all(1) & (sat.mean(1) < 22)
+    plain[:roof_top] = False
+    pieces, y = [], top
+    while y < near:
+        if plain[y]:
+            y += 1
+            continue
+        y0 = y
+        while y < near and not plain[y]:
+            y += 1
+        pieces.append((y0, y))
+    pieces = [p for p in pieces if p[1] - p[0] >= 4]
+    if len(pieces) < 2 or pieces[0][0] > roof_top:
+        return img, None
+    panto, boxes = pieces[0], (pieces[1][0], pieces[-1][1])
+    gap_far, gap_near, hb = boxes[0] - panto[1], int(near) - boxes[1], boxes[1] - boxes[0]
+    # the pantograph's own pixels: everything over the roof's far end (its head and arms), and on the roof
+    # its red-brown or dark parts - in the rounded cap only where they carry on down from the arms above
+    # (the cap's own dark outline is not the pantograph's)
+    pr, pg = a[..., 0].astype(int), a[..., 1].astype(int)
+    looks = al & ((pr - pg > 25) | (lum < 95))
+    cap_end = roof_top
+    while cap_end < near and spans[cap_end] < 0.97 * body:
+        cap_end += 1
+    cap_end = min(int(near), cap_end + 2)
+    own = np.zeros_like(al)
+    own[top:roof_top] = al[top:roof_top]
+    for y in range(roof_top, panto[1]):
+        if y < cap_end:
+            above = own[y - 1]
+            own[y] = looks[y] & (above | np.roll(above, 1) | np.roll(above, -1))
+        else:
+            own[y] = looks[y]
+    own[:, :int(0.12 * w)] = False
+    own[:, int(0.88 * w):] = False
+    # plain roof: the typical colour of each column over the rows with nothing on them
+    plain_rows = np.nonzero(plain[roof_top:int(near)])[0] + roof_top
+    filler = np.median(a[plain_rows], axis=0).round().astype(np.uint8) if len(plain_rows) else a[panto[1]]
+    out = a.copy()
+    out[:roof_top] = 0                                               # (the head and arms move)
+    out[cap_end:int(near)] = filler
+    # the rounded far end as it was, the pantograph's pixels in it filled across from the roof beside them
+    for y in range(roof_top, cap_end):
+        row = out[y].astype(float)
+        hole = own[y]
+        good = al[y] & ~hole
+        if hole.any() and good.sum() >= 2:
+            xs = np.nonzero(good)[0]
+            for ch in range(3):
+                row[hole, ch] = np.interp(np.nonzero(hole)[0], xs, row[good, ch])
+        out[y] = row.round().astype(np.uint8)
+    y_boxes = cap_end + max(0, gap_near - (cap_end - roof_top))
+    out[y_boxes:y_boxes + hb] = a[boxes[0]:boxes[1]]
+    shift = (int(near) - panto[1])                                   # the pantograph's piece, down to the face
+    for y in range(top, panto[1]):
+        ty = y + shift
+        if 0 <= ty < h:
+            out[ty][own[y]] = a[y][own[y]]
+    return Image.fromarray(out, 'RGBA'), dict(roof_top=roof_top, panto=panto, boxes=boxes, shift=shift)
 
 
 # ── the diagonal views (squared as rise views: the near end at the lower left) ─────────────────────
-def diag_slopes(a):
-    """(side, end) slopes off the orange stripes' edges: the side over the right of the picture, the
-    end over its left."""
-    ys, xs = np.nonzero(stripe_edges(a))
-    ys, xs = ys.astype(float), xs.astype(float)
-    w = a.shape[1]
-    ms = (xs >= 0.35 * w) & (xs < 0.95 * w)
-    me = (xs >= 0.02 * w) & (xs < 0.14 * w)
-    return best_slope(ys[ms], xs[ms], -0.75, -0.2), best_slope(ys[me], xs[me], 0.1, 0.7)
-
-
-def roof_geometry(a, s_side, s_end, xc):
-    """The roof's near edge (side and end, meeting over the corner xc) and its far edges. The roof's
-    depth is read off its outline over the side (the columns with nothing standing on the roof), and
-    gives the end's width - a rounded end is wider lower down than its roof."""
-    w = a.shape[1]
-    c_top = top_stripe(a, s_side, (xc + 25, w - 15))
-    cant = cant_rail(a, s_side, c_top, (xc + 25, w - 15))
-    yc = c_top - cant + s_side * xc
+def diag_geometry(img, front, pins):
+    """A rise view: its slopes (y down a px across), the near corner, the roof's near edge over it and its
+    far edges - as the atlas's roof_geometry, read off any livery."""
+    b = bd.find_box(img, 'BL' if front else 'TL', {})
+    a = np.asarray(img)
     al = a[..., 3] > 100
+    H, W = al.shape
+    s_side, s_end = pins.get('s_side', -b['sideSlope']), pins.get('s_end', b['faceSlope'])
+    xc = float(pins.get('corner', b['A'][0]))
+    face_x = xc - b['C'][0]
+    cols = np.arange(int(xc + 0.08 * W), int(0.95 * W))
+    tops = np.array([np.argmax(al[:, x]) for x in cols], float)
+    far0 = float(np.percentile(tops - s_side * (cols - xc), 85))     # (columns with nothing on the roof)
+    depth0 = face_x * (abs(s_side) + abs(s_end))                     # the roof's depth from the end's width
+    lum = a[..., :3].astype(float).mean(2)
+    best = (-1.0, depth0)
+    xs = cols[::2]
+    for off in np.arange(0.4 * depth0, 1.8 * depth0, 1.0):
+        ys = np.round(far0 + off + s_side * (xs - xc)).astype(int)
+        ok = (ys >= 0) & (ys < H)
+        on = al[ys[ok], xs[ok]]
+        if on.any():
+            v = float(lum[ys[ok], xs[ok]][on].mean())
+            if v > best[0]:
+                best = (v, off)
+    yc = float(pins.get('yc', far0 + best[1]))
     x1 = float(np.nonzero(al.any(0))[0].max())
-    cols = np.arange(int(xc) + 5, int(xc + 0.6 * (x1 - xc)))
-    depth = np.array([yc + s_side * (x - xc) - np.argmax(al[:, x]) for x in cols])
+    cols2 = np.arange(int(xc) + 5, int(xc + 0.6 * (x1 - xc)))
+    depth = np.array([yc + s_side * (x - xc) - np.argmax(al[:, x]) for x in cols2])
     lo = np.percentile(depth, 10)
     D = float(depth[(depth >= lo) & (depth <= lo + 10)].mean())
     x0 = xc - D / (s_end - s_side)
-    return dict(s_side=s_side, s_end=s_end, xc=float(xc), yc=float(yc), x0=float(x0), x1=x1, depth=D, cant=cant)
+    return dict(s_side=float(s_side), s_end=float(s_end), xc=xc, yc=yc, x0=float(x0), x1=x1, depth=D)
 
 
 def edges_of(g, s_side, s_end, xs):
@@ -171,11 +275,11 @@ def edges_of(g, s_side, s_end, xs):
     return near, np.minimum(far, near)
 
 
-def stretch_across(img, g, ks, ke, points=()):
+def stretch_across(img, g, ks, ke):
     """The side's columns stretched ks times, the end's ke times, about the corner (nothing moves up
     or down): one render's car brought to another's length and width."""
     if abs(ks - 1) < 1e-3 and abs(ke - 1) < 1e-3:
-        return img, dict(g), list(points)
+        return img, dict(g)
     a = np.asarray(img.convert('RGBa')).astype(np.float32)
     h, w = a.shape[:2]
     xc = g['xc']
@@ -189,14 +293,13 @@ def stretch_across(img, g, ks, ke, points=()):
             out[y, :, ch] = np.interp(xi, np.arange(w), a[y, :, ch], left=0, right=0)
     im = Image.fromarray(out.clip(0, 255).round().astype(np.uint8), 'RGBa').convert('RGBA')
     fx = lambda x: (xc + (x - xc) * (ks if x >= xc else ke)) - lo
-    g2 = dict(g, s_side=g['s_side'] / ks, s_end=g['s_end'] / ke, xc=xc - lo, x0=fx(g['x0']), x1=fx(g['x1']))
-    return im, g2, [(fx(x), y) for x, y in points]
+    return im, dict(g, s_side=g['s_side'] / ks, s_end=g['s_end'] / ke, xc=xc - lo, x0=fx(g['x0']), x1=fx(g['x1']))
 
 
-def remap_columns(img, near, far, near_n, far_n, upright, points=()):
+def remap_columns(img, near, far, near_n, far_n, upright):
     """Each column moved up or down in three parts: under the roof's near edge as uprights, between its
     near and far edges from (far, near) to (far_n, near_n), above the far edge as uprights. Returns the
-    picture cropped, the points carried over and the crop's (x, y) offset."""
+    picture cropped and the crop's (x, y) offset."""
     a = np.asarray(img).astype(np.float32) / 255.0
     h, w = a.shape[:2]
 
@@ -225,11 +328,10 @@ def remap_columns(img, near, far, near_n, far_n, upright, points=()):
     out[..., :3] = np.where(al > 1e-4, out[..., :3] / np.maximum(al, 1e-4), 0)
     im = Image.fromarray((out.clip(0, 1) * 255).round().astype(np.uint8), 'RGBA')
     box = im.getbbox()
-    mapped = [(px - box[0], fwd(min(w - 1, max(0, int(round(px)))), py) - y0 - box[1]) for px, py in points]
-    return im.crop(box), mapped, (box[0], y0 + box[1])
+    return im.crop(box), (box[0], y0 + box[1])
 
 
-def square_diag(img, g, points=(), upright=None):
+def square_diag(img, g, upright=None):
     """A rise view squared: the roof's edges laid at 0.5 each way from the corner."""
     sin_e = np.sqrt(abs(g['s_side'] * g['s_end']))
     if upright is None:
@@ -237,15 +339,13 @@ def square_diag(img, g, points=(), upright=None):
     xs = np.arange(img.width, dtype=np.float64)
     near, far = edges_of(g, g['s_side'], g['s_end'], xs)
     near_n, far_n = edges_of(g, -0.5, 0.5, xs)
-    out, mapped, (ox, oy) = remap_columns(img, near, far, near_n, far_n, upright, points)
-    geo = dict(xc=g['xc'] - ox, yc=g['yc'] - oy, x0=g['x0'] - ox, x1=g['x1'] - ox, upright=upright, roof=0.5 / sin_e)
-    return out, mapped, geo
+    out, (ox, oy) = remap_columns(img, near, far, near_n, far_n, upright)
+    return out, dict(xc=g['xc'] - ox, yc=g['yc'] - oy, x0=g['x0'] - ox, x1=g['x1'] - ox, upright=upright)
 
 
 def measure_diag(img, geo):
-    """A squared rise view's sizes (px): the side's and the end's x span, the wall from the roof's
-    near edge down to the rails - the line at 0.5 touching the wheels' bottoms all along the side
-    (one column might meet a bogie in one render and the skirt between them in another)."""
+    """A squared rise view's sizes (px): the side's and the end's x span, the wall from the roof's near
+    edge down to the rails - the line at 0.5 touching the wheels' bottoms all along the side."""
     al = np.asarray(img)[..., 3] > 100
     xc, yc = geo['xc'], geo['yc']
     low = [np.nonzero(al[:, x])[0].max() + 0.5 * (x - xc) for x in range(int(xc) + 10, int(geo['x1']) - 10) if al[:, x].any()]
@@ -253,19 +353,39 @@ def measure_diag(img, geo):
 
 
 def footprint(geo, m):
-    """A squared rise view's footprint and its middle, from the geometry every diagonal view shares
-    once made the reference's car: the near ground corner under the roof's near corner, a wall's height
-    down (the rails), the side's and the end's x spans from it at 0.5 - not from the picture's lowest
-    pixels, which at a cab end are its coupler, low and out in front (Norton, 2026-11-15: 兩卡貼圖底面要
-    double check - a pair's cab and back views sat 7 px apart)."""
+    """A squared rise view's footprint and its middle, from the geometry every view shares once made REF's
+    car - not from the picture's lowest pixels (a cab's coupler, low and out in front)."""
     x, y = geo['xc'], geo['yc'] + m['wall']
     sx, ex = m['side_x'], m['end_x']
     foot = [(x, y), (x + sx, y - 0.5 * sx), (x + sx - ex, y - 0.5 * (sx + ex)), (x - ex, y - 0.5 * ex)]
     return (x + (sx - ex) / 2, y - (sx + ex) / 4), foot
 
 
+def diag_view(img, front, flip, pins):
+    if flip:
+        img = img.transpose(Image.FLIP_LEFT_RIGHT)
+    g = diag_geometry(img, front, pins)
+    xs = np.arange(img.width, dtype=float)
+    near, far = edges_of(g, g['s_side'], g['s_end'], xs)
+    lines = [(list(zip(xs, near)), (0, 255, 255, 255)), (list(zip(xs, far)), (255, 0, 255, 255))]
+    first, geo = square_diag(img, g)
+    m = measure_diag(first, geo)
+    ks, ke = REF['side_x'] / m['side_x'], REF['end_x'] / m['end_x']
+    up = geo['upright'] * REF['wall'] / m['wall']
+    st, g2 = stretch_across(img, g, ks, ke)
+    out, geo = square_diag(st, g2, upright=up)
+    m2 = measure_diag(out, geo)
+    anchor, foot = footprint(geo, m2)
+    if flip:
+        out, pts = flipped(out, [anchor] + foot)
+        anchor, foot = pts[0], pts[1:5]
+    info = dict(side=round(float(np.degrees(np.arctan(-g['s_side']))), 1), end=round(float(np.degrees(np.arctan(g['s_end']))), 1),
+                stretch=[round(ks, 3), round(ke, 3), round(up, 3)], made={k: round(v, 1) for k, v in m2.items()})
+    return out, anchor, foot, (img, lines), info
+
+
 # ── the side and end-on views: rows moved in three bands ────────────────────────────────────────────
-def remap_rows(img, near, far, f_wall, f_roof, fx, points=()):
+def remap_rows(img, near, far, f_wall, f_roof, fx):
     """Every column alike: x scaled by fx; under the row `near` the wall, scaled f_wall; between `far`
     and `near` the roof, f_roof; above `far` what stands on the roof, f_wall again. `near` lands at 0."""
     def fwd(y):
@@ -290,74 +410,115 @@ def remap_rows(img, near, far, f_wall, f_roof, fx, points=()):
     out[..., :3] = np.where(al > 1e-4, out[..., :3] / np.maximum(al, 1e-4), 0)
     im = Image.fromarray((out.clip(0, 1) * 255).round().astype(np.uint8), 'RGBA')
     box = im.getbbox()
-    mapped = [(px * fx - box[0], fwd(py) - top - box[1]) for px, py in points]
-    return im.crop(box), mapped, lambda y: fwd(y) - top - box[1], box[0]
+    return im.crop(box), lambda y: fwd(y) - top - box[1], box[0]
 
 
-def square_side(img, ref, points=()):
-    """A side view: its length the reference's side ground span x sqrt 2, its wall the reference's,
-    its roof the car's width seen down the screen."""
+def side_rows(img, pins):
+    """A side view's roof top (far, where nothing stands on it), its near edge (the brightest row just
+    under: the cant rail's highlight) and the rails (the wheels' bottoms)."""
     a = np.asarray(img)
     al = a[..., 3] > 100
-    w = a.shape[1]
-    cols = (0.15 * w, 0.85 * w)
-    ys, xs = np.nonzero(stripe_edges(a))
-    m = (xs >= cols[0]) & (xs < cols[1])
-    slope = best_slope(ys[m].astype(float), xs[m].astype(float), -0.1, 0.1)
-    c_top = top_stripe(a, slope, cols)
-    near = c_top - cant_rail(a, slope, c_top, cols) + slope * w / 2
+    h, w = al.shape
+    tops = np.array([np.argmax(al[:, x]) for x in range(int(0.12 * w), int(0.88 * w))])
+    far = float(np.percentile(tops, 85))
+    lum = a[..., :3].astype(float).mean(2)
+    mid = slice(int(0.15 * w), int(0.85 * w))
+    near = max(range(int(far) + 2, int(far) + 30), key=lambda y: float(lum[y, mid][al[y, mid]].mean()) if al[y, mid].any() else 0.0)
+    rail = float(np.nonzero(al[:, int(0.3 * w):int(0.7 * w)].any(1))[0].max())
+    return float(pins.get('far', far)), float(pins.get('near', near)), float(pins.get('rail', rail))
+
+
+def square_side(img, pins):
+    """A side view: its length REF's side ground span x sqrt 2, its wall REF's, its roof the car's width seen
+    down the screen."""
+    far, near, rail = side_rows(img, pins)
+    al = np.asarray(img)[..., 3] > 100
     xb = np.nonzero(al.any(0))[0]
     span = float(xb.max() - xb.min())
-    mid = slice(int(0.3 * w), int(0.7 * w))
-    rail = float(np.nonzero(al[:, mid].any(1))[0].max())
-    tops = np.array([np.argmax(al[:, x]) for x in range(int(0.1 * w), int(0.9 * w))])
-    far = float(np.percentile(tops, 85))            # (columns with nothing standing on the roof)
-    fx = SQRT2 * ref['side_x'] / span
-    f_wall = ref['wall'] / (rail - near)
-    f_roof = ref['end_x'] / SQRT2 / (near - far)
-    out, mapped, fwd, ox = remap_rows(img, near, far, f_wall, f_roof, fx, points)
-    print(f'  stripes {slope:+.3f}; length x{fx:.3f}, wall x{f_wall:.3f}, roof x{f_roof:.3f}')
+    fx = SQRT2 * REF['side_x'] / span
+    f_wall = REF['wall'] / (rail - near)
+    f_roof = REF['end_x'] / SQRT2 / (near - far)
+    out, fwd, ox = remap_rows(img, near, far, f_wall, f_roof, fx)
     x0, x1, y = xb.min() * fx - ox, xb.max() * fx - ox, fwd(rail)
-    depth = ref['end_x'] / SQRT2                       # the car's width, down the screen
+    depth = REF['end_x'] / SQRT2                       # the car's width, down the screen
     foot = [(x0, y), (x1, y), (x1, y - depth), (x0, y - depth)]
-    return out, mapped, ((x0 + x1) / 2, y - depth / 2), foot
+    w = img.width
+    lines = [([(0, v), (w, v)], c) for v, c in ((far, (255, 0, 255, 255)), (near, (0, 255, 255, 255)), (rail, (255, 255, 0, 255)))]
+    return out, ((x0 + x1) / 2, y - depth / 2), foot, lines, dict(rows=[far, near, rail], stretch=[round(fx, 3), round(f_wall, 3), round(f_roof, 3)])
 
 
-def square_end(img, near, ref, points=()):
-    """An end-on view: across, the reference's width (its end's x span x sqrt 2); the near end's wall
-    the reference's height; the roof, from the near end to the far, the car's length seen down the
-    screen (its side's x span / sqrt 2)."""
+def end_rows(img, front, pins):
+    """An end-on view's end face top (`near`): at the cab, the destination board's top over the windscreen;
+    at the back, the upper red lamps' top. Its rails: the wheels' lowest at the sides (not the coupler)."""
+    a = np.asarray(img)
+    al = a[..., 3] > 100
+    h, w = al.shape
+    lum = a[..., :3].astype(float).mean(2)
+    near = None
+    if front:
+        cc = slice(int(0.2 * w), int(0.8 * w))
+        dark = np.array([(lum[y, cc] < 60).mean() > 0.3 for y in range(h)])
+        y = int(0.72 * h)
+        while y > 0 and not dark[y]:
+            y -= 1
+        while y > 0 and dark[y]:
+            y -= 1
+        top, gap = y + 1, 0
+        while y > 0 and not dark[y] and gap <= 12:
+            y -= 1
+            gap += 1
+        if gap <= 12:
+            while y > 0 and dark[y]:
+                y -= 1
+            top = y + 1
+        near = top - 2
+    else:
+        r, g, b = (a[..., i].astype(int) for i in range(3))
+        red = (r > 170) & (g < 90) & (b < 90) & al
+        keep = np.zeros(w, bool)
+        keep[int(0.1 * w):int(0.36 * w)] = True
+        keep[int(0.64 * w):int(0.9 * w)] = True
+        red[:, ~keep] = False
+        rows = np.nonzero(red[int(0.35 * h):].sum(1) >= 4)[0]
+        near = int(0.35 * h) + int(rows[0]) - 3
+    side_cols = list(range(int(0.12 * w), int(0.3 * w))) + list(range(int(0.7 * w), int(0.88 * w)))
+    rail = float(max(np.nonzero(al[:, x])[0].max() for x in side_cols))
+    return float(pins.get('near', near)), float(pins.get('rail', rail))
+
+
+def square_end(img, front, pins):
+    """An end-on view: across, REF's width (its end's x span x sqrt 2); the near end's wall REF's height;
+    the roof, from the near end to the far, the car's length seen down the screen (its side's x span / sqrt 2)."""
+    near, rail = end_rows(img, front, pins)
+    turned = None
+    if not front:
+        img, turned = turn_end_roof(img, int(near))
     a = np.asarray(img)
     al = a[..., 3] > 100
     w = a.shape[1]
     body = np.nonzero(al[int(near):].any(0))[0]
     width = float(body.max() - body.min())
-    # the rails: the wheels' lowest at the sides (not the coupler, in the middle)
-    side_cols = list(range(int(0.12 * w), int(0.3 * w))) + list(range(int(0.7 * w), int(0.88 * w)))
-    rail = float(max(np.nonzero(al[:, x])[0].max() for x in side_cols))
     # the far end of the roof: its top just inside the rounded corners (the pantograph is in the middle)
     far = float(min(np.argmax(al[:, x]) for x in (int(0.2 * w), int(0.8 * w))))
-    fx = SQRT2 * ref['end_x'] / width
-    f_wall = ref['wall'] / (rail - near)
-    f_roof = ref['side_x'] / SQRT2 / (near - far)
-    out, mapped, fwd, ox = remap_rows(img, near, far, f_wall, f_roof, fx, points)
-    print(f'  width x{fx:.3f}, wall x{f_wall:.3f}, roof x{f_roof:.3f} (near {near:.0f}, far {far:.0f}, rails {rail:.0f})')
+    fx = SQRT2 * REF['end_x'] / width
+    f_wall = REF['wall'] / (rail - near)
+    f_roof = REF['side_x'] / SQRT2 / (near - far)
+    out, fwd, ox = remap_rows(img, near, far, f_wall, f_roof, fx)
     x0, x1, y = body.min() * fx - ox, body.max() * fx - ox, fwd(rail)
-    length = ref['side_x'] / SQRT2                     # the car's length, down the screen
+    length = REF['side_x'] / SQRT2                     # the car's length, down the screen
     foot = [(x0, y), (x1, y), (x1, y - length), (x0, y - length)]
-    return out, mapped, ((x0 + x1) / 2, y - length / 2), foot
+    lines = [([(0, v), (w, v)], c) for v, c in ((far, (255, 0, 255, 255)), (near, (0, 255, 255, 255)), (rail, (255, 255, 0, 255)))]
+    return out, ((x0 + x1) / 2, y - length / 2), foot, (img, lines), dict(rows=[far, near, rail], turned=turned,
+                                                                             stretch=[round(fx, 3), round(f_wall, 3), round(f_roof, 3)])
 
 
 # ── output ──────────────────────────────────────────────────────────────────────────────────────────
 # The shadow under the car (Norton, 2026-11-15: 貼圖底面好似有啲問題): the renders are clear under the
-# body, between and past the bogies, so the road showed through there - its markings too - and the car
-# seemed to float. Its footprint is laid dark on the ground behind it, in the same picture.
+# body, between and past the bogies, so the road showed through; its footprint is laid dark behind it.
 SHADOW_RGB, SHADOW_ALPHA, SHADOW_BLUR = (22, 22, 26), 0.72, 1.0
 
 
 def with_shadow(img, foot, points):
-    """The picture with its footprint's shadow under it (the canvas grown to hold it); the points
-    moved with it."""
     xs, ys = [p[0] for p in foot], [p[1] for p in foot]
     pad = 3
     x0, y0 = min(0, int(np.floor(min(xs))) - pad), min(0, int(np.floor(min(ys))) - pad)
@@ -374,8 +535,7 @@ def with_shadow(img, foot, points):
 
 def game_texture(img):
     """A picture at its own size on a power-of-two canvas with an 8-px clear margin, the colour of its
-    edge carried out under the clear pixels (Phaser repeats and mipmaps power-of-two textures; a clear
-    pixel's colour shows at the edge when it is drawn small). Returns it and where the picture lands."""
+    edge carried out under the clear pixels. Returns it and where the picture lands."""
     W, H = 1, 1
     while W < img.width + 2 * GUTTER:
         W *= 2
@@ -389,7 +549,8 @@ def game_texture(img):
     known = solid.copy()
     rgb = a[..., :3] * known[..., None]
     while not known.all():
-        acc = np.zeros_like(rgb); cnt = np.zeros(known.shape, np.float32)
+        acc = np.zeros_like(rgb)
+        cnt = np.zeros(known.shape, np.float32)
         for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             acc += np.roll(np.roll(rgb * known[..., None], dy, 0), dx, 1)
             cnt += np.roll(np.roll(known, dy, 0), dx, 1)
@@ -401,14 +562,11 @@ def game_texture(img):
 
 
 # 上落橋 (docs/light-rail-design.md §4): on a ramp a car is drawn tilted as the ramp climbs - a diagonal
-# view sheared about its anchor, the end to the screen's right raised ('_r') or its left ('_l'). A ramp
-# climbs two levels (13.3 m) over four tiles: 3.33 m a tile, drawn 10 px a metre on a 512-px tile, against
-# the tile's 256 px across on screen.
+# view sheared about its anchor, the end to the screen's right raised ('_r') or its left ('_l').
 RAMP_SHEAR = (2 * 6.656 / 4) * 10 / 256
 
 
 def sheared(img, anchor, points, k):
-    """The picture sheared y' = y - k (x - anchor x), taller to hold it; the points carried."""
     w, h = img.size
     ax = anchor[0]
     pad = int(np.ceil(abs(k) * max(ax, w - ax))) + 2
@@ -422,28 +580,27 @@ def flipped(img, points):
     return img.transpose(Image.FLIP_LEFT_RIGHT), [(img.width - x, y) for x, y in points]
 
 
-def check(img, lines, name, z=2):
+def check(img, lines, path, z=2):
     im = Image.new('RGBA', img.size, (128, 128, 128, 255))
     im.alpha_composite(img)
     d = ImageDraw.Draw(im)
     for pts, colour in lines:
         d.line(pts, fill=colour, width=1)
-    im.resize((im.width * z, im.height * z), Image.NEAREST).save(OUT / f'{name}_check.png')
+    im.resize((im.width * z, im.height * z), Image.NEAREST).save(path)
 
 
-def contact(views):
-    """All eight at their game size x2 round one point, as they would sit on the same spot."""
-    S = 2 * views[REFERENCE]['scale']
+def contact(views, path):
+    """All eight at their game size x2 round one point, on their footprint, as they would sit on one spot."""
+    S = 2 * SCALE * 1.6
     order = ['rise_front', 'fall_front', 'vert_front', 'horiz_left', 'rise_rear', 'fall_rear', 'vert_rear', 'horiz_right']
-    cell = 260
+    cell = 230
     c = Image.new('RGBA', (cell * 4, cell * 2), (110, 110, 112, 255))
     d = ImageDraw.Draw(c)
+    k = REF['side_x'] / LRV_M[0] * S
     for i, name in enumerate(order):
         v = views[name]
         im = v['img'].convert('RGBa').resize((round(v['img'].width * S), round(v['img'].height * S)), Image.LANCZOS).convert('RGBA')
         cx, cy = (i % 4) * cell + cell // 2, (i // 4) * cell + int(cell * 0.62)
-        # (the footprint's outline: 20.2 x 2.65 m at the reference's px a metre, x2)
-        k = v['k'] * S
         L, W = LRV_M[0] * k, LRV_M[1] * k
         axis = {'rise': ((1, -0.5), (1, 0.5)), 'fall': ((1, 0.5), (1, -0.5)),
                 'horiz': ((SQRT2, 0), (0, SQRT2 / 2)), 'vert': ((0, SQRT2 / 2), (SQRT2, 0))}[name.split('_')[0]]
@@ -451,117 +608,98 @@ def contact(views):
         pts = [(cx + sx * L / 2 * ux + sy * W / 2 * vx, cy + sx * L / 2 * uy + sy * W / 2 * vy) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
         d.polygon(pts, outline=(255, 230, 0, 255))
         c.alpha_composite(im, (round(cx - v['anchor'][0] * S), round(cy - v['anchor'][1] * S)))
+        for key in ('heads', 'tails'):
+            for lx, ly in v['lamps'].get(key, []):
+                px, py = cx + (lx - v['anchor'][0]) * S, cy + (ly - v['anchor'][1]) * S
+                d.ellipse([px - 3, py - 3, px + 3, py + 3], outline=(255, 255, 120, 255) if key == 'heads' else (255, 40, 40, 255))
         d.text((cx - 40, (i // 4) * cell + 6), name, fill=(255, 255, 255, 255))
-    c.save(OUT / 'contact.png')
+    c.save(path)
+
+
+def entry(key, tex, anchor, lamps, ox, oy):
+    return {'path': f'Models/lightRail/{key}.png', 'key': key, 'size': [tex.width, tex.height],
+            'anchor': [round(float(anchor[0] + ox), 1), round(float(anchor[1] + oy), 1)],
+            **{k: [[round(float(x + ox), 1), round(float(y + oy), 1)] for x, y in pts] for k, pts in lamps.items()},
+            'scale': round(SCALE, 5)}
+
+
+def make_design(design, spec):
+    out_dir = OUT / design
+    out_dir.mkdir(parents=True, exist_ok=True)
+    pins = spec.get('pins', {})
+    raw = cut_views(SHEETS / spec['sheet'])
+    views = {}
+    for sheet_view, name in VIEW_OF.items():
+        img = raw[sheet_view]
+        p = pins.get(name, {})
+        kind = name.split('_')[0]
+        if kind in ('rise', 'fall'):
+            out, anchor, foot, (seen, lines), info = diag_view(img, name.endswith('front'), kind == 'fall', p)
+        elif kind == 'horiz':
+            if name == 'horiz_right':
+                img = turn_side_roof(img)
+            out, anchor, foot, lines, info = square_side(img, p)
+            seen = img
+        else:
+            out, anchor, foot, (seen, lines), info = square_end(img, name.endswith('front'), p)
+        check(seen, lines, out_dir / f'{name}_lines_check.png')
+        views[name] = dict(img=out, anchor=anchor, foot=foot)
+        print(f'  {design} {name}: {info}')
+    art = {}
+    for name, v in views.items():
+        lamps = {k: [(v['anchor'][0] + dx, v['anchor'][1] + dy) for dx, dy in pts] for k, pts in LAMPS[name].items()}
+        flat = [p for pts in lamps.values() for p in pts]
+        img, moved = with_shadow(v['img'], v['foot'], [v['anchor']] + flat)
+        v['img'], v['anchor'] = img, moved[0]
+        i = 1
+        for k in lamps:
+            lamps[k] = moved[i:i + len(lamps[k])]
+            i += len(lamps[k])
+        v['lamps'] = lamps
+        img.save(out_dir / f'{name}.png')
+        tex, (ox, oy) = game_texture(img)
+        key = f'lrv_{design}_{name}'
+        tex.save(GAME / f'{key}.png')
+        art[name] = entry(key, tex, v['anchor'], lamps, ox, oy)
+        if name.startswith(('rise', 'fall')):
+            for tag, k in (('r', RAMP_SHEAR), ('l', -RAMP_SHEAR)):
+                simg, sanchor, spts = sheared(img, v['anchor'], [p for pts in lamps.values() for p in pts], k)
+                stex, (sox, soy) = game_texture(simg)
+                skey = f'{key}_{tag}'
+                stex.save(GAME / f'{skey}.png')
+                slamps, i = {}, 0
+                for lk, lp in lamps.items():
+                    slamps[lk] = spts[i:i + len(lp)]
+                    i += len(lp)
+                art[f'{name}_{tag}'] = entry(skey, stex, sanchor, slamps, sox, soy)
+    contact(views, out_dir / 'contact.png')
+    order = ['rise_front', 'rise_front_r', 'rise_front_l', 'rise_rear', 'rise_rear_r', 'rise_rear_l',
+             'fall_front', 'fall_front_r', 'fall_front_l', 'fall_rear', 'fall_rear_r', 'fall_rear_l',
+             'horiz_left', 'horiz_right', 'vert_front', 'vert_rear']
+    return {k: art[k] for k in order}
 
 
 def main():
-    OUT.mkdir(parents=True, exist_ok=True)
     GAME.mkdir(parents=True, exist_ok=True)
-    views = {}
-    # the diagonal views: squared, then each made the reference's car
-    diag = {}
-    for name, cfg in VIEWS.items():
-        if cfg['kind'] != 'diag':
-            continue
-        img = cut(cfg['cell'])
-        if cfg.get('flip'):
-            img = img.transpose(Image.FLIP_LEFT_RIGHT)
-        a = np.asarray(img)
-        s_side, s_end = diag_slopes(a)
-        g = roof_geometry(a, s_side, s_end, cfg['corner'])
-        xs = np.arange(img.width, dtype=float)
-        near, far = edges_of(g, s_side, s_end, xs)
-        check(img, [(list(zip(xs, near)), (0, 255, 255, 255)), (list(zip(xs, far)), (255, 0, 255, 255))], f'{name}_roof')
-        pts = [p for v in cfg['lamps'].values() for p in v]
-        out, mapped, geo = square_diag(img, g, pts)
-        m = measure_diag(out, geo)
-        sin_e = np.sqrt(abs(s_side * s_end))
-        print(f"{name}: side {s_side:+.3f} end {s_end:+.3f} (camera {np.degrees(np.arcsin(sin_e)):.1f} deg up, long axis "
-              f"{np.degrees(np.arctan(abs(s_side) / sin_e)):.0f} deg), cant rail {g['cant']} px, roof depth {g['depth']:.1f}; "
-              + ', '.join(f'{k} {v:.1f}' for k, v in m.items()))
-        diag[name] = dict(img=img, g=g, pts=pts, geo=geo, m=m)
-    ref = diag[REFERENCE]['m']
-    for name, d in diag.items():
-        cfg = VIEWS[name]
-        ks, ke = ref['side_x'] / d['m']['side_x'], ref['end_x'] / d['m']['end_x']
-        up = d['geo']['upright'] * ref['wall'] / d['m']['wall']
-        st, g2, pts2 = stretch_across(d['img'], d['g'], ks, ke, d['pts'])
-        out, mapped, geo = square_diag(st, g2, pts2, upright=up)
-        m = measure_diag(out, geo)
-        if name != REFERENCE:
-            print(f'{name} made the reference\'s car: side x{ks:.3f}, end x{ke:.3f}, wall x{up:.3f} -> '
-                  + ', '.join(f'{k} {v:.1f}' for k, v in m.items()))
-        anchor, foot = footprint(geo, m)
-        if cfg.get('flip'):
-            out, pts = flipped(out, [anchor] + foot + mapped)
-            anchor, foot, mapped = pts[0], pts[1:5], pts[5:]
-        views[name] = dict(img=out, anchor=anchor, pts=mapped, foot=foot)
-    # the side and end-on views
-    for name, cfg in VIEWS.items():
-        if cfg['kind'] == 'diag':
-            continue
-        img = cut(cfg['cell'])
-        pts = [p for v in cfg['lamps'].values() for p in v]
-        print(f'{name}:')
-        if cfg['kind'] == 'side':
-            out, mapped, anchor, foot = square_side(img, ref, pts)
-        else:
-            out, mapped, anchor, foot = square_end(img, cfg['near'], ref, pts)
-        views[name] = dict(img=out, anchor=anchor, pts=mapped, foot=foot)
-    # textures, checks, the art file
-    scale = LRV_CAR_TILES * TILE_X_PX / ref['side_x']
-    views[REFERENCE]['scale'] = scale
-    k_ref = ref['side_x'] / LRV_M[0]                    # px a metre along a map axis's x span (reference)
     art = {}
-    for name in ('rise_front', 'rise_rear', 'fall_front', 'fall_rear', 'horiz_left', 'horiz_right', 'vert_front', 'vert_rear'):
-        v = views[name]
-        v['k'] = k_ref
-        v['img'], moved = with_shadow(v['img'], v['foot'], [v['anchor']] + v['pts'])
-        v['anchor'], v['pts'] = moved[0], moved[1:]
-        lamps, i = {}, 0
-        for key, pts in VIEWS[name]['lamps'].items():
-            lamps[key] = v['pts'][i:i + len(pts)]
-            i += len(pts)
-        v['img'].save(OUT / f'{name}.png')
-        tex, (ox, oy) = game_texture(v['img'])
-        key = f'lrv_{name}'
-        tex.save(GAME / f'{key}.png')
-        ax, ay = v['anchor']
-        check(tex, [([(0, ay + oy + 0.5 * (ax + ox)), (tex.width, ay + oy - 0.5 * (tex.width - ax - ox))], (0, 255, 255, 255)),
-                    ([(0, ay + oy - 0.5 * (ax + ox)), (tex.width, ay + oy + 0.5 * (tex.width - ax - ox))], (0, 255, 255, 255))], key)
-        art[name] = {'path': f'Models/lightRail/{key}.png', 'key': key, 'size': [tex.width, tex.height],
-                     'anchor': [round(float(ax + ox), 1), round(float(ay + oy), 1)],
-                     **{k: [[round(float(x + ox), 1), round(float(y + oy), 1)] for x, y in pts] for k, pts in lamps.items()},
-                     'scale': round(scale, 5)}
-        print(f'{name}: {v["img"].size} -> {tex.size}, anchor {art[name]["anchor"]}')
-        # (and tilted for a ramp, each way)
-        if name.startswith(('rise', 'fall')):
-            for tag, k in (('r', RAMP_SHEAR), ('l', -RAMP_SHEAR)):
-                img, (sx, sy), pts = sheared(v['img'], v['anchor'], v['pts'], k)
-                stex, (sox, soy) = game_texture(img)
-                skey = f'lrv_{name}_{tag}'
-                stex.save(GAME / f'{skey}.png')
-                slamps, i = {}, 0
-                for lk, lp in VIEWS[name]['lamps'].items():
-                    slamps[lk] = pts[i:i + len(lp)]
-                    i += len(lp)
-                art[f'{name}_{tag}'] = {'path': f'Models/lightRail/{skey}.png', 'key': skey, 'size': [stex.width, stex.height],
-                                        'anchor': [round(float(sx + sox), 1), round(float(sy + soy), 1)],
-                                        **{lk: [[round(float(x + sox), 1), round(float(y + soy), 1)] for x, y in lp] for lk, lp in slamps.items()},
-                                        'scale': round(scale, 5)}
-    contact(views)
+    for design, spec in DESIGNS.items():
+        print(design)
+        art[design] = make_design(design, spec)
     ART_JS.write_text(
-        '// Generated by scripts/prepare-light-rail-assets.py - the 輕鐵 (KCR LRV, Comeng 1988), all eight ways:\n'
-        '// rise_* the car down-left to up-right, fall_* down-right to up-left, horiz_* side on, vert_* end on;\n'
-        "// _front / _rear the end toward the viewer (horiz: the way its cab points). anchor: the footprint's middle\n"
-        "// on the ground; heads / tails: its lamps where they show; scale: to the game's size at TILE_WIDTH 100.\n"
-        "// rise_* / fall_* with _r / _l: tilted on a ramp, its screen-right / screen-left end raised.\n"
+        '// Generated by scripts/prepare-light-rail-assets.py - the 輕鐵 car designs (Norton\'s sheets), each all\n'
+        '// eight ways: rise_* the car down-left to up-right, fall_* down-right to up-left, horiz_* side on, vert_*\n'
+        "// end on; _front / _rear the end toward the viewer (horiz: the way its cab points). anchor: the footprint's\n"
+        "// middle on the ground; heads / tails: its lamps where they show; scale: to the game's size at TILE_WIDTH\n"
+        '// 100. rise_* / fall_* with _r / _l: tilted on a ramp, its screen-right / screen-left end raised. Doors on\n'
+        "// the car's left only: a pair's second car is drawn mirrored (light-rail-lines.js lightRailCarPicture).\n"
         f'const LIGHT_RAIL_ART = Object.freeze({json.dumps(art, indent=2, ensure_ascii=False)});\n'
+        '// the design a car has when it has none (every car bought before the designs)\n'
+        f"const LIGHT_RAIL_DEFAULT_DESIGN = '{DEFAULT_DESIGN}';\n"
         '// a car\'s drawn length along the track, in tiles\n'
         f'const LIGHT_RAIL_CAR_TILES = {LRV_CAR_TILES:.4f};\n\n'
-        "if (typeof module !== 'undefined' && module.exports) module.exports = { LIGHT_RAIL_ART, LIGHT_RAIL_CAR_TILES };\n", encoding='utf-8')
-    print('wrote', ART_JS.relative_to(ROOT), f'(scale {scale:.4f} at TILE_WIDTH 100: a car {LRV_CAR_TILES:.3f} tiles long)')
+        "if (typeof module !== 'undefined' && module.exports) module.exports = { LIGHT_RAIL_ART, LIGHT_RAIL_DEFAULT_DESIGN, LIGHT_RAIL_CAR_TILES };\n",
+        encoding='utf-8')
+    print('wrote', ART_JS.relative_to(ROOT), f'({len(art)} designs, scale {SCALE:.5f} at TILE_WIDTH 100)')
 
 
 if __name__ == '__main__':

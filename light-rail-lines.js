@@ -37,6 +37,38 @@ const LRT_SET = Object.freeze({
   couplerTiles: 0.03,
 });
 
+// 輕鐵車款 (Norton 2026-12-06: 我想好似巴士咁俾多幾款輕鐵玩家選擇): each design's pictures are light-rail-art.js's
+// (scripts/prepare-light-rail-assets.py, from his sheets - every one drawn the same size), its figures
+// here. The real cars are alike in size and run at the same speed on the same track, so they differ in
+// what they carry and cost: the older ones cheaper to buy, the newer cheaper to run. A pair's two cars are
+// one design. The first is every car's that has none (bought before there were designs) - the old
+// LIGHT_RAIL_SERVICE car's figures.
+const LIGHT_RAIL_DESIGNS = Object.freeze([
+  Object.freeze({ id: 'comeng1988', year: 1988, capacity: 200, price: 400, upkeep: 3 }),
+  Object.freeze({ id: 'kawasaki1992', year: 1992, capacity: 205, price: 430, upkeep: 3 }),
+  Object.freeze({ id: 'comengKcr', year: 1997, capacity: 200, price: 400, upkeep: 3 }),
+  Object.freeze({ id: 'goninanKcr', year: 1997, capacity: 210, price: 460, upkeep: 2.8 }),
+  Object.freeze({ id: 'kawasakiKcr', year: 2002, capacity: 205, price: 430, upkeep: 3 }),
+  Object.freeze({ id: 'phase4Mtr', year: 2009, capacity: 220, price: 520, upkeep: 2.5 }),
+  Object.freeze({ id: 'comengRefurb', year: 2011, capacity: 200, price: 450, upkeep: 2.5 }),
+]);
+
+// The design last bought: a new line's first car is one too.
+let lightRailLastDesignId = LIGHT_RAIL_DESIGNS[0].id;
+
+function getLightRailDesign(id) {
+  return LIGHT_RAIL_DESIGNS.find((d) => d.id === id) || LIGHT_RAIL_DESIGNS[0];
+}
+
+function lightRailDesignOf(v) {
+  return getLightRailDesign(v && v.design);
+}
+
+// A set's room: its design's a car, times its cars.
+function lightRailSetCapacity(v) {
+  return lightRailDesignOf(v).capacity * (v && v.cars === 2 ? 2 : 1);
+}
+
 const LIGHT_RAIL_LINE_COLORS = Object.freeze(['#e8711a', '#c0392b', '#2471a3', '#7d3c98', '#17a589', '#d4ac0d', '#2e8b57', '#a04000']);
 // A line's route number (light-rail.js LIGHT_RAIL_ROUTE_SERIES): the lowest free in the series its length
 // gives (5xx short, 6xx middling, 7xx long), and its name "505綫" until the player renames it. Again at
@@ -153,25 +185,29 @@ function lrtJoiningPhase(phases) {
   return typeof ferryJoiningPhase === 'function' ? ferryJoiningPhase(phases) : (phases.length ? (phases.at(-1) + 0.5) % 1 : 0);
 }
 
-function buyLightRailCar(lineId) {
-  if (!isLightRailUnlocked()) return { ok: false, code: 'locked' };
+// A car of `designId` (the design last bought, if none) onto the line. { ok, car, design } or { ok: false,
+// code: 'locked' | 'line' | 'full' | 'funds', design }.
+function buyLightRailCar(lineId, designId = lightRailLastDesignId) {
+  const design = getLightRailDesign(designId);
+  if (!isLightRailUnlocked()) return { ok: false, code: 'locked', design };
   const state = lrtState();
   const line = state.lines.find((l) => l.id === lineId);
-  if (!line) return { ok: false, code: 'line' };
+  if (!line) return { ok: false, code: 'line', design };
   const fleet = getLightRailLineSets(line, state);
-  if (fleet.length >= LIGHT_RAIL_SERVICE.maxSetsPerLine) return { ok: false, code: 'full' };
-  if (!lrtSpend(LIGHT_RAIL_SERVICE.carPrice)) return { ok: false, code: 'funds' };
+  if (fleet.length >= LIGHT_RAIL_SERVICE.maxSetsPerLine) return { ok: false, code: 'full', design };
+  if (!lrtSpend(design.price)) return { ok: false, code: 'funds', design };
   const plan = getLightRailLineRoute(line, state);
   const L = plan ? plan.route.length : 1;
   const phase = lrtJoiningPhase(fleet.map((v) => (Number(v.dist) || 0) / L).sort((a, b) => a - b));
   const car = {
-    id: `lrv-${state.nextId++}`, lineId, dist: phase * L, dwellLeft: 0, aboard: 0, cars: 1,
+    id: `lrv-${state.nextId++}`, lineId, design: design.id, dist: phase * L, dwellLeft: 0, aboard: 0, cars: 1,
     callIndex: plan ? tramNextCallIndex(plan.route, phase * L) : 0,
-    purchasePrice: LIGHT_RAIL_SERVICE.carPrice, ageMonths: 0, tilesThisMonth: 0,
+    purchasePrice: design.price, ageMonths: 0, tilesThisMonth: 0,
   };
   state.cars.push(car);
+  lightRailLastDesignId = design.id;
   if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
-  return { ok: true, car };
+  return { ok: true, car, design };
 }
 
 // One more of the line's cars coupled into a pair (bought); all pairs - all single again (the second
@@ -184,16 +220,19 @@ function coupleLightRailCars(lineId) {
   const fleet = getLightRailLineSets(line, state);
   const single = fleet.find((v) => v.cars !== 2);
   if (single) {
-    if (!lrtSpend(LIGHT_RAIL_SERVICE.carPrice)) return { ok: false, code: 'funds' };
+    // (its second car the same design)
+    const price = lightRailDesignOf(single).price;
+    if (!lrtSpend(price)) return { ok: false, code: 'funds', price };
     single.cars = 2;
-    single.purchasePrice += LIGHT_RAIL_SERVICE.carPrice;
+    single.purchasePrice += price;
   } else {
     const factor = typeof TRANSPORT_VEHICLE_RESALE_FACTOR === 'number' ? TRANSPORT_VEHICLE_RESALE_FACTOR : 0.5;
     const transport = typeof getTransportExpansionState === 'function' ? getTransportExpansionState() : null;
     fleet.forEach((v) => {
+      const price = lightRailDesignOf(v).price;
       v.cars = 1;
-      v.purchasePrice = Math.max(0, v.purchasePrice - LIGHT_RAIL_SERVICE.carPrice);
-      if (transport) transport.company.cash = Math.round(transport.company.cash + LIGHT_RAIL_SERVICE.carPrice * factor);
+      v.purchasePrice = Math.max(0, v.purchasePrice - price);
+      if (transport) transport.company.cash = Math.round(transport.company.cash + price * factor);
     });
   }
   if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
@@ -291,11 +330,11 @@ function handleLightRailLineClick(scene, row, col) {
   lightRailLineDraft = { lineId: line.id, numbering: true };
   lightRailNetworkRevision += 1;
   line.newsPending = true;
-  const bought = buyLightRailCar(line.id).ok;
+  const result = buyLightRailCar(line.id);
   if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
-  return bought
+  return result.ok
     ? lrtSay('lightRail.line.opened', '「{line}」開咗，買咗一架輕鐵。撳下一個站延長，或者再撳「{name}」完成。', { line: line.name, name: station.name }, 'success')
-    : lrtSay('lightRail.line.openedNoCar', '「{line}」開咗，但公司資金唔夠買輕鐵（${price}）：喺運輸公司路線表加車。', { line: line.name, price: LIGHT_RAIL_SERVICE.carPrice.toLocaleString() }, 'warning');
+    : lrtSay('lightRail.line.openedNoCar', '「{line}」開咗，但公司資金唔夠買輕鐵（${price}）：喺運輸公司路線表加車。', { line: line.name, price: result.design.price.toLocaleString() }, 'warning');
 }
 
 function cancelLightRailLineDraft() {
@@ -371,7 +410,7 @@ function lightRailCallAt(state, line, v, route, call) {
   const arrivingAhead = prev.leaving > 0 ? n - call.stop : call.stop + 1;
   const leavingAhead = call.leaving > 0 ? n - 1 - call.stop : call.stop;
   const waiting = st.waitingByLine?.[line.id] || 0;
-  const r = lightRailCall({ aboard: v.aboard, waiting, arrivingAhead, share: leavingAhead / Math.max(1, n - 1), capacity: LIGHT_RAIL_SERVICE.carCapacity * v.cars });
+  const r = lightRailCall({ aboard: v.aboard, waiting, arrivingAhead, share: leavingAhead / Math.max(1, n - 1), capacity: lightRailSetCapacity(v) });
   v.aboard = v.aboard - r.alighting + r.boarding;
   if (st.waitingByLine) st.waitingByLine[line.id] = Math.max(0, waiting - r.boarding);
   const transport = typeof getTransportExpansionState === 'function' ? getTransportExpansionState() : null;
@@ -403,7 +442,7 @@ function settleLightRailMonth(ended = null) {
   state.lines.forEach((line) => announceLightRailLineOpened(line, state));
   state.lines.forEach((line) => {
     const fleet = getLightRailLineSets(line, state);
-    const cost = fleet.reduce((sum, v) => sum + LIGHT_RAIL_SERVICE.carMonthlyUpkeep * v.cars + v.tilesThisMonth * LIGHT_RAIL_SERVICE.tileRunningCost * v.cars, 0);
+    const cost = fleet.reduce((sum, v) => sum + lightRailDesignOf(v).upkeep * v.cars + v.tilesThisMonth * LIGHT_RAIL_SERVICE.tileRunningCost * v.cars, 0);
     out.revenue += line.monthToDateRevenue;
     out.passengers += line.monthToDatePassengers;
     out.cost += cost;
@@ -534,11 +573,30 @@ function lrtCarPointAt(route, v, k) {
           heading: coming ? [hx, hy] : [-hx, -hy],
           traffic: Boolean(route.traffic?.[fold.index]),
           index: fold.index,
+          turned: !coming,
         };
       }
     }
   }
-  return tramRoutePointAt(route, d + offset);
+  const out = tramRoutePointAt(route, d + offset);
+  out.turned = lrtJustTurned(route, d + offset);
+  return out;
+}
+
+// A car `x` along the route that has reversed at a fold and is still on the track it came in on - less
+// than half its way across to the other (buildTramLineRoute eases it over TRAM_SERVICE.crossoverTiles).
+// Its doors are then on the side it came in with, that track's kerb (Norton, 2026-12-06: 記得車掉頭門要向
+// 路邊): lrtCarPointAt's `turned`. Pure.
+function lrtJustTurned(route, x) {
+  if (!Array.isArray(route.folds) || !route.folds.length || !(route.length > 0)) return false;
+  const L = route.length;
+  const half = (typeof TRAM_SERVICE !== 'undefined' && TRAM_SERVICE.crossoverTiles ? TRAM_SERVICE.crossoverTiles : 0.8) / 2;
+  const p = ((x % L) + L) % L;
+  for (let i = 0; i < route.folds.length; i++) {
+    const past = (((p - route.folds[i].at) % L) + L) % L;
+    if (past > 1e-9 && past < half) return true;
+  }
+  return false;
 }
 
 // The level crossings' lights (light-rail.js): red from when a set's nose is CROSSING_RED tiles off until
@@ -695,27 +753,46 @@ function lightRailViewOf(sdx, sdy) {
   return sdx * sdy > 0 ? 'fall' : 'rise';
 }
 
+// A design's pictures (light-rail-art.js), the default design's for one it does not have.
+function lightRailDesignArt(designId) {
+  if (typeof LIGHT_RAIL_ART === 'undefined') return null;
+  const fallback = typeof LIGHT_RAIL_DEFAULT_DESIGN === 'string' ? LIGHT_RAIL_DEFAULT_DESIGN : LIGHT_RAIL_DESIGNS[0].id;
+  return LIGHT_RAIL_ART[designId] || LIGHT_RAIL_ART[fallback] || null;
+}
+
 // A car's art and its lamps: `trailer` a pair's second car (coupled back to back, facing the other
-// way); `pair` it is one of two. lamps: [{ at: [x, y] art px, red }].
-function lightRailCarPicture(view, sdx, sdy, trailer, pair, tilt) {
+// way); `pair` it is one of two; `design` its design. lamps: [{ at: [x, y] art px, red }].
+// `mirrored`: drawn left for right (Norton 2026-12-06: 輕鐵只有一邊有門 - the doors are on a car's left, so
+// a pair's second car, facing the other way, is mirrored to have them on the same side as the first; and
+// a set just reversed at a terminus keeps them to the kerb it came in by). A mirrored car's picture is
+// the one for its way mirrored across the screen (rise and fall swapped, its tilt the other end), drawn
+// with its x scale negative - so `mirrored` comes back true, its anchor and lamps as the art has them.
+function lightRailCarPicture(view, sdx, sdy, trailer, pair, tilt, design = null, mirrored = false) {
+  if (mirrored) {
+    const other = view === 'rise' ? 'fall' : view === 'fall' ? 'rise' : view;
+    const otherTilt = tilt === 'r' ? 'l' : tilt === 'l' ? 'r' : tilt;
+    return { ...lightRailCarPicture(other, -sdx, sdy, trailer, pair, otherTilt, design, false), mirrored: true };
+  }
+  const arts = lightRailDesignArt(design);
+  if (!arts) return { art: null, lamps: [], mirrored: false };
   const lamp = (art, which, red) => (art[which] || []).map((at) => ({ at, red }));
   if (view === 'horiz') {
     // its cab to the right when it runs right (a trailer's the other way)
     const cabRight = (sdx > 0) !== trailer;
-    const art = LIGHT_RAIL_ART[cabRight ? 'horiz_right' : 'horiz_left'];
+    const art = arts[cabRight ? 'horiz_right' : 'horiz_left'];
     // a single car shows both ends; a pair only its outer cab, the trailer's red
     const lamps = !pair ? [...lamp(art, 'heads', false), ...lamp(art, 'tails', true)] : lamp(art, 'heads', trailer);
-    return { art, lamps };
+    return { art, lamps, mirrored: false };
   }
   // its front seen when it runs toward the viewer (down the screen)
   const frontSeen = view === 'vert' ? sdy > 0 : (sdx > 0) === (view === 'fall');
   const facing = trailer ? !frontSeen : frontSeen;
   const base = `${view}_${facing ? 'front' : 'rear'}`;
-  const art = LIGHT_RAIL_ART[tilt && LIGHT_RAIL_ART[`${base}_${tilt}`] ? `${base}_${tilt}` : base];
+  const art = arts[tilt && arts[`${base}_${tilt}`] ? `${base}_${tilt}` : base];
   let lamps;
   if (!pair) lamps = facing ? lamp(art, 'heads', false) : lamp(art, 'tails', true);
   else lamps = facing ? lamp(art, 'heads', trailer) : [];
-  return { art, lamps };
+  return { art, lamps, mirrored: false };
 }
 
 // A car's slices (tram-lines.js tramSlicedPieces): sorted along its picture's axis where it lies; up on
@@ -740,8 +817,9 @@ function lightRailSlicedPieces(scene, pos, view, sprite, z, heading = null) {
   const width = sprite.frame.realWidth;
   if (view === 'vert' || view === 'horiz') return [{ x0: 0, x1: width, depth: cap(getWorldDepth('object', y0)) }];
   const slope = (view === 'fall' ? 1 : -1) * TILE_HEIGHT / TILE_WIDTH;
+  // (a mirrored car's x scale is negative: its picture's columns run right to left on screen)
   const left = sprite.x - sprite.displayOriginX * sprite.scaleX;
-  const step = TRAM_SLICE_PX / sprite.scaleX;
+  const step = TRAM_SLICE_PX / Math.abs(sprite.scaleX);
   const out = [];
   for (let x0 = 0; x0 < width - 0.5; x0 += step) {
     const x1 = Math.min(width, x0 + step);
@@ -777,13 +855,34 @@ function lightRailStationTextures() {
   return ['rise', 'fall'].flatMap((v) => ['base', 'front', 'base_lit', 'front_lit'].map((n) => LIGHT_RAIL_STATION_ART[v][n]).filter(Boolean));
 }
 
+// The pictures the city needs: the stations', and the cars' of each design it runs - only those (seven
+// designs of sixteen pictures each would be a phone's memory for nothing). Checked once a design.
 function lightRailArtLoaded(scene) {
-  return typeof LIGHT_RAIL_ART !== 'undefined' && [...Object.values(LIGHT_RAIL_ART), ...lightRailStationTextures()].every((a) => scene.textures.exists(a.key));
+  if (typeof LIGHT_RAIL_ART === 'undefined') return false;
+  if (!scene.__lightRailStationArtReady) {
+    if (!lightRailStationTextures().every((a) => scene.textures.exists(a.key))) return false;
+    scene.__lightRailStationArtReady = true;
+  }
+  const ready = scene.__lightRailDesignsReady || (scene.__lightRailDesignsReady = new Set());
+  const cars = lrtState().cars;
+  for (let i = 0; i < cars.length; i++) {
+    const id = lightRailDesignOf(cars[i]).id;
+    if (ready.has(id)) continue;
+    const art = lightRailDesignArt(id);
+    if (!art || !Object.values(art).every((a) => scene.textures.exists(a.key))) return false;
+    ready.add(id);
+  }
+  return true;
+}
+
+function lightRailArtWanted() {
+  const designs = new Set(lrtState().cars.map((v) => lightRailDesignOf(v).id));
+  return [...[...designs].flatMap((id) => Object.values(lightRailDesignArt(id) || {})), ...lightRailStationTextures()];
 }
 
 function loadLightRailArt(scene) {
   if (typeof LIGHT_RAIL_ART === 'undefined' || scene.__lightRailArtLoading) return;
-  const all = [...Object.values(LIGHT_RAIL_ART), ...lightRailStationTextures()].filter((a) => a && !scene.textures.exists(a.key));
+  const all = lightRailArtWanted().filter((a) => a && !scene.textures.exists(a.key));
   if (!all.length) return;
   scene.__lightRailArtLoading = true;
   all.forEach((a) => scene.load.image(a.key, typeof resolveModelAssetPath === 'function' ? resolveModelAssetPath(a.path) : a.path));
@@ -817,15 +916,21 @@ function updateLightRailCars(scene) {
       const rise = sdx > 0 ? zf - zb : zb - zf;
       if (rise > 0.5) tilt = 'r'; else if (rise < -0.5) tilt = 'l';
     }
-    const { art, lamps } = lightRailCarPicture(view, sdx, sdy, trailer, v.cars === 2, tilt);
-    if (!art) return;
+    // doors to the kerb: a pair's second car mirrored, and either car mirrored again while the set, just
+    // reversed, is still on the track it came in on (lightRailCarPicture)
+    const mirrored = trailer !== Boolean(at.turned);
+    const { art, lamps } = lightRailCarPicture(view, sdx, sdy, trailer, v.cars === 2, tilt, lightRailDesignOf(v).id, mirrored);
+    if (!art || !scene.textures.exists(art.key)) return;
     const id = `${v.id}#${k}`;
     seen.add(id);
     let sprite = scene.lightRailCarSprites.get(id);
     if (!sprite) { sprite = newTramSprite(scene, art.key); scene.lightRailCarSprites.set(id, sprite); }
     if (sprite.texture.key !== art.key) sprite.setTexture(art.key);
     const p = lightRailScreenAt(scene, x, y, z);
-    sprite.setOrigin(art.anchor[0] / art.size[0], art.anchor[1] / art.size[1]).setScale(art.scale * TILE_WIDTH / 100);
+    const scale = art.scale * TILE_WIDTH / 100;
+    // (mirrored about its anchor: a negative x scale, never flipX - Phaser 3.60 places a cropped slice of a
+    // flipX picture elsewhere than the whole picture's)
+    sprite.setOrigin(art.anchor[0] / art.size[0], art.anchor[1] / art.size[1]).setScale(mirrored ? -scale : scale, scale);
     sprite.setPosition(p.x, p.y).setVisible(true);
     sprite.__nightGround = false;
     if (typeof applyNightPropTint === 'function') applyNightPropTint(scene, sprite);
@@ -968,5 +1073,5 @@ function updateLightRailService(scene, delta = 16) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { LIGHT_RAIL_SERVICE, LRT_SET, LRT_CROSSING, lightRailViewOf, lightRailCarPicture, lrtSetHalf, lrtCarOffset, lrtCarPointAt, lrtCrossingsAbout, lrtVehicleOnCrossing, lightRailCall };
+  module.exports = { LIGHT_RAIL_SERVICE, LRT_SET, LRT_CROSSING, LIGHT_RAIL_DESIGNS, getLightRailDesign, lightRailDesignOf, lightRailSetCapacity, lightRailViewOf, lightRailCarPicture, lrtSetHalf, lrtCarOffset, lrtCarPointAt, lrtJustTurned, lrtCrossingsAbout, lrtVehicleOnCrossing, lightRailCall };
 }

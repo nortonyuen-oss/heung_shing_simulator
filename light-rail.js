@@ -130,9 +130,13 @@ function normalizeLightRailState(raw) {
   })).filter((l) => l.id && l.stationIds.length >= 2);
   assignLightRailRouteNumbers(lines, stations);
   const lineIds = new Set(lines.map((l) => l.id));
-  // a car (or two coupled back to back) on a line
+  // a car (or two coupled back to back) on a line; its design (light-rail-art.js), if it has one the game
+  // knows - none is the first design's
+  const knownDesign = (id) => typeof id === 'string' && /^[A-Za-z0-9]{1,32}$/.test(id)
+    && (typeof LIGHT_RAIL_ART === 'undefined' || Object.prototype.hasOwnProperty.call(LIGHT_RAIL_ART, id));
   const cars = list(src.cars).map((v) => ({
-    id: String(v.id), lineId: String(v.lineId), dist: Math.max(0, num(v.dist)), dwellLeft: Math.max(0, num(v.dwellLeft)),
+    id: String(v.id), lineId: String(v.lineId), ...(knownDesign(v.design) ? { design: v.design } : {}),
+    dist: Math.max(0, num(v.dist)), dwellLeft: Math.max(0, num(v.dwellLeft)),
     callIndex: Math.max(0, Math.floor(num(v.callIndex))), aboard: Math.max(0, num(v.aboard)),
     cars: v.cars === 2 ? 2 : 1, purchasePrice: Math.max(0, num(v.purchasePrice)), ageMonths: Math.max(0, Math.floor(num(v.ageMonths))),
     tilesThisMonth: Math.max(0, num(v.tilesThisMonth)),

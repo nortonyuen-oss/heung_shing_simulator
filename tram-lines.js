@@ -934,7 +934,7 @@ function applyTramPieces(scene, sprite, pieces) {
     const p = k === 0 ? sprite : extra[k - 1];
     if (k > 0) {
       if (p.texture.key !== sprite.texture.key) p.setTexture(sprite.texture.key);
-      p.setOrigin(sprite.originX, sprite.originY).setScale(sprite.scaleX).setPosition(sprite.x, sprite.y).setVisible(sprite.visible);
+      p.setOrigin(sprite.originX, sprite.originY).setScale(sprite.scaleX, sprite.scaleY).setPosition(sprite.x, sprite.y).setVisible(sprite.visible);
       p.__nightGround = false;
       if (typeof applyNightPropTint === 'function') applyNightPropTint(scene, p);
     }

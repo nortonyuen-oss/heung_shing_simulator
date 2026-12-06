@@ -2,7 +2,87 @@
 // the routes tab's 輕鐵綫 section - each with its stations and cars; a car bought or sold, a pair
 // coupled or uncoupled, the line renamed, suspended, resumed, carried on or closed.
 
-const lightRailUiState = { expandedLineId: '' };
+const lightRailUiState = { expandedLineId: '', buyLineId: '', buyDesignId: '', buyView: 'rise_front' };
+
+// ── 買輕鐵: the designs as the buses' buying list (transport-ui.js renderTransportBuyChooser) - Norton
+// 2026-12-06: 我想好似巴士咁俾多幾款輕鐵玩家選擇. Opened from a line's 加輕鐵, it buys for that line: each design
+// a row with its picture; the chosen one big (click it to turn it round), its figures, the buy button.
+const LIGHT_RAIL_BUY_VIEWS = ['rise_front', 'fall_front', 'rise_rear', 'fall_rear'];
+
+function lightRailDesignName(design) {
+  return lightRailT(`lightRail.design.${design.id}`, LIGHT_RAIL_DESIGN_NAMES[design.id] || design.id);
+}
+
+// (the zh-HK names, for when i18n is not there)
+const LIGHT_RAIL_DESIGN_NAMES = Object.freeze({
+  comeng1988: '第一期 Comeng（原裝橙色）',
+  kawasaki1992: '第二期 Kawasaki（原裝橙色）',
+  comengKcr: '第一期 Comeng（九鐵色）',
+  goninanKcr: '第三期 Goninan（九鐵色）',
+  kawasakiKcr: '第二期 Kawasaki（九鐵色）',
+  phase4Mtr: '第四期（港鐵色）',
+  comengRefurb: '翻新第一期（港鐵色）',
+});
+
+// A design's picture as the game draws it, in a box `w` x `h` px: its texture (a power-of-two canvas, the car
+// in its middle at the same size in every design) shown at the size that fits the car in the box.
+function lightRailDesignPicture(design, view, w, h, alt = '') {
+  const art = typeof lightRailDesignArt === 'function' ? lightRailDesignArt(design.id)?.[view] : null;
+  if (!art) return '';
+  const logical = art.path;
+  const staged = typeof resolveModelAssetPath === 'function' ? resolveModelAssetPath(logical) : logical;
+  const src = typeof resolveBundledAssetPath === 'function' ? resolveBundledAssetPath(staged) : staged;
+  // (the car is some 340 x 305 px of it)
+  const k = Math.min(w / 340, h / 320);
+  return `<span class="lrt-buy-pic" style="width:${w}px;height:${h}px"><img src="${lrtUiEscape(src)}" alt="${lrtUiEscape(alt)}" draggable="false" loading="lazy" style="width:${Math.round(art.size[0] * k)}px;height:${Math.round(art.size[1] * k)}px"></span>`;
+}
+
+function renderLightRailBuyChooser(line, state) {
+  if (!LIGHT_RAIL_DESIGNS.some((d) => d.id === lightRailUiState.buyDesignId)) lightRailUiState.buyDesignId = lightRailLastDesignId;
+  const chosen = getLightRailDesign(lightRailUiState.buyDesignId);
+  const view = LIGHT_RAIL_BUY_VIEWS.includes(lightRailUiState.buyView) ? lightRailUiState.buyView : 'rise_front';
+  const money = (n) => lrtUiMoney(n);
+  const rows = LIGHT_RAIL_DESIGNS.map((d) => {
+    const selected = d.id === chosen.id;
+    return `
+      <button type="button" role="option" aria-selected="${selected}" class="transport-buy-row${selected ? ' is-selected' : ''}" data-transport-action="lrt-buy-select" data-line-id="${lrtUiEscape(line.id)}" data-design-id="${lrtUiEscape(d.id)}">
+        <span class="transport-buy-thumb">${lightRailDesignPicture(d, 'rise_front', 76, 58)}</span>
+        <span class="transport-buy-name"><strong>${lrtUiEscape(lightRailDesignName(d))}</strong><small>${lrtUiEscape(lightRailT('lightRail.buy.rowStats', '載客 {capacity} · {year} 年', { capacity: d.capacity, year: d.year }))}</small></span>
+        <span class="transport-buy-price">${lrtUiEscape(money(d.price))}</span>
+      </button>`;
+  }).join('');
+  const owned = state.cars.filter((v) => lightRailDesignOf(v).id === chosen.id).length;
+  const spec = (label, value) => `<dt>${lrtUiEscape(label)}</dt><dd>${lrtUiEscape(value)}</dd>`;
+  const turn = lightRailT('lightRail.buy.turn', '撳一下轉方向');
+  const name = lightRailDesignName(chosen);
+  return `
+    <div class="transport-buy-window lrt-buy-window">
+      <div class="transport-buy-bar">
+        <strong>${lrtUiEscape(lightRailT('lightRail.buy.title', '揀輕鐵車款'))}</strong>
+        <span class="transport-buy-for">${lrtUiEscape(lightRailT('lightRail.buy.forLine', '加落「{line}」', { line: line.name }))}
+          <button type="button" class="transport-buy-for-clear" data-transport-action="lrt-buy-close" aria-label="${lrtUiEscape(lightRailT('lightRail.buy.close', '收埋'))}" title="${lrtUiEscape(lightRailT('lightRail.buy.close', '收埋'))}">✕</button></span>
+      </div>
+      <div class="transport-buy-layout">
+        <div class="transport-buy-list" role="listbox" aria-label="${lrtUiEscape(lightRailT('lightRail.buy.title', '揀輕鐵車款'))}">${rows}</div>
+        <div class="transport-buy-detail">
+          <button type="button" class="transport-buy-picture" data-transport-action="lrt-buy-turn" title="${lrtUiEscape(turn)}" aria-label="${lrtUiEscape(turn)}">
+            ${lightRailDesignPicture(chosen, view, 220, 142, name)}
+            <span aria-hidden="true">⟳</span>
+          </button>
+          <div class="transport-buy-title">${lrtUiEscape(name)}</div>
+          <p class="transport-buy-desc">${lrtUiEscape(lightRailT(`lightRail.design.${chosen.id}.desc`, ''))}</p>
+          <dl class="transport-buy-specs">
+            ${spec(lightRailT('lightRail.buy.price', '售價'), money(chosen.price))}
+            ${spec(lightRailT('lightRail.buy.capacity', '載客量'), lightRailT('lightRail.buy.capacityValue', '每卡 {count} 人', { count: chosen.capacity }))}
+            ${spec(lightRailT('lightRail.buy.upkeep', '保養費'), lightRailT('lightRail.buy.upkeepValue', '每卡每月 ${cost}', { cost: chosen.upkeep }))}
+            ${spec(lightRailT('lightRail.buy.year', '投入服務'), lightRailT('lightRail.buy.yearValue', '{year} 年', { year: chosen.year }))}
+            ${spec(lightRailT('lightRail.buy.owned', '已有'), lightRailT('lightRail.buy.ownedValue', '{count} 班', { count: owned }))}
+          </dl>
+          <button class="transport-btn primary transport-buy-go" type="button" data-transport-action="lrt-buy-go" data-line-id="${lrtUiEscape(line.id)}" data-design-id="${lrtUiEscape(chosen.id)}">${lrtUiEscape(lightRailT('lightRail.buy.buy', '買呢款（${price}）', { price: chosen.price.toLocaleString() }))}</button>
+        </div>
+      </div>
+    </div>`;
+}
 
 function lrtUiEscape(value) {
   return typeof transportEscapeHtml === 'function' ? transportEscapeHtml(value) : String(value ?? '');
@@ -45,8 +125,8 @@ function renderLightRailLineCard(line, state) {
         </div>`).join('')}
       ${sets.map((v) => `
         <button class="transport-route-vehicle" type="button" data-transport-action="lrt-watch" data-vehicle-id="${lrtUiEscape(v.id)}" title="${lrtUiEscape(lightRailT('lightRail.ui.watchHint', '實時監控'))}">
-          <span>📹 🚈 ${lrtUiEscape(v.id)}${v.cars === 2 ? ' ×2' : ''}</span>
-          <span>👤 ${Math.round(v.aboard || 0)} / ${LIGHT_RAIL_SERVICE.carCapacity * v.cars}</span>
+          <span>📹 🚈 ${lrtUiEscape(v.id)}${v.cars === 2 ? ' ×2' : ''} · ${lrtUiEscape(lightRailDesignName(lightRailDesignOf(v)))}</span>
+          <span>👤 ${Math.round(v.aboard || 0)} / ${lightRailSetCapacity(v)}</span>
           <span>${lrtUiEscape(lrtUiMoney(v.monthToDateRevenue || 0))}</span>
         </button>`).join('')}
     </div>`;
@@ -57,7 +137,10 @@ function renderLightRailLineCard(line, state) {
       : sets.length === 0
         ? renderTransportIssue(lightRailT('lightRail.issue.noCars', '未有輕鐵行走：加一架輕鐵先有乘客。'), `<button class="transport-btn primary" type="button" data-transport-action="lrt-buy" data-line-id="${id}">${lrtUiEscape(lightRailT('lightRail.ui.addCar', '＋加輕鐵'))}</button>`)
         : '';
-  const price = LIGHT_RAIL_SERVICE.carPrice.toLocaleString();
+  // (coupling a single set: its own design's price)
+  const single = sets.find((v) => v.cars !== 2);
+  const couplePrice = (single ? lightRailDesignOf(single).price : getLightRailDesign(lightRailLastDesignId).price).toLocaleString();
+  const chooser = lightRailUiState.buyLineId === line.id ? renderLightRailBuyChooser(line, state) : '';
   return `
     <article class="transport-route" style="--route-color:${lrtUiEscape(line.color)}">
       <div class="transport-route-head">
@@ -71,14 +154,15 @@ function renderLightRailLineCard(line, state) {
       ${issue}
       <div class="transport-metrics">${metrics}</div>
       <div class="transport-actions">
-        <button class="transport-btn primary" type="button" data-transport-action="lrt-buy" data-line-id="${id}">${lrtUiEscape(lightRailT('lightRail.ui.buy', '加輕鐵（${price}）', { price }))}</button>
+        <button class="transport-btn primary" type="button" data-transport-action="lrt-buy" data-line-id="${id}" aria-expanded="${chooser ? 'true' : 'false'}">${lrtUiEscape(lightRailT('lightRail.ui.buyChoose', '加輕鐵…'))}</button>
         <button class="transport-btn" type="button" data-transport-action="lrt-sell-one" data-line-id="${id}"${sets.length ? '' : ' disabled'}>${lrtUiEscape(lightRailT('lightRail.ui.sellOne', '減輕鐵'))}</button>
-        <button class="transport-btn" type="button" data-transport-action="lrt-couple" data-line-id="${id}"${sets.length ? '' : ' disabled'} title="${lrtUiEscape(lightRailT('lightRail.ui.coupleHint', '撳一下多一班掛成兩卡（${price}）；全部兩卡之後再撳就全部變返單卡', { price }))}">${lrtUiEscape(lightRailT('lightRail.ui.couple', '兩卡 {n}/{total}', { n: pairs, total: sets.length }))}</button>
+        <button class="transport-btn" type="button" data-transport-action="lrt-couple" data-line-id="${id}"${sets.length ? '' : ' disabled'} title="${lrtUiEscape(lightRailT('lightRail.ui.coupleHint', '撳一下多一班掛成兩卡（${price}）；全部兩卡之後再撳就全部變返單卡', { price: couplePrice }))}">${lrtUiEscape(lightRailT('lightRail.ui.couple', '兩卡 {n}/{total}', { n: pairs, total: sets.length }))}</button>
         <button class="transport-btn" type="button" data-transport-action="lrt-extend" data-line-id="${id}">${lrtUiEscape(lightRailT('lightRail.ui.extend', '延長'))}</button>
         <button class="transport-btn" type="button" data-transport-action="lrt-rename" data-line-id="${id}">${lrtUiEscape(lightRailT('lightRail.ui.rename', '改名'))}</button>
         <button class="transport-btn" type="button" data-transport-action="lrt-toggle" data-line-id="${id}">${lrtUiEscape(typeof t === 'function' ? t(suspended ? 'transport.resume' : 'transport.suspend') : '')}</button>
         <button class="transport-btn danger" type="button" data-transport-action="lrt-delete" data-line-id="${id}">${lrtUiEscape(typeof t === 'function' ? t('transport.delete') : 'Delete')}</button>
       </div>
+      ${chooser}
     </article>`;
 }
 
@@ -121,8 +205,7 @@ function handleLightRailUiAction(action, button) {
   const state = getLightRailState();
   const lineId = button.dataset.lineId;
   const line = lineId && state.lines.find((l) => l.id === lineId);
-  const price = LIGHT_RAIL_SERVICE.carPrice.toLocaleString();
-  if (!isLightRailUnlocked() && ['lrt-new-line', 'lrt-new-station', 'lrt-track', 'lrt-buy', 'lrt-couple', 'lrt-extend'].includes(action)) {
+  if (!isLightRailUnlocked() && ['lrt-new-line', 'lrt-new-station', 'lrt-track', 'lrt-buy', 'lrt-buy-go', 'lrt-couple', 'lrt-extend'].includes(action)) {
     toast(lightRailT(...LIGHT_RAIL_TRACK_REFUSALS.locked), 'warning');
     return true;
   }
@@ -137,8 +220,19 @@ function handleLightRailUiAction(action, button) {
   if (action === 'lrt-toggle-stations') {
     lightRailUiState.expandedLineId = lightRailUiState.expandedLineId === lineId ? '' : lineId;
   } else if (action === 'lrt-buy' && line) {
-    const result = buyLightRailCar(line.id);
-    if (result.ok) toast(lightRailT('lightRail.toast.bought', '買咗一架輕鐵（${price}）。', { price }), 'success');
+    // the buying list for this line (again: shut)
+    lightRailUiState.buyLineId = lightRailUiState.buyLineId === line.id ? '' : line.id;
+  } else if (action === 'lrt-buy-close') {
+    lightRailUiState.buyLineId = '';
+  } else if (action === 'lrt-buy-select') {
+    lightRailUiState.buyDesignId = button.dataset.designId || '';
+  } else if (action === 'lrt-buy-turn') {
+    const i = LIGHT_RAIL_BUY_VIEWS.indexOf(lightRailUiState.buyView);
+    lightRailUiState.buyView = LIGHT_RAIL_BUY_VIEWS[(i + 1) % LIGHT_RAIL_BUY_VIEWS.length];
+  } else if (action === 'lrt-buy-go' && line) {
+    const result = buyLightRailCar(line.id, button.dataset.designId);
+    const price = result.design.price.toLocaleString();
+    if (result.ok) toast(lightRailT('lightRail.toast.boughtDesign', '買咗一架{name}（${price}）。', { name: lightRailDesignName(result.design), price }), 'success');
     else toast(result.code === 'full'
       ? lightRailT('lightRail.toast.full', '每條綫最多 {n} 班輕鐵。', { n: LIGHT_RAIL_SERVICE.maxSetsPerLine })
       : lightRailT('lightRail.toast.funds', '公司資金唔夠買輕鐵（要 ${price}）。', { price }), 'warning');
@@ -147,7 +241,7 @@ function handleLightRailUiAction(action, button) {
     toast(lightRailT('lightRail.toast.sold', '賣咗一班輕鐵，收返 ${value}。', { value: Math.round(value).toLocaleString() }));
   } else if (action === 'lrt-couple' && line) {
     const result = coupleLightRailCars(line.id);
-    if (!result.ok && result.code === 'funds') toast(lightRailT('lightRail.toast.funds', '公司資金唔夠買輕鐵（要 ${price}）。', { price }), 'warning');
+    if (!result.ok && result.code === 'funds') toast(lightRailT('lightRail.toast.funds', '公司資金唔夠買輕鐵（要 ${price}）。', { price: Number(result.price || 0).toLocaleString() }), 'warning');
   } else if (action === 'lrt-extend' && line) {
     pickLightRailTool('light-rail-line');
     lightRailLineDraft = { lineId: line.id };

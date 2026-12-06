@@ -220,7 +220,7 @@ function resolveLightRailTrackerTarget(scene, id) {
         : Number(v.dwellLeft) > 0 ? transitTrackerT('transit.status.atStop', '停站上落客：{stop}', { stop: stationName(lastCall) })
           : transitTrackerT('transit.status.running', '行駛中');
   const leg = nextCall ? `${stationName(lastCall)} → ${stationName(nextCall)}` : '—';
-  const capacity = LIGHT_RAIL_SERVICE.carCapacity * (v.cars === 2 ? 2 : 1);
+  const capacity = typeof lightRailSetCapacity === 'function' ? lightRailSetCapacity(v) : LIGHT_RAIL_SERVICE.carCapacity * (v.cars === 2 ? 2 : 1);
   const passengers = `${Math.round(v.aboard || 0)} / ${capacity}`;
   return transitTrackerBase({
     available: !!world && running && line?.status !== 'suspended',
@@ -437,8 +437,10 @@ function findTransitVehicleAt(scene, x, y) {
   });
   // the light rail's cars: `<id>#<k>` each, the set's id
   scene.lightRailCarSprites?.forEach((sprite, key) => {
-    const w = sprite.frame?.realWidth * sprite.scaleX, h = sprite.frame?.realHeight * sprite.scaleY;
-    const left = sprite.x - sprite.displayOriginX * sprite.scaleX, top = sprite.y - sprite.displayOriginY * sprite.scaleY;
+    // (a mirrored car's x scale is negative: its picture spans the other way from its anchor)
+    const sx = Math.abs(sprite.scaleX), w = sprite.frame?.realWidth * sx, h = sprite.frame?.realHeight * sprite.scaleY;
+    const left = sprite.scaleX < 0 ? sprite.x - (sprite.frame?.realWidth - sprite.displayOriginX) * sx : sprite.x - sprite.displayOriginX * sx;
+    const top = sprite.y - sprite.displayOriginY * sprite.scaleY;
     if (sprite.visible && x >= left && x <= left + w && y >= top && y <= top + h) {
       const d = Math.hypot(left + w / 2 - x, top + h / 2 - y);
       if (!best || d < best.d) best = { type: 'lightrail', id: String(key).split('#')[0], d };

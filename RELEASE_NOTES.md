@@ -1,3 +1,30 @@
+# Heung Shing Simulator v6.4.2 — 【上車】
+
+- 廣東話／台灣中文：【上車】
+- English: 【All Aboard】
+- 日本語：【ご乗車ください】
+
+## 輕鐵車款：好似巴士咁揀車
+
+- **揀車清單**：路線卡撳「加輕鐵…」打開車款清單，同買巴士一樣有縮圖；揀咗嗰款放大顯示，撳圖轉方向睇，列出年份、價錢、載客量、每月保養同車隊現有幾多卡。
+- **七款輕鐵**：第一期 Comeng 同第二期 Kawasaki（原裝橙色）、第一期 Comeng、第二期 Kawasaki 同第三期 Goninan（九鐵色）、第四期同翻新第一期（港鐵色，兩對門），各有載客量、價錢同保養；車速一樣，因為真車都係行同一條軌。
+- **舊存檔**：舊存檔嘅輕鐵變成第一期 Comeng（原裝橙色），載客、價錢同保養同以前一樣。
+- **車門一邊**：輕鐵只係一邊有門。兩卡連掛時第二卡鏡像反轉，兩卡車門同一邊；喺尾站掉頭之後，車門都向住路邊。
+- **大細同車燈**：七款都同舊車一樣大細，兩卡接得埋，夜晚車頭燈同車尾燈喺啱嘅位。
+- **記憶體**：城市用緊邊款先載入邊款嘅圖。
+
+**台灣中文：** 輕鐵車款：像公車一樣挑車。路線卡點「加輕鐵…」開啟車款清單，和買公車一樣有縮圖；選中的放大顯示，點圖片轉方向看，列出年份、價格、載客量、每月保養費與車隊現有節數。七款輕鐵：第一期 Comeng 與第二期 Kawasaki（原廠橘色）、第一期 Comeng、第二期 Kawasaki 與第三期 Goninan（九鐵塗裝）、第四期與翻新第一期（港鐵塗裝，兩組車門），各有載客量、價格與保養費；車速相同。舊存檔的輕鐵會變成第一期 Comeng（原廠橘色），數值和以前一樣。輕鐵只有一側有車門：兩節連掛時第二節鏡像翻轉，兩節車門在同一側；在終點站折返後，車門也朝向路邊。七款大小相同、兩節接得起來，夜間頭燈與尾燈位置正確；城市用到哪款才載入哪款的圖。
+
+**English:** Light rail designs: choose your cars as you do buses. "Add car…" on a line's card opens a list with a picture of every design; the one you pick shows large (click it to turn it round) with its year, price, capacity, monthly upkeep and how many you run. There are seven: the Phase I Comeng and Phase II Kawasaki in the original orange, the Phase I Comeng, Phase II Kawasaki and Phase III Goninan in KCR livery, and the Phase IV and the refurbished Phase I (two door pairs) in MTR livery, each with its own capacity, price and upkeep; all run at one speed, as the real cars share one line. A saved city's cars become the Phase I Comeng in orange, with the same figures as before. A light rail car has doors on one side only: a pair's second car is drawn mirrored, so both cars' doors are on the same side, and after reversing at a terminus the doors face the kerb. All seven are the old car's size, so pairs couple and the lamps sit right at night; only the designs a city runs are loaded.
+
+**日本語:** 軽鉄の車種：バスと同じように選べます。路線カードの「車両追加…」で各車種の縮小画像付き一覧が開き、選んだ車種は大きく表示（クリックで向きを変更）、年式・価格・定員・月間保守費・保有両数を表示します。全7車種：第1期 Comeng と第2期 川崎（登場時の橙）、第1期 Comeng・第2期 川崎・第3期 Goninan（九広鉄道塗装）、第4期と更新第1期（港鉄塗装、ドア2組）。定員・価格・保守費はそれぞれ異なり、速度は共通です。保存済みの街の軽鉄は第1期 Comeng（登場時の橙）になり、性能は以前と同じ。軽鉄のドアは片側だけなので、2両編成では2両目を左右反転して描き、ドアが同じ側に揃います。終点で折り返した後もドアは歩道側を向きます。7車種とも旧車両と同じ大きさで、連結もライトの位置もそのまま。街で使う車種の画像だけを読み込みます。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.4.1 — 【上車】
 
 - 廣東話／台灣中文：【上車】

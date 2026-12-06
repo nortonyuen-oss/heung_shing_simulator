@@ -306,6 +306,7 @@ const SITE_FEATURE_LIST = {
 // ── Changelog ─────────────────────────────────────────────────────────────────
 const SITE_CHANGELOG = {
   "zh-HK": [
+    {"version":"v6.4.2","date":"2026-12-06","dateLabel":"2026年12月6日","title":"上車","items":["輕鐵都有得揀：路線卡撳「加輕鐵…」打開車款清單，同買巴士一樣有縮圖；揀咗嗰款放大，撳圖轉方向睇，列出年份、價錢、載客量、保養同車隊現有幾多卡。", "七款輕鐵，各有載客量、價錢同保養：第一期 Comeng 同第二期 Kawasaki（原裝橙色）、第一期 Comeng、第二期 Kawasaki 同第三期 Goninan（九鐵色）、第四期同翻新第一期（港鐵色，兩對門）；車速一樣。舊存檔嘅輕鐵變成第一期 Comeng（原裝橙色），數字同以前一樣。", "輕鐵只係一邊有門：兩卡連掛時第二卡鏡像反轉，兩卡車門同一邊；喺尾站掉頭之後，車門都向住路邊。"]},
     {"version":"v6.4.1","date":"2026-12-06","dateLabel":"2026年12月6日","title":"上車","items":["巴士比例：九巴紅白、新巴雙層、龍運機場巴士、中巴空調巴士（白）同（米藍）原本跟真車比例畫，喺路上顯得太瘦太長；而家車身長度、車頭闊度同車高跟返九巴雙層巴士，九巴紅白同新巴車頭再窄少少。新巴新款、九巴舊款同中巴舊款唔變。","改咗比例嘅巴士，車頭燈同車尾燈跟新車身重新擺位。"]},
     {"version":"v6.4.0","date":"2026-12-06","dateLabel":"2026年12月6日","title":"上車","items":["車廠「買巴士」改成 OpenTTD 式清單：每款車有縮圖，揀咗嗰款喺右邊放大，撳圖轉方向睇；列出價錢、載客量、最高速度、每月載客上限、營運成本、車身同車隊現有幾多部，可以排序。", "路線卡「＋加車…」打開同一張清單，寫住派往邊條路線；買咗即刻出車，條路線之後預設用呢款。", "十款巴士，各有載客量、速度、價錢同營運成本：九巴雙層、城巴特快、新巴雙層、九巴舊款同中巴舊款（平但細、慢）、九巴紅白、中巴空調白同米藍、龍運機場巴士（最快）、新巴新款（載客最多）；中巴舊款同中巴空調米藍各有兩款車身。", "公司巴士喺路上用返自己款式嘅樣，載客量同速度跟款式；新巴士夜晚有車頭燈同車尾燈，巴士唔再開車廂光管；巴士資料顯示車款名、載客量同最高速度。"]},
     {"version":"v6.3.3","date":"2026-12-06","dateLabel":"2026年12月6日","title":"香蕉你個芭樂","items":["地圖外圍按鄰區揀景觀：元朗、天水圍出農田、魚塘同村屋，上水出農地，西貢、大嶼山、南丫島出郊野，觀塘、油尖旺等市區喺地圖後面延續市區；貼住地圖邊跟返地圖邊有嘅嘢，越出越似鄰區。","農田有菜田、新苗、翻土同荒廢農地；魚塘有泥基圍同反光；村屋係丁屋，大啲嘅村有祠堂，沿路同路軌聚集；延續嘅市區越出越矮、融入霧中，夜晚跟原本嗰棟樓亮燈。","地鐵、輕鐵地面路軌去到地圖邊會一路伸出去；延伸出外圍嘅道路改為平鋪，唔再好似凸起嘅堤壩。","鏡頭只可以喺地圖菱形入面郁，去到邊同角就停；夜晚外圍逐格對準地圖暗度；換咗地圖大細之後夜晚唔會再成張地圖暗晒。"]},
@@ -722,6 +723,7 @@ const SITE_CHANGELOG = {
 // title/items text.
 const SITE_CHANGELOG_TRANSLATIONS = {
   "zh-TW": {
+    "v6.4.2": {"title":"上車","items":["輕鐵也能挑了：路線卡點「加輕鐵…」開啟車款清單，和買公車一樣有縮圖；選中的放大顯示，點圖片轉方向看，列出年份、價格、載客量、保養費與車隊現有節數。", "七款輕鐵，各有載客量、價格與保養費：第一期 Comeng 與第二期 Kawasaki（原廠橘色）、第一期 Comeng、第二期 Kawasaki 與第三期 Goninan（九鐵塗裝）、第四期與翻新第一期（港鐵塗裝，兩組車門）；車速相同。舊存檔的輕鐵會變成第一期 Comeng（原廠橘色），數值和以前一樣。", "輕鐵只有一側有車門：兩節連掛時第二節鏡像翻轉，兩節車門在同一側；在終點站折返後，車門也朝向路邊。"]},
     "v6.4.1": {"title":"上車","items":["公車比例：九巴紅白、新巴雙層、龍運機場巴士、中巴空調（白）與（米藍）原本照真車比例繪製，在路上顯得太瘦太長；現在車身長度、車頭寬度與車高比照九巴雙層，九巴紅白與新巴的車頭再窄一點。新巴新款、九巴舊款與中巴舊款維持原樣。","改了比例的公車，頭燈與尾燈跟著新車身重新定位。"]},
     "v6.4.0": {"title":"上車","items":["車廠的「買巴士」改為 OpenTTD 式清單：每款車都有縮圖，選中的在右邊放大，點圖片轉方向看；列出價格、載客量、最高速度、每月載客上限、營運成本、車身與車隊現有數量，可以排序。", "路線卡的「＋加車…」開啟同一份清單並註明派往哪條路線；買了立刻出車，該路線之後預設用這款。", "十款公車，各有載客量、速度、價格與營運成本：九巴雙層、城巴特快、新巴雙層、九巴舊款與中巴舊款（便宜但小、慢）、九巴紅白、中巴空調白與米藍、龍運機場巴士（最快）、新巴新款（載客最多）；中巴舊款與中巴空調米藍各有兩款車身。", "公司的公車在路上以自己的款式出現，載客量與速度也依款式；新公車晚上有頭燈與尾燈，公車不再開車廂燈管；公車資料顯示車款名稱、載客量與最高速度。"]},
     "v6.3.3": {"title":"香蕉你個芭樂","items":["地圖外圍依鄰近地區決定景觀：元朗、天水圍是農田、魚塭與村屋，上水是農地，西貢、大嶼山、南丫島是郊野，觀塘、油尖旺等市區在地圖後方延續市區；緊貼地圖邊緣的部分延續邊上的景物，越往外越像鄰區。","農田有菜田、新苗、翻土與荒廢農地；魚塭有土堤與反光；村落是丁屋，較大的村有祠堂，沿道路與鐵路聚集；延續的市區越往外越矮、融入霧中，晚上跟著原本的大樓亮燈。","地鐵、輕鐵的地面軌道到達地圖邊緣會一路延伸出去；延伸到外圍的道路改為平鋪，不再像突起的堤防。","鏡頭只能在地圖菱形範圍內移動，到邊緣與角落就停下；晚上外圍逐格對齊地圖的暗度；換成不同大小的地圖後，夜晚不再整張地圖全暗。"]},
@@ -1131,6 +1133,7 @@ const SITE_CHANGELOG_TRANSLATIONS = {
     ] },
   },
   en: {
+    "v6.4.2": {"title":"All Aboard","items":["The light rail has a buying list too: \"Add car…\" on a line's card opens it, with a picture of every design as for the buses; the one you pick shows large (click it to turn it round) with its year, price, capacity, upkeep and how many you run.", "Seven designs with their own capacity, price and upkeep: the Phase I Comeng and Phase II Kawasaki in the original orange, the Phase I Comeng, Phase II Kawasaki and Phase III Goninan in KCR livery, and the Phase IV and the refurbished Phase I (two door pairs) in MTR livery; all run at one speed. A saved city's light rail cars become the Phase I Comeng in orange, with the same figures as before.", "A light rail car has doors on one side only: a pair's second car is drawn mirrored, so both cars' doors are on the same side, and after reversing at a terminus the doors face the kerb."]},
     "v6.4.1": {"title":"All Aboard","items":["Bus proportions: the KMB cream-and-red, the NWFB double-decker, the Long Win Airbus and both CMB air-cons were drawn to a real bus's proportions and looked too thin and long on the road; their length, width and height now match the KMB double-decker's, the cream-and-red and the NWFB a little narrower again. The NWFB new double-decker and the KMB and CMB classics are unchanged.","The reshaped buses' head and tail lamps are set to their new bodies."]},
     "v6.4.0": {"title":"All Aboard","items":["The depot's Buy tab is an OpenTTD-style list with a picture of every design; the one you pick shows large (click it to turn it round) with its price, capacity, top speed, riders a month, running cost, body and how many you run, sorted as you like.", "A route's \"+ Bus…\" opens the same list for that route: the bus goes straight into service, and the route takes that design from then on.", "Ten designs with their own capacity, speed, price and running cost: the KMB double-decker, the Citybus express, the NWFB double-decker, the KMB and CMB classics (cheap but small and slow), the KMB cream-and-red, the CMB air-cons in white and in cream, the Long Win Airbus (the fastest) and the NWFB new double-decker (the most riders); the CMB classic and the cream air-con come in two liveries.", "The company's buses wear their own design on the road, with its capacity and speed; the new buses have head and tail lamps at night and no bus lights interior tubes any more; the bus inspector names the design and shows capacity and top speed."]},
     "v6.3.3": {"title":"Banana Your Guava","items":["The land round the map shows what lies across each side: farmland, fish ponds and villages past Yuen Long and Tin Shui Wai, farmland past Sheung Shui, country forest past Sai Kung, Lantau and Lamma, and the town carried on behind the map in Kwun Tong, Yau Tsim Mong and the other urban districts; next to the map it carries on what the map's edge holds.","Farmland as vegetable beds, sprouts, ploughed ground and abandoned fields; fish ponds with earth bunds and a sheen; villages of village houses, an ancestral hall in the bigger ones, gathered along roads and railways; the town behind the map growing lower into the haze, lit at night like the buildings it copies.","Metro and light rail track on the ground runs on past the map's edge; roads running off the map lie flat instead of standing up like a causeway.","The view stays over the map, stopping at its edges and corners; at night the land round the map meets the map's darkness tile by tile; after a map of another size the night no longer darkens the whole map."]},
@@ -1540,6 +1543,7 @@ const SITE_CHANGELOG_TRANSLATIONS = {
     ] },
   },
   ja: {
+    "v6.4.2": {"title":"ご乗車ください","items":["軽鉄にも購入一覧：路線カードの「車両追加…」で開き、バスと同じく各車種の縮小画像付き。選んだ車種は大きく表示（クリックで向きを変更）、年式・価格・定員・保守費・保有両数を表示します。", "全7車種、定員・価格・保守費はそれぞれ異なります：第1期 Comeng と第2期 川崎（登場時の橙）、第1期 Comeng・第2期 川崎・第3期 Goninan（九広鉄道塗装）、第4期と更新第1期（港鉄塗装、ドア2組）。速度は共通。保存済みの街の軽鉄は第1期 Comeng（登場時の橙）になり、性能は以前と同じです。", "軽鉄のドアは片側だけ：2両編成では2両目を左右反転して描き、両方のドアが同じ側に揃います。終点で折り返した後もドアは歩道側を向きます。"]},
     "v6.4.1": {"title":"ご乗車ください","items":["バスの比率：九巴赤白・新巴二階建て・龍運エアポートバス・中巴冷房バス（白・クリーム）は実車の比率で描かれ、道路で細長すぎました。全長・車幅・車高を九巴二階建てに合わせ、九巴赤白と新巴は車幅をさらに少し細くしました。新巴新型・九巴旧型・中巴旧型は変更なし。","比率を変えたバスのヘッドライトとテールライトを新しい車体に合わせて配置し直しました。"]},
     "v6.4.0": {"title":"ご乗車ください","items":["車庫の「バス購入」が OpenTTD 風の一覧に。各車種に縮小画像があり、選んだ車種は右に大きく表示（クリックで向きを変更）。価格・定員・最高速度・月間乗客上限・運行費・車体・保有台数を表示し、並べ替えもできます。", "路線カードの「＋増車…」は同じ一覧をその路線向けに開きます。購入したバスはすぐ運行し、その路線の標準車種になります。", "全10車種、定員・速度・価格・運行費はそれぞれ異なります：九巴二階建て、城巴急行、新巴二階建て、九巴旧型と中巴旧型（安いが小さく遅い）、九巴赤白、中巴冷房バス白とクリーム、龍運エアポートバス（最速）、新巴新型（定員最多）。中巴旧型と中巴冷房クリームは塗装が2種類。", "会社のバスは道路でも自分の車種の姿で走り、定員と速度も車種どおり。新しいバスは夜にヘッドライトとテールライトが点き、車内蛍光灯は点かなくなりました。バス情報に車種名・定員・最高速度を表示。"]},
     "v6.3.3": {"title":"バナナ・ユア・グァバ","items":["マップの周りの景観は各辺の隣接地区で決まります：元朗・天水圍の先は田畑・養魚池・村、上水の先は農地、西貢・大嶼山・南丫島の先は郊外の森、観塘・油尖旺などの市街地ではマップの奥に街が続きます。マップのすぐ外は端にあるものを引き継ぎます。","田畑は菜園・新芽・耕した土・耕作放棄地、養魚池には土手と照り返し。村は丁屋で、大きな村には祠堂があり、道路や線路沿いに集まります。奥の街は外へ行くほど低く霞に溶け、夜は元の建物と同じく灯がともります。","地上の地下鉄・ライトレールの線路はマップの端から外へ延びます。外へ延びる道路は土手のように浮かず、平らに敷かれます。","視点はマップのひし形の中だけを動き、端や角で止まります。夜はマップの暗さと1マスずつそろい、別の大きさのマップに変えた後も夜にマップ全体が暗くなりません。"]},
@@ -1974,8 +1978,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城模擬器",
       title: "香城模擬器",
-      versionBadge: "v6.4.1 — 【上車】",
-      versionDesc: "6.4.1【上車】：買巴士好似 OpenTTD 咁睇住縮圖揀，十款巴士（九巴、城巴、新巴、中巴、龍運機場巴士，新舊款都有）各有載客量、速度同價錢，路上用返自己款式，夜晚亮車頭車尾燈；6.4.1 將幾款喺路上太瘦長嘅巴士改返九巴比例。仲有地圖外圍按鄰區出農田魚塘、村屋或者延續落去嘅市區；中文分開香港中文同台灣中文；天橋、懸索橋、各款站牌同跟住時間天氣變色嘅天空雲彩。",
+      versionBadge: "v6.4.2 — 【上車】",
+      versionDesc: "6.4.2【上車】：買巴士好似 OpenTTD 咁睇住縮圖揀，十款巴士（九巴、城巴、新巴、中巴、龍運機場巴士，新舊款都有）各有載客量、速度同價錢，路上用返自己款式，夜晚亮車頭車尾燈；6.4.2 輕鐵都有得揀，七款由 1988 年原裝橙色到港鐵色，兩卡車門同一邊。仲有地圖外圍按鄰區出農田魚塘、村屋或者延續落去嘅市區；中文分開香港中文同台灣中文；天橋、懸索橋、各款站牌同跟住時間天氣變色嘅天空雲彩。",
       lede: "一款向 SimCity 2000 致敬、以香港城市生活為靈感嘅城市建設遊戲。起街道、規劃社區、經營自己嘅香城巴士公司、處理議會同天氣，再睇住一座有性格嘅香城慢慢成長。",
       freeLabel: "完全免費 · 瀏覽器 + macOS + Windows · 本機存檔",
       downloadBtn: "【免費下載】",
@@ -2088,8 +2092,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城模擬器",
       title: "香城模擬器",
-      versionBadge: "v6.4.1 — 【上車】",
-      versionDesc: "6.4.1【上車】：買公車像 OpenTTD 一樣看著縮圖挑，十款公車（九巴、城巴、新巴、中巴、龍運機場巴士，新舊款都有）各有載客量、速度與價格，路上以自己的款式出現，晚上亮頭燈尾燈；6.4.1 把幾款在路上太瘦長的公車改回九巴的比例。還有地圖外圍依鄰區出現農田魚塭、村落或延續的市區；中文分為香港中文與台灣中文；天橋、懸索橋、各式站牌與隨時間天氣變色的天空雲彩。",
+      versionBadge: "v6.4.2 — 【上車】",
+      versionDesc: "6.4.2【上車】：買公車像 OpenTTD 一樣看著縮圖挑，十款公車（九巴、城巴、新巴、中巴、龍運機場巴士，新舊款都有）各有載客量、速度與價格，路上以自己的款式出現，晚上亮頭燈尾燈；6.4.2 輕鐵也能挑了，七款從 1988 年原廠橘色到港鐵塗裝，兩節車門在同一側。還有地圖外圍依鄰區出現農田魚塭、村落或延續的市區；中文分為香港中文與台灣中文；天橋、懸索橋、各式站牌與隨時間天氣變色的天空雲彩。",
       lede: "一款向 SimCity 2000 致敬、以香港城市生活為靈感的城市建設遊戲。興建街道、規劃社區、經營自己的香城公車公司、處理議會與天氣，看著一座有個性的香城慢慢成長。",
       freeLabel: "完全免費 · 瀏覽器 + macOS + Windows · 本機存檔",
       downloadBtn: "【免費下載】",
@@ -2202,8 +2206,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "Heung Shing Simulator",
       title: "Heung Shing Simulator",
-      versionBadge: "v6.4.1 — 【All Aboard】",
-      versionDesc: "6.4.1 【All Aboard】: buy buses as in OpenTTD, choosing by their pictures - ten designs (KMB, Citybus, NWFB, CMB and the Long Win Airbus, old and new) with their own capacity, speed and price, each wearing its own look on the road and lit front and back at night; 6.4.1 gives the buses that looked thin and long the KMB double-decker's proportions. Plus the land round the map as the district across each side, Chinese as Hong Kong Chinese and Taiwan Chinese, flyovers, suspension bridges, station signs and a sky of colour and cloud.",
+      versionBadge: "v6.4.2 — 【All Aboard】",
+      versionDesc: "6.4.2 【All Aboard】: buy buses as in OpenTTD, choosing by their pictures - ten designs (KMB, Citybus, NWFB, CMB and the Long Win Airbus, old and new) with their own capacity, speed and price, each wearing its own look on the road and lit front and back at night; 6.4.2 does the same for the light rail, seven cars from the 1988 orange to MTR livery, a pair's doors on one side. Plus the land round the map as the district across each side, Chinese as Hong Kong Chinese and Taiwan Chinese, flyovers, suspension bridges, station signs and a sky of colour and cloud.",
       lede: "A city-building game inspired by Hong Kong life and made in tribute to SimCity 2000. Build streets, shape neighbourhoods, run your own Heung Shing Bus Company, navigate council politics and weather, then watch a city with real personality grow.",
       freeLabel: "Completely free · Browser + macOS + Windows · Local saves",
       downloadBtn: "【Free Download】",
@@ -2317,8 +2321,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城シミュレーター",
       title: "香城シミュレーター",
-      versionBadge: "v6.4.1 — 【ご乗車ください】",
-      versionDesc: "6.4.1【ご乗車ください】：バスは OpenTTD 風に縮小画像を見て選べます。全10車種（九巴・城巴・新巴・中巴・龍運エアポートバス、新旧とも）はそれぞれ定員・速度・価格が異なり、道路でも自分の姿で走り、夜はライトが点きます。6.4.1 では道路で細長く見えたバスを九巴二階建ての比率に合わせました。マップ周りの隣接地区の景観、香港中国語と台湾中国語、高架道路・吊り橋・駅の標識・色づく空と雲も。",
+      versionBadge: "v6.4.2 — 【ご乗車ください】",
+      versionDesc: "6.4.2【ご乗車ください】：バスは OpenTTD 風に縮小画像を見て選べます。全10車種（九巴・城巴・新巴・中巴・龍運エアポートバス、新旧とも）はそれぞれ定員・速度・価格が異なり、道路でも自分の姿で走り、夜はライトが点きます。6.4.2 では軽鉄も1988年の登場時の橙から港鉄塗装まで7車種から選べ、2両編成でもドアが同じ側に揃います。マップ周りの隣接地区の景観、香港中国語と台湾中国語、高架道路・吊り橋・駅の標識・色づく空と雲も。",
       lede: "香港の都市生活から着想を得た、SimCity 2000へのオマージュとなる都市建設ゲーム。道路を築き、地区を計画し、自分だけの香城バス会社を経営し、議会や天候に向き合いながら、個性ある香城の成長を見守ります。",
       freeLabel: "完全無料 · ブラウザー + macOS + Windows · ローカルセーブ",
       downloadBtn: "【無料ダウンロード】",

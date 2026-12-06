@@ -67,12 +67,19 @@ def run(name, spec, debug=None):
     if spec.get('method') == 'box':
         k = float(np.median([abs(v[2]['E'][0] - v[2]['C'][0]) for v in views.values()])) / (spec['lengthM'] + spec['widthM'])
         height_px = spec['heightM'] * k * HEIGHT_PX_PER_M / PX_PER_M
+        length_px, width_px = spec['lengthM'] * k, spec['widthM'] * k
+        # "shape": the box in game px - side across, end face across, body height - when the bus should
+        # match the game's own buses rather than the metres (the KMB double-decker: 175, 57, 102)
+        shape = spec.get('shape')
+        if shape:
+            to_art = k / PX_PER_M
+            length_px, width_px, height_px = shape['side'] * to_art, shape['face'] * to_art, shape['height'] * to_art
         for view, (img, pins, box, face_left, side_s, face_s) in views.items():
             pad, lift = 60, 80
             size = (img.width + 2 * pad, img.height + 2 * pad + lift)
             canvas = Image.new('RGBA', size, (0, 0, 0, 0)); canvas.alpha_composite(img, (pad, pad + lift))
             moved = dict(box, **{key: (box[key][0] + pad, box[key][1] + pad + lift) for key in ('A', 'C', 'E')})
-            tb = bb.target_box(face_left, moved['A'], spec['lengthM'] * k, spec['widthM'] * k, height_px)
+            tb = bb.target_box(face_left, moved['A'], length_px, width_px, height_px)
             warped = bb.warp(canvas, moved, tb, size)
             bbox = warped.getchannel('A').point(lambda v: 255 if v > 2 else 0).getbbox()
             report[view] = dict(dir=bx.VIEWS[view]['dir'], method='box', ends=[round(box['hFaceEnd']), round(box['hSideEnd'])])
@@ -99,10 +106,11 @@ def run(name, spec, debug=None):
         px, py = (CANVAS - small.width) // 2, CANVAS - small.height
         final = Image.new('RGBA', (CANVAS, CANVAS), (0, 0, 0, 0)); final.alpha_composite(small, (px, py))
         direction = bx.VIEWS[view]['dir']
-        final.save(os.path.join(ROOT, 'Models', 'traffic', 'bus', f'{spec["base"]}{direction.upper()}.png'), optimize=True)
+        out_dir = os.environ.get('BUS_OUT') or os.path.join(ROOT, 'Models', 'traffic', 'bus')
+        final.save(os.path.join(out_dir, f'{spec["base"]}{direction.upper()}.png'), optimize=True)
         to_final = lambda p: ((p[0] - bbox[0]) * s - sb[0] + px, (p[1] - bbox[1]) * s - sb[1] + py)
         fA, fC, fE = to_final(A), to_final(C), to_final(E)
-        body_h = body * s                   # the back end's height (a front may be raked)
+        body_h = body * s                   # the body's height (the back end's; a front may be raked)
         anchors[direction], lamp_px = lamps(view, fA, fC, fE, body_h, spec)
         report[view].update(size=small.size, fit=round(fit, 3))
         if debug:
@@ -116,7 +124,7 @@ def run(name, spec, debug=None):
                 col = (255, 255, 120, 255) if key.startswith('head') else (255, 40, 40, 255)
                 dr.ellipse([x * 2 - 5, y * 2 - 5, x * 2 + 5, y * 2 + 5], outline=col if on else (120, 120, 120, 255), width=2)
             lit.convert('RGB').save(os.path.join(debug, f'{name}-{view}-lamps.jpg'), quality=85)
-    json.dump(anchors, open(os.path.join(HERE, f'{spec["base"]}-lamps.json'), 'w'), indent=1)
+    json.dump(anchors, open(os.path.join(os.environ.get('BUS_OUT') or HERE, f'{spec["base"]}-lamps.json'), 'w'), indent=1)
     return report
 
 def lamps(view, A, C, E, body_h, spec):
@@ -148,6 +156,6 @@ if __name__ == '__main__':
     args = sys.argv[1:]; debug = None
     if '--debug' in args:
         i = args.index('--debug'); debug = args[i + 1]; del args[i:i + 2]; os.makedirs(debug, exist_ok=True)
-    params = json.load(open(os.path.join(HERE, 'bus-params.json')))
+    params = json.load(open(os.environ.get('BUS_PARAMS') or os.path.join(HERE, 'bus-params.json')))
     for name in (args or list(params)):
         print(name, json.dumps(run(name, params[name], debug)))

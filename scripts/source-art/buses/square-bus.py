@@ -1,5 +1,7 @@
-"""square-bus.py [name ...] : a 2x2 bus sheet (scripts/source-art/buses/original) -> the game's four
-256 px traffic views (Models/traffic/bus/<base>NE|NW|SE|SW.png), squared to the 2:1 grid.
+"""square-bus.py : the helpers skew-bus.py builds on - a 2x2 bus sheet (scripts/source-art/buses/original)
+split into its four buses, the cut-out cleaned, and the first squaring method (square()).
+It made the 新巴三軸 (Models/traffic/bus/nwfb*.png) until 2026-12-06; that bus now comes from skew-bus.py
+with the other designs (bus-params.json: nwfbTriaxle), boxed to the KMB double-decker's shape.
 
 Per view, the yacht-club method (memory: art-isometric-squaring-method): verticals stay vertical,
 Y = d*y + c*(x - cx) with d = 1/(s1+s2), c = (s2-s1)/(2(s1+s2)), where s1 is the measured '\\' slope
@@ -129,6 +131,4 @@ def run(name, spec):
         print(f'  {direction}: {small.size} -> {os.path.relpath(path, ROOT)}')
 
 if __name__ == '__main__':
-    params = json.load(open(os.path.join(HERE, 'params.json')))
-    for name in (sys.argv[1:] or list(params)):
-        print(name); run(name, params[name])
+    sys.exit('square-bus.py is a library now: run skew-bus.py (bus-params.json) to make the bus art')

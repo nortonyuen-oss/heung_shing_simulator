@@ -161,17 +161,18 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
     se: { headL: [22.81, 1.52], headR: [14.91, 5.87], tailL: [-5.81, -19.73, 0], tailR: [-23.09, -11.7], deckUpL: [-21.26, -28.87, 0], deckUpR: [12.14, -12.45, 0], deckLoL: [-19.36, -17.11, 0], deckLoR: [7.38, -3.96, 0] },
     sw: { headL: [-14.91, 5.87], headR: [-22.81, 1.52], tailL: [23.09, -11.7], tailR: [5.81, -19.73, 0], deckUpL: [-12.14, -12.45, 0], deckUpR: [21.26, -28.87, 0], deckLoL: [-7.38, -3.96, 0], deckLoR: [19.36, -17.11, 0] },
   },
-  // 新巴三軸 (2026-12-06): read off its squared art (scripts/source-art/buses) - lamps from the
-  // lamp clusters, the deck tubes along the window bands - not yet trimmed in the calibrator.
+  // 新巴三軸: boxed to the KMB's shape by skew-bus.py like the designs below (2026-12-06); not yet
+  // calibrator-trimmed.
   bus_nwfb: {
-    ne: { headL: [14.11, -14.35, 0], headR: [20.7, -11.15], tailL: [-21.26, 2.77], tailR: [-14.68, 5.97], deckUpL: [18.44, -22.91, 0], deckUpR: [-11.67, -7.86, 0], deckLoL: [18.44, -13.5, 0], deckLoR: [-11.67, 1.55, 0] },
-    nw: { headL: [-20.51, -9.45], headR: [-13.74, -12.65, 0], tailL: [14.86, 5.41], tailR: [21.64, 2.4], deckUpL: [11.67, -7.39, 0], deckUpR: [-18.82, -22.63, 0], deckLoL: [11.67, 2.02, 0], deckLoR: [-18.82, -13.22, 0] },
-    se: { headL: [20.13, 4.1], headR: [13.92, 6.73], tailL: [-15.81, -14.16, 0], tailR: [-22.01, -11.14], deckUpL: [-19.94, -23.19, 0], deckUpR: [10.73, -7.85, 0], deckLoL: [-19.94, -13.59, 0], deckLoR: [10.73, 1.74, 0] },
-    sw: { headL: [-13.74, 6.54], headR: [-20.13, 3.91], tailL: [21.64, -12.09], tailR: [15.24, -14.72, 0], deckUpL: [19.57, -23.57, 0], deckUpR: [-10.54, -8.51, 0], deckLoL: [19.57, -14.16, 0], deckLoR: [-10.54, 0.9, 0] },
+    ne: { headL: [12.42, -13.23, 0], headR: [20.48, -9.2], tailL: [-20.51, 2.47], tailR: [-13.6, 5.92], deckUpL: [16.72, -18.26, 0], deckUpR: [-8.31, -5.74, 0], deckLoL: [16.72, -12.11, 0], deckLoR: [-8.31, 0.4, 0] },
+    nw: { headL: [-20.51, -9.12], headR: [-12.45, -13.15, 0], tailL: [13.57, 6.0], tailR: [20.47, 2.55], deckUpL: [-16.75, -18.18, 0], deckUpR: [8.27, -5.67, 0], deckLoL: [-16.75, -12.04, 0], deckLoR: [8.27, 0.48, 0] },
+    se: { headL: [18.93, 3.47], headR: [12.02, 6.93], tailL: [-14.0, -13.76, 0], tailR: [-22.06, -9.73], deckUpL: [-18.3, -18.02, 0], deckUpR: [6.72, -5.51, 0], deckLoL: [-18.3, -11.88, 0], deckLoR: [6.72, 0.63, 0] },
+    sw: { headL: [-12.32, 6.6], headR: [-19.23, 3.14], tailL: [21.76, -10.06], tailR: [13.7, -14.09, 0], deckUpL: [18.0, -18.35, 0], deckUpR: [-7.02, -5.84, 0], deckLoL: [18.0, -12.21, 0], deckLoR: [-7.02, 0.3, 0] },
   },
-  // The company's other designs, squared by scripts/source-art/buses/skew-bus.py (2026-12-06; the white CMB
-  // boxed by bus-box.py): lamps set on the end faces at a share of the body's height, carried through the
-  // same transform; not yet calibrator-trimmed.
+  // The company's other designs, by scripts/source-art/buses/skew-bus.py (2026-12-06): the 10 m classics and
+  // the 新巴新款 skewed, the other 12 m ones boxed (bus-box.py) to the KMB double-decker's shape on the road;
+  // lamps set on the end faces at a share of the body's height, carried through the same transform; not yet
+  // calibrator-trimmed.
   bus_kmb_classic: {
     ne: { headL: [12.08, -12.8, 0], headR: [18.86, -9.58], tailL: [-18.0, 1.31], tailR: [-12.19, 4.07], deckUpL: [15.41, -19.04, 0], deckUpR: [-7.45, -7.72, 0], deckLoL: [15.41, -12.79, 0], deckLoR: [-7.45, -1.48, 0] },
     nw: { headL: [-19.05, -9.36], headR: [-12.79, -12.65, 0], tailL: [12.54, 4.7], tailR: [17.91, 1.87], deckUpL: [-15.52, -18.98, 0], deckUpR: [7.81, -7.34, 0], deckLoL: [-15.52, -12.61, 0], deckLoR: [7.81, -0.97, 0] },
@@ -191,34 +192,34 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
     sw: { headL: [-11.9, 5.61], headR: [-18.11, 3.14], tailL: [18.66, -9.69], tailR: [11.41, -12.58, 0], deckUpL: [15.29, -18.31, 0], deckUpR: [-7.15, -6.95, 0], deckLoL: [15.29, -12.1, 0], deckLoR: [-7.15, -0.75, 0] },
   },
   bus_kmb_triaxle: {
-    ne: { headL: [15.19, -13.8, 0], headR: [21.49, -11.07], tailL: [-21.56, 3.81], tailR: [-16.16, 6.15], deckUpL: [17.23, -21.64, 0], deckUpR: [-10.7, -7.59, 0], deckLoL: [17.23, -14.55, 0], deckLoR: [-10.7, -0.5, 0] },
-    nw: { headL: [-21.48, -10.8], headR: [-14.96, -14.49, 0], tailL: [15.94, 5.91], tailR: [21.53, 2.75], deckUpL: [-17.26, -20.09, 0], deckUpR: [10.48, -6.37, 0], deckLoL: [-17.26, -13.72, 0], deckLoR: [10.48, -0.01, 0] },
-    se: { headL: [20.32, 3.61], headR: [14.48, 6.72], tailL: [-15.82, -15.91, 0], tailR: [-22.63, -12.29], deckUpL: [-18.46, -21.0, 0], deckUpR: [9.01, -6.78, 0], deckLoL: [-18.46, -14.46, 0], deckLoR: [9.01, -0.24, 0] },
-    sw: { headL: [-15.01, 6.6], headR: [-20.74, 3.89], tailL: [22.24, -12.8], tailR: [15.56, -15.96, 0], deckUpL: [18.04, -21.5, 0], deckUpR: [-9.54, -7.04, 0], deckLoL: [18.04, -14.95, 0], deckLoR: [-9.54, -0.48, 0] },
+    ne: { headL: [12.66, -12.86, 0], headR: [20.72, -8.83], tailL: [-20.27, 2.84], tailR: [-13.36, 6.29], deckUpL: [16.96, -17.89, 0], deckUpR: [-8.07, -5.37, 0], deckLoL: [16.96, -11.74, 0], deckLoR: [-8.07, 0.77, 0] },
+    nw: { headL: [-20.62, -9.31], headR: [-12.56, -13.34, 0], tailL: [13.46, 5.82], tailR: [20.37, 2.36], deckUpL: [-16.86, -18.37, 0], deckUpR: [8.17, -5.85, 0], deckLoL: [-16.86, -12.22, 0], deckLoR: [8.17, 0.29, 0] },
+    se: { headL: [19.16, 3.37], headR: [12.25, 6.82], tailL: [-13.77, -13.86, 0], tailR: [-21.83, -9.83], deckUpL: [-18.07, -18.12, 0], deckUpR: [6.96, -5.61, 0], deckLoL: [-18.07, -11.98, 0], deckLoR: [6.96, 0.53, 0] },
+    sw: { headL: [-12.45, 6.52], headR: [-19.36, 3.07], tailL: [21.63, -10.13], tailR: [13.57, -14.16, 0], deckUpL: [17.87, -18.43, 0], deckUpR: [-7.16, -5.91, 0], deckLoL: [17.87, -12.28, 0], deckLoR: [-7.16, 0.23, 0] },
   },
   bus_lwb_airbus: {
-    ne: { headL: [14.48, -14.4, 0], headR: [21.84, -10.96], tailL: [-21.01, 2.32], tailR: [-14.71, 5.27], deckUpL: [17.76, -21.41, 0], deckUpR: [-9.22, -8.04, 0], deckLoL: [17.76, -14.44, 0], deckLoR: [-9.22, -1.06, 0] },
-    nw: { headL: [-21.46, -11.07], headR: [-14.78, -14.62, 0], tailL: [15.8, 5.78], tailR: [21.53, 2.73], deckUpL: [-17.26, -21.52, 0], deckUpR: [10.33, -7.66, 0], deckLoL: [-17.26, -14.5, 0], deckLoR: [10.33, -0.64, 0] },
-    se: { headL: [20.25, 2.82], headR: [14.05, 6.34], tailL: [-15.4, -16.73, 0], tailR: [-22.63, -12.62], deckUpL: [-18.53, -22.06, 0], deckUpR: [8.57, -7.87, 0], deckLoL: [-18.53, -15.08, 0], deckLoR: [8.57, -0.89, 0] },
-    sw: { headL: [-14.7, 6.26], headR: [-20.76, 2.99], tailL: [22.15, -12.57], tailR: [15.09, -16.38, 0], deckUpL: [18.02, -22.0, 0], deckUpR: [-9.22, -7.93, 0], deckLoL: [18.02, -15.04, 0], deckLoR: [-9.22, -0.98, 0] },
+    ne: { headL: [12.47, -13.71, 0], headR: [21.48, -9.2], tailL: [-20.46, 1.99], tailR: [-12.74, 5.85], deckUpL: [17.74, -18.25, 0], deckUpR: [-7.28, -5.74, 0], deckLoL: [17.74, -12.11, 0], deckLoR: [-7.28, 0.4, 0] },
+    nw: { headL: [-21.21, -8.89], headR: [-12.2, -13.39, 0], tailL: [13.01, 6.17], tailR: [20.73, 2.31], deckUpL: [-17.47, -17.93, 0], deckUpR: [7.56, -5.42, 0], deckLoL: [-17.47, -11.79, 0], deckLoR: [7.56, 0.72, 0] },
+    se: { headL: [19.51, 2.73], headR: [11.79, 6.59], tailL: [-13.42, -14.5, 0], tailR: [-22.42, -9.99], deckUpL: [-18.69, -18.27, 0], deckUpR: [6.34, -5.76, 0], deckLoL: [-18.69, -12.13, 0], deckLoR: [6.34, 0.38, 0] },
+    sw: { headL: [-12.35, 6.58], headR: [-20.07, 2.72], tailL: [21.86, -10.01], tailR: [12.85, -14.51, 0], deckUpL: [18.13, -18.29, 0], deckUpR: [-6.9, -5.78, 0], deckLoL: [18.13, -12.15, 0], deckLoR: [-6.9, 0.36, 0] },
   },
   bus_cmb_aircon_white: {
-    ne: { headL: [15.44, -13.72, 0], headR: [21.85, -10.51], tailL: [-21.18, 3.88], tailR: [-15.69, 6.63], deckUpL: [17.61, -18.6, 0], deckUpR: [-10.22, -4.68, 0], deckLoL: [17.61, -12.88, 0], deckLoR: [-10.22, 1.03, 0] },
-    nw: { headL: [-22.07, -10.87], headR: [-15.66, -14.07, 0], tailL: [15.46, 6.27], tailR: [20.96, 3.52], deckUpL: [-17.83, -18.95, 0], deckUpR: [10.0, -5.04, 0], deckLoL: [-17.83, -13.24, 0], deckLoR: [10.0, 0.68, 0] },
-    se: { headL: [20.96, 4.06], headR: [15.46, 6.81], tailL: [-15.66, -14.97, 0], tailR: [-22.07, -11.76], deckUpL: [-17.83, -19.13, 0], deckUpR: [10.0, -5.21, 0], deckLoL: [-17.83, -13.42, 0], deckLoR: [10.0, 0.5, 0] },
-    sw: { headL: [-15.61, 6.69], headR: [-21.1, 3.95], tailL: [21.93, -11.88], tailR: [15.52, -15.08, 0], deckUpL: [17.69, -19.25, 0], deckUpR: [-10.15, -5.33, 0], deckLoL: [17.69, -13.53, 0], deckLoR: [-10.15, 0.39, 0] },
+    ne: { headL: [12.62, -13.36, 0], headR: [21.63, -8.85], tailL: [-20.31, 2.34], tailR: [-12.59, 6.2], deckUpL: [17.89, -17.9, 0], deckUpR: [-7.13, -5.39, 0], deckLoL: [17.89, -11.76, 0], deckLoR: [-7.13, 0.75, 0] },
+    nw: { headL: [-21.63, -9.21], headR: [-12.63, -13.71, 0], tailL: [12.58, 5.85], tailR: [20.3, 1.99], deckUpL: [-17.9, -18.25, 0], deckUpR: [7.13, -5.74, 0], deckLoL: [-17.9, -12.11, 0], deckLoR: [7.13, 0.4, 0] },
+    se: { headL: [20.11, 2.35], headR: [12.39, 6.21], tailL: [-12.81, -14.88, 0], tailR: [-21.82, -10.37], deckUpL: [-18.09, -18.65, 0], deckUpR: [6.94, -6.14, 0], deckLoL: [-18.09, -12.51, 0], deckLoR: [6.94, -0.0, 0] },
+    sw: { headL: [-12.7, 6.21], headR: [-20.42, 2.35], tailL: [21.52, -10.38], tailR: [12.51, -14.88, 0], deckUpL: [17.78, -18.66, 0], deckUpR: [-7.25, -6.14, 0], deckLoL: [17.78, -12.52, 0], deckLoR: [-7.25, -0.0, 0] },
   },
   bus_cmb_aircon_cream_a: {
-    ne: { headL: [13.69, -13.83, 0], headR: [21.45, -10.03], tailL: [-21.32, 2.46], tailR: [-14.66, 5.71], deckUpL: [17.44, -19.81, 0], deckUpR: [-9.17, -6.81, 0], deckLoL: [17.44, -13.23, 0], deckLoR: [-9.17, -0.23, 0] },
-    nw: { headL: [-21.43, -9.69], headR: [-13.74, -13.62, 0], tailL: [14.76, 5.39], tailR: [21.35, 2.02], deckUpL: [-17.41, -18.97, 0], deckUpR: [9.27, -6.49, 0], deckLoL: [-17.41, -12.71, 0], deckLoR: [9.27, -0.23, 0] },
-    se: { headL: [20.3, 4.03], headR: [13.99, 6.88], tailL: [-15.19, -14.54, 0], tailR: [-22.55, -11.21], deckUpL: [-18.47, -20.99, 0], deckUpR: [8.51, -7.55, 0], deckLoL: [-18.47, -13.89, 0], deckLoR: [8.51, -0.45, 0] },
-    sw: { headL: [-13.53, 6.09], headR: [-20.38, 3.37], tailL: [22.35, -11.74], tailR: [14.37, -14.92, 0], deckUpL: [18.37, -22.38, 0], deckUpR: [-8.03, -9.2, 0], deckLoL: [18.37, -14.8, 0], deckLoR: [-8.03, -1.62, 0] },
+    ne: { headL: [12.05, -13.72, 0], headR: [21.05, -9.21], tailL: [-20.88, 1.98], tailR: [-13.16, 5.84], deckUpL: [17.32, -18.26, 0], deckUpR: [-7.71, -5.75, 0], deckLoL: [17.32, -12.12, 0], deckLoR: [-7.71, 0.39, 0] },
+    nw: { headL: [-21.12, -9.55], headR: [-12.11, -14.05, 0], tailL: [13.1, 5.51], tailR: [20.82, 1.65], deckUpL: [-17.38, -18.59, 0], deckUpR: [7.65, -6.08, 0], deckLoL: [-17.38, -12.45, 0], deckLoR: [7.65, 0.06, 0] },
+    se: { headL: [19.6, 3.21], headR: [11.88, 7.07], tailL: [-13.33, -14.02, 0], tailR: [-22.34, -9.51], deckUpL: [-18.6, -17.79, 0], deckUpR: [6.42, -5.28, 0], deckLoL: [-18.6, -11.65, 0], deckLoR: [6.42, 0.86, 0] },
+    sw: { headL: [-12.13, 6.56], headR: [-19.85, 2.7], tailL: [22.09, -10.03], tailR: [13.08, -14.53, 0], deckUpL: [18.35, -18.31, 0], deckUpR: [-6.67, -5.8, 0], deckLoL: [18.35, -12.17, 0], deckLoR: [-6.67, 0.35, 0] },
   },
   bus_cmb_aircon_cream_b: {
-    ne: { headL: [13.52, -12.98, 0], headR: [21.37, -9.11], tailL: [-21.39, 2.82], tailR: [-14.66, 6.14], deckUpL: [17.37, -17.07, 0], deckUpR: [-9.16, -4.54, 0], deckLoL: [17.37, -11.53, 0], deckLoR: [-9.16, 1.0, 0] },
-    nw: { headL: [-21.43, -8.8], headR: [-13.46, -12.83, 0], tailL: [14.49, 6.01], tailR: [21.31, 2.55], deckUpL: [-17.44, -16.65, 0], deckUpR: [8.99, -4.44, 0], deckLoL: [-17.44, -11.2, 0], deckLoR: [8.99, 1.01, 0] },
-    se: { headL: [20.25, 4.03], headR: [13.74, 6.62], tailL: [-14.96, -14.23, 0], tailR: [-22.55, -11.21], deckUpL: [-18.51, -20.32, 0], deckUpR: [8.25, -7.08, 0], deckLoL: [-18.51, -13.64, 0], deckLoR: [8.25, -0.4, 0] },
-    sw: { headL: [-13.53, 6.6], headR: [-20.41, 3.96], tailL: [22.31, -11.18], tailR: [14.28, -14.26, 0], deckUpL: [18.34, -20.62, 0], deckUpR: [-8.03, -7.42, 0], deckLoL: [18.34, -13.75, 0], deckLoR: [-8.03, -0.55, 0] },
+    ne: { headL: [12.22, -13.92, 0], headR: [21.22, -9.42], tailL: [-20.71, 1.78], tailR: [-12.99, 5.64], deckUpL: [17.49, -18.47, 0], deckUpR: [-7.54, -5.95, 0], deckLoL: [17.49, -12.32, 0], deckLoR: [-7.54, 0.19, 0] },
+    nw: { headL: [-21.09, -9.71], headR: [-12.08, -14.21, 0], tailL: [13.13, 5.35], tailR: [20.85, 1.49], deckUpL: [-17.35, -18.75, 0], deckUpR: [7.67, -6.24, 0], deckLoL: [-17.35, -12.61, 0], deckLoR: [7.67, -0.1, 0] },
+    se: { headL: [19.62, 2.9], headR: [11.9, 6.76], tailL: [-13.31, -14.34, 0], tailR: [-22.32, -9.83], deckUpL: [-18.58, -18.11, 0], deckUpR: [6.44, -5.6, 0], deckLoL: [-18.58, -11.97, 0], deckLoR: [6.44, 0.54, 0] },
+    sw: { headL: [-12.17, 6.79], headR: [-19.89, 2.92], tailL: [22.05, -9.8], tailR: [13.04, -14.31, 0], deckUpL: [18.31, -18.08, 0], deckUpR: [-6.72, -5.57, 0], deckLoL: [18.31, -11.94, 0], deckLoR: [-6.72, 0.57, 0] },
   },
   bus_nwfb_modern: {
     ne: { headL: [13.76, -13.81, 0], headR: [21.08, -10.11], tailL: [-21.77, 3.18], tailR: [-15.5, 6.35], deckUpL: [16.99, -20.47, 0], deckUpR: [-10.01, -6.91, 0], deckLoL: [16.99, -13.52, 0], deckLoR: [-10.01, 0.04, 0] },

@@ -432,17 +432,23 @@ own design (`getTransportRouteRidershipCapPerBus`). Labels now name the design (
 A design drawn in two liveries lists both in `skins`; each bus keeps one (`getTransportVehicleSkin`,
 by its id). No bus lights its deck tubes (Norton: 巴士唔要光管).
 
-New bus art: a 2x2 sheet in `scripts/source-art/buses/original`, squared to the 2:1 grid per view
-by an up-down skew (both slopes alike) and the x:y scale that makes them 26.57 deg - the 新巴 by
-`square-bus.py` (slopes in `params.json`), the others by `skew-bus.py` (`bus-params.json`), which
-measures the slopes on the art's own lines (`bus-detect.py`). There the bus's width runs at the BACK's
-slope in all four views: these fronts are raked in (Norton: 個頭係往裡面有些少斜), and squaring a front
-tipped the whole bus up as it turned. Each view is scaled to the bus's length; art drawn from a low
-eye comes out tall, so a whole sheet is shrunk if a view would stand over 248 px - or, as for the white
-CMB (`"method": "box"`, `bus-box.py`), each view is cut into end face, side and roof and each mapped onto
-one box of the game's height, the art's two ends measured apart. The sheet is split into its four buses
-by each bus's own outline (`square-bus.py` views): a straight cut through a 3:2 sheet, whose rows overlap
-in height, took the roofs off the lower buses. Both set the bus
+New bus art: a 2x2 sheet in `scripts/source-art/buses/original`, made by `skew-bus.py`
+(`bus-params.json`), which measures the slopes on the art's own lines (`bus-detect.py`). Two methods:
+
+- skew (the 10 m classics and the 新巴新款): per view an up-down skew (both slopes alike) and the x:y scale that makes
+  them 26.57 deg. The bus's width runs at the BACK's slope in all four views: these fronts are raked in
+  (Norton: 個頭係往裡面有些少斜), and squaring a front tipped the whole bus up as it turned. Each view is
+  scaled to the bus's length; art drawn from a low eye comes out tall, so a whole sheet is shrunk if a
+  view would stand over 248 px. A skew keeps the art's own length-to-width ratio.
+- box (`"method": "box"`, `bus-box.py`; the other 12 m designs): each view is cut into end face, side and
+  roof and each mapped onto one box, the art's two ends measured apart. `"shape"` gives the box in game
+  px - side 175, end face 57, height 102, the KMB double-decker's own. The AI art's real-bus ratio
+  (side 4.1-4.9 times the face, against the KMB's 3.1) read thin and long on the road (Norton, v6.4.1:
+  有啲巴士喺條路度太瘦太長); the 九巴紅白 and 新巴 then looked 10% fat, so their face is 51. Norton kept the
+  skewed art for the 10 m classics (舊九巴舊中巴還是原來咁就好) and the 新巴新款.
+
+The sheet is split into its four buses by each bus's own outline (`square-bus.py` views): a straight
+cut through a 3:2 sheet, whose rows overlap in height, took the roofs off the lower buses. Both set the bus
 bottom-centre in 256 px as the release staging leaves it; lamps in `TRAFFIC_LIGHT_ANCHOR_OVERRIDES`
 are placed on the art (trim them in 車燈位置微調 if need be). A company-only skin gets `weight: 0` in
 `TRAFFIC_MODEL_REGISTRY` so ambient traffic never draws it.

@@ -29,7 +29,9 @@
     { key: 'shell.campaign', tab: 'shell.tabs.campaign', href: home('#campaign'), icon: '⚓', section: 'campaign' },
     { key: 'shell.features', tab: 'shell.tabs.features', href: home('#features'), icon: '★', section: 'features', pages: ['gallery'] },
     { key: 'shell.downloads', tab: 'shell.tabs.downloads', href: home('#downloads'), icon: '⬇', section: 'downloads' },
-    { key: 'shell.guide', tab: 'shell.tabs.guide', href: 'guide.html', icon: '✎', pages: ['guide'] },
+    // 遊戲攻略: the 新手教學 (tutorial.html) and the 進階遊玩手冊 (guide.html) under it
+    { key: 'shell.guide', tab: 'shell.tabs.guide', href: 'tutorial.html', icon: '✎', pages: ['tutorial', 'guide'],
+      children: [['tutorial', 'nav.tutorial'], ['guide', 'nav.manual']] },
     { key: 'shell.community', tab: 'shell.tabs.community', href: home('#community'), icon: '✉', section: 'community', pages: ['news', 'feedback', 'member', 'ads'],
       children: [['news', 'nav.news'], ['feedback', 'nav.feedback'], ['member', 'nav.member'], ['ads', 'nav.ads']] },
   ];
@@ -98,7 +100,8 @@
   const footer = element('footer', { class: 'hs-footer' }, [
     element('div', { class: 'hs-footer-links' }, [
       ...MORE.map(pageLink),
-      element('a', { href: 'guide.html' }, [label('shell.guide')]),
+      element('a', { href: 'tutorial.html' }, [label('nav.tutorial')]),
+      element('a', { href: 'guide.html' }, [label('nav.manual')]),
       element('a', { href: GITHUB, rel: 'noopener' }, ['GitHub']),
       element('a', { href: 'https://heungshingsimulator.blogspot.com/', rel: 'noopener' }, [label('footer.blog')]),
     ]),

@@ -76,7 +76,7 @@ let browser, server;
   assert.ok(await page.locator('.hs-group').count() >= 6, 'one group per major version');
   assert.equal(await page.locator('.hs-group[open]').count(), 1, 'only the newest group starts open');
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const file of ['index.html', 'changelog.html', 'gallery.html', 'guide.html', 'news.html']) {
+  for (const file of ['index.html', 'changelog.html', 'gallery.html', 'tutorial.html', 'guide.html', 'news.html']) {
     await page.goto(`http://127.0.0.1:${server.address().port}/${file}`);
     await page.waitForSelector('.hs-bottom-nav');
     assert.ok(await page.locator('.hs-bottom-nav').isVisible(), `${file}: the phone has the bottom bar`);

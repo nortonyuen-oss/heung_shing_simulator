@@ -28,7 +28,7 @@ test('every data-i18n key used in the public site resolves to a real string in a
   const SITE_LANGUAGES = vm.runInContext('SITE_LANGUAGES', context);
 
   const usedKeys = new Set();
-  ['index.html', 'changelog.html', 'gallery.html', 'guide.html', 'copyright.html', 'feedback.html', 'news.html', 'ads.html', 'moderate.html', 'member.html'].forEach((file) => {
+  ['index.html', 'changelog.html', 'gallery.html', 'guide.html', 'tutorial.html', 'copyright.html', 'feedback.html', 'news.html', 'ads.html', 'moderate.html', 'member.html'].forEach((file) => {
     const html = fs.readFileSync(path.join(DOCS, file), 'utf8');
     const regex = /data-i18n="([^"]+)"/g;
     let match;
@@ -137,24 +137,62 @@ test('current changelog and hero match the package release in every language', (
   }
 });
 
-test('the game guide has the same section ids and block counts in every language', () => {
+// 新手教學 (guide-tutorial.js) and 進階遊玩手冊 (guide-manual.js): one book per site language
+function loadBook(file, name) {
+  // (after i18n.js, as the pages load them: the manual reads the unlock table from it)
   const context = loadSiteI18n();
-  const SITE_LANGUAGES = Array.from(vm.runInContext('SITE_LANGUAGES', context));
-  const baseIds = Array.from(vm.runInContext("SITE_GUIDE['zh-HK'].sections.map((section) => section.id)", context));
-  const baseBlockCounts = Array.from(vm.runInContext(
-    "SITE_GUIDE['zh-HK'].sections.map((section) => section.blocks.length)",
-    context,
-  ));
+  vm.runInContext(`${fs.readFileSync(path.join(DOCS, file), 'utf8')}\nthis.book = ${name};`, context);
+  return JSON.parse(JSON.stringify(context.book)); // out of the vm realm
+}
 
-  SITE_LANGUAGES.forEach((lang) => {
-    const ids = Array.from(vm.runInContext(`SITE_GUIDE['${lang}'].sections.map((section) => section.id)`, context));
-    const blockCounts = Array.from(vm.runInContext(
-      `SITE_GUIDE['${lang}'].sections.map((section) => section.blocks.length)`,
-      context,
-    ));
-    assert.deepEqual(ids, baseIds, `${lang}: guide section ids/order must match`);
-    assert.deepEqual(blockCounts, baseBlockCounts, `${lang}: guide section block counts must match`);
+for (const [file, name, label] of [['guide-tutorial.js', 'SITE_TUTORIAL', 'tutorial'], ['guide-manual.js', 'SITE_MANUAL', 'manual']]) {
+  test(`the ${label} has the same sections and blocks in every language, every text filled in`, () => {
+    const books = loadBook(file, name);
+    const context = loadSiteI18n();
+    const SITE_LANGUAGES = Array.from(vm.runInContext('SITE_LANGUAGES', context));
+    assert.deepEqual(Object.keys(books).sort(), [...SITE_LANGUAGES].sort());
+    const shape = (book) => book.sections.map((section) => `${section.id}:${section.blocks.map((b) => b.type).join(',')}`);
+    const base = shape(books['zh-HK']);
+    const empty = [];
+    SITE_LANGUAGES.forEach((lang) => {
+      assert.deepEqual(shape(books[lang]), base, `${lang}: ${label} sections and blocks must match 香港中文`);
+      const walk = (value, at) => {
+        if (typeof value === 'string') { if (!value.trim()) empty.push(`${lang} ${at}`); return; }
+        if (value === undefined || value === null) { empty.push(`${lang} ${at}`); return; }
+        if (typeof value === 'object') Object.entries(value).forEach(([k, v]) => walk(v, `${at}.${k}`));
+      };
+      walk(books[lang], label);
+      // the manual's parts list every section once
+      if (books[lang].parts) {
+        const ids = books[lang].parts.flatMap((part) => part.ids);
+        assert.deepEqual([...ids].sort(), books[lang].sections.map((s) => s.id).sort(), `${lang}: every section in one part`);
+      }
+    });
+    assert.deepEqual(empty, []);
   });
+
+  test(`every picture the ${label} shows is on disk, each language's screenshots its own`, () => {
+    const books = loadBook(file, name);
+    const missing = [];
+    Object.entries(books).forEach(([lang, book]) => book.sections.forEach((section) => section.blocks.forEach((block) => {
+      if (block.type !== 'figure') return;
+      const src = block.shot ? `assets/guide/${lang}/${block.shot}.webp` : block.src;
+      if (!fs.existsSync(path.join(DOCS, src))) missing.push(`${lang} ${section.id}: ${src}`);
+    })));
+    assert.deepEqual(missing, []);
+  });
+}
+
+test('the old guide links still land: the manual keeps the old section ids', () => {
+  const manual = loadBook('guide-manual.js', 'SITE_MANUAL')['zh-HK'];
+  const ids = manual.sections.map((section) => section.id);
+  ['zoning', 'growth', 'economy', 'council', 'environment', 'weather', 'population', 'landmarks', 'transport', 'ai-news', 'save', 'districts']
+    .forEach((id) => assert.ok(ids.includes(id), `guide.html#${id}`));
+  for (const file of ['tutorial.html', 'guide.html']) {
+    const html = fs.readFileSync(path.join(DOCS, file), 'utf8');
+    assert.ok(html.indexOf('i18n.js') < html.indexOf('guides.js'), `${file}: guides.js after i18n.js`);
+    assert.ok(html.indexOf(file === 'tutorial.html' ? 'guide-tutorial.js' : 'guide-manual.js') < html.indexOf('guides.js'), `${file}: its book before guides.js`);
+  }
 });
 
 test('every gallery image source referenced by the site exists on disk', () => {
@@ -167,7 +205,7 @@ test('every gallery image source referenced by the site exists on disk', () => {
 });
 
 test('the 1999 site: every page has the shell, and every picture it shows is on disk', () => {
-  const pages = ['index.html', 'changelog.html', 'gallery.html', 'guide.html', 'copyright.html', 'feedback.html', 'news.html', 'ads.html', 'moderate.html', 'member.html'];
+  const pages = ['index.html', 'changelog.html', 'gallery.html', 'guide.html', 'tutorial.html', 'copyright.html', 'feedback.html', 'news.html', 'ads.html', 'moderate.html', 'member.html'];
   const missing = [];
   pages.forEach((file) => {
     const html = fs.readFileSync(path.join(DOCS, file), 'utf8');

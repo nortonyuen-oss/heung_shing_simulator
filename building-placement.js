@@ -324,6 +324,8 @@ function placeSpriteBuilding(scene, row, col, key, options = {}) {
       destroyZoneOverlaySprite(scene, tileRow, tileCol);
     }
     scene.buildingSprites.set(getTileId(tileRow, tileCol), building);
+    // 起樓在同一地格會拆掉電線桿 (Norton 2026-12-08): the building carries the power on (power-lines.js)
+    if (typeof removePowerLineAt === 'function') removePowerLineAt(scene, tileRow, tileCol);
   });
   if (typeof markNightRemoteDarknessDirty === 'function') markNightRemoteDarknessDirty(scene);
   invalidateBuildingCountCache();

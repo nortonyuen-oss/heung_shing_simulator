@@ -369,7 +369,9 @@ function destroyZoneOverlaySprite(scene, row, col) {
 // ── Power line placement ───────────────────────────────────────────────────────
 
 function getPowerLinePlacementQuote(row, col) {
-  const ok = isInsideMap(row, col) && mapData[row][col] !== WATER;
+  // (not over a building: it carries the power itself, and one put up later takes the tile out)
+  const scene = typeof activeScene !== 'undefined' ? activeScene : null;
+  const ok = isInsideMap(row, col) && mapData[row][col] !== WATER && !scene?.buildingSprites?.has(getTileId(row, col));
   const noop = ok && powerLineSet.has(getTileId(row, col));
   return { ok, noop, cost: ok && !noop ? COST_POWER_LINE : 0 };
 }
@@ -395,28 +397,11 @@ function placePowerLine(scene, row, col) {
   return true;
 }
 
+// The line is drawn whole - poles or pylons and the wires between (power-lines.js): a tile added or
+// redrawn asks for the next frame's rebuild.
 function drawPowerLineSprite(scene, row, col) {
-  if (typeof shouldRenderWorldTile === 'function' && !shouldRenderWorldTile(row, col)) return null;
-  const id  = getTileId(row, col);
-  const pos = isoToScreen(col, row);
-
-  const g = scene.add.graphics();
-  addToRenderLayer(scene, g, 'objectLayer');
-  g.lineStyle(2, 0xffdd00, 0.95);
-  // Draw X wire pattern centered at (0,0); positioned via g.setPosition
-  const hw = TILE_WIDTH / 4;
-  const hh = TILE_HEIGHT / 4;
-  g.lineBetween(-hw, -hh, hw,  hh);
-  g.lineBetween( hw, -hh, -hw, hh);
-  g.fillStyle(0xffdd00, 0.95);
-  g.fillCircle(0, 0, 3);
-
-  const cx = pos.x + scene.offsetX;
-  const cy = pos.y + scene.offsetY - TILE_HEIGHT / 2;
-  g.setPosition(cx, cy + getElevationVisualOffset(row, col));
-  g.setDepth(getObjectTileDepth(row, col, pos.y + 2));
-  g.setMask(scene.worldMask);
-  scene.powerLineSprites.set(id, g);
+  if (typeof markPowerLineVisualsDirty === 'function') markPowerLineVisualsDirty(scene);
+  return null;
 }
 
 // ── Infrastructure building placement ─────────────────────────────────────────
@@ -878,12 +863,8 @@ function repositionOverlays(scene) {
   });
   sortRenderLayer(scene, 'terrainLayer');
 
-  scene.powerLineSprites.forEach((g, id) => {
-    const [r, c] = id.split(':').map(Number);
-    const pos = isoToScreen(c, r);
-    g.setPosition(pos.x + scene.offsetX, pos.y + scene.offsetY - TILE_HEIGHT / 2 + getElevationVisualOffset(r, c));
-    g.setDepth(getObjectTileDepth(r, c, pos.y + 2));
-  });
+  // (the 電線 are laid out again for the turned or resized view: power-lines.js)
+  if (typeof refreshPowerLineVisuals === 'function') refreshPowerLineVisuals(scene);
   sortRenderLayer(scene, 'objectLayer');
 
   if (typeof repositionBridgeSprites === 'function') repositionBridgeSprites(scene);

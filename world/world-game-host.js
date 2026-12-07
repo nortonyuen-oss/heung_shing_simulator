@@ -316,8 +316,7 @@ class WorldGameHost {
       this.scene.zoneOverlays.set(id, overlay);
     }
     rebuildBusStopSprites(this.scene);
-    for (const [id, sprite] of this.scene.powerLineSprites) { const [r,c] = id.split(':').map(Number); if (!contains(r,c) || !powerLineSet.has(id)) { sprite.destroy(); this.scene.powerLineSprites.delete(id); } }
-    for (const id of powerLineSet) { const [r,c] = id.split(':').map(Number); if (contains(r,c) && !this.scene.powerLineSprites.has(id)) drawPowerLineSprite(this.scene,r,c); }
+    markPowerLineVisualsDirty(this.scene); // (電線 drawn whole for the mounted chunks: power-lines.js)
     refreshAllBridgeSprites(this.scene);
     syncMetroStations(this.scene);
     if(!this.visibleRoadTiles().next().done){rebuildTrafficSignalSprites(this.scene);rebuildStreetLampSprites(this.scene);}

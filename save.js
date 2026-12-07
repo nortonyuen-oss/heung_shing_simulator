@@ -1779,13 +1779,8 @@ function rebuildSceneFromSave(scene, save) {
   grandfatherLegacyAirportProjectApproval();
   grandfatherLegacyOceanParkProjectApproval();
 
-  // Power-line graphics
-  (save.powerLineSet ?? []).forEach((id) => {
-    const [r, c] = id.split(':').map(Number);
-    if (!scene.powerLineSprites.has(id)) {
-      drawPowerLineSprite(scene, r, c);
-    }
-  });
+  // Power-line graphics (drawn whole on the next frame: power-lines.js)
+  if (typeof markPowerLineVisualsDirty === 'function') markPowerLineVisualsDirty(scene);
 
   if (typeof rebuildTreeSprites === 'function') rebuildTreeSprites(scene);
   if (typeof rebuildDebrisSprites === 'function') rebuildDebrisSprites(scene);

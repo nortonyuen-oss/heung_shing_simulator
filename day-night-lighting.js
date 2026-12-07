@@ -991,6 +991,7 @@ function applyNightObjectTint(scene, ground) {
   scene.bridgeParapetSprites?.forEach(apply);
   scene.pedestrianRailingSprites?.forEach(apply);
   scene.streetFurnitureSprites?.forEach(apply);
+  scene.powerLineSprites?.forEach(apply);          // 電線: poles, pylons and wires (power-lines.js)
   scene.overheadSignFrameSprites?.forEach(apply);   // (their faces are lit: overhead-signs.js)
   scene.roadMedianStripSprites?.forEach(apply);    // 中央分隔帶 (road-medians.js)
   scene.roadMedianRailSprites?.forEach(apply);

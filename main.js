@@ -326,6 +326,7 @@ function updateGameFrame(time, delta) {
     updateDynamicLighting(this);
   }
   updateKeyboardMapPan(this, delta);
+  if (typeof updatePowerLineVisuals === 'function') updatePowerLineVisuals(this);   // 電線 (power-lines.js)
   if (typeof updateAttractCamera === 'function') updateAttractCamera(this, time);
   if (typeof beginVehicleTrackerFrame === 'function') beginVehicleTrackerFrame(this, time, delta);
 
@@ -2279,6 +2280,7 @@ function applyToolAtLegacy(scene, row, col, pointer = null) {
     if (!highBridgeHere && typeof demolishLightRailTrackAt === 'function' && demolishLightRailTrackAt(scene, row, col)) return;
     spendBudget(COST_BULLDOZE);
     if (typeof removeDistrictSignAt === 'function') removeDistrictSignAt(scene, row, col);
+    if (typeof removePowerLineAt === 'function') removePowerLineAt(scene, row, col);   // 電線 (power-lines.js)
     removeBuilding(scene, row, col);
     removeTree(scene, row, col);
     const clearedDebris = removeDebris(scene, row, col);

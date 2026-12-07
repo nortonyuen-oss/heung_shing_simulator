@@ -1,3 +1,27 @@
+# Heung Shing Simulator v6.4.3 — 【上車】
+
+- 廣東話／台灣中文：【上車】
+- English: 【All Aboard】
+- 日本語：【ご乗車ください】
+
+## 修正：web 版起唔到分區
+
+- **起唔到分區**：滑鼠移過住宅區、商業區或者工業區會自動彈出密度選單；喺選單揀密度只係改咗密度，冇換到分區工具，所以撳地圖仍然用緊上一個工具（例如起咗電線）。而家喺選單揀密度、屋宇類型或者工業類型，都會即刻換成嗰個分區工具。
+- **平板閃開閃收**：用 iPad 等大平板玩電腦版介面，撳住宅區個密度選單會彈出又即刻收返，已經修正。
+- **撳一下開、再撳一下收**：密度選單同公園選單改成撳一下開、再撳一下收；撳畫面其他位置或者按 Esc 都會收。滑鼠移過唔會再自動彈出、收埋或者轉部門。
+
+**台灣中文：** 修正：網頁版無法劃設分區。滑鼠移過住宅區、商業區或工業區會自動彈出密度選單；在選單選密度只改了密度，沒有換成分區工具，所以點地圖仍使用上一個工具（例如蓋了電線）。現在在選單選密度、屋宇類型或工業類型，都會立即換成該分區工具。用 iPad 等大尺寸平板以電腦版介面遊玩時，點住宅區後密度選單彈出又立刻收起，已修正。密度選單和公園選單改為點一下開、再點一下收；點畫面其他位置或按 Esc 也會收起，滑鼠移過不再自動彈出、收起或切換部門。
+
+**English:** Fixed: zoning on the web version. Passing the mouse over Residential, Commercial or Industrial popped up the density menu, and choosing a density there only set the density without taking the zone tool up, so clicks on the map kept using the last tool (laying power line, say). Picking a density, housing type or industry type in that menu now takes the zone tool up. On a large tablet such as an iPad in the desktop layout, tapping Residential made the density menu flash open and shut; fixed. The density and park menus now open on a click and close on another click; a click anywhere else or Esc closes them too, and nothing opens, closes or switches department on hover any more.
+
+**日本語:** 修正：ウェブ版で区画を指定できない問題。住宅区・商業区・工業区にマウスを重ねると密度メニューが開きますが、そこで密度を選んでも密度が変わるだけで区画ツールに切り替わらず、地図をクリックすると前のツール（送電線など）のままでした。メニューで密度・住宅の種類・工業の種類を選ぶと、その区画ツールに切り替わるようになりました。iPad などの大型タブレットでパソコン版の画面のまま住宅区をタップすると、密度メニューが開いてすぐ閉じる問題も修正しました。密度メニューと公園メニューはクリックで開き、もう一度クリックで閉じます。ほかの場所のクリックや Esc でも閉じ、マウスを重ねるだけで開閉したり部署が切り替わったりすることはなくなりました。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.4.2 — 【上車】
 
 - 廣東話／台灣中文：【上車】

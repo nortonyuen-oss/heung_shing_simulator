@@ -327,6 +327,7 @@ function updateGameFrame(time, delta) {
   }
   updateKeyboardMapPan(this, delta);
   if (typeof updatePowerLineVisuals === 'function') updatePowerLineVisuals(this);   // 電線 (power-lines.js)
+  if (typeof updateTerrainVariation === 'function') updateTerrainVariation(this, time); // 地貌 (terrain-variation.js)
   if (typeof updateAttractCamera === 'function') updateAttractCamera(this, time);
   if (typeof beginVehicleTrackerFrame === 'function') beginVehicleTrackerFrame(this, time, delta);
 
@@ -3060,6 +3061,7 @@ function refreshTileList(scene, tileList) {
 }
 
 function refreshTileArea(scene, row, col) {
+  if (typeof markTerrainVariationDirty === 'function') markTerrainVariationDirty(scene);   // 地貌 (terrain-variation.js)
   const tilesToRefresh = [
     [row, col],
     [row - 1, col],
@@ -3198,6 +3200,7 @@ function getActiveSweepBounds() {
 }
 
 function refreshAllTiles(scene) {
+  if (typeof markTerrainVariationDirty === 'function') markTerrainVariationDirty(scene);   // 地貌 (terrain-variation.js)
   // Iterates whatever tiles actually have a sprite - same scope note as positionAllTiles above.
   scene.tileSprites.forEach((sprite, id) => {
     const row = Math.floor(id / MAP_WIDTH);
@@ -3390,7 +3393,13 @@ function applyTileVisualStyle(tile, row, col, key) {
   tile.clearTint?.();
   const h = getTileHeight(row, col);
   if (h === 0 || !key.startsWith('hill_')) return;
-  // Slightly darken higher terrain to give a sense of altitude
+  // Hills lit by the slope, not darkened by height (地貌, terrain-variation.js): a slope facing the
+  // light as the ground, one turned away darker and earthier. (They used to darken 8% a level, so
+  // high ground read as dark blocks.)
+  if (typeof getTerrainHillshadeTint === 'function') {
+    tile.setTint(getTerrainHillshadeTint(row, col));
+    return;
+  }
   const shade = Math.max(0, 1 - h * 0.08);
   const v = Math.round(shade * 255);
   tile.setTint(Phaser.Display.Color.GetColor(v, v, v));

@@ -1,3 +1,10 @@
+// The tool menu and the pickers beside it (zone density, parks) open on a click and close on a click:
+// on the same button again, anywhere else, or Esc - never on hover (Norton 2026-12-07: 滑鼠都用按開按收).
+// They used to open as the pointer passed over and close 220 ms after it left; a finger's tap "enters"
+// before it clicks and "leaves" as it lifts, so on a tablet in the desktop layout they flashed open and
+// shut and the tool was never taken up (撳住宅區佢自己會彈回去), and with a mouse picking 低密度 from a
+// menu that had opened by hover left the last tool in hand.
+
 function setupToolMenu() {
   const menu = document.getElementById('tool-menu');
   if (!menu) return;
@@ -29,12 +36,6 @@ function setupToolMenu() {
   }
 
   menu.addEventListener('pointerdown', (event) => event.stopPropagation());
-  menu.addEventListener('pointerenter', cancelZoneDensityClose);
-  menu.addEventListener('pointerenter', cancelParkPickerClose);
-  menu.addEventListener('pointerleave', () => {
-    scheduleZoneDensityClose();
-    scheduleParkPickerClose();
-  });
 
   // Speed controls
   const speedControls = document.getElementById('speed-controls');
@@ -139,6 +140,14 @@ function setupToolMenu() {
       closeSportsGroundPicker();
     }
   });
+  // The density menu and the park picker open on a click and close on a click anywhere outside them,
+  // also where a control stops the click on its way up (the top bar's chips do): listened on the way down.
+  window.addEventListener('pointerdown', (event) => {
+    const target = event.target;
+    if (!target?.closest) return;
+    if (!target.closest('#zone-density-menu') && !target.closest('[data-zone-type]')) closeZoneDensityMenu();
+    if (!target.closest('#park-picker') && !target.closest('[data-tool="park"]')) closeParkPicker();
+  }, true);
 
   menu.addEventListener('click', (event) => {
     const groupButton = event.target.closest('[data-tool-group]');
@@ -341,7 +350,8 @@ function setupToolMenu() {
       });
       updateToolCategoryState(menu, selectedTool);
       updateZoneDensityBadges();
-      openZoneDensityMenu(button.dataset.tool, button);
+      closeParkPicker();
+      toggleZoneDensityMenu(button.dataset.tool, button);
       return;
     }
 
@@ -352,7 +362,8 @@ function setupToolMenu() {
         toolButton.classList.toggle('is-active', toolButton === button);
       });
       updateToolCategoryState(menu, selectedTool);
-      openParkPicker(button);
+      closeZoneDensityMenu();
+      toggleParkPicker(button);
       return;
     }
 
@@ -383,19 +394,6 @@ function setupToolMenu() {
       const dbgEl = document.getElementById('tile-debug');
       if (dbgEl) dbgEl.style.display = 'none';
     }
-  });
-
-  menu.querySelectorAll('[data-tool-category]').forEach((categoryButton) => {
-    categoryButton.addEventListener('pointerenter', () => {
-      if (!document.querySelector('.tool-flyout.is-open')) return;
-      if (categoryButton.dataset.toolCategory === 'inspect') {
-        closeToolCategoryFlyouts();
-        closeToolPopups();
-        return;
-      }
-      const panel = document.querySelector(`.tool-flyout[data-tool-panel="${categoryButton.dataset.toolCategory}"]`);
-      if (panel) openToolCategory(categoryButton, panel);
-    });
   });
 
   setupJukebox();
@@ -786,46 +784,29 @@ function setTerrainEditorUiActive(active) {
 
 // ── Zone density tools (Windows-style cascading submenu) ─────────────────────
 
-let zoneDensityCloseTimer = null;
-
 function setupZoneDensityTools(menu) {
   const densityMenu = document.getElementById('zone-density-menu');
   if (!densityMenu) return;
 
-  menu.querySelectorAll('[data-tool-category]').forEach((button) => {
-    button.addEventListener('pointerenter', () => {
-      if (button.dataset.toolCategory !== 'zones') closeZoneDensityMenu();
-    });
-  });
-
-  menu.querySelectorAll('.tool-flyout').forEach((panel) => {
-    panel.addEventListener('pointerenter', cancelZoneDensityClose);
-    panel.addEventListener('pointerleave', () => scheduleZoneDensityClose());
-  });
-
-  menu.querySelectorAll('.tool-row:not([data-zone-type])').forEach((button) => {
-    button.addEventListener('pointerenter', closeZoneDensityMenu);
-  });
-
-  ['zone-res', 'zone-com', 'zone-ind'].forEach((toolKey) => {
-    const btn = menu.querySelector(`[data-tool="${toolKey}"]`);
-    if (!btn) return;
-
-    btn.addEventListener('pointerenter', () => {
-      cancelZoneDensityClose();
-      openZoneDensityMenu(toolKey, btn);
-    });
-
-    btn.addEventListener('pointerleave', () => scheduleZoneDensityClose());
-  });
-
-  densityMenu.addEventListener('pointerenter', cancelZoneDensityClose);
-  densityMenu.addEventListener('pointerleave', () => scheduleZoneDensityClose());
+  // (opened by a click on 住宅區／商業區／工業區 - setupToolMenu's click handler - and closed by a click)
   densityMenu.addEventListener('pointerdown', (e) => e.stopPropagation());
+  // Whatever is picked here takes the zone tool up too, as the park, sports-ground, house and
+  // terrain pickers do (choosing 低密度 used to leave the last tool in hand, so every click on the
+  // map laid power line - web players, 2026-12-07).
+  const takeUpZoneTool = (zoneType) => {
+    const toolKey = zoneType ? `zone-${zoneType}` : null;
+    if (!toolKey || (typeof isTerrainCreatorMode !== 'undefined' && isTerrainCreatorMode)) return;
+    selectedTool = toolKey;
+    menu.querySelectorAll('[data-tool]').forEach((toolButton) => {
+      toolButton.classList.toggle('is-active', toolButton.dataset.tool === toolKey);
+    });
+    updateToolCategoryState(menu, selectedTool);
+  };
   densityMenu.addEventListener('click', (event) => {
     const industrialButton = event.target.closest('[data-industry]');
     if (industrialButton) {
       selectedIndustrialType = industrialButton.dataset.industry;
+      takeUpZoneTool('ind');
       closeZoneDensityMenu();
       updateZoneDensityBadges();
       return;
@@ -835,6 +816,7 @@ function setupZoneDensityTools(menu) {
     if (housingButton) {
       if (housingButton.disabled) return;
       selectedHousingType = housingButton.dataset.housing;
+      takeUpZoneTool('res');
       closeZoneDensityMenu();
       updateZoneDensityBadges();
       // 公屋／居屋屋邨: the first time, how an estate is planned (housing-estates.js)
@@ -846,6 +828,7 @@ function setupZoneDensityTools(menu) {
     const zoneType = densityMenu.dataset.currentZone; // 'res', 'com', or 'ind'
     const density  = Number(btn.dataset.density);
     if (zoneType) selectedZoneDensity[zoneType] = density;
+    takeUpZoneTool(zoneType);
     closeZoneDensityMenu();
     updateZoneDensityBadges();
   });
@@ -864,7 +847,6 @@ function clearZonePressTimer(toolKey) {
 function openZoneDensityMenu(toolKey, triggerButton) {
   const densityMenu = document.getElementById('zone-density-menu');
   if (!densityMenu) return;
-  cancelZoneDensityClose();
 
   // Determine zone letter and current density
   const zoneType = toolKey.replace('zone-', '');          // 'res', 'com', 'ind'
@@ -979,22 +961,7 @@ function openZoneDensityMenu(toolKey, triggerButton) {
 }
 
 function closeZoneDensityMenu() {
-  cancelZoneDensityClose();
   document.getElementById('zone-density-menu')?.classList.remove('is-open');
-}
-
-function scheduleZoneDensityClose(delay = 220) {
-  cancelZoneDensityClose();
-  zoneDensityCloseTimer = window.setTimeout(() => {
-    zoneDensityCloseTimer = null;
-    document.getElementById('zone-density-menu')?.classList.remove('is-open');
-  }, delay);
-}
-
-function cancelZoneDensityClose() {
-  if (!zoneDensityCloseTimer) return;
-  window.clearTimeout(zoneDensityCloseTimer);
-  zoneDensityCloseTimer = null;
 }
 
 function toggleZoneDensityMenu(toolKey, triggerButton) {
@@ -1047,37 +1014,12 @@ function updateZoneDensityBadges() {
 
 // ── Park tool (Windows-style cascading submenu) ───────────────────────────────
 
-let parkPickerCloseTimer = null;
-
 function setupParkTool(menu) {
   const parkButton = menu.querySelector('[data-tool="park"]');
   const picker = document.getElementById('park-picker');
   if (!parkButton || !picker) return;
 
-  menu.querySelectorAll('[data-tool-category]').forEach((button) => {
-    button.addEventListener('pointerenter', () => {
-      if (button.dataset.toolCategory !== 'parks') closeParkPicker();
-    });
-  });
-
-  menu.querySelectorAll('.tool-flyout').forEach((panel) => {
-    panel.addEventListener('pointerenter', cancelParkPickerClose);
-    panel.addEventListener('pointerleave', () => scheduleParkPickerClose());
-  });
-
-  menu.querySelectorAll('.tool-row:not([data-tool="park"])').forEach((button) => {
-    button.addEventListener('pointerenter', closeParkPicker);
-  });
-
-  parkButton.addEventListener('pointerenter', () => {
-    cancelParkPickerClose();
-    openParkPicker(parkButton);
-  });
-
-  parkButton.addEventListener('pointerleave', () => scheduleParkPickerClose());
-
-  picker.addEventListener('pointerenter', cancelParkPickerClose);
-  picker.addEventListener('pointerleave', () => scheduleParkPickerClose());
+  // (opened by a click on the park row - setupToolMenu's click handler - and closed by a click)
   picker.addEventListener('pointerdown', (event) => event.stopPropagation());
   picker.addEventListener('click', (event) => {
     const btn = event.target.closest('[data-park-id]');
@@ -1101,7 +1043,6 @@ function setupParkTool(menu) {
 function openParkPicker(triggerButton = document.querySelector('[data-tool="park"]')) {
   const picker = document.getElementById('park-picker');
   if (!picker) return;
-  cancelParkPickerClose();
 
   picker.innerHTML = '';
   PARK_OPTIONS.filter((opt) => opt.id !== 'swimming_pool' && !opt.estateOnly).forEach((opt) => {
@@ -1134,22 +1075,12 @@ function openParkPicker(triggerButton = document.querySelector('[data-tool="park
 }
 
 function closeParkPicker() {
-  cancelParkPickerClose();
   document.getElementById('park-picker')?.classList.remove('is-open');
 }
 
-function scheduleParkPickerClose(delay = 220) {
-  cancelParkPickerClose();
-  parkPickerCloseTimer = window.setTimeout(() => {
-    parkPickerCloseTimer = null;
-    document.getElementById('park-picker')?.classList.remove('is-open');
-  }, delay);
-}
-
-function cancelParkPickerClose() {
-  if (!parkPickerCloseTimer) return;
-  window.clearTimeout(parkPickerCloseTimer);
-  parkPickerCloseTimer = null;
+function toggleParkPicker(triggerButton) {
+  if (document.getElementById('park-picker')?.classList.contains('is-open')) closeParkPicker();
+  else openParkPicker(triggerButton);
 }
 
 function getSelectedParkOption() {

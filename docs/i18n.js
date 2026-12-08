@@ -306,6 +306,7 @@ const SITE_FEATURE_LIST = {
 // ── Changelog ─────────────────────────────────────────────────────────────────
 const SITE_CHANGELOG = {
   "zh-HK": [
+    {"version": "v6.4.5", "date": "2026-12-08", "dateLabel": "2026年12月8日", "title": "上車", "items": ["電線拉入電廠：電線掂到電廠，就由隔籬嗰枝電線桿或者電塔拉一段入電廠邊嘅鋼架；沿住電廠邊行嘅線，尾嗰枝會轉入去。", "航空障礙燈跟 ICAO：48 米高嘅高壓電塔塔頂有紅色閃燈，入夜先開，所有電塔一齊每秒閃一下，同香港機場附近山頂嘅障礙燈一樣；半腰再有一層長亮紅燈。", "高壓線跨海、跨馬路或者路軌嗰段，地線上掛紅白相間嘅航空警示球，每粒相隔唔超過 30 米。", "電線可以跨過 10 格或以下闊嘅海峽或者河道，兩岸各企一座電塔；電線桿同電塔企喺斜坡中間，條線跟住山勢上落。"]},
     {"version": "v6.4.4", "date": "2026-12-08", "dateLabel": "2026年12月8日", "title": "上車", "items": ["電線唔再係每格一個黃色交叉：少過 5 格用木造鄉郊電線桿，每格一枝；5 格或以上用高壓電塔，企喺兩頭、轉角、分岔同每隔四格，中間長跨度、電線自然垂低；高壓電線淺灰色，夜晚跟地面一齊暗。", "馬路、橋、隧道、電車路、輕鐵路、地面鐵路、海同海濱長廊上面唔企電線桿或電塔，電線直接跨過去；喺電線嗰格起樓會拆咗嗰格電線（樓宇繼續傳電），電線亦唔可以再拉過建築物。", "草地唔再係一片平色：成張地圖有自然漸變嘅乾草同青草，近水綠啲、山上乾啲，間中露出泥土。", "山坡按斜坡方向分光暗，唔再越高越黑：山頂同向光坡維持原色，背光坡暗啲，陡坡帶泥石色；轉視角光暗跟住轉。"]},
     {"version":"v6.4.3","date":"2026-12-07","dateLabel":"2026年12月7日","title":"上車","items":["修正 web 版起唔到分區：喺彈出嘅密度選單揀低／中／高密度，只改咗密度冇換工具，撳地圖仍然用返上一個工具（例如起咗電線）；而家揀密度、屋宇類型或工業類型都會即刻換成嗰個分區工具。", "用 iPad 等大平板玩電腦版介面時，撳住宅區個密度選單會彈出又即刻收返，已修正。", "密度選單同公園選單改為撳一下開、再撳一下收，撳畫面其他位置或按 Esc 都會收；滑鼠移過唔會再自動彈出、收埋或轉部門。"]},
     {"version":"v6.4.2","date":"2026-12-06","dateLabel":"2026年12月6日","title":"上車","items":["輕鐵都有得揀：路線卡撳「加輕鐵…」打開車款清單，同買巴士一樣有縮圖；揀咗嗰款放大，撳圖轉方向睇，列出年份、價錢、載客量、保養同車隊現有幾多卡。", "七款輕鐵，各有載客量、價錢同保養：第一期 Comeng 同第二期 Kawasaki（原裝橙色）、第一期 Comeng、第二期 Kawasaki 同第三期 Goninan（九鐵色）、第四期同翻新第一期（港鐵色，兩對門）；車速一樣。舊存檔嘅輕鐵變成第一期 Comeng（原裝橙色），數字同以前一樣。", "輕鐵只係一邊有門：兩卡連掛時第二卡鏡像反轉，兩卡車門同一邊；喺尾站掉頭之後，車門都向住路邊。"]},
@@ -725,6 +726,7 @@ const SITE_CHANGELOG = {
 // title/items text.
 const SITE_CHANGELOG_TRANSLATIONS = {
   "zh-TW": {
+    "v6.4.5": {"title": "上車", "items": ["電線拉進電廠：電線碰到電廠時，會從旁邊的電線桿或電塔拉一段進電廠邊的鋼架；沿著電廠邊走的線，最後一根會轉進去。", "航空障礙燈依 ICAO 規定：48 公尺高的高壓電塔塔頂有紅色閃燈，入夜才開，所有電塔一起每秒閃一次，和香港機場附近山頂的障礙燈一樣；塔身中段再有一層恆亮紅燈。", "高壓線跨越海面、道路或軌道的那一段，地線上掛紅白相間的航空警示球，每顆間隔不超過 30 公尺。", "電線可以跨越 10 格以內寬的海峽或河道，兩岸各立一座電塔；電線桿和電塔立在斜坡中間，線路隨山勢起伏。"]},
     "v6.4.4": {"title": "上車", "items": ["電線不再是每格一個黃色交叉：少於 5 格用木造鄉間電線桿，每格一根；5 格以上用高壓電塔，立在兩端、轉角、分岔處和每隔四格，中間長跨距、電線自然下垂；高壓電線為淺灰色，晚上隨地面一起變暗。", "道路、橋、隧道、電車軌道、輕鐵軌道、地面鐵路、海面和海濱長廊上不會立電線桿或電塔，電線直接跨過去；在電線所在的格子蓋樓會拆掉那一格電線（建築繼續傳電），電線也不能再拉過建築物。", "草地不再是一整片同樣的綠：整張地圖有自然漸變的乾草與青草，近水處較綠、山上較乾，偶爾露出泥土。", "山坡依斜坡方向分出明暗，不再越高越黑：山頂與向光坡維持原色，背光坡較暗，陡坡帶泥石色；轉視角時明暗跟著轉。"]},
     "v6.4.3": {"title":"上車","items":["修正網頁版無法劃設分區：在彈出的密度選單選低／中／高密度，只改了密度沒有換工具，點地圖仍使用上一個工具（例如蓋了電線）；現在選密度、屋宇類型或工業類型都會立即換成該分區工具。", "用 iPad 等大尺寸平板以電腦版介面遊玩時，點住宅區後密度選單彈出又立刻收起，已修正。", "密度選單和公園選單改為點一下開、再點一下收，點畫面其他位置或按 Esc 也會收起；滑鼠移過不再自動彈出、收起或切換部門。"]},
     "v6.4.2": {"title":"上車","items":["輕鐵也能挑了：路線卡點「加輕鐵…」開啟車款清單，和買公車一樣有縮圖；選中的放大顯示，點圖片轉方向看，列出年份、價格、載客量、保養費與車隊現有節數。", "七款輕鐵，各有載客量、價格與保養費：第一期 Comeng 與第二期 Kawasaki（原廠橘色）、第一期 Comeng、第二期 Kawasaki 與第三期 Goninan（九鐵塗裝）、第四期與翻新第一期（港鐵塗裝，兩組車門）；車速相同。舊存檔的輕鐵會變成第一期 Comeng（原廠橘色），數值和以前一樣。", "輕鐵只有一側有車門：兩節連掛時第二節鏡像翻轉，兩節車門在同一側；在終點站折返後，車門也朝向路邊。"]},
@@ -1137,6 +1139,7 @@ const SITE_CHANGELOG_TRANSLATIONS = {
     ] },
   },
   en: {
+    "v6.4.5": {"title": "All Aboard", "items": ["Lines run into the power plant they touch, from the support beside it to a steel gantry at the plant's edge; a line running along a plant turns in at its end.", "Aircraft warning lights as ICAO has them: the 48 m pylons carry a red light on top that flashes through the night, every pylon together once a second like Hong Kong's obstacle lights on the hills by the airport, and a level of steady red lights half way up.", "Where a pylon line crosses the sea, a road or a railway, red-and-white marker balls hang on its earth wire, no more than 30 m apart.", "A line can cross water up to 10 tiles wide, a tower on each shore; poles and pylons stand on slopes and the line runs up and down hills."]},
     "v6.4.4": {"title": "All Aboard", "items": ["The power line is no longer a yellow cross on each tile: a line of fewer than five tiles stands on wooden country poles, one a tile; five tiles or more gets steel pylons at its ends, corners and junctions and every four tiles, with long sagging spans between. Pylon wires are light grey and darken with the ground at night.", "No pole or pylon stands on a road, bridge, tunnel, tram or light rail track, ground-level railway, the sea or the promenade: the wires cross over. A building put up on a line's tile takes that tile out (the building carries the power on), and a line can no longer be laid over a building.", "The grass is no longer one flat green: soft patches of drier and greener grass run across the map, greener by the water and drier up the hills, with bare earth here and there.", "Hills are lit by the way they slope instead of darkening as they rise: tops and slopes facing the light as they are, slopes turned away darker, steep ones earthier; the light turns with the view."]},
     "v6.4.3": {"title":"All Aboard","items":["Fixed zoning on the web version: choosing low, medium or high density in the density menu that popped up only set the density, so clicks on the map kept using the last tool (laying power line, say). Picking a density, housing type or industry type now takes that zone tool up.", "On a large tablet such as an iPad in the desktop layout, the density menu flashed open and shut when Residential was tapped; fixed.", "The density and park menus now open on a click and close on another click, a click anywhere else or Esc; nothing opens, closes or switches department on hover any more."]},
     "v6.4.2": {"title":"All Aboard","items":["The light rail has a buying list too: \"Add car…\" on a line's card opens it, with a picture of every design as for the buses; the one you pick shows large (click it to turn it round) with its year, price, capacity, upkeep and how many you run.", "Seven designs with their own capacity, price and upkeep: the Phase I Comeng and Phase II Kawasaki in the original orange, the Phase I Comeng, Phase II Kawasaki and Phase III Goninan in KCR livery, and the Phase IV and the refurbished Phase I (two door pairs) in MTR livery; all run at one speed. A saved city's light rail cars become the Phase I Comeng in orange, with the same figures as before.", "A light rail car has doors on one side only: a pair's second car is drawn mirrored, so both cars' doors are on the same side, and after reversing at a terminus the doors face the kerb."]},
@@ -1549,6 +1552,7 @@ const SITE_CHANGELOG_TRANSLATIONS = {
     ] },
   },
   ja: {
+    "v6.4.5": {"title": "ご乗車ください", "items": ["送電線が発電所に接すると、隣の電柱や鉄塔から発電所の端の鉄構へ引き込まれます。発電所に沿って走る線は、端の一基が向きを変えて引き込みます。", "航空障害灯は ICAO に従います。48 m の鉄塔の頂部に夜間だけ点く赤い閃光灯があり、香港の空港近くの山頂の障害灯と同じく、すべての鉄塔がそろって毎秒1回点滅します。塔の中ほどには常時点灯の赤い灯がもう一段あります。", "鉄塔の線が海・道路・線路を越える区間では、架空地線に赤と白の航空標識球が 30 m 以内の間隔で付きます。", "送電線は幅 10 マス以内の海峡や川を越えられ、両岸に鉄塔が一基ずつ立ちます。電柱と鉄塔は斜面にも立ち、線は山なりに上り下りします。"]},
     "v6.4.4": {"title": "ご乗車ください", "items": ["送電線はマスごとの黄色い×印ではなくなりました。5マス未満は木の電柱（1マスに1本）、5マス以上は鉄塔で、両端・曲がり角・分岐と4マスごとに立ち、その間は長い径間で電線がたるみます。鉄塔の電線は明るい灰色で、夜は地面と一緒に暗くなります。", "道路・橋・トンネル・トラム線・軽鉄線・地上の鉄道・海・海浜遊歩道の上には電柱も鉄塔も立たず、電線がまたいで通ります。送電線のマスに建物を建てるとそのマスの送電線は撤去され（建物が電気を通します）、建物の上に送電線を引くこともできなくなりました。", "草地は一面同じ緑ではなくなり、乾いた草と濃い緑の草がマップ全体に自然に広がります。水辺は緑が濃く、山の上は乾き気味で、ところどころ土がのぞきます。", "高くなるほど暗くなるのではなく、斜面の向きで明暗がつくようになりました。山頂と光に向いた斜面はそのまま、反対側は暗く、急斜面は土の色を帯び、視点を回すと明暗も回ります。"]},
     "v6.4.3": {"title":"ご乗車ください","items":["ウェブ版で区画を指定できない不具合を修正：表示された密度メニューで低・中・高密度を選んでも密度が変わるだけでツールが切り替わらず、地図をクリックすると前のツール（送電線など）のままでした。密度・住宅の種類・工業の種類を選ぶと、その区画ツールに切り替わるようになりました。", "iPad などの大型タブレットでパソコン版の画面のまま住宅区をタップすると、密度メニューが開いてすぐ閉じる問題を修正しました。", "密度メニューと公園メニューはクリックで開き、もう一度クリックで閉じるようになりました。ほかの場所のクリックや Esc でも閉じます。マウスを重ねるだけで開閉したり部署が切り替わったりすることはなくなりました。"]},
     "v6.4.2": {"title":"ご乗車ください","items":["軽鉄にも購入一覧：路線カードの「車両追加…」で開き、バスと同じく各車種の縮小画像付き。選んだ車種は大きく表示（クリックで向きを変更）、年式・価格・定員・保守費・保有両数を表示します。", "全7車種、定員・価格・保守費はそれぞれ異なります：第1期 Comeng と第2期 川崎（登場時の橙）、第1期 Comeng・第2期 川崎・第3期 Goninan（九広鉄道塗装）、第4期と更新第1期（港鉄塗装、ドア2組）。速度は共通。保存済みの街の軽鉄は第1期 Comeng（登場時の橙）になり、性能は以前と同じです。", "軽鉄のドアは片側だけ：2両編成では2両目を左右反転して描き、両方のドアが同じ側に揃います。終点で折り返した後もドアは歩道側を向きます。"]},
@@ -1986,8 +1990,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城模擬器",
       title: "香城模擬器",
-      versionBadge: "v6.4.4 — 【上車】",
-      versionDesc: "6.4.4【上車】：買巴士好似 OpenTTD 咁睇住縮圖揀，十款巴士（九巴、城巴、新巴、中巴、龍運機場巴士，新舊款都有）各有載客量、速度同價錢，路上用返自己款式，夜晚亮車頭車尾燈；6.4.2 輕鐵都有得揀，七款由 1988 年原裝橙色到港鐵色，兩卡車門同一邊；6.4.4 電線變成鄉郊電線桿同高壓電塔，草地有自然深淺，山坡有光暗。仲有地圖外圍按鄰區出農田魚塘、村屋或者延續落去嘅市區；中文分開香港中文同台灣中文；天橋、懸索橋、各款站牌同跟住時間天氣變色嘅天空雲彩。",
+      versionBadge: "v6.4.5 — 【上車】",
+      versionDesc: "6.4.5【上車】：買巴士好似 OpenTTD 咁睇住縮圖揀，十款巴士（九巴、城巴、新巴、中巴、龍運機場巴士，新舊款都有）各有載客量、速度同價錢，路上用返自己款式，夜晚亮車頭車尾燈；6.4.2 輕鐵都有得揀，七款由 1988 年原裝橙色到港鐵色，兩卡車門同一邊；6.4.4 電線變成鄉郊電線桿同高壓電塔，草地有自然深淺，山坡有光暗；6.4.5 電線拉入電廠、跨海上山，電塔有跟 ICAO 嘅航空障礙燈。仲有地圖外圍按鄰區出農田魚塘、村屋或者延續落去嘅市區；中文分開香港中文同台灣中文；天橋、懸索橋、各款站牌同跟住時間天氣變色嘅天空雲彩。",
       lede: "一款向 SimCity 2000 致敬、以香港城市生活為靈感嘅城市建設遊戲。起街道、規劃社區、經營自己嘅香城巴士公司、處理議會同天氣，再睇住一座有性格嘅香城慢慢成長。",
       freeLabel: "完全免費 · 瀏覽器 + macOS + Windows · 本機存檔",
       downloadBtn: "【免費下載】",
@@ -2100,8 +2104,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城模擬器",
       title: "香城模擬器",
-      versionBadge: "v6.4.4 — 【上車】",
-      versionDesc: "6.4.4【上車】：買公車像 OpenTTD 一樣看著縮圖挑，十款公車（九巴、城巴、新巴、中巴、龍運機場巴士，新舊款都有）各有載客量、速度與價格，路上以自己的款式出現，晚上亮頭燈尾燈；6.4.2 輕鐵也能挑了，七款從 1988 年原廠橘色到港鐵塗裝，兩節車門在同一側；6.4.4 電線變成鄉間電線桿與高壓電塔，草地有自然深淺，山坡有明暗。還有地圖外圍依鄰區出現農田魚塭、村落或延續的市區；中文分為香港中文與台灣中文；天橋、懸索橋、各式站牌與隨時間天氣變色的天空雲彩。",
+      versionBadge: "v6.4.5 — 【上車】",
+      versionDesc: "6.4.5【上車】：買公車像 OpenTTD 一樣看著縮圖挑，十款公車（九巴、城巴、新巴、中巴、龍運機場巴士，新舊款都有）各有載客量、速度與價格，路上以自己的款式出現，晚上亮頭燈尾燈；6.4.2 輕鐵也能挑了，七款從 1988 年原廠橘色到港鐵塗裝，兩節車門在同一側；6.4.4 電線變成鄉間電線桿與高壓電塔，草地有自然深淺，山坡有明暗；6.4.5 電線拉進電廠、跨海上山，電塔有依 ICAO 的航空障礙燈。還有地圖外圍依鄰區出現農田魚塭、村落或延續的市區；中文分為香港中文與台灣中文；天橋、懸索橋、各式站牌與隨時間天氣變色的天空雲彩。",
       lede: "一款向 SimCity 2000 致敬、以香港城市生活為靈感的城市建設遊戲。興建街道、規劃社區、經營自己的香城公車公司、處理議會與天氣，看著一座有個性的香城慢慢成長。",
       freeLabel: "完全免費 · 瀏覽器 + macOS + Windows · 本機存檔",
       downloadBtn: "【免費下載】",
@@ -2214,8 +2218,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "Heung Shing Simulator",
       title: "Heung Shing Simulator",
-      versionBadge: "v6.4.4 — 【All Aboard】",
-      versionDesc: "6.4.4 【All Aboard】: buy buses as in OpenTTD, choosing by their pictures - ten designs (KMB, Citybus, NWFB, CMB and the Long Win Airbus, old and new) with their own capacity, speed and price, each wearing its own look on the road and lit front and back at night; 6.4.2 does the same for the light rail, seven cars from the 1988 orange to MTR livery, a pair's doors on one side; 6.4.4 brings country poles and pylons for the power line, grass in natural patches and hills lit by their slope. Plus the land round the map as the district across each side, Chinese as Hong Kong Chinese and Taiwan Chinese, flyovers, suspension bridges, station signs and a sky of colour and cloud.",
+      versionBadge: "v6.4.5 — 【All Aboard】",
+      versionDesc: "6.4.5 【All Aboard】: buy buses as in OpenTTD, choosing by their pictures - ten designs (KMB, Citybus, NWFB, CMB and the Long Win Airbus, old and new) with their own capacity, speed and price, each wearing its own look on the road and lit front and back at night; 6.4.2 does the same for the light rail, seven cars from the 1988 orange to MTR livery, a pair's doors on one side; 6.4.4 brings country poles and pylons for the power line, grass in natural patches and hills lit by their slope; 6.4.5 runs lines into the plants, over narrow water and up hills, with ICAO warning lights on the pylons. Plus the land round the map as the district across each side, Chinese as Hong Kong Chinese and Taiwan Chinese, flyovers, suspension bridges, station signs and a sky of colour and cloud.",
       lede: "A city-building game inspired by Hong Kong life and made in tribute to SimCity 2000. Build streets, shape neighbourhoods, run your own Heung Shing Bus Company, navigate council politics and weather, then watch a city with real personality grow.",
       freeLabel: "Completely free · Browser + macOS + Windows · Local saves",
       downloadBtn: "【Free Download】",
@@ -2329,8 +2333,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城シミュレーター",
       title: "香城シミュレーター",
-      versionBadge: "v6.4.4 — 【ご乗車ください】",
-      versionDesc: "6.4.4【ご乗車ください】：バスは OpenTTD 風に縮小画像を見て選べます。全10車種（九巴・城巴・新巴・中巴・龍運エアポートバス、新旧とも）はそれぞれ定員・速度・価格が異なり、道路でも自分の姿で走り、夜はライトが点きます。6.4.2 では軽鉄も1988年の登場時の橙から港鉄塗装まで7車種から選べ、2両編成でもドアが同じ側に揃います。6.4.4 では送電線が電柱と鉄塔になり、草地に自然な濃淡、山に斜面の明暗がつきました。マップ周りの隣接地区の景観、香港中国語と台湾中国語、高架道路・吊り橋・駅の標識・色づく空と雲も。",
+      versionBadge: "v6.4.5 — 【ご乗車ください】",
+      versionDesc: "6.4.5【ご乗車ください】：バスは OpenTTD 風に縮小画像を見て選べます。全10車種（九巴・城巴・新巴・中巴・龍運エアポートバス、新旧とも）はそれぞれ定員・速度・価格が異なり、道路でも自分の姿で走り、夜はライトが点きます。6.4.2 では軽鉄も1988年の登場時の橙から港鉄塗装まで7車種から選べ、2両編成でもドアが同じ側に揃います。6.4.4 では送電線が電柱と鉄塔になり、草地に自然な濃淡、山に斜面の明暗がつきました。6.4.5 では送電線が発電所に引き込まれ、海や山を越え、鉄塔に ICAO の航空障害灯が付きました。マップ周りの隣接地区の景観、香港中国語と台湾中国語、高架道路・吊り橋・駅の標識・色づく空と雲も。",
       lede: "香港の都市生活から着想を得た、SimCity 2000へのオマージュとなる都市建設ゲーム。道路を築き、地区を計画し、自分だけの香城バス会社を経営し、議会や天候に向き合いながら、個性ある香城の成長を見守ります。",
       freeLabel: "完全無料 · ブラウザー + macOS + Windows · ローカルセーブ",
       downloadBtn: "【無料ダウンロード】",

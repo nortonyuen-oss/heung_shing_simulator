@@ -1,3 +1,29 @@
+# Heung Shing Simulator v6.4.5 — 【上車】
+
+- 廣東話／台灣中文：【上車】
+- English: 【All Aboard】
+- 日本語：【ご乗車ください】
+
+## 電線：拉入電廠、航空障礙燈、跨海、上落山
+
+- **拉入電廠**：電線掂到電廠，就由隔籬嗰枝電線桿或者電塔拉一段入電廠邊嘅鋼架（電線桿用細門架，高壓電塔用變電站入線架）。電線沿住電廠邊行，尾嗰枝會轉入去。
+- **航空障礙燈（跟 ICAO）**：高壓電塔有 48 米，超過 45 米，所以塔頂有紅色閃燈，入夜先開，所有電塔一齊每秒閃一下，同香港機場附近山頂嘅障礙燈一樣；半腰再有一層長亮嘅紅燈。電線桿唔使裝燈。
+- **航空警示球**：高壓線跨海、跨馬路或者路軌嗰段，地線上掛紅白相間嘅警示球，每粒相隔唔超過 30 米。
+- **跨海**：電線可以拉過 10 格或以下闊嘅海峽或者河道（兩邊要係陸地），兩岸各企一座電塔，一跨過去。
+- **上落山**：電線桿同電塔企喺斜坡中間，條線跟住山勢上落。
+
+**台灣中文：** 電線碰到電廠時，會從旁邊的電線桿或電塔拉一段進電廠邊的鋼架（電線桿用小門架，高壓電塔用變電所進線架）；電線沿著電廠邊走時，最後一根會轉進去。航空障礙燈依 ICAO 規定：高壓電塔 48 公尺，超過 45 公尺，所以塔頂有紅色閃燈，入夜才開，所有電塔一起每秒閃一次，和香港機場附近山頂的障礙燈一樣；塔身中段再有一層恆亮紅燈。電線桿不需要裝燈。高壓線跨越海面、道路或軌道的那一段，地線上掛紅白相間的航空警示球，每顆間隔不超過 30 公尺。電線可以跨越 10 格以內寬的海峽或河道（兩邊須為陸地），兩岸各立一座電塔一跨而過。電線桿和電塔立在斜坡中間，線路隨山勢起伏。
+
+**English:** A line that touches a power plant now runs into it, from the support beside it to a steel gantry at the plant's edge (a small H-frame for poles, a switchyard gantry for pylons); a line running along a plant turns in at its end. Aircraft warning lights as ICAO has them: a pylon is 48 m, over 45 m, so it carries a red light on top that flashes through the night, every pylon together once a second like Hong Kong's obstacle lights on the hills by the airport, and a level of steady red lights half way up. Poles carry none. Where a pylon line crosses the sea, a road or a railway, red-and-white marker balls hang on its earth wire, no more than 30 m apart. A line can cross water up to 10 tiles wide with land on both sides, a tower on each shore spanning it in one, and poles and pylons stand on slopes, the line running up and down hills.
+
+**日本語:** 送電線が発電所に接すると、隣の電柱や鉄塔から発電所の端の鉄構へ引き込まれるようになりました（電柱は小さな門型、鉄塔は変電所の引込鉄構）。発電所に沿って走る線は、端の一基が向きを変えて引き込みます。航空障害灯は ICAO に従います。鉄塔は 48 m で 45 m を超えるため、頂部に夜間だけ点く赤い閃光灯があり、香港の空港近くの山頂の障害灯と同じく、すべての鉄塔がそろって毎秒1回点滅します。塔の中ほどには常時点灯の赤い灯がもう一段あります。電柱には付きません。鉄塔の線が海・道路・線路を越える区間では、架空地線に赤と白の航空標識球が 30 m 以内の間隔で付きます。送電線は両岸が陸地なら幅 10 マス以内の海峡や川を越えられ、両岸に鉄塔が一基ずつ立って一径間で渡ります。電柱と鉄塔は斜面の中ほどに立ち、線は山なりに上り下りします。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.4.4 — 【上車】
 
 - 廣東話／台灣中文：【上車】

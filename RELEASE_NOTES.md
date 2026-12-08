@@ -1,3 +1,29 @@
+# Heung Shing Simulator v6.4.4 — 【上車】
+
+- 廣東話／台灣中文：【上車】
+- English: 【All Aboard】
+- 日本語：【ご乗車ください】
+
+## 電線同地貌
+
+- **電線**：唔再係每格一個黃色交叉。少過 5 格嘅電線用木造鄉郊電線桿，每格一枝；5 格或以上就用高壓電塔，企喺兩頭、轉角、分岔同每隔四格，中間長跨度、電線自然垂低。高壓電線係淺灰色，夜晚跟地面一齊暗落嚟。
+- **車可以喺電線底下過**：馬路、橋、隧道、電車路、輕鐵路、地面鐵路、海同海濱長廊上面唔會企電線桿或者電塔，電線直接跨過去；電塔啱啱要企喺路上就會移開一格。
+- **起樓拆電線**：喺電線嗰格起樓會拆咗嗰格電線（樓宇會繼續傳電）；電線亦唔可以再拉過建築物。
+- **草地**：唔再係一片平色。成張地圖有自然漸變嘅乾草（黃啲）同青草（綠啲），近水綠啲、山上乾啲，間中露出泥土；海、沙灘同空地唔變。
+- **山坡**：以前每高一級暗 8%，高地好似一嚿黑色；而家按斜坡方向分光暗：山頂同向光坡維持原色，背光坡暗啲，陡坡帶泥石色。轉視角光暗會跟住轉。（「香港全境」暫時未有。）
+
+**台灣中文：** 電線不再是每格一個黃色交叉。少於 5 格的電線用木造鄉間電線桿，每格一根；5 格以上改用高壓電塔，立在兩端、轉角、分岔處和每隔四格，中間長跨距、電線自然下垂；高壓電線為淺灰色，晚上隨地面一起變暗。道路、橋、隧道、電車軌道、輕鐵軌道、地面鐵路、海面和海濱長廊上不會立電線桿或電塔，電線直接跨過去；電塔剛好落在路上時會移開一格。在電線所在的格子蓋樓會拆掉那一格電線（建築會繼續傳電），電線也不能再拉過建築物。草地不再是一整片同樣的綠：整張地圖有自然漸變的乾草（偏黃）與青草（偏綠），近水處較綠、山上較乾，偶爾露出泥土；海、沙灘和空地不變。山坡以前每高一級暗 8%，高地像一大塊黑色；現在依斜坡方向分出明暗：山頂與向光坡維持原色，背光坡較暗，陡坡帶泥石色，轉視角時明暗跟著轉（「香港全境」暫不適用）。
+
+**English:** The power line is no longer a yellow cross on each tile. A line of fewer than five tiles stands on wooden country poles, one a tile; five tiles or more gets steel pylons at its ends, corners and junctions and every four tiles between, with long sagging spans. Pylon wires are light grey and darken with the ground at night. No pole or pylon stands on a road, bridge, tunnel, tram or light rail track, ground-level railway, the sea or the promenade: the wires cross over, and a pylon due there steps a tile aside. A building put up on a line's tile takes that tile out (the building carries the power on), and a line can no longer be laid over a building. The grass is no longer one flat green: soft patches of drier, yellower grass and deeper green run across the map, greener by the water and drier up the hills, with bare earth here and there; the sea, beaches and paving are unchanged. Hills used to darken 8% a level, so high ground read as a dark block; they are now lit by the way they slope - tops and slopes facing the light as they are, slopes turned away darker, steep ones earthier - and the light turns with the view (not yet in Hong Kong (Full Territory)).
+
+**日本語:** 送電線はマスごとの黄色い×印ではなくなりました。5マス未満の送電線は木の電柱（1マスに1本）、5マス以上は鉄塔で、両端・曲がり角・分岐と4マスごとに立ち、その間は長い径間で電線がたるみます。鉄塔の電線は明るい灰色で、夜は地面と一緒に暗くなります。道路・橋・トンネル・トラム線・軽鉄線・地上の鉄道・海・海浜遊歩道の上には電柱も鉄塔も立たず、電線がまたいで通ります（鉄塔がちょうど道路に来る場合は1マスずれます）。送電線のマスに建物を建てるとそのマスの送電線は撤去され（建物が電気を通します）、建物の上に送電線を引くこともできなくなりました。草地は一面同じ緑ではなくなり、乾いた黄色っぽい草と濃い緑の草がマップ全体に自然に広がります。水辺は緑が濃く、山の上は乾き気味で、ところどころ土がのぞきます。海・砂浜・舗装地は変わりません。以前は1段高くなるごとに8%暗くなり、高台が黒い塊に見えましたが、斜面の向きで明暗がつくようになりました。山頂と光に向いた斜面はそのまま、反対側の斜面は暗く、急斜面は土の色を帯び、視点を回すと明暗も回ります（「香港全域」は未対応）。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.4.3 — 【上車】
 
 - 廣東話／台灣中文：【上車】

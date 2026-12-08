@@ -102,7 +102,8 @@ function check(name, ok, detail) {
     await choose('power', 'power-line'); const beforeLines = await snapshot();
     await tapTile(90, fixture.lineStart); await tapTile(90, 95);
     const line = (await draft()).plan;
-    check('power line preview skips its existing conductor and discloses tree removal', !fixture.libraryPowered && line.skipped === 1 && line.clearedTrees === 1 && line.cost === line.tiles.length * 5 && beforeLines === await snapshot());
+    // (it starts on the coal plant's own tile, which a line no longer goes over: power-lines.js)
+    check('power line preview skips the plant and its existing conductor and discloses tree removal', !fixture.libraryPowered && line.skipped === 2 && line.clearedTrees === 1 && line.cost === line.tiles.length * 5 && beforeLines === await snapshot());
     await page.click('#mobile-confirm');
     check('confirming conductors immediately powers the disconnected library', await page.evaluate(cost => powerMap[90][96] && city.budget === 9970 - cost && !treeMap.has('90:90'), line.cost));
     await choose('parks', 'park'); await page.locator('#mobile-recreation-select').selectOption('palm_court'); await tapTile(80, 90);

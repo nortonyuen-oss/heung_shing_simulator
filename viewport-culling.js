@@ -178,7 +178,7 @@ const MAIN_CAMERA_CULLED_MAPS = Object.freeze([
   'buildingSprites', 'treeSprites', 'debrisSprites', 'busStopSprites', 'trafficSignalSprites', 'streetLampSprites',
   'bridgeParapetSprites', 'roadMedianStripSprites', 'roadMedianRailSprites', 'roadMedianTreeSprites',
   'roadMedianPlanterSprites', 'overheadSignFrameSprites', 'overheadSignFaceSprites', 'pedestrianRailingSprites',
-  'streetFurnitureSprites', 'promenadePropSprites', 'zoneOverlays', 'powerLineSprites', 'bridgeSprites',
+  'streetFurnitureSprites', 'promenadePropSprites', 'zoneOverlays', 'powerLineSprites', 'powerLineLightSprites', 'bridgeSprites',
   'districtSignSprites', 'typhoonShelterObjects', 'festivalSprites', 'dragonBoatSprites', 'bunHillSprites',
   'streetFoodSprites', 'festivalVisitorSprites',
 ]);
@@ -516,6 +516,7 @@ function updateSpriteViewportCulling(scene, bounds) {
   });
   collect(cullSpriteMapEntries(scene.zoneOverlays, bounds, seen, mainCamera, mainBounds));
   collect(cullSpriteMapEntries(scene.powerLineSprites, bounds, seen, mainCamera, mainBounds));
+  collect(cullSpriteMapEntries(scene.powerLineLightSprites, bounds, seen, mainCamera, mainBounds));   // (the pylons' warning lamps)
   collect(cullSpriteMapEntries(scene.bridgeSprites, bounds, seen, mainCamera, mainBounds));
   collect(cullSpriteMapEntries(scene.districtSignSprites, bounds, seen, mainCamera, mainBounds));
   // 避風塘 works and props: each is a texture of its own between the buildings, so drawing one off

@@ -371,8 +371,13 @@ function destroyZoneOverlaySprite(scene, row, col) {
 function getPowerLinePlacementQuote(row, col) {
   // (not over a building: it carries the power itself, and one put up later takes the tile out)
   const scene = typeof activeScene !== 'undefined' ? activeScene : null;
-  const ok = isInsideMap(row, col) && mapData[row][col] !== WATER && !scene?.buildingSprites?.has(getTileId(row, col));
-  const noop = ok && powerLineSet.has(getTileId(row, col));
+  const id = isInsideMap(row, col) ? getTileId(row, col) : null;
+  // over water only across a strait or river of 10 tiles or less (canPowerLineCrossWaterAt, power-lines.js)
+  const overWaterOk = () => typeof canPowerLineCrossWaterAt === 'function' && canPowerLineCrossWaterAt(row, col,
+    (r, c) => (isInsideMap(r, c) ? mapData[r][c] === WATER : null), (r, c) => powerLineSet.has(getTileId(r, c)));
+  const ok = id != null && !scene?.buildingSprites?.has(id)
+    && (mapData[row][col] !== WATER || powerLineSet.has(id) || overWaterOk());
+  const noop = ok && powerLineSet.has(id);
   return { ok, noop, cost: ok && !noop ? COST_POWER_LINE : 0 };
 }
 
@@ -840,6 +845,8 @@ function clearAllOverlays(scene) {
 
   scene.powerLineSprites?.forEach((g) => g.destroy());
   scene.powerLineSprites?.clear();
+  scene.powerLineLightSprites?.forEach((g) => g.destroy());
+  scene.powerLineLightSprites?.clear();
 
   scene.bridgeSprites?.forEach((entry) => {
     if (typeof destroyBridgeSpriteEntry === 'function') destroyBridgeSpriteEntry(entry);

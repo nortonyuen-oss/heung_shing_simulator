@@ -65,3 +65,24 @@ test('startup does not request the removed legacy building tile set', () => {
   assert.doesNotMatch(catalog, /HOUSE_MODEL_SETS_LEGACY/);
   assert.doesNotMatch(catalog, /commercialBuilding3-02\.png/);
 });
+
+// Norton 2026-12-09: 外星人既香城討論區貼圖在web版不能顯示 - the first UFO sighting's picture had no
+// small copy, and the forum list asks for the small copy (a 404 in the browser).
+test('every forum picture the game posts has a small copy, and a missing one falls back to the full picture', () => {
+  const tracked = new Set(require('node:child_process').execSync('git ls-files', { cwd: ROOT, encoding: 'utf8', maxBuffer: 1e8 }).split('\n'));
+  const sources = fs.readdirSync(ROOT).filter((f) => f.endsWith('.js') && tracked.has(f));
+  const pictures = new Map();
+  for (const file of sources) {
+    for (const match of fs.readFileSync(path.join(ROOT, file), 'utf8').matchAll(/['"`](UI\/news\/(?!thumbs\/)[A-Za-z0-9_-]+\.webp)['"`]/g)) {
+      if (!pictures.has(match[1])) pictures.set(match[1], file);
+    }
+  }
+  assert.ok(pictures.size > 40, `found ${pictures.size}`);
+  // (the prologue's letter is a backdrop, not a forum post)
+  const missing = [...pictures].filter(([p]) => p !== 'UI/news/phase0.webp')
+    .filter(([p]) => !tracked.has(p.replace('UI/news/', 'UI/news/thumbs/')))
+    .map(([p, file]) => `${p} (${file})`);
+  assert.deepEqual(missing, []);
+  assert.match(fs.readFileSync(path.join(ROOT, 'newspaper.js'), 'utf8'),
+    /thumbnail\.addEventListener\('error', \(\) => \{\s+const full = resolveForumImageSrc\(post\.image\);/);
+});

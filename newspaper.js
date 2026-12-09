@@ -1000,6 +1000,12 @@ function renderForumHistory(filter = 'all') {
     if (post.image) {
       const thumbnail = document.createElement('img');
       thumbnail.className = 'forum-thread-thumb';
+      // (a picture with no small copy in UI/news/thumbs shows its full one, rather than a broken one -
+      // Norton 2026-12-09: the UFO post's picture would not show on the web)
+      thumbnail.addEventListener('error', () => {
+        const full = resolveForumImageSrc(post.image);
+        if (full && thumbnail.getAttribute('src') !== full) thumbnail.src = full;
+      }, { once: true });
       thumbnail.src = resolveForumImageThumbnailSrc(post.image);
       thumbnail.alt = '';
       thumbnail.loading = 'lazy';

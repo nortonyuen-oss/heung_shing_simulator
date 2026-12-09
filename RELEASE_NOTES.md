@@ -1,3 +1,27 @@
+# Heung Shing Simulator v6.4.6 — 【上車】
+
+- 廣東話／台灣中文：【上車】
+- English: 【All Aboard】
+- 日本語：【ご乗車ください】
+
+## 修正：討論區破圖
+
+- **外星人貼圖**：香城討論區第一次 UFO 目擊（外星人揮手）嗰篇，喺 web 版顯示唔到張圖，已經修正。
+- **唔會再見破圖**：討論區列表嘅細圖如果攞唔到，會自動改用原圖。
+- 全面檢查過 web 版同官網嘅圖片，冇其他破圖。
+
+**台灣中文：** 修正：香城討論區第一次 UFO 目擊（外星人揮手）那篇在網頁版無法顯示圖片，已修正。討論區列表的縮圖若無法載入，會自動改用原圖。已全面檢查網頁版與官網的圖片，沒有其他破圖。
+
+**English:** Fixed: the picture on the city forum's first UFO sighting post (the alien waving) did not show on the web version. A forum list thumbnail that fails to load now shows the full picture instead. The web version's and the website's pictures were checked through; no others were broken.
+
+**日本語:** 修正：香城掲示板の最初の UFO 目撃（宇宙人が手を振る）投稿の画像が、ウェブ版で表示されませんでした。掲示板一覧の縮小画像が読み込めない場合は、元の画像を表示するようにしました。ウェブ版と公式サイトの画像をすべて確認し、ほかに表示できない画像はありませんでした。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.4.5 — 【上車】
 
 - 廣東話／台灣中文：【上車】

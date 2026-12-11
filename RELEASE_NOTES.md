@@ -1,3 +1,27 @@
+# Heung Shing Simulator v6.4.7 — 【上車】
+
+- 廣東話／台灣中文：【上車】
+- English: 【All Aboard】
+- 日本語：【ご乗車ください】
+
+## 修正：輕鐵兩卡對齊、掉頭一齊過軌
+
+- **兩卡一直線**：七款輕鐵連掛時，兩卡唔再喺接駁位拗一拗。原畫帶少少透視（近鏡頭嗰頭個車身高啲），而家每個方向嘅車身都拉平，輪底一律對準路軌，兩卡企喺同一條線上。
+- **接駁位**：回程時遠嗰卡嘅車尾唔會再畫咗喺近嗰卡上面。
+- **掉頭**：兩卡連掛喺終點站掉頭開出，而家兩卡一齊過去另一條軌，唔會再一卡喺一條軌。
+
+**台灣中文：** 七款輕鐵兩節連掛時，接駁處不再歪折：原畫帶一點透視（靠近鏡頭的一端車身較高），現在每個方向的車身都已拉平，車輪一律對準軌道，兩節排在同一直線上。回程時遠端那節的車尾不再蓋在近端那節上面。兩節連掛在終點站折返開出時，現在兩節一起換到另一條軌道，不會再一節在一條軌上。
+
+**English:** A light rail pair's two cars now stand on one straight line in all seven designs: the drawings carry a little perspective (the end nearer the viewer taller), and every view's body is now levelled so the wheels sit on the rails alike. Coming back up the screen, the far car's end no longer draws over the near car. A pair reversing at a terminus now crosses to the other track together, instead of one car on each track.
+
+**日本語:** 軽鉄の2両編成が、全7車種で一直線に並ぶようになりました。原画にわずかな遠近感（手前側の車体が高い）があったため、各向きの車体を水平に整え、車輪がそろってレールに乗るようにしました。戻りの向きで奥の車両の端が手前の車両に重なって描かれる問題も修正しました。終点で折り返す2両編成は、1両ずつ別の線路に分かれず、そろってもう一方の線路へ渡ります。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.4.6 — 【上車】
 
 - 廣東話／台灣中文：【上車】

@@ -1,5 +1,5 @@
 const I18N_STORAGE_KEY = 'citybuilder.language';
-let appVersion = '6.4.7';
+let appVersion = '6.4.8';
 let appReleaseTheme = '【上車】';
 const APP_RELEASE_THEMES = {"en":"【All Aboard】","zhHant":"【上車】","zhTW":"【上車】","ja":"【ご乗車ください】"};
 function localizedReleaseTheme() {

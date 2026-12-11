@@ -1,3 +1,29 @@
+# Heung Shing Simulator v6.4.8 — 【上車】
+
+- 廣東話／台灣中文：【上車】
+- English: 【All Aboard】
+- 日本語：【ご乗車ください】
+
+## 新功能：路軌綫開出區外（出區口 icon）
+
+- **出區口 icon**：地鐵路軌（地面、高架、地底隧道都得）行到地圖邊，運輸營運模式入面嗰格會出個細 icon，好似巴士站牌咁，寫住目的地（例如「往中環」）。
+- **撳一下就開出區外**：撳 icon，沿路軌最近嗰條地鐵綫就由嗰頭開出區外；用「地鐵綫」工具畫緊綫嗰陣撳 icon（或者出區口附近）都得。白底紅字係撳得，灰色係未有綫駁到，開咗之後 icon 變返條綫嘅顏色。
+- **區外嗰段**：由地圖邊直出，收費跟出區口嗰格路軌（地面每格 $500、高架 $2,000、地底 $800），去中環 12 格地面要 $6,000；目的地照舊喺路線表改。列車行到地圖邊會淡出，喺區外掉頭。
+- 《玩轉18區》南區三星「南港島綫接駁金鐘方向」而家地面、高架綫都做得到。
+- **官網**：首頁個遊戲盒可以拖住 3D 轉。
+
+**台灣中文：** 地鐵軌道（地面、高架、地下隧道皆可）延伸到地圖邊時，運輸營運模式中那一格會出現一個像公車站牌的小圖示，寫著目的地（例如「往中環」）。點一下，沿軌道最近的那條地鐵線就從那一端開往區外；用「地鐵線」工具畫線時點圖示（或出區口附近）也可以。白底紅字表示可以點，灰色表示還沒有路線接到，開通後圖示改用該路線的顏色。區外那段從地圖邊直線延伸，費用依出區口那格的軌道計算（地面每格 $500、高架 $2,000、地下 $800），往中環 12 格地面需 $6,000；目的地仍在路線表修改。列車開到地圖邊會淡出，在區外折返。《玩轉18區》南區三星「南港島線接駁金鐘方向」現在地面、高架路線也能達成。官網首頁的遊戲盒可以拖曳 3D 旋轉。
+
+**English:** Where the metro's track - on the ground, on a viaduct or in a tunnel - runs off the map's edge, Transport Mode now shows a small icon on that tile, like a bus stop sign, naming where it leads ("To Central"). One click runs the nearest metro line on the track off the map from that end; while drawing a line with the metro line tool, clicking the icon (or near the exit) does it too. White with red means you can click it, grey means no line reaches it yet, and once a line runs off there the icon takes the line's colour. The leg off the map runs straight on from the edge and costs by the track at the exit ($500 a tile on the ground, $2,000 on a viaduct, $800 in a tunnel: 12 tiles to Central on the ground is $6,000); pick the destination in the route list as before. Trains fade out at the edge and turn round off the map. In The 18 Districts, Southern's third star (the South Island line to Admiralty) can now be done with ground and elevated lines too. On the website, the game box on the home page turns in 3D.
+
+**日本語:** 地下鉄の線路（地上・高架・地下トンネル）がマップの端まで届くと、交通経営モードでそのマスにバス停の標識のような小さなアイコンが出て、行き先（「中環方面」）を示します。クリックすると、線路でいちばん近い地下鉄路線がその端から区外へ延伸します。路線ツールで描いている途中にアイコン（または出口の近く）をクリックしても同じです。白地に赤はクリックできる、灰色はまだ路線がつながっていない印で、延伸後は路線の色になります。区外の区間は端からまっすぐ延び、費用は出口のマスの線路で決まります（地上1マス $500、高架 $2,000、地下 $800。中環まで地上12マスで $6,000）。行き先は従来どおり路線リストで変更できます。列車は端で薄れて消え、区外で折り返します。「18区をめぐる」南区の三つ目の星（南港島線を金鐘方面へ）は、地上・高架の路線でも達成できるようになりました。公式サイトのトップのパッケージは 3D で回せます。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.4.7 — 【上車】
 
 - 廣東話／台灣中文：【上車】

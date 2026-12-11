@@ -104,8 +104,9 @@ function normalizeMetroState(raw) {
   const stationIds = new Set(stations.map((s) => s.id));
   const lines = (Array.isArray(src.lines) ? src.lines : []).map((l, i) => {
     const ids = (Array.isArray(l?.stationIds) ? l.stationIds : []).map(String).filter((id) => stationIds.has(id));
-    // 區外站 (docs/region-transit-design.md): an underground line's far end off the map, past its last station
-    const offMap = l?.surface === true ? null : normalizeMetroOffMap(l?.offMap, queues);
+    // 區外站 (docs/region-transit-design.md): a line's far end off the map, past its last station (a
+    // surface line's through the edge tile its track leaves by - §15)
+    const offMap = normalizeMetroOffMap(l?.offMap, queues);
     if (!l?.id || ids.length < (offMap ? 1 : 2)) return null;
     return {
       id: String(l.id).slice(0, 40),
@@ -327,16 +328,19 @@ function getMetroOffMapName(offMap) {
   return metroT('transport.offMap.stopName', '往{place}（區外）', { place });
 }
 
-// The far end as a stop: past the edge, in line with the last station. Pure but for the names.
+// The far end as a stop: past the edge, in line with the last station - a surface line's straight on
+// from the edge tile its track leaves by, along the track imagined out there (metro-surface-lines.js).
+// Pure but for the names.
 function metroOffMapStop(line, last, legTiles) {
   const { offMap } = line;
   const dr = offMap.row - last.row; const dc = offMap.col - last.col;
   const length = Math.hypot(dr, dc);
-  const [ur, uc] = length > 1e-6 ? [dr / length, dc / length] : METRO_DIRS[offMap.side];
+  const [ur, uc] = line.surface || !(length > 1e-6) ? METRO_DIRS[offMap.side] : [dr / length, dc / length];
   return {
     id: `offmap-${line.id}`, offMap: true, name: getMetroOffMapName(offMap),
     row: offMap.row + ur * legTiles, col: offMap.col + uc * legTiles,
     edgeRow: offMap.row, edgeCol: offMap.col,
+    ...(line.surface ? { surface: true, axis: ur ? 'ns' : 'we' } : {}),
     waitingByLine: offMap.waitingByLine, transferByLine: offMap.transferByLine,
   };
 }
@@ -581,8 +585,15 @@ function handleMetroLineClick(scene, row, col) {
   const draftLine = metroLineDraft?.lineId ? state.lines.find((l) => l.id === metroLineDraft.lineId) : null;
   const pending = metroLineDraft?.firstStationId && !draftLine ? getMetroStationById(metroLineDraft.firstStationId, state) : null;
   if (!station) {
-    // 區外站: while a line is being drawn, the map edge carries it on off the map
-    const exit = draftLine || pending ? getMetroEdgeExitNear(row, col) : null;
+    // 區外站: while a line is being drawn, the map edge carries it on off the map - a line on the
+    // track (地面、高架、地底路軌) through an edge tile its track leaves by (出區口)
+    const drawing = draftLine || pending;
+    if (drawing && (draftLine?.surface || pending?.surface)) {
+      const trackExit = typeof getMetroTrackExitNear === 'function' ? getMetroTrackExitNear(row, col, 3, state) : null;
+      if (trackExit) return addMetroOffMapEnd(trackExit, draftLine, pending, say);
+      if (getMetroEdgeExitNear(row, col)) return say('metro.line.offMapNoExit', '路軌綫要條路軌行到地圖邊先開得出區外：撳路軌出地圖嗰格嘅出區 icon。', {}, 'warning');
+    }
+    const exit = drawing ? getMetroEdgeExitNear(row, col) : null;
     if (exit) return addMetroOffMapEnd(exit, draftLine, pending, say);
     return say('metro.line.pickStation', '撳一個地鐵站。', {}, 'warning');
   }
@@ -663,22 +674,33 @@ function handleMetroLineClick(scene, row, col) {
 }
 
 // The line being drawn carries on off the map, through the edge tile picked, to the nearest
-// district that way (picked again on the line's card): the drawing ends there. Underground lines
-// only (a surface line's track would have to reach the edge - later). The tunnel to the edge and on
-// out there is paid for as any.
+// district that way (picked again on the line's card): the drawing ends there. An underground line
+// (地底站, no track) digs to the edge; a line on the track (地面、高架、地底路軌, §15) runs along it to an
+// edge tile it leaves the map by (出區口) - so there must be track from its last station out there.
+// The tunnel to the edge and the leg out there are paid for as any (the leg on track as the track at
+// the exit: on the ground, a viaduct, a tunnel).
 function addMetroOffMapEnd(exit, draftLine, pending, say) {
   const state = getMetroState();
   const last = draftLine ? getMetroStationById(draftLine.stationIds.at(-1), state) : pending;
   if (!last) return false;
-  if (last.surface || draftLine?.surface) return say('metro.line.offMapSurface', '地面綫暫時未可以開出區外：請用地底站。', {}, 'warning');
+  const surface = Boolean(last.surface || draftLine?.surface);
   if (draftLine?.offMap || metroLineDraft?.prepend) return say('metro.line.offMapOne', '「{line}」已經開出區外：一條綫只可以有一個區外站。', { line: draftLine?.name || '' }, 'warning');
   if (!draftLine && state.lines.length >= METRO.maxLines) { metroLineDraft = null; return say('metro.line.max', '地鐵綫數目已經到上限。', {}, 'warning'); }
   const destination = typeof getRegionDestinations === 'function' ? getRegionDestinations()[exit.side]?.[0]?.id || 'generic' : 'generic';
   const offMap = normalizeMetroOffMap({ side: exit.side, destination, row: exit.row, col: exit.col });
   const legTiles = getMetroOffMapLegTiles(offMap);
-  const tunnel = metroTunnelBetween(last, exit, metroIsSea);
-  const cost = tunnel.cost + Math.round(legTiles * METRO.tunnelCostPerLandTile);
-  if (!spendMetroFunds(cost)) return say('metro.line.funds', '公司資金唔夠掘隧道（要 ${cost}）。', { cost: cost.toLocaleString() }, 'warning');
+  let cost;
+  if (surface) {
+    if (typeof findSurfacePathOffMap !== 'function' || !findSurfacePathOffMap(state.tracks, last, offMap, 1)) {
+      return say('metro.line.offMapNoTrack', '「{name}」同出區口之間冇路軌連住：先起路軌。', { name: last.name }, 'warning');
+    }
+    cost = Math.round(legTiles * getMetroOffMapTrackCostPerTile(offMap, state));
+    if (!spendMetroFunds(cost)) return say('metro.line.offMapFunds', '公司資金唔夠起區外嗰段路軌（要 ${cost}）。', { cost: cost.toLocaleString() }, 'warning');
+  } else {
+    const tunnel = metroTunnelBetween(last, exit, metroIsSea);
+    cost = tunnel.cost + Math.round(legTiles * METRO.tunnelCostPerLandTile);
+    if (!spendMetroFunds(cost)) return say('metro.line.funds', '公司資金唔夠掘隧道（要 ${cost}）。', { cost: cost.toLocaleString() }, 'warning');
+  }
   const place = getMetroOffMapName(offMap);
   let line = draftLine;
   if (!line) {
@@ -689,6 +711,7 @@ function addMetroOffMapEnd(exit, draftLine, pending, say) {
       color: METRO_LINE_COLORS[state.lines.length % METRO_LINE_COLORS.length],
       stationIds: [pending.id],
       status: 'active', monthToDatePassengers: 0, monthToDateRevenue: 0, monthToDateTransfers: 0, history: [],
+      ...(surface ? { surface: true } : {}),
       newsPending: true,
     };
     state.lines.push(line);
@@ -699,7 +722,71 @@ function addMetroOffMapEnd(exit, draftLine, pending, say) {
   if (!draftLine) buyMetroTrain(line.id);
   announceMetroLineOpened(line, state);
   if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
+  if (surface) return say('metro.line.offMapAddedTrack', '「{line}」沿路軌開出區外：{place}（區外路軌 ${cost}）。目的地可以喺路線表改。', { line: line.name, place, cost: cost.toLocaleString() }, 'success');
   return say('metro.line.offMapAdded', '「{line}」開出區外：{place}（隧道 ${cost}）。目的地可以喺路線表改。', { line: line.name, place, cost: cost.toLocaleString() }, 'success');
+}
+
+// ── 出區口 icon (metro-exit-signs.js, §15) ─────────────────────────────────────────
+// What a click on the icon at an edge tile the track leaves by would do: the line already off the
+// map there; else the line it would carry on (one being drawn from a station on the track, else the
+// line on the track whose end is nearest along it - either end, turned round so it runs off the map
+// last), with the leg's cost; else nothing to carry on. Pure but for the state and the names.
+function getMetroExitPlan(exit, state = getMetroState()) {
+  const destination = typeof getRegionDestinations === 'function' ? getRegionDestinations()[exit.side]?.[0]?.id || 'generic' : 'generic';
+  const offMap = { side: exit.side, row: exit.row, col: exit.col, destination };
+  const using = state.lines.find((l) => l.offMap && l.offMap.side === exit.side && l.offMap.row === exit.row && l.offMap.col === exit.col);
+  if (using) return { kind: 'open', line: using, place: getMetroOffMapName(using.offMap) };
+  const place = getMetroOffMapName(offMap);
+  const legTiles = getMetroOffMapLegTiles(offMap);
+  const cost = Math.round(legTiles * getMetroOffMapTrackCostPerTile(exit, state));
+  const reach = (station) => (station?.surface && typeof findSurfacePathOffMap === 'function' ? findSurfacePathOffMap(state.tracks, station, exit, 1) : null);
+  const draftLine = metroLineDraft?.lineId ? state.lines.find((l) => l.id === metroLineDraft.lineId) : null;
+  const pending = metroLineDraft?.firstStationId && !draftLine ? getMetroStationById(metroLineDraft.firstStationId, state) : null;
+  if ((draftLine?.surface && !draftLine.offMap && !metroLineDraft?.prepend) || pending?.surface) {
+    const last = draftLine ? getMetroStationById(draftLine.stationIds.at(-1), state) : pending;
+    if (reach(last)) return { kind: 'draft', line: draftLine, station: last, place, cost };
+  }
+  let best = null;
+  state.lines.filter((l) => l.surface && !l.offMap).forEach((line) => {
+    const stations = getMetroLineStations(line, state);
+    [[stations.at(-1), false], [stations[0], true]].forEach(([station, reverse]) => {
+      const path = reach(station);
+      if (path && (!best || path.length < best.steps)) best = { kind: 'line', line, station, reverse, steps: path.length, place, cost };
+    });
+  });
+  return best || { kind: 'none', place, cost };
+}
+
+// A click on the 出區口 icon: the line it means runs on off the map there (see getMetroExitPlan).
+function connectMetroLineAtExit(exit) {
+  const say = (key, fallback, vars = {}, kind = 'info') => { if (typeof showToast === 'function') showToast(metroT(key, fallback, vars), kind); return kind !== 'warning'; };
+  const state = getMetroState();
+  const plan = getMetroExitPlan(exit, state);
+  if (plan.kind === 'open') {
+    const place = String(plan.place || '').replace(/\s*[（(][^）)]*[）)]\s*$/, '');
+    return say('metro.exit.alreadyOpen', '「{line}」已經由呢度開出區外：{place}。目的地可以喺路線表改。', { line: plan.line.name, place });
+  }
+  if (plan.kind === 'none') {
+    return say('metro.exit.noLine', '未有地鐵綫駁到呢個出區口：起地面、高架或者地底站，用路軌駁到呢格，開好條綫再撳呢個 icon。', {}, 'warning');
+  }
+  if (plan.kind === 'draft') {
+    const draftLine = metroLineDraft?.lineId ? state.lines.find((l) => l.id === metroLineDraft.lineId) : null;
+    return addMetroOffMapEnd(exit, draftLine, draftLine ? null : plan.station, say);
+  }
+  // a finished line on the track: carry it on from its end nearest the exit
+  const line = plan.line;
+  if (plan.reverse) {
+    line.stationIds.reverse();
+    metroNetworkRevision += 1;
+  }
+  metroLineDraft = { lineId: line.id };
+  const done = addMetroOffMapEnd(exit, line, null, say);
+  if (!done) {
+    // (not carried on: the line as it was)
+    if (plan.reverse) { line.stationIds.reverse(); metroNetworkRevision += 1; }
+    metroLineDraft = null;
+  }
+  return done;
 }
 
 function cancelMetroLineDraft() {
@@ -1415,8 +1502,22 @@ function updateMetroOverlay(scene) {
       if (!geom) return;
       g.lineStyle(width, color, line.status === 'active' ? 0.85 : 0.4);
       g.beginPath();
-      geom.verts.forEach((v, i) => { const p = at(v.y - 0.5, v.x - 0.5); if (i) g.lineTo(p.x, p.y); else g.moveTo(p.x, p.y); });
+      // (a line off the map: to the edge, then dashed a little way on out, as an underground one's)
+      const verts = line.offMap && typeof clipSurfaceVertsToMap === 'function' ? clipSurfaceVertsToMap(geom.verts, MAP_WIDTH, MAP_HEIGHT) : geom.verts;
+      verts.forEach((v, i) => { const p = at(v.y - 0.5, v.x - 0.5); if (i) g.lineTo(p.x, p.y); else g.moveTo(p.x, p.y); });
       g.strokePath();
+      const edge = line.offMap ? verts.at(-1) : null;
+      if (edge?.edge) {
+        const [dr, dc] = METRO_DIRS[line.offMap.side];
+        const a = at(edge.y - 0.5, edge.x - 0.5);
+        const b = at(edge.y - 0.5 + dr * 2.5, edge.x - 0.5 + dc * 2.5);
+        const length = Math.hypot(b.x - a.x, b.y - a.y);
+        const dash = 10 / zoom;
+        for (let d = 0; d < length; d += dash * 2) {
+          const k0 = d / length; const k1 = Math.min(1, (d + dash) / length);
+          g.lineBetween(a.x + (b.x - a.x) * k0, a.y + (b.y - a.y) * k0, a.x + (b.x - a.x) * k1, a.y + (b.y - a.y) * k1);
+        }
+      }
       return;
     }
     // (and on from the last station to the edge it leaves the map by)

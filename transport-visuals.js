@@ -114,6 +114,7 @@ function clearTransportVisuals(scene, options = {}) {
   clearTransportStopLabels(state);
   clearBusStopSigns(state);
   if (typeof clearStationSigns === 'function') clearStationSigns(state);
+  if (typeof clearMetroExitSigns === 'function') clearMetroExitSigns(state);
   state.dirty = true;
   state.lastOverlaySignature = '';
 }
@@ -809,6 +810,8 @@ function updateTransportVisuals(time, delta) {
   updateBusStopSigns(scene, state, time);
   // 電車站, 地鐵站, 碼頭, 輕鐵站 (station-signs.js)
   if (typeof updateStationSigns === 'function') updateStationSigns(scene, state, time);
+  // 出區口: the metro's track off the map edge (metro-exit-signs.js)
+  if (typeof updateMetroExitSigns === 'function') updateMetroExitSigns(scene, state, time);
   const routeEntries = typeof getTransportRoutesForVisuals === 'function'
     ? getTransportRoutesForVisuals()
     : [];

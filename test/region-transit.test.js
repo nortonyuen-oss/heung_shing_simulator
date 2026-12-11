@@ -535,8 +535,9 @@ function loadMetroOffMapWorld() {
     function getTransportStopCatchmentUnits(point) { return point.fixedUnits || { originUnits: 100, destinationUnits: 50, returnUnits: 9, residents: 0 }; }
     function getTransportStopRidersForHour(point) { const u = getTransportStopCatchmentUnits(point); return u.originUnits + (u.returnUnits || 0); }
     var TRANSPORT_RIDER_SHARE = 0.18;
+    function getTileHeight() { return 0; }
   `, context);
-  vm.runInContext(read('metro.js'), context, { filename: 'metro.js' });
+  ['metro.js', 'metro-surface.js', 'metro-surface-lines.js'].forEach((file) => vm.runInContext(read(file), context, { filename: file }));
   vm.runInContext(`
     transport.metro = normalizeMetroState({
       unlocked: true,
@@ -590,8 +591,85 @@ test('a metro line drawn to the map edge runs on off the map: the tunnel and the
   ev('handleMetroLineClick(null, 50, 40)');
   assert.deepEqual([...ev('metro.lines[0].stationIds')], ['st-c', 'st-a', 'st-b'], 'a station added at the front');
   assert.ok(ev('metro.lines[0].offMap'), 'still off the map at the back');
+  // a surface line runs off the map only where its track does (出區口): none laid here
   ev("metroLineDraft = { firstStationId: 'st-s' }; handleMetroLineClick(null, 1, 10)");
-  assert.match(ev('toasts.at(-1)[0]'), /metro\.line\.offMapSurface/);
+  assert.match(ev('toasts.at(-1)[0]'), /metro\.line\.offMapNoExit/);
+});
+
+// §15 (Norton 2026-12-12: 高架、地鐵、平面都要咁做跨區): a line on the track runs off the map where its
+// track leaves the edge, by a click on the 出區口 icon there
+function loadMetroTrackExitWorld() {
+  const c = loadMetroOffMapWorld();
+  vm.runInContext(`
+    var bits = addRailPathBits({}, railDragPath({ row: 0, col: 10 }, { row: 40, col: 10 }));
+    transport.metro = normalizeMetroState({ unlocked: true, tracks: bits,
+      stations: [
+        { id: 'g1', row: 30, col: 10, name: '地面一', surface: true, axis: 'ns' },
+        { id: 'g2', row: 15, col: 10, name: '地面二', surface: true, axis: 'ns' },
+        { id: 'u1', row: 30, col: 40, name: '地底' },
+      ],
+      lines: [{ id: 'line-1', name: '荃灣綫', stationIds: ['g2', 'g1'], surface: true }] });
+    metro = transport.metro;
+  `, c);
+  return c;
+}
+
+test('the track off the map edge is an exit: one click runs the line on it out there, along the track', () => {
+  const c = loadMetroTrackExitWorld();
+  const ev = (code) => vm.runInContext(code, c);
+  assert.deepEqual(JSON.parse(ev('JSON.stringify(getMetroTrackExits())')), [{ row: 0, col: 10, side: 'n' }]);
+  // the line's end nearest the exit along the track: its first station, so the line is turned round
+  const plan = ev("getMetroExitPlan({ row: 0, col: 10, side: 'n' })");
+  assert.deepEqual([plan.kind, plan.line.id, plan.reverse, plan.cost], ['line', 'line-1', true, 12 * ev('METRO_RAIL.costPerTile')]);
+  const cash = ev('transport.company.cash');
+  assert.equal(ev("connectMetroLineAtExit({ row: 0, col: 10, side: 'n' })"), true);
+  assert.match(ev('toasts.at(-1)[0]'), /metro\.line\.offMapAddedTrack/);
+  assert.equal(cash - ev('transport.company.cash'), 12 * ev('METRO_RAIL.costPerTile'), 'the track out there, at the ground track\'s price');
+  const line = ev('metro.lines[0]');
+  assert.deepEqual([...line.stationIds], ['g1', 'g2'], 'it runs off the map last');
+  assert.deepEqual({ side: line.offMap.side, row: line.offMap.row, col: line.offMap.col, destination: line.offMap.destination },
+    { side: 'n', row: 0, col: 10, destination: 'central-western' });
+  assert.equal(ev('metroLineDraft'), null);
+  // the far end straight on past the edge; the line along the track out to it; the trains' timetable
+  const far = ev('getMetroLineStops(metro.lines[0]).at(-1)');
+  assert.deepEqual([far.offMap, far.row, far.col], [true, -12, 10]);
+  const geom = ev('getSurfaceLineGeometry(metro.lines[0])');
+  assert.deepEqual([...geom.stationAt], [2.5, 17.5, 44.5]);
+  assert.equal(ev('getMetroLineSchedule(metro.lines[0]).legs.length'), 4);
+  assert.ok(ev("getMetroSurfaceLineTiles().has('0:10')"), 'its track to the edge may not be taken up');
+  // a car out past the edge is not drawn; one nearing it fades
+  assert.equal(ev('surfaceEdgeFade([10.5, -3], MAP_WIDTH, MAP_HEIGHT)'), 0);
+  assert.equal(ev('surfaceEdgeFade([10.5, 0.75], MAP_WIDTH, MAP_HEIGHT)'), 0.5);
+  // the icon again: already off the map there
+  assert.equal(ev("getMetroExitPlan({ row: 0, col: 10, side: 'n' }).kind"), 'open');
+  ev("connectMetroLineAtExit({ row: 0, col: 10, side: 'n' })");
+  assert.match(ev('toasts.at(-1)[0]'), /metro\.exit\.alreadyOpen/);
+  // a save keeps it
+  const saved = ev('normalizeMetroState(JSON.parse(JSON.stringify(metro)))');
+  assert.equal(saved.lines[0].surface, true);
+  assert.equal(saved.lines[0].offMap.side, 'n');
+});
+
+test('drawing a line on the track: a click at the exit ends it off the map; no track to an exit, nothing', () => {
+  const c = loadMetroTrackExitWorld();
+  const ev = (code) => vm.runInContext(code, c);
+  ev("metro.lines.length = 0; metroLineDraft = null; handleMetroLineClick(null, 30, 10)");
+  assert.equal(ev("getMetroExitPlan({ row: 0, col: 10, side: 'n' }).kind"), 'draft', 'the icon offers the line being drawn');
+  ev('handleMetroLineClick(null, 1, 11)');
+  assert.match(ev('toasts.at(-1)[0]'), /metro\.line\.offMapAddedTrack/);
+  const line = ev('metro.lines[0]');
+  assert.deepEqual([[...line.stationIds], line.surface, line.offMap.row, line.offMap.col], [['g1'], true, 0, 10], 'one station, then off the map');
+  assert.equal(ev('getMetroLineTrains(metro.lines[0]).length'), 1, 'its first train bought');
+  // a station with no track out to an exit: the icon says so, and a click near the edge
+  ev(`metro.tracks = addRailPathBits({}, railDragPath({ row: 3, col: 30 }, { row: 40, col: 30 }));
+    metro.stations.push({ id: 'g3', row: 20, col: 30, name: '地面三', surface: true, axis: 'ns' });
+    metroTrackRevision += 1; metroLineDraft = { firstStationId: 'g3' };`);
+  assert.equal(ev('getMetroTrackExits().length'), 0);
+  ev('handleMetroLineClick(null, 1, 30)');
+  assert.match(ev('toasts.at(-1)[0]'), /metro\.line\.offMapNoExit/);
+  assert.equal(ev("getMetroExitPlan({ row: 0, col: 50, side: 'n' }).kind"), 'none');
+  ev("connectMetroLineAtExit({ row: 0, col: 50, side: 'n' })");
+  assert.match(ev('toasts.at(-1)[0]'), /metro\.exit\.noLine/);
 });
 
 test('trains call at the far end: riders off and on out there, paid by the tile, counted for the month', () => {
@@ -620,11 +698,11 @@ test('trains call at the far end: riders off and on out there, paid by the tile,
   assert.ok(summary.capacity > 0);
   assert.ok(ev("setMetroLineOffMapDestination('line-1', 'wan-chai')"));
   assert.equal(ev('getMetroOffMapLegTiles(line.offMap)'), 12);
-  // a save keeps it; a surface line keeps none, and a line of one station without it goes
+  // a save keeps it, a surface line's too (§15), and a line of one station without it goes
   const saved = ev(`normalizeMetroState(JSON.parse(JSON.stringify({ ...metro, lines: [...metro.lines,
     { id: 'line-2', stationIds: ['st-s'], surface: true, offMap: { side: 'n', destination: 'x', row: 0, col: 10 } },
     { id: 'line-3', stationIds: ['st-a'] }] })))`);
-  assert.deepEqual([...saved.lines.map((l) => l.id)], ['line-1']);
+  assert.deepEqual([...saved.lines.map((l) => l.id)], ['line-1', 'line-2']);
   assert.equal(saved.lines[0].offMap.destination, 'wan-chai');
   assert.equal(saved.lines[0].history.at(-1).offMapPassengers, 640);
 });
@@ -637,7 +715,8 @@ test('the metro windows name the far end and pick its district; 南區 三星 as
   assert.match(read('transit-trackers.js'), /getMetroLineStops\(line, state\)/);
   assert.match(read('region-connections.js'), /getMetroOffMapSummary\(\)/);
   const i18n = read('i18n.js');
-  ['region.transit.mode.metro', 'metro.line.offMapAdded', 'metro.line.offMapSurface', 'metro.line.offMapOne'].forEach((key) => {
+  ['region.transit.mode.metro', 'metro.line.offMapAdded', 'metro.line.offMapAddedTrack', 'metro.line.offMapNoExit', 'metro.line.offMapNoTrack',
+    'metro.line.offMapOne', 'metro.exit.alreadyOpen', 'metro.exit.noLine', 'metro.exit.titleOpen', 'metro.exit.titleLine', 'metro.exit.titleNone'].forEach((key) => {
     assert.equal(i18n.split(`'${key}':`).length - 1, 3, `${key} in three languages`);
   });
   const campaign = require('../campaign-chapters.js');

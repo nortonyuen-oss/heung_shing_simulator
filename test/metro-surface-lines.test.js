@@ -3,7 +3,8 @@ const { test } = require('node:test');
 const { railDragPath, addRailPathBits } = require('../metro-surface');
 const {
   METRO_SURFACE, surfaceStationTiles, whyNotSurfaceStationAt, findSurfacePath, surfaceLineGeometry,
-  surfaceTrainCars, surfaceCarView,
+  surfaceTrainCars, surfaceCarView, listSurfaceTrackExits, surfaceOffMapStopTile, findSurfacePathOffMap, clipSurfaceVertsToMap,
+  surfaceOffMapBits,
 } = require('../metro-surface-lines');
 
 const lay = (bits, a, b) => addRailPathBits(bits, railDragPath(a, b));
@@ -91,4 +92,25 @@ test('避車: two trains started on top of each other do not wait on each other 
   const a = { id: 'A', occupied: new Set(['5:5|1', '5:6|1']), ahead: new Set(['5:6|1', '5:7|1']) };
   const b = { id: 'B', occupied: new Set(['5:5|1', '5:6|1']), ahead: new Set(['5:6|1', '5:7|1']) };
   assert.deepEqual([...resolveSurfaceBlocking([a, b])], ['B'], 'the first goes');
+});
+
+// §15 出區口 (docs/region-transit-design.md): the track off the map's edge
+test('the track off the map edge: its exits, the way out along it, the line cut at the edge', () => {
+  // west along row 5 from column 0 (an exit), a dead end at row 15 column 20 (not one: inside the map)
+  const exits = listSurfaceTrackExits(bits, 32, 32);
+  assert.deepEqual(exits, [{ row: 5, col: 0, side: 'w' }]);
+  assert.deepEqual(listSurfaceTrackExits(lay({}, { row: 31, col: 3 }, { row: 20, col: 3 }), 32, 32), [{ row: 31, col: 3, side: 's' }]);
+  assert.deepEqual(listSurfaceTrackExits(lay({}, { row: 0, col: 3 }, { row: 0, col: 9 }), 32, 32), [], 'along the edge is not off it');
+  const exit = exits[0];
+  assert.deepEqual(surfaceOffMapStopTile(exit, 12), { row: 5, col: -12, axis: 'we' });
+  assert.equal(Object.keys(surfaceOffMapBits(bits, exit, 12)).length, Object.keys(bits).length + 12, 'the track as laid is kept, the leg imagined on');
+  const path = findSurfacePathOffMap(bits, A, exit, 12);
+  assert.deepEqual([path[0].row, path[0].col, path[0].exit], [5, 4, 'w']);
+  assert.deepEqual([path.at(-1).row, path.at(-1).col], [5, -12]);
+  assert.equal(findSurfacePathOffMap(bits, { row: 12, col: 20, axis: 'ns' }, { row: 15, col: 0, side: 'w' }, 12), null, 'no track out that way');
+  // a line A -> B -> out west: cut where it leaves the map
+  const g = surfaceLineGeometry([B, A, { ...surfaceOffMapStopTile(exit, 12) }], surfaceOffMapBits(bits, exit, 12));
+  const cut = clipSurfaceVertsToMap(g.verts, 32, 32);
+  assert.ok(cut.length >= 2 && cut.length < g.verts.length);
+  assert.deepEqual([cut.at(-1).x, cut.at(-1).y, cut.at(-1).edge], [0, 5.5, true]);
 });

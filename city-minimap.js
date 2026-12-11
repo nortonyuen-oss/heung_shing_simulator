@@ -215,8 +215,11 @@ function drawCityMinimapMetroLines(ctx, metro, grid) {
     const stations = getMetroLineStations(line);
     if (stations.length < 2) return;
     const geom = line.surface && typeof getSurfaceLineGeometry === 'function' ? getSurfaceLineGeometry(line) : null;
-    const pts = geom?.verts?.length
-      ? geom.verts.map((v) => cityMinimapPointAt(v.x, v.y, grid))
+    // (a line off the map: as far as the edge)
+    const verts = geom?.verts?.length && line.offMap && typeof clipSurfaceVertsToMap === 'function'
+      ? clipSurfaceVertsToMap(geom.verts, MAP_WIDTH, MAP_HEIGHT) : geom?.verts;
+    const pts = verts?.length
+      ? verts.map((v) => cityMinimapPointAt(v.x, v.y, grid))
       : stations.map((s) => cityMinimapPointAt(s.col + 0.5, s.row + 0.5, grid));
     ctx.globalAlpha = line.status === 'suspended' ? 0.3 : 0.65;
     ctx.strokeStyle = line.color || '#c0392b';

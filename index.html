@@ -2815,6 +2815,25 @@
     .pier-sign-sailings::before, .pier-sign-sailings::after { content:''; position:absolute; top:-5px; width:1px; height:6px; background:#34332f; }
     .pier-sign-sailings::before { left:38%; } .pier-sign-sailings::after { right:38%; }
     .pier-sign-sailings span { box-sizing:border-box; max-width:100%; padding:1px 8px; border:1px solid #f2eee2; background:#1f4f3a; color:#f6f2e6; font:bold 11px/15px "Kaiti TC","BiauKai","STKaiti","DFKai-SB","KaiTi","Songti TC","PMingLiU",serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; box-shadow:0 1px 2px #0007; }
+    /* ── 出區口: where the metro's track runs off the map (metro-exit-signs.js) - a small icon, as a bus stop's ── */
+    #metro-exit-signs { position:fixed; inset:0; z-index:8; overflow:hidden; pointer-events:none; }
+    #metro-exit-signs[hidden], body:not(.transport-mode) #metro-exit-signs { display:none; }
+    /* 撳得: white with the MTR's red; off the map already: the line's colour (set inline); nothing to join: grey */
+    .metro-exit-sign { position:absolute; top:0; left:0; --metro-exit-bg:#b8282a; --metro-exit-fg:#fff; --metro-exit-edge:#fff; }
+    .metro-exit-sign:is([data-state="line"], [data-state="draft"]) { --metro-exit-bg:#fff; --metro-exit-fg:#b8282a; --metro-exit-edge:#b8282a; }
+    .metro-exit-sign[data-state="none"] { --metro-exit-bg:#59615e; }
+    .metro-exit-sign:hover, .metro-exit-sign:focus-within { z-index:2; }
+    .metro-exit-sign-button { display:flex; align-items:center; gap:3px; height:24px; box-sizing:border-box; padding:0 8px 0 3px; margin:0; border:1.5px solid var(--metro-exit-edge); border-radius:12px; background:var(--metro-exit-bg); color:var(--metro-exit-fg); font:bold 11px/1 "PingFang TC","Microsoft JhengHei","Noto Sans TC",Arial,sans-serif; text-shadow:0 1px 1px #0009; white-space:nowrap; cursor:pointer; pointer-events:auto; touch-action:manipulation; -webkit-tap-highlight-color:transparent; box-shadow:0 2px 3px #0008; }
+    .metro-exit-sign-button svg { flex:0 0 20px; width:20px; height:20px; display:block; filter:drop-shadow(0 1px 1px #0007); }
+    .metro-exit-sign:is([data-state="line"], [data-state="draft"]) .metro-exit-sign-button { text-shadow:none; }
+    .metro-exit-sign:is([data-state="line"], [data-state="draft"]) .metro-exit-sign-button svg { filter:none; }
+    .metro-exit-sign-button:hover, .metro-exit-sign-button:focus-visible { outline:2px solid #fff0a6; outline-offset:2px; }
+    .metro-exit-sign[data-state="draft"] .metro-exit-sign-button { animation:metro-exit-pulse 1.2s ease-in-out infinite; }
+    @keyframes metro-exit-pulse { 50% { box-shadow:0 0 0 4px #ffd54f, 0 2px 3px #0008; } }
+    @media (prefers-reduced-motion: reduce) { .metro-exit-sign[data-state="draft"] .metro-exit-sign-button { animation:none; outline:2px solid #ffd54f; } }
+    .metro-exit-sign-leader { position:absolute; left:0; width:2px; background:#f3e8d0; border-left:1px solid #343c36; transform-origin:50% 0; pointer-events:none; }
+    [data-ui-profile="touch"] .metro-exit-sign-button { height:32px; padding:0 10px 0 4px; border-radius:16px; font-size:13px; }
+    [data-ui-profile="touch"] .metro-exit-sign-button svg { flex-basis:24px; width:24px; height:24px; }
 
     /* ── HUD (top-right) ──────────────────────────────────────────────────── */
 
@@ -8777,6 +8796,7 @@ Airport           Council project: population 80,000, income $12,000, surplus $2
   <script src="light-rail-lines.js"></script>
   <script src="light-rail-ui.js"></script>
   <script src="station-signs.js"></script>
+  <script src="metro-exit-signs.js"></script>
   <script src="water-effects.js"></script>
   <script src="promenade.js"></script>
   <script src="festival-assets.js"></script>

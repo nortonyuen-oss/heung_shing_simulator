@@ -349,11 +349,81 @@ function surfaceCarView(dcol, drow, role, turn = 0) {
   return axis + ((role === 'lead' ? frontNear : !frontNear) ? '_cabNear' : '_cabFar');
 }
 
+// ── 出區口: track off the map edge (docs/region-transit-design.md §15) ──────────────────────────
+// Norton 2026-12-12: 高架、地底、平面路軌都可以開出區外 - where the track runs off the map's edge, an
+// icon the player clicks (metro-exit-signs.js) carries the line on out there. The far end stands as a
+// stop past the edge, straight on from the edge tile for the leg off the map, on track that is only
+// imagined (`surfaceOffMapBits`), so the way there, the timetable and the trains come as on the map.
+
+const SURFACE_EXIT_DIRS = Object.freeze({ n: [-1, 0], s: [1, 0], w: [0, -1], e: [0, 1] });
+
+// The edge tiles whose track runs on off the map: [{ row, col, side }]. Pure: `bits` the TrackBits.
+function listSurfaceTrackExits(bits, width, height) {
+  const SIDES = { 1: ['s', 'n'], 2: ['w', 'e'], 4: ['w', 'n'], 8: ['s', 'e'], 16: ['w', 's'], 32: ['n', 'e'] };
+  const out = [];
+  Object.entries(bits || {}).forEach(([key, mask]) => {
+    const [row, col] = key.split(':').map(Number);
+    if (!(mask > 0) || !Number.isFinite(row) || !Number.isFinite(col)) return;
+    const sides = new Set([1, 2, 4, 8, 16, 32].filter((b) => mask & b).flatMap((b) => SIDES[b]));
+    if (row === 0 && sides.has('n')) out.push({ row, col, side: 'n' });
+    if (row === height - 1 && sides.has('s')) out.push({ row, col, side: 's' });
+    if (col === 0 && sides.has('w')) out.push({ row, col, side: 'w' });
+    if (col === width - 1 && sides.has('e')) out.push({ row, col, side: 'e' });
+  });
+  return out.sort((a, b) => a.row - b.row || a.col - b.col || a.side.localeCompare(b.side));
+}
+
+// The far end's tile: straight on from the edge tile, `legTiles` past it. Pure.
+function surfaceOffMapStopTile(exit, legTiles) {
+  const [dr, dc] = SURFACE_EXIT_DIRS[exit.side];
+  return { row: exit.row + dr * legTiles, col: exit.col + dc * legTiles, axis: dr ? 'ns' : 'we' };
+}
+
+// The track as laid, and straight track imagined on from the edge tile to the far end. Pure (a copy).
+function surfaceOffMapBits(bits, exit, legTiles) {
+  const [dr, dc] = SURFACE_EXIT_DIRS[exit.side];
+  const out = { ...(bits || {}) };
+  for (let k = 1; k <= legTiles; k++) out[`${exit.row + dr * k}:${exit.col + dc * k}`] = dr ? 1 : 2;
+  return out;
+}
+
+// The way along the track from a station out through the exit to the far end, or null. Pure.
+function findSurfacePathOffMap(bits, from, exit, legTiles) {
+  return findSurfacePath(surfaceOffMapBits(bits, exit, legTiles), from, surfaceOffMapStopTile(exit, legTiles));
+}
+
+// A line's centre line cut where it leaves the map (and the point it leaves by): for the line maps. Pure.
+function clipSurfaceVertsToMap(verts, width, height) {
+  const inside = (v) => v.x >= 0 && v.y >= 0 && v.x <= width && v.y <= height;
+  const out = [];
+  for (let i = 0; i < verts.length; i++) {
+    const v = verts[i];
+    if (inside(v)) { out.push({ x: v.x, y: v.y }); continue; }
+    const prev = verts[i - 1];
+    if (prev && inside(prev)) {
+      // where the segment crosses the edge
+      let k = 1;
+      [[v.x - prev.x, 0 - prev.x], [v.x - prev.x, width - prev.x], [v.y - prev.y, 0 - prev.y], [v.y - prev.y, height - prev.y]]
+        .forEach(([d, to]) => { if (Math.abs(d) > 1e-9) { const t = to / d; if (t >= 0 && t <= 1) k = Math.min(k, t); } });
+      out.push({ x: prev.x + (v.x - prev.x) * k, y: prev.y + (v.y - prev.y) * k, edge: true });
+    }
+    if (out.length) break;
+  }
+  return out;
+}
+
+// How much of a car shows as it nears the edge it leaves by (1 = all, 0 = off the map). Pure.
+function surfaceEdgeFade(pos, width, height, fadeTiles = 1.5) {
+  const distance = Math.min(pos[0], width - pos[0], pos[1], height - pos[1]);
+  return Math.max(0, Math.min(1, distance / fadeTiles));
+}
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     METRO_SURFACE, surfaceStationTiles, whyNotSurfaceStationAt, findSurfacePath, surfaceLineGeometry,
     surfaceTrackLine, surfacePointAt, surfaceTrackSide, surfaceTrainCars, surfaceCarView, surfaceCrossoverTiles,
     surfaceSegmentKeys, surfaceKeysClash, resolveSurfaceBlocking,
+    listSurfaceTrackExits, surfaceOffMapStopTile, surfaceOffMapBits, findSurfacePathOffMap, clipSurfaceVertsToMap, surfaceEdgeFade,
   };
 }
 
@@ -499,28 +569,68 @@ function placeMetroSurfaceStation(scene, row, col) {
 const surfaceLineGeometryCache = new Map();
 function getSurfaceLineGeometry(line, state = getMetroState()) {
   const stations = getMetroLineStations(line, state);
-  const key = `${line.id}|${stations.map((s) => `${s.row},${s.col},${s.axis}`).join(';')}|${metroTrackRevisionKey()}`;
+  // (a line off the map: on through its exit to the far end, at the exit's height - metroOffMapStop)
+  const offMap = line.offMap && stations.length ? line.offMap : null;
+  const legTiles = offMap && typeof getMetroOffMapLegTiles === 'function' ? getMetroOffMapLegTiles(offMap) : 12;
+  const key = `${line.id}|${stations.map((s) => `${s.row},${s.col},${s.axis}`).join(';')}|${metroTrackRevisionKey()}`
+    + (offMap ? `|${offMap.side},${offMap.row},${offMap.col},${legTiles}` : '');
   if (surfaceLineGeometryCache.has(key)) return surfaceLineGeometryCache.get(key);
   const elev = state.trackElev || {};
   // (heights from the flat: ground track on a hilltop at its height, up a hillside)
   const ground = (r, c, side) => (typeof metroGroundMetresAt === 'function' ? metroGroundMetresAt(`${r}:${c}`, side) : 0);
-  const elevAt = (r, c, side) => (typeof railSideHeight === 'function' ? railSideHeight(elev[`${r}:${c}`], side, ground(r, c, side)) : 0);
-  const geom = stations.length >= 2 && stations.every((s) => s.surface) ? surfaceLineGeometry(stations, state.tracks, elevAt) : null;
+  const onMap = (r, c) => r >= 0 && c >= 0 && r < MAP_HEIGHT && c < MAP_WIDTH;
+  const elevAt = (r, c, side) => {
+    if (typeof railSideHeight !== 'function') return 0;
+    if (offMap && !onMap(r, c)) return railSideHeight(elev[`${offMap.row}:${offMap.col}`], offMap.side, ground(offMap.row, offMap.col, offMap.side));
+    return railSideHeight(elev[`${r}:${c}`], side, ground(r, c, side));
+  };
+  const bits = offMap ? surfaceOffMapBits(state.tracks, offMap, legTiles) : state.tracks;
+  const stops = offMap ? [...stations, { ...surfaceOffMapStopTile(offMap, legTiles), surface: true, offMap: true }] : stations;
+  const geom = stops.length >= 2 && stations.every((s) => s.surface) ? surfaceLineGeometry(stops, bits, elevAt) : null;
+  // (the track it runs on, the far end's imagined, for keeping trains apart)
+  if (geom) geom.bits = bits;
   if (surfaceLineGeometryCache.size > 64) surfaceLineGeometryCache.clear();
   surfaceLineGeometryCache.set(key, geom);
   return geom;
 }
 
-// The tiles the surface lines run over (their track may not be taken up while they do).
+// The tiles the surface lines run over (their track may not be taken up while they do), out to the
+// map's edge for a line off the map.
 function getMetroSurfaceLineTiles(state = getMetroState()) {
   const tiles = new Set();
   state.lines.filter((l) => l.surface).forEach((line) => {
     const stations = getMetroLineStations(line, state);
-    for (let i = 0; i < stations.length - 1; i++) {
-      (findSurfacePath(state.tracks, stations[i], stations[i + 1]) || []).forEach((s) => tiles.add(`${s.row}:${s.col}`));
-    }
+    const add = (path) => (path || []).forEach((s) => { if (s.row >= 0 && s.col >= 0 && s.row < MAP_HEIGHT && s.col < MAP_WIDTH) tiles.add(`${s.row}:${s.col}`); });
+    for (let i = 0; i < stations.length - 1; i++) add(findSurfacePath(state.tracks, stations[i], stations[i + 1]));
+    if (line.offMap && stations.length) add(findSurfacePathOffMap(state.tracks, stations.at(-1), line.offMap, 1));
   });
   return tiles;
+}
+
+// The edge tiles the track runs off the map by (出區口), with the track's state.
+function getMetroTrackExits(state = getMetroState()) {
+  return typeof MAP_WIDTH === 'number' ? listSurfaceTrackExits(state.tracks, MAP_WIDTH, MAP_HEIGHT) : [];
+}
+
+// The 出區口 a click near the map edge means (within `reach` tiles), or null.
+function getMetroTrackExitNear(row, col, reach = 3, state = getMetroState()) {
+  let best = null;
+  getMetroTrackExits(state).forEach((exit) => {
+    if (Math.max(Math.abs(exit.row - row), Math.abs(exit.col - col)) > reach) return;
+    const distance = Math.hypot(exit.row - row, exit.col - col);
+    if (!best || distance < best.distance) best = { ...exit, distance };
+  });
+  return best;
+}
+
+// What a tile of the leg off the map costs, by the track at the exit: on a viaduct, in a tunnel
+// (under the ground or through a hill), or on the ground.
+function getMetroOffMapTrackCostPerTile(exit, state = getMetroState()) {
+  const code = (state.trackElev || {})[`${exit.row}:${exit.col}`];
+  if (typeof railIsUp === 'function' && railIsUp(code)) return METRO_RAIL.deckCostPerTile;
+  if (typeof railIsDown === 'function' && railIsDown(code)) return METRO_RAIL.tunnelCostPerTile;
+  if (typeof railIsHill === 'function' && railIsHill(code)) return METRO_RAIL.hillTunnelCostPerTile;
+  return METRO_RAIL.costPerTile;
 }
 
 // ── Pictures: platforms and trains ─────────────────────────────────────────────
@@ -714,7 +824,8 @@ function syncMetroPlatforms(scene) {
   state.lines.filter((l) => l.surface).forEach((line) => {
     const st = getMetroLineStations(line, state);
     if (st.length < 2) return;
-    [[st[0], st[1]], [st.at(-1), st.at(-2)]].forEach(([terminus, next]) => {
+    // (a line off the map turns round out there: its last station on the map is no terminus)
+    (line.offMap ? [[st[0], st[1]]] : [[st[0], st[1]], [st.at(-1), st.at(-2)]]).forEach(([terminus, next]) => {
       const tiles = surfaceCrossoverTiles(terminus, next, state.tracks);
       if (!tiles) return;
       const turn = typeof mapRotation === 'number' ? mapRotation : 0;
@@ -1248,8 +1359,10 @@ function updateMetroSurfaceTrains(scene) {
     // keeping trains apart: each train's track taken up and the 1.5 tiles ahead of it
     trains.forEach((t) => {
       const side = (d) => surfaceTrackSide(t.geom, d, t.dir, t.picks);
-      t.occupied = surfaceSegmentKeys(t.geom, t.x - half, t.x + half, t.dir, state.tracks, side);
-      t.ahead = surfaceSegmentKeys(t.geom, t.x + t.dir * half, t.x + t.dir * (half + 1.5), t.dir, state.tracks, side);
+      // (a line off the map runs on track imagined out there: its geometry carries it)
+      const bits = t.geom.bits || state.tracks;
+      t.occupied = surfaceSegmentKeys(t.geom, t.x - half, t.x + half, t.dir, bits, side);
+      t.ahead = surfaceSegmentKeys(t.geom, t.x + t.dir * half, t.x + t.dir * (half + 1.5), t.dir, bits, side);
     });
     trains.sort((a, b) => String(a.id).localeCompare(String(b.id), undefined, { numeric: true }));
     const waiting = resolveSurfaceBlocking(trains);
@@ -1303,6 +1416,15 @@ function updateMetroSurfaceTrains(scene) {
         // sorted among the buildings and the viaduct in their frame (isoToScreen, no scene offset)
         const isoY = metroSortY(car.pos[0], car.pos[1]);
         sprite.setDepth(getWorldDepth('object', isoY + (car.z > 0.05 ? TILE_HEIGHT * 1.1 : 0)));
+        // (a line off the map: fading out as it reaches the edge, out of sight past it)
+        const fade = line.offMap ? surfaceEdgeFade(car.pos, MAP_WIDTH, MAP_HEIGHT) : 1;
+        sprite.__fade = fade;
+        if (fade <= 0.02) {
+          sprite.setVisible(false);
+          (sprite.__pieces || []).forEach((p) => p.setVisible(false));
+          return;
+        }
+        sprite.setAlpha(fade);
         sprite.setVisible(true);
         // below the ground: in the 地底 view over the dimmed world; else out of sight in the tunnel,
         // cut at the portal's headwall going in or coming out
@@ -1366,6 +1488,8 @@ function updateMetroSurfaceTrains(scene) {
           if (k > 0) {
             if (p.texture.key !== art.key) p.setTexture(art.key);
             p.setOrigin(sprite.originX, sprite.originY).setScale(sprite.scaleX).setPosition(sprite.x, sprite.y);
+            p.setAlpha(fade);
+            p.__fade = fade;
             p.setVisible(true);
           }
           p.setCrop(piece.x0, 0, piece.x1 - piece.x0, piece.y1 ?? p.frame.realHeight);
@@ -1424,7 +1548,7 @@ function syncMetroCarLamps(scene, car, strength) {
     lamp.setPosition(car.x + (lx - car.displayOriginX) * car.scaleX, car.y + (ly - car.displayOriginY) * car.scaleY);
     lamp.setScale(METRO_LAMP_SCALE * (TILE_WIDTH / 100) * METRO_SURFACE.carDrawScale);
     lamp.setDepth(over.depth + 0.02);
-    lamp.setAlpha(head ? strength * 0.92 : strength);
+    lamp.setAlpha((head ? strength * 0.92 : strength) * (car.__fade ?? 1));
     lamp.setVisible(true);
   });
   lamps.slice(art.lamps.length).forEach((l) => l.setVisible(false));
@@ -1480,7 +1604,7 @@ function syncMetroCarLight(scene, host, strength) {
     lit.setCrop(c.x * a + bx, c.y * a + by, c.width * a, c.height * a);
   } else if (lit.isCropped) lit.setCrop();
   lit.setDepth(host.depth + 0.001);
-  lit.setAlpha(Math.min(1, strength) * 0.9);
+  lit.setAlpha(Math.min(1, strength) * 0.9 * (host.__fade ?? 1));
   lit.setVisible(true);
 }
 

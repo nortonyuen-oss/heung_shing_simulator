@@ -399,8 +399,14 @@ function buildTramLineRoute(geo, stops, { turnBack = 'reverse' } = {}) {
   }
   if (loopStart) run(loopStart, false);
   // across to the other track (no loop): eased over the first stretch after the stop
+  const crossOffs = [];
+  const crossWeights = [];
   blends.forEach(({ index: i0, from }) => {
     const off = [from[0] - pts[i0][0], from[1] - pts[i0][1]];
+    crossOffs.push(off);
+    // (each point's share of the step, kept: the step taken off again for a set crossing as one)
+    const weights = [];
+    crossWeights.push(weights);
     let d = 0;
     for (let i = i0; i < pts.length; i++) {
       if (i > i0) d += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
@@ -408,6 +414,7 @@ function buildTramLineRoute(geo, stops, { turnBack = 'reverse' } = {}) {
       if (k >= 1) break;
       const w = 1 - k * k * (3 - 2 * k);
       pts[i] = [pts[i][0] + off[0] * w, pts[i][1] + off[1] * w];
+      weights.push([i, w]);
     }
   });
   const cum = [0];
@@ -422,7 +429,10 @@ function buildTramLineRoute(geo, stops, { turnBack = 'reverse' } = {}) {
   const folds = foldAt.map((i) => (i === 0
     ? { index: 0, at: 0, heading: inWay(pts.length - 1, pts.length - 2) }
     : { index: i, at: cum[i], heading: inWay(i, i - 1) }));
-  return { pts, cum, length: cum.at(-1), calls, traffic, loops: [Boolean(loopStart), Boolean(loopEnd)], folds };
+  // the crossovers themselves (light-rail-lines.js lrtCarPointAt moves a two-car set across as one):
+  // where each begins, and the step from the track it leaves on to the one it came in on
+  const crossovers = blends.map(({ index: i0 }, k) => ({ at: cum[i0], off: crossOffs[k], weights: crossWeights[k] }));
+  return { pts, cum, length: cum.at(-1), calls, traffic, loops: [Boolean(loopStart), Boolean(loopEnd)], folds, crossovers };
 }
 
 // Only where a distance along a line's round trip is (tramRoutePointAt without its way), into `out`

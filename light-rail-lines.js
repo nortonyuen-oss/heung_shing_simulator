@@ -561,6 +561,8 @@ function lrtCarPointAt(route, v, k) {
     const middle = d >= 0 && d < L ? d : ((d % L) + L) % L;
     const x = middle + offset;
     const eps = 1e-9;
+    const leaving = lrtSetLeavingAt(route, middle, offset);
+    if (leaving) return leaving;
     for (const fold of route.folds) {
       const at = route.pts[fold.index];
       const [hx, hy] = fold.heading;
@@ -581,6 +583,58 @@ function lrtCarPointAt(route, v, k) {
   const out = tramRoutePointAt(route, d + offset);
   out.turned = lrtJustTurned(route, d + offset);
   return out;
+}
+
+// A two-car set leaving the stop it reversed at, across to the other track: as one - both cars along the
+// track, moved across together by how far the set's middle is on its way (Norton 2026-12-11: 掉頭兩卡
+// 分開軌 - each car followed the route's short crossover alone, the leading one across while the other
+// still stood on the track it came in on). Over the crossover and the set's length; both cars on the
+// track they came in on at the stop, both on the other once the rear one is past the crossover. Their
+// doors: the way they came in until halfway across. Pure; null when the set is not leaving a fold.
+function lrtSetLeavingAt(route, middle, offset) {
+  if (!Array.isArray(route.crossovers) || !route.crossovers.length) return null;
+  const L = route.length;
+  const C = (typeof TRAM_SERVICE !== 'undefined' && TRAM_SERVICE.crossoverTiles) || 0.8;
+  const span = C + 2 * Math.abs(offset);
+  // how far a point of the route is stepped toward the track it came in on (0..1), as the route eased it
+  const across = (c, x) => {
+    const { cum } = route;
+    const dd = ((x % L) + L) % L;
+    let lo = 0, hi = cum.length - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cum[m] <= dd) lo = m; else hi = m; }
+    const f = (dd - cum[lo]) / Math.max(1e-9, cum[hi] - cum[lo]);
+    const w = (i) => { const hit = (c.weights || []).find(([j]) => j === i); return hit ? hit[1] : 0; };
+    return w(lo) + (w(hi) - w(lo)) * Math.min(1, Math.max(0, f));
+  };
+  for (const c of route.crossovers) {
+    const fold = (route.folds || []).find((f) => Math.abs(f.at - c.at) < 1e-6 || Math.abs(Math.abs(f.at - c.at) - L) < 1e-6);
+    if (!fold) continue;
+    for (const F of [c.at, c.at + L, c.at - L]) {
+      const along = middle - F;
+      // (standing at the stop it is as it came in: lrtCarPointAt's fold)
+      if (!(along > 1e-9) || along > span) continue;
+      const out = [-fold.heading[0], -fold.heading[1]];   // the way out: back the way it came in
+      const t = Math.min(1, along / span);
+      const share = 1 - t * t * (3 - 2 * t);               // the set's step still to take, the same for both cars
+      // the set's middle on the track it leaves on: the route's point there with the route's own step
+      // taken off, measured along the way out from the stop (the route's crossover is a curve, longer
+      // than the straight way; the set is one rigid piece, its cars its length apart)
+      const stop = route.pts[fold.index];
+      const base = [stop[0] - c.off[0], stop[1] - c.off[1]];
+      const p = tramRoutePointAt(route, F + along);
+      const own = across(c, F + along);
+      const mid = [p.pos[0] - c.off[0] * own - base[0], p.pos[1] - c.off[1] * own - base[1]];
+      const at = mid[0] * out[0] + mid[1] * out[1] + offset;
+      return {
+        pos: [base[0] + out[0] * at + c.off[0] * share, base[1] + out[1] * at + c.off[1] * share],
+        heading: out,
+        traffic: p.traffic,
+        index: p.index,
+        turned: share > 0.5,
+      };
+    }
+  }
+  return null;
 }
 
 // A car `x` along the route that has reversed at a fold and is still on the track it came in on - less
@@ -797,7 +851,7 @@ function lightRailCarPicture(view, sdx, sdy, trailer, pair, tilt, design = null,
 
 // A car's slices (tram-lines.js tramSlicedPieces): sorted along its picture's axis where it lies; up on
 // a viaduct a little over the deck its tile is drawn with; at the ground under a viaduct, under it.
-function lightRailSlicedPieces(scene, pos, view, sprite, z, heading = null) {
+function lightRailSlicedPieces(scene, pos, view, sprite, z, heading = null, joint = null) {
   const up = z > 0.5;
   const y0 = tramSortY(pos[0], pos[1]) + TILE_HEIGHT / 2 + (up ? 0.3 : 0);
   const deck = !up && typeof metroDeckDepthOver === 'function' ? metroDeckDepthOver(scene, sprite.x, sprite.y) : null;
@@ -821,10 +875,17 @@ function lightRailSlicedPieces(scene, pos, view, sprite, z, heading = null) {
   const left = sprite.x - sprite.displayOriginX * sprite.scaleX;
   const step = TRAM_SLICE_PX / Math.abs(sprite.scaleX);
   const out = [];
+  // A pair's cars meet at `joint.x`: there their end faces touch, the far car's sticking out over the near
+  // one's, and a slice is sorted by its middle - a wide last slice of the far car came out in front of a
+  // narrow first one of the near car (Norton 2026-12-11, the cars coming back: the far car's end drawn
+  // over the near one). The far car's slices go no nearer than the joint, the near car's no further.
+  const atJoint = joint ? y0 + slope * (joint.x - sprite.x) : null;
   for (let x0 = 0; x0 < width - 0.5; x0 += step) {
     const x1 = Math.min(width, x0 + step);
     const cx = left + ((x0 + x1) / 2) * sprite.scaleX;
-    out.push({ x0, x1, depth: cap(getWorldDepth('object', y0 + slope * (cx - sprite.x))) });
+    let y = y0 + slope * (cx - sprite.x);
+    if (atJoint != null) y = joint.near ? Math.max(y, atJoint + 0.1) : Math.min(y, atJoint - 0.1);
+    out.push({ x0, x1, depth: cap(getWorldDepth('object', y)) });
   }
   return out;
 }
@@ -934,7 +995,14 @@ function updateLightRailCars(scene) {
     sprite.setPosition(p.x, p.y).setVisible(true);
     sprite.__nightGround = false;
     if (typeof applyNightPropTint === 'function') applyNightPropTint(scene, sprite);
-    applyTramPieces(scene, sprite, lightRailSlicedPieces(scene, at.pos, view, sprite, z, heading));
+    // a pair: where its two cars meet (on screen), the far car's end face tucked behind the near car
+    let joint = null;
+    if (v.cars === 2) {
+      const o = lrtCarPointAt(plan.route, v, 1 - k).pos;
+      const po = lightRailScreenAt(scene, o[0], o[1], lightRailHeightAt(o[0], o[1], state, env));
+      joint = { x: (p.x + po.x) / 2, near: p.y > po.y };
+    }
+    applyTramPieces(scene, sprite, lightRailSlicedPieces(scene, at.pos, view, sprite, z, heading, joint));
     syncLightRailCarLamps(scene, sprite, lamps, strength);
     // on a narrow road: a set the traffic queues behind (as a tram, tram-lines.js updateTramVehicles) -
     // by its middle, kept clear of by its half

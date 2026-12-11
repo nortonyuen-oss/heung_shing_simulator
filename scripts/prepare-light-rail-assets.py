@@ -83,6 +83,10 @@ VIEW_OF = {'NE': 'rise_rear', 'SW': 'rise_front', 'NW': 'fall_rear', 'SE': 'fall
 
 # The atlas car, squared (its rise_rear, the reference then): px, and the game's size for it
 REF = dict(side_x=264.0, end_x=56.7, wall=114.3)
+# the rails (under the wheels) this far below the footprint's middle in every diagonal view, so a pair's
+# two pictures - a front view and a rear one, the second mirrored - stand on one line (Norton 2026-12-11:
+# 好似兩卡沒有對齊一直線); the median of the views as the footprint put them, px at REF's size
+RAILS_UNDER_ANCHOR = 28.85
 LRV_M = (20.2, 2.65)
 DRAW_SCALE = 0.85              # Norton, 2026-11-15: at the world's 20 m a tile, 再細少少
 LRV_CAR_TILES = LRV_M[0] / 20 * DRAW_SCALE
@@ -343,6 +347,59 @@ def square_diag(img, g, upright=None):
     return out, dict(xc=g['xc'] - ox, yc=g['yc'] - oy, x0=g['x0'] - ox, x1=g['x1'] - ox, upright=upright)
 
 
+def level_wall(img, geo):
+    """The wall made as tall at one end of the side as at the other. The sheets are drawn with a little
+    perspective - the end nearer the viewer taller - so after squaring the roof's near edge lies at 0.5
+    but the rails under the wheels steeper, a front view's more than a rear's; a pair's two cars (one of
+    each, the second mirrored) then sat at different slopes (Norton 2026-12-11: 好似兩卡沒有對齊一直線).
+    Under the roof's near edge every column is stretched so the rails run at 0.5 as well, the wall kept
+    as tall as it is at the side's middle; the end takes the corner's stretch. Returns the picture (taller
+    by a margin at the foot, nothing above it moved) and the rails' slope found."""
+    a = np.asarray(img).astype(np.float32) / 255.0
+    pad = 24
+    a = np.concatenate([a, np.zeros((pad, a.shape[1], 4), np.float32)], axis=0)
+    h, w = a.shape[:2]
+    al = a[..., 3] > 200 / 255
+    xc, yc, x1 = geo['xc'], geo['yc'], geo['x1']
+    side = x1 - xc
+    xs = np.arange(int(xc + side * 0.08), int(x1 - side * 0.08))
+    xs = np.array([x for x in xs if al[:, x].any()])
+    ys = np.array([np.nonzero(al[:, x])[0].max() for x in xs], float)
+    # the rails: the line under the outline's lowest points (the wheels'), across the longest stretch
+    best = None
+    for i in range(0, len(xs), 2):
+        for j in range(i + len(xs) // 3, len(xs), 2):
+            s = (ys[j] - ys[i]) / (xs[j] - xs[i])
+            b = ys[i] - s * xs[i]
+            if np.all(ys <= s * xs + b + 0.6) and (best is None or xs[j] - xs[i] > best[2]):
+                best = (s, b, xs[j] - xs[i])
+    if best is None:
+        return img, None
+    s, b, _ = best
+    edge = lambda x: yc - 0.5 * (x - xc)
+    rail = lambda x: s * x + b
+    wall = rail(xc + side / 2) - edge(xc + side / 2)
+    stretch = lambda x: wall / max(rail(x) - edge(x), 1e-6)
+    pm = a.copy()
+    pm[..., :3] *= pm[..., 3:4]
+    out = np.zeros_like(a)
+    yo = np.arange(h, dtype=np.float64)
+    for x in range(w):
+        if x < xc:      # the end: its own roof edge, the corner's stretch
+            e, f = yc - 0.5 * (xc - x), stretch(xc)
+        else:
+            xx = min(x, x1)
+            e, f = edge(xx), stretch(xx)
+        r_src = e + wall / f          # where the rails are in this column now
+        yi = np.where(yo <= e, yo, np.where(yo <= e + wall, e + (yo - e) / f, r_src + (yo - e - wall)))
+        ok = (yi >= 0) & (yi <= h - 1)
+        for ch in range(4):
+            out[ok, x, ch] = np.interp(yi[ok], np.arange(h), pm[:, x, ch])
+    al = out[..., 3:4]
+    out[..., :3] = np.where(al > 1e-4, out[..., :3] / np.maximum(al, 1e-4), 0)
+    return Image.fromarray((out.clip(0, 1) * 255).round().astype(np.uint8), 'RGBA'), float(s)
+
+
 def measure_diag(img, geo):
     """A squared rise view's sizes (px): the side's and the end's x span, the wall from the roof's near
     edge down to the rails - the line at 0.5 touching the wheels' bottoms all along the side."""
@@ -374,13 +431,22 @@ def diag_view(img, front, flip, pins):
     up = geo['upright'] * REF['wall'] / m['wall']
     st, g2 = stretch_across(img, g, ks, ke)
     out, geo = square_diag(st, g2, upright=up)
+    out, rails = level_wall(out, geo)
     m2 = measure_diag(out, geo)
     anchor, foot = footprint(geo, m2)
+    # the footprint's middle set the same height over the wheels as every other view's
+    al = np.asarray(out)[..., 3] > 200
+    xs = [x for x in range(int(geo['xc'] + 0.12 * (geo['x1'] - geo['xc'])), int(geo['x1'] - 0.12 * (geo['x1'] - geo['xc']))) if al[:, x].any()]
+    under = max(np.nonzero(al[:, x])[0].max() + 0.5 * (x - anchor[0]) for x in xs)
+    dy = (under - RAILS_UNDER_ANCHOR) - anchor[1]
+    anchor = (anchor[0], anchor[1] + dy)
+    foot = [(fx, fy + dy) for fx, fy in foot]
     if flip:
         out, pts = flipped(out, [anchor] + foot)
         anchor, foot = pts[0], pts[1:5]
     info = dict(side=round(float(np.degrees(np.arctan(-g['s_side']))), 1), end=round(float(np.degrees(np.arctan(g['s_end']))), 1),
-                stretch=[round(ks, 3), round(ke, 3), round(up, 3)], made={k: round(v, 1) for k, v in m2.items()})
+                stretch=[round(ks, 3), round(ke, 3), round(up, 3)], made={k: round(v, 1) for k, v in m2.items()},
+                rails=None if rails is None else round(rails, 3))
     return out, anchor, foot, (img, lines), info
 
 

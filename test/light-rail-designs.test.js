@@ -57,7 +57,8 @@ test("a car's doors face the kerb all the way round, a pair's two cars alike, a 
       }
     }
   }
-  assert.ok(checked > 600, `checked ${checked}`);
+  // (a pair crosses over as one now, over the crossover and its own length: a few more samples mid-way)
+  assert.ok(checked > 500, `checked ${checked}`);
 });
 
 test('a set just reversed is "turned" until it is half way across to the other track', () => {
@@ -160,4 +161,38 @@ test('a mirrored car: a negative x scale, its slices and their depths as the pic
   assert.match(source('tram-lines.js'), /setScale\(sprite\.scaleX, sprite\.scaleY\)/);
   // only the designs the city runs are loaded
   assert.match(lines, /function lightRailArtWanted\(\)/);
+});
+
+// Norton 2026-12-11: 掉頭兩卡分開軌嗰個都改埋佢 - a pair leaving the stop it reversed at crosses to the
+// other track as one: both cars along the track, side by side never, the step shared.
+test('a pair reversing at a terminus crosses to the other track together, never one car on each', () => {
+  const route = straightLine();
+  const fold = route.folds.find((f) => f.index > 0);
+  const s = lrt.lrtCarOffset({ cars: 2 }, 0);
+  const span = lines.TRAM_SERVICE.crossoverTiles + 2 * s;
+  let last = null;
+  let lastX = null;
+  for (let along = -0.3; along <= span + 0.4; along += 0.02) {
+    const v = { dist: fold.at + along, cars: 2 };
+    const a = lrt.lrtCarPointAt(route, v, 0);
+    const b = lrt.lrtCarPointAt(route, v, 1);
+    // the road runs north-south: both cars on one line (the same x), along the track
+    assert.ok(Math.abs(a.pos[0] - b.pos[0]) < 0.01, `at ${along.toFixed(2)}: ${a.pos[0].toFixed(3)} / ${b.pos[0].toFixed(3)}`);
+    assert.ok(Math.abs(a.heading[1]) > 0.99 && Math.abs(b.heading[1]) > 0.99, `at ${along.toFixed(2)}: along the track`);
+    assert.equal(a.turned, b.turned, `at ${along.toFixed(2)}: doors alike`);
+    // a car's length apart (and a coupler), always
+    const gap = Math.hypot(a.pos[0] - b.pos[0], a.pos[1] - b.pos[1]);
+    assert.ok(Math.abs(gap - 2 * s) < 0.02, `at ${along.toFixed(2)}: ${gap.toFixed(3)} apart`);
+    // smoothly across, no jump (the two places the set fills: as it reverses its cars change ends - the
+    // one in front is the other one now - but the places stay)
+    const places = [a.pos, b.pos].sort((p, q) => p[1] - q[1]);
+    if (last) places.forEach((p, i) => assert.ok(Math.hypot(p[0] - last[i][0], p[1] - last[i][1]) < 0.06, `at ${along.toFixed(2)}: a jump`));
+    if (lastX != null) assert.ok(Math.abs(places[0][0] - lastX) < 0.03);
+    last = places;
+    lastX = places[0][0];
+  }
+  // it ends on the other track, where the route goes on
+  const done = lrt.lrtCarPointAt(route, { dist: fold.at + span + 0.3, cars: 2 }, 1);
+  const standing = lrt.lrtCarPointAt(route, { dist: fold.at, cars: 2 }, 1);
+  assert.ok(Math.abs(done.pos[0] - standing.pos[0]) > 0.2, 'across');
 });

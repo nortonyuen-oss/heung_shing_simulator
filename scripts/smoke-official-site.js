@@ -58,6 +58,23 @@ let browser, server;
   assert.equal(releaseRequests, 2, 'download totals include old releases and language changes use the cache');
   // the 1999 site: the shell, the latest three orders, the chart, a panel's lightbox, the release history page
   await page.evaluate(() => setSiteLanguage('zh-HK'));
+  // the game box turns in 3D once its six faces load: a drag turns it, 背面 shows the back, labels follow the language
+  await page.waitForSelector('.hs-box.hs-box-3d-ready .hs-box-3d-stage');
+  assert.equal(await page.locator('.hs-box-3d-face').count(), 6);
+  assert.equal(await page.locator('.hs-box > img').isVisible(), false, 'the flat box gives way to the 3D one');
+  const boxTurn = () => page.locator('.hs-box-3d-model').evaluate(el => el.style.transform);
+  const boxAtRest = await boxTurn();
+  const stage = await page.locator('.hs-box-3d-stage').boundingBox();
+  await page.mouse.move(stage.x + stage.width / 2, stage.y + stage.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(stage.x + stage.width / 2 + 80, stage.y + stage.height / 2 + 20, { steps: 4 });
+  await page.mouse.up();
+  assert.notEqual(await boxTurn(), boxAtRest, 'a drag turns the box');
+  await page.locator('.hs-box-3d-controls button', { hasText: '背面' }).click();
+  assert.equal(await boxTurn(), 'rotateX(0deg) rotateY(180deg)');
+  await page.evaluate(() => setSiteLanguage('en'));
+  assert.deepEqual(await page.locator('.hs-box-3d-controls button').allTextContents(), ['Front', 'Back', 'Reset']);
+  await page.evaluate(() => setSiteLanguage('zh-HK'));
   assert.equal(await page.locator('.hs-nav > a').count(), 6, 'six places in the nav');
   assert.equal(await page.locator('[data-render="latest-orders"] li').count(), 3);
   assert.equal(await page.locator('.hs-pin').count(), 18);

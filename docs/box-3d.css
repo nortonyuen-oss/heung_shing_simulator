@@ -1,0 +1,29 @@
+/* The homepage's game box in 3D (box-3d.js); without it the flat box.webp shows as before. */
+.hs-box.hs-box-3d-ready { animation: none; transform: none; filter: none; }
+.hs-box-3d-ready > img { display: none; }
+.hs-box-3d-stage { display: grid; place-items: center; position: relative; width: 100%; aspect-ratio: 720 / 907;
+  perspective: 1000px; cursor: grab; touch-action: pan-y; outline-offset: 4px; user-select: none; -webkit-user-select: none; }
+.hs-box-3d-stage.is-dragging { cursor: grabbing; }
+.hs-box-3d-stage::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: 7%; height: 7%; z-index: -1;
+  border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.55), transparent); pointer-events: none; }
+.hs-box-3d-model { width: var(--b-w); height: var(--b-h); position: relative; transform-style: preserve-3d;
+  transform: rotateX(-9deg) rotateY(-22deg); }
+.hs-box-3d-model.is-easing { transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+.hs-box-3d-face { position: absolute; left: 50%; top: 50%; background-size: 100% 100%; background-repeat: no-repeat;
+  background-color: var(--hs-maroon-2); backface-visibility: hidden; -webkit-backface-visibility: hidden; pointer-events: none; }
+.hs-box-3d-face.is-front, .hs-box-3d-face.is-back { width: var(--b-w); height: var(--b-h); }
+.hs-box-3d-face.is-left, .hs-box-3d-face.is-right { width: var(--b-d); height: var(--b-h); }
+.hs-box-3d-face.is-top, .hs-box-3d-face.is-bottom { width: var(--b-w); height: var(--b-d); }
+.hs-box-3d-face.is-front { transform: translate(-50%, -50%) translateZ(calc(var(--b-d) / 2)); }
+.hs-box-3d-face.is-back { transform: translate(-50%, -50%) rotateY(180deg) translateZ(calc(var(--b-d) / 2)); }
+.hs-box-3d-face.is-left { transform: translate(-50%, -50%) rotateY(-90deg) translateZ(calc(var(--b-w) / 2)); }
+.hs-box-3d-face.is-right { transform: translate(-50%, -50%) rotateY(90deg) translateZ(calc(var(--b-w) / 2)); }
+.hs-box-3d-face.is-top { transform: translate(-50%, -50%) rotateX(90deg) translateZ(calc(var(--b-h) / 2)); }
+.hs-box-3d-face.is-bottom { transform: translate(-50%, -50%) rotateX(-90deg) translateZ(calc(var(--b-h) / 2)); }
+.hs-box-3d-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: -8px; position: relative; }
+.hs-box-3d-controls button { font: 700 12px var(--hs-body); min-height: 30px; padding: 4px 11px; cursor: pointer;
+  color: var(--hs-gold-2); background: var(--hs-maroon-2); border: 1px solid var(--hs-gold); }
+.hs-box-3d-controls button:hover { filter: brightness(1.15); }
+.hs-box-3d-controls button:focus-visible, .hs-box-3d-stage:focus-visible { outline: 2px solid var(--hs-gold-3); }
+.hs-box-3d-hint { margin: 8px 0 0; text-align: center; font: 12px var(--hs-body); color: var(--hs-paper); text-shadow: 0 1px 2px var(--hs-ink); }
+@media (prefers-reduced-motion: reduce) { .hs-box-3d-model.is-easing { transition: none; } }

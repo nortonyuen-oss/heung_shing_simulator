@@ -7008,6 +7008,14 @@
       <div class="menu-item" data-menu="settings">
         <button class="menu-btn" data-i18n="menu.settings">Settings</button>
         <div class="menu-dropdown">
+          <div class="menu-drop-slider menu-no-close bus-stop-style-setting building-view-setting">
+            <label for="menu-building-view" data-i18n="menu.buildingView">Buildings</label>
+            <select id="menu-building-view">
+              <option value="shown" data-i18n="menu.buildingView.shown">Shown</option>
+              <option value="faded" data-i18n="menu.buildingView.faded">See-through</option>
+              <option value="hidden" data-i18n="menu.buildingView.hidden">Hidden (zone colours only)</option>
+            </select>
+          </div>
           <button class="menu-drop-item" data-menu-action="toggle-bus-stop-signs" id="menu-bus-stop-signs" data-i18n="menu.showBusStopSigns">Station and stop signs in Transport Mode</button>
           <div class="menu-drop-slider menu-no-close bus-stop-style-setting">
             <label for="menu-bus-stop-sign-style" data-i18n="menu.busStopSignStyle">Bus stop sign design</label>
@@ -8763,6 +8771,7 @@ Airport           Council project: population 80,000, income $12,000, surplus $2
   <script src="overhead-signs.js"></script>
   <script src="street-furniture-calibrator.js"></script>
   <script src="building-lighting.js"></script>
+  <script src="building-view.js"></script>
   <script src="christmas-wall.js"></script>
   <script src="building-light-calibrator.js"></script>
   <script src="typhoon-shelter-assets.js"></script>

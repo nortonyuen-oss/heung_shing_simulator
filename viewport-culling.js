@@ -178,7 +178,7 @@ const MAIN_CAMERA_CULLED_MAPS = Object.freeze([
   'buildingSprites', 'treeSprites', 'debrisSprites', 'busStopSprites', 'trafficSignalSprites', 'streetLampSprites',
   'bridgeParapetSprites', 'roadMedianStripSprites', 'roadMedianRailSprites', 'roadMedianTreeSprites',
   'roadMedianPlanterSprites', 'overheadSignFrameSprites', 'overheadSignFaceSprites', 'pedestrianRailingSprites',
-  'streetFurnitureSprites', 'promenadePropSprites', 'zoneOverlays', 'powerLineSprites', 'powerLineLightSprites', 'bridgeSprites',
+  'streetFurnitureSprites', 'promenadePropSprites', 'zoneOverlays', 'buildingViewTiles', 'powerLineSprites', 'powerLineLightSprites', 'bridgeSprites',
   'districtSignSprites', 'typhoonShelterObjects', 'festivalSprites', 'dragonBoatSprites', 'bunHillSprites',
   'streetFoodSprites', 'festivalVisitorSprites',
 ]);
@@ -414,6 +414,11 @@ function cullSpriteMapEntries(map, bounds, seen = null, mainCamera = null, mainB
     if (seen) seen.add(sprite);
     if (typeof sprite.setVisible !== 'function') return;
     stats.candidates++;
+    // (a building the 建築顯示 setting hides stays out, on screen or not: building-view.js)
+    if (sprite.__viewHidden) {
+      if (sprite.visible) sprite.setVisible(false);
+      return;
+    }
     // (a strip of a longer picture is culled by its own place: road-medians.js)
     const visible = isPointWithinCullBounds(sprite.__cullX ?? sprite.x, sprite.__cullY ?? sprite.y, bounds);
     sprite.setVisible(visible);
@@ -515,6 +520,8 @@ function updateSpriteViewportCulling(scene, bounds) {
     });
   });
   collect(cullSpriteMapEntries(scene.zoneOverlays, bounds, seen, mainCamera, mainBounds));
+  // (the lots' colours where the 建築顯示 setting hides the buildings: building-view.js)
+  collect(cullSpriteMapEntries(scene.buildingViewTiles, bounds, seen, mainCamera, mainBounds));
   collect(cullSpriteMapEntries(scene.powerLineSprites, bounds, seen, mainCamera, mainBounds));
   collect(cullSpriteMapEntries(scene.powerLineLightSprites, bounds, seen, mainCamera, mainBounds));   // (the pylons' warning lamps)
   collect(cullSpriteMapEntries(scene.bridgeSprites, bounds, seen, mainCamera, mainBounds));

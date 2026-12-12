@@ -2425,7 +2425,8 @@ function updateBuildingLights(scene, time) {
         for (let bi = 0; bi < glow.beacons.length; bi++) {
           const b = glow.beacons[bi];
           const t = (time / b.period) * Math.PI * 2 + b.phase;
-          b.sprite.setAlpha(strength * (0.08 + 0.92 * Math.max(0, Math.sin(t))));
+          // (a see-through building's lights as see-through: building-view.js)
+          b.sprite.setAlpha(strength * (glow.sprite?.__viewAlpha ?? 1) * (0.08 + 0.92 * Math.max(0, Math.sin(t))));
         }
       });
     }
@@ -2521,7 +2522,8 @@ function updateBuildingLights(scene, time) {
       if (queue.indexOf(id) === -1) queue.push(id);
       return;
     }
-    glow.gfx.setAlpha(alpha);
+    const viewAlpha = sprite.__viewAlpha ?? 1;
+    glow.gfx.setAlpha(alpha * viewAlpha);
     if (glow.gfx.x !== sprite.x || glow.gfx.y !== sprite.y) glow.gfx.setPosition(sprite.x, sprite.y);
     syncBuildingLightBitmap(glow);
     if (glow.hasBeacons) {
@@ -2529,7 +2531,7 @@ function updateBuildingLights(scene, time) {
         const b = glow.beacons[bi];
         const t = (time / b.period) * Math.PI * 2 + b.phase;
         const pulse = 0.08 + 0.92 * Math.max(0, Math.sin(t));
-        b.sprite.setAlpha(strength * pulse);
+        b.sprite.setAlpha(strength * viewAlpha * pulse);
       }
     }
     if (bucketChanged || (jitterEnabled && time >= glow.nextJitterAt)) {
@@ -2588,7 +2590,7 @@ function updateBuildingLights(scene, time) {
     const glow = glows.get(id);
     if (!glow || !glow.sprite?.visible) continue;
     relightBuildingGlow(s, glow.sprite, glow, bucket, time);
-    glow.gfx.setAlpha(alpha);
+    glow.gfx.setAlpha(alpha * (glow.sprite.__viewAlpha ?? 1));
     syncBuildingLightBitmap(glow);
   }
 }

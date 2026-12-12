@@ -559,6 +559,7 @@ function mobileRenderPage() {
         const source = document.getElementById(`menu-${key}`);
         return source ? mobileRow(`data-mobile-setting="toggle-${key}" aria-pressed="${source.classList.contains('menu-checked')}"`, source.textContent.trim(), '', source.classList.contains('menu-checked') ? '✓' : '○') : '';
       }).join('')}${mobileRow(`data-mobile-setting="toggle-mobile-ticker" aria-pressed="${isMobileTickerEnabled()}"`, mobileText('showTicker'), '', isMobileTickerEnabled() ? '✓' : '○')}</div>
+      <label>${t('menu.buildingView')} <select data-mobile-building-view>${(typeof BUILDING_VIEW_MODES !== 'undefined' ? BUILDING_VIEW_MODES : []).map(mode => `<option value="${mode}" ${getBuildingViewMode() === mode ? 'selected' : ''}>${t(`menu.buildingView.${mode}`)}</option>`).join('')}</select></label>
       <label>${t('menu.busStopSignStyle')} <select data-mobile-bus-stop-sign-style>${['kmb', 'citybus'].map(style => `<option value="${style}" ${getBusStopSignStyle() === style ? 'selected' : ''}>${t(`transport.busStopSigns.style.${style}`)}</option>`).join('')}</select></label>
       <label>${mobileText('language')} <select data-mobile-language>${Object.entries(LANGUAGES).map(([key, label]) => `<option value="${key}" ${getCurrentLanguage() === key ? 'selected' : ''}>${label}</option>`).join('')}</select></label>
       <label>${mobileText('profile')} ${mobileProfileSelect()}</label>`;
@@ -771,6 +772,7 @@ function setupMobileUi() {
     if (event.target.matches('[data-mobile-profile]')) setUiProfilePreference(event.target.value);
     if (event.target.matches('[data-mobile-language]')) setLanguage(event.target.value);
     if (event.target.matches('[data-mobile-bus-stop-sign-style]')) setBusStopSignStyle(event.target.value);
+    if (event.target.matches('[data-mobile-building-view]')) setBuildingViewMode(event.target.value);
   });
   // Reachable from the existing desktop Settings menu (not shown on the landing screen itself).
   const desktopSetting = document.createElement('label');

@@ -842,6 +842,7 @@ function clearAllOverlays(scene) {
 
   scene.zoneOverlays?.forEach((overlay) => overlay.destroy());
   scene.zoneOverlays?.clear();
+  if (typeof clearBuildingViewTiles === 'function') clearBuildingViewTiles(scene);
 
   scene.powerLineSprites?.forEach((g) => g.destroy());
   scene.powerLineSprites?.clear();

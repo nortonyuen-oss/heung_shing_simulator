@@ -43,6 +43,10 @@ function setupMenuBar() {
   document.getElementById('menu-bus-stop-sign-style')?.addEventListener('change', (event) => {
     setBusStopSignStyle(event.target.value);
   });
+  // 建築顯示: the buildings shown, see-through, or hidden to their zone colours (building-view.js)
+  document.getElementById('menu-building-view')?.addEventListener('change', (event) => {
+    if (typeof setBuildingViewMode === 'function') setBuildingViewMode(event.target.value);
+  });
 
   // ── Dropdown item actions ──────────────────────────────────────────────────
   topBar.addEventListener('click', (e) => {
@@ -414,6 +418,8 @@ function populateNewsMenu() {
 function updateSettingsMenu() {
   const busStopStyleSelect = document.getElementById('menu-bus-stop-sign-style');
   if (busStopStyleSelect && typeof getBusStopSignStyle === 'function') busStopStyleSelect.value = getBusStopSignStyle();
+  const buildingViewSelect = document.getElementById('menu-building-view');
+  if (buildingViewSelect && typeof getBuildingViewMode === 'function') buildingViewSelect.value = getBuildingViewMode();
   document.getElementById('menu-bus-stop-signs')
     ?.classList.toggle('menu-checked', typeof areBusStopSignsVisible === 'function' && areBusStopSignsVisible());
   if (typeof updateRoadTileSetControls === 'function') updateRoadTileSetControls();

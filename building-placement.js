@@ -328,6 +328,8 @@ function placeSpriteBuilding(scene, row, col, key, options = {}) {
     if (typeof removePowerLineAt === 'function') removePowerLineAt(scene, tileRow, tileCol);
   });
   if (typeof markNightRemoteDarknessDirty === 'function') markNightRemoteDarknessDirty(scene);
+  // 建築顯示: see-through or hidden from the start, when the setting says so (building-view.js)
+  if (typeof applyBuildingViewOnPlace === 'function') applyBuildingViewOnPlace(scene, building);
   invalidateBuildingCountCache();
   if (typeof invalidateOverlayCache === 'function') invalidateOverlayCache();
 }

@@ -376,6 +376,8 @@ function updateGameFrame(time, delta) {
   if (typeof syncVehicleTrackerTargetsBeforeRender === 'function') {
     syncVehicleTrackerTargetsBeforeRender(this, time);
   }
+  // 建築顯示: the buildings see-through or hidden to their zone colours (building-view.js)
+  if (typeof updateBuildingView === 'function') updateBuildingView(this, time);
   updateTerrainViewportCulling(this);
   if (typeof updateBuildingLights === 'function'
     && (typeof isBuildingLightsEnabled !== 'function' || isBuildingLightsEnabled())
@@ -2398,6 +2400,9 @@ function findBuildingAtPointer(scene, pointer) {
   let best = null;
 
   new Set(scene.buildingSprites.values()).forEach((building) => {
+    // (not by the picture of one the 建築顯示 setting hides or shows through: the tile under the
+    // pointer is what the player is looking at - building-view.js)
+    if (!building.visible || (building.__viewAlpha ?? 1) < 1) return;
     if (!building.getBounds().contains(worldPoint.x, worldPoint.y)) return;
     if (!isBuildingPixelOpaque(scene, building, worldPoint.x, worldPoint.y)) return;
     if (!best || building.depth > best.depth) best = building;
@@ -3273,6 +3278,8 @@ function clearBuildings(scene) {
     building.destroy();
   });
   scene.buildingSprites.clear();
+  // (and the lots' colours the 建築顯示 setting laid where they stood: building-view.js)
+  if (typeof clearBuildingViewTiles === 'function') clearBuildingViewTiles(scene);
   if (typeof markNightRemoteDarknessDirty === 'function') markNightRemoteDarknessDirty(scene);
   // The night-art and tint passes skip their walk while nothing has changed;
   // the sprites placed after this are new, so make the next tick look again.

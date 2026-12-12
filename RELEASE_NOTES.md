@@ -1,3 +1,29 @@
+# Heung Shing Simulator v6.4.9 — 【上車】
+
+- 廣東話／台灣中文：【上車】
+- English: 【All Aboard】
+- 日本語：【ご乗車ください】
+
+## 新功能：建築物顯示（半透明／隱藏）
+
+- **設定 → 建築物顯示**：正常顯示、半透明、隱藏（只顯示分區顏色）三揀一，手機喺「更多」頁。揀咗會記住，每個城市都用。
+- **半透明**：啲樓變透明，睇到後面嘅路、車站同車；夜晚啲窗燈都一齊變淡。
+- **隱藏**：樓全部收起，每格地鋪返分區顏色（住宅綠、商業藍、工業黃，公屋、居屋各有顏色），冇分區嘅學校、醫院、發電廠留灰色。
+- 公園、球場、活動空地同馬場兩個模式都係半透明；巴士車廠、機場、貨櫃碼頭同郵輪碼頭照舊顯示，車廠照樣撳得入去。
+- 唔耗資源：半透明同平時一樣，隱藏仲慳過平時（太子示範城市每格畫面 draw call 由 42 減到 32）。
+
+**台灣中文：** 新增「設定 → 建築物顯示」：正常顯示、半透明、隱藏（只顯示分區顏色）三選一，手機在「更多」頁，選擇會記住並套用到每個城市。半透明時建築變透明，可以看到後面的道路、車站和車輛，夜間窗燈也一起變淡；隱藏時建築全部收起，每格地面改鋪分區顏色（住宅綠、商業藍、工業黃，公屋、居屋各有顏色），沒有分區的學校、醫院、發電廠留灰色。公園、球場、活動空地和馬場在兩種模式都是半透明；公車車廠、機場、貨櫃碼頭和郵輪碼頭照常顯示，車廠照樣點得進去。不耗資源：半透明和平常一樣，隱藏比平常更省（太子示範城市每格畫面 draw call 由 42 減到 32）。
+
+**English:** New: Settings > Buildings - shown, see-through, or hidden (zone colours only); on a phone it is on the More page. The choice is kept for every city. See-through lets you see the roads, stations and trains behind the buildings, their lit windows fading with them at night. Hidden puts the buildings away and leaves each tile in its zone colour (residential green, commercial blue, industrial yellow, public and subsidised housing their own colours), grey for schools, hospitals and power stations with no zone. Parks, sports grounds, the event ground and the racecourse are see-through in both; bus depots, the airport, the container port and the cruise terminal stay as drawn, and a depot still opens with a click. It costs nothing: see-through draws as usual, and hidden draws less (in the Prince Edward showcase city, 32 draw calls a frame instead of 42).
+
+**日本語:** 新機能「設定 → 建物の表示」：通常表示・半透明・非表示（ゾーンの色のみ）から選べます。スマホは「その他」ページにあり、選択はすべての都市に適用されます。半透明では建物の向こうの道路・駅・車両が見え、夜は窓の明かりも一緒に薄くなります。非表示では建物をすべて隠し、各マスにゾーンの色（住宅は緑、商業は青、工業は黄、公営・居屋住宅はそれぞれの色）を残し、ゾーンのない学校・病院・発電所は灰色になります。公園・運動場・イベント広場・競馬場はどちらのモードでも半透明、バス車庫・空港・コンテナ港・クルーズターミナルはそのまま表示され、車庫はクリックで開けます。負荷は増えません：半透明は通常と同じ、非表示はむしろ軽くなります（太子のデモ都市で1フレームの描画コールが42から32に）。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.4.8 — 【上車】
 
 - 廣東話／台灣中文：【上車】

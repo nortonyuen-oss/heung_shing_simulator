@@ -1,6 +1,6 @@
-# 香城模擬器 (Heung Shing Simulator) v6.4.8 — 【上車】
+# 香城模擬器 (Heung Shing Simulator) v6.4.9 — 【上車】
 
-香城模擬器 (Heung Shing Simulator) v6.4.8 — 【上車】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
+香城模擬器 (Heung Shing Simulator) v6.4.9 — 【上車】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
 
 Website and downloads: https://nortonyuen-oss.github.io/heung_shing_simulator/
 
@@ -10,7 +10,7 @@ post or reply. Website messages are tracked with the `website-feedback` issue la
 
 ![The Heung Shing skyline at night, zoomed out: dense lights, the airport and the harbour](docs/assets/gameplay/nightSkyline.webp)
 
-## New in v6.4.8 — 【上車】 / 【All Aboard】
+## New in v6.4.9 — 【上車】 / 【All Aboard】
 
 Buying buses works like OpenTTD now, and you choose them by looking at them. The depot's Buy tab is a list with a picture of every design; the one you pick shows large (click it to turn the bus round) with its price, capacity, top speed, riders a month, running cost and body, sorted as you like. A route's "+ Bus…" opens the same list for that route and sends the bus straight out. There are ten designs, each with its own figures: the KMB double-decker, the Citybus express, the NWFB double-decker, the KMB and CMB classics (cheap, small, slow), the KMB cream-and-red, the CMB air-cons in white and in cream, the Long Win Airbus (the fastest) and the NWFB new double-decker (the most riders); two of them come in two liveries. The company's buses now wear their own design on the road, with its capacity and speed and head and tail lamps at night; no bus lights interior tubes any more, and the bus inspector names the design. 6.4.1 reshapes the designs that looked thin and long on the road (the KMB cream-and-red, the NWFB double-decker, the Long Win Airbus and both CMB air-cons) to the KMB double-decker's length, width and height.
 
@@ -27,6 +27,8 @@ Buying buses works like OpenTTD now, and you choose them by looking at them. The
 6.4.7 lines a light rail pair's two cars up straight along the track in every design, and a pair reversing at a terminus now crosses to the other track together instead of one car on each track.
 
 6.4.8 lets metro lines on the track - on the ground, on a viaduct or in a tunnel - run off the map: where the track reaches the map's edge, a small icon in Transport Mode, like a bus stop sign, carries the nearest line out there with one click, and its trains fade out at the edge. The website's game box now turns in 3D.
+
+6.4.9 adds Settings > Buildings: shown as usual, see-through, or hidden with each lot left in its zone colour (grey where there is no zone), so the roads, stations and trains behind them can be seen. Parks and sports grounds go see-through too; bus depots, the airport and the ports stay as drawn. Hiding the buildings draws less than showing them.
 
 ## New in v6.3.3 — 【香蕉你個芭樂】 / 【Banana Your Guava】
 

@@ -1,6 +1,6 @@
-# 香城模擬器 (Heung Shing Simulator) v6.4.10 — 【上車】
+# 香城模擬器 (Heung Shing Simulator) v6.4.11 — 【上車】
 
-香城模擬器 (Heung Shing Simulator) v6.4.10 — 【上車】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
+香城模擬器 (Heung Shing Simulator) v6.4.11 — 【上車】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
 
 Website and downloads: https://nortonyuen-oss.github.io/heung_shing_simulator/
 
@@ -10,7 +10,7 @@ post or reply. Website messages are tracked with the `website-feedback` issue la
 
 ![The Heung Shing skyline at night, zoomed out: dense lights, the airport and the harbour](docs/assets/gameplay/nightSkyline.webp)
 
-## New in v6.4.10 — 【上車】 / 【All Aboard】
+## New in v6.4.11 — 【上車】 / 【All Aboard】
 
 Buying buses works like OpenTTD now, and you choose them by looking at them. The depot's Buy tab is a list with a picture of every design; the one you pick shows large (click it to turn the bus round) with its price, capacity, top speed, riders a month, running cost and body, sorted as you like. A route's "+ Bus…" opens the same list for that route and sends the bus straight out. There are ten designs, each with its own figures: the KMB double-decker, the Citybus express, the NWFB double-decker, the KMB and CMB classics (cheap, small, slow), the KMB cream-and-red, the CMB air-cons in white and in cream, the Long Win Airbus (the fastest) and the NWFB new double-decker (the most riders); two of them come in two liveries. The company's buses now wear their own design on the road, with its capacity and speed and head and tail lamps at night; no bus lights interior tubes any more, and the bus inspector names the design. 6.4.1 reshapes the designs that looked thin and long on the road (the KMB cream-and-red, the NWFB double-decker, the Long Win Airbus and both CMB air-cons) to the KMB double-decker's length, width and height.
 
@@ -31,6 +31,8 @@ Buying buses works like OpenTTD now, and you choose them by looking at them. The
 6.4.9 adds Settings > Buildings: shown as usual, see-through, or hidden with each lot left in its zone colour (grey where there is no zone), so the roads, stations and trains behind them can be seen. Parks and sports grounds go see-through too; bus depots, the airport and the ports stay as drawn. Hiding the buildings draws less than showing them.
 
 6.4.10 lets the tram and the light rail run off the map too: where their track reaches the map's edge, an icon of their own (a tram in green, a light rail car in orange) carries the nearest line out there with one click. The far stop has riders coming in from that district and going out to it, the cars fade out at the edge and come back, and the line's card picks the district. A line already off the map one way can now be taken off another (extend it, click the other exit's icon and confirm) instead of having to be deleted and redrawn, and an extended line leaves by its end nearer the exit.
+
+6.4.11 tidies the power lines and runs smoother. Once buildings stand beside it, line laid in a town comes down where the buildings and roads carry the power anyway (nothing loses power; line across open land stays), so a city laid all over with line, roads and all, no longer sits under a haze of wires; a line over a road grid no longer wires every pylon to every other. The street traffic, the metro's exit icons, its trains and the drawing order of moving things take about half the time a frame they did, most of all in transport mode with metro lines to the edge.
 
 ## New in v6.3.3 — 【香蕉你個芭樂】 / 【Banana Your Guava】
 

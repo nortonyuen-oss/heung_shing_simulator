@@ -1,3 +1,34 @@
+# Heung Shing Simulator v6.4.11 — 【上車】
+
+- 廣東話／台灣中文：【上車】
+- English: 【All Aboard】
+- 日本語：【ご乗車ください】
+
+## 電線：起咗樓就執走
+
+- **起咗樓嘅地方，電線自動拆**：樓宇同馬路本身會傳電，所以市區入面（貼住樓、喺馬路上、喺已劃分區嘅地）用唔著嘅電線會自己拆走。拆之前會確保冇任何樓宇或者分區會冇電；郊外嘅電線，同埋電線入市區、入電廠嗰一格，照舊保留。讀舊存檔都會執一次。
+- **成個城鋪滿電線唔再變一團白霧**：之前喺馬路上都鋪咗電線，電塔企唔到馬路，啲電線就經成個路網駁去每一座電塔。而家一段電線最多跨 12 格（例如過海），亦唔會兜過幾個路口。
+- 多謝 Threads 玩家回報。
+
+## 效能：iPad 同大城市順咗
+
+- 路面交通每秒重新計晒成個畫面嘅路，而家記住，路網改咗先重新計，交通部分用嘅時間少咗七成。
+- 運輸模式下，地鐵出區 icon 每秒為每個出區口、每條綫搵幾次路，地鐵綫多嘅城市好重；而家記住結果，搵路亦快咗十倍。
+- 街上多車嘅時候，排畫面前後次序快咗幾倍；地鐵列車每卡車每格唔使再查圖檔資料。
+- 測試城市每格嘅遊戲運算時間大約減半。
+
+**台灣中文：** 電線：蓋了樓的地方，電線會自動拆掉。建築和道路本身會傳電，所以市區裡（貼著建築、在道路上、在已劃分區的地）用不到的電線會自己拆走。拆之前會確保沒有任何建築或分區斷電；郊外的電線，以及電線進入市區、進入電廠的那一格，照樣保留。讀取舊存檔也會整理一次。整座城市鋪滿電線也不會再變成一團白霧：之前連道路上都鋪了電線，電塔不能立在道路上，電線就經整個路網接到每一座電塔；現在一段電線最多跨 12 格（例如跨海），也不會繞過好幾個路口。感謝 Threads 玩家回報。效能：iPad 和大城市順暢多了。路面交通原本每秒都重新計算整個畫面的道路，現在會記住，路網改了才重算，交通部分花的時間少了七成。運輸模式下，地鐵出區圖示每秒為每個出區口、每條路線找好幾次路，地鐵線多的城市很吃力；現在會記住結果，找路也快了十倍。街上車多的時候，排列畫面前後順序快了好幾倍；地鐵列車每節車廂每格不用再查圖檔資料。測試城市每格的遊戲運算時間大約減半。
+
+**English:** Power lines: once buildings stand beside it, line in a town (touching a building, over a road, on zoned land) comes down where the buildings and roads carry the power anyway - buildings and roads conduct. Nothing that had power loses it; line across open land, and the tile where a line enters the town or the plant, stays. An old save tidies itself as it loads. A city laid all over with line no longer sits under a white haze: line laid over the roads too left the pylons nowhere to stand, and the wires ran through the road grid from every pylon to every other; a span now crosses no more than 12 tiles (a strait) and no more than one junction. Thanks to the player on Threads who reported it. Performance, for the iPad and big cities: the street traffic worked out every visible road again four times a second and now keeps them until the roads change (70% less time); in transport mode the metro's exit icons searched the track from both ends of every line to every exit several times a second, and now keep their answer, the search itself ten times faster; the drawing order of moving things is several times quicker on a busy street, and the metro's cars no longer look up their pictures every frame. On the test cities the game's own time a frame is about halved.
+
+**日本語:** 送電線：建物が建った場所では、送電線が自動で撤去されます。建物と道路はそれ自体が電気を通すので、市街地（建物に接する、道路上、ゾーン指定済みの土地）で不要になった送電線は自動で取り除かれます。撤去しても電気が止まる建物やゾーンが出ないことを確かめてから外します。郊外の送電線と、市街地や発電所へ入る1マスはそのまま残ります。古いセーブを読み込んだときにも整理されます。街じゅうに送電線を敷いても白いもやのようになりません。以前は道路の上にも送電線を敷くと鉄塔が立てず、電線が道路網を通ってすべての鉄塔どうしをつないでいました。今は1径間が最大12マス（海峡など）、交差点は1か所までです。Threads で報告してくれたプレイヤーに感謝します。パフォーマンス：iPad と大きな街が軽くなりました。道路の交通は画面内の道路を毎秒何度も計算し直していましたが、道路が変わるまで結果を保持するようになり、交通の処理時間は7割減りました。交通モードでは地下鉄の区外アイコンが、すべての出口とすべての路線について毎秒何度も経路を探していたため重くなっていましたが、結果を保持し、経路探索も10倍速くなりました。車の多い通りでの描画順の並べ替えも数倍速くなり、地下鉄の各車両が毎フレーム画像情報を調べることもなくなりました。テスト用の街では1フレームあたりのゲーム処理時間がおよそ半分になりました。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.4.10 — 【上車】
 
 - 廣東話／台灣中文：【上車】

@@ -100,7 +100,7 @@ function tramWorld() {
   lay({ row: 8, col: 12 }, { row: 0, col: 12 });
   const stopAt = (id, row, col) => { const s = { id, row, col, axis: 'ns', band: false, name: id, waitingByLine: {} }; state.stops.push(s); return s; };
   stopAt('s0', 12, 5); stopAt('s1', 9, 5); stopAt('s2', 5, 5); stopAt('s3', 5, 12);
-  return { context, state, company, toasts };
+  return { context, state, company, toasts, lay, mapData, ROAD };
 }
 
 test('a tram line carried on off the map: the far stop out there, its trams out, calling, turning and back', () => {
@@ -207,6 +207,36 @@ test('a tram line out from a single stop, and one whose way out is cut runs with
   assert.equal(cut.offMap, false);
   same(cut.stops.map((s) => s.id), ['s1', 's2']);
   assert.equal(context.getTramLineRoute(single, state).offMap, true, 'the other line still goes out');
+});
+
+test('延長 then an exit\'s icon: out by the nearer end, and a line off the map one way moved to another', () => {
+  const { context, state, lay, mapData, ROAD } = tramWorld();
+  // column 5's road and track on to the south edge too
+  for (let r = 15; r < 20; r++) mapData[r][5] = ROAD;
+  lay({ row: 14, col: 5 }, { row: 19, col: 5 });
+  state.tracks = { ...state.tracks };
+  const exits = context.getStreetRailExits('tram');
+  const north = exits.find((e) => e.col === 5 && e.side === 'n'), south = exits.find((e) => e.side === 's');
+  assert.ok(north && south, JSON.stringify(exits));
+  // a line drawn s2 (row 5) to s1 (row 9), then 延長 from its last stop: the north exit is nearer its
+  // first - turned round, not run back through itself
+  context.handleTramLineClick(null, 5, 5); context.handleTramLineClick(null, 9, 5); context.handleTramLineClick(null, 9, 5);
+  const line = state.lines[0];
+  vm.runInContext(`tramLineDraft = { lineId: '${line.id}' }`, context);
+  const plan = context.getStreetRailExitPlan('tram', north);
+  same([plan.kind, plan.reverse], ['draft', true]);
+  assert.equal(context.connectStreetRailLineAtExit('tram', north), true);
+  same(line.stopIds, ['s1', 's2']);
+  assert.equal(line.offMap.side, 'n');
+  // 延長 on it (from its first stop), then the south exit's icon: its far end moved there
+  context.handleTramLineClick(null, 9, 5);
+  assert.equal(context.getStreetRailMode('tram').getDraft().prepend, true);
+  const move = context.getStreetRailExitPlan('tram', south);
+  same([move.kind, move.reverse], ['move', true]);
+  assert.equal(context.connectStreetRailLineAtExit('tram', south), true);
+  same([line.stopIds, line.offMap.side], [['s2', 's1'], 's']);
+  assert.equal(context.getTramLineRoute(line, state).offMap, true);
+  assert.equal(context.getStreetRailExitPlan('tram', north).kind, 'move', 'and back again, nothing being drawn');
 });
 
 // ── The light rail's way (its route finder on its own geometry) ─────────────────────────────────────

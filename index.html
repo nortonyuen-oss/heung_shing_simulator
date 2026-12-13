@@ -2820,19 +2820,19 @@
     #metro-exit-signs[hidden], body:not(.transport-mode) #metro-exit-signs { display:none; }
     /* 撳得: white with the MTR's red; off the map already: the line's colour (set inline); nothing to join: grey */
     .metro-exit-sign { position:absolute; top:0; left:0; --metro-exit-bg:#b8282a; --metro-exit-fg:#fff; --metro-exit-edge:#fff; }
-    .metro-exit-sign:is([data-state="line"], [data-state="draft"]) { --metro-exit-bg:#fff; --metro-exit-fg:#b8282a; --metro-exit-edge:#b8282a; }
+    .metro-exit-sign:is([data-state="line"], [data-state="draft"], [data-state="move"]) { --metro-exit-bg:#fff; --metro-exit-fg:#b8282a; --metro-exit-edge:#b8282a; }
     .metro-exit-sign[data-state="none"] { --metro-exit-bg:#59615e; }
     /* the tram's in its green, the light rail's in its orange (street-rail-off-map.js) */
     .metro-exit-sign[data-mode="tram"] { --metro-exit-bg:#1f5b3c; }
-    .metro-exit-sign[data-mode="tram"]:is([data-state="line"], [data-state="draft"]) { --metro-exit-bg:#fff; --metro-exit-fg:#1f5b3c; --metro-exit-edge:#1f5b3c; }
+    .metro-exit-sign[data-mode="tram"]:is([data-state="line"], [data-state="draft"], [data-state="move"]) { --metro-exit-bg:#fff; --metro-exit-fg:#1f5b3c; --metro-exit-edge:#1f5b3c; }
     .metro-exit-sign[data-mode="lightRail"] { --metro-exit-bg:#c0601c; }
-    .metro-exit-sign[data-mode="lightRail"]:is([data-state="line"], [data-state="draft"]) { --metro-exit-bg:#fff; --metro-exit-fg:#c0601c; --metro-exit-edge:#c0601c; }
+    .metro-exit-sign[data-mode="lightRail"]:is([data-state="line"], [data-state="draft"], [data-state="move"]) { --metro-exit-bg:#fff; --metro-exit-fg:#c0601c; --metro-exit-edge:#c0601c; }
     .metro-exit-sign[data-mode][data-state="none"] { --metro-exit-bg:#59615e; }
     .metro-exit-sign:hover, .metro-exit-sign:focus-within { z-index:2; }
     .metro-exit-sign-button { display:flex; align-items:center; gap:3px; height:24px; box-sizing:border-box; padding:0 8px 0 3px; margin:0; border:1.5px solid var(--metro-exit-edge); border-radius:12px; background:var(--metro-exit-bg); color:var(--metro-exit-fg); font:bold 11px/1 "PingFang TC","Microsoft JhengHei","Noto Sans TC",Arial,sans-serif; text-shadow:0 1px 1px #0009; white-space:nowrap; cursor:pointer; pointer-events:auto; touch-action:manipulation; -webkit-tap-highlight-color:transparent; box-shadow:0 2px 3px #0008; }
     .metro-exit-sign-button svg { flex:0 0 20px; width:20px; height:20px; display:block; filter:drop-shadow(0 1px 1px #0007); }
-    .metro-exit-sign:is([data-state="line"], [data-state="draft"]) .metro-exit-sign-button { text-shadow:none; }
-    .metro-exit-sign:is([data-state="line"], [data-state="draft"]) .metro-exit-sign-button svg { filter:none; }
+    .metro-exit-sign:is([data-state="line"], [data-state="draft"], [data-state="move"]) .metro-exit-sign-button { text-shadow:none; }
+    .metro-exit-sign:is([data-state="line"], [data-state="draft"], [data-state="move"]) .metro-exit-sign-button svg { filter:none; }
     .metro-exit-sign-button:hover, .metro-exit-sign-button:focus-visible { outline:2px solid #fff0a6; outline-offset:2px; }
     .metro-exit-sign[data-state="draft"] .metro-exit-sign-button { animation:metro-exit-pulse 1.2s ease-in-out infinite; }
     @keyframes metro-exit-pulse { 50% { box-shadow:0 0 0 4px #ffd54f, 0 2px 3px #0008; } }

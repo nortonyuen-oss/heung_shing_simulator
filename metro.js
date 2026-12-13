@@ -728,9 +728,14 @@ function addMetroOffMapEnd(exit, draftLine, pending, say) {
 
 // ── 出區口 icon (metro-exit-signs.js, §15) ─────────────────────────────────────────
 // What a click on the icon at an edge tile the track leaves by would do: the line already off the
-// map there; else the line it would carry on (one being drawn from a station on the track, else the
-// line on the track whose end is nearest along it - either end, turned round so it runs off the map
-// last), with the leg's cost; else nothing to carry on. Pure but for the state and the names.
+// map there ('open'); else the line it would carry on - the one being drawn or extended ('draft'),
+// else a finished line on the track ('line') - from whichever of its ends is nearer along the track
+// (turned round so it runs off the map last), with the leg's cost; else a line already off the map
+// elsewhere, its far end moved here ('move'); else nothing to carry on ('none'). Pure but for the
+// state and the names.
+// (Norton 2026-12-13, a player's 地鐵: 我要刪除路線後，再重新開線咁逐個站才可點區外，唔可以就咁揀延長 -
+// a line already off the map one way could not be taken off another: 延長 then the icon said no line
+// reached it. And a line extended from its far end ran back through itself to go out.)
 function getMetroExitPlan(exit, state = getMetroState()) {
   const destination = typeof getRegionDestinations === 'function' ? getRegionDestinations()[exit.side]?.[0]?.id || 'generic' : 'generic';
   const offMap = { side: exit.side, row: exit.row, col: exit.col, destination };
@@ -740,19 +745,37 @@ function getMetroExitPlan(exit, state = getMetroState()) {
   const legTiles = getMetroOffMapLegTiles(offMap);
   const cost = Math.round(legTiles * getMetroOffMapTrackCostPerTile(exit, state));
   const reach = (station) => (station?.surface && typeof findSurfacePathOffMap === 'function' ? findSurfacePathOffMap(state.tracks, station, exit, 1) : null);
-  const draftLine = metroLineDraft?.lineId ? state.lines.find((l) => l.id === metroLineDraft.lineId) : null;
-  const pending = metroLineDraft?.firstStationId && !draftLine ? getMetroStationById(metroLineDraft.firstStationId, state) : null;
-  if ((draftLine?.surface && !draftLine.offMap && !metroLineDraft?.prepend) || pending?.surface) {
-    const last = draftLine ? getMetroStationById(draftLine.stationIds.at(-1), state) : pending;
-    if (reach(last)) return { kind: 'draft', line: draftLine, station: last, place, cost };
-  }
-  let best = null;
-  state.lines.filter((l) => l.surface && !l.offMap).forEach((line) => {
+  // a line's end nearer the exit along the track: its last station's, or its first's (turned round)
+  const nearestEnd = (line) => {
+    if (!line.surface) return null;
     const stations = getMetroLineStations(line, state);
+    let best = null;
     [[stations.at(-1), false], [stations[0], true]].forEach(([station, reverse]) => {
       const path = reach(station);
-      if (path && (!best || path.length < best.steps)) best = { kind: 'line', line, station, reverse, steps: path.length, place, cost };
+      if (path && (!best || path.length < best.steps)) best = { station, reverse, steps: path.length };
     });
+    return best;
+  };
+  const draftLine = metroLineDraft?.lineId ? state.lines.find((l) => l.id === metroLineDraft.lineId) : null;
+  const pending = metroLineDraft?.firstStationId && !draftLine ? getMetroStationById(metroLineDraft.firstStationId, state) : null;
+  if (pending?.surface && reach(pending)) return { kind: 'draft', line: null, station: pending, place, cost };
+  if (draftLine) {
+    const end = nearestEnd(draftLine);
+    if (end) {
+      return draftLine.offMap
+        ? { kind: 'move', line: draftLine, station: end.station, reverse: end.reverse, place, cost }
+        : { kind: 'draft', line: draftLine, station: end.station, reverse: end.reverse, place, cost };
+    }
+  }
+  let best = null;
+  state.lines.filter((l) => l !== draftLine && !l.offMap).forEach((line) => {
+    const end = nearestEnd(line);
+    if (end && (!best || end.steps < best.steps)) best = { kind: 'line', line, station: end.station, reverse: end.reverse, steps: end.steps, place, cost };
+  });
+  if (best) return best;
+  state.lines.filter((l) => l !== draftLine && l.offMap).forEach((line) => {
+    const end = nearestEnd(line);
+    if (end && (!best || end.steps < best.steps)) best = { kind: 'move', line, station: end.station, reverse: end.reverse, steps: end.steps, place, cost };
   });
   return best || { kind: 'none', place, cost };
 }
@@ -769,22 +792,29 @@ function connectMetroLineAtExit(exit) {
   if (plan.kind === 'none') {
     return say('metro.exit.noLine', '未有地鐵綫駁到呢個出區口：起地面、高架或者地底站，用路軌駁到呢格，開好條綫再撳呢個 icon。', {}, 'warning');
   }
-  if (plan.kind === 'draft') {
-    const draftLine = metroLineDraft?.lineId ? state.lines.find((l) => l.id === metroLineDraft.lineId) : null;
-    return addMetroOffMapEnd(exit, draftLine, draftLine ? null : plan.station, say);
-  }
-  // a finished line on the track: carry it on from its end nearest the exit
+  if (plan.kind === 'draft' && !plan.line) return addMetroOffMapEnd(exit, null, plan.station, say);
   const line = plan.line;
-  if (plan.reverse) {
-    line.stationIds.reverse();
-    metroNetworkRevision += 1;
+  // a line off the map one way, taken off this way instead: asked first (the leg out there is given up)
+  const old = plan.kind === 'move' ? line.offMap : null;
+  if (old) {
+    const confirm = typeof window !== 'undefined' && typeof window.confirm === 'function' ? window.confirm.bind(window) : () => true;
+    const district = (end) => (typeof getRegionDestinationName === 'function' ? getRegionDestinationName(end.destination) : end.destination);
+    if (!confirm(metroT('metro.exit.confirmMove', '「{line}」而家開去{from}。改由呢度開出區外，去{place}？（區外路軌 ${cost}）',
+      { line: line.name, from: district(old), place: district({ destination: typeof getRegionDestinations === 'function' ? getRegionDestinations()[exit.side]?.[0]?.id || 'generic' : 'generic' }),
+        cost: Number(plan.cost || 0).toLocaleString() }))) return false;
+    delete line.offMap;
   }
+  // carried on from its end nearer the exit (the line turned round if that is its first)
+  const draftBefore = metroLineDraft;
+  if (plan.reverse) { line.stationIds.reverse(); metroNetworkRevision += 1; }
   metroLineDraft = { lineId: line.id };
   const done = addMetroOffMapEnd(exit, line, null, say);
   if (!done) {
     // (not carried on: the line as it was)
-    if (plan.reverse) { line.stationIds.reverse(); metroNetworkRevision += 1; }
-    metroLineDraft = null;
+    if (plan.reverse) line.stationIds.reverse();
+    if (old) line.offMap = old;
+    metroNetworkRevision += 1;
+    metroLineDraft = plan.kind === 'draft' ? draftBefore : null;
   }
   return done;
 }

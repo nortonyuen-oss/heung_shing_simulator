@@ -672,6 +672,44 @@ test('drawing a line on the track: a click at the exit ends it off the map; no t
   assert.match(ev('toasts.at(-1)[0]'), /metro\.exit\.noLine/);
 });
 
+// Norton 2026-12-13, a player's 地鐵: 我要刪除路線後，再重新開線咁逐個站才可點區外，唔可以就咁揀延長 - 延長 on
+// a line already off the map one way, then another exit's icon, said no metro line reached it.
+test('延長 then an exit\'s icon: the line runs out by its nearer end; one already off the map one way is moved', () => {
+  const c = loadMetroTrackExitWorld();
+  const ev = (code) => vm.runInContext(code, c);
+  // the track runs off both the north and the south edge; the line 地面二 (row 15) - 地面一 (row 30)
+  ev(`metro.tracks = addRailPathBits({}, railDragPath({ row: 0, col: 10 }, { row: 63, col: 10 })); metroTrackRevision += 1;`);
+  const north = "{ row: 0, col: 10, side: 'n' }", south = "{ row: 63, col: 10, side: 's' }";
+  // 延長 (the card's: from its last station): the north exit is nearer its first - turned round, not
+  // run back through itself to go out
+  ev("metroLineDraft = { lineId: 'line-1' }");
+  const plan = ev(`getMetroExitPlan(${north})`);
+  assert.deepEqual([plan.kind, plan.reverse], ['draft', true]);
+  assert.equal(ev(`connectMetroLineAtExit(${north})`), true);
+  assert.deepEqual([...ev('metro.lines[0].stationIds')], ['g1', 'g2'], 'out past 地面二, the end nearer the exit');
+  assert.equal(ev('metro.lines[0].offMap.side'), 'n');
+
+  // 延長 on the line now off the map (from its first station), then the south exit's icon: moved there
+  ev("metroLineDraft = { lineId: 'line-1', prepend: true }");
+  assert.deepEqual([ev(`getMetroExitPlan(${south}).kind`), ev(`getMetroExitPlan(${south}).reverse`)], ['move', true]);
+  assert.match(ev(`getMetroExitPlan(${south}).line.name`), /荃灣綫/);
+  // (asked first: declined, nothing changes)
+  ev('var window = { confirm: () => false }');
+  assert.equal(ev(`connectMetroLineAtExit(${south})`), false);
+  assert.equal(ev('metro.lines[0].offMap.side'), 'n');
+  ev('window.confirm = (text) => { asked = text; return true; }; var asked = ""');
+  const cash = ev('transport.company.cash');
+  assert.equal(ev(`connectMetroLineAtExit(${south})`), true);
+  assert.match(ev('asked'), /metro\.exit\.confirmMove.*荃灣綫.*中環/);
+  const line = ev('metro.lines[0]');
+  assert.deepEqual([[...line.stationIds], line.offMap.side, line.offMap.row], [['g2', 'g1'], 's', 63], 'out past 地面一 now');
+  assert.equal(cash - ev('transport.company.cash'), 12 * ev('METRO_RAIL.costPerTile'), 'the new leg paid');
+  assert.equal(ev('metroLineDraft'), null);
+  assert.equal(ev(`getMetroExitPlan(${south}).kind`), 'open');
+  // with nothing being drawn, the north icon offers to move it back
+  assert.equal(ev(`getMetroExitPlan(${north}).kind`), 'move');
+});
+
 test('trains call at the far end: riders off and on out there, paid by the tile, counted for the month', () => {
   const c = loadMetroOffMapWorld();
   const ev = (code) => vm.runInContext(code, c);

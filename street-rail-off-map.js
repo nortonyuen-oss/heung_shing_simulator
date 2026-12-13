@@ -281,9 +281,10 @@ function streetRailExitMatches(offMap, exit) {
 }
 
 // What a click on an exit's icon would do: the line already off the map there ('open'); else the line
-// it carries on - the one being drawn, if its end reaches the exit along the track ('draft'), else the
-// finished line whose end nearest along the track does, turned round if its first end is the one
-// ('line') - with the leg's cost; else nothing ('none').
+// it carries on - the one being drawn or extended ('draft'), else a finished line ('line') - from
+// whichever of its ends is nearer along the track (turned round if that is its first), with the leg's
+// cost; else a line already off the map elsewhere, its far end moved here ('move'); else nothing
+// ('none'). (As the metro's, metro.js getMetroExitPlan.)
 function getStreetRailExitPlan(mode, exit) {
   const m = getStreetRailMode(mode);
   const offMap = streetRailOffMapFor(exit);
@@ -298,20 +299,32 @@ function getStreetRailExitPlan(mode, exit) {
   const draftLine = draft?.lineId ? state.lines.find((l) => l.id === draft.lineId) : null;
   const pending = draft?.firstStationId && !draftLine ? m.stop(draft.firstStationId, state) : null;
   const stopsOf = (line) => m.ids(line).map((id) => m.stop(id, state)).filter(Boolean);
-  if (draftLine && !draftLine.offMap && !draft.prepend) {
-    if (m.reaches(stopsOf(draftLine), offMap)) return { kind: 'draft', line: draftLine, place, cost };
-  } else if (pending && m.reaches([pending], offMap)) {
-    return { kind: 'draft', line: null, station: pending, place, cost };
-  }
-  let best = null;
-  state.lines.filter((l) => !l.offMap).forEach((line) => {
+  // a line's end nearer the exit along the track (the whole line running out there from it)
+  const nearestEnd = (line) => {
     const stops = stopsOf(line);
+    let best = null;
     [[stops, false], [stops.slice().reverse(), true]].forEach(([order, reverse]) => {
       if (!order.length || !m.reaches(order, offMap)) return;
-      // (the nearer end: the shorter way from its last stop out there and back)
-      const out = m.reaches([order.at(-1)], offMap)?.length ?? Infinity;
-      if (!best || out < best.length) best = { kind: 'line', line, reverse, length: out, place, cost };
+      // (the shorter way from that end out there and back)
+      const length = m.reaches([order.at(-1)], offMap)?.length ?? Infinity;
+      if (!best || length < best.length) best = { reverse, length };
     });
+    return best;
+  };
+  if (pending && m.reaches([pending], offMap)) return { kind: 'draft', line: null, station: pending, place, cost };
+  if (draftLine) {
+    const end = nearestEnd(draftLine);
+    if (end) return { kind: draftLine.offMap ? 'move' : 'draft', line: draftLine, reverse: end.reverse, place, cost };
+  }
+  let best = null;
+  state.lines.filter((l) => l !== draftLine && !l.offMap).forEach((line) => {
+    const end = nearestEnd(line);
+    if (end && (!best || end.length < best.length)) best = { kind: 'line', line, reverse: end.reverse, length: end.length, place, cost };
+  });
+  if (best) return best;
+  state.lines.filter((l) => l !== draftLine && l.offMap).forEach((line) => {
+    const end = nearestEnd(line);
+    if (end && (!best || end.length < best.length)) best = { kind: 'move', line, reverse: end.reverse, length: end.length, place, cost };
   });
   return best || { kind: 'none', place, cost };
 }
@@ -369,22 +382,29 @@ function connectStreetRailLineAtExit(mode, exit) {
     return streetRailSay(m, 'streetRail.exit.alreadyOpen', '「{line}」已經由呢度開出區外：{place}。目的地可以喺路線表改。', { line: plan.line.name, place });
   }
   if (plan.kind === 'none') return streetRailSay(m, m.words.noLine[0], m.words.noLine[1], {}, 'warning');
-  const state = m.state();
-  if (plan.kind === 'draft') {
-    const draft = m.getDraft();
-    const draftLine = draft?.lineId ? state.lines.find((l) => l.id === draft.lineId) : null;
-    return addStreetRailOffMapEnd(mode, exit, draftLine, draftLine ? null : plan.station);
-  }
-  // a finished line: carried on from its end nearest the exit
+  if (plan.kind === 'draft' && !plan.line) return addStreetRailOffMapEnd(mode, exit, null, plan.station);
   const line = plan.line;
+  // a line off the map one way, taken off this way instead: asked first (the leg out there is given up)
+  const old = plan.kind === 'move' ? line.offMap : null;
+  if (old) {
+    const confirm = typeof window !== 'undefined' && typeof window.confirm === 'function' ? window.confirm.bind(window) : () => true;
+    const offMap = streetRailOffMapFor(exit);
+    if (!confirm(streetRailT('metro.exit.confirmMove', '「{line}」而家開去{from}。改由呢度開出區外，去{place}？（區外路軌 ${cost}）',
+      { line: line.name, from: getStreetRailOffMapPlace(old), place: getStreetRailOffMapPlace(offMap), cost: Number(plan.cost || 0).toLocaleString() }))) return false;
+    delete line.offMap;
+  }
+  // carried on from its end nearer the exit (the line turned round if that is its first)
+  const draftBefore = m.getDraft();
   const ids = m.ids(line);
   if (plan.reverse) { ids.reverse(); m.changed(); }
-  m.setDraft({ lineId: line.id });
+  m.setDraft({ lineId: line.id, ...(draftBefore?.numbering && draftBefore.lineId === line.id ? { numbering: true } : {}) });
   const done = addStreetRailOffMapEnd(mode, exit, line, null);
   if (!done) {
     // (not carried on: the line as it was)
-    if (plan.reverse) { ids.reverse(); m.changed(); }
-    m.setDraft(null);
+    if (plan.reverse) ids.reverse();
+    if (old) line.offMap = old;
+    m.changed();
+    m.setDraft(plan.kind === 'draft' ? draftBefore : null);
   }
   return done;
 }
@@ -419,6 +439,7 @@ function buildStreetRailExitSignSites(mode, m) {
       open: () => streetRailT('metro.exit.titleOpen', '「{line}」由呢度開出區外：{place}', vars),
       draft: () => streetRailT('metro.exit.titleDraft', '撳一下：畫緊嘅綫開出區外，{place}（區外路軌 ${cost}）', vars),
       line: () => streetRailT('metro.exit.titleLine', '撳一下：「{line}」開出區外，{place}（區外路軌 ${cost}）', vars),
+      move: () => streetRailT('metro.exit.titleMove', '撳一下：「{line}」改由呢度開出區外，{place}（區外路軌 ${cost}）', vars),
       none: () => streetRailT(m.words.titleNone[0], m.words.titleNone[1], vars),
     }[plan.kind]();
     return {

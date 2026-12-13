@@ -81,6 +81,7 @@ function listMetroOnlyExitSignSites() {
       open: () => metroExitSignText('metro.exit.titleOpen', '「{line}」由呢度開出區外：{place}', vars),
       draft: () => metroExitSignText('metro.exit.titleDraft', '撳一下：畫緊嘅綫開出區外，{place}（區外路軌 ${cost}）', vars),
       line: () => metroExitSignText('metro.exit.titleLine', '撳一下：「{line}」開出區外，{place}（區外路軌 ${cost}）', vars),
+      move: () => metroExitSignText('metro.exit.titleMove', '撳一下：「{line}」改由呢度開出區外，{place}（區外路軌 ${cost}）', vars),
       none: () => metroExitSignText('metro.exit.titleNone', '出區口：{place}。用路軌將地鐵站駁到呢度，再撳呢個 icon。', vars),
     }[plan.kind]();
     return {

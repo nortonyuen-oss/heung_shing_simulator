@@ -1,3 +1,35 @@
+# Heung Shing Simulator v6.4.10 — 【上車】
+
+- 廣東話／台灣中文：【上車】
+- English: 【All Aboard】
+- 日本語：【ご乗車ください】
+
+## 新功能：電車、輕鐵出區
+
+- **電車、輕鐵都可以出區**：路軌起到地圖邊，嗰格會出個細 icon（電車綠色、輕鐵橙色，地鐵照舊紅色）。撳一下，沿路軌最近嗰條綫就開出區外；畫緊綫時撳都得，揀咗第一個站再撳就開一條直接出區嘅綫。
+- **區外站有人上落**：尾站係「往XX（區外）」，朝早外區人入嚟返工，夜晚區內人返屋企，車費照舊劃一。
+- 電車、輕鐵行到地圖邊淡出，喺區外行一段（每公里 4 格，12 至 60 格），到站掉頭再返嚟。區外嗰段按出區口嗰格嘅路軌收費。
+- **路線表**：列出區外站同候車人數，可以揀目的地，有「區外乘客」；有區外站嘅綫由第一個站延長。出區嗰段路軌拆咗，條綫喺區內掉頭照行。
+- 電車行馬路出區，個 icon 企喺條路嘅綠色「往XX」路牌頂，唔會遮住路牌。
+- 多謝 Threads 玩家回報：之前路軌邊個「往上水」icon 其實係地鐵嘅，輕鐵綫延長唔到。
+
+## 修正：地鐵「延長」之後出區
+
+- 已經開咗出區外嘅地鐵綫，撳「延長」再撳另一個出區口，之前會話「未有地鐵綫駁到呢個出區口」，要刪咗條綫重畫先得。而家會問你係咪改由呢度出區，答應就搬過去（電車、輕鐵都係咁）。
+- 「延長」嘅時候，條綫會由較近出區口嗰頭開出去，唔會兜返轉頭經過自己啲站先出區。
+
+**台灣中文：** 電車和輕鐵也能開往區外了：軌道延伸到地圖邊，那一格會出現小圖示（電車綠色、輕鐵橘色，地鐵照舊紅色）。點一下，沿軌道最近的那條路線就開往區外；畫線時點也可以，選了第一站再點就開一條直接出區的路線。終點站是「往XX（區外）」，早上外區的人進來上班，晚上區內的人回家，車資照舊均一。電車和輕鐵開到地圖邊淡出，在區外行駛一段（每公里 4 格，12 到 60 格），到站迴轉再回來；區外那段依出區口那格的軌道計費。路線表列出區外站和候車人數，可以選目的地，有「區外乘客」；有區外站的路線從第一站延長。出區那段軌道拆掉的話，路線會在區內迴轉照常行駛。電車沿馬路出區時，圖示會立在那條路綠色「往XX」路牌的上方，不會擋住路牌。感謝 Threads 玩家回報：之前軌道邊那個「往上水」圖示其實是地鐵的，所以輕鐵線延長不了。另外修正地鐵「延長」後出區：已經開往區外的地鐵線，按「延長」再點另一個出區口，之前會顯示「還沒有地鐵線接到這個出區口」，要刪掉路線重畫才行；現在會問你是否改從這裡出區，同意就搬過去（電車、輕鐵也一樣）。「延長」時路線會從較近出區口的那一端開出去，不會繞回頭經過自己的車站才出區。
+
+**English:** The tram and the light rail can run off the map now. Where their track reaches the map's edge, a small icon of their own shows on that tile (a tram in green, a light rail car in orange, the metro's still red); one click runs the nearest line on the track off the map, and so does clicking it while drawing a line, or after picking a first stop for a line that goes straight out. The far stop, "To X (off map)", has outsiders riding in to work in the morning and residents coming home in the evening, at the usual flat fare. The cars fade out at the edge, run the leg out there (4 tiles a km, 12 to 60), turn at the far stop and come back; the leg costs by the track at the exit. The line's card lists the far stop and its queue, picks its district and counts the off-map riders; a line off the map is extended from its first stop, and if its track out is pulled up it turns back within the map. On a road out, the tram's icon sits on top of the road's own green "To X" sign instead of covering it. Thanks to the Threads player who found the "To Sheung Shui" icon was the metro's, so their light rail line could not go on. Fixed: a metro line already off the map, extended and then given another exit's icon, said no metro line reached it, and only deleting and redrawing the line got round it; now it asks whether to take the line off the map there instead, and moves it (the tram and the light rail too). An extended line also runs out from its end nearer the exit rather than back through its own stations.
+
+**日本語:** トラムと軽鉄も区外へ延伸できるようになりました。線路がマップの端に届くと、そのマスに専用の小さなアイコン（トラムは緑、軽鉄は橙、地下鉄は従来どおり赤）が出ます。クリックすると線路でいちばん近い路線が区外へ延伸し、路線を描いている途中や、最初の駅を選んだ後でも使えます（最初から区外へ向かう路線になります）。終点「〇〇方面（区外）」では朝は区外から通勤客が入り、夜は区内の住民が帰ってきます。運賃は従来どおり均一です。車両はマップの端で薄れて消え、区外の区間（1 km あたり4マス、12〜60マス）を走って終点で折り返し、戻ってきます。区外の区間は出口のマスの線路で費用が決まります。路線一覧には区外の駅と待ち人数、行き先の選択、区外の乗客数が表示され、区外へ延びる路線は最初の駅側から延長します。区外への線路を撤去すると、路線は区内で折り返して運行を続けます。道路から区外へ出るトラムのアイコンは、道路の緑の「〇〇方面」標識の上に表示され、標識を隠しません。Threads で報告してくれたプレイヤーに感謝します：線路の端の「上水方面」アイコンは地下鉄用だったため、軽鉄の路線を延ばせませんでした。また、すでに区外へ延びている地下鉄路線を「延長」して別の出口のアイコンをクリックすると「この出口につながる地下鉄線がまだありません」と表示され、路線を削除して描き直すしかなかった問題を修正しました。ここから区外へ出るよう変更するか確認し、移せるようになりました（トラムと軽鉄も同様）。「延長」した路線は、出口に近い側の端から区外へ出るようになり、自分の駅を通って引き返すことはありません。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.4.9 — 【上車】
 
 - 廣東話／台灣中文：【上車】

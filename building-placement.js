@@ -327,6 +327,8 @@ function placeSpriteBuilding(scene, row, col, key, options = {}) {
     // 起樓在同一地格會拆掉電線桿 (Norton 2026-12-08): the building carries the power on (power-lines.js)
     if (typeof removePowerLineAt === 'function') removePowerLineAt(scene, tileRow, tileCol);
   });
+  // 起左樓就唔要電線 (Norton 2026-12-13): the line beside it too, where the buildings carry the power on
+  if (typeof queuePowerLineTidyAround === 'function') queuePowerLineTidyAround(scene, row, col, footprintCols, footprintRows);
   if (typeof markNightRemoteDarknessDirty === 'function') markNightRemoteDarknessDirty(scene);
   // 建築顯示: see-through or hidden from the start, when the setting says so (building-view.js)
   if (typeof applyBuildingViewOnPlace === 'function') applyBuildingViewOnPlace(scene, building);

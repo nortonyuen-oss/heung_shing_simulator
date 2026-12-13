@@ -180,6 +180,8 @@ function updatePowerGrid(scene) {
   if (!_powerGridDirty) return;
   _powerGridDirty = false;
   if (typeof invalidatePublicMarketState === 'function') invalidatePublicMarketState();
+  // 起左樓就唔要電線: line tiles beside new buildings that carry nothing more come down first (power-lines.js)
+  if (typeof tidyPowerLines === 'function') tidyPowerLines(scene);
 
   // 香港全境: this fires on nearly every edit (markPowerGridDirty), so a full MAP_WIDTH x
   // MAP_HEIGHT sweep here is the same territory-scale freeze the road-decoration rebuilders had

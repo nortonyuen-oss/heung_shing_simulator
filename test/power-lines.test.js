@@ -152,3 +152,83 @@ test('a line crosses water no more than 10 tiles wide, a tower on each shore', (
   // up and down hills: a support stands on the middle of its tile's four corners
   assert.match(source('power-lines.js'), /\(g\.top\.y \+ g\.right\.y \+ g\.bottom\.y \+ g\.left\.y\) \/ 4/);
 });
+
+// 起左樓就唔要電線，執執佢吖 (Norton 2026-12-13): a player's city laid all over with line, roads and all
+test('line laid over a whole road grid: no wire from every support to every other', () => {
+  const N = 24;
+  const tiles = [];
+  const roads = new Set();
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const id = `${r}:${c}`;
+    if (r % 6 === 0 || c % 6 === 0) roads.add(id);
+    if (roads.has(id) || (r + c) % 3 === 0) tiles.push(id);
+  }
+  const layout = planPowerLineLayout(tiles, (r, c) => roads.has(`${r}:${c}`));
+  const length = ({ a, b }) => { const [r1, c1] = a.split(':').map(Number); const [r2, c2] = b.split(':').map(Number); return Math.max(Math.abs(r1 - r2), Math.abs(c1 - c2)); };
+  assert.ok(layout.spans.length < layout.supports.length * 3, `${layout.spans.length} spans for ${layout.supports.length} supports`);
+  assert.ok(layout.spans.every((s) => length(s) <= 6), 'no span runs along the roads past a junction');
+  // across a single road, and across a strait of 10 tiles, still one span
+  assert.deepEqual(spans(planPowerLineLayout(row(3, 4, 6), (r, c) => c === 5)), ['3:4-3:6']);
+  const strait = new Set(row(5, 20, 29));
+  assert.ok(spans(planPowerLineLayout(row(5, 15, 34), (r, c) => strait.has(`${r}:${c}`),
+    { isShore: (r, c) => strait.has(`${r}:${c + 1}`) || strait.has(`${r}:${c - 1}`) })).includes('5:19-5:30'));
+});
+
+test('once buildings stand beside a line, the line there comes down; out across open land it stays', () => {
+  const { planPowerLineTidy } = require('../power-lines.js');
+  // a town: road on row 10, buildings on rows 8-9 cols 10-19, a plant on 2:2; a line laid from the
+  // plant across the fields (col 3, rows 3-7) and then along the town's back, row 7, cols 3-19
+  const world = ({ buildings = [], roads = [], zones = [] } = {}) => {
+    const b = new Set(buildings); const rd = new Set(roads); const z = new Set(zones);
+    return { inside: (r, c) => r >= 0 && c >= 0 && r < 30 && c < 30, building: (r, c) => b.has(`${r}:${c}`),
+      road: (r, c) => rd.has(`${r}:${c}`), zoned: (r, c) => z.has(`${r}:${c}`), emptyZone: (r, c) => z.has(`${r}:${c}`) && !b.has(`${r}:${c}`) };
+  };
+  const town = [...row(8, 10, 19), ...row(9, 10, 19), '2:2', '2:3', '1:2', '1:3'];
+  const line = new Set([...col(3, 3, 6), ...row(7, 3, 19)]);
+  const tidy = (lines, env) => planPowerLineTidy(lines, [...lines], env).sort();
+  // the stretch along the buildings comes down (they touch, and carry the power on); the line over the
+  // fields, the only way in from the plant, stays whole, its end at the town (7:10)
+  const alongTown = row(7, 11, 19).sort();
+  assert.deepEqual(tidy(line, world({ buildings: town, roads: row(10, 0, 29) })), alongTown);
+  // a road from the plant to the town too: the line over the fields is not needed now, but it is open
+  // land, and stays, its first tile at the plant (3:3), its crossing over the road (7:4), its end at the town
+  const gone = tidy(line, world({ buildings: town, roads: [...row(10, 0, 29), ...col(4, 2, 9)] }));
+  assert.deepEqual(gone, alongTown);
+  // line on a road in the town comes down (the road carries the power); over a country road it stays
+  const crossing = new Set(row(20, 2, 6));
+  assert.deepEqual(tidy(crossing, world({ roads: col(4, 15, 25) })), []);
+  const onRoad = new Set(row(10, 10, 19));
+  assert.deepEqual(tidy(onRoad, world({ buildings: town, roads: row(10, 0, 29) })), row(10, 10, 19).sort());
+  // an empty zone tile with only the line beside it keeps it, and so the zone its power
+  const lot = new Set(['12:12', '12:13']);
+  assert.deepEqual(tidy(lot, world({ buildings: ['11:12'], zones: ['13:12', '13:13', '12:14'] })), []);
+  // a line that joins two parts of the town no road joins stays
+  const bridge = new Set(['15:5']);
+  assert.deepEqual(tidy(bridge, world({ buildings: ['15:4', '15:6'] })), []);
+  // line all over a zoned block (rows 21-25, cols 21-25) inside a ring road, a few houses up: what is
+  // left keeps every lot powered (a lot takes power from a conductor beside it), the rest comes down
+  const ring = [...row(20, 20, 26), ...row(26, 20, 26), ...col(20, 21, 25), ...col(26, 21, 25)];
+  const lots = [];
+  for (let r = 21; r <= 25; r++) lots.push(...row(r, 21, 25));
+  const houses = ['21:21', '21:22', '25:25'];
+  const carpet = new Set([...ring, ...lots.filter((id) => !houses.includes(id))]);
+  const env = world({ buildings: houses, roads: ring, zones: lots });
+  const down = new Set(tidy(carpet, env));
+  const conductor = (r, c) => (carpet.has(`${r}:${c}`) && !down.has(`${r}:${c}`)) || env.road(r, c) || env.building(r, c);
+  assert.ok(down.size >= 20, `${down.size} of ${carpet.size} down`);
+  assert.ok(ring.every((id) => down.has(id)), 'off the ring road');
+  for (const id of lots) {
+    const [r, c] = id.split(':').map(Number);
+    assert.ok(conductor(r, c) || [[-1, 0], [1, 0], [0, -1], [0, 1]].some(([dr, dc]) => conductor(r + dr, c + dc)), `${id} keeps its power`);
+  }
+});
+
+test('the game tidies line beside each new building before the grid is worked out', () => {
+  assert.match(source('building-placement.js'), /removePowerLineAt\(scene, tileRow, tileCol\);\n\s*\}\);\n[^\n]*\n\s*if \(typeof queuePowerLineTidyAround === 'function'\) queuePowerLineTidyAround\(scene, row, col, footprintCols, footprintRows\);/);
+  const grid = source('sim-infrastructure.js');
+  const update = grid.slice(grid.indexOf('function updatePowerGrid('));
+  assert.ok(update.indexOf('tidyPowerLines(scene)') > 0 && update.indexOf('tidyPowerLines(scene)') < update.indexOf('powerLineSet.has(nid)'));
+  // a save loads its line before its buildings, which then ask for the tidy
+  const save = source('save.js');
+  assert.ok(save.indexOf("(save.powerLineSet  ?? []).forEach") < save.indexOf('rebuildSceneFromSave(scene, save);'));
+});

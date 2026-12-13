@@ -8,6 +8,8 @@
 //     the next support, so roads and trains run under the line;
 //   - a building put up on a line tile takes that tile out of the line (placeSpriteBuilding), and the
 //     bulldozer takes a line tile down (main.js) - the building carries the power on itself;
+//   - and once buildings stand beside it, the line in the town that carries no more than the buildings
+//     and roads do comes down too (planPowerLineTidy; Norton 2026-12-13: 起左樓就唔要電線啦);
 //   - where a line touches a power plant it runs into it (Norton 2026-12-08: 拉入電廠): one short span
 //     from the support beside the plant to a steel gantry on the plant's edge;
 //   - the pylons carry aircraft warning lights and the wires over the sea, roads and railways marker
@@ -117,21 +119,27 @@ function planPowerLineLayout(tileIds, isBlocked = () => false, options = {}) {
     return { id, row, col, kind, axis: ew > ns ? 'ew' : ns > ew ? 'ns' : (ew ? 'ew' : 'ns'), cross: ew > 0 && ns > 0, component: componentOf.get(id) };
   });
 
-  // spans: from each support along the line, over tiles without one, to the next supports
+  // spans: from each support along the line, over tiles without one, to the next supports. A span
+  // crosses no more than maxGap such tiles (a strait's width) and one fork in the line: line laid over
+  // a whole road grid, where nothing can stand, once wired every support beside it to every other.
+  const maxGap = options.maxGap ?? POWER_LINE_MAX_WATER_TILES + 2;
   const spans = [];
   const paired = new Set();
   for (const s of supports) {
     for (const first of neighbours(s.id)) {
       const seen = new Set([s.id, first]);
-      const queue = [first];
-      for (let i = 0; i < queue.length && i < 256; i++) {
-        const cur = queue[i];
+      const queue = [[first, 1, 0]];
+      for (let i = 0; i < queue.length; i++) {
+        const [cur, steps, forks] = queue[i];
         if (supportAt.has(cur)) {
           const pair = s.id < cur ? `${s.id}|${cur}` : `${cur}|${s.id}`;
           if (!paired.has(pair)) { paired.add(pair); spans.push({ a: s.id, b: cur, kind: s.kind }); }
           continue;
         }
-        for (const n of neighbours(cur)) if (!seen.has(n)) { seen.add(n); queue.push(n); }
+        const next = neighbours(cur);
+        const fork = next.length > 2 ? 1 : 0;
+        if (steps >= maxGap || forks + fork > 1) continue;
+        for (const n of next) if (!seen.has(n)) { seen.add(n); queue.push([n, steps + 1, forks + fork]); }
       }
     }
   }
@@ -195,6 +203,72 @@ function planPowerLineFeeders(layout, tileIds, plantAt) {
     }
   }
   return [...best.values()].map(({ rank, ...feeder }) => feeder);
+}
+
+// 起左樓就唔要電線 (Norton 2026-12-13, a player's city laid all over with line): once buildings stand
+// beside a line, the buildings and the roads carry the power on (sim-infrastructure.js), and the line
+// there comes down. Pure: lines (a Set of 'row:col'), seeds (the line tiles to look at first; a tile
+// taken down puts its line neighbours in turn), env { inside, building, road, zoned, emptyZone } (row,
+// col). Returns the tiles to take down. A line tile comes down only where
+//   - it is in the town: it touches a building, or lies over a road (a road conducts anyway) or on
+//     zoned land (a zone takes its power from the tiles beside it);
+//   - every line tile next to it is in the town too: the line running out across open land keeps its
+//     end at the town and at the plant;
+//   - everything it joins stays joined without it, near by (POWER_LINE_TIDY.radius tiles), and each
+//     empty zone tile beside it keeps another conductor next to it on that same grid.
+const POWER_LINE_TIDY = Object.freeze({ radius: 6, maxVisits: 400 });
+function planPowerLineTidy(lines, seeds, env, options = {}) {
+  const radius = options.radius ?? POWER_LINE_TIDY.radius;
+  const maxVisits = options.maxVisits ?? POWER_LINE_TIDY.maxVisits;
+  const key = (r, c) => `${r}:${c}`;
+  const parse = (id) => id.split(':').map(Number);
+  const steps = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+  const around = (r, c) => steps.map(([dr, dc]) => [r + dr, c + dc]).filter(([nr, nc]) => env.inside(nr, nc));
+  const removed = new Set();
+  const isLine = (r, c) => { const id = key(r, c); return lines.has(id) && !removed.has(id); };
+  const touchesBuilding = (r, c) => around(r, c).some(([nr, nc]) => env.building(nr, nc));
+  const conducts = (r, c) => isLine(r, c) || env.road(r, c) || env.building(r, c);
+  const inTown = (r, c) => env.road(r, c) || Boolean(env.zoned?.(r, c)) || touchesBuilding(r, c);
+
+  // everything around (row, col) stays joined without it
+  const joinedWithout = (row, col) => {
+    const ends = around(row, col).filter(([r, c]) => conducts(r, c));
+    if (!ends.length) return false;
+    const zones = around(row, col).filter(([r, c]) => env.emptyZone(r, c) && !conducts(r, c));
+    const near = (r, c) => Math.abs(r - row) <= radius && Math.abs(c - col) <= radius;
+    const reached = new Set([key(...ends[0])]);
+    const queue = [ends[0]];
+    for (let i = 0; i < queue.length && reached.size < maxVisits; i++) {
+      for (const [nr, nc] of around(...queue[i])) {
+        const id = key(nr, nc);
+        if ((nr === row && nc === col) || reached.has(id) || !near(nr, nc) || !conducts(nr, nc)) continue;
+        reached.add(id);
+        queue.push([nr, nc]);
+      }
+    }
+    if (!ends.every(([r, c]) => reached.has(key(r, c)))) return false;
+    return zones.every(([zr, zc]) => around(zr, zc).some(([r, c]) => !(r === row && c === col) && reached.has(key(r, c))));
+  };
+
+  const queue = [];
+  const queued = new Set();
+  const push = (id) => { if (!queued.has(id) && lines.has(id) && !removed.has(id)) { queued.add(id); queue.push(id); } };
+  for (const id of seeds) push(id);
+  for (let i = 0; i < queue.length; i++) {
+    const id = queue[i];
+    queued.delete(id);
+    if (removed.has(id)) continue;
+    const [row, col] = parse(id);
+    const onRoad = env.road(row, col);
+    if (!inTown(row, col)) continue;
+    const lineNeighbours = around(row, col).filter(([r, c]) => isLine(r, c));
+    if (!lineNeighbours.every(([r, c]) => inTown(r, c))) continue;
+    // (over a road the road still conducts: nothing comes apart)
+    if (!onRoad && !joinedWithout(row, col)) continue;
+    removed.add(id);
+    lineNeighbours.forEach(([r, c]) => push(key(r, c)));
+  }
+  return [...removed];
 }
 
 // ── the supports' shapes, in metres: a across the line (the crossarm), b along it, z up ────────────
@@ -857,9 +931,46 @@ function removePowerLineAt(scene, row, col) {
   return true;
 }
 
+// 起左樓就唔要電線 (planPowerLineTidy): a building put up (placeSpriteBuilding, a save loading too) asks
+// for the line tiles around it to be looked at; they are, before the next power grid update.
+const powerLineTidyQueue = new Set();
+function queuePowerLineTidyAround(scene, row, col, cols = 1, rows = 1) {
+  if (!powerLineSet.size) return;
+  let added = false;
+  for (let r = row - 1; r <= row + rows; r++) {
+    for (let c = col - 1; c <= col + cols; c++) {
+      const corner = (r === row - 1 || r === row + rows) && (c === col - 1 || c === col + cols);
+      if (corner || !isInsideMap(r, c)) continue;
+      const id = getTileId(r, c);
+      if (powerLineSet.has(id)) { powerLineTidyQueue.add(id); added = true; }
+    }
+  }
+  if (added && typeof markPowerGridDirty === 'function') markPowerGridDirty();
+}
+
+function tidyPowerLines(scene) {
+  if (!powerLineTidyQueue.size) return 0;
+  const seeds = [...powerLineTidyQueue];
+  powerLineTidyQueue.clear();
+  if (!scene?.buildingSprites) return 0;
+  const removed = planPowerLineTidy(powerLineSet, seeds, {
+    inside: (r, c) => isInsideMap(r, c),
+    building: (r, c) => scene.buildingSprites.has(getTileId(r, c)),
+    // (as the power grid has it: sim-infrastructure.js updatePowerGrid)
+    road: (r, c) => mapData[r]?.[c] === ROAD,
+    zoned: (r, c) => (zoneMap[r]?.[c] ?? ZONE_NONE) !== ZONE_NONE,
+    emptyZone: (r, c) => (zoneMap[r]?.[c] ?? ZONE_NONE) !== ZONE_NONE && !scene.buildingSprites.has(getTileId(r, c)),
+  });
+  if (!removed.length) return 0;
+  removed.forEach((id) => powerLineSet.delete(id));
+  if (typeof invalidateOverlayCache === 'function') invalidateOverlayCache();
+  markPowerLineVisualsDirty(scene);
+  return removed.length;
+}
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
-    planPowerLineLayout, planPowerLineFeeders, canPowerLineCrossWaterAt, POWER_LINE_MAX_WATER_TILES, getPowerSupportShape, getPowerGantryShape, POWER_LINE_PYLON_MIN_TILES,
+    planPowerLineLayout, planPowerLineFeeders, planPowerLineTidy, POWER_LINE_TIDY, canPowerLineCrossWaterAt, POWER_LINE_MAX_WATER_TILES, getPowerSupportShape, getPowerGantryShape, POWER_LINE_PYLON_MIN_TILES,
     POWER_LINE_PYLON_SPACING, POWER_POLE_SHAPE, POWER_PYLON_SHAPE, POWER_PYLON_LIGHTS, POWER_LINE_MARKER_BALL,
     powerLineMarkerBallTimes, powerPylonLightFlash,
   };

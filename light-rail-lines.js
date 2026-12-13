@@ -166,7 +166,8 @@ function removeLightRailStation(scene, station) {
   const state = lrtState();
   state.stations = state.stations.filter((st) => st !== station);
   state.lines.forEach((line) => { line.stationIds = line.stationIds.filter((id) => id !== station.id); });
-  state.lines.filter((l) => l.stationIds.length < 2).forEach((l) => removeLightRailLine(l.id));
+  // (a line off the map keeps going with one station on it)
+  state.lines.filter((l) => l.stationIds.length < (l.offMap ? 1 : 2)).forEach((l) => removeLightRailLine(l.id));
   if (typeof syncTransitStationNames === 'function') syncTransitStationNames(true);
   lightRailNetworkRevision += 1;
   if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
@@ -276,13 +277,25 @@ function setLightRailLineSuspended(lineId, suspended) {
 function handleLightRailLineClick(scene, row, col) {
   if (lrtCompanyClosed()) return false;
   const station = getLightRailStationAt(row, col);
-  if (!station) return lrtSay('lightRail.line.pickStation', '撳一個輕鐵站。', {}, 'warning');
   const state = lrtState();
   const draftLine = lightRailLineDraft?.lineId ? state.lines.find((l) => l.id === lightRailLineDraft.lineId) : null;
   const pending = lightRailLineDraft?.firstStationId && !draftLine ? getLightRailStationById(lightRailLineDraft.firstStationId, state) : null;
+  if (!station) {
+    // 區外 (street-rail-off-map.js): while a line is drawn, a click by an edge tile its track leaves
+    // the map by carries it on off the map there
+    const exit = (draftLine || pending) && typeof getStreetRailExitNear === 'function' ? getStreetRailExitNear('lightRail', row, col) : null;
+    if (exit) return addStreetRailOffMapEnd('lightRail', exit, draftLine, pending);
+    return lrtSay('lightRail.line.pickStation', '撳一個輕鐵站。', {}, 'warning');
+  }
   if (!draftLine && !pending) {
+    // (a line off the map ends past its last station: only its first is free)
     const ending = lightRailLineDraft?.forceNew ? null
-      : state.lines.find((l) => l.stationIds[0] === station.id || l.stationIds.at(-1) === station.id);
+      : state.lines.find((l) => l.stationIds[0] === station.id || (!l.offMap && l.stationIds.at(-1) === station.id));
+    if (ending?.offMap) {
+      // carried on from its first station, the stations added at the front
+      lightRailLineDraft = { lineId: ending.id, prepend: true };
+      return lrtSay('lightRail.line.extend', '延長「{line}」：撳下一個站；再撳「{name}」完成。', { line: ending.name, name: station.name });
+    }
     if (ending) {
       if (ending.stationIds[0] === station.id) ending.stationIds.reverse();
       lightRailLineDraft = { lineId: ending.id };
@@ -293,7 +306,8 @@ function handleLightRailLineClick(scene, row, col) {
     lightRailLineDraft = { firstStationId: station.id };
     return lrtSay('lightRail.line.pickSecond', '由「{name}」開出：撳下一個輕鐵站。', { name: station.name });
   }
-  const last = draftLine ? getLightRailStationById(draftLine.stationIds.at(-1), state) : pending;
+  const prepend = Boolean(draftLine && lightRailLineDraft?.prepend);
+  const last = draftLine ? getLightRailStationById(prepend ? draftLine.stationIds[0] : draftLine.stationIds.at(-1), state) : pending;
   if (last.id === station.id) {
     lightRailLineDraft = null;
     if (draftLine) announceLightRailLineOpened(draftLine);
@@ -306,35 +320,46 @@ function handleLightRailLineClick(scene, row, col) {
     lightRailLineDraft = null;
     return lrtSay('lightRail.line.full', '一條輕鐵綫最多 {n} 個站。', { n: LIGHT_RAIL_SERVICE.maxStationsPerLine }, 'warning');
   }
-  const stations = draftLine ? [...getLightRailLineStations(draftLine, state), station] : [last, station];
-  const route = buildTramLineRoute(getLightRailGeometry(), stations.map(lrtStationStop));
+  // joined along the track, the whole line so far with it (and on out to its far end)
+  const sofar = draftLine ? getLightRailLineStations(draftLine, state) : [last];
+  const stations = prepend ? [station, ...sofar] : [...sofar, station];
+  const route = draftLine?.offMap ? buildLightRailOffMapRoute(stations, draftLine.offMap, draftLine)
+    : buildTramLineRoute(getLightRailGeometry(), stations.map(lrtStationStop));
   if (route.code) {
     return lrtSay('lightRail.line.noTrack', '「{from}」同「{to}」之間冇輕鐵路軌連住（或者要掉頭先去到）：先鋪路軌。', { from: last.name, to: station.name }, 'warning');
   }
   if (draftLine) {
-    draftLine.stationIds.push(station.id);
+    if (prepend) draftLine.stationIds.unshift(station.id);
+    else draftLine.stationIds.push(station.id);
     if (lightRailLineDraft?.numbering) numberLightRailLine(draftLine, state);
     lightRailNetworkRevision += 1;
     if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
     return lrtSay('lightRail.line.extended', '「{line}」延長到「{name}」。撳下一個站，或者再撳「{name}」完成。', { line: draftLine.name, name: station.name }, 'success');
   }
-  const index = state.lines.length;
-  const line = {
-    id: `lline-${state.nextId++}`,
-    name: '',
-    color: LIGHT_RAIL_LINE_COLORS[index % LIGHT_RAIL_LINE_COLORS.length],
-    stationIds: [pending.id, station.id], status: 'active', monthToDatePassengers: 0, monthToDateRevenue: 0, history: [],
-  };
-  numberLightRailLine(line, state);
-  state.lines.push(line);
+  const line = createLightRailLine([pending.id, station.id]);
   lightRailLineDraft = { lineId: line.id, numbering: true };
   lightRailNetworkRevision += 1;
-  line.newsPending = true;
   const result = buyLightRailCar(line.id);
   if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
   return result.ok
     ? lrtSay('lightRail.line.opened', '「{line}」開咗，買咗一架輕鐵。撳下一個站延長，或者再撳「{name}」完成。', { line: line.name, name: station.name }, 'success')
     : lrtSay('lightRail.line.openedNoCar', '「{line}」開咗，但公司資金唔夠買輕鐵（${price}）：喺運輸公司路線表加車。', { line: line.name, price: result.design.price.toLocaleString() }, 'warning');
+}
+
+// A new line through these stations, numbered (its cars bought by the caller).
+function createLightRailLine(stationIds) {
+  const state = lrtState();
+  const index = state.lines.length;
+  const line = {
+    id: `lline-${state.nextId++}`,
+    name: '',
+    color: LIGHT_RAIL_LINE_COLORS[index % LIGHT_RAIL_LINE_COLORS.length],
+    stationIds: [...stationIds], status: 'active', monthToDatePassengers: 0, monthToDateRevenue: 0, history: [],
+  };
+  numberLightRailLine(line, state);
+  state.lines.push(line);
+  line.newsPending = true;
+  return line;
 }
 
 function cancelLightRailLineDraft() {
@@ -350,14 +375,16 @@ function announceLightRailLineOpened(line, state = lrtState()) {
   delete line.newsPending;
   if (typeof addForumPost !== 'function') return false;
   const stations = getLightRailLineStations(line, state);
-  if (stations.length < 2) return false;
+  if (stations.length < (line.offMap ? 1 : 2)) return false;
+  // (a line off the map runs to its district)
+  const to = line.offMap && typeof getStreetRailOffMapName === 'function' ? getStreetRailOffMapName(line.offMap) : stations.at(-1).name;
   const cityName = String(city.name || '').trim() || '香城';
   const headline = `【輕鐵通車】${line.name}今日投入服務　街坊：唔使再等小巴`;
   if (typeof addCityNews === 'function') addCityNews(headline);
   addForumPost({
     headline,
     body: [
-      `${cityName}輕鐵「${line.name}」今日通車，由「${stations[0].name}」開往「${stations.at(-1).name}」，沿途 ${stations.length} 個站。`,
+      `${cityName}輕鐵「${line.name}」今日通車，由「${stations[0].name}」開往「${to}」，沿途 ${stations.length} 個站。`,
       '路面同汽車一齊行、出到專用路軌就加速，上橋落橋一程過；過馬路嗰陣交通燈會轉紅讓輕鐵先過。有街坊話繁忙時間兩卡車都迫爆，運輸公司話會睇乘客量再加班次。',
     ],
     source: 'local',
@@ -388,6 +415,10 @@ function accrueLightRailStationsForHour(state, envHour) {
     const riders = getTransportStopRidersForHour(lightRailStationCatchmentPoint(st), hour, share);
     lines.forEach((l) => { st.waitingByLine[l.id] = Math.min(9999, (st.waitingByLine[l.id] || 0) + riders / lines.length); });
   });
+  // 區外站: riders in from that district and out to it (street-rail-off-map.js)
+  if (typeof accrueStreetRailOffMapEnds === 'function') {
+    accrueStreetRailOffMapEnds('lightRail', active, hour, resetHour, share, (line) => getLightRailLineStations(line, state).map(lightRailStationCatchmentPoint));
+  }
 }
 
 // A set calls at a station: riders off (spread over the stations ahead), the queue for the way it
@@ -400,8 +431,9 @@ function lightRailCall({ aboard, waiting, arrivingAhead, share, capacity }) {
   return { alighting, boarding, revenue: boarding * LIGHT_RAIL_SERVICE.fare };
 }
 
-function lightRailCallAt(state, line, v, route, call) {
-  const stations = getLightRailLineStations(line, state);
+// `stations`: those the line's way calls at (getLightRailLineRoute's: a line off the map's far end the
+// last).
+function lightRailCallAt(state, line, v, route, call, stations = getLightRailLineStations(line, state)) {
   const n = stations.length;
   const st = stations[call.stop];
   if (!st) return;
@@ -422,6 +454,7 @@ function lightRailCallAt(state, line, v, route, call) {
     v.monthToDateRevenue = (v.monthToDateRevenue || 0) + r.revenue;
   }
   line.monthToDatePassengers += r.boarding;
+  if (st.offMap) line.monthToDateOffMapPassengers = (line.monthToDateOffMapPassengers || 0) + r.alighting + r.boarding;
 }
 
 // From the transport company's clock (transport-expansion.js advanceTransportClock): the queues.
@@ -452,10 +485,12 @@ function settleLightRailMonth(ended = null) {
       passengers: line.monthToDatePassengers,
       revenue: Math.round(line.monthToDateRevenue * 100) / 100,
       cost: Math.round(cost * 100) / 100, net: Math.round((line.monthToDateRevenue - cost) * 100) / 100,
+      ...(line.offMap ? { offMapPassengers: Math.round(line.monthToDateOffMapPassengers || 0) } : {}),
     });
     if (line.history.length > 24) line.history.splice(0, line.history.length - 24);
     line.monthToDateRevenue = 0;
     line.monthToDatePassengers = 0;
+    if (line.offMap) line.monthToDateOffMapPassengers = 0;
   });
   state.cars.forEach((v) => {
     v.lastMonthRevenue = v.monthToDateRevenue || 0;
@@ -494,22 +529,112 @@ function getLightRailGeometry() {
 
 const lrtRouteCache = new Map();
 
-// A line's round trip, each point given its height and whether it runs in the road's traffic.
+// A line's round trip, each point given whether it runs in the road's traffic: { route, key, stops (the
+// stations it calls at, in the route's order: its stations, then its far end off the map), offMap (it
+// runs off the map) } or null. A line off the map whose way out is cut runs within the map.
 function getLightRailLineRoute(line, state = lrtState()) {
   const stations = getLightRailLineStations(line, state);
-  if (stations.length < 2) return null;
-  const key = `${lightRailNetworkRevision}|${lrtNetworkStamp()}|${line.id}|${line.stationIds.join(',')}`;
+  if (stations.length < (line.offMap ? 1 : 2)) return null;
+  const offMapKey = typeof streetRailOffMapKey === 'function' ? streetRailOffMapKey(line.offMap) : '';
+  const key = `${lightRailNetworkRevision}|${lrtNetworkStamp()}|${line.id}|${line.stationIds.join(',')}|${offMapKey}`;
   if (!lrtRouteCache.has(key)) {
     if (lrtRouteCache.size > 64) lrtRouteCache.clear();
-    const route = buildTramLineRoute(getLightRailGeometry(), stations.map(lrtStationStop), { turnBack: 'reverse' });
-    if (route.code) lrtRouteCache.set(key, null);
-    else {
-      const env = lightRailMapEnv();
-      route.traffic = route.pts.map(([x, y]) => lightRailInTrafficAt(x, y, state, env));
-      lrtRouteCache.set(key, { route, key });
+    let plan = null;
+    if (line.offMap && typeof buildLightRailOffMapRoute === 'function') {
+      const route = buildLightRailOffMapRoute(stations, line.offMap, line);
+      if (!route.code) plan = { route, key, stops: [...stations, lightRailOffMapStop(line)], offMap: true };
     }
+    if (!plan && stations.length >= 2) {
+      const route = buildTramLineRoute(getLightRailGeometry(), stations.map(lrtStationStop), { turnBack: 'reverse' });
+      if (!route.code) {
+        const env = lightRailMapEnv();
+        route.traffic = route.pts.map(([x, y]) => lightRailInTrafficAt(x, y, state, env));
+        plan = { route, key, stops: stations, offMap: false };
+      }
+    }
+    lrtRouteCache.set(key, plan);
   }
   return lrtRouteCache.get(key);
+}
+
+// ── 出區 (street-rail-off-map.js): the track imagined on past the edge, its far end a station ───────
+
+const lrtOffMapGeometryCache = new Map();
+const lrtOffMapRouteCache = new Map();
+
+// The map as the route finder asks it, each tile out there answered as its edge tile.
+function lightRailOffMapEnv(clamp) {
+  const env = lightRailMapEnv();
+  return { ...env, isRoad: streetRailClamped(clamp, env.isRoad), bandAt: streetRailClamped(clamp, env.bandAt) };
+}
+
+function lightRailOffMapGeometry(offMap, legTiles) {
+  const key = `${lrtNetworkStamp()}|${streetRailOffMapKey(offMap)}|${legTiles}`;
+  let geo = lrtOffMapGeometryCache.get(key);
+  if (!geo) {
+    if (lrtOffMapGeometryCache.size > STREET_RAIL_OFF_MAP.maxCacheEntries) lrtOffMapGeometryCache.clear();
+    const state = lrtState();
+    const ext = streetRailOffMapTracks(state.tracks, offMap, legTiles, state.trackElev);
+    geo = buildLightRailGeometry({ ...state, tracks: ext.bits, trackElev: ext.trackElev }, lightRailOffMapEnv(ext.clamp));
+    lrtOffMapGeometryCache.set(key, geo);
+  }
+  return geo;
+}
+
+// A street reservation tile's other half (two exits side by side, one track), or null.
+function lightRailReservationPartner(row, col) {
+  const state = lrtState();
+  if ((state.trackElev || {})[railKey(row, col)]) return null;
+  const side = tramReservationSideOf(lightRailBandAt(row, col));
+  if (!side) return null;
+  const [dr, dc] = RAIL_DIRS[side];
+  return { row: row + dr, col: col + dc };
+}
+
+// The far end as a station: out on the track imagined past the edge - a street station's place as
+// the edge tile's road has it (a reservation's: the band's pair), else on its own track. Its queue is
+// the line's off-map end's.
+function lightRailOffMapStop(line, offMap = line.offMap) {
+  const far = streetRailFarTile(offMap, getStreetRailOffMapLegTiles(offMap));
+  const state = lrtState();
+  const env = lightRailMapEnv();
+  const key = railKey(offMap.row, offMap.col);
+  const street = env.isRoad(offMap.row, offMap.col) && !(state.trackElev || {})[key];
+  const crossing = street && lightRailTileKind(offMap.row, offMap.col, state.tracks[key] || 0, null, env) === 'crossing';
+  const band = street && !crossing ? env.bandAt(offMap.row, offMap.col) : null;
+  const side = tramReservationSideOf(band);
+  const along = Boolean(side) && (far.axis === 'ns') === (band.orientation === 'v');
+  return {
+    id: `offmap-${line?.id || ''}`, offMap: true, name: getStreetRailOffMapName(offMap),
+    row: along && side === 'n' ? far.row - 1 : far.row, col: along && side === 'w' ? far.col - 1 : far.col,
+    axis: far.axis, band: along, ...(street ? { street: true } : {}), edgeRow: offMap.row, edgeCol: offMap.col,
+    get waitingByLine() { return line?.offMap?.waitingByLine || offMap.waitingByLine || {}; },
+  };
+}
+
+// A line's round trip from `stations` out to its far end and back, or { code }.
+function buildLightRailOffMapRoute(stations, offMap, line = null) {
+  const key = `${lightRailNetworkRevision}|${lrtNetworkStamp()}|${stations.map((s) => s.id).join(',')}|${streetRailOffMapKey(offMap)}`;
+  if (lrtOffMapRouteCache.has(key)) return lrtOffMapRouteCache.get(key);
+  if (lrtOffMapRouteCache.size > 256) lrtOffMapRouteCache.clear();
+  const geo = lightRailOffMapGeometry(offMap, getStreetRailOffMapLegTiles(offMap));
+  const route = buildTramLineRoute(geo, [...stations, lightRailOffMapStop(line, offMap)].map(lrtStationStop), { turnBack: 'reverse' });
+  if (!route.code) {
+    const state = lrtState(), env = lightRailMapEnv();
+    route.traffic = route.pts.map(([x, y]) => lightRailInTrafficAt(x, y, state, env));
+    markStreetRailRouteOffMap(route, MAP_WIDTH, MAP_HEIGHT);
+  }
+  lrtOffMapRouteCache.set(key, route);
+  return route;
+}
+
+// What a tile of the leg out there costs: the track as at the exit (on the road, on the ground, a
+// viaduct).
+function lightRailOffMapCostPerTile(offMap) {
+  const state = lrtState();
+  const key = railKey(offMap.row, offMap.col);
+  const kind = lightRailTileKind(offMap.row, offMap.col, state.tracks[key] || 0, (state.trackElev || {})[key] || null, lightRailMapEnv());
+  return LIGHT_RAIL_KIND_COST[kind] || LIGHT_RAIL.groundCostPerTile;
 }
 
 // A round trip as long as it takes, in the sky's minutes at the speed the game runs now: the stretches
@@ -779,7 +904,7 @@ function advanceLightRailFleet(scene, delta, amount = null) {
         const hold = getTrafficSignalHoldProgress(scene, leg.current, leg.next, leg.progress, TRAM_SERVICE.headwayFactor);
         return hold === null ? null : hold - leg.progress;
       },
-      onCall: (call) => lightRailCallAt(state, t.line, t.v, plan.route, call),
+      onCall: (call) => lightRailCallAt(state, t.line, t.v, plan.route, call, plan.stops),
     });
     t.v.tilesThisMonth += moved;
   });
@@ -792,7 +917,9 @@ const LRT_PX_PER_METRE = () => 10 * (TILE_WIDTH / 512);
 // A map point at a height on screen: the flat ground under it (a hill's face is raised by its own
 // height, which the height includes), up by the height.
 function lightRailScreenAt(scene, x, y, z) {
-  const ri = Math.floor(y), ci = Math.floor(x);
+  // (a car out past the map's edge: from its edge tile, on straight)
+  const ri = typeof MAP_HEIGHT === 'number' ? Math.max(0, Math.min(MAP_HEIGHT - 1, Math.floor(y))) : Math.floor(y);
+  const ci = typeof MAP_WIDTH === 'number' ? Math.max(0, Math.min(MAP_WIDTH - 1, Math.floor(x))) : Math.floor(x);
   const flat = metroFlatTileCentre(scene, ri, ci);
   const p0 = isoToScreen(ci + 0.5, ri + 0.5), p1 = isoToScreen(x, y);
   return { x: flat.x + p1.x - p0.x, y: flat.y + p1.y - p0.y - z * LRT_PX_PER_METRE() };
@@ -960,20 +1087,25 @@ function updateLightRailCars(scene) {
   const env = lightRailMapEnv();
   const strength = typeof getRuntimeTrafficLightStrength === 'function' ? getRuntimeTrafficLightStrength(scene) : 0;
   const seen = new Set();
+  // (a line off the map: a car out past the edge at its edge tile's height)
+  const heightAt = (x, y, off) => {
+    const [hx, hy] = off && typeof clampStreetRailPoint === 'function' ? clampStreetRailPoint(x, y) : [x, y];
+    return lightRailHeightAt(hx, hy, state, env);
+  };
   const draw = (v, line, plan, k) => {
     const trailer = k === 1;
     const at = lrtCarPointAt(plan.route, v, k);
     const [x, y] = at.pos;
     const heading = tramAxisHeading(at.pos, at.heading, state.tracks);
-    const z = lightRailHeightAt(x, y, state, env);
+    const z = heightAt(x, y, plan.offMap);
     const p0 = isoToScreen(x, y), p1 = isoToScreen(x + heading[0], y + heading[1]);
     const sdx = p1.x - p0.x, sdy = p1.y - p0.y;
     const view = lightRailViewOf(sdx, sdy);
     // on a ramp: tilted, the end to the right raised or lowered
     let tilt = null;
     if (view === 'rise' || view === 'fall') {
-      const zf = lightRailHeightAt(x + heading[0] * 0.4, y + heading[1] * 0.4, state, env);
-      const zb = lightRailHeightAt(x - heading[0] * 0.4, y - heading[1] * 0.4, state, env);
+      const zf = heightAt(x + heading[0] * 0.4, y + heading[1] * 0.4, plan.offMap);
+      const zb = heightAt(x - heading[0] * 0.4, y - heading[1] * 0.4, plan.offMap);
       const rise = sdx > 0 ? zf - zb : zb - zf;
       if (rise > 0.5) tilt = 'r'; else if (rise < -0.5) tilt = 'l';
     }
@@ -999,11 +1131,13 @@ function updateLightRailCars(scene) {
     let joint = null;
     if (v.cars === 2) {
       const o = lrtCarPointAt(plan.route, v, 1 - k).pos;
-      const po = lightRailScreenAt(scene, o[0], o[1], lightRailHeightAt(o[0], o[1], state, env));
+      const po = lightRailScreenAt(scene, o[0], o[1], heightAt(o[0], o[1], plan.offMap));
       joint = { x: (p.x + po.x) / 2, near: p.y > po.y };
     }
     applyTramPieces(scene, sprite, lightRailSlicedPieces(scene, at.pos, view, sprite, z, heading, joint));
     syncLightRailCarLamps(scene, sprite, lamps, strength);
+    // (a line off the map: faded out at the edge, and back in - street-rail-off-map.js)
+    if (typeof fadeStreetRailSprite === 'function') fadeStreetRailSprite(sprite, plan.offMap ? getStreetRailEdgeFade(at.pos) : 1);
     // on a narrow road: a set the traffic queues behind (as a tram, tram-lines.js updateTramVehicles) -
     // by its middle, kept clear of by its half
     if (k === v.cars - 1 && at.traffic) {
@@ -1138,6 +1272,44 @@ function updateLightRailService(scene, delta = 16) {
   if (!lightRailArtLoaded(scene)) { loadLightRailArt(scene); return; }
   syncLightRailStations(scene);
   updateLightRailCars(scene);
+}
+
+// The light rail's part in carrying a line off the map (street-rail-off-map.js).
+if (typeof registerStreetRailMode === 'function') {
+  registerStreetRailMode('lightRail', {
+    state: () => lrtState(),
+    available: () => typeof getTransportExpansionState === 'function' && Boolean(getTransportExpansionState()?.lightRail)
+      && Object.keys(lrtState().tracks).length > 0,
+    closed: () => lrtCompanyClosed(),
+    ids: (line) => line.stationIds,
+    stop: (id, state) => getLightRailStationById(id, state),
+    getDraft: () => lightRailLineDraft,
+    setDraft: (draft) => { lightRailLineDraft = draft; },
+    reaches: (stations, offMap) => { const route = buildLightRailOffMapRoute(stations, offMap); return route.code ? null : route; },
+    spend: (amount) => lrtSpend(amount),
+    costPerTile: (offMap) => lightRailOffMapCostPerTile(offMap),
+    maxLines: LIGHT_RAIL_SERVICE.maxLines,
+    createLine: (first) => createLightRailLine([first.id]),
+    buyFirst: (line) => buyLightRailCar(line.id).ok,
+    changed: () => { lightRailNetworkRevision += 1; },
+    announce: (line) => announceLightRailLineOpened(line),
+    renumber: (line) => numberLightRailLine(line, lrtState()),
+    exits: () => listStreetRailExits(lrtState().tracks, MAP_WIDTH, MAP_HEIGHT, lightRailReservationPartner),
+    stamp: () => `${lightRailNetworkRevision}|${lrtNetworkStamp()}`,
+    route: (line, state) => getLightRailLineRoute(line, state),
+    cycleMinutes: (route) => lightRailRoundTripMinutes(route),
+    capacity: (line, state) => getLightRailLineSets(line, state).reduce((sum, v) => sum + lightRailSetCapacity(v), 0),
+    words: {
+      max: ['lightRail.line.max', '輕鐵綫數目已經到上限。'],
+      noTrack: ['lightRail.line.offMapNoTrack', '「{name}」同出區口之間冇輕鐵路軌連住（或者要掉頭先去到）：先鋪路軌。'],
+      noLine: ['lightRail.exit.noLine', '未有輕鐵綫駁到呢個出區口：起輕鐵站，用輕鐵路軌駁到呢格，開好條綫再撳呢個 icon。'],
+      titleNone: ['lightRail.exit.titleNone', '出區口：{place}。用輕鐵路軌將輕鐵站駁到呢度，再撳呢個 icon。'],
+    },
+  });
+}
+
+function getLightRailOffMapSummary() {
+  return typeof getStreetRailOffMapSummary === 'function' ? getStreetRailOffMapSummary('lightRail') : null;
 }
 
 if (typeof module !== 'undefined' && module.exports) {

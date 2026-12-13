@@ -42,6 +42,7 @@ function renderTramLineCard(line, state) {
     metric(tramT('tram.ui.passengers', '本月乘客'), Math.round(s.passengers).toLocaleString()),
     metric(tramT('tram.ui.revenue', '本月收入'), tramUiMoney(s.revenue)),
     metric(tramT('tram.ui.lastNet', '上月盈虧'), s.last ? tramUiMoney(s.last.net, true) : '—'),
+    ...(line.offMap ? [metric(typeof t === 'function' ? t('transport.metric.offMap') : '區外乘客', Math.round(s.last?.offMapPassengers || 0).toLocaleString())] : []),
   ].join('');
   const stops = !expanded ? '' : `
     <div class="transport-route-fleet">
@@ -53,6 +54,12 @@ function renderTramLineCard(line, state) {
           </button>
           <button class="transport-btn metro-station-rename" type="button" data-transport-action="tram-rename-stop" data-stop-id="${tramUiEscape(stop.id)}" title="${tramUiEscape(tramT('tram.ui.renameStop', '車站改名'))}">✎</button>
         </div>`).join('')}
+      ${line.offMap ? `
+        <div class="metro-station-row">
+          <span class="transport-route-vehicle"><span>${s.stops.length + 1}. 🚋 ${tramUiEscape(getStreetRailOffMapName(line.offMap))}</span>
+            <span>👥 ${Math.round(line.offMap.waitingByLine?.[line.id] || 0).toLocaleString()}</span></span>
+        </div>
+        ${renderStreetRailOffMapPicker('tram', line, tramUiEscape)}` : ''}
       ${s.trams.map((v) => `
         <button class="transport-route-vehicle" type="button" data-transport-action="tram-watch" data-vehicle-id="${tramUiEscape(v.id)}" title="${tramUiEscape(tramT('tram.ui.watchHint', '實時監控'))}">
           <span>📹 🚋 ${tramUiEscape(v.id)}</span>
@@ -67,12 +74,14 @@ function renderTramLineCard(line, state) {
       ? renderTransportIssue(tramT('tram.issue.noWay', '站與站之間嘅路軌斷咗：電車行唔到。'), '')
       : s.trams.length === 0
         ? renderTransportIssue(tramT('tram.issue.noTrams', '未有電車行走：加一架電車先有乘客。'), `<button class="transport-btn primary" type="button" data-transport-action="tram-buy" data-line-id="${id}">${tramUiEscape(tramT('tram.ui.addTram', '＋加電車'))}</button>`)
-        : '';
+        : line.offMap && !s.plan.offMap
+          ? renderTransportIssue(tramT('tram.issue.offMapCut', '出區嗰段路軌斷咗：電車暫時喺區內掉頭。'), '')
+          : '';
   return `
     <article class="transport-route" style="--route-color:${tramUiEscape(line.color)}">
       <div class="transport-route-head">
         <div>
-          <div class="transport-route-name">🚋 ${tramUiEscape(line.name)} · ${tramUiEscape(s.stops.map((st) => st.name).join(' – '))}</div>
+          <div class="transport-route-name">🚋 ${tramUiEscape(line.name)} · ${tramUiEscape([...s.stops.map((st) => st.name), ...(line.offMap ? [getStreetRailOffMapName(line.offMap)] : [])].join(' – '))}</div>
           <button class="transport-route-fleet-toggle${expanded ? ' is-open' : ''}" type="button" data-transport-action="tram-toggle-stops" data-line-id="${id}">${s.stops.length} 🚏 · ${s.trams.length} 🚋 ${expanded ? '▴' : '▾'}</button>
         </div>
         ${typeof renderTransportSparkline === 'function' ? renderTransportSparkline(line.history, line.color) : ''}
@@ -152,8 +161,9 @@ function handleTramUiAction(action, button) {
     toast(tramT('tram.toast.sold', '賣咗一架電車，收返 ${value}。', { value: Math.round(value).toLocaleString() }));
   } else if (action === 'tram-extend' && line) {
     pickTramTool('tram-line');
-    tramLineDraft = { lineId: line.id };
-    const last = getTramStopById(line.stopIds.at(-1), state);
+    // (a line off the map is carried on from its first stop)
+    tramLineDraft = line.offMap ? { lineId: line.id, prepend: true } : { lineId: line.id };
+    const last = getTramStopById(line.offMap ? line.stopIds[0] : line.stopIds.at(-1), state);
     toast(tramT('tram.line.extend', '延長「{line}」：撳下一個站；再撳「{name}」完成。', { line: line.name, name: last?.name || '' }));
     return true;
   } else if (action === 'tram-rename' && line) {

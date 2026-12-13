@@ -2815,13 +2815,19 @@
     .pier-sign-sailings::before, .pier-sign-sailings::after { content:''; position:absolute; top:-5px; width:1px; height:6px; background:#34332f; }
     .pier-sign-sailings::before { left:38%; } .pier-sign-sailings::after { right:38%; }
     .pier-sign-sailings span { box-sizing:border-box; max-width:100%; padding:1px 8px; border:1px solid #f2eee2; background:#1f4f3a; color:#f6f2e6; font:bold 11px/15px "Kaiti TC","BiauKai","STKaiti","DFKai-SB","KaiTi","Songti TC","PMingLiU",serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; box-shadow:0 1px 2px #0007; }
-    /* ── 出區口: where the metro's track runs off the map (metro-exit-signs.js) - a small icon, as a bus stop's ── */
+    /* ── 出區口: where the metro's, the tram's or the light rail's track runs off the map (metro-exit-signs.js) - a small icon, as a bus stop's ── */
     #metro-exit-signs { position:fixed; inset:0; z-index:8; overflow:hidden; pointer-events:none; }
     #metro-exit-signs[hidden], body:not(.transport-mode) #metro-exit-signs { display:none; }
     /* 撳得: white with the MTR's red; off the map already: the line's colour (set inline); nothing to join: grey */
     .metro-exit-sign { position:absolute; top:0; left:0; --metro-exit-bg:#b8282a; --metro-exit-fg:#fff; --metro-exit-edge:#fff; }
     .metro-exit-sign:is([data-state="line"], [data-state="draft"]) { --metro-exit-bg:#fff; --metro-exit-fg:#b8282a; --metro-exit-edge:#b8282a; }
     .metro-exit-sign[data-state="none"] { --metro-exit-bg:#59615e; }
+    /* the tram's in its green, the light rail's in its orange (street-rail-off-map.js) */
+    .metro-exit-sign[data-mode="tram"] { --metro-exit-bg:#1f5b3c; }
+    .metro-exit-sign[data-mode="tram"]:is([data-state="line"], [data-state="draft"]) { --metro-exit-bg:#fff; --metro-exit-fg:#1f5b3c; --metro-exit-edge:#1f5b3c; }
+    .metro-exit-sign[data-mode="lightRail"] { --metro-exit-bg:#c0601c; }
+    .metro-exit-sign[data-mode="lightRail"]:is([data-state="line"], [data-state="draft"]) { --metro-exit-bg:#fff; --metro-exit-fg:#c0601c; --metro-exit-edge:#c0601c; }
+    .metro-exit-sign[data-mode][data-state="none"] { --metro-exit-bg:#59615e; }
     .metro-exit-sign:hover, .metro-exit-sign:focus-within { z-index:2; }
     .metro-exit-sign-button { display:flex; align-items:center; gap:3px; height:24px; box-sizing:border-box; padding:0 8px 0 3px; margin:0; border:1.5px solid var(--metro-exit-edge); border-radius:12px; background:var(--metro-exit-bg); color:var(--metro-exit-fg); font:bold 11px/1 "PingFang TC","Microsoft JhengHei","Noto Sans TC",Arial,sans-serif; text-shadow:0 1px 1px #0009; white-space:nowrap; cursor:pointer; pointer-events:auto; touch-action:manipulation; -webkit-tap-highlight-color:transparent; box-shadow:0 2px 3px #0008; }
     .metro-exit-sign-button svg { flex:0 0 20px; width:20px; height:20px; display:block; filter:drop-shadow(0 1px 1px #0007); }
@@ -8795,6 +8801,7 @@ Airport           Council project: population 80,000, income $12,000, surplus $2
   <script src="metro-ground-station-art.js"></script>
   <script src="metro-surface-lines.js"></script>
   <script src="metro-ui.js"></script>
+  <script src="street-rail-off-map.js"></script>
   <script src="tram.js"></script>
   <script src="tram-art.js"></script>
   <script src="light-rail-art.js"></script>

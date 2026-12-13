@@ -1982,6 +1982,7 @@ function handleTransportUiChange(event) {
   if (typeof handleFerryUiChange === 'function' && handleFerryUiChange(event)) return refreshTransportUi();
   // and a metro line's (metro-ui.js)
   if (typeof handleMetroUiChange === 'function' && handleMetroUiChange(event)) return refreshTransportUi();
+  if (typeof handleStreetRailUiChange === 'function' && handleStreetRailUiChange(event)) return refreshTransportUi();
   const offMapSelect = event.target.closest('[data-transport-offmap-index]');
   if (offMapSelect && transportUiState.editor) {
     const index = Number(offMapSelect.dataset.transportOffmapIndex);

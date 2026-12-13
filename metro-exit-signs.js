@@ -1,4 +1,4 @@
-// ── 出區口 icons: where the metro's track runs off the map ───────────────────────────────────
+// ── 出區口 icons: where the metro's, the tram's or the light rail's track runs off the map ─────
 //
 // Norton 2026-12-12 (路軌出區地方加個小 icon，好似巴士站咁，click 到; 高架、地鐵、平面都要咁做跨區): in
 // Transport Mode, a small icon over each edge tile whose track - on the ground, on a viaduct or in a
@@ -6,6 +6,8 @@
 // carries a line on off the map there (connectMetroLineAtExit, metro.js): the line being drawn, else
 // the line on the track nearest it. The icon wears that line's colour once it runs off there; its
 // label is where it goes (往中環), its tooltip what a click would do. Few icons, so at any zoom.
+// Norton 2026-12-13 (輕鐵電車都可以出區): the tram's and the light rail's exits too, each its own
+// icon - a tram, a light rail car - in its own colour (street-rail-off-map.js does what a click does).
 
 const METRO_EXIT_SIGN = Object.freeze({ zoomMin: 0.3, refreshMs: 250, iconPx: 24 });
 
@@ -33,9 +35,42 @@ function metroExitSignEscape(value) {
   return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 }
 
-// Each exit with what a click would do there (getMetroExitPlan): its label, colour and tooltip.
+// A double-deck tram head-on, and an arrow out.
+const TRAM_EXIT_SIGN_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true">'
+  + '<path d="M8 2.2 L8 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>'
+  + '<rect x="2.5" y="4" width="11" height="14" rx="1.8" fill="currentColor"/>'
+  + '<rect x="4.2" y="5.6" width="7.6" height="3" rx=".6" fill="var(--metro-exit-bg)"/>'
+  + '<rect x="4.2" y="10" width="7.6" height="3" rx=".6" fill="var(--metro-exit-bg)"/>'
+  + '<circle cx="5.2" cy="15.6" r=".85" fill="var(--metro-exit-bg)"/><circle cx="10.8" cy="15.6" r=".85" fill="var(--metro-exit-bg)"/>'
+  + '<path d="M4.2 20.6 L5.6 18 M11.8 20.6 L10.4 18" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>'
+  + '<path d="M15.6 11 H21.6 M19 8.3 L21.7 11 L19 13.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+  + '</svg>';
+
+// A light rail car head-on, its pantograph up, and an arrow out.
+const LIGHT_RAIL_EXIT_SIGN_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true">'
+  + '<path d="M5.5 4.6 L8 2.4 L10.5 4.6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>'
+  + '<path d="M3.6 4.6 H12.4 L13.5 16.6 Q13.5 18 12.1 18 H3.9 Q2.5 18 2.5 16.6 Z" fill="currentColor"/>'
+  + '<path d="M4.4 6.4 H11.6 L12.1 11.2 H3.9 Z" fill="var(--metro-exit-bg)"/>'
+  + '<circle cx="5.1" cy="14.6" r=".95" fill="var(--metro-exit-bg)"/><circle cx="10.9" cy="14.6" r=".95" fill="var(--metro-exit-bg)"/>'
+  + '<path d="M4.2 20.6 L5.6 18 M11.8 20.6 L10.4 18" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>'
+  + '<path d="M15.6 11 H21.6 M19 8.3 L21.7 11 L19 13.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+  + '</svg>';
+
+const METRO_EXIT_SIGN_ICONS = Object.freeze({ metro: METRO_EXIT_SIGN_ICON, tram: TRAM_EXIT_SIGN_ICON, lightRail: LIGHT_RAIL_EXIT_SIGN_ICON });
+
+// Each exit with what a click would do there (getMetroExitPlan; the tram's and the light rail's,
+// street-rail-off-map.js): its label, colour and tooltip.
 function listMetroExitSignSites() {
+  const sites = [...listMetroOnlyExitSignSites()];
+  if (typeof listStreetRailExitSignSites === 'function') {
+    ['tram', 'lightRail'].forEach((mode) => sites.push(...listStreetRailExitSignSites(mode)));
+  }
+  return sites;
+}
+
+function listMetroOnlyExitSignSites() {
   if (typeof getMetroTrackExits !== 'function' || typeof getMetroExitPlan !== 'function') return [];
+  if (typeof getTransportExpansionState !== 'function' || !getTransportExpansionState()?.metro) return [];
   const state = getMetroState();
   return getMetroTrackExits(state).map((exit) => {
     const plan = getMetroExitPlan(exit, state);
@@ -49,11 +84,28 @@ function listMetroExitSignSites() {
       none: () => metroExitSignText('metro.exit.titleNone', '出區口：{place}。用路軌將地鐵站駁到呢度，再撳呢個 icon。', vars),
     }[plan.kind]();
     return {
-      key: `${exit.row}:${exit.col}:${exit.side}`, exit, kind: plan.kind, title,
+      key: `metro:${exit.row}:${exit.col}:${exit.side}`, mode: 'metro', exit, kind: plan.kind, title,
       label: place,
       color: plan.kind === 'open' ? plan.line.color : '',
     };
   });
+}
+
+// Where an icon's leader points: its tile - or, on a road out of the district (the tram's, the light
+// rail's street track), the top of the road's own green 往XX sign there (region-connections.js), so the
+// icon sits on the sign rather than over it.
+function getMetroExitSignAnchor(scene, exit, rect) {
+  const sign = (scene.regionConnectionSigns || []).find((s) => s.visible && s.regionConnection?.side === exit.side
+    && (s.regionConnection.tiles || []).some(([r, c]) => r === exit.row && c === exit.col));
+  if (!sign || typeof mapCameraOrigin !== 'function') return getBusStopSignScreenPoint(scene, exit, rect);
+  const camera = scene.cameras.main;
+  const origin = mapCameraOrigin(camera);
+  // (the plate is 58 high about its middle)
+  const wx = sign.x, wy = sign.y - 30;
+  return {
+    x: rect.left + ((camera.x || 0) + origin.x + (wx - camera.scrollX - origin.x) * camera.zoom) * rect.width / scene.scale.width,
+    y: rect.top + ((camera.y || 0) + origin.y + (wy - camera.scrollY - origin.y) * camera.zoom) * rect.height / scene.scale.height,
+  };
 }
 
 function clearMetroExitSigns(state) {
@@ -71,8 +123,10 @@ function createMetroExitSignOverlay(state) {
     const button = event.target.closest('button[data-exit]');
     if (!button) return;
     event.stopPropagation();
-    const [row, col, side] = button.dataset.exit.split(':');
-    if (typeof connectMetroLineAtExit === 'function') connectMetroLineAtExit({ row: Number(row), col: Number(col), side });
+    const site = state.metroExitSigns?.sites.find((s) => s.key === button.dataset.exit);
+    if (site?.mode === 'metro') {
+      if (typeof connectMetroLineAtExit === 'function') connectMetroLineAtExit(site.exit);
+    } else if (site && typeof connectStreetRailLineAtExit === 'function') connectStreetRailLineAtExit(site.mode, site.exit);
     const signs = state.metroExitSigns;
     if (signs) signs.nextRefresh = -Infinity;
     if (typeof refreshTransportToolHint === 'function') refreshTransportToolHint();
@@ -90,7 +144,7 @@ function updateMetroExitSigns(scene, state, time) {
   const visible = typeof isTransportModeActive !== 'undefined' && isTransportModeActive
     && (typeof areBusStopSignsVisible !== 'function' || areBusStopSignsVisible())
     && !(typeof isTerrainCreatorMode !== 'undefined' && isTerrainCreatorMode)
-    && typeof getTransportExpansionState === 'function' && Boolean(getTransportExpansionState()?.metro)
+    && typeof getTransportExpansionState === 'function' && Boolean(getTransportExpansionState())
     && scene.cameras.main.zoom >= METRO_EXIT_SIGN.zoomMin
     && scene.sys?.isVisible() !== false;
   if (!visible) { clearMetroExitSigns(state); return; }
@@ -115,8 +169,13 @@ function updateMetroExitSigns(scene, state, time) {
   signs.viewKey = viewKey;
   const viewport = typeof getBusStopSignViewport === 'function' ? getBusStopSignViewport(rect) : rect;
   const liveKeys = new Set();
+  // (two systems' exits on one tile: the second's icon over the first's)
+  const stacked = new Map();
   for (const site of signs.sites) {
-    const point = getBusStopSignScreenPoint(scene, site.exit, rect);
+    const tileKey = `${site.exit.row}:${site.exit.col}`;
+    const stack = stacked.get(tileKey) || 0;
+    stacked.set(tileKey, stack + 1);
+    const point = getMetroExitSignAnchor(scene, site.exit, rect);
     if (point.x < rect.left || point.x > rect.right || point.y < rect.top || point.y > rect.bottom) continue;
     liveKeys.add(site.key);
     let entry = signs.entries.get(site.key);
@@ -138,8 +197,9 @@ function updateMetroExitSigns(scene, state, time) {
     const signature = JSON.stringify([site.kind, site.label, site.title, site.color, touch]);
     if (entry.signature !== signature) {
       entry.element.dataset.state = site.kind;
+      entry.element.dataset.mode = site.mode || 'metro';
       entry.element.style.setProperty('--metro-exit-bg', site.color || '');
-      entry.button.innerHTML = `${METRO_EXIT_SIGN_ICON}<span>${metroExitSignEscape(site.label)}</span>`;
+      entry.button.innerHTML = `${METRO_EXIT_SIGN_ICONS[site.mode] || METRO_EXIT_SIGN_ICON}<span>${metroExitSignEscape(site.label)}</span>`;
       entry.button.title = site.title;
       entry.button.setAttribute('aria-label', site.title);
       entry.signature = signature;
@@ -149,7 +209,7 @@ function updateMetroExitSigns(scene, state, time) {
     const w = entry.width; const h = entry.height;
     // over its tile, its leader down to it
     const left = Math.max(viewport.left, Math.min(viewport.right - w, point.x - w / 2));
-    const top = Math.max(viewport.top, Math.min(viewport.bottom - h, point.y - h - 16));
+    const top = Math.max(viewport.top, Math.min(viewport.bottom - h, point.y - h - 16 - stack * (h + 6)));
     entry.element.style.left = `${left}px`;
     entry.element.style.top = `${top}px`;
     const dx = point.x - left - w / 2; const dy = point.y - top - h;
@@ -162,5 +222,5 @@ function updateMetroExitSigns(scene, state, time) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { METRO_EXIT_SIGN, METRO_EXIT_SIGN_ICON };
+  module.exports = { METRO_EXIT_SIGN, METRO_EXIT_SIGN_ICON, METRO_EXIT_SIGN_ICONS };
 }

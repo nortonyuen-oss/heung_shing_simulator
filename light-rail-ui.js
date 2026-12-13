@@ -112,6 +112,7 @@ function renderLightRailLineCard(line, state) {
     metric(lightRailT('lightRail.ui.passengers', '本月乘客'), Math.round(line.monthToDatePassengers || 0).toLocaleString()),
     metric(lightRailT('lightRail.ui.revenue', '本月收入'), lrtUiMoney(line.monthToDateRevenue || 0)),
     metric(lightRailT('lightRail.ui.lastNet', '上月盈虧'), (line.history || []).length ? lrtUiMoney(line.history.at(-1).net, true) : '—'),
+    ...(line.offMap ? [metric(typeof t === 'function' ? t('transport.metric.offMap') : '區外乘客', Math.round(line.history?.at(-1)?.offMapPassengers || 0).toLocaleString())] : []),
   ].join('');
   const list = !expanded ? '' : `
     <div class="transport-route-fleet">
@@ -123,6 +124,12 @@ function renderLightRailLineCard(line, state) {
           </button>
           <button class="transport-btn metro-station-rename" type="button" data-transport-action="lrt-rename-station" data-station-id="${lrtUiEscape(st.id)}" title="${lrtUiEscape(lightRailT('lightRail.ui.renameStation', '車站改名'))}">✎</button>
         </div>`).join('')}
+      ${line.offMap ? `
+        <div class="metro-station-row">
+          <span class="transport-route-vehicle"><span>${stations.length + 1}. 🚉 ${lrtUiEscape(getStreetRailOffMapName(line.offMap))}</span>
+            <span>👥 ${Math.round(line.offMap.waitingByLine?.[line.id] || 0).toLocaleString()}</span></span>
+        </div>
+        ${renderStreetRailOffMapPicker('lightRail', line, lrtUiEscape)}` : ''}
       ${sets.map((v) => `
         <button class="transport-route-vehicle" type="button" data-transport-action="lrt-watch" data-vehicle-id="${lrtUiEscape(v.id)}" title="${lrtUiEscape(lightRailT('lightRail.ui.watchHint', '實時監控'))}">
           <span>📹 🚈 ${lrtUiEscape(v.id)}${v.cars === 2 ? ' ×2' : ''} · ${lrtUiEscape(lightRailDesignName(lightRailDesignOf(v)))}</span>
@@ -136,7 +143,9 @@ function renderLightRailLineCard(line, state) {
       ? renderTransportIssue(lightRailT('lightRail.issue.noWay', '站與站之間嘅路軌斷咗：輕鐵行唔到。'), '')
       : sets.length === 0
         ? renderTransportIssue(lightRailT('lightRail.issue.noCars', '未有輕鐵行走：加一架輕鐵先有乘客。'), `<button class="transport-btn primary" type="button" data-transport-action="lrt-buy" data-line-id="${id}">${lrtUiEscape(lightRailT('lightRail.ui.addCar', '＋加輕鐵'))}</button>`)
-        : '';
+        : line.offMap && !plan.offMap
+          ? renderTransportIssue(lightRailT('lightRail.issue.offMapCut', '出區嗰段路軌斷咗：輕鐵暫時喺區內掉頭。'), '')
+          : '';
   // (coupling a single set: its own design's price)
   const single = sets.find((v) => v.cars !== 2);
   const couplePrice = (single ? lightRailDesignOf(single).price : getLightRailDesign(lightRailLastDesignId).price).toLocaleString();
@@ -145,7 +154,7 @@ function renderLightRailLineCard(line, state) {
     <article class="transport-route" style="--route-color:${lrtUiEscape(line.color)}">
       <div class="transport-route-head">
         <div>
-          <div class="transport-route-name">🚈 ${lrtUiEscape(line.name)} · ${lrtUiEscape(stations.map((st) => st.name).join(' – '))}</div>
+          <div class="transport-route-name">🚈 ${lrtUiEscape(line.name)} · ${lrtUiEscape([...stations.map((st) => st.name), ...(line.offMap ? [getStreetRailOffMapName(line.offMap)] : [])].join(' – '))}</div>
           <button class="transport-route-fleet-toggle${expanded ? ' is-open' : ''}" type="button" data-transport-action="lrt-toggle-stations" data-line-id="${id}">${stations.length} 🚉 · ${sets.length} 🚈 ${expanded ? '▴' : '▾'}</button>
         </div>
         <span class="transport-status" data-status="${suspended ? 'suspended' : 'active'}">${lrtUiEscape(typeof t === 'function' ? t(`transport.status.${suspended ? 'suspended' : 'active'}`) : '')}</span>
@@ -244,8 +253,9 @@ function handleLightRailUiAction(action, button) {
     if (!result.ok && result.code === 'funds') toast(lightRailT('lightRail.toast.funds', '公司資金唔夠買輕鐵（要 ${price}）。', { price: Number(result.price || 0).toLocaleString() }), 'warning');
   } else if (action === 'lrt-extend' && line) {
     pickLightRailTool('light-rail-line');
-    lightRailLineDraft = { lineId: line.id };
-    const last = getLightRailStationById(line.stationIds.at(-1), state);
+    // (a line off the map is carried on from its first station)
+    lightRailLineDraft = line.offMap ? { lineId: line.id, prepend: true } : { lineId: line.id };
+    const last = getLightRailStationById(line.offMap ? line.stationIds[0] : line.stationIds.at(-1), state);
     toast(lightRailT('lightRail.line.extend', '延長「{line}」：撳下一個站；再撳「{name}」完成。', { line: line.name, name: last?.name || '' }));
     return true;
   } else if (action === 'lrt-rename' && line) {

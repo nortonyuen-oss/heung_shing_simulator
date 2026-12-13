@@ -134,7 +134,8 @@ function resolveTramTrackerTarget(scene, id) {
   if (!v) return null;
   const line = state.lines.find((l) => l.id === v.lineId);
   const plan = line && typeof getTramLineRoute === 'function' ? getTramLineRoute(line, state) : null;
-  const stops = line ? getTramLineStops(line, state) : [];
+  // (the stops its way calls at: a line off the map's far end, 往上水（區外）, the last)
+  const stops = plan?.stops || (line ? getTramLineStops(line, state) : []);
   const running = typeof isTramRunning === 'function' ? isTramRunning(transitSkyClock()) : true;
   const at = plan ? tramRoutePointAt(plan.route, Number(v.dist) || 0) : null;
   const sprite = scene?.tramSprites?.get(v.id);
@@ -204,7 +205,7 @@ function resolveLightRailTrackerTarget(scene, id) {
   if (!v) return null;
   const line = state.lines.find((l) => l.id === v.lineId);
   const plan = line ? getLightRailLineRoute(line, state) : null;
-  const stations = line ? getLightRailLineStations(line, state) : [];
+  const stations = plan?.stops || (line ? getLightRailLineStations(line, state) : []);
   const running = typeof isTramRunning === 'function' ? isTramRunning(transitSkyClock()) : true;
   const at = plan ? tramRoutePointAt(plan.route, Number(v.dist) || 0) : null;
   const sprite = scene?.lightRailCarSprites?.get(`${v.id}#0`);

@@ -28,14 +28,19 @@ function normalizeTramState(raw) {
     waitingByLine: {},
   })).filter((st) => st.id && st.row >= 0 && st.col >= 0);
   const stopIds = new Set(stops.map((st) => st.id));
-  const lines = list(src.lines).map((l) => ({
-    id: String(l.id), name: text(l.name, '電車綫'), color: /^#[0-9a-f]{6}$/i.test(l.color) ? l.color : '#2e8b57',
-    stopIds: (Array.isArray(l.stopIds) ? l.stopIds.map(String) : []).filter((id) => stopIds.has(id)),
-    status: l.status === 'suspended' ? 'suspended' : 'active',
-    monthToDatePassengers: Math.max(0, num(l.monthToDatePassengers)), monthToDateRevenue: Math.max(0, num(l.monthToDateRevenue)),
-    history: list(l.history).slice(-24),
-    ...(l.newsPending ? { newsPending: true } : {}),
-  })).filter((l) => l.id && l.stopIds.length >= 2);
+  const lines = list(src.lines).map((l) => {
+    // its far end off the map (street-rail-off-map.js): a line may then have a single stop on it
+    const offMap = typeof normalizeStreetRailOffMap === 'function' ? normalizeStreetRailOffMap(l.offMap) : null;
+    return {
+      id: String(l.id), name: text(l.name, '電車綫'), color: /^#[0-9a-f]{6}$/i.test(l.color) ? l.color : '#2e8b57',
+      stopIds: (Array.isArray(l.stopIds) ? l.stopIds.map(String) : []).filter((id) => stopIds.has(id)),
+      status: l.status === 'suspended' ? 'suspended' : 'active',
+      monthToDatePassengers: Math.max(0, num(l.monthToDatePassengers)), monthToDateRevenue: Math.max(0, num(l.monthToDateRevenue)),
+      history: list(l.history).slice(-24),
+      ...(offMap ? { offMap, monthToDateOffMapPassengers: Math.max(0, num(l.monthToDateOffMapPassengers)) } : {}),
+      ...(l.newsPending ? { newsPending: true } : {}),
+    };
+  }).filter((l) => l.id && l.stopIds.length >= (l.offMap ? 1 : 2));
   const lineIds = new Set(lines.map((l) => l.id));
   const trams = list(src.trams).map((v) => ({
     id: String(v.id), lineId: String(v.lineId), phase: ((num(v.phase) % 1) + 1) % 1, aboard: Math.max(0, num(v.aboard)),

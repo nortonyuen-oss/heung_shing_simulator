@@ -251,7 +251,7 @@ function getRegionTransitExitTiles(row, col, side) {
   return connection ? connection.tiles.map(([r, c]) => ({ row: r, col: c })) : [];
 }
 
-// Every mode's lines off the map together - buses, ferries and the metro:
+// Every mode's lines off the map together - buses, ferries, the metro, the tram and the light rail:
 // riders last month, by destination and mode, and the riders a month they can carry.
 function getRegionTransitSummary() {
   const summary = { lines: 0, riders: 0, capacity: 0, byDestination: {}, byMode: {}, byModeDestination: {}, destinations: [] };
@@ -259,6 +259,8 @@ function getRegionTransitSummary() {
     typeof getTransportOffMapSummary === 'function' ? getTransportOffMapSummary() : null,
     typeof getFerryOffMapSummary === 'function' ? getFerryOffMapSummary() : null,
     typeof getMetroOffMapSummary === 'function' ? getMetroOffMapSummary() : null,
+    typeof getTramOffMapSummary === 'function' ? getTramOffMapSummary() : null,
+    typeof getLightRailOffMapSummary === 'function' ? getLightRailOffMapSummary() : null,
   ];
   parts.filter((part) => part?.lines > 0).forEach((part) => {
     summary.lines += part.lines;

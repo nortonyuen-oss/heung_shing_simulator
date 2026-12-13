@@ -154,7 +154,8 @@ function removeTramStop(scene, stop) {
   if (!state.stops.includes(stop)) return false;
   state.stops = state.stops.filter((s) => s !== stop);
   state.lines.forEach((line) => { line.stopIds = line.stopIds.filter((id) => id !== stop.id); });
-  state.lines.filter((l) => l.stopIds.length < 2).forEach((l) => removeTramLine(l.id));
+  // (a line off the map keeps going with one stop on it)
+  state.lines.filter((l) => l.stopIds.length < (l.offMap ? 1 : 2)).forEach((l) => removeTramLine(l.id));
   if (typeof syncTransitStationNames === 'function') syncTransitStationNames(true);
   onTramStopsChanged(scene, stop);
   return true;
@@ -529,18 +530,98 @@ function stepTram(v, route, amount, { blocked = () => false, limit = () => null,
 
 const tramRouteCache = new Map();
 
+// A line's way: { route, key, stops (the stops it calls at, in the route's order: its stops, then its
+// far end off the map), offMap (it runs off the map) } or null. A line off the map whose way out is
+// cut runs within the map, as a line with no end out there.
 function getTramLineRoute(line, state = tramState()) {
   const stops = getTramLineStops(line, state);
-  if (stops.length < 2) return null;
+  if (stops.length < (line.offMap ? 1 : 2)) return null;
   const geo = typeof getTramTrackGeometry === 'function' ? getTramTrackGeometry() : null;
   if (!geo) return null;
-  const key = `${tramNetworkRevision}|${typeof tramStateStamp === 'function' ? tramStateStamp() : ''}|${line.id}|${line.stopIds.join(',')}`;
+  const offMapKey = typeof streetRailOffMapKey === 'function' ? streetRailOffMapKey(line.offMap) : '';
+  const key = `${tramNetworkRevision}|${typeof tramStateStamp === 'function' ? tramStateStamp() : ''}|${line.id}|${line.stopIds.join(',')}|${offMapKey}`;
   if (!tramRouteCache.has(key)) {
     if (tramRouteCache.size > 64) tramRouteCache.clear();
-    const route = buildTramLineRoute(geo, stops, { turnBack: 'uturn' });
-    tramRouteCache.set(key, route.code ? null : { route, key });
+    let plan = null;
+    if (line.offMap && typeof buildTramOffMapRoute === 'function') {
+      const route = buildTramOffMapRoute(stops, line.offMap, line);
+      if (!route.code) plan = { route, key, stops: [...stops, tramOffMapStop(line)], offMap: true };
+    }
+    if (!plan && stops.length >= 2) {
+      const route = buildTramLineRoute(geo, stops, { turnBack: 'uturn' });
+      if (!route.code) plan = { route, key, stops, offMap: false };
+    }
+    tramRouteCache.set(key, plan);
   }
   return tramRouteCache.get(key);
+}
+
+// ── 出區 (street-rail-off-map.js): the track imagined on past the edge, its far end a stop ──────────
+
+const tramOffMapGeometryCache = new Map();
+const tramOffMapRouteCache = new Map();
+
+// The track's lines with the leg out there (the road's as the edge tile's: a reservation's too).
+function tramOffMapGeometry(offMap, legTiles) {
+  const key = `${tramStateStamp()}|${streetRailOffMapKey(offMap)}|${legTiles}`;
+  let geo = tramOffMapGeometryCache.get(key);
+  if (!geo) {
+    if (tramOffMapGeometryCache.size > STREET_RAIL_OFF_MAP.maxCacheEntries) tramOffMapGeometryCache.clear();
+    const ext = streetRailOffMapTracks(tramState().tracks, offMap, legTiles);
+    geo = buildTramTrackGeometry(ext.bits, streetRailClamped(ext.clamp, tramBandAt), () => false);
+    tramOffMapGeometryCache.set(key, geo);
+  }
+  return geo;
+}
+
+// A reservation tile's other half (two exits side by side, one track), or null.
+function tramReservationPartner(row, col) {
+  const side = tramReservationSideOf(tramBandAt(row, col));
+  if (!side) return null;
+  const [dr, dc] = TRAM_SIDE_STEP[side];
+  return { row: row + dr, col: col + dc };
+}
+
+// The far end as a stop: out on the track imagined past the edge - on a dual carriageway's
+// reservation as the edge tile's is. Its queue is the line's off-map end's.
+function tramOffMapStop(line, offMap = line.offMap) {
+  const far = streetRailFarTile(offMap, getStreetRailOffMapLegTiles(offMap));
+  const band = tramBandAt(offMap.row, offMap.col);
+  const side = tramReservationSideOf(band);
+  // (a reservation the exit runs along: the stop is the band's pair, as whyNotTramStopAt makes it)
+  const along = Boolean(side) && (far.axis === 'ns') === (band.orientation === 'v');
+  return {
+    id: `offmap-${line?.id || ''}`, offMap: true, name: getStreetRailOffMapName(offMap),
+    row: along && side === 'n' ? far.row - 1 : far.row, col: along && side === 'w' ? far.col - 1 : far.col,
+    axis: far.axis, band: along, edgeRow: offMap.row, edgeCol: offMap.col,
+    get waitingByLine() { return line?.offMap?.waitingByLine || offMap.waitingByLine || {}; },
+  };
+}
+
+// A line's round trip from `stops` out to its far end and back, or { code }.
+function buildTramOffMapRoute(stops, offMap, line = null) {
+  const key = `${tramNetworkRevision}|${tramStateStamp()}|${stops.map((s) => s.id).join(',')}|${streetRailOffMapKey(offMap)}`;
+  if (tramOffMapRouteCache.has(key)) return tramOffMapRouteCache.get(key);
+  if (tramOffMapRouteCache.size > 256) tramOffMapRouteCache.clear();
+  const geo = tramOffMapGeometry(offMap, getStreetRailOffMapLegTiles(offMap));
+  const route = buildTramLineRoute(geo, [...stops, tramOffMapStop(line, offMap)], { turnBack: 'uturn' });
+  const out = route.code ? route : markStreetRailRouteOffMap(route, MAP_WIDTH, MAP_HEIGHT);
+  tramOffMapRouteCache.set(key, out);
+  return out;
+}
+
+// A new line from these stops (its trams bought by the caller).
+function createTramLine(stopIds) {
+  const state = tramState();
+  const index = state.lines.length;
+  const line = {
+    id: `tline-${state.nextId++}`,
+    name: tramT(`tram.line.defaultName${index % TRAM_LINE_NAMES.length}`, TRAM_LINE_NAMES[index % TRAM_LINE_NAMES.length]),
+    color: TRAM_LINE_COLORS[index % TRAM_LINE_COLORS.length],
+    stopIds: [...stopIds], status: 'active', monthToDatePassengers: 0, monthToDateRevenue: 0, history: [], newsPending: true,
+  };
+  state.lines.push(line);
+  return line;
 }
 
 // A round trip as long as it takes, in the sky's minutes at the speed the game runs now (the trams
@@ -631,13 +712,25 @@ function handleTramLineClick(scene, row, col) {
   const say = (key, fallback, vars = {}, kind = 'info') => { if (typeof showToast === 'function') showToast(tramT(key, fallback, vars), kind); return kind !== 'warning'; };
   if (tramCompanyClosed()) return false;
   const stop = getTramStopAt(row, col);
-  if (!stop) return say('tram.line.pickStop', '撳一個電車站。', {}, 'warning');
   const state = tramState();
   const draftLine = tramLineDraft?.lineId ? state.lines.find((l) => l.id === tramLineDraft.lineId) : null;
   const pending = tramLineDraft?.firstStopId && !draftLine ? getTramStopById(tramLineDraft.firstStopId, state) : null;
+  if (!stop) {
+    // 區外 (street-rail-off-map.js): while a line is drawn, a click by an edge tile its track leaves
+    // the map by carries it on off the map there
+    const exit = (draftLine || pending) && typeof getStreetRailExitNear === 'function' ? getStreetRailExitNear('tram', row, col) : null;
+    if (exit) return addStreetRailOffMapEnd('tram', exit, draftLine, pending);
+    return say('tram.line.pickStop', '撳一個電車站。', {}, 'warning');
+  }
   if (!draftLine && !pending) {
+    // (a line off the map ends past its last stop: only its first is free)
     const ending = tramLineDraft?.forceNew ? null
-      : getTramStopLines(stop, state).find((l) => l.stopIds[0] === stop.id || l.stopIds.at(-1) === stop.id);
+      : getTramStopLines(stop, state).find((l) => l.stopIds[0] === stop.id || (!l.offMap && l.stopIds.at(-1) === stop.id));
+    if (ending?.offMap) {
+      // carried on from its first stop, the stops added at the front
+      tramLineDraft = { lineId: ending.id, prepend: true };
+      return say('tram.line.extend', '延長「{line}」：撳下一個站；再撳「{name}」完成。', { line: ending.name, name: stop.name });
+    }
     if (ending) {
       if (ending.stopIds[0] === stop.id) ending.stopIds.reverse();
       tramLineDraft = { lineId: ending.id };
@@ -648,7 +741,8 @@ function handleTramLineClick(scene, row, col) {
     tramLineDraft = { firstStopId: stop.id };
     return say('tram.line.pickSecond', '由「{name}」開出：撳下一個電車站。', { name: stop.name });
   }
-  const last = draftLine ? getTramStopById(draftLine.stopIds.at(-1), state) : pending;
+  const prepend = Boolean(draftLine && tramLineDraft?.prepend);
+  const last = draftLine ? getTramStopById(prepend ? draftLine.stopIds[0] : draftLine.stopIds.at(-1), state) : pending;
   if (last.id === stop.id) { tramLineDraft = null; if (draftLine) announceTramLineOpened(draftLine); return say('tram.line.done', '完成。'); }
   if (draftLine?.stopIds.includes(stop.id)) {
     return say('tram.line.again', '「{line}」已經經過「{name}」。', { line: draftLine.name, name: stop.name }, 'warning');
@@ -657,27 +751,21 @@ function handleTramLineClick(scene, row, col) {
     tramLineDraft = null;
     return say('tram.line.full', '一條電車綫最多 {n} 個站。', { n: TRAM_SERVICE.maxStopsPerLine }, 'warning');
   }
-  // joined along the track, the whole line so far with it
-  const stops = draftLine ? [...getTramLineStops(draftLine, state), stop] : [last, stop];
-  const geo = getTramTrackGeometry();
-  const route = buildTramLineRoute(geo, stops);
+  // joined along the track, the whole line so far with it (and on out to its far end)
+  const sofar = draftLine ? getTramLineStops(draftLine, state) : [last];
+  const stops = prepend ? [stop, ...sofar] : [...sofar, stop];
+  const route = draftLine?.offMap ? buildTramOffMapRoute(stops, draftLine.offMap, draftLine) : buildTramLineRoute(getTramTrackGeometry(), stops);
   if (route.code) {
     return say('tram.line.noTrack', '「{from}」同「{to}」之間冇電車路軌連住（或者要掉頭先去到）：先鋪路軌。', { from: last.name, to: stop.name }, 'warning');
   }
   if (draftLine) {
-    draftLine.stopIds.push(stop.id);
+    if (prepend) draftLine.stopIds.unshift(stop.id);
+    else draftLine.stopIds.push(stop.id);
     tramNetworkRevision += 1;
     if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
     return say('tram.line.extended', '「{line}」延長到「{name}」。撳下一個站，或者再撳「{name}」完成。', { line: draftLine.name, name: stop.name }, 'success');
   }
-  const index = state.lines.length;
-  const line = {
-    id: `tline-${state.nextId++}`,
-    name: tramT(`tram.line.defaultName${index % TRAM_LINE_NAMES.length}`, TRAM_LINE_NAMES[index % TRAM_LINE_NAMES.length]),
-    color: TRAM_LINE_COLORS[index % TRAM_LINE_COLORS.length],
-    stopIds: [pending.id, stop.id], status: 'active', monthToDatePassengers: 0, monthToDateRevenue: 0, history: [], newsPending: true,
-  };
-  state.lines.push(line);
+  const line = createTramLine([pending.id, stop.id]);
   tramLineDraft = { lineId: line.id };
   tramNetworkRevision += 1;
   const bought = buyTram(line.id).ok;
@@ -700,7 +788,9 @@ function announceTramLineOpened(line, state = tramState()) {
   delete line.newsPending;
   if (typeof addForumPost !== 'function') return false;
   const stops = getTramLineStops(line, state);
-  if (stops.length < 2) return false;
+  if (stops.length < (line.offMap ? 1 : 2)) return false;
+  // (a line off the map runs to its district)
+  const to = line.offMap && typeof getStreetRailOffMapName === 'function' ? getStreetRailOffMapName(line.offMap) : stops.at(-1).name;
   const cityName = String(city.name || '').trim() || '香城';
   const headline = `【叮叮新綫】${line.name}今日通車　街坊：平、密、慢慢睇風景`;
   if (typeof addCityNews === 'function') addCityNews(headline);
@@ -708,7 +798,7 @@ function announceTramLineOpened(line, state = tramState()) {
     headline,
     image: 'UI/news/tramDriver.webp',
     body: [
-      `${cityName}電車「${line.name}」今日通車，由「${stops[0].name}」開往「${stops.at(-1).name}」，沿途 ${stops.length} 個站。`,
+      `${cityName}電車「${line.name}」今日通車，由「${stops[0].name}」開往「${to}」，沿途 ${stops.length} 個站。`,
       '車費劃一（落車先俾），班次密，短途街坊最受惠；有老街坊話坐上層吹住風睇街景，係全城最平嘅觀光團。',
     ],
     source: 'local',
@@ -736,11 +826,15 @@ function accrueTramStopsForHour(state, envHour) {
     const riders = getTransportStopRidersForHour(tramStopCatchmentPoint(stop), hour, share);
     lines.forEach((l) => { stop.waitingByLine[l.id] = Math.min(9999, (stop.waitingByLine[l.id] || 0) + riders / lines.length); });
   });
+  // 區外站: riders in from that district and out to it (street-rail-off-map.js)
+  if (typeof accrueStreetRailOffMapEnds === 'function') {
+    accrueStreetRailOffMapEnds('tram', active, hour, resetHour, share, (line) => getTramLineStops(line, state).map(tramStopCatchmentPoint));
+  }
 }
 
-// A tram calls at a stop: riders off, the queue for the way it leaves on, their fares paid.
-function tramCallAt(state, line, v, route, call) {
-  const stops = getTramLineStops(line, state);
+// A tram calls at a stop: riders off, the queue for the way it leaves on, their fares paid. `stops`:
+// those the line's way calls at (getTramLineRoute's: a line off the map's far end the last).
+function tramCallAt(state, line, v, route, call, stops = getTramLineStops(line, state)) {
   const n = stops.length;
   const stop = stops[call.stop];
   if (!stop) return;
@@ -762,6 +856,7 @@ function tramCallAt(state, line, v, route, call) {
     v.monthToDateRevenue += r.revenue;
   }
   line.monthToDatePassengers += r.boarding;
+  if (stop.offMap) line.monthToDateOffMapPassengers = (line.monthToDateOffMapPassengers || 0) + r.alighting + r.boarding;
 }
 
 // From the transport company's clock (advanceTransportClock, environment minutes): the stops'
@@ -831,7 +926,7 @@ function advanceTramFleet(scene, delta, amount = null) {
         if (hold !== null && hold - leg.progress < 0.02) tramQueueStats.signal++;
         return hold === null ? null : hold - leg.progress;
       },
-      onCall: (call) => tramCallAt(state, t.line, t.v, plan.route, call),
+      onCall: (call) => tramCallAt(state, t.line, t.v, plan.route, call, plan.stops),
     });
     t.v.tilesThisMonth += moved;
   });
@@ -855,10 +950,12 @@ function settleTramMonth(ended = null) {
       passengers: line.monthToDatePassengers,
       revenue: Math.round(line.monthToDateRevenue * 100) / 100,
       cost: Math.round(cost * 100) / 100, net: Math.round((line.monthToDateRevenue - cost) * 100) / 100,
+      ...(line.offMap ? { offMapPassengers: Math.round(line.monthToDateOffMapPassengers || 0) } : {}),
     });
     if (line.history.length > 24) line.history.splice(0, line.history.length - 24);
     line.monthToDateRevenue = 0;
     line.monthToDatePassengers = 0;
+    if (line.offMap) line.monthToDateOffMapPassengers = 0;
   });
   state.trams.forEach((v) => {
     v.lastMonthRevenue = v.monthToDateRevenue;
@@ -1107,7 +1204,7 @@ function updateTramVehicles(scene) {
       if (line.status !== 'active') return;
       const plan = getTramLineRoute(line, state);
       if (!plan) return;
-      getTramLineTrams(line, state).forEach((v) => trams.push({ v, ...tramRoutePointAt(plan.route, Number(v.dist) || 0) }));
+      getTramLineTrams(line, state).forEach((v) => trams.push({ v, offMap: plan.offMap, ...tramRoutePointAt(plan.route, Number(v.dist) || 0) }));
     });
   }
   const strength = typeof getRuntimeTrafficLightStrength === 'function' ? getRuntimeTrafficLightStrength(scene) : 0;
@@ -1131,6 +1228,8 @@ function updateTramVehicles(scene) {
     applyTramPieces(scene, sprite, tramSlicedPieces(scene, t.pos, view, sprite));
     // its front seen when it runs the way its picture's cab faces on the screen
     syncTramVehicleLamps(scene, sprite, art, (sdx > 0) === (view === 'fall'), strength);
+    // (a line off the map: faded out at the edge, and back in - street-rail-off-map.js)
+    if (typeof fadeStreetRailSprite === 'function') fadeStreetRailSprite(sprite, t.offMap ? getStreetRailEdgeFade(t.pos) : 1);
     if (t.traffic) {
       // in the lane(s) it is in: its own, the way it goes; crossing over to the other track at a
       // terminus, the oncoming one too (the traffic coming the other way stops short of it instead of
@@ -1175,6 +1274,43 @@ function updateTramService(scene, delta = 16) {
   syncTramStops(scene);
   updateTramStopLights(scene);
   updateTramVehicles(scene);
+}
+
+// The tram's part in carrying a line off the map (street-rail-off-map.js).
+if (typeof registerStreetRailMode === 'function') {
+  registerStreetRailMode('tram', {
+    state: () => tramState(),
+    available: () => typeof getTransportExpansionState === 'function' && Boolean(getTransportExpansionState()?.tram)
+      && Object.keys(tramState().tracks).length > 0,
+    closed: () => tramCompanyClosed(),
+    ids: (line) => line.stopIds,
+    stop: (id, state) => getTramStopById(id, state),
+    getDraft: () => (tramLineDraft ? { ...tramLineDraft, firstStationId: tramLineDraft.firstStopId } : null),
+    setDraft: (draft) => { tramLineDraft = draft ? { lineId: draft.lineId } : null; },
+    reaches: (stops, offMap) => { const route = buildTramOffMapRoute(stops, offMap); return route.code ? null : route; },
+    spend: (amount) => spendTramFunds(amount),
+    costPerTile: () => TRAM_TRACK_COST,
+    maxLines: TRAM_SERVICE.maxLines,
+    createLine: (first) => createTramLine([first.id]),
+    buyFirst: (line) => buyTram(line.id).ok,
+    changed: () => { tramNetworkRevision += 1; },
+    announce: (line) => announceTramLineOpened(line),
+    exits: () => listStreetRailExits(tramState().tracks, MAP_WIDTH, MAP_HEIGHT, tramReservationPartner),
+    stamp: () => `${tramNetworkRevision}|${tramStateStamp()}`,
+    route: (line, state) => getTramLineRoute(line, state),
+    cycleMinutes: (route) => tramRoundTripMinutes(route),
+    capacity: (line, state) => getTramLineTrams(line, state).length * TRAM_SERVICE.tramCapacity,
+    words: {
+      max: ['tram.line.max', '電車綫數目已經到上限。'],
+      noTrack: ['tram.line.offMapNoTrack', '「{name}」同出區口之間冇電車路軌連住（或者要掉頭先去到）：先鋪路軌。'],
+      noLine: ['tram.exit.noLine', '未有電車綫駁到呢個出區口：起電車站，用電車路軌駁到呢格，開好條綫再撳呢個 icon。'],
+      titleNone: ['tram.exit.titleNone', '出區口：{place}。用電車路軌將電車站駁到呢度，再撳呢個 icon。'],
+    },
+  });
+}
+
+function getTramOffMapSummary() {
+  return typeof getStreetRailOffMapSummary === 'function' ? getStreetRailOffMapSummary('tram') : null;
 }
 
 if (typeof module !== 'undefined' && module.exports) {

@@ -83,9 +83,9 @@ const OUT = path.join(ROOT, 'test-results/metro-exits');
       onMapViewChanged(activeScene);
     }, [row, col, zoom]);
     const shot = async (name) => page.screenshot({ path: path.join(OUT, `${name}.png`) });
-    const icon = (key) => page.locator(`#metro-exit-signs button[data-exit="${key}"]`);
+    const icon = (key) => page.locator(`#metro-exit-signs button[data-exit="metro:${key}"]`);
     const states = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#metro-exit-signs .metro-exit-sign')]
-      .map((el) => [el.querySelector('button').dataset.exit, [el.dataset.state, el.querySelector('span').textContent, getComputedStyle(el.querySelector('button')).backgroundColor]])));
+      .map((el) => [el.querySelector('button').dataset.exit.replace(/^metro:/, ''), [el.dataset.state, el.querySelector('span').textContent, getComputedStyle(el.querySelector('button')).backgroundColor]])));
 
     await centre(4, 30, 0.5);
     await page.waitForFunction(() => document.querySelectorAll('#metro-exit-signs .metro-exit-sign').length === 3, null, { timeout: 20000 })
@@ -123,7 +123,7 @@ const OUT = path.join(ROOT, 'test-results/metro-exits');
     });
     // the tunnel: a 地底站 picked, then its icon
     await page.evaluate(() => { metroLineDraft = { forceNew: true }; handleMetroLineClick(activeScene, 20, 48); });
-    await page.waitForFunction(() => document.querySelector('#metro-exit-signs button[data-exit="0:48:n"]')?.closest('.metro-exit-sign').dataset.state === 'draft');
+    await page.waitForFunction(() => document.querySelector('#metro-exit-signs button[data-exit="metro:0:48:n"]')?.closest('.metro-exit-sign').dataset.state === 'draft');
     await icon('0:48:n').click();
     await page.evaluate(() => { selectedTool = null; });
     const lines = await page.evaluate(() => getMetroState().lines.map((l) => ({ id: l.id, color: l.color, surface: l.surface, offMap: l.offMap && `${l.offMap.row}:${l.offMap.col}:${l.offMap.side}` })));
@@ -210,7 +210,7 @@ const OUT = path.join(ROOT, 'test-results/metro-exits');
       camera.scrollX = scroll.x; camera.scrollY = scroll.y;
       onMapViewChanged(activeScene);
     });
-    const phoneIcon = phone.locator('#metro-exit-signs button[data-exit="0:12:n"]');
+    const phoneIcon = phone.locator('#metro-exit-signs button[data-exit="metro:0:12:n"]');
     await phoneIcon.waitFor({ state: 'visible', timeout: 10000 }).catch(async (error) => {
       console.error('phone icons:', JSON.stringify(await phone.evaluate(() => {
         const rect = activeScene.game.canvas.getBoundingClientRect();
@@ -224,7 +224,7 @@ const OUT = path.join(ROOT, 'test-results/metro-exits');
     });
     await phone.waitForTimeout(300);
     const phoneLook = await phone.evaluate(() => {
-      const button = document.querySelector('#metro-exit-signs button[data-exit="0:12:n"]');
+      const button = document.querySelector('#metro-exit-signs button[data-exit="metro:0:12:n"]');
       const box = button.getBoundingClientRect();
       const top = document.querySelector('#mobile-ui .m-top')?.getBoundingClientRect();
       const nav = document.querySelector('#mobile-ui .m-nav')?.getBoundingClientRect();
@@ -236,7 +236,7 @@ const OUT = path.join(ROOT, 'test-results/metro-exits');
     await phone.waitForFunction(() => !document.querySelector('#toast-container .toast'), null, { timeout: 15000 }).catch(() => {});
     await phone.screenshot({ path: path.join(OUT, '4-phone-icons.png') });
     await phoneIcon.tap();
-    await phone.waitForFunction(() => document.querySelector('#metro-exit-signs button[data-exit="0:12:n"]')?.closest('.metro-exit-sign').dataset.state === 'open');
+    await phone.waitForFunction(() => document.querySelector('#metro-exit-signs button[data-exit="metro:0:12:n"]')?.closest('.metro-exit-sign').dataset.state === 'open');
     assert.equal(await phone.evaluate(() => getMetroState().lines[0].offMap?.destination), 'central-western', 'a tap runs the line off the map');
     await phone.waitForTimeout(400);
     await phone.screenshot({ path: path.join(OUT, '5-phone-after-tap.png') });

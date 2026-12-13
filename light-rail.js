@@ -63,7 +63,10 @@ function pickLightRailRouteNumber(tiles, taken) {
 
 function lightRailTerminusTiles(line, stationsById) {
   const a = stationsById.get(line.stationIds?.[0]);
-  const b = stationsById.get(line.stationIds?.at(-1));
+  // (a line off the map: to its far end out there - street-rail-off-map.js)
+  const b = line.offMap && typeof streetRailFarTile === 'function' && typeof getStreetRailOffMapLegTiles === 'function'
+    ? streetRailFarTile(line.offMap, getStreetRailOffMapLegTiles(line.offMap))
+    : stationsById.get(line.stationIds?.at(-1));
   return a && b ? Math.hypot(a.row - b.row, a.col - b.col) : 0;
 }
 
@@ -119,15 +122,20 @@ function normalizeLightRailState(raw) {
     ...(st.street === true ? { street: true, band: st.band === true } : {}),
   })).filter((st) => st.id && st.row >= 0 && st.col >= 0);
   const stationIds = new Set(stations.map((st) => st.id));
-  const lines = list(src.lines).map((l) => ({
-    id: String(l.id), name: text(l.name, '輕鐵綫'), color: /^#[0-9a-f]{6}$/i.test(l.color) ? l.color : '#e8711a',
-    ...(isLightRailRouteNumber(l.routeNumber) ? { routeNumber: String(l.routeNumber) } : {}),
-    stationIds: (Array.isArray(l.stationIds) ? l.stationIds.map(String) : []).filter((id) => stationIds.has(id)),
-    status: l.status === 'suspended' ? 'suspended' : 'active',
-    monthToDatePassengers: Math.max(0, num(l.monthToDatePassengers)), monthToDateRevenue: Math.max(0, num(l.monthToDateRevenue)),
-    history: list(l.history).slice(-24),
-    ...(l.newsPending ? { newsPending: true } : {}),
-  })).filter((l) => l.id && l.stationIds.length >= 2);
+  const lines = list(src.lines).map((l) => {
+    // its far end off the map (street-rail-off-map.js): a line may then have a single station on it
+    const offMap = typeof normalizeStreetRailOffMap === 'function' ? normalizeStreetRailOffMap(l.offMap) : null;
+    return {
+      id: String(l.id), name: text(l.name, '輕鐵綫'), color: /^#[0-9a-f]{6}$/i.test(l.color) ? l.color : '#e8711a',
+      ...(isLightRailRouteNumber(l.routeNumber) ? { routeNumber: String(l.routeNumber) } : {}),
+      stationIds: (Array.isArray(l.stationIds) ? l.stationIds.map(String) : []).filter((id) => stationIds.has(id)),
+      status: l.status === 'suspended' ? 'suspended' : 'active',
+      monthToDatePassengers: Math.max(0, num(l.monthToDatePassengers)), monthToDateRevenue: Math.max(0, num(l.monthToDateRevenue)),
+      history: list(l.history).slice(-24),
+      ...(offMap ? { offMap, monthToDateOffMapPassengers: Math.max(0, num(l.monthToDateOffMapPassengers)) } : {}),
+      ...(l.newsPending ? { newsPending: true } : {}),
+    };
+  }).filter((l) => l.id && l.stationIds.length >= (l.offMap ? 1 : 2));
   assignLightRailRouteNumbers(lines, stations);
   const lineIds = new Set(lines.map((l) => l.id));
   // a car (or two coupled back to back) on a line; its design (light-rail-art.js), if it has one the game

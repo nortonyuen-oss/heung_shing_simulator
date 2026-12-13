@@ -78,6 +78,7 @@ function installFrameErrorGuard(game) {
 const ADAPTIVE_DEPTH_SORT_MAX_DESCENTS = 128;
 const ADAPTIVE_DEPTH_SORT_MAX_SHIFTS_PER_ITEM = 2;
 const ADAPTIVE_DEPTH_SORT_SEARCH_MOVED = 24;
+const ADAPTIVE_DEPTH_SORT_FIND_MOVED = 128;
 
 // `items` is sorted by _depth except for the objects in `moved`: pull those out, then put each
 // back after every object of a lower or equal depth. Objects of equal depth keep their order
@@ -87,17 +88,26 @@ const ADAPTIVE_DEPTH_SORT_SEARCH_MOVED = 24;
 // frame for ~1 s.
 function reinsertMovedByDepth(items, moved) {
   let pulled;
-  if (moved.size <= ADAPTIVE_DEPTH_SORT_SEARCH_MOVED) {
-    // A handful (usually one or two objects a frame): find each with the native indexOf, which
-    // compares references only - far cheaper than a JS pass over ~10,000 objects.
+  if (moved.size <= ADAPTIVE_DEPTH_SORT_FIND_MOVED) {
+    // Up to a hundred or so (a busy street's cars and lamps, a dozen or two a frame): find each with
+    // the native indexOf, which compares references only - far cheaper than a JS pass over ~10,000
+    // objects asking a Set of each - then close the gaps in one pass from the first, references only.
     const found = [];
     moved.forEach((item) => {
       const index = items.indexOf(item);
       if (index >= 0) found.push([item, index]);
     });
-    found.sort((a, b) => b[1] - a[1]); // from the back, so the earlier indices stay valid
-    found.forEach(([, index]) => items.splice(index, 1));
-    pulled = found.reverse().map(([item]) => item); // back in their old order
+    found.sort((a, b) => a[1] - b[1]);
+    pulled = found.map(([item]) => item); // in their old order
+    if (found.length) {
+      let write = found[0][1];
+      let next = 0;
+      for (let read = write; read < items.length; read++) {
+        if (next < found.length && read === found[next][1]) { next++; continue; }
+        items[write++] = items[read];
+      }
+      items.length = write;
+    }
   } else {
     // (one list, kept on the function: up to a thousand objects move a frame at 8x, and a fresh list
     // and a Map of them a frame was garbage a phone could do without - Norton 2026-11-29)
@@ -114,16 +124,33 @@ function reinsertMovedByDepth(items, moved) {
   // (Array.prototype.sort is stable: objects of equal depth keep their old order)
   if (pulled.length > 1) pulled.sort((a, b) => a._depth - b._depth);
   if (pulled.length > ADAPTIVE_DEPTH_SORT_SEARCH_MOVED) {
-    // Merge from the back, in place: on equal depth the moved object goes after.
-    let rest = items.length - 1;
-    let next = pulled.length - 1;
-    let write = items.length + pulled.length - 1;
-    items.length = write + 1;
-    while (next >= 0) {
-      if (rest >= 0 && items[rest]._depth > pulled[next]._depth) items[write--] = items[rest--];
-      else items[write--] = pulled[next--];
+    // Each one's place among the rest by binary search, then the rest moved up from the back in one
+    // pass, references only: on equal depth the moved object goes after. (A merge read _depth off
+    // every object behind the first place - the megamorphic load above, ~3 ms a frame whenever more
+    // than a couple of dozen things moved, as a busy street's cars and their lamps do.)
+    const count = pulled.length;
+    const places = (reinsertMovedByDepth.places ??= []);
+    places.length = count;
+    let lo = 0;
+    for (let j = 0; j < count; j++) {
+      // (pulled is in depth order, so each place is at or after the last one)
+      const depth = pulled[j]._depth;
+      let hi = items.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >>> 1;
+        if (items[mid]._depth <= depth) lo = mid + 1;
+        else hi = mid;
+      }
+      places[j] = lo;
     }
-    return pulled.length;
+    let read = items.length - 1;
+    let write = items.length + count - 1;
+    items.length = write + 1;
+    for (let j = count - 1; j >= 0; j--) {
+      while (read >= places[j]) items[write--] = items[read--];
+      items[write--] = pulled[j];
+    }
+    return count;
   }
   for (const item of pulled) {
     const depth = item._depth;

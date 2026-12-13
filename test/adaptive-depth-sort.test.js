@@ -15,7 +15,7 @@ function sliceFunction(name) {
 
 function createContext() {
   const context = vm.createContext({});
-  vm.runInContext('const ADAPTIVE_DEPTH_SORT_MAX_DESCENTS = 128; const ADAPTIVE_DEPTH_SORT_MAX_SHIFTS_PER_ITEM = 2; const ADAPTIVE_DEPTH_SORT_SEARCH_MOVED = 24;', context);
+  vm.runInContext('const ADAPTIVE_DEPTH_SORT_MAX_DESCENTS = 128; const ADAPTIVE_DEPTH_SORT_MAX_SHIFTS_PER_ITEM = 2; const ADAPTIVE_DEPTH_SORT_SEARCH_MOVED = 24; const ADAPTIVE_DEPTH_SORT_FIND_MOVED = 128;', context);
   ['sortNearlySortedByDepth', 'reinsertMovedByDepth', 'installAdaptiveDepthSort'].forEach((name) => {
     vm.runInContext(sliceFunction(name), context, { filename: `main.js#${name}` });
   });

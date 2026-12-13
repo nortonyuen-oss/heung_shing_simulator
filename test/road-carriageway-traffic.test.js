@@ -190,3 +190,29 @@ test('a bus plans its way back separately instead of reversing up a one-way lane
   const stopIndices = vm.runInContext('getTransportRouteCycleStopPathIndices(route, runtime)', context);
   assert.equal(stopIndices.length, 2, 'both stops are found on the cycle in order');
 });
+
+// Norton 2026-12-13 (今日iPad玩好卡): the visible roads were all worked out again every refresh
+test('worked out once a pass and kept between refreshes: the same roads as asked one by one', () => {
+  // a 2-wide avenue, a street across it, a lone street
+  const context = createRoadContext(20, (r, c) => ((c === 5 || c === 6) && r >= 2 && r <= 16)
+    || (r === 9 && c <= 18) || (c === 14 && r >= 3 && r <= 8));
+  const result = vm.runInContext(`(() => {
+    const memo = createTrafficRoadMemo();
+    let mismatches = 0;
+    for (let r = 0; r < 20; r++) for (let c = 0; c < 20; c++) {
+      if (JSON.stringify(getTrafficRoadNeighbours(r, c)) !== JSON.stringify(getTrafficRoadNeighbours(r, c, null, memo))) mismatches++;
+    }
+    const first = getTrafficRoadStartsCache(1000);
+    const again = getTrafficRoadStartsCache(1500);
+    invalidateTrafficVisualNetwork(null);
+    const changed = getTrafficRoadStartsCache(1600);
+    const old = getTrafficRoadStartsCache(1600 + TRAFFIC_ROAD_STARTS_MS + 1);
+    return JSON.stringify({ mismatches, kept: first === again, clearedOnChange: changed !== again, clearedWhenOld: old !== changed });
+  })()`, context);
+  assert.deepEqual(JSON.parse(result), { mismatches: 0, kept: true, clearedOnChange: true, clearedWhenOld: true });
+  // the metro's exit icons are kept the same way (metro-exit-signs.js)
+  const signs = fs.readFileSync(path.join(ROOT, 'metro-exit-signs.js'), 'utf8');
+  assert.match(signs, /metroExitSignSiteCache/);
+  ['metroNetworkRevision', 'metroTrackRevisionKey()', 'JSON.stringify(metroLineDraft)', 'city.regionDestinations', 'currentLanguage']
+    .forEach((part) => assert.ok(signs.includes(part), `the icons' key has ${part}`));
+});

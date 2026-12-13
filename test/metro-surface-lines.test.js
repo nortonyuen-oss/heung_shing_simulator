@@ -114,3 +114,18 @@ test('the track off the map edge: its exits, the way out along it, the line cut 
   assert.ok(cut.length >= 2 && cut.length < g.verts.length);
   assert.deepEqual([cut.at(-1).x, cut.at(-1).y, cut.at(-1).edge], [0, 5.5, true]);
 });
+
+// Norton 2026-12-13 (今日iPad玩好卡): the exit icons ask this of every line and exit a few times a second
+test('the way out reads the track as laid through, not a copy of it, and finds the same way', () => {
+  const exit = listSurfaceTrackExits(bits, 32, 32)[0];
+  const before = JSON.stringify(bits);
+  const throughCopy = findSurfacePath(surfaceOffMapBits(bits, exit, 12), B, surfaceOffMapStopTile(exit, 12));
+  assert.deepEqual(findSurfacePathOffMap(bits, B, exit, 12), throughCopy);
+  assert.equal(JSON.stringify(bits), before, 'the track as laid is left alone');
+  // a long way (a big network): the search reads along its queue
+  const long = lay({}, { row: 5, col: 0 }, { row: 5, col: 900 });
+  const path = findSurfacePathOffMap(long, { row: 5, col: 880, axis: 'we' }, { row: 5, col: 0, side: 'w' }, 3);
+  assert.equal(path.length, 880 + 3 + 1);
+  assert.match(require('node:fs').readFileSync(require('node:path').join(__dirname, '../metro-surface-lines.js'), 'utf8'),
+    /for \(let head = 0; head < queue\.length; head\+\+\)/);
+});

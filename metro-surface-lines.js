@@ -96,8 +96,9 @@ function findSurfacePath(bits, from, to) {
     seen.set(key, { prev: null, firstExit: exit, row: r, col: c, entry });
     queue.push(key);
   });
-  while (queue.length) {
-    const key = queue.shift();
+  // (read along the queue, not shifted off it: a long network's queue made each shift a copy)
+  for (let head = 0; head < queue.length; head++) {
+    const key = queue[head];
     const node = seen.get(key);
     if (node.row === to.row && node.col === to.col) {
       // back to the start
@@ -387,9 +388,14 @@ function surfaceOffMapBits(bits, exit, legTiles) {
   return out;
 }
 
-// The way along the track from a station out through the exit to the far end, or null. Pure.
+// The way along the track from a station out through the exit to the far end, or null. Pure. (The
+// leg is read through to the track as laid, not copied onto it: the exit icons ask this of every line
+// and exit a few times a second, and a big network's copy cost more than the search.)
 function findSurfacePathOffMap(bits, from, exit, legTiles) {
-  return findSurfacePath(surfaceOffMapBits(bits, exit, legTiles), from, surfaceOffMapStopTile(exit, legTiles));
+  const [dr, dc] = SURFACE_EXIT_DIRS[exit.side];
+  const leg = Object.create(bits || null);
+  for (let k = 1; k <= legTiles; k++) leg[`${exit.row + dr * k}:${exit.col + dc * k}`] = dr ? 1 : 2;
+  return findSurfacePath(leg, from, surfaceOffMapStopTile(exit, legTiles));
 }
 
 // A line's centre line cut where it leaves the map (and the point it leaves by): for the line maps. Pure.
@@ -1401,10 +1407,7 @@ function updateMetroSurfaceTrains(scene) {
         sprite.__art = art;
         sprite.__role = car.role;
         if (sprite.texture.key !== art.key) sprite.setTexture(art.key);
-        const src = scene.textures.get(art.key).getSourceImage();
-        const anchor = typeof getPropTextureAnchor === 'function'
-          ? getPropTextureAnchor(art.path, art.anchor[0], art.anchor[1], src)
-          : { originX: art.anchor[0] / src.width, originY: art.anchor[1] / src.height, scaleMultiplier: 1 };
+        const anchor = metroCarTextureAnchor(art, scene.textures.get(art.key).getSourceImage());
         sprite.setOrigin(anchor.originX, anchor.originY);
         sprite.__artScale = anchor.scaleMultiplier || 1;
         sprite.setScale((TILE_WIDTH / 512) * anchor.scaleMultiplier * METRO_SURFACE.carDrawScale);
@@ -1557,7 +1560,23 @@ function syncMetroCarLamps(scene, car, strength) {
 
 // How a car picture's source pixels land in its loaded texture (the release's staged copy, or the
 // picture itself): by texture key, through metro-train-art.js's paths.
+// A car picture's anchor in its loaded texture (getPropTextureAnchor), kept by picture and size: every
+// car asked for it every frame.
+const metroCarTextureAnchors = new Map();
+function metroCarTextureAnchor(art, src) {
+  const held = metroCarTextureAnchors.get(art.key);
+  if (held && held.width === src.width && held.height === src.height) return held.anchor;
+  const anchor = typeof getPropTextureAnchor === 'function'
+    ? getPropTextureAnchor(art.path, art.anchor[0], art.anchor[1], src)
+    : { originX: art.anchor[0] / src.width, originY: art.anchor[1] / src.height, scaleMultiplier: 1 };
+  metroCarTextureAnchors.set(art.key, { width: src.width, height: src.height, anchor });
+  return anchor;
+}
+
 let metroCarTexturePaths = null;
+// (kept by texture and its size: asked twice a car every frame, and the manifest's path read each time
+// was a good part of a busy network's frame)
+const metroCarTextureMappings = new Map();
 function metroCarTextureMapping(scene, key) {
   if (!metroCarTexturePaths) {
     metroCarTexturePaths = {};
@@ -1568,9 +1587,12 @@ function metroCarTextureMapping(scene, key) {
   }
   const path = metroCarTexturePaths[key];
   const src = scene.textures.get(key)?.getSourceImage?.();
-  return path && src && typeof getModelTexturePixelMapping === 'function'
-    ? getModelTexturePixelMapping(path, src)
-    : { resize: 1, offsetX: 0, offsetY: 0 };
+  if (!path || !src || typeof getModelTexturePixelMapping !== 'function') return { resize: 1, offsetX: 0, offsetY: 0 };
+  const held = metroCarTextureMappings.get(key);
+  if (held && held.width === src.width && held.height === src.height) return held.mapping;
+  const mapping = getModelTexturePixelMapping(path, src);
+  metroCarTextureMappings.set(key, { width: src.width, height: src.height, mapping });
+  return mapping;
 }
 
 // A car's (or a slice of one's) light (metro-train-art.js `lit`: its windows): the same picture,

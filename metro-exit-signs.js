@@ -68,10 +68,32 @@ function listMetroExitSignSites() {
   return sites;
 }
 
+// (kept while the network, the line being drawn, the lines, the places beyond and the language stay:
+// each plan looks along the track from both ends of every line, a few times a second otherwise)
+let metroExitSignSiteCache = null;
 function listMetroOnlyExitSignSites() {
   if (typeof getMetroTrackExits !== 'function' || typeof getMetroExitPlan !== 'function') return [];
   if (typeof getTransportExpansionState !== 'function' || !getTransportExpansionState()?.metro) return [];
   const state = getMetroState();
+  const offMapKey = (o) => (o ? `${o.side},${o.row},${o.col},${o.destination || ''}` : '');
+  const key = [
+    typeof metroNetworkRevision !== 'undefined' ? metroNetworkRevision : '',
+    typeof metroTrackRevisionKey === 'function' ? metroTrackRevisionKey() : '',
+    typeof metroLineDraft !== 'undefined' ? JSON.stringify(metroLineDraft) : '',
+    state.lines.map((l) => `${l.id}:${(l.stationIds || []).join(',')}:${offMapKey(l.offMap)}:${l.name}:${l.color}:${l.surface ? 1 : 0}`).join('|'),
+    (state.stations || []).length,
+    typeof city !== 'undefined' ? JSON.stringify(city.regionDestinations || null) : '',
+    typeof currentLanguage !== 'undefined' ? currentLanguage : '',
+  ].join('#');
+  const cached = metroExitSignSiteCache;
+  // (another city's network is another object: its revisions may read the same)
+  if (cached && cached.state === state && cached.tracks === state.tracks && cached.key === key) return cached.sites;
+  const sites = buildMetroOnlyExitSignSites(state);
+  metroExitSignSiteCache = { state, tracks: state.tracks, key, sites };
+  return sites;
+}
+
+function buildMetroOnlyExitSignSites(state) {
   return getMetroTrackExits(state).map((exit) => {
     const plan = getMetroExitPlan(exit, state);
     // the far end's own name, short: 往中環

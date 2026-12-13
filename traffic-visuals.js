@@ -1505,12 +1505,65 @@ function trafficTunnelAllowsMove(row, col, direction) {
   return !tunnel || tunnel.oneWay === direction;
 }
 
-function trafficCarriagewayAllowsMove(fromRow, fromCol, toRow, toCol, direction, fromLayer = null, toLayer = null) {
-  if (!trafficTunnelAllowsMove(fromRow, fromCol, direction) || !trafficTunnelAllowsMove(toRow, toCol, direction)) return false;
+function trafficCarriagewayAllowsMove(fromRow, fromCol, toRow, toCol, direction, fromLayer = null, toLayer = null, memo = null) {
+  if (memo) {
+    const tunnelOk = (r, c) => { const tunnel = memo.tunnel(r, c); return !tunnel || tunnel.oneWay === direction; };
+    if (!tunnelOk(fromRow, fromCol) || !tunnelOk(toRow, toCol)) return false;
+  } else if (!trafficTunnelAllowsMove(fromRow, fromCol, direction) || !trafficTunnelAllowsMove(toRow, toCol, direction)) return false;
   if (typeof getRoadCarriagewayBand !== 'function') return true;
+  const band = (r, c) => (memo ? memo.band(r, c) : getRoadCarriagewayBand(r, c));
   // (a band is the ground road's: up on a 天橋's deck over it, the deck's own way goes)
-  return (fromLayer === 'deck' || trafficCarriagewayBandAllows(getRoadCarriagewayBand(fromRow, fromCol), direction))
-    && (toLayer === 'deck' || trafficCarriagewayBandAllows(getRoadCarriagewayBand(toRow, toCol), direction));
+  return (fromLayer === 'deck' || trafficCarriagewayBandAllows(band(fromRow, fromCol), direction))
+    && (toLayer === 'deck' || trafficCarriagewayBandAllows(band(toRow, toCol), direction));
+}
+
+// One look at the roads, for a pass over many tiles at once (collectVisibleTrafficRoads, every
+// refreshMs): each tile's surfaces, carriageway band and tunnel worked out once, not again for each
+// neighbour that asks. Only for as long as nothing on the map changes - one pass.
+function createTrafficRoadMemo(layers = getTrafficRuntimeLayers()) {
+  const width = typeof MAP_WIDTH === 'number' ? MAP_WIDTH : 65536;
+  const surfaces = new Map();
+  const lists = new Map();
+  const bands = new Map();
+  const tunnels = new Map();
+  const at = (row, col) => row * width + col;
+  const memo = {
+    layers,
+    surface(row, col, layer = null) {
+      const key = at(row, col) * 2 + (layer === 'deck' ? 1 : 0);
+      if (!surfaces.has(key)) surfaces.set(key, getTrafficRoadSurface(row, col, layers, layer));
+      return surfaces.get(key);
+    },
+    interchange(row, col) {
+      return isTrafficInterchangeTile(row, col, layers);
+    },
+    // every road on the tile, as getTrafficRoadSurfaces
+    surfaces(row, col) {
+      const key = at(row, col);
+      if (lists.has(key)) return lists.get(key);
+      const out = [];
+      const ground = memo.surface(row, col);
+      if (ground) out.push({ layer: null, surface: ground });
+      if (memo.interchange(row, col)) {
+        const deck = memo.surface(row, col, 'deck');
+        if (deck) out.push({ layer: 'deck', surface: deck });
+      }
+      lists.set(key, out);
+      return out;
+    },
+    band(row, col) {
+      const key = at(row, col);
+      if (!bands.has(key)) bands.set(key, getRoadCarriagewayBand(row, col));
+      return bands.get(key);
+    },
+    tunnel(row, col) {
+      if (typeof getUnderseaTunnelSurface !== 'function') return null;
+      const key = at(row, col);
+      if (!tunnels.has(key)) tunnels.set(key, getUnderseaTunnelSurface(row, col));
+      return tunnels.get(key);
+    },
+  };
+  return memo;
 }
 
 // Every road on a tile: [{ layer, surface }] - the ground's (layer null) and, under a 天橋 crossing
@@ -1537,17 +1590,18 @@ function trafficLayeredTile(row, col, layer) {
   return layer ? { row, col, layer } : { row, col };
 }
 
-function getTrafficRoadNeighbours(row, col, layer = null) {
-  const layers = getTrafficRuntimeLayers();
-  const surface = getTrafficRoadSurface(row, col, layers, layer);
+// (memo: createTrafficRoadMemo, for a pass over many tiles)
+function getTrafficRoadNeighbours(row, col, layer = null, memo = null) {
+  const layers = memo?.layers || getTrafficRuntimeLayers();
+  const surface = memo ? memo.surface(row, col, layer) : getTrafficRoadSurface(row, col, layers, layer);
   if (!surface) return [];
   return Object.entries(TRAFFIC_LOGICAL_DIRECTIONS).flatMap(([direction, delta]) => {
     const r = row + delta.row, c = col + delta.col;
     if (!isInsideMap(r, c)) return [];
     // (the road on it that meets this one at its height: under a 天橋 or up on it)
-    const match = getTrafficRoadSurfaces(r, c, layers).find(({ surface: nextSurface }) => (
+    const match = (memo ? memo.surfaces(r, c) : getTrafficRoadSurfaces(r, c, layers)).find(({ surface: nextSurface }) => (
       trafficRoadSurfacesConnect(surface, nextSurface, direction)));
-    return match && trafficCarriagewayAllowsMove(row, col, r, c, direction, layer, match.layer)
+    return match && trafficCarriagewayAllowsMove(row, col, r, c, direction, layer, match.layer, memo)
       ? [trafficLayeredTile(r, c, match.layer)]
       : [];
   });
@@ -1716,6 +1770,8 @@ function invalidateTrafficVisualView(scene, clear = false) {
 }
 
 function invalidateTrafficVisualNetwork(scene) {
+  // (the roads kept for the next refreshes: collectVisibleTrafficRoads)
+  trafficRoadStartsRevision += 1;
   const state = scene?.trafficVisualState;
   if (!state) return;
   state.vehicles = state.vehicles.filter((vehicle) => {
@@ -2021,32 +2077,69 @@ function getTrafficLogicalBounds(scene, rect) {
   };
 }
 
+// A tile's roads a car may set out on, each with where it leads: [{ layer, neighbours }], or null.
+// (memo: createTrafficRoadMemo)
+function getTrafficRoadStarts(row, col, memo) {
+  if (!isInsideMap(row, col) || !memo.surface(row, col)) return null;
+  // nothing starts out inside a 海底隧道, but cars do come out of one: from the last tile
+  // under the sea before a mouth (undersea-tunnel.js)
+  if (memo.tunnel(row, col) && !isUnderseaTunnelExitTile(row, col)) return null;
+  const starts = [];
+  // (under a 天橋 crossing it, its deck's road too)
+  [null, ...(memo.interchange(row, col) ? ['deck'] : [])].forEach((layer) => {
+    const neighbours = getTrafficRoadNeighbours(row, col, layer, memo);
+    if (neighbours.length) starts.push({ layer, neighbours });
+  });
+  return starts.length ? starts : null;
+}
+
+// The visible tiles' roads, kept from one refresh to the next (every refreshMs, they were all worked
+// out again - most of the traffic's time a frame): until the road network changes
+// (markTrafficNetworkDirty, via invalidateTrafficVisualNetwork), the number of road tiles or bridges
+// does, or TRAFFIC_ROAD_STARTS_MS passes (anything else under a road, a terrain edit).
+const TRAFFIC_ROAD_STARTS_MS = 2000;
+let trafficRoadStartsRevision = 0;
+let trafficRoadStartsCache = null;
+function getTrafficRoadStartsCache(now) {
+  const key = `${trafficRoadStartsRevision}|${typeof roadTileCount !== 'undefined' ? roadTileCount : ''}|${typeof bridgeMap !== 'undefined' ? bridgeMap?.size ?? '' : ''}|${typeof MAP_WIDTH === 'number' ? MAP_WIDTH : ''}`;
+  const cache = trafficRoadStartsCache;
+  if (!cache || cache.key !== key || !(now - cache.time <= TRAFFIC_ROAD_STARTS_MS)) {
+    trafficRoadStartsCache = { key, time: now, tiles: new Map() };
+  }
+  return trafficRoadStartsCache;
+}
+
 function collectVisibleTrafficRoads(scene, rect) {
   const bounds = getTrafficLogicalBounds(scene, rect);
   const roads = [];
   const timeMultiplier = typeof getTrafficTimeOfDayMultiplier === 'function'
     ? getTrafficTimeOfDayMultiplier()
     : 1;
+  const cache = getTrafficRoadStartsCache(Date.now());
+  const width = typeof MAP_WIDTH === 'number' ? MAP_WIDTH : 65536;
+  // (a tile not yet known is worked out with its neighbours once in this pass)
+  let memo = null;
   for (let row = bounds.minRow; row <= bounds.maxRow; row++) {
     for (let col = bounds.minCol; col <= bounds.maxCol; col++) {
-      if (!isRuntimeTrafficRoad(row, col)) continue;
-      // nothing starts out inside a 海底隧道, but cars do come out of one: from the last tile
-      // under the sea before a mouth (undersea-tunnel.js)
-      if (typeof getUnderseaTunnelSurface === 'function' && getUnderseaTunnelSurface(row, col)
-        && !isUnderseaTunnelExitTile(row, col)) continue;
+      // (the load first: most tiles carry none, and it is the cheapest to read)
       const baseLoad = Number(trafficMap?.[row]?.[col] ?? 0);
       const load = typeof applyTrafficTimeOfDayMultiplier === 'function'
         ? applyTrafficTimeOfDayMultiplier(baseLoad, timeMultiplier)
         : Math.max(0, Math.min(1, baseLoad * timeMultiplier));
       if (load <= TRAFFIC_VISUAL_CONFIG.minimumLoad) continue;
+      const key = row * width + col;
+      let starts = cache.tiles.get(key);
+      if (starts === undefined) {
+        memo ??= createTrafficRoadMemo();
+        starts = getTrafficRoadStarts(row, col, memo);
+        cache.tiles.set(key, starts);
+      }
+      if (!starts) continue;
       const point = getTrafficSurfacePoint(scene, row, col);
       if (!trafficPointInRect(point, rect)) continue;
-      // (under a 天橋 crossing it, its deck's road too)
-      [null, ...(isTrafficInterchangeTile(row, col, getTrafficRuntimeLayers()) ? ['deck'] : [])].forEach((layer) => {
-        const neighbours = getTrafficRoadNeighbours(row, col, layer);
-        if (neighbours.length === 0) return;
+      for (const { layer, neighbours } of starts) {
         roads.push(layer ? { row, col, layer, baseLoad, load, neighbours } : { row, col, baseLoad, load, neighbours });
-      });
+      }
     }
   }
   return roads;

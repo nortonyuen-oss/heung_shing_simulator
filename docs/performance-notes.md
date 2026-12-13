@@ -103,6 +103,18 @@ Norton：「可以點樣再減 texture」。v6.2.1 之後手機日間底數約 2
 - **結果**（`npm run test:memory`，太子 + 46 格懸索橋，手機模擬）：峰值 **483 → 280 MB**（texture 403 → 199：zone 91 → 10、地標等 133 → 64、夜景 64 → 22）。同一批圖手機下載量 136 MB（WebP）→ 43.5 MB。遊戲畫面肉眼睇唔出分別，夜景反而清晰咗；點擊判定同原圖 98.75% 一致（只差邊緣）。
 - 唔壓縮嘅：橋、地鐵、電車、輕鐵、避風塘、節慶、小食墟——呢啲圖遊戲會讀像素再畫第二樣嘢。馬路（28 MB）同街道 atlas（21 MB）未做。
 
+## 2026-12-13：iPad 好卡（v6.4.11）
+
+Norton：「今日iPad玩好卡」。量度：headless Chrome（`channel: chrome`）、1366×1024、dpr 1，CDP `Profiler` 每 200 µs 取樣 12–20 秒，計每個函數每秒用幾多 ms（scratchpad 嘅 `profile.js`／`callers.js`，用 `git worktree` 跑舊版做對照）。兩個場景：太子（1,935 座建築、display list 約 1 萬）同一個 96×96 交通城（8 條地面地鐵綫、8 個出區口、電車同輕鐵各一條，運輸模式開住）。headless 嘅 rAF 間隔唔準，睇主線程時間就得。
+
+- **出區 icon（v6.4.8 起，v6.4.10 加重）**：運輸模式每 250 ms 為每個出區口計 `getMetroExitPlan`。v6.4.10 開始每條綫兩頭都搵路，已出區嘅綫都搵（「搬」），每次搵路 `surfaceOffMapBits` 又複製成個路軌 object（5,700 格網絡一次 2.6 ms）。交通城每秒 **148 ms**。修正：`listMetroOnlyExitSignSites` 按網絡 revision、草稿、綫、目的地、語言 cache；`findSurfacePathOffMap` 用 `Object.create(bits)` 疊加區外一段，唔再複製；`findSurfacePath` 唔再 `queue.shift()`。一次搵路 2.83 → 0.26 ms，icon 每秒 148 → 約 0。
+- **路面交通 `collectVisibleTrafficRoads`**：每 250 ms 將畫面內每格路嘅路面同相鄰重新計，每格被鄰格問多幾次（regex、字串 key、`Object.fromEntries`、`getRoadCarriagewayBand`）。太子每秒 149 ms，係遊戲 JS 一半以上。修正：先睇車流（冇車流嘅格即刻跳過）；一次掃描內每格只計一次（`createTrafficRoadMemo`）；每格「可以起步嘅路同相鄰」跨刷新 cache，`markTrafficNetworkDirty`、路格數、橋數變就清，最多留 2 秒（地形改動冇 hook）。交通每秒 190 → 55 ms。
+- **`reinsertMovedByDepth`**：超過 24 個物件改 depth（街上多車、車燈）就由後面 merge，逐個讀 1 萬個物件嘅 `_depth`（megamorphic），每格幀 1.6 ms。改做：128 個以下用原生 `indexOf` 搵位、一次過壓實；放返去用二分搜尋搵位，再由後面一次過搬 reference。25–100 個嗰組由 1.57 → 0.23 ms。同舊版隨機比對 3,000 次次序一樣。
+- **地鐵列車**：每卡車每格幀 `getPropTextureAnchor`／`getModelTexturePixelMapping`（`normalizeModelLogicalPath` 字串處理加 manifest 查表）兩三次。按貼圖同尺寸 cache。`updateMetroSurfaceTrains` 144 → 90 ms/s。
+- **電線**（同版）：玩家喺馬路都鋪電線，電塔企唔到，啲電線經成個路網駁去每座電塔（297 座、8,763 段、每段幾十件 sprite）。而家一段電線最多跨 12 格、一個分岔；起咗樓嘅地方電線自動拆（power-lines.js `planPowerLineTidy`）。
+- **結果**：太子 `updateGameFrame` 260 → 138 ms/s；交通城 321 → 152 ms/s。
+- 未做：運輸模式每格幀重畫地鐵綫（`updateMetroOverlay`，約 19 ms/s，Phaser 每格幀照樣重新處理 graphics，慳唔到幾多）；Phaser 畫 1 萬個物件本身約 240 ms/s。
+
 ## 仍然會見到嘅卡頓（下一步）
 
 - 夜晚 draw call 仍然 100–210：每款建築嘅夜景圖係獨立貼圖（四個 variant），拉遠時斷 batch 最多。可以考慮按區域或者按 variant 打包。

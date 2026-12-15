@@ -38,6 +38,8 @@ function normalizeTramState(raw) {
       monthToDatePassengers: Math.max(0, num(l.monthToDatePassengers)), monthToDateRevenue: Math.max(0, num(l.monthToDateRevenue)),
       history: list(l.history).slice(-24),
       ...(offMap ? { offMap, monthToDateOffMapPassengers: Math.max(0, num(l.monthToDateOffMapPassengers)) } : {}),
+      // 循環綫: on round from its last stop to its first (tram-lines.js isTramLineCircular)
+      ...(l.circular === true && !offMap ? { circular: true } : {}),
       ...(l.newsPending ? { newsPending: true } : {}),
     };
   }).filter((l) => l.id && l.stopIds.length >= (l.offMap ? 1 : 2));

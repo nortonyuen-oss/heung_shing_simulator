@@ -218,6 +218,9 @@ function ensureTransportPanelStyle() {
     .transport-panel-window label { display:grid; gap:3px; color:#5e5a50; }
     .transport-panel-window .transport-checkbox-field { grid-column:1 / -1; display:flex; flex-direction:row; align-items:center; gap:6px; }
     .transport-panel-window .transport-checkbox-field input { width:auto; }
+    .transport-panel-window .transport-circular-toggle { display:inline-flex; align-items:center; gap:5px; color:#253330; }
+    .transport-panel-window .transport-circular-toggle input { width:auto; margin:0; }
+    .transport-panel-window .transport-circular-toggle.is-on { background:#e1efe6; border-color:#195446; }
     .transport-panel-window input { min-width:0; border:1px solid #9d9584; border-radius:4px; padding:5px; background:#fff; color:#222; }
     .transport-panel-window input[type="color"] { width:100%; min-height:29px; padding:2px; }
     .transport-panel-window .transport-stop-picker { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:10px 0 6px; }
@@ -529,6 +532,7 @@ function renderTransportEditor() {
         <label>${transportEscapeHtml(t('transport.routeColor'))}<input data-transport-field="color" type="color" value="${transportEscapeHtml(editor.color)}" /></label>
         <label>${transportEscapeHtml(t('transport.routeFare'))}<input data-transport-field="fare" type="number" min="15" max="60" step="5" value="${editor.fare}" /></label>
         <label class="transport-checkbox-field"><input data-transport-field="pickupPassthroughStops" type="checkbox" ${editor.pickupPassthroughStops ? 'checked' : ''} /> ${transportEscapeHtml(t('transport.routePickupPassthroughStops'))}</label>
+        <label class="transport-checkbox-field" title="${transportEscapeHtml(t('transport.routeCircularHint'))}"><input data-transport-field="circular" type="checkbox" ${editor.circular ? 'checked' : ''} /> ${transportEscapeHtml(t('transport.routeCircular'))}</label>
       </div>
       <div class="transport-stop-picker">
         <strong>${transportEscapeHtml(t('transport.routeStops'))} (${stops.length})</strong>
@@ -552,7 +556,12 @@ function renderTransportRouteCard(route, index) {
     : null;
   const stats = route.lastStats || {};
   const stops = route.stopIds.map(getTransportStopById).filter(Boolean);
-  const stopText = stops.map((stop, stopIndex) => getTransportStopDisplayName(stop, stopIndex)).join(' → ');
+  const circular = typeof isTransportRouteCircular === 'function' && isTransportRouteCircular(route);
+  // (a 循環線 on round from its last stop to its first)
+  const stopNames = stops.map((stop, stopIndex) => getTransportStopDisplayName(stop, stopIndex));
+  const stopText = circular
+    ? `⟳ ${t('transport.routeCircular')} · ${[...stopNames, stopNames[0]].join(' → ')}`
+    : stopNames.join(' → ');
   const metrics = [
     [t('transport.metric.headway'), `${Math.round(stats.headwayMinutes || 0)} min`],
     [t('transport.metric.wait'), `${Math.round(stats.waitMinutes || 0)} min`],
@@ -609,6 +618,44 @@ function renderTransportRouteCard(route, index) {
         <button class="transport-btn danger" type="button" data-transport-action="delete-route" data-route-id="${transportEscapeHtml(route.id)}">${transportEscapeHtml(t('transport.delete'))}</button>
       </div>
     </article>`;
+}
+
+// 循環線 / 環狀綫 on a rail line's card (tram-ui.js, light-rail-ui.js, metro-ui.js; Norton 2026-12-15): a
+// tick box among its buttons - its change goes to handleTransitCircularChange. Not for a line off the
+// map, which ends out there.
+function renderTransitCircularToggle(mode, line) {
+  const kind = t(`transit.circular.kind.${mode}`);
+  const hint = t(line.offMap ? 'transit.circular.hintOffMap' : 'transit.circular.hint', { kind });
+  return `<label class="transport-btn transport-circular-toggle${line.circular ? ' is-on' : ''}" title="${transportEscapeHtml(hint)}"><input type="checkbox" data-transport-circular="${transportEscapeHtml(mode)}" data-line-id="${transportEscapeHtml(line.id)}"${line.circular ? ' checked' : ''}${line.offMap ? ' disabled' : ''} /> ⟳ ${transportEscapeHtml(kind)}</label>`;
+}
+
+// The tick box changed: the line made a 循環線 (or back to running out and back), and what came of it.
+function handleTransitCircularChange(input) {
+  const mode = input.dataset.transportCircular;
+  const lineId = input.dataset.lineId;
+  const on = input.checked === true;
+  const modes = {
+    tram: [typeof setTramLineCircular === 'function' ? setTramLineCircular : null, () => (typeof getTramState === 'function' ? getTramState() : null), 'stopIds', 'getTramStopById'],
+    lightRail: [typeof setLightRailLineCircular === 'function' ? setLightRailLineCircular : null, () => (typeof getLightRailState === 'function' ? getLightRailState() : null), 'stationIds', 'getLightRailStationById'],
+    metro: [typeof setMetroLineCircular === 'function' ? setMetroLineCircular : null, () => (typeof getMetroState === 'function' ? getMetroState() : null), 'stationIds', 'getMetroStationById'],
+  };
+  const [set, stateOf, idsKey, stopOf] = modes[mode] || [];
+  if (!set) return false;
+  const result = set(lineId, on);
+  const line = stateOf()?.lines?.find((l) => l.id === lineId);
+  const ids = line?.[idsKey] || [];
+  const nameOf = (id) => (typeof globalThis[stopOf] === 'function' ? globalThis[stopOf](id)?.name : '') || '';
+  const vars = {
+    line: line?.name || '', kind: t(`transit.circular.kind.${mode}`),
+    first: nameOf(ids[0]), last: nameOf(ids.at(-1)), cost: Math.round(Number(result.cost) || 0).toLocaleString(),
+  };
+  if (result.ok) {
+    showToast(t(!on ? 'transit.circular.off' : result.cost > 0 ? 'transit.circular.onTunnel' : 'transit.circular.on', vars), 'success');
+  } else {
+    showToast(t(`transit.circular.error.${result.code}`, vars), 'warning');
+  }
+  if (typeof invalidateTransportVisuals === 'function' && typeof activeScene !== 'undefined') invalidateTransportVisuals(activeScene, true);
+  return true;
 }
 
 // A notice with the button that fixes it.
@@ -1901,6 +1948,7 @@ function beginTransportRouteEditor(route = null) {
     color: route?.color || TRANSPORT_ROUTE_COLORS[routeIndex % TRANSPORT_ROUTE_COLORS.length],
     fare: route?.fare ?? TRANSPORT_DEFAULT_FARE,
     pickupPassthroughStops: route?.pickupPassthroughStops === true,
+    circular: route?.circular === true,
     stopIds: Array.from(route?.stopIds || []),
   };
   transportUiState.pickingStops = false;
@@ -1945,6 +1993,7 @@ function saveTransportRouteEditor() {
       color: editor.color,
       fare: editor.fare,
       pickupPassthroughStops: editor.pickupPassthroughStops === true,
+      circular: editor.circular === true,
       stopIds: editor.stopIds,
     };
     if (editor.routeId) updateTransportRoute(editor.routeId, draft);
@@ -1978,6 +2027,9 @@ function handleTransportUiInput(event) {
 }
 
 function handleTransportUiChange(event) {
+  // 循環線 / 環狀綫 ticked on a rail line's card
+  const circularBox = event.target.closest?.('[data-transport-circular]');
+  if (circularBox && handleTransitCircularChange(circularBox)) return refreshTransportUi();
   // a ferry route's district off the map (ferry-ui.js)
   if (typeof handleFerryUiChange === 'function' && handleFerryUiChange(event)) return refreshTransportUi();
   // and a metro line's (metro-ui.js)

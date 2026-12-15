@@ -35,10 +35,12 @@ function renderTramLineCard(line, state) {
   const metric = (label, value) => `<div class="transport-metric"><span>${tramUiEscape(label)}</span><strong>${tramUiEscape(value)}</strong></div>`;
   const loops = s.plan?.route?.loops || [false, false];
   const ends = [loops[0] ? tramT('tram.ui.loop', '迴圈') : tramT('tram.ui.reverse', '掉頭'), loops[1] ? tramT('tram.ui.loop', '迴圈') : tramT('tram.ui.reverse', '掉頭')];
+  // (a 循環綫 has no termini: one way round)
+  const circular = Boolean(s.plan?.route?.circular);
   const metrics = [
     metric(tramT('tram.ui.headway', '班次'), s.trams.length ? tramT('tram.ui.headwayValue', '每 {n} 分鐘', { n: Math.max(1, Math.round(s.headwayMinutes)) }) : '—'),
-    metric(tramT('tram.ui.roundTrip', '來回'), `${Math.round(s.cycleMinutes)} min`),
-    metric(tramT('tram.ui.termini', '總站'), ends.join(' / ')),
+    metric(circular ? tramT('transit.circular.lap', '行一圈') : tramT('tram.ui.roundTrip', '來回'), `${Math.round(s.cycleMinutes)} min`),
+    metric(tramT('tram.ui.termini', '總站'), circular ? `⟳ ${tramT('transit.circular.kind.tram', '循環綫')}` : ends.join(' / ')),
     metric(tramT('tram.ui.passengers', '本月乘客'), Math.round(s.passengers).toLocaleString()),
     metric(tramT('tram.ui.revenue', '本月收入'), tramUiMoney(s.revenue)),
     metric(tramT('tram.ui.lastNet', '上月盈虧'), s.last ? tramUiMoney(s.last.net, true) : '—'),
@@ -71,7 +73,9 @@ function renderTramLineCard(line, state) {
   const issue = typeof renderTransportIssue !== 'function' ? '' : suspended
     ? renderTransportIssue(tramT('tram.issue.suspended', '電車綫暫停中。'), `<button class="transport-btn" type="button" data-transport-action="tram-toggle" data-line-id="${id}">${tramUiEscape(t('transport.resume'))}</button>`)
     : !s.plan
-      ? renderTransportIssue(tramT('tram.issue.noWay', '站與站之間嘅路軌斷咗：電車行唔到。'), '')
+      ? renderTransportIssue(line.circular && s.stops.length >= 3
+        ? tramT('transit.circular.issueNoWay', '路軌冇由「{last}」兜返「{first}」：{kind}行唔到（要由出站嗰邊返入頭站）。', { last: s.stops.at(-1)?.name || '', first: s.stops[0]?.name || '', kind: tramT('transit.circular.kind.tram', '循環綫') })
+        : tramT('tram.issue.noWay', '站與站之間嘅路軌斷咗：電車行唔到。'), '')
       : s.trams.length === 0
         ? renderTransportIssue(tramT('tram.issue.noTrams', '未有電車行走：加一架電車先有乘客。'), `<button class="transport-btn primary" type="button" data-transport-action="tram-buy" data-line-id="${id}">${tramUiEscape(tramT('tram.ui.addTram', '＋加電車'))}</button>`)
         : line.offMap && !s.plan.offMap
@@ -81,7 +85,7 @@ function renderTramLineCard(line, state) {
     <article class="transport-route" style="--route-color:${tramUiEscape(line.color)}">
       <div class="transport-route-head">
         <div>
-          <div class="transport-route-name">🚋 ${tramUiEscape(line.name)} · ${tramUiEscape([...s.stops.map((st) => st.name), ...(line.offMap ? [getStreetRailOffMapName(line.offMap)] : [])].join(' – '))}</div>
+          <div class="transport-route-name">🚋 ${tramUiEscape(line.name)} · ${tramUiEscape([...s.stops.map((st) => st.name), ...(line.offMap ? [getStreetRailOffMapName(line.offMap)] : []), ...(circular ? [s.stops[0]?.name] : [])].join(circular ? ' → ' : ' – '))}</div>
           <button class="transport-route-fleet-toggle${expanded ? ' is-open' : ''}" type="button" data-transport-action="tram-toggle-stops" data-line-id="${id}">${s.stops.length} 🚏 · ${s.trams.length} 🚋 ${expanded ? '▴' : '▾'}</button>
         </div>
         ${typeof renderTransportSparkline === 'function' ? renderTransportSparkline(line.history, line.color) : ''}
@@ -94,6 +98,7 @@ function renderTramLineCard(line, state) {
         <button class="transport-btn primary" type="button" data-transport-action="tram-buy" data-line-id="${id}">${tramUiEscape(tramT('tram.ui.buy', '加電車（${price}）', { price: TRAM_SERVICE.tramPrice.toLocaleString() }))}</button>
         <button class="transport-btn" type="button" data-transport-action="tram-sell-one" data-line-id="${id}"${s.trams.length ? '' : ' disabled'}>${tramUiEscape(tramT('tram.ui.sellOne', '減電車'))}</button>
         <button class="transport-btn" type="button" data-transport-action="tram-extend" data-line-id="${id}">${tramUiEscape(tramT('tram.ui.extend', '延長'))}</button>
+        ${typeof renderTransitCircularToggle === 'function' ? renderTransitCircularToggle('tram', line) : ''}
         <button class="transport-btn" type="button" data-transport-action="tram-rename" data-line-id="${id}">${tramUiEscape(tramT('tram.ui.rename', '改名'))}</button>
         <button class="transport-btn" type="button" data-transport-action="tram-toggle" data-line-id="${id}">${tramUiEscape(typeof t === 'function' ? t(suspended ? 'transport.resume' : 'transport.suspend') : (suspended ? 'Resume' : 'Suspend'))}</button>
         <button class="transport-btn danger" type="button" data-transport-action="tram-delete" data-line-id="${id}">${tramUiEscape(typeof t === 'function' ? t('transport.delete') : 'Delete')}</button>

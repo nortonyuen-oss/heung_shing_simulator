@@ -78,13 +78,14 @@ function railEdgeMiddle(row, col, side) {
  * search through the TrackBits, a tile entered by one side left by the other side of any bit
  * that has it.
  */
-function findSurfacePath(bits, from, to) {
+function findSurfacePath(bits, from, to, startExit = null) {
   const DIRS = { n: [-1, 0], e: [0, 1], s: [1, 0], w: [0, -1] };
   const OPP = { n: 's', e: 'w', s: 'n', w: 'e' };
   const SIDES = { 1: ['s', 'n'], 2: ['w', 'e'], 4: ['w', 'n'], 8: ['s', 'e'], 16: ['w', 's'], 32: ['n', 'e'] };
   const exitsFrom = (mask, entry) => [1, 2, 4, 8, 16, 32].filter((b) => (mask & b) && SIDES[b].includes(entry))
     .map((b) => SIDES[b].find((s) => s !== entry));
-  const startExits = from.axis === 'ns' ? ['n', 's'] : ['w', 'e'];
+  // (out by one side only: a 環狀綫's train going on through a station, the way it came in)
+  const startExits = startExit ? [startExit] : from.axis === 'ns' ? ['n', 's'] : ['w', 'e'];
   const seen = new Map();
   const queue = [];
   startExits.forEach((exit) => {
@@ -129,7 +130,7 @@ function findSurfacePath(bits, from, to) {
  * distance. It runs on past the end stations to their platforms' ends. Pure; null where two
  * stations have no track between them.
  */
-function surfaceLineGeometry(stations, bits, elevAt = null) {
+function surfaceLineGeometry(stations, bits, elevAt = null, { circular = false } = {}) {
   // (elevAt(row, col, side): the track's height in metres where it crosses that side of the tile -
   // on a viaduct or a ramp; 0 on the ground)
   // each vertex after the first keeps the tile the line crossed to reach it (`seg`: its key and the
@@ -145,17 +146,51 @@ function surfaceLineGeometry(stations, bits, elevAt = null) {
   const centreAcross = (st) => (st.axis === 'ns' ? [1, 0] : [0, 1]);
   const edgeAcross = (side) => (side === 'n' || side === 's' ? [1, 0] : [0, 1]);
   const stationIdx = [];
-  for (let i = 0; i < stations.length - 1; i++) {
-    const path = findSurfacePath(bits, stations[i], stations[i + 1]);
-    if (!path) return null;
+  const n = stations.length;
+  // the ways between the stations: a 環狀綫's on from its last round to its first, each going on
+  // through a station the way it came in (out of the first by either side, in again by the other)
+  let paths = null;
+  if (circular) {
+    const OUT = stations[0].axis === 'ns' ? ['n', 's'] : ['w', 'e'];
+    for (const first of OUT) {
+      const tried = [];
+      let exit = first;
+      for (let i = 0; i < n; i++) {
+        const path = findSurfacePath(bits, stations[i], stations[(i + 1) % n], exit);
+        if (!path) break;
+        tried.push(path);
+        exit = OPP[path.at(-1).entry];
+      }
+      if (tried.length === n && exit === first && (!paths || tried.flat().length < paths.flat().length)) paths = tried;
+    }
+  } else {
+    paths = [];
+    for (let i = 0; i < n - 1; i++) {
+      const path = findSurfacePath(bits, stations[i], stations[i + 1]);
+      if (!path) break;
+      paths.push(path);
+    }
+    if (paths.length < n - 1) paths = null;
+  }
+  if (!paths) return null;
+  paths.forEach((path, i) => {
+    const next = stations[(i + 1) % n];
     stationIdx.push(verts.length === 0 ? 0 : verts.length - 1);
     const centreZ = (st) => (elevAt ? elevAt(st.row, st.col, null) : 0);
     if (!verts.length) push([stations[i].col + 0.5, stations[i].row + 0.5], centreAcross(stations[i]), centreZ(stations[i]));
     path.forEach((step, k) => {
       const seg = { key: `${step.row}:${step.col}`, entry: step.entry, exit: step.exit };
       if (step.exit) push(railEdgeMiddle(step.row, step.col, step.exit), edgeAcross(step.exit), elevAt ? elevAt(step.row, step.col, step.exit) : 0, seg);
-      if (k === path.length - 1) push([step.col + 0.5, step.row + 0.5], centreAcross(stations[i + 1]), centreZ(stations[i + 1]), seg);
+      if (k === path.length - 1) push([step.col + 0.5, step.row + 0.5], centreAcross(next), centreZ(next), seg);
     });
+  });
+  if (circular) {
+    if (verts.length < 3) return null;
+    const cum = [0];
+    for (let i = 1; i < verts.length; i++) cum.push(cum[i - 1] + Math.hypot(verts[i].x - verts[i - 1].x, verts[i].y - verts[i - 1].y));
+    // (the first vertex keeps the last's tile: the first station's, where the loop closes)
+    verts[0].seg = verts.at(-1).seg;
+    return { verts, cum, stationAt: stationIdx.map((i) => cum[i]), length: cum.at(-1), island: stations.map((st) => Boolean(st.island)), circular: true };
   }
   stationIdx.push(verts.length - 1);
   // run on past each end station along its platform
@@ -193,6 +228,12 @@ function surfaceTrackLine(geom, dir) {
   });
 }
 
+// A distance along a line as it is used there: a 環狀綫's taken round its loop. Pure.
+function surfaceWrap(geom, x) {
+  if (!geom?.circular || !(geom.length > 0)) return x;
+  return ((x % geom.length) + geom.length) % geom.length;
+}
+
 // A point a distance along a polyline (with its cumulative lengths), clamped to its ends. Pure.
 function surfacePointAt(line, cum, x) {
   const d = Math.max(0, Math.min(cum.at(-1), x));
@@ -213,7 +254,9 @@ function surfaceSpreadAt(geom, x) {
   let k = 1;
   (geom.island || []).forEach((isIsland, i) => {
     if (!isIsland) return;
-    const d = Math.abs(x - geom.stationAt[i]);
+    // (round a 環狀綫's loop, the nearer way)
+    const d = geom.circular ? Math.min(Math.abs(surfaceWrap(geom, x) - geom.stationAt[i]), geom.length - Math.abs(surfaceWrap(geom, x) - geom.stationAt[i]))
+      : Math.abs(x - geom.stationAt[i]);
     const t = d <= half ? 1 : Math.max(0, 1 - (d - half) / METRO_SURFACE.islandSpreadTiles);
     k = Math.max(k, 1 + (wide - 1) * t);
   });
@@ -250,15 +293,17 @@ function surfaceTrainCars(geom, x, dir, picks = null) {
   const left = surfaceTrackLine(geom, 1), right = surfaceTrackLine(geom, -1);
   const at = (d) => {
     const side = surfaceTrackSide(geom, d, dir, picks);
-    const p = surfacePointAt(left, geom.cum, d), q = surfacePointAt(right, geom.cum, d);
+    // (a 環狀綫's train runs on round its loop: a car past the end is at its start again)
+    const w = surfaceWrap(geom, d);
+    const p = surfacePointAt(left, geom.cum, w), q = surfacePointAt(right, geom.cum, w);
     // the middle of the line, and the track that side of it - spread wider at an island
     const cx = (p[0] + q[0]) / 2, cy = (p[1] + q[1]) / 2;
-    const k = side * surfaceSpreadAt(geom, d);
+    const k = side * surfaceSpreadAt(geom, w);
     return [cx + ((p[0] - q[0]) / 2) * k, cy + ((p[1] - q[1]) / 2) * k];
   };
   // the height there: along the line between its vertices (a viaduct's deck, a ramp's slope)
   const zs = geom.verts.map((v) => v.z || 0);
-  const zAt = (d) => surfacePointAt(zs.map((z) => [z, 0]), geom.cum, d)[0];
+  const zAt = (d) => surfacePointAt(zs.map((z) => [z, 0]), geom.cum, surfaceWrap(geom, d))[0];
   const spacing = METRO_SURFACE.carTiles + METRO_SURFACE.carGapTiles;
   const n = METRO_SURFACE.cars;
   const out = [];
@@ -283,6 +328,21 @@ function surfaceTrainCars(geom, x, dir, picks = null) {
  * side there (surfaceTrackSide). Set of keys.
  */
 function surfaceSegmentKeys(geom, d0, d1, dir, bits, side = () => dir) {
+  // (a stretch of a 環狀綫 over where its loop closes: the two pieces, either side of it)
+  if (geom?.circular && geom.length > 0) {
+    const a = Math.min(d0, d1), b = Math.max(d0, d1);
+    const lo = surfaceWrap(geom, a), hi = lo + (b - a);
+    if (hi > geom.length) {
+      const out = surfaceSegmentKeysWithin(geom, lo, geom.length, dir, bits, side);
+      surfaceSegmentKeysWithin(geom, 0, hi - geom.length, dir, bits, side).forEach((k) => out.add(k));
+      return out;
+    }
+    return surfaceSegmentKeysWithin(geom, lo, hi, dir, bits, side);
+  }
+  return surfaceSegmentKeysWithin(geom, d0, d1, dir, bits, side);
+}
+
+function surfaceSegmentKeysWithin(geom, d0, d1, dir, bits, side) {
   const lo = Math.min(d0, d1), hi = Math.max(d0, d1);
   const SIDES = { 1: ['s', 'n'], 2: ['w', 'e'], 4: ['w', 'n'], 8: ['s', 'e'], 16: ['w', 's'], 32: ['n', 'e'] };
   const out = new Set();
@@ -428,7 +488,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     METRO_SURFACE, surfaceStationTiles, whyNotSurfaceStationAt, findSurfacePath, surfaceLineGeometry,
     surfaceTrackLine, surfacePointAt, surfaceTrackSide, surfaceTrainCars, surfaceCarView, surfaceCrossoverTiles,
-    surfaceSegmentKeys, surfaceKeysClash, resolveSurfaceBlocking,
+    surfaceSegmentKeys, surfaceKeysClash, resolveSurfaceBlocking, surfaceWrap,
     listSurfaceTrackExits, surfaceOffMapStopTile, surfaceOffMapBits, findSurfacePathOffMap, clipSurfaceVertsToMap, surfaceEdgeFade,
   };
 }
@@ -578,8 +638,10 @@ function getSurfaceLineGeometry(line, state = getMetroState()) {
   // (a line off the map: on through its exit to the far end, at the exit's height - metroOffMapStop)
   const offMap = line.offMap && stations.length ? line.offMap : null;
   const legTiles = offMap && typeof getMetroOffMapLegTiles === 'function' ? getMetroOffMapLegTiles(offMap) : 12;
+  // (a 環狀綫: on round from its last station to its first, if the track goes round that way)
+  const circular = !offMap && typeof isMetroLineCircular === 'function' && isMetroLineCircular(line, stations.length);
   const key = `${line.id}|${stations.map((s) => `${s.row},${s.col},${s.axis}`).join(';')}|${metroTrackRevisionKey()}`
-    + (offMap ? `|${offMap.side},${offMap.row},${offMap.col},${legTiles}` : '');
+    + (offMap ? `|${offMap.side},${offMap.row},${offMap.col},${legTiles}` : '') + (circular ? '|circular' : '');
   if (surfaceLineGeometryCache.has(key)) return surfaceLineGeometryCache.get(key);
   const elev = state.trackElev || {};
   // (heights from the flat: ground track on a hilltop at its height, up a hillside)
@@ -592,7 +654,7 @@ function getSurfaceLineGeometry(line, state = getMetroState()) {
   };
   const bits = offMap ? surfaceOffMapBits(state.tracks, offMap, legTiles) : state.tracks;
   const stops = offMap ? [...stations, { ...surfaceOffMapStopTile(offMap, legTiles), surface: true, offMap: true }] : stations;
-  const geom = stops.length >= 2 && stations.every((s) => s.surface) ? surfaceLineGeometry(stops, bits, elevAt) : null;
+  const geom = stops.length >= 2 && stations.every((s) => s.surface) ? surfaceLineGeometry(stops, bits, elevAt, { circular }) : null;
   // (the track it runs on, the far end's imagined, for keeping trains apart)
   if (geom) geom.bits = bits;
   if (surfaceLineGeometryCache.size > 64) surfaceLineGeometryCache.clear();
@@ -607,6 +669,13 @@ function getMetroSurfaceLineTiles(state = getMetroState()) {
   state.lines.filter((l) => l.surface).forEach((line) => {
     const stations = getMetroLineStations(line, state);
     const add = (path) => (path || []).forEach((s) => { if (s.row >= 0 && s.col >= 0 && s.row < MAP_HEIGHT && s.col < MAP_WIDTH) tiles.add(`${s.row}:${s.col}`); });
+    // (a 環狀綫: its way round as it runs, from its last station on to its first too)
+    const loop = typeof isMetroLineCircular === 'function' && isMetroLineCircular(line, stations.length)
+      ? getSurfaceLineGeometry(line, state) : null;
+    if (loop?.circular) {
+      loop.verts.forEach((v) => { if (v.seg) tiles.add(v.seg.key); });
+      return;
+    }
     for (let i = 0; i < stations.length - 1; i++) add(findSurfacePath(state.tracks, stations[i], stations[i + 1]));
     if (line.offMap && stations.length) add(findSurfacePathOffMap(state.tracks, stations.at(-1), line.offMap, 1));
   });
@@ -829,7 +898,8 @@ function syncMetroPlatforms(scene) {
   const state = getMetroState();
   state.lines.filter((l) => l.surface).forEach((line) => {
     const st = getMetroLineStations(line, state);
-    if (st.length < 2) return;
+    // (a 環狀綫 has no terminus: it goes on round)
+    if (st.length < 2 || (typeof isMetroLineCircular === 'function' && isMetroLineCircular(line, st.length))) return;
     // (a line off the map turns round out there: its last station on the map is no terminus)
     (line.offMap ? [[st[0], st[1]]] : [[st[0], st[1]], [st.at(-1), st.at(-2)]]).forEach(([terminus, next]) => {
       const tiles = surfaceCrossoverTiles(terminus, next, state.tracks);
@@ -1344,11 +1414,13 @@ function updateMetroSurfaceTrains(scene) {
     const placeOf = (line, schedule, geom, v, index) => {
       const p = metroTrainPointAt(schedule, sky, v.phase);
       if (!p?.leg) return null;
-      const from = geom.stationAt[p.leg.fromIndex], to = geom.stationAt[p.leg.toIndex];
+      const from = geom.stationAt[p.leg.fromIndex];
+      // (a 環狀綫's last hop runs on round to its first station, at the end of its loop)
+      const to = geom.circular && p.leg.toIndex === 0 && p.leg.fromIndex > 0 ? geom.length : geom.stationAt[p.leg.toIndex];
       const dir = Math.sign(to - from) || 1;
-      // trains take the two platforms at each terminus in turn
-      const picks = { first: index % 2 ? 1 : -1, last: index % 2 ? -1 : 1 };
-      return { x: from + (to - from) * (p.k || 0), dir, picks };
+      // trains take the two platforms at each terminus in turn (a 環狀綫 has none: it keeps left)
+      const picks = geom.circular ? null : { first: index % 2 ? 1 : -1, last: index % 2 ? -1 : 1 };
+      return { x: surfaceWrap(geom, from + (to - from) * (p.k || 0)), dir, picks };
     };
     const trains = [];
     if (running) {

@@ -104,10 +104,12 @@ function renderLightRailLineCard(line, state) {
   const metric = (label, value) => `<div class="transport-metric"><span>${lrtUiEscape(label)}</span><strong>${lrtUiEscape(value)}</strong></div>`;
   const loops = plan?.route?.loops || [false, false];
   const end = (loop) => (loop ? lightRailT('lightRail.ui.loop', '迴圈') : lightRailT('lightRail.ui.reverse', '掉頭'));
+  // (a 環狀綫 has no termini: one way round)
+  const circular = Boolean(plan?.route?.circular);
   const metrics = [
     metric(lightRailT('lightRail.ui.headway', '班次'), sets.length && cycle ? lightRailT('lightRail.ui.headwayValue', '每 {n} 分鐘', { n: Math.max(1, Math.round(cycle / sets.length)) }) : '—'),
-    metric(lightRailT('lightRail.ui.roundTrip', '來回'), `${Math.round(cycle)} min`),
-    metric(lightRailT('lightRail.ui.termini', '總站'), `${end(loops[0])} / ${end(loops[1])}`),
+    metric(circular ? lightRailT('transit.circular.lap', '行一圈') : lightRailT('lightRail.ui.roundTrip', '來回'), `${Math.round(cycle)} min`),
+    metric(lightRailT('lightRail.ui.termini', '總站'), circular ? `⟳ ${lightRailT('transit.circular.kind.lightRail', '環狀綫')}` : `${end(loops[0])} / ${end(loops[1])}`),
     metric(lightRailT('lightRail.ui.cars', '車卡'), lightRailT('lightRail.ui.carsValue', '{sets} 班（兩卡 {pairs}）', { sets: sets.length, pairs })),
     metric(lightRailT('lightRail.ui.passengers', '本月乘客'), Math.round(line.monthToDatePassengers || 0).toLocaleString()),
     metric(lightRailT('lightRail.ui.revenue', '本月收入'), lrtUiMoney(line.monthToDateRevenue || 0)),
@@ -140,7 +142,9 @@ function renderLightRailLineCard(line, state) {
   const issue = typeof renderTransportIssue !== 'function' ? '' : suspended
     ? renderTransportIssue(lightRailT('lightRail.issue.suspended', '輕鐵綫暫停中。'), `<button class="transport-btn" type="button" data-transport-action="lrt-toggle" data-line-id="${id}">${lrtUiEscape(t('transport.resume'))}</button>`)
     : !plan
-      ? renderTransportIssue(lightRailT('lightRail.issue.noWay', '站與站之間嘅路軌斷咗：輕鐵行唔到。'), '')
+      ? renderTransportIssue(line.circular && stations.length >= 3
+        ? lightRailT('transit.circular.issueNoWay', '路軌冇由「{last}」兜返「{first}」：{kind}行唔到（要由出站嗰邊返入頭站）。', { last: stations.at(-1)?.name || '', first: stations[0]?.name || '', kind: lightRailT('transit.circular.kind.lightRail', '環狀綫') })
+        : lightRailT('lightRail.issue.noWay', '站與站之間嘅路軌斷咗：輕鐵行唔到。'), '')
       : sets.length === 0
         ? renderTransportIssue(lightRailT('lightRail.issue.noCars', '未有輕鐵行走：加一架輕鐵先有乘客。'), `<button class="transport-btn primary" type="button" data-transport-action="lrt-buy" data-line-id="${id}">${lrtUiEscape(lightRailT('lightRail.ui.addCar', '＋加輕鐵'))}</button>`)
         : line.offMap && !plan.offMap
@@ -154,7 +158,7 @@ function renderLightRailLineCard(line, state) {
     <article class="transport-route" style="--route-color:${lrtUiEscape(line.color)}">
       <div class="transport-route-head">
         <div>
-          <div class="transport-route-name">🚈 ${lrtUiEscape(line.name)} · ${lrtUiEscape([...stations.map((st) => st.name), ...(line.offMap ? [getStreetRailOffMapName(line.offMap)] : [])].join(' – '))}</div>
+          <div class="transport-route-name">🚈 ${lrtUiEscape(line.name)} · ${lrtUiEscape([...stations.map((st) => st.name), ...(line.offMap ? [getStreetRailOffMapName(line.offMap)] : []), ...(circular ? [stations[0]?.name] : [])].join(circular ? ' → ' : ' – '))}</div>
           <button class="transport-route-fleet-toggle${expanded ? ' is-open' : ''}" type="button" data-transport-action="lrt-toggle-stations" data-line-id="${id}">${stations.length} 🚉 · ${sets.length} 🚈 ${expanded ? '▴' : '▾'}</button>
         </div>
         <span class="transport-status" data-status="${suspended ? 'suspended' : 'active'}">${lrtUiEscape(typeof t === 'function' ? t(`transport.status.${suspended ? 'suspended' : 'active'}`) : '')}</span>
@@ -167,6 +171,7 @@ function renderLightRailLineCard(line, state) {
         <button class="transport-btn" type="button" data-transport-action="lrt-sell-one" data-line-id="${id}"${sets.length ? '' : ' disabled'}>${lrtUiEscape(lightRailT('lightRail.ui.sellOne', '減輕鐵'))}</button>
         <button class="transport-btn" type="button" data-transport-action="lrt-couple" data-line-id="${id}"${sets.length ? '' : ' disabled'} title="${lrtUiEscape(lightRailT('lightRail.ui.coupleHint', '撳一下多一班掛成兩卡（${price}）；全部兩卡之後再撳就全部變返單卡', { price: couplePrice }))}">${lrtUiEscape(lightRailT('lightRail.ui.couple', '兩卡 {n}/{total}', { n: pairs, total: sets.length }))}</button>
         <button class="transport-btn" type="button" data-transport-action="lrt-extend" data-line-id="${id}">${lrtUiEscape(lightRailT('lightRail.ui.extend', '延長'))}</button>
+        ${typeof renderTransitCircularToggle === 'function' ? renderTransitCircularToggle('lightRail', line) : ''}
         <button class="transport-btn" type="button" data-transport-action="lrt-rename" data-line-id="${id}">${lrtUiEscape(lightRailT('lightRail.ui.rename', '改名'))}</button>
         <button class="transport-btn" type="button" data-transport-action="lrt-toggle" data-line-id="${id}">${lrtUiEscape(typeof t === 'function' ? t(suspended ? 'transport.resume' : 'transport.suspend') : '')}</button>
         <button class="transport-btn danger" type="button" data-transport-action="lrt-delete" data-line-id="${id}">${lrtUiEscape(typeof t === 'function' ? t('transport.delete') : 'Delete')}</button>

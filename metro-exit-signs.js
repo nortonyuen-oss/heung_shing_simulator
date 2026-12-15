@@ -80,7 +80,7 @@ function listMetroOnlyExitSignSites() {
     typeof metroNetworkRevision !== 'undefined' ? metroNetworkRevision : '',
     typeof metroTrackRevisionKey === 'function' ? metroTrackRevisionKey() : '',
     typeof metroLineDraft !== 'undefined' ? JSON.stringify(metroLineDraft) : '',
-    state.lines.map((l) => `${l.id}:${(l.stationIds || []).join(',')}:${offMapKey(l.offMap)}:${l.name}:${l.color}:${l.surface ? 1 : 0}`).join('|'),
+    state.lines.map((l) => `${l.id}:${(l.stationIds || []).join(',')}:${offMapKey(l.offMap)}:${l.name}:${l.color}:${l.surface ? 1 : 0}:${l.circular ? 'c' : ''}`).join('|'),
     (state.stations || []).length,
     typeof city !== 'undefined' ? JSON.stringify(city.regionDestinations || null) : '',
     typeof currentLanguage !== 'undefined' ? currentLanguage : '',

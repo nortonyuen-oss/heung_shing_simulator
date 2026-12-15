@@ -317,7 +317,8 @@ function getStreetRailExitPlan(mode, exit) {
     if (end) return { kind: draftLine.offMap ? 'move' : 'draft', line: draftLine, reverse: end.reverse, place, cost };
   }
   let best = null;
-  state.lines.filter((l) => l !== draftLine && !l.offMap).forEach((line) => {
+  // (not a 循環綫: it has no end to run on from)
+  state.lines.filter((l) => l !== draftLine && !l.offMap && !l.circular).forEach((line) => {
     const end = nearestEnd(line);
     if (end && (!best || end.length < best.length)) best = { kind: 'line', line, reverse: end.reverse, length: end.length, place, cost };
   });
@@ -344,6 +345,11 @@ function addStreetRailOffMapEnd(mode, exit, draftLine, pending) {
   const draft = m.getDraft();
   if (draftLine?.offMap || draft?.prepend) {
     return streetRailSay(m, 'streetRail.offMap.one', '「{line}」已經開出區外：一條綫只可以有一個區外站。', { line: draftLine?.name || '' }, 'warning');
+  }
+  // (a 循環綫 / 環狀綫 has no last stop to run on from)
+  if (draftLine?.circular) {
+    const kind = streetRailT(`transit.circular.kind.${mode}`, mode === 'tram' ? '循環綫' : '環狀綫');
+    return streetRailSay(m, 'streetRail.offMap.circular', '「{line}」係{kind}，冇尾站開出區外：先喺路線卡剔走「{kind}」。', { line: draftLine.name, kind }, 'warning');
   }
   if (!draftLine && state.lines.length >= m.maxLines) {
     m.setDraft(null);
@@ -419,7 +425,7 @@ function listStreetRailExitSignSites(mode) {
   const state = m.state();
   const key = [
     m.stamp(), JSON.stringify(m.getDraft() || null),
-    state.lines.map((l) => `${l.id}:${m.ids(l).join(',')}:${streetRailOffMapKey(l.offMap)}:${l.name}:${l.color}`).join('|'),
+    state.lines.map((l) => `${l.id}:${m.ids(l).join(',')}:${streetRailOffMapKey(l.offMap)}:${l.name}:${l.color}:${l.circular ? 'c' : ''}`).join('|'),
     typeof city !== 'undefined' ? JSON.stringify(city.regionDestinations || null) : '',
     typeof currentLanguage !== 'undefined' ? currentLanguage : '',
   ].join('#');

@@ -117,6 +117,10 @@ function normalizeMetroState(raw) {
       // 第三期: runs on the surface track between surface stations (metro-surface-lines.js)
       ...(l.surface === true ? { surface: true } : {}),
       ...(offMap ? { offMap } : {}),
+      // 環狀綫 (Norton 2026-12-15): on from its last station round to its first (isMetroLineCircular);
+      // `loopTunnel` the two stations the tunnel closing an underground one was dug between (paid once)
+      ...(l.circular === true && !offMap ? { circular: true } : {}),
+      ...(typeof l.loopTunnel === 'string' && /^[^>]{1,40}>[^>]{1,40}$/.test(l.loopTunnel) ? { loopTunnel: l.loopTunnel } : {}),
       // its trains' livery (Norton, 2026-11-06): 'm' the urban lines' M-Train, 'k' the 東鐵 黃頭
       livery: l.livery === 'k' ? 'k' : 'm',
       // its opening news (香城討論區) still to come - only a line drawn since that began; older ones
@@ -309,6 +313,23 @@ function getMetroStationLine(station, state = getMetroState()) {
 
 function getMetroLineStations(line, state = getMetroState()) {
   return line.stationIds.map((id) => getMetroStationById(id, state)).filter(Boolean);
+}
+
+// 環狀綫: a line run one way round, from its last station on to its first - three stations or more,
+// and never off the map (a line there ends out there).
+const METRO_CIRCULAR_MIN_STATIONS = 3;
+
+function isMetroLineCircular(line, stationCount = line?.stationIds?.length || 0) {
+  return line?.circular === true && !line.offMap && stationCount >= METRO_CIRCULAR_MIN_STATIONS;
+}
+
+// The tunnel that closes an underground 環狀綫 between these two stations, and whether it is dug.
+function metroLoopTunnelKey(last, first) {
+  return `${last.id}>${first.id}`;
+}
+
+function isMetroLoopTunnelDug(line, last, first) {
+  return line?.loopTunnel === metroLoopTunnelKey(last, first) || line?.loopTunnel === metroLoopTunnelKey(first, last);
 }
 
 // ── 區外站 (docs/region-transit-design.md) ─────────────────────────────────────
@@ -637,10 +658,23 @@ function handleMetroLineClick(scene, row, col) {
   if (station.surface && typeof findSurfacePath === 'function' && !findSurfacePath(state.tracks, last, station)) {
     return say('metro.line.noTrack', '「{from}」同「{to}」之間冇路軌連住：先起路軌。', { from: last.name, to: station.name }, 'warning');
   }
+  // a 環狀綫 carried on closes from the new last station round to its first: along the track, or by
+  // a tunnel dug from it (the old closing tunnel's length off what that costs)
+  const loop = draftLine && !prepend && isMetroLineCircular(draftLine, draftLine.stationIds.length + 1)
+    ? getMetroStationById(draftLine.stationIds[0], state) : null;
+  if (loop && station.surface && typeof getSurfaceLineGeometry === 'function'
+    && !getSurfaceLineGeometry({ ...draftLine, stationIds: [...draftLine.stationIds, station.id] }, state)?.circular) {
+    return say('metro.line.circularNoTrack', '「{from}」返「{to}」冇路軌連住，環狀綫兜唔返轉頭：先起路軌。', { from: station.name, to: loop.name }, 'warning');
+  }
   const tunnel = station.surface ? { cost: 0 } : metroTunnelBetween(last, station, metroIsSea);
+  if (loop && !station.surface) {
+    const was = isMetroLoopTunnelDug(draftLine, last, loop) ? metroTunnelBetween(last, loop, metroIsSea).cost : 0;
+    tunnel.cost = Math.max(tunnel.cost, Math.round(tunnel.cost + metroTunnelBetween(station, loop, metroIsSea).cost - was));
+  }
   if (!spendMetroFunds(tunnel.cost)) {
     return say('metro.line.funds', '公司資金唔夠掘隧道（要 ${cost}）。', { cost: tunnel.cost.toLocaleString() }, 'warning');
   }
+  if (loop && !station.surface) draftLine.loopTunnel = metroLoopTunnelKey(station, loop);
   // another line already calls here: the riders can change (轉車站)
   const interchange = getMetroStationLines(station, state).length > 0;
   if (interchange) say('metro.line.interchange', '「{name}」變成轉車站：乘客可以喺度轉綫。', { name: station.name }, 'success');
@@ -685,6 +719,8 @@ function addMetroOffMapEnd(exit, draftLine, pending, say) {
   if (!last) return false;
   const surface = Boolean(last.surface || draftLine?.surface);
   if (draftLine?.offMap || metroLineDraft?.prepend) return say('metro.line.offMapOne', '「{line}」已經開出區外：一條綫只可以有一個區外站。', { line: draftLine?.name || '' }, 'warning');
+  // (a 環狀綫 has no last station to run on from)
+  if (draftLine?.circular) return say('metro.line.offMapCircular', '「{line}」係環狀綫，冇尾站開出區外：先喺路線卡剔走「環狀綫」。', { line: draftLine.name }, 'warning');
   if (!draftLine && state.lines.length >= METRO.maxLines) { metroLineDraft = null; return say('metro.line.max', '地鐵綫數目已經到上限。', {}, 'warning'); }
   const destination = typeof getRegionDestinations === 'function' ? getRegionDestinations()[exit.side]?.[0]?.id || 'generic' : 'generic';
   const offMap = normalizeMetroOffMap({ side: exit.side, destination, row: exit.row, col: exit.col });
@@ -768,7 +804,8 @@ function getMetroExitPlan(exit, state = getMetroState()) {
     }
   }
   let best = null;
-  state.lines.filter((l) => l !== draftLine && !l.offMap).forEach((line) => {
+  // (not a 環狀綫: it has no end to run on from)
+  state.lines.filter((l) => l !== draftLine && !l.offMap && !l.circular).forEach((line) => {
     const end = nearestEnd(line);
     if (end && (!best || end.steps < best.steps)) best = { kind: 'line', line, station: end.station, reverse: end.reverse, steps: end.steps, place, cost };
   });
@@ -876,6 +913,37 @@ function setMetroLineSuspended(lineId, suspended) {
   return true;
 }
 
+// 環狀綫 on or off (the line's card): on, the trains go on from the last station round to the first -
+// along the track for a line on it, else through a tunnel dug between them (paid for once: off and
+// on again it is still there). { ok, cost } or { ok: false, code: 'offMap' | 'stops' | 'noWay' |
+// 'funds', cost }.
+function setMetroLineCircular(lineId, circular) {
+  const state = getMetroState();
+  const line = state.lines.find((l) => l.id === lineId);
+  if (!line) return { ok: false, code: 'line' };
+  let cost = 0;
+  if (circular) {
+    if (line.offMap) return { ok: false, code: 'offMap' };
+    const stations = getMetroLineStations(line, state);
+    if (stations.length < METRO_CIRCULAR_MIN_STATIONS) return { ok: false, code: 'stops' };
+    const first = stations[0], last = stations.at(-1);
+    if (line.surface) {
+      const geom = typeof getSurfaceLineGeometry === 'function' ? getSurfaceLineGeometry({ ...line, circular: true }, state) : null;
+      if (!geom?.circular) return { ok: false, code: 'noWay' };
+    } else if (!isMetroLoopTunnelDug(line, last, first)) {
+      cost = metroTunnelBetween(last, first, metroIsSea).cost;
+      if (!spendMetroFunds(cost)) return { ok: false, code: 'funds', cost };
+      line.loopTunnel = metroLoopTunnelKey(last, first);
+    }
+    line.circular = true;
+  } else {
+    delete line.circular;
+  }
+  metroNetworkRevision += 1;
+  if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
+  return { ok: true, cost };
+}
+
 // ── The timetable ─────────────────────────────────────────────────────────────
 
 /**
@@ -888,10 +956,15 @@ function metroLineSchedule(points, opts = {}) {
   const dwell = opts.dwell ?? METRO.dwellMinutes;
   const speed = opts.speed ?? METRO.speedTilesPerMinute;
   // a surface line's hops are along its track (opts.at: each station's distance along it)
-  const hop = (a, b) => (opts.at ? Math.abs(opts.at[b] - opts.at[a]) : Math.hypot(points[b].row - points[a].row, points[b].col - points[a].col));
+  // (a 環狀綫's hop from its last station on to its first: the rest of the loop, `opts.loopLength`)
+  const hop = (a, b) => (opts.at
+    ? (opts.circular && b === 0 && a === n - 1 ? opts.loopLength - opts.at[a] + opts.at[0] : Math.abs(opts.at[b] - opts.at[a]))
+    : Math.hypot(points[b].row - points[a].row, points[b].col - points[a].col));
   const order = [];
   for (let i = 0; i < n - 1; i++) order.push([i, i + 1]);
-  for (let i = n - 1; i > 0; i--) order.push([i, i - 1]);
+  // (a 環狀綫 goes on from its last station round to its first, one way)
+  if (opts.circular) order.push([n - 1, 0]);
+  else for (let i = n - 1; i > 0; i--) order.push([i, i - 1]);
   let t = 0;
   const legs = order.map(([a, b]) => {
     const length = hop(a, b);
@@ -899,7 +972,7 @@ function metroLineSchedule(points, opts = {}) {
     t += dwell + length / speed;
     return leg;
   });
-  return { legs, cycle: t, dwell, speed };
+  return { legs, cycle: t, dwell, speed, circular: Boolean(opts.circular) };
 }
 
 // Where a train `phase` of a round trip ahead of the clock is at clock minute t: { r, c, state:
@@ -964,14 +1037,16 @@ function getMetroLineSchedule(line, state = getMetroState()) {
   // (a line off the map runs on to its far end, past the edge)
   const stations = getMetroLineStops(line, state);
   if (stations.length < 2) return null;
-  const key = `${metroNetworkRevision}|${line.id}|${stations.map((s) => `${s.row},${s.col}`).join(';')}|${line.surface ? (typeof metroTrackRevisionKey === 'function' ? metroTrackRevisionKey() : '') : ''}`;
+  const circular = isMetroLineCircular(line, stations.length);
+  const key = `${metroNetworkRevision}|${line.id}|${stations.map((s) => `${s.row},${s.col}`).join(';')}|${line.surface ? (typeof metroTrackRevisionKey === 'function' ? metroTrackRevisionKey() : '') : ''}${circular ? '|circular' : ''}`;
   if (metroScheduleCache.has(key)) return metroScheduleCache.get(key);
-  let opts = {};
+  let opts = { circular };
   if (line.surface) {
-    // along its track, at the surface speed (metro-surface-lines.js); no track, no trains
+    // along its track, at the surface speed (metro-surface-lines.js); no track, no trains (nor for
+    // a 環狀綫 whose track no longer goes round)
     const geom = typeof getSurfaceLineGeometry === 'function' ? getSurfaceLineGeometry(line, state) : null;
-    if (!geom) return null;
-    opts = { at: geom.stationAt, speed: METRO_SURFACE.speedTilesPerMinute, dwell: METRO_SURFACE.dwellMinutes };
+    if (!geom || Boolean(geom.circular) !== circular) return null;
+    opts = { at: geom.stationAt, speed: METRO_SURFACE.speedTilesPerMinute, dwell: METRO_SURFACE.dwellMinutes, circular, loopLength: geom.length };
   }
   const schedule = metroLineSchedule(stations.map((s) => ({ row: s.row, col: s.col })), opts);
   if (metroScheduleCache.size > 64) metroScheduleCache.clear();
@@ -1125,9 +1200,10 @@ function callMetroTrains(state, fromMinutes, toMinutes) {
       const station = stations[here.fromIndex];
       const i = here.fromIndex;
       // the way it came: this station and those beyond it; the way it leaves: the stations ahead,
-      // over which the queue splits
-      const arrivingAhead = previous.toIndex > previous.fromIndex ? n - i : i + 1;
-      const leavingAhead = here.toIndex > here.fromIndex ? n - 1 - i : i;
+      // over which the queue splits (a 環狀綫's all of them, one way round: riders off over the next
+      // half of the loop, and the whole queue on)
+      const arrivingAhead = schedule.circular ? Math.max(1, n / 2) : previous.toIndex > previous.fromIndex ? n - i : i + 1;
+      const leavingAhead = schedule.circular ? n - 1 : here.toIndex > here.fromIndex ? n - 1 - i : i;
       const waiting = station.waitingByLine[line.id] || 0;
       const transfers = Math.min(waiting, station.transferByLine[line.id] || 0);
       const call = metroCall({
@@ -1550,8 +1626,9 @@ function updateMetroOverlay(scene) {
       }
       return;
     }
-    // (and on from the last station to the edge it leaves the map by)
-    const drawn = line.offMap && stations.length ? [...stations, { row: line.offMap.row, col: line.offMap.col }] : stations;
+    // (and on from the last station to the edge it leaves the map by; a 環狀綫's round to its first)
+    const drawn = line.offMap && stations.length ? [...stations, { row: line.offMap.row, col: line.offMap.col }]
+      : isMetroLineCircular(line, stations.length) ? [...stations, stations[0]] : stations;
     for (let i = 1; i < drawn.length; i++) {
       const a = at(drawn[i - 1].row, drawn[i - 1].col);
       const b = at(drawn[i].row, drawn[i].col);

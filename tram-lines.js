@@ -320,13 +320,14 @@ function tramSlice(pts, f0, f1) {
  * there, and `folds` say where, and which way it came in (lrtCarPointAt keeps both cars of a set on
  * the track it came in on: before, the leading car was put round the fold, on the other track).
  */
-function buildTramLineRoute(geo, stops, { turnBack = 'reverse' } = {}) {
+function buildTramLineRoute(geo, stops, { turnBack = 'reverse', circular = false } = {}) {
   const n = stops.length;
   if (n < 2) return { code: 'noWay', at: 0 };
   const index = tramNodeIndex(geo);
   const links = stops.map((s) => tramStopLink(geo, s));
   const missing = links.findIndex((l) => !l);
   if (missing >= 0) return { code: 'noStop', at: missing };
+  if (circular) return buildTramCircularRoute(index, links);
   let out = null;
   let failAt = 1;
   [1, -1].forEach((d0) => {
@@ -436,6 +437,80 @@ function buildTramLineRoute(geo, stops, { turnBack = 'reverse' } = {}) {
   return { pts, cum, length: cum.at(-1), calls, traffic, loops: [Boolean(loopStart), Boolean(loopEnd)], folds, crossovers };
 }
 
+/**
+ * 循環綫 / 環狀綫 (Norton 2026-12-15: 由最後一個車站 find path 返第一個車站): one way round - out through
+ * the stops, on from the last back to the first, coming in there the way it set out, so it goes on
+ * round and never turns back. Pure: `index` tramNodeIndex's, `links` each stop's (tramStopLink). As
+ * buildTramLineRoute's, with no loops, folds or crossovers, every call leaving forward, and
+ * `circular` set; or { code: 'noWay', at } (at: the stop it could not reach - n, the first again).
+ */
+function buildTramCircularRoute(index, links) {
+  const n = links.length;
+  let out = null;
+  let failAt = 1;
+  [1, -1].forEach((d0) => {
+    let state = { link: links[0], dir: d0 };
+    const paths = [];
+    let length = 0;
+    for (let i = 0; i < n; i++) {
+      const target = links[(i + 1) % n];
+      // (the way back to the first: coming in the way it set out)
+      const isGoal = i === n - 1 ? (l, d) => l === target && d === d0 : (l) => l === target;
+      const path = target === state.link ? null : tramShortestPath(index, state, isGoal);
+      if (!path) { failAt = Math.max(failAt, i + 1); return; }
+      paths.push(path);
+      length += path.reduce((sum, s) => sum + s.link.length, 0);
+      state = path.at(-1);
+    }
+    if (!out || length < out.length) out = { paths, length, d0 };
+  });
+  if (!out) return { code: 'noWay', at: failAt };
+  const { paths, d0 } = out;
+  const pts = [];
+  const traffic = [];
+  const callAt = [];
+  const inTraffic = (link) => !link.from.band && !link.to.band;
+  const add = (state, f0, f1) => {
+    const piece = tramSlice(tramLeftRail(state.link, state.dir), f0, f1);
+    if (pts.length) piece.shift();
+    piece.forEach((p) => { pts.push(p); traffic.push(inTraffic(state.link)); });
+  };
+  pts.push(tramSlice(tramLeftRail(links[0], d0), 0, 0.5).at(-1));
+  traffic.push(inTraffic(links[0]));
+  callAt.push({ index: 0, stop: 0, leaving: 1 });
+  paths.forEach((path, i) => {
+    add(path[0], 0.5, 1);
+    path.slice(1, -1).forEach((s) => add(s, 0, 1));
+    add(path.at(-1), 0, 0.5);
+    // (the last way ends where it began: the first stop, the round trip's start again)
+    if (i < n - 1) callAt.push({ index: pts.length - 1, stop: i + 1, leaving: 1 });
+  });
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const calls = callAt.map((c) => ({ at: cum[c.index], stop: c.stop, leaving: c.leaving }));
+  return { pts, cum, length: cum.at(-1), calls, traffic, loops: [false, false], folds: [], crossovers: [], circular: true };
+}
+
+// A 循環綫 runs with three stops or more, and never off the map (a line there ends out there).
+const STREET_RAIL_CIRCULAR_MIN_STOPS = 3;
+
+function isTramLineCircular(line, stopCount = line?.stopIds?.length || 0) {
+  return line?.circular === true && !line.offMap && stopCount >= STREET_RAIL_CIRCULAR_MIN_STOPS;
+}
+
+// Where a rider gets off and which riders get on at a call (tramCallAt, lightRailCallAt): the way it
+// came, this stop and those beyond it; the way it leaves, the share of the queue for the stops ahead.
+// On a 循環綫 every stop is ahead, one way round: riders off over the next half of the loop, and the
+// whole queue for the one way it goes. Pure.
+function streetRailCallShares(route, call, n) {
+  if (route?.circular) return { arrivingAhead: Math.max(1, n / 2), share: 1 };
+  const i = route.calls.indexOf(call);
+  const prev = route.calls[(i - 1 + route.calls.length) % route.calls.length];
+  const arrivingAhead = prev.leaving > 0 ? n - call.stop : call.stop + 1;
+  const leavingAhead = call.leaving > 0 ? n - 1 - call.stop : call.stop;
+  return { arrivingAhead, share: leavingAhead / Math.max(1, n - 1) };
+}
+
 // Only where a distance along a line's round trip is (tramRoutePointAt without its way), into `out`
 // [x, y]: for a search along the track each frame that would otherwise make an object a step.
 function tramRoutePositionAt(route, dist, out = [0, 0]) {
@@ -539,7 +614,8 @@ function getTramLineRoute(line, state = tramState()) {
   const geo = typeof getTramTrackGeometry === 'function' ? getTramTrackGeometry() : null;
   if (!geo) return null;
   const offMapKey = typeof streetRailOffMapKey === 'function' ? streetRailOffMapKey(line.offMap) : '';
-  const key = `${tramNetworkRevision}|${typeof tramStateStamp === 'function' ? tramStateStamp() : ''}|${line.id}|${line.stopIds.join(',')}|${offMapKey}`;
+  const circular = isTramLineCircular(line, stops.length);
+  const key = `${tramNetworkRevision}|${typeof tramStateStamp === 'function' ? tramStateStamp() : ''}|${line.id}|${line.stopIds.join(',')}|${offMapKey}${circular ? '|circular' : ''}`;
   if (!tramRouteCache.has(key)) {
     if (tramRouteCache.size > 64) tramRouteCache.clear();
     let plan = null;
@@ -548,7 +624,8 @@ function getTramLineRoute(line, state = tramState()) {
       if (!route.code) plan = { route, key, stops: [...stops, tramOffMapStop(line)], offMap: true };
     }
     if (!plan && stops.length >= 2) {
-      const route = buildTramLineRoute(geo, stops, { turnBack: 'uturn' });
+      // (a 循環綫 whose track no longer goes round runs nowhere: its card says the way is cut)
+      const route = buildTramLineRoute(geo, stops, { turnBack: 'uturn', circular });
       if (!route.code) plan = { route, key, stops, offMap: false };
     }
     tramRouteCache.set(key, plan);
@@ -704,6 +781,28 @@ function setTramLineSuspended(lineId, suspended) {
   return true;
 }
 
+// 循環綫 on or off (the line's card): on, the trams go on from the last stop round to the first -
+// where the track goes round that way. { ok } or { ok: false, code: 'offMap' | 'stops' | 'noWay' }.
+function setTramLineCircular(lineId, circular) {
+  const state = tramState();
+  const line = state.lines.find((l) => l.id === lineId);
+  if (!line) return { ok: false, code: 'line' };
+  if (circular) {
+    if (line.offMap) return { ok: false, code: 'offMap' };
+    const stops = getTramLineStops(line, state);
+    if (stops.length < STREET_RAIL_CIRCULAR_MIN_STOPS) return { ok: false, code: 'stops' };
+    const geo = typeof getTramTrackGeometry === 'function' ? getTramTrackGeometry() : null;
+    const route = geo ? buildTramLineRoute(geo, stops, { turnBack: 'uturn', circular: true }) : { code: 'noWay' };
+    if (route.code) return { ok: false, code: 'noWay' };
+    line.circular = true;
+  } else {
+    delete line.circular;
+  }
+  tramNetworkRevision += 1;
+  if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
+  return { ok: true };
+}
+
 const TRAM_LINE_NAMES = Object.freeze(['堅尼地城－筲箕灣', '屈地街－北角', '跑馬地－銅鑼灣', '上環－跑馬地', '石塘咀－銅鑼灣', '堅尼地城－跑馬地']);
 
 // The 電車路線 tool: a stop, then the next, and so on - each joined to the last along the track;
@@ -754,8 +853,15 @@ function handleTramLineClick(scene, row, col) {
   // joined along the track, the whole line so far with it (and on out to its far end)
   const sofar = draftLine ? getTramLineStops(draftLine, state) : [last];
   const stops = prepend ? [stop, ...sofar] : [...sofar, stop];
-  const route = draftLine?.offMap ? buildTramOffMapRoute(stops, draftLine.offMap, draftLine) : buildTramLineRoute(getTramTrackGeometry(), stops);
+  // (a 循環綫 carried on goes round from its new last stop to its first)
+  const route = draftLine?.offMap ? buildTramOffMapRoute(stops, draftLine.offMap, draftLine)
+    : buildTramLineRoute(getTramTrackGeometry(), stops, { circular: isTramLineCircular(draftLine, stops.length) });
   if (route.code) {
+    // (a 循環綫 the new stop reaches, but whose way from it round to the first is not there)
+    if (isTramLineCircular(draftLine, stops.length) && !buildTramLineRoute(getTramTrackGeometry(), stops).code) {
+      return say('transit.circular.error.noWay', '路軌冇由「{last}」兜返「{first}」（要由出站嗰邊返入頭站）：先鋪路軌。',
+        { last: stop.name, first: stops[0].name, kind: tramT('transit.circular.kind.tram', '循環綫') }, 'warning');
+    }
     return say('tram.line.noTrack', '「{from}」同「{to}」之間冇電車路軌連住（或者要掉頭先去到）：先鋪路軌。', { from: last.name, to: stop.name }, 'warning');
   }
   if (draftLine) {
@@ -838,13 +944,11 @@ function tramCallAt(state, line, v, route, call, stops = getTramLineStops(line, 
   const n = stops.length;
   const stop = stops[call.stop];
   if (!stop) return;
-  const i = route.calls.indexOf(call);
-  const prev = route.calls[(i - 1 + route.calls.length) % route.calls.length];
-  // the way it came, this stop and those beyond it; the way it leaves, the stops ahead
-  const arrivingAhead = prev.leaving > 0 ? n - call.stop : call.stop + 1;
-  const leavingAhead = call.leaving > 0 ? n - 1 - call.stop : call.stop;
+  // the way it came, this stop and those beyond it; the way it leaves, the stops ahead (a 循環綫's
+  // all of them, one way round)
+  const { arrivingAhead, share } = streetRailCallShares(route, call, n);
   const waiting = stop.waitingByLine?.[line.id] || 0;
-  const r = tramCall({ aboard: v.aboard, waiting, arrivingAhead, share: leavingAhead / Math.max(1, n - 1) });
+  const r = tramCall({ aboard: v.aboard, waiting, arrivingAhead, share });
   v.aboard = v.aboard - r.alighting + r.boarding;
   if (stop.waitingByLine) stop.waitingByLine[line.id] = Math.max(0, waiting - r.boarding);
   const transport = typeof getTransportExpansionState === 'function' ? getTransportExpansionState() : null;
@@ -1315,7 +1419,7 @@ function getTramOffMapSummary() {
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
-    TRAM_SERVICE, whyNotTramStopAt, buildTramLineRoute, tramRoutePointAt, stepTram, tramNextCallIndex,
+    TRAM_SERVICE, whyNotTramStopAt, buildTramLineRoute, tramRoutePointAt, stepTram, tramNextCallIndex, streetRailCallShares, isTramLineCircular,
     tramCall, tramStopLink, tramStopLinkIsPlain, tramAsTrafficLeg, tramBlockedBy, tramLeftRail, tramLaneOffset, tramAxisHeading, tramCrossingCutsIn,
   };
 }

@@ -698,6 +698,9 @@ function normalizeTransportRoute(raw, fallbackIndex) {
     // other present bus stop its path happens to pass, not only the stops
     // the player explicitly added to stopIds.
     pickupPassthroughStops: raw.pickupPassthroughStops === true,
+    // 循環線 (Norton 2026-12-15): from the last stop on round to the first, never back the way it
+    // came - only with three stops or more and no 區外站 (isTransportRouteCircular)
+    ...(raw.circular === true ? { circular: true } : {}),
     vehicleClassId,
     servicePlan: {
       ...(raw.servicePlan && typeof raw.servicePlan === 'object' && !Array.isArray(raw.servicePlan)
@@ -2125,6 +2128,22 @@ function buildTransportRoutePath(stopIds, getNeighbours = (
   return buildTransportRoutePathResult(stopIds, getNeighbours).path;
 }
 
+// 循環線: a route run one way round, its last stop on to the first (three stops or more; a route
+// with a 區外站 ends out there, so it never is one).
+const TRANSPORT_CIRCULAR_MIN_STOPS = 3;
+
+function isTransportRouteCircular(route) {
+  if (route?.circular !== true) return false;
+  const ids = route.stopIds || [];
+  return ids.length >= TRANSPORT_CIRCULAR_MIN_STOPS && !ids.some((id) => getTransportStopById(id)?.offMap);
+}
+
+// The stops a route's way is planned through: a 循環線's back round to its first.
+function getTransportRoutePlannedStopIds(route) {
+  const ids = Array.from(route?.stopIds || []);
+  return isTransportRouteCircular(route) ? [...ids, ids[0]] : ids;
+}
+
 function createTransportError(code, message = code) {
   const error = new Error(message);
   error.code = code;
@@ -2152,16 +2171,21 @@ function validateTransportRouteDraft(draft) {
   // used to force the player to pay to add the missing shelter just to use
   // an otherwise-functional stop; that upgrade is now optional (see
   // ensureTransportStopPairs), never mandatory.
-  const path = buildTransportRoutePath(stopIds);
-  if (!path) throw createTransportError('noPath');
+  // 循環線: three stops at least, none of them off the map, and a way on from the last to the first
+  const circular = draft.circular === true;
+  if (circular && stopIds.length < TRANSPORT_CIRCULAR_MIN_STOPS) throw createTransportError('circularStops');
+  if (circular && offMapAt.length) throw createTransportError('circularOffMap');
+  const path = buildTransportRoutePath(circular ? [...stopIds, stopIds[0]] : stopIds);
+  if (!path) throw createTransportError(circular ? 'circularNoPath' : 'noPath');
   // One-way widened roads mean a route can be drivable out but not back.
-  if (!buildTransportRoutePath([...stopIds].reverse())) throw createTransportError('noPath');
+  if (!circular && !buildTransportRoutePath([...stopIds].reverse())) throw createTransportError('noPath');
   const connectedDepots = commissionAllConnectedTransportDepots();
   if (connectedDepots.length === 0) throw createTransportError('needsDepot');
   return {
     stopIds,
     fare: normalizeTransportFare(draft.fare ?? TRANSPORT_DEFAULT_FARE),
     pickupPassthroughStops: draft.pickupPassthroughStops === true,
+    circular,
     path,
   };
 }
@@ -2178,6 +2202,7 @@ function createTransportRoute(draft = {}) {
     stopIds: valid.stopIds,
     fare: valid.fare,
     pickupPassthroughStops: valid.pickupPassthroughStops,
+    circular: valid.circular,
     status: 'active',
     servicePlan: draft.servicePlan,
   }, state.routes.length);
@@ -2199,6 +2224,8 @@ function updateTransportRoute(routeId, draft = {}) {
   route.stopIds = valid.stopIds;
   route.fare = valid.fare;
   route.pickupPassthroughStops = valid.pickupPassthroughStops;
+  if (valid.circular) route.circular = true;
+  else delete route.circular;
   pruneTransportOffMapStops();
   markTransportRouteDirty(route.id);
   updateTransportSimulation();
@@ -2441,6 +2468,8 @@ function getTransportStopCatchmentUnits(stop) {
 function getTransportRouteCycleStops(route) {
   const stops = (route?.stopIds || []).map(getTransportStopById).filter(Boolean);
   if (stops.length < 2) return [];
+  // (a 循環線 goes on round from its last stop to its first)
+  if (isTransportRouteCircular(route)) return stops;
   return [...stops, ...stops.slice(1, -1).reverse()];
 }
 
@@ -2901,15 +2930,17 @@ function ensureTransportRouteRuntime() {
     }
     let path = null;
     let returnPath = null;
+    const circular = isTransportRouteCircular(route);
     if (status === 'active') {
       if (rebuildPath) {
-        const result = buildTransportRoutePathResult(route.stopIds);
+        // (a 循環線: one way round, through every stop and on from the last back to the first)
+        const result = buildTransportRoutePathResult(getTransportRoutePlannedStopIds(route));
         path = result.path;
         brokenPoint = result.brokenPoint;
         // The inbound leg is planned on its own through the stops in reverse, not by
         // retracing the outbound tiles backwards: widened roads are one-way per lane
         // (getRoadCarriagewayBand), so the way out is not necessarily a legal way back.
-        if (path) {
+        if (path && !circular) {
           const back = buildTransportRoutePathResult([...route.stopIds].reverse());
           returnPath = back.path;
           if (!returnPath) brokenPoint = back.brokenPoint;
@@ -2919,7 +2950,7 @@ function ensureTransportRouteRuntime() {
         returnPath = previous.returnPath ?? null;
         brokenPoint = previous.brokenPoint ?? null;
       }
-      if (!path || !returnPath) {
+      if (!path || (!circular && !returnPath)) {
         status = 'broken';
         brokenReason = 'noPath';
       }
@@ -2944,9 +2975,13 @@ function ensureTransportRouteRuntime() {
       // two ends (they are the outbound's last and first tiles) — the cycle wraps back
       // to path[0]. The inbound leg passes the interior stops in reverse order, matching
       // getTransportRouteCycleStops.
-      roundTripPath: path && returnPath && path.length >= 2
-        ? [...path, ...returnPath.slice(1, -1)]
-        : null,
+      // A 循環線's way is one lap: it ends back on its first stop's tile, which the cycle wraps to.
+      roundTripPath: circular
+        ? (path && path.length >= 3 ? path.slice(0, -1) : null)
+        : path && returnPath && path.length >= 2
+          ? [...path, ...returnPath.slice(1, -1)]
+          : null,
+      circular,
       effectiveBuses,
       coveredBuildingIds: rebuildPath ? [] : Array.from(previous?.coveredBuildingIds || []),
       stats: normalizeTransportStats(route.lastStats),
@@ -3056,8 +3091,10 @@ function updateTransportSimulation() {
     const cost = getTransportRouteAccruedCost(route, dayFraction);
     // Headway/wait are pure route-geometry figures (unaffected by real vs.
     // estimated ridership) - still worth showing in the route card.
-    const roundTripMinutes = (runtime.path.length - 1) * 2 * TRANSPORT_MINUTES_PER_ROAD_TILE
-      + stops.length * 2 * TRANSPORT_MINUTES_PER_STOP;
+    // (a 循環線's lap passes each stop once, its way the whole loop)
+    const legs = runtime.circular ? 1 : 2;
+    const roundTripMinutes = (runtime.path.length - 1) * legs * TRANSPORT_MINUTES_PER_ROAD_TILE
+      + stops.length * legs * TRANSPORT_MINUTES_PER_STOP;
     const headwayMinutes = runtime.effectiveBuses > 0 ? roundTripMinutes / runtime.effectiveBuses : 0;
     const stats = normalizeTransportStats({
       potentialPassengers,
@@ -3535,6 +3572,8 @@ const transportExpansionTestApi = {
   getTransportStopCatchmentUnits,
   getTransportRouteCycleStops,
   getTransportRouteCycleStopPathIndices,
+  isTransportRouteCircular,
+  getTransportRoutePlannedStopIds,
   getTransportVehiclePathPosition,
   getTransportRouteAccruedCost,
   getTransportStopWaitingCount,

@@ -36,9 +36,11 @@ function renderMetroLineCard(line, state) {
   const expanded = metroUiState.expandedLineId === line.id;
   const suspended = line.status === 'suspended';
   const metric = (label, value) => `<div class="transport-metric"><span>${metroUiEscape(label)}</span><strong>${metroUiEscape(value)}</strong></div>`;
+  // (a 環狀綫: one way round, its lap instead of a round trip)
+  const circular = typeof isMetroLineCircular === 'function' && isMetroLineCircular(line, s.stations.length);
   const metrics = [
     metric(metroT('metro.ui.headway', '班次'), s.trains.length ? metroT('metro.ui.headwayValue', '每 {n} 分鐘', { n: Math.max(1, Math.round(s.headwayMinutes)) }) : '—'),
-    metric(metroT('metro.ui.roundTrip', '來回'), `${Math.round(s.cycleMinutes)} min`),
+    metric(circular ? metroT('transit.circular.lap', '行一圈') : metroT('metro.ui.roundTrip', '來回'), `${Math.round(s.cycleMinutes)} min`),
     metric(metroT('metro.ui.passengers', '本月乘客'), Math.round(s.passengers).toLocaleString()),
     metric(metroT('metro.ui.revenue', '本月收入'), metroUiMoney(s.revenue)),
     metric(metroT('metro.ui.lastCost', '上月成本'), s.last ? metroUiMoney(s.last.cost) : '—'),
@@ -76,7 +78,7 @@ function renderMetroLineCard(line, state) {
     <article class="transport-route" style="--route-color:${metroUiEscape(line.color)}">
       <div class="transport-route-head">
         <div>
-          <div class="transport-route-name">🚇 ${metroUiEscape(line.name)} · ${metroUiEscape([...s.stations.map((st) => st.name), ...(line.offMap && typeof getMetroOffMapName === 'function' ? [getMetroOffMapName(line.offMap)] : [])].join(' – '))}</div>
+          <div class="transport-route-name">🚇 ${metroUiEscape(line.name)} · ${circular ? '⟳ ' : ''}${metroUiEscape([...s.stations.map((st) => st.name), ...(line.offMap && typeof getMetroOffMapName === 'function' ? [getMetroOffMapName(line.offMap)] : []), ...(circular ? [s.stations[0]?.name] : [])].join(circular ? ' → ' : ' – '))}</div>
           <button class="transport-route-fleet-toggle${expanded ? ' is-open' : ''}" type="button" data-transport-action="metro-toggle-stations" data-line-id="${id}">${s.stations.length} Ⓜ · ${s.trains.length} 🚇 ${expanded ? '▴' : '▾'}</button>
         </div>
         ${typeof renderTransportSparkline === 'function' ? renderTransportSparkline(line.history, line.color) : ''}
@@ -86,6 +88,8 @@ function renderMetroLineCard(line, state) {
       ${stations}
       ${typeof renderTransportIssue !== 'function' ? '' : suspended
         ? renderTransportIssue(metroT('metro.issue.suspended', '地鐵綫暫停中，列車唔會開出。'), `<button class="transport-btn" type="button" data-transport-action="metro-toggle" data-line-id="${id}">${metroUiEscape(t('transport.resume'))}</button>`)
+        : line.circular && line.surface && s.stations.length >= 3 && !getMetroLineSchedule(line, state)
+          ? renderTransportIssue(metroT('transit.circular.issueNoWay', '路軌冇由「{last}」兜返「{first}」：{kind}行唔到（要由出站嗰邊返入頭站）。', { last: s.stations.at(-1)?.name || '', first: s.stations[0]?.name || '', kind: metroT('transit.circular.kind.metro', '環狀綫') }), '')
         : s.trains.length === 0
           ? renderTransportIssue(metroT('metro.issue.noTrains', '未有列車行走：加一列車先有乘客。'), `<button class="transport-btn primary" type="button" data-transport-action="metro-buy" data-line-id="${id}">${metroUiEscape(metroT('metro.ui.addTrain', '＋加列車'))}</button>`)
           : ''}
@@ -94,6 +98,7 @@ function renderMetroLineCard(line, state) {
         <button class="transport-btn primary" type="button" data-transport-action="metro-buy" data-line-id="${id}">${metroUiEscape(metroT('metro.ui.buy', '加列車（${price}）', { price: METRO.trainPrice.toLocaleString() }))}</button>
         <button class="transport-btn" type="button" data-transport-action="metro-sell-one" data-line-id="${id}"${s.trains.length ? '' : ' disabled'}>${metroUiEscape(metroT('metro.ui.sellOne', '減列車'))}</button>
         <button class="transport-btn" type="button" data-transport-action="metro-extend" data-line-id="${id}">${metroUiEscape(metroT('metro.ui.extend', '延長'))}</button>
+        ${typeof renderTransitCircularToggle === 'function' ? renderTransitCircularToggle('metro', line) : ''}
         <button class="transport-btn" type="button" data-transport-action="metro-rename" data-line-id="${id}">${metroUiEscape(metroT('metro.ui.rename', '改名'))}</button>
         ${line.surface ? `<button class="transport-btn" type="button" data-transport-action="metro-livery" data-line-id="${id}" title="${metroUiEscape(metroT('metro.ui.liveryHint', '撳一下轉車款'))}">${metroUiEscape(metroT(`metro.livery.${line.livery === 'k' ? 'k' : 'm'}`, line.livery === 'k' ? 'K-Train（黃頭）' : 'M-Train'))}</button>` : ''}
         <button class="transport-btn" type="button" data-transport-action="metro-toggle" data-line-id="${id}">${metroUiEscape(typeof t === 'function' ? t(suspended ? 'transport.resume' : 'transport.suspend') : (suspended ? 'Resume' : 'Suspend'))}</button>

@@ -273,6 +273,33 @@ function setLightRailLineSuspended(lineId, suspended) {
   if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
 }
 
+// 環狀綫 (Norton 2026-12-15): three stations or more, never off the map (as the tram's 循環綫).
+function isLightRailLineCircular(line, stationCount = line?.stationIds?.length || 0) {
+  const min = typeof STREET_RAIL_CIRCULAR_MIN_STOPS === 'number' ? STREET_RAIL_CIRCULAR_MIN_STOPS : 3;
+  return line?.circular === true && !line.offMap && stationCount >= min;
+}
+
+// 環狀綫 on or off (the line's card): on, the sets go on from the last station round to the first -
+// where the track goes round that way. { ok } or { ok: false, code: 'offMap' | 'stops' | 'noWay' }.
+function setLightRailLineCircular(lineId, circular) {
+  const state = lrtState();
+  const line = state.lines.find((l) => l.id === lineId);
+  if (!line) return { ok: false, code: 'line' };
+  if (circular) {
+    if (line.offMap) return { ok: false, code: 'offMap' };
+    const stations = getLightRailLineStations(line, state);
+    if (!isLightRailLineCircular({ circular: true }, stations.length)) return { ok: false, code: 'stops' };
+    const route = buildTramLineRoute(getLightRailGeometry(), stations.map(lrtStationStop), { turnBack: 'reverse', circular: true });
+    if (route.code) return { ok: false, code: 'noWay' };
+    line.circular = true;
+  } else {
+    delete line.circular;
+  }
+  lightRailNetworkRevision += 1;
+  if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
+  return { ok: true };
+}
+
 // The line tool: a station, then the next (joined along the track), ...; the last again to finish.
 function handleLightRailLineClick(scene, row, col) {
   if (lrtCompanyClosed()) return false;
@@ -323,9 +350,15 @@ function handleLightRailLineClick(scene, row, col) {
   // joined along the track, the whole line so far with it (and on out to its far end)
   const sofar = draftLine ? getLightRailLineStations(draftLine, state) : [last];
   const stations = prepend ? [station, ...sofar] : [...sofar, station];
+  // (a 環狀綫 carried on goes round from its new last station to its first)
   const route = draftLine?.offMap ? buildLightRailOffMapRoute(stations, draftLine.offMap, draftLine)
-    : buildTramLineRoute(getLightRailGeometry(), stations.map(lrtStationStop));
+    : buildTramLineRoute(getLightRailGeometry(), stations.map(lrtStationStop), { circular: isLightRailLineCircular(draftLine, stations.length) });
   if (route.code) {
+    // (a 環狀綫 the new station reaches, but whose way from it round to the first is not there)
+    if (isLightRailLineCircular(draftLine, stations.length) && !buildTramLineRoute(getLightRailGeometry(), stations.map(lrtStationStop)).code) {
+      return lrtSay('transit.circular.error.noWay', '路軌冇由「{last}」兜返「{first}」（要由出站嗰邊返入頭站）：先鋪路軌。',
+        { last: station.name, first: stations[0].name, kind: lightRailT('transit.circular.kind.lightRail', '環狀綫') }, 'warning');
+    }
     return lrtSay('lightRail.line.noTrack', '「{from}」同「{to}」之間冇輕鐵路軌連住（或者要掉頭先去到）：先鋪路軌。', { from: last.name, to: station.name }, 'warning');
   }
   if (draftLine) {
@@ -437,12 +470,10 @@ function lightRailCallAt(state, line, v, route, call, stations = getLightRailLin
   const n = stations.length;
   const st = stations[call.stop];
   if (!st) return;
-  const i = route.calls.indexOf(call);
-  const prev = route.calls[(i - 1 + route.calls.length) % route.calls.length];
-  const arrivingAhead = prev.leaving > 0 ? n - call.stop : call.stop + 1;
-  const leavingAhead = call.leaving > 0 ? n - 1 - call.stop : call.stop;
+  // (tram-lines.js: the way it came and the way it leaves - a 環狀綫's one way round)
+  const { arrivingAhead, share } = streetRailCallShares(route, call, n);
   const waiting = st.waitingByLine?.[line.id] || 0;
-  const r = lightRailCall({ aboard: v.aboard, waiting, arrivingAhead, share: leavingAhead / Math.max(1, n - 1), capacity: lightRailSetCapacity(v) });
+  const r = lightRailCall({ aboard: v.aboard, waiting, arrivingAhead, share, capacity: lightRailSetCapacity(v) });
   v.aboard = v.aboard - r.alighting + r.boarding;
   if (st.waitingByLine) st.waitingByLine[line.id] = Math.max(0, waiting - r.boarding);
   const transport = typeof getTransportExpansionState === 'function' ? getTransportExpansionState() : null;
@@ -536,7 +567,8 @@ function getLightRailLineRoute(line, state = lrtState()) {
   const stations = getLightRailLineStations(line, state);
   if (stations.length < (line.offMap ? 1 : 2)) return null;
   const offMapKey = typeof streetRailOffMapKey === 'function' ? streetRailOffMapKey(line.offMap) : '';
-  const key = `${lightRailNetworkRevision}|${lrtNetworkStamp()}|${line.id}|${line.stationIds.join(',')}|${offMapKey}`;
+  const circular = isLightRailLineCircular(line, stations.length);
+  const key = `${lightRailNetworkRevision}|${lrtNetworkStamp()}|${line.id}|${line.stationIds.join(',')}|${offMapKey}${circular ? '|circular' : ''}`;
   if (!lrtRouteCache.has(key)) {
     if (lrtRouteCache.size > 64) lrtRouteCache.clear();
     let plan = null;
@@ -545,7 +577,7 @@ function getLightRailLineRoute(line, state = lrtState()) {
       if (!route.code) plan = { route, key, stops: [...stations, lightRailOffMapStop(line)], offMap: true };
     }
     if (!plan && stations.length >= 2) {
-      const route = buildTramLineRoute(getLightRailGeometry(), stations.map(lrtStationStop), { turnBack: 'reverse' });
+      const route = buildTramLineRoute(getLightRailGeometry(), stations.map(lrtStationStop), { turnBack: 'reverse', circular });
       if (!route.code) {
         const env = lightRailMapEnv();
         route.traffic = route.pts.map(([x, y]) => lightRailInTrafficAt(x, y, state, env));

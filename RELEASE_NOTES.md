@@ -1,3 +1,30 @@
+# Heung Shing Simulator v6.4.12 — 【上車】
+
+- 廣東話／台灣中文：【上車】
+- English: 【All Aboard】
+- 日本語：【ご乗車ください】
+
+## 循環線：兜圈唔掉頭
+
+- **巴士循環線**：新增或者改路線嗰陣剔「循環線」，巴士由最後一個站搵路返第一個站，一路單向兜圈，每個站經一次。單程路都計埋。
+- **電車循環綫、輕鐵同地鐵環狀綫**：路線卡多咗個剔選格，一剔即刻生效，車由尾站沿路軌兜返頭站，喺總站唔再掉頭。
+  - 地面路軌要順住方向兜得返頭站先剔到，兜唔到會話你知。
+  - 地底地鐵會掘尾站返頭站嗰段隧道，只收一次錢，剔走再剔唔使再俾。
+- 循環線最少要三個站；開咗出區外嘅綫做唔到循環線，循環線亦唔會開出區外。
+- 單向行，所以排隊嘅人全部上車，平均坐半個圈先落車。路線卡寫「A → B → C → A」，「來回」變「行一圈」。
+
+**台灣中文：** 循環線：繞圈不迴轉。公車循環線：新增或修改路線時勾選「循環線」，公車會從最後一站找路回到第一站，一路單向繞圈，每站經過一次，單行道也算在內。電車循環線、輕鐵和地鐵環狀線：路線卡多了一個勾選框，一勾就生效，車輛從終點站沿軌道繞回起點站，不再在總站迴轉。地面軌道要能順著方向繞回起點站才勾得到，繞不回去會提示你；地下地鐵會挖終點站回起點站那段隧道，只收一次錢，取消再勾選不用再付。循環線至少要三站；開往區外的路線不能設為循環線，循環線也不會開往區外。因為單向行駛，排隊的人全部上車，平均坐半圈才下車。路線卡顯示「A → B → C → A」，「來回」改為「行一圈」。
+
+**English:** Circular routes. Tick 循環線 (circular route) in the bus route editor and the buses find their way from the last stop on to the first, one way round, each stop once a lap (one-way roads count). A tram line's card now has a 循環綫 box, and light rail and metro lines' cards a 環狀綫 (loop line) box; ticked, the line runs on along the track from its last stop round to its first and no longer turns back at the ends. Track on the ground must come back into the first stop the way it set out, or the box says why it can't; an underground metro line digs the tunnel from its last station to its first, paid for once - untick and tick again for free. A loop needs three stops or more; a line off the map can't be one, and a loop can't run off the map. One way round, every rider waiting boards, and rides about half way round. Cards show "A → B → C → A", and a lap's time in place of the round trip.
+
+**日本語:** 循環線：折り返さずに周回します。バスはルートの作成・編集で「循環線」にチェックを入れると、最後の停留所から最初の停留所へ道を探して戻り、一方向に周回します（各停留所は1周に1回、一方通行も考慮）。トラムの路線カードには「循環線」、軽鉄と地下鉄の路線カードには「環状線」のチェックボックスが加わり、チェックするとすぐに終点から線路を通って始発へ戻り、終点で折り返さなくなります。地上の線路は発車した側から始発駅へ戻れる必要があり、戻れないときは理由を表示します。地下の地下鉄は終点から始発へのトンネルを掘ります（費用は1回だけで、外して再びチェックしても無料）。循環線は3駅以上が必要で、区外へ出る路線は循環線にできず、循環線を区外へ延ばすこともできません。一方向なので待っている乗客は全員乗り、平均して半周で降ります。路線カードは「A → B → C → A」と表示し、往復の代わりに一周の時間を表示します。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.4.11 — 【上車】
 
 - 廣東話／台灣中文：【上車】

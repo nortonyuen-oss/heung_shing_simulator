@@ -105,15 +105,21 @@ const OUT = path.join(ROOT, 'test-results/circular-lines');
     }, [row, col, zoom]);
     const shot = async (name) => page.screenshot({ path: path.join(OUT, `${name}.png`) });
 
-    // each line's card: tick its box
+    // each line's card: tick its box. The toasts are taken as showToast is called: a toast leaves the page
+    // after 2.8 s, and the bundled headless Chromium (CI=1) can take longer than that over the click.
+    await page.evaluate(() => {
+      window.__smokeToasts = [];
+      const show = showToast;
+      showToast = (message, type) => { window.__smokeToasts.push(String(message)); return show(message, type); };
+    });
     const tick = async (tab, mode) => {
-      await page.evaluate((t) => { closeAllTransportPanels(); openTransportPanel('routes', t); }, tab);
+      await page.evaluate((t) => { closeAllTransportPanels(); openTransportPanel('routes', t); window.__smokeToasts = []; }, tab);
       const box = page.locator(`input[data-transport-circular="${mode}"]`).first();
       await box.waitFor({ state: 'visible', timeout: 10000 });
       assert.equal(await box.isChecked(), false);
       await box.check();
       await page.waitForFunction((m) => document.querySelector(`input[data-transport-circular="${m}"]`)?.checked === true, mode, { timeout: 5000 });
-      const toast = await page.evaluate(() => [...document.querySelectorAll('#toast-container .toast')].map((el) => el.textContent).join(' | '));
+      const toast = await page.evaluate(() => window.__smokeToasts.join(' | '));
       await shot(`1-${mode}-card`);
       return toast;
     };

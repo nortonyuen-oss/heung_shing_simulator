@@ -1020,6 +1020,7 @@ function normalizeCityFinanceState() {
 }
 
 let _buildingCountCache = null;
+let _estatePartCountCache = Object.create(null);
 let _buildingFacilityCache = null;
 const EMPTY_BUILDING_FACILITY_ENTRIES = Object.freeze([]);
 const _buildingFacilityCacheStats = {
@@ -1105,13 +1106,27 @@ function getBuildingCount(type) {
   // per distinct type requested.
   if (!_buildingCountCache) {
     _buildingCountCache = Object.create(null);
+    _estatePartCountCache = Object.create(null);
     for (const record of Object.values(buildingData)) {
       const recordType = record?.type;
       if (!recordType) continue;
       _buildingCountCache[recordType] = (_buildingCountCache[recordType] || 0) + 1;
+      if (record.estate) _estatePartCountCache[recordType] = (_estatePartCountCache[recordType] || 0) + 1;
     }
   }
+  // the planned airport (airport-estate.js) is the city's airport: the old one's effects, unlocks and limits
+  if (type === 'airport' && typeof getAirportEstateAirportCount === 'function') {
+    return (_buildingCountCache.airport || 0) + getAirportEstateAirportCount();
+  }
   return _buildingCountCache[type] || 0;
+}
+
+// How many of `type` count for their own effects: the planned airport's parts (airport-estate.js) run as
+// part of the airport, which is counted once as 'airport' with the old airport's running costs and draw,
+// so a city's airport costs the same whichever kind it is (Norton 2026-12-20, 舊機場無縫轉至第一版機場).
+function getBuildingEffectCount(type) {
+  const count = getBuildingCount(type);
+  return count - Math.min(count, _estatePartCountCache[type] || 0);
 }
 
 // Sums SPECIAL_BUILDING_EFFECTS.revenue/upkeep across every placed landmark +
@@ -1122,7 +1137,7 @@ function computeLandmarkFinancials() {
   let revenue = 0;
   let upkeep = 0;
   Object.keys(SPECIAL_BUILDING_EFFECTS).forEach((type) => {
-    const count = getBuildingCount(type);
+    const count = typeof getBuildingEffectCount === 'function' ? getBuildingEffectCount(type) : getBuildingCount(type);
     if (!count) return;
     const effects = SPECIAL_BUILDING_EFFECTS[type];
     revenue += count * (effects.revenue || 0);
@@ -1152,7 +1167,7 @@ function computeLandmarkFinancials() {
 function sumSpecialBuildingEffect(field) {
   let total = 0;
   Object.keys(SPECIAL_BUILDING_EFFECTS).forEach((type) => {
-    const count = getBuildingCount(type);
+    const count = typeof getBuildingEffectCount === 'function' ? getBuildingEffectCount(type) : getBuildingCount(type);
     if (!count) return;
     total += count * (SPECIAL_BUILDING_EFFECTS[type][field] || 0);
   });

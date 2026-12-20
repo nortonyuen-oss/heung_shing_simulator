@@ -368,6 +368,77 @@ function growAirportEstate(scene = typeof activeScene !== 'undefined' ? activeSc
   return buildNextAirportEstateSlot(scene);
 }
 
+// 舊機場過渡 (Norton 2026-12-20: 「release 之後現有機場無縫轉至第一版機場」): a saved city's old airport (the
+// one-building 機場, with any 客運大樓 B or second runway beside it) becomes the planned airport's first level,
+// built in full and free, its routes kept. It goes where a 12 x 12 site covers the old lot and nothing else
+// stands; if none does, the old airport stays as it was. Pure: the 12 x 12 corner to use, or null.
+// `lots`: the old airport's buildings' lots { row, col, rows, cols }; `tileOk(row, col)`: the tile is clear
+// land if the old buildings went (they themselves are on `lots`).
+function pickLegacyAirportEstateSite(lots, tileOk, size = AIRPORT_ESTATE_COLS) {
+  const airport = lots[0];
+  if (!airport) return null;
+  const onLot = (r, c) => lots.some((l) => r >= l.row && r < l.row + l.rows && c >= l.col && c < l.col + l.cols);
+  const fits = (row, col) => {
+    for (let r = row; r < row + size; r++) for (let c = col; c < col + size; c++) {
+      if (!onLot(r, c) && !tileOk(r, c)) return false;
+    }
+    return true;
+  };
+  // the old airport's own corner first, then the nearest that still covers its lot
+  const tries = [];
+  for (let dr = 0; dr <= Math.max(0, size - airport.rows); dr++) {
+    for (let dc = 0; dc <= Math.max(0, size - airport.cols); dc++) tries.push([airport.row - dr, airport.col - dc, dr + dc]);
+  }
+  tries.sort((a, b) => a[2] - b[2]);
+  const hit = tries.find(([row, col]) => fits(row, col));
+  return hit ? { row: hit[0], col: hit[1] } : null;
+}
+
+const LEGACY_AIRPORT_TYPES = Object.freeze(['airport', 'airport_terminal', 'airport_runway']);
+
+function convertLegacyAirportToEstate(scene = typeof activeScene !== 'undefined' ? activeScene : null) {
+  if (!scene || typeof buildingData === 'undefined' || !buildingData || getAirportEstate()) return false;
+  const lots = [];
+  Object.entries(buildingData).forEach(([id, record]) => {
+    if (!LEGACY_AIRPORT_TYPES.includes(record?.type)) return;
+    const [row, col] = id.split(':').map(Number);
+    const lot = { row, col, rows: Number(record.footprintRows) || 1, cols: Number(record.footprintCols) || 1, type: record.type };
+    if (record.type === 'airport') lots.unshift(lot); else lots.push(lot);
+  });
+  if (!lots.length || lots[0].type !== 'airport') return false;
+  const tileOk = (row, col) => isInsideMap(row, col) && airportEstateTileFree(row, col);
+  const site = pickLegacyAirportEstateSite(lots, tileOk);
+  if (!site) return false;
+  // the routes as they were (with no airport between the old going and the new laid, they would be cut to nothing)
+  const routes = city.airportRoutes ? JSON.parse(JSON.stringify(city.airportRoutes)) : null;
+  // the old buildings go (no refund: the new airport is free), then the first level is laid in full
+  lots.forEach((lot) => { if (typeof removeBuilding === 'function') removeBuilding(scene, lot.row, lot.col); delete buildingData[`${lot.row}:${lot.col}`]; });
+  if (typeof invalidateBuildingCountCache === 'function') invalidateBuildingCountCache();
+  city.airportEstate = { row: site.row, col: site.col, level: 1, slot: 0, lastBuildMonth: -1, blocked: 0 };
+  const def = AIRPORT_ESTATE_LEVELS[0];
+  while (getAirportEstate().slot < def.slots.length) buildNextAirportEstateSlot(scene);
+  getAirportEstate().lastBuildMonth = airportEstateMonth();
+  if (routes) { city.airportRoutes = routes; city.airportRoutesSeeded = true; }
+  if (typeof showToast === 'function') {
+    showToast(airportEstateUiT('airportEstate.legacyConverted', '舊機場已經升級做機場規劃區第一期：南跑道同一號客運大樓，航線照舊。立法會通過北跑道就可以再擴建。'), 'success');
+  }
+  return true;
+}
+
+// The planned airport stands in for the old one wherever the city asks whether it has an airport (its
+// effects, the medals, the chapters, the council's motions): 1 once its site is marked, else 0.
+function getAirportEstateAirportCount() {
+  return getAirportEstate() ? 1 : 0;
+}
+
+// The planned airport's middle (the shops and offices near an airport do better): [] without one.
+function getAirportEstateCatalystLocations() {
+  const estate = getAirportEstate();
+  if (!estate) return [];
+  const def = AIRPORT_ESTATE_LEVELS[estate.level - 1];
+  return [{ row: estate.row + (def.top + def.bottom - 1) / 2, col: estate.col + (AIRPORT_ESTATE_COLS - 1) / 2 }];
+}
+
 // Whether (row, col) is on the airport's land as far as it is built (its inspect panel opens there).
 function isAirportEstateTile(row, col) {
   const estate = getAirportEstate();
@@ -453,6 +524,6 @@ function drawAirportEstatePlacementPreview(scene, row, col) {
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     AIRPORT_ESTATE_COLS, AIRPORT_ESTATE_LEVELS, getAirportEstateSlotItems, getAirportEstateLevelLand, getAirportEstateLevelRows,
-    summarizeAirportEstateLevel, normalizeAirportEstate, rollAirportThirdRunwayOverrun, AIRPORT_ESTATE_RUNWAY_NAMES,
+    summarizeAirportEstateLevel, normalizeAirportEstate, rollAirportThirdRunwayOverrun, AIRPORT_ESTATE_RUNWAY_NAMES, pickLegacyAirportEstateSite,
   };
 }

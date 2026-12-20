@@ -1677,6 +1677,8 @@ function applySaveData(scene, save) {
 
   // Rebuild Phaser sprites
   rebuildSceneFromSave(scene, save);
+  // a saved old airport becomes the planned airport's first level (airport-estate.js)
+  if (typeof convertLegacyAirportToEstate === 'function') convertLegacyAirportToEstate(scene);
 
   // Refresh tile textures
   refreshAllTiles(scene);

@@ -3,6 +3,7 @@
 // Taiwan dubbed Hong Kong films (香蕉你個芭樂). test/zh-tw.test.js keeps every fixed string with Cantonese in it
 // translated here; edit the Taiwan text freely.
 registerTaiwanChinese({
+  "舊機場已經升級做機場規劃區第一期：南跑道同一號客運大樓，航線照舊。立法會通過北跑道就可以再擴建。": "舊機場已升級為機場規劃區第一期：南跑道與第一航廈，航線照舊。立法會通過北跑道就可以再擴建。",
   "{kind}最少要三個站。": "{kind}至少要有三站。",
   "剔咗做{kind}：由尾站沿路軌行返頭站，一路兜圈唔掉頭（最少三個站，路軌要由出站嗰邊兜返入頭站）。": "勾選設為{kind}：從終點站沿軌道開回起點站，一路繞圈不迴轉（至少三站，軌道要從出站那一側繞回起點站）。",
   "開咗出區外嘅綫尾站喺區外，做唔到{kind}。": "開往區外的路線終點在區外，無法設為{kind}。",

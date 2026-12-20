@@ -1256,6 +1256,8 @@ function toCamelToolKey(buildingType) {
   return String(buildingType).replace(/_([a-z])/g, (_, c) => c.toUpperCase());
 }
 
+const RETIRED_AIRPORT_TOOLS = new Set(['airport', 'airport-terminal', 'airport-runway']);
+
 function updateLandmarkToolUi() {
   if (typeof getSpecialBuildingUnlockState !== 'function') return;
   Object.entries(LANDMARK_TOOL_BUILDING_TYPES).forEach(([tool, buildingType]) => {
@@ -1264,6 +1266,8 @@ function updateLandmarkToolUi() {
     const state = getSpecialBuildingUnlockState(buildingType);
     const rule = SPECIAL_BUILDING_UNLOCKS[buildingType];
     row.hidden = Boolean(rule?.hideUntilApproved && !state.unlocked);
+    // the old one-building airport and its add-ons: the planned airport (機場規劃區) has taken their place
+    if (RETIRED_AIRPORT_TOOLS.has(tool)) row.hidden = true;
     row.classList.toggle('is-locked', !state.unlocked);
     row.title = state.unlocked ? '' : describeSpecialBuildingLockReason(state);
   });

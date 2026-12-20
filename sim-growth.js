@@ -1906,6 +1906,15 @@ function getCommercialEconomyScore() {
 }
 
 function getCommercialCatalystLocations(buildingType) {
+  // the planned airport draws trade as the old airport did (airport-estate.js)
+  if (buildingType === 'airport' && typeof getAirportEstateCatalystLocations === 'function') {
+    const estate = getAirportEstateCatalystLocations();
+    if (estate.length) return [...getCommercialCatalystLocationsOf(buildingType), ...estate];
+  }
+  return getCommercialCatalystLocationsOf(buildingType);
+}
+
+function getCommercialCatalystLocationsOf(buildingType) {
   if (typeof getBuildingFacilityEntries === 'function') {
     return getBuildingFacilityEntries(buildingType).map((entry) => ({
       row: entry.centerRow,

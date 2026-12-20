@@ -203,6 +203,10 @@
     if (typeof getTyphoonShelterFloatingRestaurants === 'function') {
       const floating = getTyphoonShelterFloatingRestaurants().length;
       if (floating) buildings.floating_restaurant = floating;
+      // the planned airport is the city's airport (airport-estate.js)
+      if (typeof getAirportEstateAirportCount === 'function' && getAirportEstateAirportCount()) {
+        buildings.airport = (buildings.airport || 0) + getAirportEstateAirportCount();
+      }
     }
 
     const policies = { ...(city.activePolicies || {}) };

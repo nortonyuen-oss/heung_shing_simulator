@@ -11,7 +11,7 @@ function loadEstate() {
   const context = vm.createContext({ console });
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'constants.js'), 'utf8'), context);
   vm.runInContext(`${fs.readFileSync(path.join(ROOT, 'airport-estate.js'), 'utf8')}
-    globalThis.__estate = { AIRPORT_ESTATE_COLS, AIRPORT_ESTATE_LEVELS, getAirportEstateSlotItems, getAirportEstateLevelLand, getAirportEstateLevelRows, summarizeAirportEstateLevel, normalizeAirportEstate, rollAirportThirdRunwayOverrun, AIRPORT_ESTATE_RUNWAY_NAMES };`, context);
+    globalThis.__estate = { AIRPORT_ESTATE_COLS, AIRPORT_ESTATE_LEVELS, getAirportEstateSlotItems, getAirportEstateLevelLand, getAirportEstateLevelRows, summarizeAirportEstateLevel, normalizeAirportEstate, rollAirportThirdRunwayOverrun, AIRPORT_ESTATE_RUNWAY_NAMES, pickLegacyAirportEstateSite };`, context);
   return context.__estate;
 }
 
@@ -186,4 +186,21 @@ test('二跑 and 三跑 wait on flights, passengers, population and commerce', (
   assert.match(src, /id: 'airportThirdRunwayProject'[\s\S]*?requiresAirportDailyFlights: 80,[\s\S]*?requiresAirportDailyPassengers: 6000,[\s\S]*?unlockPopulation: 250000,[\s\S]*?requiresCommercialCount: 400/);
   const voting = fs.readFileSync(path.join(ROOT, 'council-voting.js'), 'utf8');
   ['airportFlights', 'airportPassengers', 'commercial'].forEach((reason) => assert.match(voting, new RegExp(`reason: '${reason}'`)));
+});
+
+test('a saved old airport becomes the first level where a 12x12 site covers its lot', () => {
+  const estate = loadEstate();
+  const clear = () => true;
+  const site = (lots, ok = clear) => { const s = estate.pickLegacyAirportEstateSite(lots, ok); return s && [s.row, s.col]; };
+  // the 12x12 airport: its own corner
+  assert.deepEqual(site([{ row: 20, col: 30, rows: 12, cols: 12 }], () => false), [20, 30]);
+  // an old 6x6 lot: its own corner when the land round it is clear
+  assert.deepEqual(site([{ row: 20, col: 30, rows: 6, cols: 6 }]), [20, 30]);
+  // ...else the nearest corner that still covers it
+  const blockedBelow = (r) => r < 26;
+  assert.deepEqual(site([{ row: 20, col: 30, rows: 6, cols: 6 }], blockedBelow), [14, 30]);
+  // its terminal B beside it is part of the old airport
+  assert.deepEqual(site([{ row: 20, col: 30, rows: 6, cols: 6 }, { row: 20, col: 36, rows: 6, cols: 6 }], (r, c) => !(r >= 20 && r < 26 && c >= 36 && c < 42)), [20, 30]);
+  // nowhere: the old airport stays
+  assert.equal(site([{ row: 20, col: 30, rows: 6, cols: 6 }], () => false), null);
 });

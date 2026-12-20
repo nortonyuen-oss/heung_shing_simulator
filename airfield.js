@@ -268,7 +268,8 @@ function ensureAirfieldTexture(scene, kind, neigh, rotation) {
 
 // ── placing ─────────────────────────────────────────────────────────────────────────────────────────
 function airfieldTileIsFree(row, col) {
-  if (![GROUND, DIRT, BEACH].includes(mapData[row][col])) return false;
+  // level land: the plain, dirt, the beach, or a hill's level top (the old airport stood on one; slopes no)
+  if (![GROUND, DIRT, BEACH, HILL].includes(mapData[row][col])) return false;
   if (typeof isSlopeTile === 'function' && isSlopeTile(row, col)) return false;
   if (typeof isBridgeTile === 'function' && isBridgeTile(row, col)) return false;
   const id = getTileId(row, col);
@@ -396,7 +397,12 @@ function updateAirfield(scene, time) {
 
 function getAirfieldMonthlyUpkeep() {
   const tiles = getAirfieldState().tiles;
-  return Object.values(tiles).reduce((sum, kind) => sum + (AIRFIELD.upkeep[kind] || 0), 0);
+  // the planned airport's own paving is kept up as part of the airport (city-state.js getBuildingEffectCount)
+  const estate = typeof isAirportEstateTile === 'function';
+  return Object.entries(tiles).reduce((sum, [key, kind]) => {
+    if (estate) { const [r, c] = key.split(':').map(Number); if (isAirportEstateTile(r, c)) return sum; }
+    return sum + (AIRFIELD.upkeep[kind] || 0);
+  }, 0);
 }
 
 if (typeof module !== 'undefined' && module.exports) {

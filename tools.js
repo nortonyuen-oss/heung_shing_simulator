@@ -556,6 +556,8 @@ function placeInfraBuilding(scene, row, col, buildingType, placementModel = null
   };
   // a building turned on its lot (機場規劃區's north-facing terminals): its art drawn a half turn round
   if (options.artTurn) buildingData[id].artTurn = ((Math.round(Number(options.artTurn)) % 4) + 4) % 4;
+  // a part of the planned airport: its running costs and draw are the airport's (city-state.js)
+  if (options.estate) buildingData[id].estate = true;
 
   if (buildingType === 'power_plant_coal' || buildingType === 'power_plant_solar' || buildingType === 'power_plant_nuclear') {
     powerSources.add(id);

@@ -280,6 +280,11 @@ function setupToolMenu() {
       }
       return;
     }
+    const undergroundMode = event.target.closest('[data-metro-underground-mode]');
+    if (undergroundMode) {
+      if (typeof setMetroUndergroundMode === 'function') setMetroUndergroundMode(undergroundMode.checked);
+      return;
+    }
     const heightButton = event.target.closest('[data-metro-height]');
     if (heightButton) {
       if (typeof setMetroRailHeight === 'function') setMetroRailHeight(heightButton.dataset.metroHeight);

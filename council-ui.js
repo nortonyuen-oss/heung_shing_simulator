@@ -495,6 +495,7 @@ function getCouncilMotionAvailabilityText(availability) {
     amount: councilMoney(Number(availability.threshold || 0)),
     value: Number(availability.threshold || 0),
     current: Number(availability.current || 0).toLocaleString(),
+    level: Number(availability.level || 0),
     policy: availability.requires
       ? getCouncilPolicyDisplayTitle(availability.requires)
       : '',

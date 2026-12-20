@@ -210,7 +210,19 @@ function getAirportLot() {
 function getAirportMaxDailyNow() {
   const count = (type) => (typeof getBuildingCount === 'function' ? getBuildingCount(type) : 0);
   const old = getAirportLot() ? getAirportMaxDaily(count('airport_terminal'), count('airport_runway')) : 0;
-  return Math.max(old, getAirfieldAirportNow()?.maxDaily || 0);
+  const field = getAirfieldAirportNow();
+  const estate = field && typeof getAirportEstateDailyCap === 'function' ? getAirportEstateDailyCap() : 0;
+  return Math.max(old, field?.maxDaily || 0, estate);
+}
+
+// What the airport flies now, for the council's 二跑 / 三跑 marks: the day's flights (every route's) and the
+// day's passengers (the month's over its days).
+function getAirportGrowthNow() {
+  const state = getAirportState();
+  return {
+    dailyFlights: Math.round(Number(state.dailyFlights) || 0),
+    dailyPassengers: Math.round((Number(state.passengers) || 0) / AIRPORT_TUNING.daysPerMonth),
+  };
 }
 
 // The player's own airfield (airfield-traffic.js) when it has a runway and a gate, else null.

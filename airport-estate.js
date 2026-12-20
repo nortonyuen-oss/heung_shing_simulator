@@ -24,6 +24,8 @@ const AIRPORT_ESTATE_LEVELS = Object.freeze([
     top: 0,
     bottom: 12,
     cost: 150000,
+    daily: 10,                  // each route's daily flights: the old airport's 10 (Norton 2026-12-20)
+    runway: 'south',            // 南跑道
     resolution: null,
     slots: Object.freeze([
       Object.freeze({ tiles: Object.freeze([[9, AIRPORT_ESTATE_FULL('R')]]) }),
@@ -41,6 +43,8 @@ const AIRPORT_ESTATE_LEVELS = Object.freeze([
     top: -8,
     bottom: 12,
     cost: 90000,
+    daily: 14,
+    runway: 'north',            // 北跑道
     resolution: 'airportSecondRunwayProject',
     slots: Object.freeze([
       Object.freeze({ tiles: Object.freeze([[-8, AIRPORT_ESTATE_FULL('R')]]) }),
@@ -57,6 +61,8 @@ const AIRPORT_ESTATE_LEVELS = Object.freeze([
     top: -20,
     bottom: 12,
     cost: 120000,
+    daily: 18,
+    runway: 'third',            // 三跑
     resolution: 'airportThirdRunwayProject',
     slots: Object.freeze([
       Object.freeze({ tiles: Object.freeze([[-20, AIRPORT_ESTATE_FULL('R')]]) }),
@@ -133,7 +139,77 @@ function normalizeAirportEstate(raw) {
   if (!Number.isFinite(row) || !Number.isFinite(col)) return null;
   const level = Math.max(1, Math.min(AIRPORT_ESTATE_LEVELS.length, Math.round(Number(raw.level) || 1)));
   const slot = Math.max(0, Math.min(AIRPORT_ESTATE_LEVELS[level - 1].slots.length, Math.round(Number(raw.slot) || 0)));
-  return { row, col, level, slot, lastBuildMonth: Number.isFinite(Number(raw.lastBuildMonth)) ? Number(raw.lastBuildMonth) : -1, blocked: Math.max(0, Number(raw.blocked) || 0) };
+  const out = { row, col, level, slot, lastBuildMonth: Number.isFinite(Number(raw.lastBuildMonth)) ? Number(raw.lastBuildMonth) : -1, blocked: Math.max(0, Number(raw.blocked) || 0) };
+  const overrun = Math.round(Number(raw.overrun) || 0);
+  if (overrun > 0) out.overrun = overrun;
+  return out;
+}
+
+const AIRPORT_ESTATE_RUNWAY_NAMES = Object.freeze({ south: '南跑道', north: '北跑道', third: '三跑' });
+
+function getAirportEstateRunwayName(level) {
+  const id = AIRPORT_ESTATE_LEVELS[level - 1]?.runway;
+  return id ? airportEstateUiT(`airportEstate.runway.${id}`, AIRPORT_ESTATE_RUNWAY_NAMES[id]) : '';
+}
+
+// The daily flights each route may have from the estate as far as it is built (the first level's from the
+// day the site is marked; 0 without one).
+function getAirportEstateDailyCap() {
+  if (!getAirportEstate()) return 0;
+  return AIRPORT_ESTATE_LEVELS[Math.max(1, getAirportEstateLevelReached()) - 1].daily;
+}
+
+// 三跑 goes over budget (Norton 2026-12-20): three times in ten with 廉政公署, seven in ten without; the
+// overrun is 30% to 60% of the level's cost. Pure: { overrun, amount }.
+function rollAirportThirdRunwayOverrun(rand = Math.random, icac = false, cost = AIRPORT_ESTATE_LEVELS[2].cost) {
+  if (!(rand() < (icac ? 0.3 : 0.7))) return { overrun: false, amount: 0 };
+  return { overrun: true, amount: Math.round(cost * (0.3 + 0.3 * rand()) / 1000) * 1000 };
+}
+
+// The overrun lands: off the treasury, a forum thread and the news, and the city laughed at.
+function applyAirportThirdRunwayOverrun(estate, amount) {
+  if (typeof city === 'undefined' || !(amount > 0)) return;
+  city.budget = (Number(city.budget) || 0) - amount;
+  estate.overrun = amount;
+  city.cityRidicule = Math.max(0, Math.min(100, (Number(city.cityRidicule) || 0) + 8));
+  const money = `$${amount.toLocaleString()}`;
+  const headline = `【三跑超支】三跑系統工程超支${money}　庫房埋單　網民：又係咁？`;
+  if (typeof addCityNews === 'function') addCityNews(headline);
+  if (typeof showToast === 'function') {
+    showToast(airportEstateUiT('airportEstate.overrun', '三跑工程超支 ${amount}，由政府庫房支付。', { amount: amount.toLocaleString() }), 'warning');
+  }
+  if (typeof addForumPost !== 'function') return;
+  const year = Math.floor(Number(city.year) || 0);
+  const month = Math.floor(Number(city.month) || 1);
+  addForumPost({
+    headline,
+    body: [
+      `機場管理局今日承認，三跑系統工程因填海地基、物料價格同工期延誤，預算再超支${money}，差額由政府庫房承擔。`,
+      '當局強調工程「整體進度理想」，又話超支屬「國際大型基建常見現象」。',
+      '有立法會議員質疑當初預算過份樂觀，要求公開所有合約同顧問報告。',
+    ],
+    source: 'local',
+    social: {
+      likes: 1200,
+      laughs: 6800,
+      angry: 9400,
+      commentCount: 5200,
+      shares: 3100,
+      comments: [
+        { author: '香城納稅人', text: '每次大基建都超支，預算係咪擲骰仔擲出嚟？🎲' },
+        { author: '機場常客', text: '跑道起好就算，不過下次可唔可以預算準少少……' },
+        { author: '熱血時評', text: '超支有人負責未？定係又一句「汲取經驗」就算？😡' },
+        { author: '飛機迷', text: '起完三跑記得叫埋我睇首航！✈️' },
+      ],
+    },
+  }, {
+    id: `airport-third-runway-overrun-${year}-${month}`,
+    category: '城中熱話',
+    author: '香城討論區',
+    outcome: 'overrun',
+    year,
+    month,
+  });
 }
 
 function getAirportEstate() {
@@ -282,7 +358,12 @@ function growAirportEstate(scene = typeof activeScene !== 'undefined' ? activeSc
   estate.slot = 0;
   estate.blocked = 0;
   if (typeof showToast === 'function') {
-    showToast(airportEstateUiT(`airportEstate.level${next}`, next === 2 ? '二跑系統動工：第二條跑道同新客運大樓會逐期落成。' : '三跑系統動工：第三條跑道同大型控制塔會逐期落成。'), 'success');
+    showToast(airportEstateUiT(`airportEstate.level${next}`, next === 2 ? '北跑道動工：第二條跑道同新客運大樓會逐期落成。' : '三跑系統動工：第三條跑道同大型控制塔會逐期落成。'), 'success');
+  }
+  if (next === 3) {
+    const icac = typeof isPolicyActive === 'function' && isPolicyActive('icac');
+    const roll = rollAirportThirdRunwayOverrun(Math.random, icac);
+    if (roll.overrun) applyAirportThirdRunwayOverrun(estate, roll.amount);
   }
   return buildNextAirportEstateSlot(scene);
 }
@@ -304,6 +385,10 @@ function buildAirportEstateInspectHtml() {
   const lines = [
     airportEstateUiT('airportEstate.inspect.level', '機場規劃：第 {level} 期（{rows}×{cols}）', { level: estate.level, rows: getAirportEstateLevelRows(estate.level), cols: AIRPORT_ESTATE_COLS }),
     airportEstateUiT('airportEstate.inspect.plan', '{runways} 條跑道，{terminals} 座客運大樓，{gates} 個閘口', sum),
+    airportEstateUiT('airportEstate.inspect.runways', '跑道：{names}', {
+      names: AIRPORT_ESTATE_LEVELS.slice(0, estate.level).map((_, i) => getAirportEstateRunwayName(i + 1)).join('、'),
+    }),
+    airportEstateUiT('airportEstate.inspect.daily', '每條航線每日最多 {count} 班', { count: getAirportEstateDailyCap() }),
     done
       ? airportEstateUiT('airportEstate.inspect.done', '本期已經落成')
       : airportEstateUiT('airportEstate.inspect.progress', '工程進度：{done}／{total} 期工程', { done: estate.slot, total: def.slots.length }),
@@ -316,9 +401,28 @@ function buildAirportEstateInspectHtml() {
         ? airportEstateUiT('airportEstate.inspect.blocked', '擴建地盤有 {count} 格被佔用，清走先可以動工', { count: estate.blocked })
         : airportEstateUiT('airportEstate.inspect.nextCost', '下一期下個月動工，工程費 ${cost}', { cost: next.cost.toLocaleString() }))
       : airportEstateUiT('airportEstate.inspect.needsVote', '下一期：要立法會通過{title}', { title }));
+    if (!isAirportEstateLevelApproved(estate.level + 1)) lines.push(...getAirportEstateConditionLines(next.resolution));
+  }
+  if (estate.overrun) {
+    lines.push(airportEstateUiT('airportEstate.inspect.overrun', '三跑超支：${amount}（政府庫房支付）', { amount: estate.overrun.toLocaleString() }));
   }
   const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   return `<div class="inspect-section airport-estate-section">${lines.map((line) => `<div>${esc(line)}</div>`).join('')}</div>`;
+}
+
+// The four marks the resolution waits on, each with where the city stands (✓ met, ✗ not yet).
+function getAirportEstateConditionLines(resolutionId) {
+  const def = typeof getCouncilResolutionDefinition === 'function' ? getCouncilResolutionDefinition(resolutionId) : null;
+  if (!def || typeof city === 'undefined') return [];
+  const growth = typeof getAirportGrowthNow === 'function' ? getAirportGrowthNow() : { dailyFlights: 0, dailyPassengers: 0 };
+  const rows = [
+    ['flights', def.requiresAirportDailyFlights, growth.dailyFlights, '每日航班 {current}／{count}'],
+    ['passengers', def.requiresAirportDailyPassengers, growth.dailyPassengers, '每日旅客 {current}／{count}'],
+    ['population', def.unlockPopulation, Number(city.population) || 0, '人口 {current}／{count}'],
+    ['commercial', def.requiresCommercialCount, Number(city.commercialCount) || 0, '商業樓宇 {current}／{count}'],
+  ];
+  return rows.filter(([, need]) => need > 0).map(([id, need, now, fallback]) => `${now >= need ? '✓' : '✗'} `
+    + airportEstateUiT(`airportEstate.condition.${id}`, fallback, { current: Math.floor(now).toLocaleString(), count: need.toLocaleString() }));
 }
 
 // The placement preview: the first level green (red where it may not go), the land the two expansions will
@@ -349,6 +453,6 @@ function drawAirportEstatePlacementPreview(scene, row, col) {
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     AIRPORT_ESTATE_COLS, AIRPORT_ESTATE_LEVELS, getAirportEstateSlotItems, getAirportEstateLevelLand, getAirportEstateLevelRows,
-    summarizeAirportEstateLevel, normalizeAirportEstate,
+    summarizeAirportEstateLevel, normalizeAirportEstate, rollAirportThirdRunwayOverrun, AIRPORT_ESTATE_RUNWAY_NAMES,
   };
 }

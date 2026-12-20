@@ -11,7 +11,7 @@ function loadEstate() {
   const context = vm.createContext({ console });
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'constants.js'), 'utf8'), context);
   vm.runInContext(`${fs.readFileSync(path.join(ROOT, 'airport-estate.js'), 'utf8')}
-    globalThis.__estate = { AIRPORT_ESTATE_COLS, AIRPORT_ESTATE_LEVELS, getAirportEstateSlotItems, getAirportEstateLevelLand, getAirportEstateLevelRows, summarizeAirportEstateLevel, normalizeAirportEstate };`, context);
+    globalThis.__estate = { AIRPORT_ESTATE_COLS, AIRPORT_ESTATE_LEVELS, getAirportEstateSlotItems, getAirportEstateLevelLand, getAirportEstateLevelRows, summarizeAirportEstateLevel, normalizeAirportEstate, rollAirportThirdRunwayOverrun, AIRPORT_ESTATE_RUNWAY_NAMES };`, context);
   return context.__estate;
 }
 
@@ -159,4 +159,31 @@ test('the second and third runway are council projects that need the level befor
   assert.match(src, /id: 'airportSecondRunwayProject'[\s\S]*?requiresAirportLevel: 1/);
   assert.match(src, /id: 'airportThirdRunwayProject'[\s\S]*?requiresAirportLevel: 2/);
   assert.match(fs.readFileSync(path.join(ROOT, 'council-voting.js'), 'utf8'), /needsAirportLevel/);
+});
+
+test('the runways are named, each level lifts the per-route cap, and the overrun survives a save', () => {
+  const estate = loadEstate();
+  assert.deepEqual([...estate.AIRPORT_ESTATE_LEVELS.map((l) => estate.AIRPORT_ESTATE_RUNWAY_NAMES[l.runway])], ['南跑道', '北跑道', '三跑']);
+  assert.deepEqual([...estate.AIRPORT_ESTATE_LEVELS.map((l) => l.daily)], [10, 14, 18]);
+  assert.equal(estate.normalizeAirportEstate({ row: 1, col: 2, level: 3, overrun: 48000 }).overrun, 48000);
+  assert.equal('overrun' in estate.normalizeAirportEstate({ row: 1, col: 2 }), false);
+});
+
+test('三跑 overruns three in ten with the ICAC and seven in ten without, by 30% to 60%', () => {
+  const estate = loadEstate();
+  const seq = (...values) => { let i = 0; return () => values[i++]; };
+  assert.equal(estate.rollAirportThirdRunwayOverrun(seq(0.5, 0), true).overrun, false);
+  assert.equal(estate.rollAirportThirdRunwayOverrun(seq(0.29, 0), true).overrun, true);
+  assert.equal(estate.rollAirportThirdRunwayOverrun(seq(0.69, 0), false).overrun, true);
+  assert.equal(estate.rollAirportThirdRunwayOverrun(seq(0.71, 0), false).overrun, false);
+  assert.equal(estate.rollAirportThirdRunwayOverrun(seq(0.1, 0), false, 120000).amount, 36000);
+  assert.equal(estate.rollAirportThirdRunwayOverrun(seq(0.1, 0.9999), false, 120000).amount, 72000);
+});
+
+test('二跑 and 三跑 wait on flights, passengers, population and commerce', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'council-definitions.js'), 'utf8');
+  assert.match(src, /id: 'airportSecondRunwayProject'[\s\S]*?requiresAirportDailyFlights: 40,[\s\S]*?requiresAirportDailyPassengers: 3000,[\s\S]*?unlockPopulation: 150000,[\s\S]*?requiresCommercialCount: 200/);
+  assert.match(src, /id: 'airportThirdRunwayProject'[\s\S]*?requiresAirportDailyFlights: 80,[\s\S]*?requiresAirportDailyPassengers: 6000,[\s\S]*?unlockPopulation: 250000,[\s\S]*?requiresCommercialCount: 400/);
+  const voting = fs.readFileSync(path.join(ROOT, 'council-voting.js'), 'utf8');
+  ['airportFlights', 'airportPassengers', 'commercial'].forEach((reason) => assert.match(voting, new RegExp(`reason: '${reason}'`)));
 });

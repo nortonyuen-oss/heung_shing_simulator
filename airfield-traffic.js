@@ -270,6 +270,11 @@ function planAirfieldVisit(analysis, gateKey, random = Math.random) {
     ],
     tiles: [...tiles.map((p) => airfieldTrafficKey(p.row, p.col)),
       ...runway.tiles.map((p) => airfieldTrafficKey(p.row, p.col))],
+    // (for the traffic: the taxi and apron tiles apart from the runway's, and how far a departure backs
+    // along the runway from where it turns on to where it lines up)
+    taxiTiles: tiles.map((p) => airfieldTrafficKey(p.row, p.col)),
+    runwayTiles: runway.tiles.map((p) => airfieldTrafficKey(p.row, p.col)),
+    runwayBacktrack: Math.abs(exit.index - lineIndex),
   };
 }
 

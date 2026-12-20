@@ -62,8 +62,21 @@ function getCouncilMotionAvailability(itemType, itemId, motion) {
       && getAirportEstateLevelReached() >= definition.requiresAirportLevel)) {
       return { available: false, reason: 'needsAirportLevel', level: definition.requiresAirportLevel };
     }
+    // (the airport growth: its timetable and its passengers, airport-routes.js)
+    if (definition.requiresAirportDailyFlights || definition.requiresAirportDailyPassengers) {
+      const airport = typeof getAirportGrowthNow === 'function' ? getAirportGrowthNow() : { dailyFlights: 0, dailyPassengers: 0 };
+      if (definition.requiresAirportDailyFlights && airport.dailyFlights < definition.requiresAirportDailyFlights) {
+        return { available: false, reason: 'airportFlights', threshold: definition.requiresAirportDailyFlights, current: airport.dailyFlights };
+      }
+      if (definition.requiresAirportDailyPassengers && airport.dailyPassengers < definition.requiresAirportDailyPassengers) {
+        return { available: false, reason: 'airportPassengers', threshold: definition.requiresAirportDailyPassengers, current: airport.dailyPassengers };
+      }
+    }
     if (definition.unlockPopulation && city.population < definition.unlockPopulation) {
       return { available: false, reason: 'population', threshold: definition.unlockPopulation, current: city.population };
+    }
+    if (definition.requiresCommercialCount && Number(city.commercialCount || 0) < definition.requiresCommercialCount) {
+      return { available: false, reason: 'commercial', threshold: definition.requiresCommercialCount, current: Number(city.commercialCount || 0) };
     }
     if (definition.minimumMonthlyIncome && Number(city.monthlyIncome || 0) < definition.minimumMonthlyIncome) {
       return { available: false, reason: 'monthlyIncome', threshold: definition.minimumMonthlyIncome, current: Number(city.monthlyIncome || 0) };

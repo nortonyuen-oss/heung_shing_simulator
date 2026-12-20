@@ -760,6 +760,10 @@ function buildAirfieldRoute(entry, gateKey, random = Math.random) {
     tiles: plan.tiles,
     // the runway it lands on and takes off from: on an airfield of several, each runway takes its own plane
     runwayIndex: Number.isInteger(plan.runwayIndex) ? plan.runwayIndex : null,
+    taxiTiles: plan.taxiTiles,
+    runwayTiles: plan.runwayTiles,
+    // where a departure turns onto the runway: it holds short of here while the runway is in use
+    runwayEntryDistance: Math.max(0, distanceTo('takeoffStart') - (Number(plan.runwayBacktrack) || 0) - 0.5),
     // the way a plane shows at the stand (the parts-pack terminals: each view its own)
     facing: entry.analysis.gates.find((gate) => gate.key === gateKey)?.facing ?? null,
   };
@@ -982,7 +986,9 @@ function updateAircraftEvent(scene, event, scaledDelta, runwayBusy, severeWeathe
   const speed = (event.phase === 'landingRoll' || event.phase === 'takeoff')
     ? AIRCRAFT_VISUAL_CONFIG.groundSpeedTilesPerSecond
     : AIRCRAFT_VISUAL_CONFIG.taxiSpeedTilesPerSecond;
-  event.distance += (scaledDelta / 1000) * speed;
+  // (the airfield's traffic may hold a taxiing plane: behind another, or short of a busy runway)
+  const limit = Number.isFinite(event.trafficLimit) ? Math.max(event.distance, event.trafficLimit) : Infinity;
+  event.distance = Math.min(limit, event.distance + (scaledDelta / 1000) * speed);
 
   if (event.phase === 'landingRoll' && event.distance >= event.route.landingRollDistance) {
     event.distance = event.route.landingRollDistance;
@@ -1062,12 +1068,21 @@ function updateAircraftAirports(scene, state, scaledDelta, eligibleAirports, all
     // tick, processing the first must be visible to the second, or both
     // would see "runway free" and both taxi out together. events is at most
     // gate-count long, so re-scanning it per event is cheap.
+    const modularTraffic = airportState.events.length > 0 && airportState.events.every((event) => event.modular && aircraftHasTrafficTiles(event.route));
     for (let i = airportState.events.length - 1; i >= 0; i--) {
       const event = airportState.events[i];
-      // (on the airfield: some other plane on the move on a tile of this one's way out - its runway,
-      // a taxiway or apron they share, a runway crossing it; the plane holds at its stand until it is clear)
-      const runwayBusy = airportState.events.some((other) => other !== event && other.phase !== 'parked'
-        && aircraftRoutesConflict(other.route, event.route));
+      // On the airfield, ground traffic rules (planAirfieldTraffic): a plane leaves its stand unless one
+      // coming the other way shares its taxiway; it keeps its distance behind another; it holds short of a
+      // runway another is landing on or taking off from. The old airport: one plane on the move at a time.
+      let runwayBusy;
+      if (modularTraffic) {
+        runwayBusy = event.phase === 'parked' && !aircraftMayLeaveStand(event, airportState.events);
+        event.trafficLimit = aircraftTrafficLimit(event, airportState.events);
+      } else {
+        runwayBusy = airportState.events.some((other) => other !== event && other.phase !== 'parked'
+          && aircraftRoutesConflict(other.route, event.route));
+        event.trafficLimit = null;
+      }
       const keepAlive = updateAircraftEvent(scene, event, scaledDelta, runwayBusy, severeWeather, random);
       if (!keepAlive) airportState.events.splice(i, 1);
     }
@@ -1088,7 +1103,7 @@ function updateAircraftAirports(scene, state, scaledDelta, eligibleAirports, all
     if (!entry.modular && moving.length) continue;
     const usedGateKeys = new Set(airportState.events.map((event) => event.route.gateKey));
     const freeGateKeys = (entry.modular ? entry.gateKeys : getAircraftGateKeys()).filter((key) => !usedGateKeys.has(key)
-      && !(entry.modular && moving.some((event) => aircraftRoutesConflict(event.route, { tiles: getAirfieldGateTiles(entry, key) }))));
+      && !(entry.modular && !aircraftMayArrive(getAirfieldGatePlan(entry, key), airportState.events)));
     if (!freeGateKeys.length) continue;
     // 航班 (airport-routes.js): as many gates in use as the timetable's daily flights call for, and
     // nothing new in under a night curfew
@@ -1117,13 +1132,116 @@ function aircraftRoutesConflict(a, b) {
   return airfieldRoutesConflict(a.tiles, b.tiles);
 }
 
-// The tiles a gate's planes use on the airfield, before one is sent (cached on the traffic entry's analysis).
-function getAirfieldGateTiles(entry, gateKey) {
+// ── the airfield's ground traffic (several planes on one apron and taxiway at once) ──────────────────
+const AIRCRAFT_TRAFFIC = Object.freeze({
+  spacing: 1.05,      // tiles kept behind the plane ahead
+  ahead: 0.45,        // how square ahead (cosine) a plane must be to count as in front
+});
+let aircraftTrafficSerial = 0;
+
+function aircraftHasTrafficTiles(route) {
+  return Array.isArray(route?.taxiTiles) && Array.isArray(route?.runwayTiles) && typeof airfieldRoutesConflict === 'function';
+}
+
+const AIRCRAFT_ARRIVING_PHASES = new Set(['inbound', 'landingRoll', 'taxiIn']);
+
+// A plane on (or about to be on) its runway: landing, rolling out, taking off, or lined up past the turn on.
+function aircraftHoldsRunway(event) {
+  if (event.phase === 'inbound' || event.phase === 'landingRoll' || event.phase === 'takeoff') return true;
+  return event.phase === 'taxiOut' && event.distance > (event.route.runwayEntryDistance ?? 0);
+}
+
+// A departure at (or nearly at) its hold short line for a runway: it goes before new arrivals and
+// before departures that reached their line after it.
+function aircraftWaitingForRunway(event) {
+  return event.phase === 'taxiOut' && !aircraftHoldsRunway(event)
+    && event.distance >= (event.route.runwayEntryDistance ?? 0) - 1;
+}
+
+function aircraftRunwayBusyFor(route, events, self = null) {
+  return events.some((other) => other !== self && aircraftHoldsRunway(other)
+    && airfieldRoutesConflict(other.route.runwayTiles, route.runwayTiles));
+}
+
+// One coming the other way on a taxiway or apron tile they share: arrivals and departures do not meet head on.
+function aircraftOpposingTraffic(route, arriving, events, self = null) {
+  return events.some((other) => {
+    if (other === self || other.phase === 'parked' || other.phase === 'departing') return false;
+    if (AIRCRAFT_ARRIVING_PHASES.has(other.phase) === arriving) return false;
+    if (other.phase === 'takeoff') return false;            // on its runway already, off the taxiways
+    return airfieldRoutesConflict(other.route.taxiTiles, route.taxiTiles);
+  });
+}
+
+// A new arrival for a stand: its runway free and no departure taxiing its way.
+function aircraftMayArrive(plan, events) {
+  if (!plan || !Array.isArray(plan.taxiTiles)) return false;
+  if (aircraftRunwayBusyFor(plan, events)) return false;
+  if (events.some((other) => aircraftWaitingForRunway(other)
+    && airfieldRoutesConflict(other.route.runwayTiles, plan.runwayTiles))) return false;
+  return !aircraftOpposingTraffic(plan, true, events);
+}
+
+// A parked plane may push back when nothing arriving shares its taxiway (the runway it waits for at the turn on).
+function aircraftMayLeaveStand(event, events) {
+  return !aircraftOpposingTraffic(event.route, false, events, event);
+}
+
+function aircraftTrafficPoint(event, distance) {
+  return evaluateVesselLogicalTrack(event.route.groundTrack, Math.max(0, Math.min(event.route.groundTrack.total, distance)));
+}
+
+// How far along its ground track a taxiing plane may go this tick (Infinity: no limit).
+function aircraftTrafficLimit(event, events) {
+  if (event.phase !== 'taxiIn' && event.phase !== 'taxiOut') return Infinity;
+  if (!event.trafficSerial) event.trafficSerial = ++aircraftTrafficSerial;
+  let limit = Infinity;
+  // short of a busy runway
+  if (event.phase === 'taxiOut' && !aircraftHoldsRunway(event)) {
+    // first at the line, first away (a queue number only once at the line, so one stuck behind
+    // another never holds the one in front)
+    const atLine = (e) => e.phase === 'taxiOut' && !aircraftHoldsRunway(e) && e.distance >= e.route.runwayEntryDistance - 0.2;
+    if (!event.runwayQueueSerial && atLine(event)) event.runwayQueueSerial = ++aircraftTrafficSerial;
+    const queuedAhead = event.runwayQueueSerial && events.some((other) => other !== event
+      && other.runwayQueueSerial && other.runwayQueueSerial < event.runwayQueueSerial
+      && atLine(other)
+      && airfieldRoutesConflict(other.route.runwayTiles, event.route.runwayTiles));
+    if (queuedAhead || aircraftRunwayBusyFor(event.route, events, event)) {
+      limit = event.route.runwayEntryDistance - 0.1;
+    }
+  }
+  // behind the plane ahead (on the ground, close, in front); two each in front of the other at a
+  // junction: the one that came first goes
+  const sees = (a, b) => {
+    const p = a.lastLogical; const q = b.lastLogical;
+    if (!p || !q) return false;
+    const dr = q.row - p.row; const dc = q.col - p.col;
+    const dist = Math.hypot(dr, dc);
+    if (dist > AIRCRAFT_TRAFFIC.spacing || dist < 1e-6) return false;
+    const next = aircraftTrafficPoint(a, a.distance + 0.35);
+    const vr = next.row - p.row; const vc = next.col - p.col;
+    const len = Math.hypot(vr, vc);
+    if (len < 1e-6) return false;
+    return (dr * vr + dc * vc) / (dist * len) > AIRCRAFT_TRAFFIC.ahead;
+  };
+  const ground = new Set(['landingRoll', 'taxiIn', 'taxiOut', 'takeoff']);
+  for (const other of events) {
+    if (other === event || !ground.has(other.phase)) continue;
+    if (!sees(event, other)) continue;
+    const mutual = (other.phase === 'taxiIn' || other.phase === 'taxiOut') && sees(other, event);
+    if (mutual && (event.trafficSerial < (other.trafficSerial || Infinity))) continue;
+    limit = Math.min(limit, event.distance);
+  }
+  return limit;
+}
+
+// A gate's plan on the airfield, before a plane is sent (cached on the traffic entry's analysis).
+function getAirfieldGatePlan(entry, gateKey) {
   const analysis = entry?.analysis;
   if (!analysis || typeof planAirfieldVisit !== 'function') return null;
-  if (!analysis.__gateTiles) Object.defineProperty(analysis, '__gateTiles', { value: new Map(), enumerable: false });
-  if (!analysis.__gateTiles.has(gateKey)) analysis.__gateTiles.set(gateKey, planAirfieldVisit(analysis, gateKey, () => 0.5)?.tiles ?? null);
-  return analysis.__gateTiles.get(gateKey);
+  if (!analysis.__gatePlans) Object.defineProperty(analysis, '__gatePlans', { value: new Map(), enumerable: false });
+  if (!analysis.__gatePlans.has(gateKey)) analysis.__gatePlans.set(gateKey, planAirfieldVisit(analysis, gateKey, () => 0.5));
+  return analysis.__gatePlans.get(gateKey);
 }
 
 function setupAircraftVisuals(scene) {

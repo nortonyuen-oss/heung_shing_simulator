@@ -351,7 +351,9 @@ const COUNCIL_RESOLUTION_DEFS = Object.freeze([
     riskModifiers: {},
   },
   // 二跑 / 三跑 (airport-estate.js, Norton 2026-12-20): the planned airport's second and third levels - the site
-  // widens for a runway more, its terminals and apron. Each needs the level before built; approval cannot fail.
+  // widens for a runway more (北跑道, then 三跑), its terminals and apron. Each needs the level before built and
+  // the airport's own growth: its daily flights and passengers, the city's people and its commerce (the number
+  // of commercial buildings); approval cannot fail. 三跑 may run over budget (airport-estate.js).
   {
     id: 'airportSecondRunwayProject',
     titleKey: 'resolution.airportSecondRunwayProject.title',
@@ -364,10 +366,10 @@ const COUNCIL_RESOLUTION_DEFS = Object.freeze([
     oneTime: true,
     projectApproval: true,
     requiresAirportLevel: 1,
+    requiresAirportDailyFlights: 40,
+    requiresAirportDailyPassengers: 3000,
     unlockPopulation: 150000,
-    minimumMonthlyIncome: 20000,
-    minimumMonthlySurplus: 3000,
-    minimumEconomyIndex: 70,
+    requiresCommercialCount: 200,
     issues: { finance: -1, business: 2, tourism: 2, environment: -1.5 },
     tags: ['airport', 'infrastructure', 'international_brand', 'landmark'],
     leadOfficialIds: ['treasury_head', 'councillor_business'],
@@ -386,10 +388,10 @@ const COUNCIL_RESOLUTION_DEFS = Object.freeze([
     oneTime: true,
     projectApproval: true,
     requiresAirportLevel: 2,
+    requiresAirportDailyFlights: 80,
+    requiresAirportDailyPassengers: 6000,
     unlockPopulation: 250000,
-    minimumMonthlyIncome: 30000,
-    minimumMonthlySurplus: 5000,
-    minimumEconomyIndex: 75,
+    requiresCommercialCount: 400,
     issues: { finance: -1.5, business: 2, tourism: 2, environment: -2 },
     tags: ['airport', 'infrastructure', 'international_brand', 'landmark'],
     leadOfficialIds: ['treasury_head', 'councillor_business'],

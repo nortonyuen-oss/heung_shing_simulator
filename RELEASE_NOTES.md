@@ -1,3 +1,27 @@
+# Heung Shing Simulator v6.5.2 — 【衝上雲霄II】
+
+- 廣東話／台灣中文：【衝上雲霄II】
+- English: 【Triumph in the Skies II】
+- 日本語：【衝上雲霄II】
+
+## 商業區：彌敦道
+
+- **商業區新增 15 座彌敦道街景大廈**：1×1 八座、2×2 六座、3×3 一座，有唐樓茶餐廳、押、金行、酒樓、賓館、卡拉OK、戲院、百貨公司、酒店同商場平台大廈。
+- 夜晚用返原畫夜景：霓虹招牌、酒樓同酒店嘅窗、地舖都會着燈；夜深高層燈慢慢熄，街舖燈着成晚。
+- 舊存檔嘅樓唔變；新樓喺商業區發展同重建時出現。
+
+**台灣中文：** 商業區新增 15 棟彌敦道街景建築：1×1 八棟、2×2 六棟、3×3 一棟，有唐樓茶餐廳、當鋪、銀樓、酒樓、賓館、卡拉OK、戲院、百貨公司、飯店與商場平台大樓。夜晚使用原畫夜景：霓虹招牌、酒樓與飯店的窗戶、一樓店面都會亮燈；夜深後高樓層的燈慢慢熄滅，街邊店面的燈整夜亮著。舊存檔的建築不變；新建築會在商業區發展與重建時出現。
+
+**English:** 15 Nathan Road buildings for commercial zones: eight 1x1, six 2x2 and one 3x3 - tong lau with a cha chaan teng, a pawnshop, a goldsmith, a Chinese restaurant, a guesthouse and a karaoke, a cinema, a department store, a hotel, and towers on a shopping podium. At night they show their own painted night views: neon signs, lit restaurant and hotel windows and shop fronts; late at night the upper floors go dark while the street-level shops stay lit. Buildings in saved cities stay as they are; the new ones come up as commercial zones grow and rebuild.
+
+**日本語:** 商業区に彌敦道（ネイザン・ロード）の建物15棟を追加：1×1 が8棟、2×2 が6棟、3×3 が1棟。茶餐廳の入った唐樓、質屋、金行、酒楼、ゲストハウス、カラオケ、映画館、百貨店、ホテル、商業施設の上に建つタワーなど。夜は描き下ろしの夜景で、ネオン看板、酒楼やホテルの窓、1階の店が灯ります。夜が更けると上の階の灯りが消え、通りの店は一晩中明るいまま。保存した都市の建物はそのまま。新しい建物は商業区の発展や建て替えで現れます。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.5.1 — 【衝上雲霄II】
 
 - 廣東話／台灣中文：【衝上雲霄II】

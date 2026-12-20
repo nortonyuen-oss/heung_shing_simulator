@@ -1353,7 +1353,8 @@ function getSpecialBuildingUnlockState(type) {
   if (rule.unlockAttractiveness && (city.cityAttractiveness ?? 0) < rule.unlockAttractiveness) {
     return { unlocked: false, reason: 'attractiveness', threshold: rule.unlockAttractiveness, type };
   }
-  if (rule.requiresBuildingType && !hasBuildingType(rule.requiresBuildingType)) {
+  if (rule.requiresBuildingType && !hasBuildingType(rule.requiresBuildingType)
+      && !(type === 'airport_terminal' && typeof isAirfieldUnlocked === 'function' && isAirfieldUnlocked())) {
     return { unlocked: false, reason: 'building', requires: rule.requiresBuildingType, type };
   }
   if (rule.requiresPolicy && !isPolicyActive(rule.requiresPolicy)) {

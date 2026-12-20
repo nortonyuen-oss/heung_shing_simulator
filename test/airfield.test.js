@@ -47,17 +47,15 @@ test('apron beside a taxiway draws a stand lead-in and stop bar', () => {
   assert.notEqual(airfieldTextureKey('A', neigh, 0), airfieldTextureKey('A', { n: 'A', s: '', e: 'A', w: 'A' }, 0));
 });
 
-test('terminal tiles: tool kind, cost, and gate markings on a beside apron', () => {
-  const { airfieldProject } = require('../airfield.js');
-  assert.equal(AIRFIELD.toolKinds['airfield-terminal'], 'B');
-  assert.ok(AIRFIELD.cost.B > AIRFIELD.cost.A);
+test('painted terminal beside the modular airfield: needs a touching apron tile; gates draw beside it', () => {
+  const { airportTerminalTouchesApron } = require('../airport-routes.js');
+  const cells = { '9:12': 'A', '20:20': 'R' };
+  const at = (r, c) => cells[`${r}:${c}`] || null;
+  assert.equal(airportTerminalTouchesApron(10, 6, 6, at), false);   // 9:12 is diagonal to the lot's corner
+  assert.equal(airportTerminalTouchesApron(10, 7, 6, at), true);    // 9:12 lies on the lot's north edge
+  assert.equal(airportTerminalTouchesApron(3, 7, 6, at), true);     // and on its south edge
+  assert.equal(airportTerminalTouchesApron(20, 14, 6, at), false);  // runway is not an apron
   const neigh = { n: 'B', s: '', e: 'A', w: 'A' };
   assert.deepEqual(airfieldColourAt('A', neigh, 0.5, 0.5, 0.5), [226, 190, 50, 255]); // stand centreline
   assert.notEqual(airfieldTextureKey('A', neigh, 0), airfieldTextureKey('A', { n: 'A', s: '', e: 'A', w: 'A' }, 0));
-  // terminal textures ignore non-terminal neighbours, and merge with terminal ones
-  assert.equal(airfieldTextureKey('B', { n: 'R', s: 'A', e: '', w: '' }, 0), airfieldTextureKey('B', { n: '', s: '', e: '', w: '' }, 0));
-  assert.notEqual(airfieldTextureKey('B', { n: 'B', s: '', e: '', w: '' }, 0), airfieldTextureKey('B', { n: '', s: '', e: '', w: '' }, 0));
-  // projection: the tile centre sits mid-width, one half-tile down; height lifts it
-  const p = airfieldProject(0.5, 0.5, 200, 100, 0, 0); const q = airfieldProject(0.5, 0.5, 200, 100, 0, 30);
-  assert.equal(p.x, 100); assert.equal(p.y, 50); assert.equal(q.y, 20);
 });

@@ -277,16 +277,27 @@ function getAirportNightHappinessPenalty() { return getAirportState().nightPenal
 // places (the apron lines up there), and level ground.
 function whyNotAirportTerminal(row, col) {
   const lot = getAirportLot();
-  if (!lot) return airportUiT('airport.terminal.needsAirport', '機場客運大樓要起喺機場隔籬：先起機場。');
-  if (!isAirportTerminalViewAligned(typeof mapRotation === 'number' ? mapRotation : 0)) {
-    return airportUiT('airport.terminal.view', '呢個角度嘅機場美術同客運大樓接唔埋：請轉 90° 去機場停機坪向右下嘅角度再起。');
-  }
-  if (!isAirportTerminalSlot(lot, row, col)) {
-    return airportUiT('airport.terminal.slot', '機場客運大樓要接駁機場客運大樓嘅停機坪：只可以起喺機場兩端（綠色格仔）。');
-  }
+  const modular = typeof isAirfieldUnlocked === 'function' && isAirfieldUnlocked();
+  if (!lot && !modular) return airportUiT('airport.terminal.needsAirport', '機場客運大樓要起喺機場隔籬：先起機場。');
   const size = AIRPORT_TUNING.terminalSize;
+  const atOldSlot = !!lot && isAirportTerminalSlot(lot, row, col);
+  // 模組機場: anywhere an apron tile touches the 6x6 lot (the apron beside it becomes its gates)
+  if (!atOldSlot && !(modular && airportTerminalTouchesApron(row, col, size))) {
+    return lot
+      ? airportUiT('airport.terminal.slot', '機場客運大樓要接駁停機坪：起喺機場兩端（綠色格仔），或者貼住模組機場嘅停機坪格。')
+      : airportUiT('airport.terminal.apron', '機場客運大樓要貼住模組機場嘅停機坪格先起得。');
+  }
   return typeof canPlaceBuildingFootprint === 'function' && !canPlaceBuildingFootprint(row, col, size, size)
     ? airportUiT('airport.terminal.blocked', '呢度唔夠位：機場客運大樓要 6×6 格平地。') : '';
+}
+
+// Whether a tile of the modular airfield's apron touches the size x size lot at (row, col).
+function airportTerminalTouchesApron(row, col, size, kindAt = typeof getAirfieldKind === 'function' ? getAirfieldKind : () => null) {
+  for (let i = 0; i < size; i++) {
+    if (kindAt(row - 1, col + i) === 'A' || kindAt(row + size, col + i) === 'A') return true;
+    if (kindAt(row + i, col - 1) === 'A' || kindAt(row + i, col + size) === 'A') return true;
+  }
+  return false;
 }
 
 // Why a runway section cannot go on (row, col), or '' when it can.
@@ -399,6 +410,7 @@ function buildAirportInspectHtml() {
 }
 
 if (typeof module !== 'undefined' && module.exports) module.exports = {
+  airportTerminalTouchesApron,
   AIRPORT_TUNING, AIRPORT_DESTINATIONS, AIRPORT_DESTINATIONS_BY_ID, normalizeAirportRoutes, getAirportMaxDaily, getAirportRouteDemand,
   computeAirportState, getAirportGateCapForFlights, getAirportTerminalSlots, isAirportTerminalSlot, getAirportRunwaySlots, isAirportRunwaySlot, isAirportTerminalViewAligned, isAirportCurfewMinute, getAirportNightPenalty, normalizeAirportHistory,
 };

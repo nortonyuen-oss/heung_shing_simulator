@@ -631,7 +631,7 @@ function setupMobileUi() {
         <span id="mobile-district-options" hidden><button type="button" id="mobile-district-names" data-mobile-text="signNames"></button></span>
         <span id="mobile-stop-options" hidden role="group" data-mobile-aria="stopSides"><button type="button" data-mobile-stop-side="first" data-mobile-aria="sideA"></button><button type="button" data-mobile-stop-side="second" data-mobile-aria="sideB"></button><button type="button" data-mobile-stop-side="both"></button></span>
         <span id="mobile-depot-options" hidden><button type="button" id="mobile-depot-rotate" data-mobile-aria="rotateEntrance"></button></span>
-        <span id="mobile-metro-height-options" hidden role="group" data-mobile-aria="metroHeight">${METRO_RAIL_HEIGHTS.map((height) => `<button type="button" data-mobile-metro-height="${height}" aria-pressed="false" data-i18n="metroHeight.${height}"></button>`).join('')}</span>
+        <span id="mobile-metro-height-options" hidden role="group" data-mobile-aria="metroHeight">${METRO_RAIL_HEIGHTS.map((height) => `<button type="button" data-mobile-metro-height="${height}" aria-pressed="false" data-i18n="metroHeight.${height}"></button>`).join('')}<button type="button" data-metro-underground-mode aria-pressed="true" class="is-active" data-i18n="metroHeight.undergroundMode"></button></span>
         <span id="mobile-lrt-height-options" hidden role="group" data-mobile-aria="metroHeight">${LIGHT_RAIL_HEIGHTS.map((height) => `<button type="button" data-mobile-lrt-height="${height}" aria-pressed="false" data-i18n="lightRailHeight.${height}"></button>`).join('')}</span>
         <span id="mobile-bridge-style-options" hidden role="group" data-i18n-aria="bridgeStyle.label">${(typeof ROAD_BRIDGE_STYLES !== 'undefined' ? ROAD_BRIDGE_STYLES : ['ground', 'flyover', 'suspension']).map((style) => `<button type="button" data-mobile-bridge-style="${style}" aria-pressed="false" data-i18n="bridgeStyle.${style}"></button>`).join('')}</span>
         <span id="mobile-shelter-options" hidden>
@@ -701,7 +701,10 @@ function setupMobileUi() {
       const next = BUS_DEPOT_CORNER_CYCLE_ORDER[(BUS_DEPOT_CORNER_CYCLE_ORDER.indexOf(corner) + 1) % BUS_DEPOT_CORNER_CYCLE_ORDER.length];
       mobileBuildSession.setOptions({ depotSide: getBusDepotRawSideForCorner(next) });
     } else if (button.dataset.mobileMetroHeight) {
+      if (typeof setMetroRailHeight === 'function') setMetroRailHeight(button.dataset.mobileMetroHeight);
       mobileBuildSession.setOptions({ height: button.dataset.mobileMetroHeight });
+    } else if (button.hasAttribute('data-metro-underground-mode')) {
+      if (typeof setMetroUndergroundMode === 'function') setMetroUndergroundMode(!getMetroUndergroundMode());
     } else if (button.dataset.mobileLrtHeight) {
       mobileBuildSession.setOptions({ height: button.dataset.mobileLrtHeight });
     } else if (button.dataset.mobileBridgeStyle) {

@@ -627,6 +627,24 @@ function getMetroRailHeight() {
   return metroRailHeight;
 }
 
+// 地底模式 (Norton 2026-12-20): with the track tool at 地底, the ground dims and the tunnels show
+// (the underground view). Ticked by default; unticked, the tool lays tunnel without changing the view.
+let metroUndergroundMode = true;
+function getMetroUndergroundMode() {
+  return metroUndergroundMode;
+}
+function setMetroUndergroundMode(on) {
+  metroUndergroundMode = Boolean(on);
+  if (typeof document !== 'undefined') {
+    document.querySelectorAll('[data-metro-underground-mode]').forEach((box) => {
+      if ('checked' in box) box.checked = metroUndergroundMode;
+      box.setAttribute('aria-pressed', String(metroUndergroundMode));
+      box.classList.toggle('is-active', metroUndergroundMode);
+    });
+  }
+  if (typeof activeScene !== 'undefined' && activeScene) refreshMetroUndergroundView(activeScene, true);
+}
+
 function setMetroRailHeight(height) {
   if (!METRO_RAIL_HEIGHTS.includes(height)) return;
   metroRailHeight = height;
@@ -724,6 +742,16 @@ function planMetroTrack(start, end, height = metroRailHeight) {
   if (typeof isMetroUnlocked === 'function' && !isMetroUnlocked()) { out.reason = 'locked'; return out; }
   const bits = getMetroTrackBits();
   const elev = getMetroTrackElev();
+  // 地底 and 地面 / 高架 don't mix (Norton 2026-12-20): in the underground view only tunnel is laid,
+  // and a tunnel's tile takes no ground or viaduct track over it
+  if (height !== 'under') {
+    if (metroUndergroundViewOn) { out.reason = 'underView'; return out; }
+    const over = out.path.find(({ row, col }) => {
+      const code = elev[railKey(row, col)];
+      return code === 'u' || String(code || '')[0] === 't';
+    });
+    if (over) { out.reason = 'tunnelBelow'; out.bad = railKey(over.row, over.col); return out; }
+  }
   const plan = planRailAtHeight(height, out.path, bits, elev, metroRailEnv());
   out.path = plan.path;
   if (!plan.ok) { out.reason = plan.reason; out.bad = plan.bad; return out; }
@@ -783,6 +811,8 @@ const METRO_TRACK_REFUSALS = Object.freeze({
   hillNoExit: ['metro.track.hillNoExit', '座山另一邊冇同高嘅山坡做出口：隧道起唔到。'],
   hillStraight: ['metro.track.hillStraight', '穿山隧道要直：喺山外面先轉彎。'],
   hillTrack: ['metro.track.hillTrack', '隧道經過嘅地方已經有路軌。'],
+  underView: ['metro.track.underView', '地底模式下只可以起地底路軌：先關閉地底視圖，再起地面或高架。'],
+  tunnelBelow: ['metro.track.tunnelBelow', '呢度地底已經有路軌：唔可以喺上面起地面或高架路軌，換個位置。'],
   levelJoin: ['metro.track.levelJoin', '唔同高度嘅路軌唔可以喺度相交或者駁埋：換個位，或者喺路軌盡頭接駁。'],
   platform: ['metro.track.platform', '月台嗰五格要保持直路：喺月台外面分叉。'],
   rampShort: ['metro.track.rampShort', '上落橋要五格直路：拖長啲先駁到嗰頭。'],
@@ -1251,7 +1281,7 @@ const METRO_UNDER_DEPTH = 100000;     // over everything in the world (getWorldD
 // On with the button, while the track tool is in hand at 地底, and while the phone's bulldozer digs.
 function isMetroUndergroundView() {
   return metroUndergroundViewOn || metroTouchUndergroundView
-    || (typeof selectedTool !== 'undefined' && selectedTool === 'metro-track' && metroRailHeight === 'under');
+    || (metroUndergroundMode && typeof selectedTool !== 'undefined' && selectedTool === 'metro-track' && metroRailHeight === 'under');
 }
 
 function setMetroTouchUndergroundView(on) {

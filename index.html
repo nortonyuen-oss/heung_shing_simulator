@@ -1974,6 +1974,17 @@
       cursor: pointer;
     }
 
+    .metro-underground-mode {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #233330;
+      cursor: pointer;
+    }
+
     .metro-height-picker button:hover {
       background: #f7f9fc;
     }
@@ -7706,6 +7717,7 @@ Airport           Council project: population 80,000, income $12,000, surplus $2
           <button type="button" role="radio" aria-checked="true" class="is-active" data-metro-height="ground"><span aria-hidden="true">🛤️</span><span data-i18n="metroHeight.ground">Ground</span></button>
           <button type="button" role="radio" aria-checked="false" data-metro-height="deck"><span aria-hidden="true">🌉</span><span data-i18n="metroHeight.deck">Elevated</span></button>
         </div>
+        <label class="metro-underground-mode"><input type="checkbox" data-metro-underground-mode checked><span data-i18n="metroHeight.undergroundMode">Underground mode</span></label>
         <button class="tool-row" type="button" data-tool="metro-track">
           <span class="tool-row-icon">🛤️</span>
           <span class="tool-row-main"><span class="tool-row-text" data-i18n="toolRow.metroTrack">Track</span><span class="tool-row-desc" data-i18n="toolRow.metroTrackDesc">Drag at the height picked above; viaducts, tunnels, ramps and portals come by themselves</span></span>

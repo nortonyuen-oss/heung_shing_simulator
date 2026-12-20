@@ -75,6 +75,7 @@ const AIRCRAFT_ASSET_REGISTRY = Object.freeze(Object.fromEntries(
   ]),
 ));
 
+const AIRFIELD_TRAFFIC_ID = 'airfield:modular'; // airfield-traffic.js's entry id
 const AIRCRAFT_GATE_KEYS = Object.freeze(['gate1', 'gate2', 'gate3', 'gate4', 'gate5', 'gate6']);
 
 function aircraftClamp(value, min, max) {
@@ -275,6 +276,12 @@ function getAircraftFacilitySprite(scene, entry) {
 }
 
 function aircraftFacilityIsNearView(scene, entry, rect) {
+  if (entry.modular) {
+    return (entry.samples || []).some((p) => {
+      const c = getTileFaceGeometry(p.row, p.col, scene.offsetX, scene.offsetY).center;
+      return vesselPointInRect({ x: c.x, y: c.y }, rect);
+    });
+  }
   const sprite = getAircraftFacilitySprite(scene, entry);
   return !!sprite && vesselPointInRect({ x: sprite.x, y: sprite.y }, rect);
 }
@@ -353,7 +360,24 @@ function getAircraftArtRotation(buildingType = 'airport') {
   return Number(getAircraftRouteMetadata()?.calibratedMapRotation) || 0;
 }
 
+// A point on the player's own airfield (airfield-traffic.js): its row/col are the map's own, a tile's
+// centre at the integer, so the screen spot is the tile's face centre moved by the fraction on each axis.
+function getAirfieldGroundPoint(scene, row, col) {
+  const r0 = Math.floor(row);
+  const c0 = Math.floor(col);
+  const centre = (r, c) => getTileFaceGeometry(r, c, scene.offsetX, scene.offsetY).center;
+  const p00 = centre(r0, c0);
+  const p10 = centre(r0 + 1, c0);
+  const p01 = centre(r0, c0 + 1);
+  const fr = row - r0;
+  const fc = col - c0;
+  const x = p00.x + (p10.x - p00.x) * fr + (p01.x - p00.x) * fc;
+  const y = p00.y + (p10.y - p00.y) * fr + (p01.y - p00.y) * fc;
+  return { x, y: y - 6, depthY: y + (typeof TILE_HEIGHT === 'number' ? TILE_HEIGHT : 50) / 2 };
+}
+
 function getAircraftGroundPoint(scene, anchor, row, col) {
+  if (anchor?.modular) return getAirfieldGroundPoint(scene, row, col);
   const fixedRotation = getAircraftArtRotation();
   const footprintCols = Number(anchor.footprintCols) || 1;
   const footprintRows = Number(anchor.footprintRows) || 1;
@@ -625,6 +649,51 @@ function buildAircraftRoute(entry, gateKey, annexEntries) {
   };
 }
 
+// One visit on the player's own airfield: the same route shape as buildAircraftRoute, from the layout's plan.
+function buildAirfieldRoute(entry, gateKey, random = Math.random) {
+  const plan = typeof planAirfieldVisit === 'function' ? planAirfieldVisit(entry.analysis, gateKey, random) : null;
+  if (!plan) return null;
+  // a turn is rounded where the direction changes (key points stay exact)
+  const ground = plan.ground.map((p, i) => {
+    const a = plan.ground[i - 1];
+    const b = plan.ground[i + 1];
+    let corner = false;
+    if (a && b && !p.key) {
+      const cross = (p.row - a.row) * (b.col - p.col) - (p.col - a.col) * (b.row - p.row);
+      corner = Math.abs(cross) > 1e-6;
+    }
+    return { ...p, round: corner };
+  });
+  const path = roundAircraftTaxiPath(ground);
+  const groundTrack = buildVesselTrackMetrics(path.points);
+  if (groundTrack.segments.length < 4) return null;
+  const distanceTo = (key) => {
+    const target = path.points[path.keys[key]];
+    let d = 0;
+    for (const seg of groundTrack.segments) {
+      if (seg.start === target) return d;
+      d += seg.length;
+    }
+    return d;
+  };
+  const approachTrack = buildVesselTrackMetrics(buildAircraftCurvePoints(
+    plan.approach[0], plan.approach[1], plan.approach[2], AIRCRAFT_VISUAL_CONFIG.curveSamples));
+  const departureTrack = buildVesselTrackMetrics(buildAircraftCurvePoints(
+    plan.departure[0], plan.departure[1], plan.departure[2], AIRCRAFT_VISUAL_CONFIG.curveSamples));
+  if (!approachTrack.segments.length || !departureTrack.segments.length) return null;
+  return {
+    routeMetadataId: 'airfield-layout',
+    gateKey,
+    groundTrack,
+    approachTrack,
+    departureTrack,
+    landingRollDistance: distanceTo('landEnd'),
+    taxiInDistance: distanceTo('gate'),
+    taxiOutDistance: distanceTo('takeoffStart'),
+    tiles: plan.tiles,
+  };
+}
+
 // Asymmetric, not a symmetric ease: altitude changes FAST near the ground
 // (right after liftoff / right before touchdown) and levels off far from
 // it, like one side of a mountain slope (a bounded, well-behaved stand-in
@@ -708,17 +777,19 @@ function destroyAircraftEvent(scene, event) {
 
 function spawnAircraft(scene, state, airportState, entry, gateKey, random = Math.random) {
   if (!aircraftBundleIsReady(scene)) return false;
-  const route = buildAircraftRoute(entry, gateKey);
+  const route = entry.modular ? buildAirfieldRoute(entry, gateKey, random) : buildAircraftRoute(entry, gateKey);
   if (!route) return false;
   const livery = AIRCRAFT_LIVERIES[
     Math.min(AIRCRAFT_LIVERIES.length - 1, Math.floor(aircraftClamp(random(), 0, 0.999999) * AIRCRAFT_LIVERIES.length))
   ];
-  const anchor = {
-    row: entry.row,
-    col: entry.col,
-    footprintCols: Number(entry.record?.footprintCols) || 1,
-    footprintRows: Number(entry.record?.footprintRows) || 1,
-  };
+  const anchor = entry.modular
+    ? { modular: true, row: entry.row, col: entry.col, footprintCols: 1, footprintRows: 1 }
+    : {
+      row: entry.row,
+      col: entry.col,
+      footprintCols: Number(entry.record?.footprintCols) || 1,
+      footprintRows: Number(entry.record?.footprintRows) || 1,
+    };
   const start = route.approachTrack.points[0];
   const next = route.approachTrack.points[1];
   const startGround = getAircraftGroundPoint(scene, anchor, start.row, start.col);
@@ -736,7 +807,8 @@ function spawnAircraft(scene, state, airportState, entry, gateKey, random = Math
   const event = {
     id: `aircraft_${state.nextId++}`,
     airportId: entry.id,
-    airportSprite: getAircraftFacilitySprite(scene, entry),
+    airportSprite: entry.modular ? null : getAircraftFacilitySprite(scene, entry),
+    modular: !!entry.modular,
     terminalSprite: getAircraftTerminalSprite(scene, gateKey),
     anchor,
     route,
@@ -773,8 +845,10 @@ function spawnAircraft(scene, state, airportState, entry, gateKey, random = Math
 // than being interrupted mid-motion.
 function updateAircraftEvent(scene, event, scaledDelta, runwayBusy, severeWeather, random = Math.random) {
   updateAircraftEventSound(scene, event);
-  const recordStillExists = typeof buildingData !== 'undefined' && buildingData[event.airportId]?.type === 'airport';
-  if (!recordStillExists || !event.airportSprite?.active) {
+  const recordStillExists = event.modular
+    ? (typeof airfieldTilesStillLaid === 'function' && airfieldTilesStillLaid(event.route.tiles || []))
+    : typeof buildingData !== 'undefined' && buildingData[event.airportId]?.type === 'airport';
+  if (!recordStillExists || (!event.modular && !event.airportSprite?.active)) {
     destroyAircraftEvent(scene, event);
     return false;
   }
@@ -903,7 +977,10 @@ function updateAircraftAirports(scene, state, scaledDelta, eligibleAirports, all
     }
   });
   for (const [airportId, airportState] of state.airportStates) {
-    if (typeof buildingData === 'undefined' || buildingData[airportId]?.type !== 'airport') {
+    const stillThere = airportId === AIRFIELD_TRAFFIC_ID
+      ? allAirports.some((entry) => entry.id === airportId)
+      : typeof buildingData !== 'undefined' && buildingData[airportId]?.type === 'airport';
+    if (!stillThere) {
       airportState.events.forEach((event) => destroyAircraftEvent(scene, event));
       state.airportStates.delete(airportId);
       continue;
@@ -933,11 +1010,14 @@ function updateAircraftAirports(scene, state, scaledDelta, eligibleAirports, all
     // arrival from also claiming it.
     if (airportState.events.some((event) => event.phase !== 'parked')) continue;
     const usedGateKeys = new Set(airportState.events.map((event) => event.route.gateKey));
-    const freeGateKeys = getAircraftGateKeys().filter((key) => !usedGateKeys.has(key));
+    const freeGateKeys = (entry.modular ? entry.gateKeys : getAircraftGateKeys()).filter((key) => !usedGateKeys.has(key));
     if (!freeGateKeys.length) continue;
     // 航班 (airport-routes.js): as many gates in use as the timetable's daily flights call for, and
     // nothing new in under a night curfew
-    if (typeof getAirportGateCap === 'function' && airportState.events.length >= getAirportGateCap()) continue;
+    if (entry.modular) {
+      const flights = typeof getAirportState === 'function' ? getAirportState().dailyFlights : 0;
+      if (airportState.events.length >= getAirfieldGateCap(entry.gateKeys.length, flights)) continue;
+    } else if (typeof getAirportGateCap === 'function' && airportState.events.length >= getAirportGateCap()) continue;
     if (typeof isAirportCurfewNow === 'function' && isAirportCurfewNow()) continue;
     requestAircraftBundle(scene);
     const gateKey = freeGateKeys[
@@ -1004,7 +1084,8 @@ function updateAircraftVisuals(time, delta) {
   applyAircraftWeatherRecovery(state, severe);
   const rect = getVesselCameraRect(scene, AIRCRAFT_VISUAL_CONFIG.viewportPaddingTiles);
   const canStart = camera.zoom >= AIRCRAFT_VISUAL_CONFIG.zoomMin && !paused;
-  const allAirports = getAircraftAirportEntries();
+  const modularEntry = typeof getAirfieldTrafficEntry === 'function' ? getAirfieldTrafficEntry() : null;
+  const allAirports = [...getAircraftAirportEntries(), ...(modularEntry ? [modularEntry] : [])];
   // No airport anywhere in the city yet, or none near the camera: skip
   // everything below, including per-airport state bookkeeping.
   if (!allAirports.length) return;
@@ -1036,6 +1117,8 @@ const aircraftVisualTestApi = {
   evaluateQuadraticBezierPoint,
   buildAircraftCurvePoints,
   buildAircraftRoute,
+  buildAirfieldRoute,
+  getAirfieldGroundPoint,
   evaluateAircraftAltitude,
   getAircraftTextureKey,
   getAircraftLocalOffset,

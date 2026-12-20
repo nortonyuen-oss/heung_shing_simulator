@@ -1,0 +1,70 @@
+[
+ {
+  "extra_bays": 1,
+  "gates": 9,
+  "footprint_long_tiles": 13.33,
+  "footprint_deep_tiles": 5.0,
+  "sprite_size": [
+   1195,
+   618
+  ],
+  "bbox_in_canvas": [
+   702,
+   148,
+   1897,
+   766
+  ],
+  "ground_corners_px": [
+   [
+    0.0,
+    168.8
+   ],
+   [
+    874.2,
+    621.9
+   ],
+   [
+    1202.2,
+    451.9
+   ],
+   [
+    328.0,
+    -1.2
+   ]
+  ]
+ },
+ {
+  "extra_bays": 3,
+  "gates": 11,
+  "footprint_long_tiles": 15.98,
+  "footprint_deep_tiles": 5.0,
+  "sprite_size": [
+   1369,
+   709
+  ],
+  "bbox_in_canvas": [
+   702,
+   148,
+   2071,
+   857
+  ],
+  "ground_corners_px": [
+   [
+    0.0,
+    168.8
+   ],
+   [
+    1048.2,
+    712.1
+   ],
+   [
+    1376.2,
+    542.1
+   ],
+   [
+    328.0,
+    -1.2
+   ]
+  ]
+ }
+]

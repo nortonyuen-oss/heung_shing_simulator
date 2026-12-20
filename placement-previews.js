@@ -190,6 +190,8 @@ function updateBuildingPlacementGuide(scene, pointer) {
         ? !whyNotFerryPier(tile.row, tile.col)
       : selectedTool === 'cruise-terminal' && typeof whyNotCruiseTerminal === 'function'
         ? !whyNotCruiseTerminal(tile.row, tile.col)
+      : selectedTool === 'airport-runway' && typeof whyNotAirportRunway === 'function'
+        ? !whyNotAirportRunway(tile.row, tile.col)
       : selectedTool === 'airport-terminal' && typeof whyNotAirportTerminal === 'function'
         ? !whyNotAirportTerminal(tile.row, tile.col)
       : selectedTool === 'promenade' && typeof whyNotPromenadeAt === 'function'

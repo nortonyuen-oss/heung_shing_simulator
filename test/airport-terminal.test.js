@@ -125,3 +125,15 @@ test('night lights: every rotation picture of the airport and the terminal has i
     assert.match(src, new RegExp(`airport_terminal_6x6_rot${i}: makeBuildingLightProfile`));
   }
 });
+
+test('second runway: two lots on the runway side, +2 flights a section, art for every rotation', () => {
+  const lot = { row: 40, col: 80, rows: 12, cols: 12 };
+  assert.deepEqual(air.getAirportRunwaySlots(lot), [{ row: 40, col: 74 }, { row: 46, col: 74 }]);
+  assert.equal(air.isAirportRunwaySlot(lot, 46, 74), true);
+  assert.equal(air.isAirportRunwaySlot(lot, 47, 74), false);
+  assert.equal(air.getAirportMaxDaily(0, 2), 14);
+  assert.equal(air.getAirportMaxDaily(2, 2), 18);
+  const fs = require('node:fs');
+  for (let i = 0; i < 4; i++) assert.ok(fs.existsSync(path.join(ROOT, `Models/airPort/runway/6x6/airportRunway6-rot${i}.png`)));
+  assert.match(read('building-lighting.js'), /airport_runway_6x6_rot3: makeBuildingLightProfile/);
+});

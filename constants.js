@@ -1170,6 +1170,18 @@ SPECIAL_BUILDING_MODELS.airport_terminal = {
   scaleYMultiplier: 0.964,
 };
 
+// 機場跑道（二號）: a 6x6 section of a second runway, parallel to the airport's, two sections end to end
+// (airport-routes.js: the lots, the daily-flight bonus). Drawn in code (airport-parts-draft/build_runway.py),
+// one picture per map rotation (SPECIAL_BUILDING_ROTATION_MODELS).
+SPECIAL_BUILDING_MODELS.airport_runway = {
+  spriteKey: 'airport_runway_6x6',
+  path: 'Models/airPort/runway/6x6/airportRunway6-rot3.png',
+  cacheVersion: '20261220-runway-6x6-v1',
+  footprintCols: 6,
+  footprintRows: 6,
+  scaleYMultiplier: 0.964,
+};
+
 // Existing saves used the same source art as a 6x6 airport. Keep that visual
 // footprint loadable so migration never claims or overwrites adjacent tiles.
 const LEGACY_AIRPORT_MODEL = {
@@ -1361,6 +1373,14 @@ const LEGACY_SPECIAL_BUILDING_MODELS = {
 // airport: the art was drawn for the view it is calibrated at (map rotation 3) and then turned a quarter at
 // a time: map rotation r shows picture (r + 1) % 4. The terminal has the same four, turned the same way.
 const SPECIAL_BUILDING_ROTATION_MODELS = {
+  airport_runway: Object.fromEntries([0, 1, 2, 3].map((rotation) => [rotation, {
+    spriteKey: `airport_runway_6x6_rot${rotation}`,
+    path: `Models/airPort/runway/6x6/airportRunway6-rot${rotation}.png`,
+    cacheVersion: '20261220-runway-6x6-v1',
+    footprintCols: 6,
+    footprintRows: 6,
+    scaleYMultiplier: 0.964,
+  }])),
   airport: Object.fromEntries([0, 1, 2, 3].map((rotation) => [rotation, {
     spriteKey: `airport_12x12_rot${(rotation + 1) % 4}`,
     path: `Models/airPort/12x12/airport12-rot${(rotation + 1) % 4}.png`,
@@ -1648,6 +1668,7 @@ const SPECIAL_BUILDING_UNLOCKS = {
   airport:            { requiresResolution: 'roseGardenAirportProject', hideUntilApproved: true, maxCount: 1 },
   // 機場客運大樓: only beside a built airport (airport-routes.js: each lifts the routes' daily cap)
   airport_terminal:   { requiresBuildingType: 'airport', hideUntilApproved: true, maxCount: 2 },
+  airport_runway:     { requiresBuildingType: 'airport', hideUntilApproved: true, maxCount: 2 },
   container_port:     { unlockPopulation: 15000 },
 };
 
@@ -1694,6 +1715,11 @@ const SPECIAL_BUILDING_EFFECTS = {
     nuisanceRadius: 20, nuisanceStrength: 0.30,
     revenue: 1400, upkeep: 2600,
   },
+  airport_runway:     {
+    landValueBonus: 0.01, landValueRadius: 4,
+    nuisanceRadius: 14, nuisanceStrength: 0.14,
+    revenue: 150, upkeep: 700,
+  },
   airport_terminal:   {
     attractivenessBonus: 2, landValueBonus: 0.03, landValueRadius: 6,
     nuisanceRadius: 12, nuisanceStrength: 0.12,
@@ -1736,6 +1762,7 @@ const SPECIAL_BUILDING_COSTS = {
   football_stadium:   18000,
   airport:           150000,
   airport_terminal:   60000,
+  airport_runway:     45000,
   container_port:     12000,
 };
 
@@ -1839,6 +1866,7 @@ const BUILDING_POWER_DEMAND = {
   football_stadium: 26,
   airport: 60,
   airport_terminal: 18,
+  airport_runway: 2,
   container_port: 20,
 };
 

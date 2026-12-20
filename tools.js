@@ -56,6 +56,7 @@ const LANDMARK_TOOL_BUILDING_TYPES = {
   'football-stadium':  'football_stadium',
   'airport':           'airport',
   'airport-terminal':  'airport_terminal',
+  'airport-runway':    'airport_runway',
   'harbor':            HARBOR_BUILDING_TYPE,
   // 海事處 (typhoon-shelter-market.js)
   'fish-market':        'fish_market',
@@ -468,6 +469,9 @@ function getInfraPlacementQuote(row, col, buildingType, buildingModel) {
     reason = whyNotTyphoonShelterBuilding(row, col, footprintCols, footprintRows) || '';
   } else if (buildingType === 'cruise_terminal' && typeof whyNotCruiseTerminal === 'function') {
     reason = whyNotCruiseTerminal(row, col) || '';
+  } else if (buildingType === 'airport_runway' && typeof whyNotAirportRunway === 'function') {
+    // 機場跑道（二號）: one of the two lots along the airport's runway side (airport-routes.js)
+    reason = whyNotAirportRunway(row, col) || '';
   } else if (buildingType === 'airport_terminal' && typeof whyNotAirportTerminal === 'function') {
     // 機場客運大樓: beside the airport only, at the end of its terminal line (airport-routes.js)
     reason = whyNotAirportTerminal(row, col) || '';

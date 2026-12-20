@@ -434,6 +434,7 @@ function getToolCategoryForTool(tool) {
     || tool === 'cruise-terminal'
     || tool === 'airport'
     || tool === 'airport-terminal'
+    || tool === 'airport-runway'
   ) return 'services';
   if (
     tool === 'park'

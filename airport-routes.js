@@ -11,6 +11,8 @@
 // Each terminal built beside the airport (airport_terminal, 6x6) lifts every route's daily cap.
 const AIRPORT_TUNING = Object.freeze({
   maxDaily: 10,                        // daily flights a route can have
+  runwayDailyBonus: 2,                 // and for each section of the second runway (airport_runway), two of them
+  runwaySlots: Object.freeze([Object.freeze({ dRow: 0, dCol: -6 }), Object.freeze({ dRow: 6, dCol: -6 })]),
   terminalDailyBonus: 2,               // more on every route for each 機場客運大樓 (airport_terminal) built
   seats: Object.freeze({ short: 180, long: 300 }),
   daysPerMonth: 30,
@@ -71,8 +73,9 @@ function airportUiT(key, fallback, vars = {}) {
 // ── Pure ───────────────────────────────────────────────────────────────────────────────────────────
 
 // The most daily flights a route may have, with `terminals` extra terminals built beside the airport.
-function getAirportMaxDaily(terminals = 0, tuning = AIRPORT_TUNING) {
-  return tuning.maxDaily + tuning.terminalDailyBonus * Math.max(0, Math.floor(num0(terminals)));
+function getAirportMaxDaily(terminals = 0, runways = 0, tuning = AIRPORT_TUNING) {
+  return tuning.maxDaily + tuning.terminalDailyBonus * Math.max(0, Math.floor(num0(terminals)))
+    + tuning.runwayDailyBonus * Math.max(0, Math.floor(num0(runways)));
 }
 
 function normalizeAirportRoutes(raw, maxDaily = AIRPORT_TUNING.maxDaily) {
@@ -140,6 +143,16 @@ function isAirportTerminalViewAligned(rotation) {
   return true;
 }
 
+// The two lots of the second runway: on the runway's far side, end to end along the airport.
+function getAirportRunwaySlots(lot, tuning = AIRPORT_TUNING) {
+  if (!lot) return [];
+  return tuning.runwaySlots.map((slot) => ({ row: lot.row + slot.dRow, col: lot.col + slot.dCol }));
+}
+
+function isAirportRunwaySlot(lot, row, col, tuning = AIRPORT_TUNING) {
+  return getAirportRunwaySlots(lot, tuning).some((slot) => slot.row === row && slot.col === col);
+}
+
 function getAirportTerminalSlots(lot, tuning = AIRPORT_TUNING) {
   if (!lot) return [];
   return tuning.terminalSlots.map((slot) => ({ row: lot.row + slot.dRow, col: lot.col + slot.dCol }));
@@ -195,8 +208,8 @@ function getAirportLot() {
 
 // The cap now: the airport's own, and the terminals built beside it.
 function getAirportMaxDailyNow() {
-  const terminals = typeof getBuildingCount === 'function' ? getBuildingCount('airport_terminal') : 0;
-  return getAirportMaxDaily(terminals);
+  const count = (type) => (typeof getBuildingCount === 'function' ? getBuildingCount(type) : 0);
+  return getAirportMaxDaily(count('airport_terminal'), count('airport_runway'));
 }
 
 // The routes the city has set; an airport that has none yet (built before them) gets the defaults.
@@ -274,6 +287,17 @@ function whyNotAirportTerminal(row, col) {
   const size = AIRPORT_TUNING.terminalSize;
   return typeof canPlaceBuildingFootprint === 'function' && !canPlaceBuildingFootprint(row, col, size, size)
     ? airportUiT('airport.terminal.blocked', '呢度唔夠位：機場客運大樓要 6×6 格平地。') : '';
+}
+
+// Why a runway section cannot go on (row, col), or '' when it can.
+function whyNotAirportRunway(row, col) {
+  const lot = getAirportLot();
+  if (!lot) return airportUiT('airport.runway.needsAirport', '跑道要起喺機場隔籬：先起機場。');
+  if (!isAirportRunwaySlot(lot, row, col)) {
+    return airportUiT('airport.runway.slot', '第二跑道要接住機場跑道，同佢平行：只可以起喺跑道旁邊嗰兩格指定位置。');
+  }
+  return typeof canPlaceBuildingFootprint === 'function' && !canPlaceBuildingFootprint(row, col, 6, 6)
+    ? airportUiT('airport.runway.blocked', '呢度唔夠位：跑道要 6×6 格平地。') : '';
 }
 
 // For the aircraft (aircraft-visuals.js): the gates in use, and whether the curfew holds now.
@@ -376,5 +400,5 @@ function buildAirportInspectHtml() {
 
 if (typeof module !== 'undefined' && module.exports) module.exports = {
   AIRPORT_TUNING, AIRPORT_DESTINATIONS, AIRPORT_DESTINATIONS_BY_ID, normalizeAirportRoutes, getAirportMaxDaily, getAirportRouteDemand,
-  computeAirportState, getAirportGateCapForFlights, getAirportTerminalSlots, isAirportTerminalSlot, isAirportTerminalViewAligned, isAirportCurfewMinute, getAirportNightPenalty, normalizeAirportHistory,
+  computeAirportState, getAirportGateCapForFlights, getAirportTerminalSlots, isAirportTerminalSlot, getAirportRunwaySlots, isAirportRunwaySlot, isAirportTerminalViewAligned, isAirportCurfewMinute, getAirportNightPenalty, normalizeAirportHistory,
 };

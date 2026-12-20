@@ -305,7 +305,8 @@ function whyNotAirportTerminal(row, col) {
     ? airportUiT('airport.terminal.blocked', '呢度唔夠位：機場客運大樓要 6×6 格平地。') : '';
 }
 
-// Whether a tile of the modular airfield's apron touches the size x size lot at (row, col).
+// Whether a tile of the modular airfield's apron touches the size x size lot at (row, col), on any side (the
+// painted apron's gates take their planes from whichever side the paving reaches, in the view being played).
 function airportTerminalTouchesApron(row, col, size, kindAt = typeof getAirfieldKind === 'function' ? getAirfieldKind : () => null) {
   for (let i = 0; i < size; i++) {
     if (kindAt(row - 1, col + i) === 'A' || kindAt(row + size, col + i) === 'A') return true;

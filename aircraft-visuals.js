@@ -421,6 +421,8 @@ function parseAircraftAnnexGateKey(gateKey) {
 
 // The sprite of the terminal a gate belongs to (null for the airport's own gates).
 function getAircraftTerminalSprite(scene, gateKey) {
+  const modular = /^mod:(\d+:\d+):\d+$/.exec(String(gateKey || ''));
+  if (modular) return scene?.buildingSprites?.get?.(modular[1]) ?? null;
   const parsed = parseAircraftAnnexGateKey(gateKey);
   if (!parsed) return null;
   const entry = getAircraftAnnexEntries().find((candidate) => candidate.id === parsed.annexId);
@@ -647,6 +649,71 @@ function buildAircraftRoute(entry, gateKey, annexEntries) {
     taxiInDistance: distanceTo('gate'),
     taxiOutDistance: distanceTo('takeoffStart'),
   };
+}
+
+// The gates of the painted 機場客運大樓 (6x6) in the airfield's own tile frame: each calibrated gate point
+// (metadata annexTerminals) read where the terminal's picture puts it on screen now, then turned back into the
+// map row/col that lands the plane on that very spot. The picture's bridges and apron are painted, so the
+// plane stands on the calibrated point and noses in the way the gate faces (its direction, as a heading).
+const AIRCRAFT_DIRECTION_VIZ = Object.freeze({ ne: [0, -1], nw: [-1, 0], se: [1, 0], sw: [0, 1] }); // [vizCol, vizRow]
+function getAircraftHeadingFromDirection(direction, rotation) {
+  const [vc, vr] = AIRCRAFT_DIRECTION_VIZ[direction] || AIRCRAFT_DIRECTION_VIZ.ne;
+  if (rotation === 1) return { dRow: -vc, dCol: vr };
+  if (rotation === 2) return { dRow: -vr, dCol: -vc };
+  if (rotation === 3) return { dRow: vc, dCol: -vr };
+  return { dRow: vr, dCol: vc };
+}
+
+// The logical step (a tile along a row or a column) that heads the way `direction` points on screen in the
+// view now, read off the tiles' own screen positions.
+function getAirfieldHeadingFacing(scene, row, col, direction) {
+  const origin = getTileFaceGeometry(row, col, scene.offsetX, scene.offsetY).center;
+  return [[-1, 0], [0, 1], [1, 0], [0, -1]].map(([dRow, dCol]) => {
+    const to = getTileFaceGeometry(row + dRow, col + dCol, scene.offsetX, scene.offsetY).center;
+    return { dRow, dCol, label: getVesselTextureDirection(to.x - origin.x, to.y - origin.y) };
+  }).find((step) => step.label === direction) || null;
+}
+
+function getAirfieldTerminalGates(scene = typeof activeScene !== 'undefined' ? activeScene : null) {
+  const byType = getAircraftRouteMetadata()?.annexTerminals;
+  if (!scene || !byType || typeof getTileFaceGeometry !== 'function') return [];
+  const rotation = getAircraftArtRotation('airport_terminal');
+  const tileHeight = typeof TILE_HEIGHT === 'number' ? TILE_HEIGHT : 50;
+  const surface = (typeof BUILDING_SURFACE_Y_OFFSET === 'number' ? BUILDING_SURFACE_Y_OFFSET : 82) + tileHeight / 2;
+  const out = [];
+  getAircraftAnnexEntries().forEach((annex) => {
+    const gates = byType[annex.type]?.gates || [];
+    const cols = Number(annex.record?.footprintCols) || 6;
+    const rows = Number(annex.record?.footprintRows) || 6;
+    const live = getAircraftLiveAnchor(annex.row, annex.col, cols, rows);
+    const corner = getAircraftBuildingAnchorCornerOffset(cols, rows, rotation);
+    const lift = getAircraftElevationOffset(annex.row, annex.col, cols, rows);
+    const face = (r, c) => getTileFaceGeometry(r, c, scene.offsetX, scene.offsetY).center;
+    const p00 = face(annex.row, annex.col);
+    const a = { x: face(annex.row + 1, annex.col).x - p00.x, y: face(annex.row + 1, annex.col).y - p00.y };
+    const b = { x: face(annex.row, annex.col + 1).x - p00.x, y: face(annex.row, annex.col + 1).y - p00.y };
+    const det = a.x * b.y - a.y * b.x;
+    if (!det) return;
+    gates.forEach((gate, index) => {
+      const local = getAircraftLocalOffset(gate.dRow - corner.dRow, gate.dCol - corner.dCol, rotation);
+      const target = { x: live.x + local.dx + scene.offsetX, y: live.y + local.dy + lift + scene.offsetY - surface };
+      // my plane position for a tile is its face centre less 6px (getAirfieldGroundPoint)
+      const vx = target.x - p00.x;
+      const vy = target.y - (p00.y - 6);
+      const fr = (vx * b.y - vy * b.x) / det;
+      const fc = (a.x * vy - a.y * vx) / det;
+      out.push({
+        key: `mod:${annex.id}:${index}`,
+        terminalId: annex.id,
+        stand: { row: annex.row + fr, col: annex.col + fc },
+        // each picture of the terminal is drawn with its gates facing the same way on screen, so the heading is that
+        // screen direction read in the view now (the same as the old airport's gates, which hold one facing)
+        heading: (() => { const h = getAirfieldHeadingFacing(scene, annex.row, annex.col, gate.direction); return h && { dRow: h.dRow, dCol: h.dCol }; })()
+          || getAircraftHeadingFromDirection(gate.direction, rotation),
+      });
+    });
+  });
+  return out;
 }
 
 // One visit on the player's own airfield: the same route shape as buildAircraftRoute, from the layout's plan.
@@ -1020,9 +1087,12 @@ function updateAircraftAirports(scene, state, scaledDelta, eligibleAirports, all
     } else if (typeof getAirportGateCap === 'function' && airportState.events.length >= getAirportGateCap()) continue;
     if (typeof isAirportCurfewNow === 'function' && isAirportCurfewNow()) continue;
     requestAircraftBundle(scene);
-    const gateKey = freeGateKeys[
-      Math.min(freeGateKeys.length - 1, Math.floor(aircraftClamp(random(), 0, 0.999999) * freeGateKeys.length))
-    ];
+    // on the airfield a plane takes the deepest free stand first, so those after it do not cross it
+    const gateKey = entry.modular && typeof pickAirfieldGateKey === 'function'
+      ? pickAirfieldGateKey(entry, freeGateKeys)
+      : freeGateKeys[
+        Math.min(freeGateKeys.length - 1, Math.floor(aircraftClamp(random(), 0, 0.999999) * freeGateKeys.length))
+      ];
     if (!spawnAircraft(scene, state, airportState, entry, gateKey, random)) {
       airportState.cooldownMs = AIRCRAFT_VISUAL_CONFIG.retryCooldownMs;
     }
@@ -1118,6 +1188,8 @@ const aircraftVisualTestApi = {
   buildAircraftCurvePoints,
   buildAircraftRoute,
   buildAirfieldRoute,
+  getAirfieldTerminalGates,
+  getAircraftHeadingFromDirection,
   getAirfieldGroundPoint,
   evaluateAircraftAltitude,
   getAircraftTextureKey,
@@ -1147,6 +1219,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = aircraftVi
 
 if (typeof globalThis !== 'undefined') {
   Object.assign(globalThis, {
+    getAirfieldTerminalGates,
     setupAircraftVisuals,
     updateAircraftVisuals,
     clearAircraftVisuals,

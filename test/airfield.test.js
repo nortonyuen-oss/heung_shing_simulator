@@ -47,15 +47,12 @@ test('apron beside a taxiway draws a stand lead-in and stop bar', () => {
   assert.notEqual(airfieldTextureKey('A', neigh, 0), airfieldTextureKey('A', { n: 'A', s: '', e: 'A', w: 'A' }, 0));
 });
 
-test('painted terminal beside the modular airfield: needs a touching apron tile; gates draw beside it', () => {
+test('painted terminal beside the modular airfield: an apron tile must touch the lot', () => {
   const { airportTerminalTouchesApron } = require('../airport-routes.js');
-  const cells = { '9:12': 'A', '20:20': 'R' };
+  const cells = { '12:9': 'A', '20:20': 'R' };
   const at = (r, c) => cells[`${r}:${c}`] || null;
-  assert.equal(airportTerminalTouchesApron(10, 6, 6, at), false);   // 9:12 is diagonal to the lot's corner
-  assert.equal(airportTerminalTouchesApron(10, 7, 6, at), true);    // 9:12 lies on the lot's north edge
-  assert.equal(airportTerminalTouchesApron(3, 7, 6, at), true);     // and on its south edge
-  assert.equal(airportTerminalTouchesApron(20, 14, 6, at), false);  // runway is not an apron
-  const neigh = { n: 'B', s: '', e: 'A', w: 'A' };
-  assert.deepEqual(airfieldColourAt('A', neigh, 0.5, 0.5, 0.5), [226, 190, 50, 255]); // stand centreline
-  assert.notEqual(airfieldTextureKey('A', neigh, 0), airfieldTextureKey('A', { n: 'A', s: '', e: 'A', w: 'A' }, 0));
+  assert.equal(airportTerminalTouchesApron(10, 10, 6, at), true);    // 12:9 is against the west side of the lot
+  assert.equal(airportTerminalTouchesApron(10, 3, 6, at), true);     // and against the east side of this one
+  assert.equal(airportTerminalTouchesApron(10, 4, 6, at), false);    // it is inside this lot
+  assert.equal(airportTerminalTouchesApron(20, 21, 6, at), false);   // runway is not an apron
 });

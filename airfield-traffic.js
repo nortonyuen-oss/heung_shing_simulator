@@ -4,8 +4,8 @@
 //
 //  - a RUNWAY is a straight run of at least `minRunway` runway tiles (either axis; a cross has two);
 //  - an EXIT is a taxiway/apron tile beside a runway tile (side on, not at the end of the run);
-//  - a GATE is an apron tile with a painted terminal on one side and paving (apron/taxiway) on the opposite
-//    side, from which a path of taxiway/apron tiles leads to some exit.
+//  - a GATE is one of a painted terminal's calibrated stands (4 each) whose lead-in paving (apron/taxiway)
+//    reaches an exit by a path of taxiway/apron tiles.
 // Points are { row, col } with a tile's centre at the integer.
 
 const AIRFIELD_TRAFFIC = Object.freeze({
@@ -17,7 +17,7 @@ const AIRFIELD_TRAFFIC = Object.freeze({
   maxRunways: 3,
   gatesPerDaily: 2,          // ...and one more for every this many gates
   maxDaily: 18,
-  standSetback: 0.15,        // the parked nose-in point, toward the terminal from the tile centre
+  maxLeadIn: 8,              // tiles back from a stand to look for the paving a plane comes in from (it crosses the painted apron)
 });
 
 const AIRFIELD_TRAFFIC_SIDES = Object.freeze([[-1, 0], [0, 1], [1, 0], [0, -1]]);
@@ -43,8 +43,11 @@ function findAirfieldRunways(kindAt, keys, minRunway = AIRFIELD_TRAFFIC.minRunwa
 const isAirfieldTaxiKind = (kind) => kind === 'T' || kind === 'A';
 
 // The whole picture: runways, the exits, a multi-source search from every exit over taxi tiles, and the
-// gates that search reaches.
-function analyseAirfield(kindAt, terminalAt, keys) {
+// gates that search reaches. `terminalGates` are the painted terminals' gates (aircraft-visuals.js
+// getAirfieldTerminalGates): { key, terminalId, stand: {row, col}, heading: {dRow, dCol} } - the plane noses in
+// along the heading to the stand, so it comes from the paving behind it: the first taxi/apron tile met going
+// back along the heading from the stand.
+function analyseAirfield(kindAt, terminalGates, keys) {
   const runways = findAirfieldRunways(kindAt, keys);
   const parent = new Map();      // taxi tile -> the next tile toward its exit (null at the exit's own tile)
   const exitOf = new Map();      // taxi tile at an exit -> { runway, index }
@@ -74,18 +77,16 @@ function analyseAirfield(kindAt, terminalAt, keys) {
     });
   }
   const gates = [];
-  keys.forEach((key) => {
-    const [row, col] = key.split(':').map(Number);
-    if (kindAt(row, col) !== 'A') return;
-    for (const [dr, dc] of AIRFIELD_TRAFFIC_SIDES) {
-      if (!terminalAt(row + dr, col + dc)) continue;
-      const entry = { row: row - dr, col: col - dc };                  // the tile opposite the terminal
-      if (!parent.has(airfieldTrafficKey(entry.row, entry.col))) continue;
-      gates.push({ key: `mod:${row}:${col}`, row, col, toward: { dRow: dr, dCol: dc }, entry });
-      break;
+  (terminalGates || []).forEach((gate) => {
+    for (let step = 0.5; step <= AIRFIELD_TRAFFIC.maxLeadIn; step += 0.5) {
+      const row = Math.round(gate.stand.row - gate.heading.dRow * step);
+      const col = Math.round(gate.stand.col - gate.heading.dCol * step);
+      if (!isAirfieldTaxiKind(kindAt(row, col))) continue;
+      if (parent.has(airfieldTrafficKey(row, col))) gates.push({ ...gate, entry: { row, col } });
+      return;
     }
   });
-  gates.sort((a, b) => a.row - b.row || a.col - b.col);
+  gates.sort((x, y) => (x.key < y.key ? -1 : x.key > y.key ? 1 : 0));
   return { runways, parent, exitOf, gates };
 }
 
@@ -124,17 +125,23 @@ function planAirfieldVisit(analysis, gateKey, random = Math.random) {
   const touchdown = shift(at(touchIndex), landVec, -0.5);
   const liftoff = shift(at(farIndex), takeVec, 0.5);
   const exitRunwayTile = at(exit.index);
-  // the stand: nose-in toward the terminal
-  const stand = shift(gate, { row: gate.toward.dRow, col: gate.toward.dCol }, AIRFIELD_TRAFFIC.standSetback);
-  // exit tile -> ... -> gate entry, and back
-  const toGate = [...tiles].reverse();    // from the exit tile in to the gate's entry
-  const fromGate = tiles;                 // and from the entry back out to the exit tile
+  // the lead-in: from the entry tile's centre across to the stand's line, then straight in along the heading
+  const h = gate.heading;
+  const entry = { row: gate.entry.row, col: gate.entry.col };
+  const dr = gate.stand.row - entry.row; const dc = gate.stand.col - entry.col;
+  const across = dr * h.dCol + dc * h.dRow;                       // the component square to the heading
+  const lineUp = { row: entry.row + h.dCol * across, col: entry.col + h.dRow * across };
+  const stand = { row: gate.stand.row, col: gate.stand.col };
+  const toGate = [...tiles].reverse().map((p) => ({ row: p.row, col: p.col }));   // exit tile -> entry tile
+  const fromGate = tiles.map((p) => ({ row: p.row, col: p.col }));               // entry tile -> exit tile
   const ground = [
     { ...touchdown, key: 'landStart' },
     { row: exitRunwayTile.row, col: exitRunwayTile.col, key: 'landEnd' },
-    ...toGate.map((p) => ({ row: p.row, col: p.col })),
+    ...toGate,
+    lineUp,
     { ...stand, key: 'gate' },
-    ...fromGate.map((p) => ({ row: p.row, col: p.col })),
+    lineUp,
+    ...fromGate,
     { row: exitRunwayTile.row, col: exitRunwayTile.col },
     { row: at(lineIndex).row, col: at(lineIndex).col, key: 'takeoffStart' },
     { ...liftoff, key: 'liftoff' },
@@ -142,6 +149,7 @@ function planAirfieldVisit(analysis, gateKey, random = Math.random) {
   const L = AIRFIELD_TRAFFIC.approachLength;
   return {
     gateKey,
+    terminalId: gate.terminalId,
     runwayIndex: exit.runway,
     ground,
     approach: [
@@ -154,9 +162,18 @@ function planAirfieldVisit(analysis, gateKey, random = Math.random) {
       shift(shift(liftoff, takeVec, L / 2), lateral, 1.3),
       shift(shift(liftoff, takeVec, L), lateral, 5),
     ],
-    tiles: [...tiles.map((p) => airfieldTrafficKey(p.row, p.col)), airfieldTrafficKey(gate.row, gate.col),
+    tiles: [...tiles.map((p) => airfieldTrafficKey(p.row, p.col)),
       ...runway.tiles.map((p) => airfieldTrafficKey(p.row, p.col))],
   };
+}
+
+// Of the free gates, the one deepest along its heading (farthest from the paving it comes in by).
+function pickAirfieldGateKey(entry, freeKeys) {
+  const depth = (key) => {
+    const gate = entry.analysis.gates.find((g) => g.key === key);
+    return gate ? gate.stand.row * gate.heading.dRow + gate.stand.col * gate.heading.dCol : 0;
+  };
+  return freeKeys.reduce((best, key) => (depth(key) > depth(best) ? key : best), freeKeys[0]);
 }
 
 // How many gates the layout's traffic fills: the flights ordered (the 機場 panel's, else a default) over the
@@ -180,24 +197,27 @@ function getAirfieldTrafficEntry(now = Date.now()) {
   if (typeof getAirfieldState !== 'function') return null;
   if (now - airfieldTrafficCache.at < 400) return airfieldTrafficCache.entry;
   const keys = Object.keys(getAirfieldState().tiles);
-  const terminals = typeof getAirfieldTerminalTiles === 'function' ? getAirfieldTerminalTiles() : new Set();
-  const signature = `${keys.join(',')}|${[...terminals].join(',')}|${keys.map((k) => getAirfieldState().tiles[k]).join('')}`;
+  // the painted terminals' gates serve the airfield only when no old 12x12 airport has them (its own planes use them)
+  const oldAirport = typeof getAirportLot === 'function' && !!getAirportLot();
+  const terminalGates = !oldAirport && typeof getAirfieldTerminalGates === 'function' ? getAirfieldTerminalGates() : [];
+  const gateSig = terminalGates.map((g) => `${g.key}@${g.stand.row.toFixed(2)},${g.stand.col.toFixed(2)}>${g.heading.dRow},${g.heading.dCol}`).join(';');
+  const signature = `${keys.join(',')}|${gateSig}|${keys.map((k) => getAirfieldState().tiles[k]).join('')}`;
   airfieldTrafficCache.at = now;
   if (signature === airfieldTrafficCache.signature) return airfieldTrafficCache.entry;
   airfieldTrafficCache.signature = signature;
   const kindAt = (row, col) => getAirfieldState().tiles[`${row}:${col}`] || null;
-  const analysis = keys.length ? analyseAirfield(kindAt, (row, col) => terminals.has(`${row}:${col}`), keys) : null;
+  const analysis = keys.length ? analyseAirfield(kindAt, terminalGates, keys) : null;
   airfieldTrafficCache.entry = analysis && analysis.runways.length && analysis.gates.length
     ? {
       id: AIRFIELD_TRAFFIC.id,
       type: 'airfield',
       modular: true,
-      row: analysis.gates[0].row,
-      col: analysis.gates[0].col,
+      row: Math.round(analysis.gates[0].stand.row),
+      col: Math.round(analysis.gates[0].stand.col),
       analysis,
       gateKeys: analysis.gates.map((g) => g.key),
       samples: [analysis.runways[0].tiles[0], analysis.runways[0].tiles[analysis.runways[0].tiles.length - 1],
-        ...analysis.gates.map((g) => ({ row: g.row, col: g.col }))],
+        ...analysis.gates.map((g) => ({ row: Math.round(g.stand.row), col: Math.round(g.stand.col) }))],
     }
     : null;
   return airfieldTrafficCache.entry;
@@ -227,6 +247,6 @@ function airfieldTilesStillLaid(tileKeys) {
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
-    AIRFIELD_TRAFFIC, findAirfieldRunways, analyseAirfield, planAirfieldVisit, getAirfieldGateCap, getAirfieldMaxDaily,
+    AIRFIELD_TRAFFIC, findAirfieldRunways, analyseAirfield, planAirfieldVisit, pickAirfieldGateKey, getAirfieldGateCap, getAirfieldMaxDaily,
   };
 }

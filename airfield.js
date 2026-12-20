@@ -56,18 +56,6 @@ function isAirfieldUnlocked() {
   return typeof isCouncilResolutionApproved === 'function' && isCouncilResolutionApproved(AIRFIELD.resolution);
 }
 
-// The tiles the 機場客運大樓 buildings stand on ('row:col'), for the gates beside them.
-function getAirfieldTerminalTiles() {
-  const out = new Set();
-  if (typeof buildingData === 'undefined' || !buildingData) return out;
-  Object.entries(buildingData).forEach(([id, record]) => {
-    if (record?.type !== 'airport_terminal') return;
-    const [row, col] = id.split(':').map(Number);
-    for (let i = 0; i < (record.footprintRows || 6); i++) for (let j = 0; j < (record.footprintCols || 6); j++) out.add(`${row + i}:${col + j}`);
-  });
-  return out;
-}
-
 // What each side of a tile meets, for the tile's art: the neighbour's kind, or '' for nothing.
 // `at(row, col)` gives the kind there (the state's, or a test's).
 function getAirfieldNeighbours(row, col, at = getAirfieldKind) {
@@ -96,7 +84,6 @@ function airfieldTextureKey(kind, neigh, rotation) {
     if (!k) return '0';
     if (kind === 'R') return k === 'R' ? 'r' : 'p';
     if (kind === 'A' && k === 'T') return 't'; // a taxiway meeting an apron draws a stand lead-in
-    if (kind === 'A' && k === 'B') return 'b'; // a terminal building beside an apron makes a gate
     return k === kind || k === 'R' || k === 'T' || k === 'A' ? 'p' : '0';
   };
   return `airfield_${kind}_${AIRFIELD_SIDE_ORDER.map(cls).join('')}_v${((rotation % 4) + 4) % 4}`;
@@ -153,16 +140,6 @@ function airfieldColourAt(kind, neigh, u, v, grain) {
       const dEdge = side[s];                                    // distance from the taxiway side
       if (dEdge <= 0.5 && Math.abs(lat - 0.5) < 0.012) return yellow;                // lead-in line
       if (Math.abs(dEdge - 0.5) < 0.02 && Math.abs(lat - 0.5) < 0.17) return yellow;  // stop bar
-    }
-    // gate: a jet bridge from the terminal wall, then the stand centreline and a nose-wheel stop bar
-    for (const s of AIRFIELD_SIDE_ORDER) {
-      if (neigh[s] !== 'B') continue;
-      const lat = (s === 'n' || s === 's') ? v : u;
-      const dEdge = side[s];
-      const off = Math.abs(lat - 0.5);
-      if (dEdge < 0.3 && off < 0.065) return off > 0.05 || dEdge > 0.28 ? [70, 72, 78, 255] : [186 + g, 190 + g, 194 + g, 255];
-      if (dEdge >= 0.3 && off < 0.011) return yellow;
-      if (Math.abs(dEdge - 0.72) < 0.018 && off < 0.12) return yellow;
     }
     return [rgb[0], rgb[1], rgb[2], 255];
   }
@@ -321,9 +298,6 @@ function demolishAirfieldAt(scene, row, col) {
 function syncAirfieldSprites(scene = typeof activeScene !== 'undefined' ? activeScene : null) {
   if (!scene || !scene.add || typeof getTileFaceGeometry !== 'function') return;
   const store = scene.airfieldSprites || (scene.airfieldSprites = new Map());
-  const terminals = getAirfieldTerminalTiles();
-  scene.airfieldTerminalSig = [...terminals].join(',');
-  const kindAt = (r, c) => (terminals.has(`${r}:${c}`) ? 'B' : getAirfieldKind(r, c));
   const state = getAirfieldState();
   const rotation = typeof mapRotation === 'number' ? mapRotation : 0;
   store.forEach((sprite, key) => {
@@ -332,7 +306,7 @@ function syncAirfieldSprites(scene = typeof activeScene !== 'undefined' ? active
   Object.entries(state.tiles).forEach(([key, kind]) => {
     const [row, col] = key.split(':').map(Number);
     if (!isInsideMap(row, col)) return;
-    const textureKey = ensureAirfieldTexture(scene, kind, getAirfieldNeighbours(row, col, kindAt), rotation);
+    const textureKey = ensureAirfieldTexture(scene, kind, getAirfieldNeighbours(row, col), rotation);
     let sprite = store.get(key);
     if (!sprite) {
       sprite = scene.add.image(0, 0, textureKey);
@@ -379,8 +353,6 @@ function pruneAirfield(scene) {
 function updateAirfield(scene, time) {
   if (!scene || time < (scene.airfieldNextCheckAt || 0)) return;
   scene.airfieldNextCheckAt = time + 500;
-  // a terminal put up or taken down changes the gates beside it
-  if (getAirfieldTileKeys().length && [...getAirfieldTerminalTiles()].join(',') !== (scene.airfieldTerminalSig || '')) syncAirfieldSprites(scene);
   if (getAirfieldTileKeys().length) pruneAirfield(scene);
   // its tool rows appear with the council's approval
   if (typeof document !== 'undefined') {
@@ -396,7 +368,7 @@ function getAirfieldMonthlyUpkeep() {
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
-    AIRFIELD, getAirfieldTerminalTiles, normalizeAirfieldState, getAirfieldNeighbours, getAirfieldRunwayShape, airfieldTextureKey,
+    AIRFIELD, normalizeAirfieldState, getAirfieldNeighbours, getAirfieldRunwayShape, airfieldTextureKey,
     airfieldGroundAt, airfieldColourAt, airfieldHash,
   };
 }

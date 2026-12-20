@@ -344,8 +344,17 @@ function getAircraftElevationOffset(row, col, footprintCols, footprintRows) {
   return Number.isFinite(offset) ? offset : 0;
 }
 
+// Points are measured on the art of one view (calibratedMapRotation). A view with art drawn for it
+// (SPECIAL_BUILDING_ROTATION_MODELS) is a true picture of the same airport, so its points are the same
+// logical offsets read at that view's own rotation.
+function getAircraftArtRotation() {
+  const live = typeof mapRotation === 'number' ? mapRotation : 0;
+  if (typeof getSpecialBuildingRotationModel === 'function' && getSpecialBuildingRotationModel('airport', live)) return live;
+  return Number(getAircraftRouteMetadata()?.calibratedMapRotation) || 0;
+}
+
 function getAircraftGroundPoint(scene, anchor, row, col) {
-  const fixedRotation = Number(getAircraftRouteMetadata()?.calibratedMapRotation) || 0;
+  const fixedRotation = getAircraftArtRotation();
   const footprintCols = Number(anchor.footprintCols) || 1;
   const footprintRows = Number(anchor.footprintRows) || 1;
   const liveAnchor = typeof getBuildingAnchor === 'function'

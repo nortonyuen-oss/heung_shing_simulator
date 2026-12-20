@@ -133,6 +133,14 @@ function computeAirportState(state, inputs, hasAirport = true, tuning = AIRPORT_
 }
 
 // The top-left tiles a terminal may be built on, round the airport lot { row, col }.
+// The airport art is one fixed picture, with its apron running down-right / up-left on screen only in
+// views 0 and 2; in 1 and 3 a terminal on a slot would sit at the airport's side, its apron not joining.
+// (Drops once the airport has art for every view: AIRPORT_ROTATION_ART_COMPLETE.)
+function isAirportTerminalViewAligned(rotation) {
+  if (typeof AIRPORT_ROTATION_ART_COMPLETE !== 'undefined' && AIRPORT_ROTATION_ART_COMPLETE) return true;
+  return (((Number(rotation) || 0) % 4) + 4) % 2 === 0;
+}
+
 function getAirportTerminalSlots(lot, tuning = AIRPORT_TUNING) {
   if (!lot) return [];
   return tuning.terminalSlots.map((slot) => ({ row: lot.row + slot.dRow, col: lot.col + slot.dCol }));
@@ -258,6 +266,9 @@ function getAirportNightHappinessPenalty() { return getAirportState().nightPenal
 function whyNotAirportTerminal(row, col) {
   const lot = getAirportLot();
   if (!lot) return airportUiT('airport.terminal.needsAirport', '機場客運大樓要起喺機場隔籬：先起機場。');
+  if (!isAirportTerminalViewAligned(typeof mapRotation === 'number' ? mapRotation : 0)) {
+    return airportUiT('airport.terminal.view', '呢個角度嘅機場美術同客運大樓接唔埋：請轉去另一個方向（轉 180° 或回到原本方向）再起。');
+  }
   if (!isAirportTerminalSlot(lot, row, col)) {
     return airportUiT('airport.terminal.slot', '機場客運大樓要接駁機場客運大樓嘅停機坪：只可以起喺機場兩端（綠色格仔）。');
   }
@@ -366,5 +377,5 @@ function buildAirportInspectHtml() {
 
 if (typeof module !== 'undefined' && module.exports) module.exports = {
   AIRPORT_TUNING, AIRPORT_DESTINATIONS, AIRPORT_DESTINATIONS_BY_ID, normalizeAirportRoutes, getAirportMaxDaily, getAirportRouteDemand,
-  computeAirportState, getAirportGateCapForFlights, getAirportTerminalSlots, isAirportTerminalSlot, isAirportCurfewMinute, getAirportNightPenalty, normalizeAirportHistory,
+  computeAirportState, getAirportGateCapForFlights, getAirportTerminalSlots, isAirportTerminalSlot, isAirportTerminalViewAligned, isAirportCurfewMinute, getAirportNightPenalty, normalizeAirportHistory,
 };

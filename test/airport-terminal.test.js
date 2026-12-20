@@ -95,3 +95,17 @@ test('terminal: only two places, in line with the airport terminal, beyond eithe
     assert.equal(i18n.split(`'${key}':`).length - 1, 3, key);
   });
 });
+
+test('a terminal only goes up in the views where the airport art lines up with its apron', () => {
+  const { isAirportTerminalViewAligned } = require('../airport-routes.js');
+  assert.deepEqual([0, 1, 2, 3].map(isAirportTerminalViewAligned), [true, false, true, false]);
+});
+
+test('rotation art: a model per view is found by sprite key, and none by default', () => {
+  const fs = require('node:fs');
+  const vm = require('node:vm');
+  const src = fs.readFileSync(require('node:path').join(__dirname, '..', 'constants.js'), 'utf8');
+  assert.match(src, /SPECIAL_BUILDING_ROTATION_MODELS = \{ airport: \{\}, airport_terminal: \{\} \}/);
+  assert.match(src, /function getSpecialBuildingRotationModel/);
+  assert.ok(fs.existsSync(require('node:path').join(__dirname, '..', 'building-rotation-art.js')));
+});

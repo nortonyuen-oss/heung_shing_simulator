@@ -1354,11 +1354,22 @@ const LEGACY_SPECIAL_BUILDING_MODELS = {
   walled_city_park: [{ spriteKey: 'walled_city_park_6x6', textureKey: 'walled_city_park_4x4', path: 'Models/specialSites/4x4/walledCityPark4-01.png', footprintCols: 6, footprintRows: 6, legacy: true }],
 };
 
+// Art drawn for one map rotation, for a building whose picture would otherwise stay the same however the
+// map turns: SPECIAL_BUILDING_ROTATION_MODELS[type][rotation] = { spriteKey, path, footprintCols, footprintRows }.
+// Empty until the art exists; building-rotation-art.js swaps a standing building to the model of the
+// current view (and back to its plain art in a view with none).
+const SPECIAL_BUILDING_ROTATION_MODELS = { airport: {}, airport_terminal: {} };
+
+function getSpecialBuildingRotationModel(buildingType, rotation) {
+  return SPECIAL_BUILDING_ROTATION_MODELS[buildingType]?.[((Number(rotation) || 0) % 4 + 4) % 4] ?? null;
+}
+
 function getAllSpecialBuildingModels(buildingType) {
   const plain = getSpecialBuildingModels(buildingType);
   const facing = [...plain, ...plain.map((model) => SPECIAL_BUILDING_MIRROR_MODELS[model.spriteKey]).filter(Boolean)];
   const models = [
     ...facing,
+    ...Object.values(SPECIAL_BUILDING_ROTATION_MODELS[buildingType] ?? {}),
     ...facing.map((model) => SPECIAL_BUILDING_DAY_MODELS[model.spriteKey]).filter(Boolean),
     ...(LEGACY_SPECIAL_BUILDING_MODELS[buildingType] ?? []),
   ];

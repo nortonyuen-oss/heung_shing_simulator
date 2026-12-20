@@ -540,6 +540,7 @@ function placeInfraBuilding(scene, row, col, buildingType, placementModel = null
   if (marine && typeof onTyphoonShelterBuildingsChanged === 'function') onTyphoonShelterBuildingsChanged(scene);
   // (the hotel's lights: lit art after dark, the day art by day)
   if (buildingType === 'gold_coast_hotel' && typeof refreshTyphoonShelterBuildingSprites === 'function') refreshTyphoonShelterBuildingSprites(scene);
+  if (typeof refreshBuildingRotationArtSprites === 'function') refreshBuildingRotationArtSprites(scene);
 
   if (buildingType === 'legislative_council' && typeof announceCouncilBuiltNewspaper === 'function') {
     announceCouncilBuiltNewspaper();

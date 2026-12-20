@@ -3659,6 +3659,7 @@ function rotateMap(scene, steps = 1) {
   refreshBusDepotSprites(scene);
   // 海事處 markets and restaurants keep their front to the sea (typhoon-shelter-market.js)
   if (typeof refreshTyphoonShelterBuildingSprites === 'function') refreshTyphoonShelterBuildingSprites(scene);
+  if (typeof refreshBuildingRotationArtSprites === 'function') refreshBuildingRotationArtSprites(scene);
   // 渡輪泊位校正: which berth is left and right changes with the view (ferry-berth-calibrator.js)
   if (typeof refreshFerryBerthCalibrator === 'function') refreshFerryBerthCalibrator();
   // and the crate piles in their loading bays are laid out for the new view

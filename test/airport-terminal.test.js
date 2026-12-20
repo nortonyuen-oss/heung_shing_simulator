@@ -117,3 +117,11 @@ test('rotation art: the four airport pictures and the terminal\'s four exist, at
   for (let i = 0; i < 4; i++) assert.deepEqual(size(`Models/airPort/12x12/airport12-rot${i}.png`), [2048, 1024]);
   [0, 1, 2, 3].forEach((i) => assert.deepEqual(size(`Models/airPort/terminal/6x6/airportTerminal6-rot${i}.png`), [787, 409]));
 });
+
+test('night lights: every rotation picture of the airport and the terminal has its own light profile', () => {
+  const src = read('building-lighting.js');
+  for (let i = 0; i < 4; i++) {
+    assert.match(src, new RegExp(`airport_12x12_rot${i}: makeBuildingLightProfile`));
+    assert.match(src, new RegExp(`airport_terminal_6x6_rot${i}: makeBuildingLightProfile`));
+  }
+});

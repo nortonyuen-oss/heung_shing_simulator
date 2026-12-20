@@ -1083,3 +1083,57 @@ test('a terminal\'s gate lands on the TERMINAL\'s art at every live rotation, no
     if (originalMetadata === undefined) delete global.AIRCRAFT_ROUTE_METADATA; else global.AIRCRAFT_ROUTE_METADATA = originalMetadata;
   }
 });
+
+test('on a slope the planes go up with their building: the airport\'s points and each terminal\'s gates', () => {
+  const names = ['isoToScreen', 'getBuildingAnchor', 'getBuildingElevationOffset', 'TILE_WIDTH', 'TILE_HEIGHT', 'BUILDING_SURFACE_Y_OFFSET'];
+  const originalGlobals = Object.fromEntries(names.map((key) => [key, global[key]]));
+  const originalMetadata = global.AIRCRAFT_ROUTE_METADATA;
+  try {
+    global.TILE_WIDTH = 100; global.TILE_HEIGHT = 50; global.BUILDING_SURFACE_Y_OFFSET = 32;
+    let liveRotation = 3;
+    const iso = (col, row) => {
+      let vizCol = col; let vizRow = row;
+      if (liveRotation === 1) { vizCol = 255 - row; vizRow = col; }
+      else if (liveRotation === 2) { vizCol = 255 - col; vizRow = 255 - row; }
+      else if (liveRotation === 3) { vizCol = row; vizRow = 255 - col; }
+      return { x: (vizCol - vizRow) * 50 + 12800, y: (vizCol + vizRow) * 25 };
+    };
+    global.getBuildingAnchor = (row, col, footprintCols, footprintRows) => {
+      let anchorRow; let anchorCol;
+      switch (liveRotation) {
+        case 1: anchorRow = row; anchorCol = col + footprintCols - 1; break;
+        case 2: anchorRow = row; anchorCol = col; break;
+        case 3: anchorRow = row + footprintRows - 1; anchorCol = col; break;
+        default: anchorRow = row + footprintRows - 1; anchorCol = col + footprintCols - 1; break;
+      }
+      return iso(anchorCol, anchorRow);
+    };
+    global.AIRCRAFT_ROUTE_METADATA = aircraftRouteMetadata;
+    const scene = { offsetX: 0, offsetY: 0 };
+    const airport = { id: '197:110', type: 'airport', row: 197, col: 110, record: { footprintCols: 12, footprintRows: 12 } };
+    const annex = { id: '197:122', type: 'airport_terminal', row: 197, col: 122, record: { footprintCols: 6, footprintRows: 6 } };
+    const airportAnchor = { row: 197, col: 110, footprintCols: 12, footprintRows: 12 };
+    const annexAnchor = { row: 197, col: 122, footprintCols: 6, footprintRows: 6 };
+    const flat = aircraft.getAircraftGroundPoint(scene, airportAnchor, 200, 115);
+    global.getBuildingElevationOffset = (row) => (row === 197 && global.__lot === 'annex' ? -10 : -40);
+    global.__lot = 'airport';
+    const raised = aircraft.getAircraftGroundPoint(scene, airportAnchor, 200, 115);
+    assertClose(raised.y, flat.y - 40, 'the airport\'s plane goes up with the airport');
+    assertClose(raised.x, flat.x, 'and only up');
+    const gate = aircraftRouteMetadata.annexTerminals.airport_terminal.gates[1];
+    [0, 3].forEach((rotation) => {
+      liveRotation = rotation;
+      // the terminal stands lower (−10) than the airport (−40): two different lots
+      global.getBuildingElevationOffset = (row, col) => (col === 122 ? -10 : -40);
+      const point = aircraft.getAircraftAnnexGatePoint(airport, annex, gate);
+      const viaAirport = aircraft.getAircraftGroundPoint(scene, airportAnchor, point.row, point.col);
+      const onTerminal = aircraft.getAircraftGroundPoint(scene, annexAnchor, annex.row + gate.dRow, annex.col + gate.dCol);
+      assertClose(viaAirport.x, onTerminal.x, `rotation ${rotation} x`);
+      assertClose(viaAirport.y, onTerminal.y, `rotation ${rotation} y, at the terminal's own height`);
+    });
+  } finally {
+    delete global.__lot;
+    names.forEach((key) => { if (originalGlobals[key] === undefined) delete global[key]; else global[key] = originalGlobals[key]; });
+    if (originalMetadata === undefined) delete global.AIRCRAFT_ROUTE_METADATA; else global.AIRCRAFT_ROUTE_METADATA = originalMetadata;
+  }
+});

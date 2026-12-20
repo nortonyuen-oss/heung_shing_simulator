@@ -336,6 +336,14 @@ function getAircraftBuildingAnchorCornerOffset(footprintCols, footprintRows, rot
   return { dRow: footprintRows - 1, dCol: footprintCols - 1 };
 }
 
+// The building sprite stands higher on a slope (getBuildingElevationOffset: its footprint's highest tile),
+// and everything painted on its art goes up with it - the planes too.
+function getAircraftElevationOffset(row, col, footprintCols, footprintRows) {
+  if (typeof getBuildingElevationOffset !== 'function') return 0;
+  const offset = Number(getBuildingElevationOffset(row, col, footprintCols, footprintRows));
+  return Number.isFinite(offset) ? offset : 0;
+}
+
 function getAircraftGroundPoint(scene, anchor, row, col) {
   const fixedRotation = Number(getAircraftRouteMetadata()?.calibratedMapRotation) || 0;
   const footprintCols = Number(anchor.footprintCols) || 1;
@@ -345,8 +353,9 @@ function getAircraftGroundPoint(scene, anchor, row, col) {
     : (typeof isoToScreen === 'function' ? isoToScreen(anchor.col, anchor.row) : { x: 0, y: 0 });
   const corner = getAircraftBuildingAnchorCornerOffset(footprintCols, footprintRows, fixedRotation);
   const offset = getAircraftLocalOffset(row - anchor.row - corner.dRow, col - anchor.col - corner.dCol, fixedRotation);
+  const elevation = getAircraftElevationOffset(anchor.row, anchor.col, footprintCols, footprintRows);
   const x = liveAnchor.x + offset.dx;
-  const y = liveAnchor.y + offset.dy;
+  const y = liveAnchor.y + offset.dy + elevation;
   const surfaceOffset = (typeof BUILDING_SURFACE_Y_OFFSET === 'number' ? BUILDING_SURFACE_Y_OFFSET : 82)
     + (typeof TILE_HEIGHT === 'number' ? TILE_HEIGHT : 50) / 2;
   return {
@@ -402,8 +411,11 @@ function getAircraftAnnexGatePoint(airport, annex, gate) {
   const cornerAnnex = getAircraftBuildingAnchorCornerOffset(annexCols, annexRows, rotation);
   const cornerAirport = getAircraftBuildingAnchorCornerOffset(airportCols, airportRows, rotation);
   const local = getAircraftLocalOffset(gate.dRow - cornerAnnex.dRow, gate.dCol - cornerAnnex.dCol, rotation);
+  // (each sprite stands as high as its own lot: the terminal's gate keeps its height over the airport's)
+  const lift = getAircraftElevationOffset(annex.row, annex.col, annexCols, annexRows)
+    - getAircraftElevationOffset(airport.row, airport.col, airportCols, airportRows);
   const dx = (b.x - a.x) + local.dx;
-  const dy = (b.y - a.y) + local.dy;
+  const dy = (b.y - a.y) + local.dy + lift;
   // the inverse of getAircraftLocalOffset, for the calibration rotation (any, by the same algebra)
   const tileWidth = typeof TILE_WIDTH === 'number' ? TILE_WIDTH : 100;
   const tileHeight = typeof TILE_HEIGHT === 'number' ? TILE_HEIGHT : 50;

@@ -1022,3 +1022,64 @@ test('a busy airport averages 3-4 concurrent aircraft, but never two on the runw
     });
   }
 });
+
+test('a terminal\'s gate lands on the TERMINAL\'s art at every live rotation, not on the airport\'s', () => {
+  // 機場客運大樓: its gates are measured on its own art. The two sprites move apart on screen as the map turns,
+  // so the gate is turned into the airport's frame (getAircraftAnnexGatePoint); drawn from the airport's anchor
+  // it must still be where the terminal's own anchor puts it.
+  const names = ['isoToScreen', 'getBuildingAnchor', 'TILE_WIDTH', 'TILE_HEIGHT', 'BUILDING_SURFACE_Y_OFFSET', 'ORIGIN_X'];
+  const originalGlobals = Object.fromEntries(names.map((key) => [key, global[key]]));
+  const originalMetadata = global.AIRCRAFT_ROUTE_METADATA;
+  try {
+    global.TILE_WIDTH = 100; global.TILE_HEIGHT = 50; global.BUILDING_SURFACE_Y_OFFSET = 32; global.ORIGIN_X = 12800;
+    let liveRotation = 3;
+    const realIsoToScreen = (col, row, rotation) => {
+      let vizCol = col; let vizRow = row;
+      if (rotation === 1) { vizCol = 255 - row; vizRow = col; }
+      else if (rotation === 2) { vizCol = 255 - col; vizRow = 255 - row; }
+      else if (rotation === 3) { vizCol = row; vizRow = 255 - col; }
+      return { x: (vizCol - vizRow) * 50 + 12800, y: (vizCol + vizRow) * 25 };
+    };
+    global.isoToScreen = (col, row) => realIsoToScreen(col, row, liveRotation);
+    global.getBuildingAnchor = (row, col, footprintCols, footprintRows) => {
+      let anchorRow; let anchorCol;
+      switch (liveRotation) {
+        case 1: anchorRow = row; anchorCol = col + footprintCols - 1; break;
+        case 2: anchorRow = row; anchorCol = col; break;
+        case 3: anchorRow = row + footprintRows - 1; anchorCol = col; break;
+        default: anchorRow = row + footprintRows - 1; anchorCol = col + footprintCols - 1; break;
+      }
+      return realIsoToScreen(anchorCol, anchorRow, liveRotation);
+    };
+    global.AIRCRAFT_ROUTE_METADATA = aircraftRouteMetadata;
+    const scene = { offsetX: 0, offsetY: 0 };
+    const airport = { id: '197:110', type: 'airport', row: 197, col: 110, record: { footprintCols: 12, footprintRows: 12 } };
+    const annex = { id: '209:116', type: 'airport_terminal', row: 209, col: 116, record: { footprintCols: 6, footprintRows: 6 } };
+    const airportAnchor = { row: airport.row, col: airport.col, footprintCols: 12, footprintRows: 12 };
+    const annexAnchor = { row: annex.row, col: annex.col, footprintCols: 6, footprintRows: 6 };
+    const gates = aircraftRouteMetadata.annexTerminals.airport_terminal.gates;
+    assert.equal(gates.length, 4);
+    [0, 1, 2, 3].forEach((rotation) => {
+      liveRotation = rotation;
+      gates.forEach((gate, index) => {
+        const point = aircraft.getAircraftAnnexGatePoint(airport, annex, gate);
+        const viaAirport = aircraft.getAircraftGroundPoint(scene, airportAnchor, point.row, point.col);
+        const onTerminal = aircraft.getAircraftGroundPoint(scene, annexAnchor, annex.row + gate.dRow, annex.col + gate.dCol);
+        assertClose(viaAirport.x, onTerminal.x, `rotation ${rotation} gate ${index} x`);
+        assertClose(viaAirport.y, onTerminal.y, `rotation ${rotation} gate ${index} y`);
+      });
+    });
+    // the points a route sees: the airport's own, and the terminal's four under their own keys
+    const points = aircraft.getAircraftAbsolutePoints(airport, [annex]);
+    const keys = aircraft.getAircraftGateKeys([annex]);
+    assert.equal(keys.length, aircraft.AIRCRAFT_GATE_KEYS.length + 4);
+    keys.forEach((key) => assert.ok(points[key], key));
+    const route = aircraft.buildAircraftRoute(airport, keys.at(-1), [annex]);
+    assert.ok(route, 'a plane can use a terminal gate: the route builds');
+    assert.equal(route.gateKey, keys.at(-1));
+    assert.equal(aircraft.buildAircraftRoute(airport, 'annex:nowhere:0', [annex]), null, 'an unknown terminal gate fails cleanly');
+  } finally {
+    names.forEach((key) => { if (originalGlobals[key] === undefined) delete global[key]; else global[key] = originalGlobals[key]; });
+    if (originalMetadata === undefined) delete global.AIRCRAFT_ROUTE_METADATA; else global.AIRCRAFT_ROUTE_METADATA = originalMetadata;
+  }
+});

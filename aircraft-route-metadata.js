@@ -39,7 +39,7 @@
 
 const AIRCRAFT_ROUTE_METADATA_VALUE = Object.freeze({
   schemaVersion: 1,
-  calibrationId: 'aircraft-route-2026-08-02-v11',
+  calibrationId: 'aircraft-route-2026-12-20-v12',
   calibratedMapRotation: 3,
   footprintCols: 12,
   footprintRows: 12,
@@ -61,6 +61,24 @@ const AIRCRAFT_ROUTE_METADATA_VALUE = Object.freeze({
     liftoff: Object.freeze({ dRow: 6.8811, dCol: 4.0499, direction: 'se' }),
     departCurve: Object.freeze({ dRow: 12.4344, dCol: 5.4486, direction: 'se' }),
     departureDespawn: Object.freeze({ dRow: 15.1857, dCol: 9.4722, direction: 'se' }),
+  }),
+  // 機場客運大樓 (airport_terminal, 6x6): the gates of a terminal built beside the airport. Relative to
+  // that terminal's OWN anchor tile, in the same calibrated rotation as the points above (the art never
+  // turns). Not hand-calibrated: measured off the terminal's art, which is cut from the airport's own
+  // (airport-parts-draft/build_terminal_compact.py), so a gate sits where the airport's gates sit on the
+  // same jet bridge - 0.55 rows and 0.3 cols short of the bridge's tip, as the airport's six are. The
+  // art keeps four of the airport terminal's eight bridges.
+  annexTerminals: Object.freeze({
+    airport_terminal: Object.freeze({
+      footprintCols: 6,
+      footprintRows: 6,
+      gates: Object.freeze([
+        Object.freeze({ dRow: 0.74, dCol: 1.37, direction: 'ne' }),
+        Object.freeze({ dRow: 1.66, dCol: 1.41, direction: 'ne' }),
+        Object.freeze({ dRow: 2.69, dCol: 1.40, direction: 'ne' }),
+        Object.freeze({ dRow: 3.86, dCol: 1.49, direction: 'ne' }),
+      ]),
+    }),
   }),
 });
 

@@ -102,7 +102,8 @@ function getAircraftRouteMetadataId() {
 // runway points derive their facing from the direction of travel instead,
 // which is correct for a moving plane in every case a fixed value can't be.
 function getAircraftGateFacingDirection(gateKey, fallback) {
-  const direction = getAircraftRouteMetadata()?.pointsByKey?.[gateKey]?.direction;
+  const direction = getAircraftRouteMetadata()?.pointsByKey?.[gateKey]?.direction
+    ?? parseAircraftAnnexGateKey(gateKey)?.gate?.direction;
   return AIRCRAFT_DIRECTIONS.includes(direction) ? direction : fallback;
 }
 
@@ -355,10 +356,76 @@ function getAircraftGroundPoint(scene, anchor, row, col) {
   };
 }
 
+// 機場客運大樓 gates. A terminal beside the airport has its own gates (metadata annexTerminals), keyed
+// `annex:<terminal id>:<n>`. Its art is glued to ITS sprite, not the airport's, and the two sprites move
+// apart on screen as the map turns - so a gate is turned into the airport's own frame (the one every other
+// point lives in): the logical row/col that, drawn from the airport's anchor at the calibration rotation,
+// lands on that gate's pixel now.
+function getAircraftAnnexEntries() {
+  return typeof getBuildingFacilityEntries === 'function' ? getBuildingFacilityEntries('airport_terminal') : [];
+}
+
+function getAircraftAnnexGateKey(annexEntry, index) {
+  return `annex:${annexEntry.id}:${index}`;
+}
+
+function parseAircraftAnnexGateKey(gateKey) {
+  const match = /^annex:(.+):(\d+)$/.exec(String(gateKey || ''));
+  if (!match) return null;
+  const type = getAircraftAnnexEntries().find((entry) => entry.id === match[1])?.type ?? 'airport_terminal';
+  const gate = getAircraftRouteMetadata()?.annexTerminals?.[type]?.gates?.[Number(match[2])];
+  return gate ? { annexId: match[1], index: Number(match[2]), gate } : null;
+}
+
+function getAircraftLiveAnchor(row, col, footprintCols, footprintRows) {
+  if (typeof getBuildingAnchor === 'function') return getBuildingAnchor(row, col, footprintCols, footprintRows);
+  return typeof isoToScreen === 'function' ? isoToScreen(col, row) : { x: 0, y: 0 };
+}
+
+// One annex gate in the airport's frame (see above). `airport` and `annex` are facility entries.
+function getAircraftAnnexGatePoint(airport, annex, gate) {
+  const rotation = Number(getAircraftRouteMetadata()?.calibratedMapRotation) || 0;
+  const airportCols = Number(airport.record?.footprintCols) || 12;
+  const airportRows = Number(airport.record?.footprintRows) || 12;
+  const annexCols = Number(annex.record?.footprintCols) || 6;
+  const annexRows = Number(annex.record?.footprintRows) || 6;
+  const a = getAircraftLiveAnchor(airport.row, airport.col, airportCols, airportRows);
+  const b = getAircraftLiveAnchor(annex.row, annex.col, annexCols, annexRows);
+  const cornerAnnex = getAircraftBuildingAnchorCornerOffset(annexCols, annexRows, rotation);
+  const cornerAirport = getAircraftBuildingAnchorCornerOffset(airportCols, airportRows, rotation);
+  const local = getAircraftLocalOffset(gate.dRow - cornerAnnex.dRow, gate.dCol - cornerAnnex.dCol, rotation);
+  const dx = (b.x - a.x) + local.dx;
+  const dy = (b.y - a.y) + local.dy;
+  // the inverse of getAircraftLocalOffset, for the calibration rotation (any, by the same algebra)
+  const tileWidth = typeof TILE_WIDTH === 'number' ? TILE_WIDTH : 100;
+  const tileHeight = typeof TILE_HEIGHT === 'number' ? TILE_HEIGHT : 50;
+  const sum = (2 * dx) / tileWidth;       // vizCol - vizRow
+  const diff = (2 * dy) / tileHeight;     // vizCol + vizRow
+  const vizCol = (sum + diff) / 2;
+  const vizRow = (diff - sum) / 2;
+  let dRow;
+  let dCol;
+  if (rotation === 1) { dRow = -vizCol; dCol = vizRow; }
+  else if (rotation === 2) { dRow = -vizRow; dCol = -vizCol; }
+  else if (rotation === 3) { dRow = vizCol; dCol = -vizRow; }
+  else { dRow = vizRow; dCol = vizCol; }
+  return { row: airport.row + cornerAirport.dRow + dRow, col: airport.col + cornerAirport.dCol + dCol };
+}
+
+// The gate keys an airport has now: its own six, and those of each terminal built beside it.
+function getAircraftGateKeys(annexEntries = getAircraftAnnexEntries()) {
+  const keys = [...AIRCRAFT_GATE_KEYS];
+  const byType = getAircraftRouteMetadata()?.annexTerminals;
+  annexEntries.forEach((annex) => {
+    (byType?.[annex.type]?.gates || []).forEach((_, index) => keys.push(getAircraftAnnexGateKey(annex, index)));
+  });
+  return keys;
+}
+
 // Absolute logical row/col for every calibrated point, relative to one
 // airport's anchor tile. Recomputed on demand rather than persisted - it's 7
-// additions, not a search result worth caching.
-function getAircraftAbsolutePoints(entry) {
+// additions, not a search result worth caching. Terminals' gates are added (annexEntries).
+function getAircraftAbsolutePoints(entry, annexEntries = getAircraftAnnexEntries()) {
   const pointsByKey = getAircraftRouteMetadata()?.pointsByKey;
   if (!pointsByKey || !entry) return null;
   const points = {};
@@ -368,6 +435,12 @@ function getAircraftAbsolutePoints(entry) {
     const dCol = Number(offset?.dCol);
     if (!Number.isFinite(dRow) || !Number.isFinite(dCol)) return;
     points[key] = { row: entry.row + dRow, col: entry.col + dCol };
+  });
+  const byType = getAircraftRouteMetadata()?.annexTerminals;
+  (annexEntries || []).forEach((annex) => {
+    (byType?.[annex.type]?.gates || []).forEach((gate, index) => {
+      points[getAircraftAnnexGateKey(annex, index)] = getAircraftAnnexGatePoint(entry, annex, gate);
+    });
   });
   return points;
 }
@@ -465,8 +538,8 @@ function roundAircraftTaxiPath(points, radius = AIRCRAFT_TAXI_TURN_RADIUS, sampl
 // is extrapolated. gateKey is chosen by the caller (updateAircraftAirports),
 // which is the only place that knows which gates are already occupied by
 // other concurrent visits.
-function buildAircraftRoute(entry, gateKey) {
-  const points = getAircraftAbsolutePoints(entry);
+function buildAircraftRoute(entry, gateKey, annexEntries) {
+  const points = getAircraftAbsolutePoints(entry, annexEntries);
   const required = [
     'approachSpawn', 'approachCurve', 'landStart', 'landEnd', gateKey,
     'takeoffStart', 'liftoff', 'departCurve', 'departureDespawn',
@@ -824,7 +897,7 @@ function updateAircraftAirports(scene, state, scaledDelta, eligibleAirports, all
     // arrival from also claiming it.
     if (airportState.events.some((event) => event.phase !== 'parked')) continue;
     const usedGateKeys = new Set(airportState.events.map((event) => event.route.gateKey));
-    const freeGateKeys = AIRCRAFT_GATE_KEYS.filter((key) => !usedGateKeys.has(key));
+    const freeGateKeys = getAircraftGateKeys().filter((key) => !usedGateKeys.has(key));
     if (!freeGateKeys.length) continue;
     // 航班 (airport-routes.js): as many gates in use as the timetable's daily flights call for, and
     // nothing new in under a night curfew
@@ -931,6 +1004,9 @@ const aircraftVisualTestApi = {
   getAircraftTextureKey,
   getAircraftLocalOffset,
   getAircraftBuildingAnchorCornerOffset,
+  getAircraftGateKeys,
+  getAircraftAnnexGatePoint,
+  getAircraftAnnexGateKey,
   getAircraftGroundPoint,
   setAircraftVisual,
   spawnAircraft,

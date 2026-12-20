@@ -27,6 +27,7 @@ const AIRPORT_TUNING = Object.freeze({
   visitorSpend: 0.3,                   // $ tourism takings a visitor by air
   flightsPerGate: 3,
   gates: 6,
+  terminalGates: 4,                    // more gates for each 機場客運大樓 built beside the airport
   nightPenaltyMax: 0.04,               // happiness, all homes under the noise and a busy night
   busyNightFlights: 20,                // daily flights at which the night is at its worst
   historyMonths: 12,
@@ -128,8 +129,9 @@ function computeAirportState(state, inputs, hasAirport = true, tuning = AIRPORT_
 }
 
 // The gates in use for a day's flights (the aircraft on screen).
-function getAirportGateCapForFlights(dailyFlights, tuning = AIRPORT_TUNING) {
-  return Math.max(0, Math.min(tuning.gates, Math.ceil(num0(dailyFlights) / tuning.flightsPerGate)));
+function getAirportGateCapForFlights(dailyFlights, tuning = AIRPORT_TUNING, terminals = 0) {
+  const gates = tuning.gates + tuning.terminalGates * Math.max(0, Math.floor(num0(terminals)));
+  return Math.max(0, Math.min(gates, Math.ceil(num0(dailyFlights) / tuning.flightsPerGate)));
 }
 
 // Whether sky minute m (0-1439 of the day's 24 hours, 0 = midnight) is inside the curfew.
@@ -239,7 +241,8 @@ function getAirportNightHappinessPenalty() { return getAirportState().nightPenal
 
 // For the aircraft (aircraft-visuals.js): the gates in use, and whether the curfew holds now.
 function getAirportGateCap() {
-  return getAirportGateCapForFlights(getAirportState().dailyFlights);
+  const terminals = typeof getBuildingCount === 'function' ? getBuildingCount('airport_terminal') : 0;
+  return getAirportGateCapForFlights(getAirportState().dailyFlights, AIRPORT_TUNING, terminals);
 }
 
 function isAirportCurfewNow() {

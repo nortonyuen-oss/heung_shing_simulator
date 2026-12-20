@@ -66,3 +66,12 @@ test('terminal: named in all three languages, and its tool row and mobile tool e
   assert.match(read('main.js'), /airport_terminal: 'building\.airportTerminal'/);
   assert.match(read('tool-menu.js'), /tool === 'airport-terminal'/);
 });
+
+test('terminal: each terminal brings its own gates, and the daily flights call for them in turn', () => {
+  assert.equal(T.terminalGates, 4);
+  assert.equal(air.getAirportGateCapForFlights(100), T.gates, 'without a terminal: the airport\'s six');
+  assert.equal(air.getAirportGateCapForFlights(100, T, 1), T.gates + T.terminalGates);
+  assert.equal(air.getAirportGateCapForFlights(100, T, 2), T.gates + 2 * T.terminalGates);
+  assert.equal(air.getAirportGateCapForFlights(7, T, 2), Math.ceil(7 / T.flightsPerGate), 'few flights use few gates');
+  assert.equal(air.getAirportGateCapForFlights(0, T, 2), 0);
+});

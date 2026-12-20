@@ -306,6 +306,7 @@ const SITE_FEATURE_LIST = {
 // ── Changelog ─────────────────────────────────────────────────────────────────
 const SITE_CHANGELOG = {
   "zh-HK": [
+    {"version": "v6.5.0", "date": "2026-12-20", "dateLabel": "2026年12月20日", "title": "衝上雲霄II", "items": ["模組化機場（SimCity 2000 式）：跑道、滑行道、停機坪逐格鋪，自動拼接直、橫、十字同 T 字；客運大樓、控制塔、雷達、燈塔、消防局、油庫、停車場等機場部件，四個方向都有美術。", "機場規劃區：揀一塊 12×12 地盤，好似公共屋邨咁分期起，參考赤鱲角佈局。第一期南跑道，每條航線每日最多 10 班；立法會通過北跑道（二跑）升到 14 班，三跑升到 18 班。", "二跑同三跑各有門檻：機場每日航班、每日旅客、城市人口同商業樓宇數目；機場資料欄逐項顯示 ✓／✗。", "三跑會超支：冇廉政公署有七成機會，有廉政公署三成；超支由政府庫房埋單，香城討論區有帖，恥笑度上升。", "機場夜景：跑道邊燈、中線燈、入口燈、引進閃燈、滑行道燈、塔頂紅燈；客運大樓玻璃用冷白光連續發亮。", "飛機沿自己鋪嘅跑道降落、滑行、泊空橋同起飛；同一片停機坪唔同閘口可以同時滑行，跑道一次一架，後面跟車，唔會迎頭撞，等起飛嘅飛機先到先飛。"]},
     {"version": "v6.4.12", "date": "2026-12-15", "dateLabel": "2026年12月15日", "title": "上車", "items": ["巴士循環線：新增或者改路線嗰陣剔「循環線」，巴士由最後一個站搵路返第一個站，一路單向兜圈。", "電車循環綫、輕鐵同地鐵環狀綫：路線卡一剔，車由尾站沿路軌兜返頭站，喺總站唔再掉頭；地底地鐵掘埋返頭站嗰段隧道（只收一次錢）。最少三個站，出區嘅綫做唔到。"]},
     {"version": "v6.4.11", "date": "2026-12-13", "dateLabel": "2026年12月13日", "title": "上車", "items": ["起咗樓嘅地方電線自動拆：樓宇同馬路本身會傳電，市區入面用唔著嘅電線會自己拆走，拆之前確保冇樓宇或者分區冇電；郊外嘅電線照舊。讀舊存檔都會執一次。", "成個城鋪滿電線（連馬路）唔再變一團白霧：一段電線最多跨 12 格、唔會兜過幾個路口。多謝 Threads 玩家回報。", "效能：iPad 同大城市順咗。路面交通、運輸模式嘅地鐵出區 icon、地鐵列車同畫面前後次序都慳咗好多時間，每格嘅遊戲運算大約減半。"]},
     {"version": "v6.4.10", "date": "2026-12-13", "dateLabel": "2026年12月13日", "title": "上車", "items": ["電車同輕鐵都可以出區：路軌起到地圖邊，嗰格會出個細 icon（電車綠、輕鐵橙），撳一下沿路軌最近嗰條綫就開出區外，畫緊綫時撳都得。", "區外站「往XX（區外）」有人上落，車喺地圖邊淡出、喺區外掉頭再返嚟；路線表可以揀目的地、睇區外乘客。", "電車行馬路出區，icon 企喺條路嘅「往XX」路牌頂，唔會遮住路牌。多謝 Threads 玩家回報。", "修正：已經出咗區嘅地鐵綫撳「延長」再撳另一個出區口，唔使再刪綫重畫，問過就改由嗰度出區；延長時由較近出區口嗰頭開出去。"]},
@@ -733,6 +734,7 @@ const SITE_CHANGELOG = {
 // title/items text.
 const SITE_CHANGELOG_TRANSLATIONS = {
   "zh-TW": {
+    "v6.5.0": {"title": "衝上雲霄II", "items": ["模組化機場（SimCity 2000 式）：跑道、滑行道、停機坪逐格鋪設，自動拼接直、橫、十字與 T 字；航廈、塔臺、雷達、燈塔、消防局、油庫、停車場等機場元件，四個方向都有美術。", "機場規劃區：選一塊 12×12 基地，像國宅一樣分期興建，參考赤鱲角佈局。第一期南跑道，每條航線每日最多 10 班；立法會通過北跑道（二跑）升到 14 班，三跑升到 18 班。", "二跑與三跑各有門檻：機場每日航班、每日旅客、城市人口與商業大樓數量；機場資訊欄逐項顯示 ✓／✗。", "三跑會超支：沒有廉政公署有七成機會，有廉政公署則是三成；超支由政府庫房買單，香城討論區會有討論串，恥笑度上升。", "機場夜景：跑道邊燈、中線燈、入口燈、引進閃光燈、滑行道燈、塔頂紅燈；航廈玻璃以冷白光連續發亮。", "飛機沿自己鋪的跑道降落、滑行、停靠空橋與起飛；同一片停機坪不同登機門可以同時滑行，跑道一次一架，後方跟隨，不會迎面相撞，等待起飛的飛機先到先飛。"]},
     "v6.4.12": {"title": "上車", "items": ["公車循環線：新增或修改路線時勾選「循環線」，公車會從最後一站找路回到第一站，一路單向繞圈。", "電車循環線、輕鐵和地鐵環狀線：在路線卡一勾，車輛從終點站沿軌道繞回起點站，不再在總站迴轉；地下地鐵會挖好回起點站那段隧道（只收一次錢）。至少三站，開往區外的路線不能設定。"]},
     "v6.4.11": {"title": "上車", "items": ["蓋了樓的地方電線自動拆除：建築和道路本身會傳電，市區裡用不到的電線會自己拆走，拆之前確保沒有建築或分區斷電；郊外的電線照舊。讀取舊存檔也會整理一次。", "整座城市鋪滿電線（連道路）也不會再變成一團白霧：一段電線最多跨 12 格、不會繞過好幾個路口。感謝 Threads 玩家回報。", "效能：iPad 和大城市順暢多了。路面交通、運輸模式的地鐵出區圖示、地鐵列車和畫面前後順序都省下很多時間，每格的遊戲運算大約減半。"]},
     "v6.4.10": {"title": "上車", "items": ["電車和輕鐵也能開往區外：軌道延伸到地圖邊，那一格會出現小圖示（電車綠、輕鐵橘），點一下沿軌道最近的那條路線就開往區外，畫線時點也可以。", "區外站「往XX（區外）」有人上下車，車輛在地圖邊淡出、在區外迴轉再回來；路線表可以選目的地、看區外乘客。", "電車沿馬路出區時，圖示立在那條路的「往XX」路牌上方，不會擋住路牌。感謝 Threads 玩家回報。", "修正：已經開往區外的地鐵線按「延長」再點另一個出區口，不必再刪線重畫，確認後就改從那裡出區；延長時從較近出區口的那一端開出去。"]},
@@ -1153,6 +1155,7 @@ const SITE_CHANGELOG_TRANSLATIONS = {
     ] },
   },
   en: {
+    "v6.5.0": {"title": "Triumph in the Skies II", "items": ["A modular airport, SimCity 2000 style: lay runway, taxiway and apron tile by tile and they join up straight, crossing and in a T; terminals, control towers, radar, a light mast, a fire station, a fuel farm and a car park, drawn for all four views.", "The planned airport: mark a 12x12 site and it builds in phases like a housing estate, laid out after Chek Lap Kok. The South Runway first, up to 10 flights a day on each route; the council passes the North Runway for 14 and the Third Runway for 18.", "The second and third runways each wait on the airport's daily flights and passengers, the population and the commercial buildings; the airport panel ticks each one off.", "The Third Runway overruns 7 times in 10 without the ICAC, 3 in 10 with it: the treasury pays, the city forum has its say and the city is laughed at.", "The airport at night: runway edge, centre, threshold and approach strobe lights, taxiway lights, red beacons on the towers, and terminal glass lit a steady cool white.", "Planes land, taxi, park at the jet bridges and take off on the runways you lay; several gates on one apron taxi at once, one plane a runway, following in line, never head on, departures first come first served."]},
     "v6.4.12": {"title": "All Aboard", "items": ["Circular bus routes: tick 循環線 in the route editor and the buses find their way from the last stop on to the first, one way round.", "Circular tram lines and light rail and metro loop lines: tick the box on the line's card and it runs on along the track from its last stop round to its first, never turning back at the ends; an underground metro line digs the closing tunnel, paid for once. Three stops or more, and not for a line off the map."]},
     "v6.4.11": {"title": "All Aboard", "items": ["Line in a built-up town comes down by itself: buildings and roads carry the power, so line they make unneeded is taken away, never leaving a building or a zone without power; line across open land stays. Old saves tidy themselves as they load.", "A city laid all over with line, roads and all, no longer sits under a white haze: a span crosses no more than 12 tiles and one junction. Thanks to the player on Threads who reported it.", "Smoother on the iPad and in big cities: the street traffic, the metro's exit icons in transport mode, the metro's trains and the drawing order take much less time; the game's own time a frame is about halved."]},
     "v6.4.10": {"title": "All Aboard", "items": ["The tram and the light rail can run off the map: where their track reaches the edge, a small icon of their own (green for the tram, orange for the light rail) shows on that tile; one click runs the nearest line off the map, and so does clicking it while drawing a line.", "The far stop, \u201cTo X (off map)\u201d, has riders on and off; the cars fade out at the edge, turn round out there and come back; the line's card picks its district and counts the off-map riders.", "On a road out, the tram's icon sits on top of the road's own \u201cTo X\u201d sign instead of covering it. Thanks to the player on Threads who reported it.", "Fixed: a metro line already off the map, extended and then given another exit's icon, no longer has to be deleted and redrawn - it asks, then leaves the map there; an extended line leaves by its end nearer the exit."]},
@@ -1573,6 +1576,7 @@ const SITE_CHANGELOG_TRANSLATIONS = {
     ] },
   },
   ja: {
+    "v6.5.0": {"title": "衝上雲霄II", "items": ["モジュール式空港（SimCity 2000 風）：滑走路・誘導路・エプロンを1マスずつ敷くと、直線・交差・T字に自動でつながります。ターミナル、管制塔、レーダー、照明塔、消防署、燃料施設、駐車場など、4方向すべての絵があります。", "空港計画区：12×12 の敷地を選ぶと、公営団地のように段階的に建設されます（赤鱲角の配置を参考）。第1期は南滑走路で各路線1日最大10便、議会で北滑走路を可決すると14便、第3滑走路で18便。", "第2・第3滑走路には、空港の1日の便数と旅客数、人口、商業ビル数の条件があり、空港パネルに ✓／✗ で表示されます。", "第3滑走路は予算超過することがあります：廉政公署がなければ7割、あれば3割。超過分は政府庫房が負担し、香城掲示板で話題になり、嘲笑度が上がります。", "夜の空港：滑走路の灯火、進入灯のストロボ、誘導路灯、塔の赤い航空障害灯。ターミナルのガラスは途切れない寒色の白で光ります。", "飛行機は自分で敷いた滑走路に着陸し、誘導路を走り、ボーディングブリッジに着いて離陸します。同じエプロンの複数ゲートが同時に動き、滑走路は1機ずつ、正面衝突はなく、離陸待ちは先着順です。"]},
     "v6.4.12": {"title": "ご乗車ください", "items": ["バスの循環線：ルートの作成・編集で「循環線」にチェックすると、最後の停留所から最初の停留所へ道を探して戻り、一方向に周回します。", "トラムの循環線、軽鉄と地下鉄の環状線：路線カードでチェックすると、終点から線路を通って始発へ戻り、終点で折り返さなくなります。地下の地下鉄は始発へ戻るトンネルを掘ります（費用は1回だけ）。3駅以上が必要で、区外へ出る路線には使えません。"]},
     "v6.4.11": {"title": "ご乗車ください", "items": ["建物が建った場所では送電線が自動で撤去されます。建物と道路が電気を通すので、市街地で不要な送電線は取り除かれ、電気が止まる建物やゾーンは出ません。郊外の送電線は残ります。古いセーブも読み込み時に整理されます。", "道路も含めて街じゅうに送電線を敷いても、白いもやのようになりません。1径間は最大12マス・交差点1か所までです。Threads で報告してくれたプレイヤーに感謝します。", "iPad と大きな街が軽くなりました。道路の交通、交通モードの地下鉄の区外アイコン、地下鉄の列車、描画順の並べ替えにかかる時間が大きく減り、1フレームあたりのゲーム処理はおよそ半分になりました。"]},
     "v6.4.10": {"title": "ご乗車ください", "items": ["トラムと軽鉄も区外へ延伸できるようになりました。線路がマップの端に届くと、そのマスに専用の小さなアイコン（トラムは緑、軽鉄は橙）が出て、クリックすると線路でいちばん近い路線が区外へ延びます。路線を描いている途中でも使えます。", "終点「〇〇方面（区外）」では乗客が乗り降りし、車両は端で薄れて消え、区外で折り返して戻ってきます。路線一覧で行き先を選び、区外の乗客数を確認できます。", "道路から区外へ出るトラムのアイコンは、道路の「〇〇方面」標識の上に表示され、標識を隠しません。Threads で報告してくれたプレイヤーに感謝します。", "修正：すでに区外へ延びている地下鉄路線を「延長」して別の出口のアイコンをクリックしても、路線を描き直す必要はなくなりました。確認のうえ、その出口から区外へ出ます。延長した路線は出口に近い側の端から出ます。"]},
@@ -2018,8 +2022,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城模擬器",
       title: "香城模擬器",
-      versionBadge: "v6.4.12 — 【上車】",
-      versionDesc: "6.4.12【上車】：買巴士好似 OpenTTD 咁睇住縮圖揀，十款巴士（九巴、城巴、新巴、中巴、龍運機場巴士，新舊款都有）各有載客量、速度同價錢，路上用返自己款式，夜晚亮車頭車尾燈；6.4.2 輕鐵都有得揀，七款由 1988 年原裝橙色到港鐵色，兩卡車門同一邊；6.4.4 電線變成鄉郊電線桿同高壓電塔，草地有自然深淺，山坡有光暗；6.4.5 電線拉入電廠、跨海上山，電塔有跟 ICAO 嘅航空障礙燈；6.4.8 地鐵路軌行到地圖邊，撳個細 icon 就開出區外；6.4.9 啲樓可以設做半透明，或者收埋淨低分區顏色，睇清楚路同車站；6.4.10 電車同輕鐵路軌行到地圖邊，都可以撳 icon 開出區外；6.4.11 起咗樓嘅地方電線自動執走，iPad 同大城市順咗；6.4.12 巴士、電車、輕鐵同地鐵都可以做循環線，由尾站兜返頭站。仲有地圖外圍按鄰區出農田魚塘、村屋或者延續落去嘅市區；中文分開香港中文同台灣中文；天橋、懸索橋、各款站牌同跟住時間天氣變色嘅天空雲彩。",
+      versionBadge: "v6.5.0 — 【衝上雲霄II】",
+      versionDesc: "6.5.0【衝上雲霄II】：SimCity 2000 式模組化機場，跑道、滑行道、停機坪逐格鋪，自動拼接；揀塊 12×12 地盤起機場規劃區，參考赤鱲角，南跑道、北跑道、三跑分期擴建，立法會要睇航班、旅客、人口同商業先肯通過；三跑隨時超支，冇廉署更大機會。仲有機場夜景燈光，飛機喺自己鋪嘅跑道升降、滑行、泊空橋，同一片停機坪幾架一齊郁。",
       lede: "一款向 SimCity 2000 致敬、以香港城市生活為靈感嘅城市建設遊戲。起街道、規劃社區、經營自己嘅香城巴士公司、處理議會同天氣，再睇住一座有性格嘅香城慢慢成長。",
       freeLabel: "完全免費 · 瀏覽器 + macOS + Windows · 本機存檔",
       downloadBtn: "【免費下載】",
@@ -2132,8 +2136,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城模擬器",
       title: "香城模擬器",
-      versionBadge: "v6.4.12 — 【上車】",
-      versionDesc: "6.4.12【上車】：買公車像 OpenTTD 一樣看著縮圖挑，十款公車（九巴、城巴、新巴、中巴、龍運機場巴士，新舊款都有）各有載客量、速度與價格，路上以自己的款式出現，晚上亮頭燈尾燈；6.4.2 輕鐵也能挑了，七款從 1988 年原廠橘色到港鐵塗裝，兩節車門在同一側；6.4.4 電線變成鄉間電線桿與高壓電塔，草地有自然深淺，山坡有明暗；6.4.5 電線拉進電廠、跨海上山，電塔有依 ICAO 的航空障礙燈；6.4.8 地鐵軌道延伸到地圖邊，點一下小圖示就開往區外；6.4.9 建築可以設成半透明，或收起只留分區顏色，看清楚道路和車站；6.4.10 電車和輕鐵軌道延伸到地圖邊，也能點圖示開往區外；6.4.11 蓋了樓的地方電線自動整理掉，iPad 和大城市更順暢；6.4.12 公車、電車、輕鐵和地鐵都能設為循環線，從終點站繞回起點站。還有地圖外圍依鄰區出現農田魚塭、村落或延續的市區；中文分為香港中文與台灣中文；天橋、懸索橋、各式站牌與隨時間天氣變色的天空雲彩。",
+      versionBadge: "v6.5.0 — 【衝上雲霄II】",
+      versionDesc: "6.5.0【衝上雲霄II】：SimCity 2000 式模組化機場，跑道、滑行道、停機坪逐格鋪設，自動拼接；選一塊 12×12 基地興建機場規劃區，參考赤鱲角，南跑道、北跑道、三跑分期擴建，立法會要看航班、旅客、人口與商業才會通過；三跑隨時超支，沒有廉政公署機會更大。還有機場夜景燈光，飛機在自己鋪的跑道起降、滑行、停靠空橋，同一片停機坪多架同時移動。",
       lede: "一款向 SimCity 2000 致敬、以香港城市生活為靈感的城市建設遊戲。興建街道、規劃社區、經營自己的香城公車公司、處理議會與天氣，看著一座有個性的香城慢慢成長。",
       freeLabel: "完全免費 · 瀏覽器 + macOS + Windows · 本機存檔",
       downloadBtn: "【免費下載】",
@@ -2246,8 +2250,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "Heung Shing Simulator",
       title: "Heung Shing Simulator",
-      versionBadge: "v6.4.12 — 【All Aboard】",
-      versionDesc: "6.4.12 【All Aboard】: buy buses as in OpenTTD, choosing by their pictures - ten designs (KMB, Citybus, NWFB, CMB and the Long Win Airbus, old and new) with their own capacity, speed and price, each wearing its own look on the road and lit front and back at night; 6.4.2 does the same for the light rail, seven cars from the 1988 orange to MTR livery, a pair's doors on one side; 6.4.4 brings country poles and pylons for the power line, grass in natural patches and hills lit by their slope; 6.4.5 runs lines into the plants, over narrow water and up hills, with ICAO warning lights on the pylons; 6.4.8 runs metro lines on the track off the map by a small icon at the edge; 6.4.9 lets the buildings go see-through, or away to their zone colours, to see the roads and stations; 6.4.10 runs tram and light rail lines off the map the same way; 6.4.11 takes power lines down where the buildings carry the power, and runs smoother on the iPad and in big cities; 6.4.12 makes bus routes and tram, light rail and metro lines circular, from the last stop round to the first. Plus the land round the map as the district across each side, Chinese as Hong Kong Chinese and Taiwan Chinese, flyovers, suspension bridges, station signs and a sky of colour and cloud.",
+      versionBadge: "v6.5.0 — 【Triumph in the Skies II】",
+      versionDesc: "6.5.0 【Triumph in the Skies II】: a modular airport, SimCity 2000 style - runway, taxiway and apron laid tile by tile and joined up; a planned airport on a 12x12 site after Chek Lap Kok, the South Runway, North Runway and Third Runway built in phases once the council sees the flights, passengers, population and commerce; and the Third Runway may well overrun, the more so without the ICAC. Plus the airport lit at night, and planes landing, taxiing, parking at the jet bridges and taking off on your own runways, several on one apron at once.",
       lede: "A city-building game inspired by Hong Kong life and made in tribute to SimCity 2000. Build streets, shape neighbourhoods, run your own Heung Shing Bus Company, navigate council politics and weather, then watch a city with real personality grow.",
       freeLabel: "Completely free · Browser + macOS + Windows · Local saves",
       downloadBtn: "【Free Download】",
@@ -2361,8 +2365,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城シミュレーター",
       title: "香城シミュレーター",
-      versionBadge: "v6.4.12 — 【ご乗車ください】",
-      versionDesc: "6.4.12【ご乗車ください】：バスは OpenTTD 風に縮小画像を見て選べます。全10車種（九巴・城巴・新巴・中巴・龍運エアポートバス、新旧とも）はそれぞれ定員・速度・価格が異なり、道路でも自分の姿で走り、夜はライトが点きます。6.4.2 では軽鉄も1988年の登場時の橙から港鉄塗装まで7車種から選べ、2両編成でもドアが同じ側に揃います。6.4.4 では送電線が電柱と鉄塔になり、草地に自然な濃淡、山に斜面の明暗がつきました。6.4.5 では送電線が発電所に引き込まれ、海や山を越え、鉄塔に ICAO の航空障害灯が付きました。6.4.8 では地下鉄の線路がマップの端に届くと、小さなアイコンひとつで区外へ延伸できます。6.4.9 では建物を半透明にしたり、隠してゾーンの色だけにしたりして、道路や駅を見やすくできます。6.4.10 ではトラムと軽鉄も、線路がマップの端に届けばアイコンひとつで区外へ延伸できます。6.4.11 では建物が建った場所の送電線が自動で片付き、iPad や大きな街での動作が軽くなりました。6.4.12 ではバス・トラム・軽鉄・地下鉄を循環線にでき、終点から始発へ回って戻ります。マップ周りの隣接地区の景観、香港中国語と台湾中国語、高架道路・吊り橋・駅の標識・色づく空と雲も。",
+      versionBadge: "v6.5.0 — 【衝上雲霄II】",
+      versionDesc: "6.5.0【衝上雲霄II】：SimCity 2000 風のモジュール式空港。滑走路・誘導路・エプロンを1マスずつ敷くと自動でつながります。12×12 の空港計画区は赤鱲角を参考に、南滑走路・北滑走路・第3滑走路と段階的に拡張（議会は便数・旅客・人口・商業を見て可決）。第3滑走路は予算超過しがちで、廉政公署がなければなおさら。夜の空港の灯火、自分で敷いた滑走路での離着陸・地上走行・ブリッジ駐機、同じエプロンで複数機が同時に動きます。",
       lede: "香港の都市生活から着想を得た、SimCity 2000へのオマージュとなる都市建設ゲーム。道路を築き、地区を計画し、自分だけの香城バス会社を経営し、議会や天候に向き合いながら、個性ある香城の成長を見守ります。",
       freeLabel: "完全無料 · ブラウザー + macOS + Windows · ローカルセーブ",
       downloadBtn: "【無料ダウンロード】",

@@ -8,8 +8,10 @@
 // Saved: city.airportRoutes ({ routes: { id: daily }, curfew }) and city.airportHistory (the months
 // settled, 12 at most). The aircraft on screen follow the timetable's size: a gate in use for every
 // AIRPORT_TUNING.flightsPerGate daily flights, none at night under a curfew (aircraft-visuals.js).
+// Each terminal built beside the airport (airport_terminal, 6x6) lifts every route's daily cap.
 const AIRPORT_TUNING = Object.freeze({
   maxDaily: 10,                        // daily flights a route can have
+  terminalDailyBonus: 2,               // more on every route for each 機場客運大樓 (airport_terminal) built
   seats: Object.freeze({ short: 180, long: 300 }),
   daysPerMonth: 30,
   demandPerResident: 0.06,             // passengers a month (both ways) a resident brings to a route of weight 1
@@ -63,11 +65,16 @@ function airportUiT(key, fallback, vars = {}) {
 
 // ── Pure ───────────────────────────────────────────────────────────────────────────────────────────
 
-function normalizeAirportRoutes(raw) {
+// The most daily flights a route may have, with `terminals` extra terminals built beside the airport.
+function getAirportMaxDaily(terminals = 0, tuning = AIRPORT_TUNING) {
+  return tuning.maxDaily + tuning.terminalDailyBonus * Math.max(0, Math.floor(num0(terminals)));
+}
+
+function normalizeAirportRoutes(raw, maxDaily = AIRPORT_TUNING.maxDaily) {
   const routes = {};
   Object.entries(raw?.routes && typeof raw.routes === 'object' ? raw.routes : {}).forEach(([id, daily]) => {
     if (!AIRPORT_DESTINATIONS_BY_ID[id]) return;
-    const n = Math.max(0, Math.min(AIRPORT_TUNING.maxDaily, Math.floor(Number(daily) || 0)));
+    const n = Math.max(0, Math.min(maxDaily, Math.floor(Number(daily) || 0)));
     if (n > 0) routes[id] = n;
   });
   return { routes, curfew: raw?.curfew === true };
@@ -163,13 +170,19 @@ function getAirportLot() {
   return null;
 }
 
+// The cap now: the airport's own, and the terminals built beside it.
+function getAirportMaxDailyNow() {
+  const terminals = typeof getBuildingCount === 'function' ? getBuildingCount('airport_terminal') : 0;
+  return getAirportMaxDaily(terminals);
+}
+
 // The routes the city has set; an airport that has none yet (built before them) gets the defaults.
 function getAirportRoutes() {
   if (typeof city === 'undefined') return normalizeAirportRoutes(null);
   if (!city.airportRoutes || typeof city.airportRoutes !== 'object') {
     city.airportRoutes = getAirportLot() ? { routes: { ...AIRPORT_TUNING.defaultRoutes }, curfew: false } : { routes: {}, curfew: false };
   }
-  const normalized = normalizeAirportRoutes(city.airportRoutes);
+  const normalized = normalizeAirportRoutes(city.airportRoutes, getAirportMaxDailyNow());
   city.airportRoutes = normalized;
   return normalized;
 }
@@ -240,7 +253,7 @@ function setAirportRouteDaily(destinationId, delta) {
   const destination = AIRPORT_DESTINATIONS_BY_ID[destinationId];
   if (!destination || typeof city === 'undefined') return false;
   const routes = getAirportRoutes();
-  const next = Math.max(0, Math.min(AIRPORT_TUNING.maxDaily, (routes.routes[destinationId] || 0) + Math.sign(Number(delta) || 0)));
+  const next = Math.max(0, Math.min(getAirportMaxDailyNow(), (routes.routes[destinationId] || 0) + Math.sign(Number(delta) || 0)));
   if (next > 0) routes.routes[destinationId] = next; else delete routes.routes[destinationId];
   city.airportRoutes = routes;
   invalidateAirportState();
@@ -305,7 +318,7 @@ function buildAirportInspectHtml() {
       <span style="flex:1;min-width:0;white-space:nowrap">${destination.haul === 'long' ? '🛫' : '✈️'} ${airportSay(destination.name)}</span>
       <button type="button" class="insp-action-btn" style="flex:0 0 24px;width:24px;padding:0;margin:0" onclick="setAirportRouteDaily('${destination.id}', -1)" ${daily ? '' : 'disabled'}>−</button>
       <b style="flex:0 0 1.6em;text-align:center">${daily}</b>
-      <button type="button" class="insp-action-btn" style="flex:0 0 24px;width:24px;padding:0;margin:0" onclick="setAirportRouteDaily('${destination.id}', 1)" ${daily < AIRPORT_TUNING.maxDaily ? '' : 'disabled'}>＋</button>
+      <button type="button" class="insp-action-btn" style="flex:0 0 24px;width:24px;padding:0;margin:0" onclick="setAirportRouteDaily('${destination.id}', 1)" ${daily < getAirportMaxDailyNow() ? '' : 'disabled'}>＋</button>
     </div>
     <div class="insp-row insp-muted" style="font-size:11px;padding-left:1.6em">${detail}</div>`;
   }).join('');
@@ -322,6 +335,6 @@ function buildAirportInspectHtml() {
 }
 
 if (typeof module !== 'undefined' && module.exports) module.exports = {
-  AIRPORT_TUNING, AIRPORT_DESTINATIONS, AIRPORT_DESTINATIONS_BY_ID, normalizeAirportRoutes, getAirportRouteDemand,
+  AIRPORT_TUNING, AIRPORT_DESTINATIONS, AIRPORT_DESTINATIONS_BY_ID, normalizeAirportRoutes, getAirportMaxDaily, getAirportRouteDemand,
   computeAirportState, getAirportGateCapForFlights, isAirportCurfewMinute, getAirportNightPenalty, normalizeAirportHistory,
 };

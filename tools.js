@@ -55,6 +55,7 @@ const LANDMARK_TOOL_BUILDING_TYPES = {
   'ocean-park':        'ocean_park',
   'football-stadium':  'football_stadium',
   'airport':           'airport',
+  'airport-terminal':  'airport_terminal',
   'harbor':            HARBOR_BUILDING_TYPE,
   // 海事處 (typhoon-shelter-market.js)
   'fish-market':        'fish_market',

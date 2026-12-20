@@ -1,0 +1,68 @@
+'use strict';
+
+// 機場客運大樓 (airport expansion phase 1): a 6x6 terminal beside the airport. It is square because
+// building sprites do not turn with the map; each one lifts every route's daily-flight cap.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const air = require('../airport-routes.js');
+
+const ROOT = path.resolve(__dirname, '..');
+const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+const T = air.AIRPORT_TUNING;
+
+test('terminal: each terminal beside the airport lifts every route by the same step', () => {
+  assert.equal(air.getAirportMaxDaily(0), T.maxDaily);
+  assert.equal(air.getAirportMaxDaily(1), T.maxDaily + T.terminalDailyBonus);
+  assert.equal(air.getAirportMaxDaily(2), T.maxDaily + 2 * T.terminalDailyBonus);
+  assert.equal(air.getAirportMaxDaily(-3), T.maxDaily, 'never below the airport\'s own cap');
+  assert.equal(air.getAirportMaxDaily('x'), T.maxDaily);
+});
+
+test('terminal: saved routes are cut to the cap that stands, and kept when a terminal raises it', () => {
+  const raw = { routes: { taipei: 99, tokyo: 11, manila: 3 }, curfew: false };
+  assert.deepEqual(air.normalizeAirportRoutes(raw).routes, { taipei: T.maxDaily, tokyo: T.maxDaily, manila: 3 });
+  const lifted = air.getAirportMaxDaily(1);
+  assert.deepEqual(air.normalizeAirportRoutes(raw, lifted).routes, { taipei: lifted, tokyo: 11, manila: 3 });
+  assert.ok(11 <= lifted);
+});
+
+test('terminal: more daily flights mean more seats, passengers (given demand) and cost', () => {
+  const city = { population: 400000, visitors: 80000, appeal: 80 };
+  const a = air.computeAirportState({ routes: { london: T.maxDaily } }, city);
+  const b = air.computeAirportState({ routes: { london: air.getAirportMaxDaily(2) } }, city);
+  assert.ok(b.routes[0].seats > a.routes[0].seats);
+  assert.ok(b.cost > a.cost);
+});
+
+test('terminal: registered as a 6x6 special building, only after the airport, at most two', () => {
+  const c = read('constants.js');
+  assert.match(c, /SPECIAL_BUILDING_MODELS\.airport_terminal = \{[^}]*footprintCols: 6,[^}]*footprintRows: 6,/s);
+  assert.match(c, /airport_terminal:\s+\{ requiresBuildingType: 'airport', hideUntilApproved: true, maxCount: 2 \}/);
+  assert.match(c, /airport_terminal:\s+60000,/);
+  assert.match(c, /airport_terminal:\s+\{\s*attractivenessBonus/);
+  assert.match(read('tools.js'), /'airport-terminal':\s+'airport_terminal'/);
+  assert.match(read('index.html'), /data-tool="airport-terminal" hidden/);
+});
+
+test('terminal: the art is a real 6x6 isometric diamond on disk', () => {
+  const file = path.join(ROOT, 'Models/airPort/terminal/6x6/airportTerminal6-01.png');
+  const buf = fs.readFileSync(file);
+  assert.equal(buf.subarray(1, 4).toString(), 'PNG');
+  const width = buf.readUInt32BE(16);
+  const height = buf.readUInt32BE(20);
+  // a 6x6 lot is (6+6) half tiles wide; the painted tile is 131.2px, so 787px, and the roofs rise above the diamond
+  assert.ok(Math.abs(width - 12 * 65.6) <= 4, `width ${width}`);
+  assert.ok(height >= 6 * 34 * 2 && height <= 6 * 34 * 2 + 40, `height ${height}`);
+});
+
+test('terminal: named in all three languages, and its tool row and mobile tool exist', () => {
+  const i18n = read('i18n.js');
+  ['toolRow.airportTerminal', 'toolRow.airportTerminalDesc', 'building.airportTerminal'].forEach((key) => {
+    const hits = i18n.split(`'${key}':`).length - 1;
+    assert.equal(hits, 3, `${key} in en, zhHant and ja`);
+  });
+  assert.match(read('main.js'), /airport_terminal: 'building\.airportTerminal'/);
+  assert.match(read('tool-menu.js'), /tool === 'airport-terminal'/);
+});

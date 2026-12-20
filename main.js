@@ -709,6 +709,7 @@ function getBuildingTypeLabel(type) {
     park_small: 'building.smallPark',
     park_large: 'building.largePark',
     airport: 'building.airport',
+    airport_terminal: 'building.airportTerminal',
     heritage_temple: 'building.heritageTemple',
     fish_market: 'building.fishMarket',
     seafood_restaurant: 'building.seafoodRestaurant',

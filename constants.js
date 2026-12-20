@@ -1157,6 +1157,19 @@ const SPECIAL_BUILDING_MODELS = {
   },
 };
 
+// 機場客運大樓 (Terminal B, airport expansion phase 1): a compact 6x6 terminal built beside the airport.
+// Art: cut from the airport's own terminal (airport-parts-draft/build_terminal_compact.py). It is
+// square on purpose: building sprites do not turn with the map, so only square lots stay true.
+SPECIAL_BUILDING_MODELS.airport_terminal = {
+  spriteKey: 'airport_terminal_6x6',
+  path: 'Models/airPort/terminal/6x6/airportTerminal6-01.png',
+  cacheVersion: '20261220-terminal-6x6-v1',
+  footprintCols: 6,
+  footprintRows: 6,
+  // same painted tile ratio as the airport art (see the airport's scaleYMultiplier)
+  scaleYMultiplier: 0.964,
+};
+
 // Existing saves used the same source art as a 6x6 airport. Keep that visual
 // footprint loadable so migration never claims or overwrites adjacent tiles.
 const LEGACY_AIRPORT_MODEL = {
@@ -1603,6 +1616,8 @@ const SPECIAL_BUILDING_UNLOCKS = {
   racecourse:         { unlockPopulation: 30000, maxCount: 1 },
   football_stadium:   { unlockPopulation: 40000, maxCount: 1 },
   airport:            { requiresResolution: 'roseGardenAirportProject', hideUntilApproved: true, maxCount: 1 },
+  // 機場客運大樓: only beside a built airport (airport-routes.js: each lifts the routes' daily cap)
+  airport_terminal:   { requiresBuildingType: 'airport', hideUntilApproved: true, maxCount: 2 },
   container_port:     { unlockPopulation: 15000 },
 };
 
@@ -1649,6 +1664,11 @@ const SPECIAL_BUILDING_EFFECTS = {
     nuisanceRadius: 20, nuisanceStrength: 0.30,
     revenue: 1400, upkeep: 2600,
   },
+  airport_terminal:   {
+    attractivenessBonus: 2, landValueBonus: 0.03, landValueRadius: 6,
+    nuisanceRadius: 12, nuisanceStrength: 0.12,
+    revenue: 300, upkeep: 900,
+  },
   container_port:     {
     nuisanceRadius: 12, nuisanceStrength: 0.28,
     revenue: 500, upkeep: 700,
@@ -1685,6 +1705,7 @@ const SPECIAL_BUILDING_COSTS = {
   ocean_park:         22000,
   football_stadium:   18000,
   airport:           150000,
+  airport_terminal:   60000,
   container_port:     12000,
 };
 
@@ -1787,6 +1808,7 @@ const BUILDING_POWER_DEMAND = {
   ocean_park: 32,
   football_stadium: 26,
   airport: 60,
+  airport_terminal: 18,
   container_port: 20,
 };
 

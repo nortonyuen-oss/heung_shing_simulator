@@ -29,7 +29,7 @@ const BUILDING_VIEW_OPEN_GROUND_TYPES = Object.freeze(new Set([
 ]));
 // as drawn whatever the setting
 const BUILDING_VIEW_TRANSPORT_TYPES = Object.freeze(new Set([
-  'bus_depot', 'airport', 'container_port', 'cruise_terminal',
+  'bus_depot', 'airport', 'airport_terminal', 'container_port', 'cruise_terminal',
 ]));
 
 let buildingViewModeCache = null;

@@ -76,6 +76,7 @@ function airfieldTextureKey(kind, neigh, rotation) {
     const k = neigh[s];
     if (!k) return '0';
     if (kind === 'R') return k === 'R' ? 'r' : 'p';
+    if (kind === 'A' && k === 'T') return 't'; // a taxiway meeting an apron draws a stand lead-in
     return k === kind || k === 'R' || k === 'T' || k === 'A' ? 'p' : '0';
   };
   return `airfield_${kind}_${AIRFIELD_SIDE_ORDER.map(cls).join('')}_v${((rotation % 4) + 4) % 4}`;
@@ -124,6 +125,15 @@ function airfieldColourAt(kind, neigh, u, v, grain) {
     if (open.length && edge < 0.07) rgb = edge < 0.03 ? [88 + g, 86 + g, 80 + g] : [205 + g, 178 + g, 60 + g];
     // slab joints on the tile border where paving meets
     else if (Math.min(u, 1 - u, v, 1 - v) < 0.008) rgb = rgb.map((x) => x - 10);
+    // stand lead-in: the taxiway's yellow centreline runs on to a stop bar at the tile centre
+    const yellow = [226, 190, 50, 255];
+    for (const s of AIRFIELD_SIDE_ORDER) {
+      if (neigh[s] !== 'T') continue;
+      const lat = (s === 'n' || s === 's') ? v : u;
+      const dEdge = side[s];                                    // distance from the taxiway side
+      if (dEdge <= 0.5 && Math.abs(lat - 0.5) < 0.012) return yellow;                // lead-in line
+      if (Math.abs(dEdge - 0.5) < 0.02 && Math.abs(lat - 0.5) < 0.17) return yellow;  // stop bar
+    }
     return [rgb[0], rgb[1], rgb[2], 255];
   }
 

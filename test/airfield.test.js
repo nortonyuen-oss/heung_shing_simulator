@@ -35,3 +35,14 @@ test('colour function returns RGBA for every kind', () => {
   });
   assert.ok(AIRFIELD.toolKinds['airfield-runway']);
 });
+
+test('apron beside a taxiway draws a stand lead-in and stop bar', () => {
+  const neigh = { n: 'T', s: '', e: 'A', w: 'A' };
+  const line = airfieldColourAt('A', neigh, 0.2, 0.5, 0.5);   // on the centreline near the taxiway
+  const bar = airfieldColourAt('A', neigh, 0.5, 0.6, 0.5);    // on the stop bar
+  const plain = airfieldColourAt('A', neigh, 0.2, 0.9, 0.5);
+  assert.deepEqual(line, [226, 190, 50, 255]);
+  assert.deepEqual(bar, [226, 190, 50, 255]);
+  assert.notDeepEqual(plain, line);
+  assert.notEqual(airfieldTextureKey('A', neigh, 0), airfieldTextureKey('A', { n: 'A', s: '', e: 'A', w: 'A' }, 0));
+});

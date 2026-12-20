@@ -9,7 +9,7 @@
 // settled, 12 at most). The aircraft on screen follow the timetable's size: a gate in use for every
 // AIRPORT_TUNING.flightsPerGate daily flights, none at night under a curfew (aircraft-visuals.js).
 const AIRPORT_TUNING = Object.freeze({
-  maxDaily: 6,                         // daily flights a route can have
+  maxDaily: 10,                        // daily flights a route can have
   seats: Object.freeze({ short: 180, long: 300 }),
   daysPerMonth: 30,
   demandPerResident: 0.06,             // passengers a month (both ways) a resident brings to a route of weight 1

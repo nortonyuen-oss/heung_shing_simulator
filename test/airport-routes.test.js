@@ -52,7 +52,7 @@ test('airport: a route fills its seats as far as its demand goes; fees, costs, v
   // no airport: nothing flies
   assert.equal(air.computeAirportState({ routes: { taipei: 2 } }, city, false).passengers, 0);
   // routes are kept within bounds and to known cities
-  assert.deepEqual(air.normalizeAirportRoutes({ routes: { taipei: 9, atlantis: 2, manila: 0 }, curfew: 'yes' }), { routes: { taipei: T.maxDaily }, curfew: false });
+  assert.deepEqual(air.normalizeAirportRoutes({ routes: { taipei: 99, atlantis: 2, manila: 0 }, curfew: 'yes' }), { routes: { taipei: T.maxDaily }, curfew: false });
 });
 
 test('airport: the gates in use follow the timetable, the curfew holds 23:00-06:00, the night noise', () => {

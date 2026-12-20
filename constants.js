@@ -1358,7 +1358,26 @@ const LEGACY_SPECIAL_BUILDING_MODELS = {
 // map turns: SPECIAL_BUILDING_ROTATION_MODELS[type][rotation] = { spriteKey, path, footprintCols, footprintRows }.
 // Empty until the art exists; building-rotation-art.js swaps a standing building to the model of the
 // current view (and back to its plain art in a view with none).
-const SPECIAL_BUILDING_ROTATION_MODELS = { airport: {}, airport_terminal: {} };
+// airport: the art was drawn for the view it is calibrated at (map rotation 3) and then turned a quarter at
+// a time: map rotation r shows picture (r + 1) % 4. The terminal has the same four, turned the same way.
+const SPECIAL_BUILDING_ROTATION_MODELS = {
+  airport: Object.fromEntries([0, 1, 2, 3].map((rotation) => [rotation, {
+    spriteKey: `airport_12x12_rot${(rotation + 1) % 4}`,
+    path: `Models/airPort/12x12/airport12-rot${(rotation + 1) % 4}.png`,
+    cacheVersion: '20261220-rotation-art-v1',
+    footprintCols: 12,
+    footprintRows: 12,
+    scaleYMultiplier: 0.964,
+  }])),
+  airport_terminal: Object.fromEntries([[3, 0], [0, 1], [1, 2], [2, 3]].map(([rotation, picture]) => [rotation, {
+    spriteKey: `airport_terminal_6x6_rot${picture}`,
+    path: `Models/airPort/terminal/6x6/airportTerminal6-rot${picture}.png`,
+    cacheVersion: '20261220-rotation-art-v1',
+    footprintCols: 6,
+    footprintRows: 6,
+    scaleYMultiplier: 0.964,
+  }])),
+};
 
 function getSpecialBuildingRotationModel(buildingType, rotation) {
   return SPECIAL_BUILDING_ROTATION_MODELS[buildingType]?.[((Number(rotation) || 0) % 4 + 4) % 4] ?? null;

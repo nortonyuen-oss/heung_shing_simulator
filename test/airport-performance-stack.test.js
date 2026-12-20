@@ -23,8 +23,9 @@ test('all airport footprint profiles resolve to one canonical texture key', () =
   const constants = fs.readFileSync(path.join(ROOT, 'constants.js'), 'utf8');
   const context = vm.createContext({});
   const values = vm.runInContext(`${constants}\n;({
-    models: getAllSpecialBuildingModels('airport'),
-    textureKeys: getAllSpecialBuildingModels('airport').map(getFixedBuildingTextureKey),
+    // (the per-rotation pictures are their own textures: this is about the footprint profiles)
+    models: getAllSpecialBuildingModels('airport').filter((model) => !/_rot[0-9]$/.test(model.spriteKey)),
+    textureKeys: getAllSpecialBuildingModels('airport').filter((model) => !/_rot[0-9]$/.test(model.spriteKey)).map(getFixedBuildingTextureKey),
   })`, context);
   assert.deepEqual([...values.models].map((model) => model.footprintCols), [12, 6, 8]);
   assert.deepEqual([...new Set(values.textureKeys)], ['airport_12x12']);

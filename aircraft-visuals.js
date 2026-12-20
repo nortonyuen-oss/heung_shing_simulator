@@ -347,9 +347,9 @@ function getAircraftElevationOffset(row, col, footprintCols, footprintRows) {
 // Points are measured on the art of one view (calibratedMapRotation). A view with art drawn for it
 // (SPECIAL_BUILDING_ROTATION_MODELS) is a true picture of the same airport, so its points are the same
 // logical offsets read at that view's own rotation.
-function getAircraftArtRotation() {
+function getAircraftArtRotation(buildingType = 'airport') {
   const live = typeof mapRotation === 'number' ? mapRotation : 0;
-  if (typeof getSpecialBuildingRotationModel === 'function' && getSpecialBuildingRotationModel('airport', live)) return live;
+  if (typeof getSpecialBuildingRotationModel === 'function' && getSpecialBuildingRotationModel(buildingType, live)) return live;
   return Number(getAircraftRouteMetadata()?.calibratedMapRotation) || 0;
 }
 
@@ -410,16 +410,18 @@ function getAircraftLiveAnchor(row, col, footprintCols, footprintRows) {
 
 // One annex gate in the airport's frame (see above). `airport` and `annex` are facility entries.
 function getAircraftAnnexGatePoint(airport, annex, gate) {
-  const rotation = Number(getAircraftRouteMetadata()?.calibratedMapRotation) || 0;
+  // each sprite is read at the rotation its own picture was drawn for (the terminal may have none for this view)
+  const rotation = getAircraftArtRotation('airport');
+  const annexRotation = getAircraftArtRotation('airport_terminal');
   const airportCols = Number(airport.record?.footprintCols) || 12;
   const airportRows = Number(airport.record?.footprintRows) || 12;
   const annexCols = Number(annex.record?.footprintCols) || 6;
   const annexRows = Number(annex.record?.footprintRows) || 6;
   const a = getAircraftLiveAnchor(airport.row, airport.col, airportCols, airportRows);
   const b = getAircraftLiveAnchor(annex.row, annex.col, annexCols, annexRows);
-  const cornerAnnex = getAircraftBuildingAnchorCornerOffset(annexCols, annexRows, rotation);
+  const cornerAnnex = getAircraftBuildingAnchorCornerOffset(annexCols, annexRows, annexRotation);
   const cornerAirport = getAircraftBuildingAnchorCornerOffset(airportCols, airportRows, rotation);
-  const local = getAircraftLocalOffset(gate.dRow - cornerAnnex.dRow, gate.dCol - cornerAnnex.dCol, rotation);
+  const local = getAircraftLocalOffset(gate.dRow - cornerAnnex.dRow, gate.dCol - cornerAnnex.dCol, annexRotation);
   // (each sprite stands as high as its own lot: the terminal's gate keeps its height over the airport's)
   const lift = getAircraftElevationOffset(annex.row, annex.col, annexCols, annexRows)
     - getAircraftElevationOffset(airport.row, airport.col, airportCols, airportRows);

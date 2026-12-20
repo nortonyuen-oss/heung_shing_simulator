@@ -78,15 +78,15 @@ test('terminal: each terminal brings its own gates, and the daily flights call f
 
 test('terminal: only two places, in line with the airport terminal, beyond either end of it', () => {
   const lot = { row: 40, col: 80, rows: 12, cols: 12 };
-  assert.deepEqual(air.getAirportTerminalSlots(lot), [{ row: 40, col: 92 }, { row: 40, col: 74 }]);
-  assert.equal(air.isAirportTerminalSlot(lot, 40, 92), true);
-  assert.equal(air.isAirportTerminalSlot(lot, 40, 74), true);
-  assert.equal(air.isAirportTerminalSlot(lot, 43, 92), false, 'off the line');
-  assert.equal(air.isAirportTerminalSlot(lot, 40, 93), false);
+  assert.deepEqual(air.getAirportTerminalSlots(lot), [{ row: 52, col: 80 }, { row: 34, col: 80 }]);
+  assert.equal(air.isAirportTerminalSlot(lot, 52, 80), true);
+  assert.equal(air.isAirportTerminalSlot(lot, 34, 80), true);
+  assert.equal(air.isAirportTerminalSlot(lot, 52, 83), false, 'off the line');
+  assert.equal(air.isAirportTerminalSlot(lot, 53, 80), false);
   assert.deepEqual(air.getAirportTerminalSlots(null), []);
   // both are clear of the airport's own 12x12 and of each other
-  const spans = air.getAirportTerminalSlots(lot).map((s) => [s.col, s.col + 5]);
-  spans.forEach(([from, to]) => assert.ok(to < 80 || from >= 92));
+  const spans = air.getAirportTerminalSlots(lot).map((s) => [s.row, s.row + 5]);
+  spans.forEach(([from, to]) => assert.ok(to < 40 || from >= 52));
   // and the placement rule is wired into the quote, the hover preview and every language
   assert.match(read('tools.js'), /buildingType === 'airport_terminal' && typeof whyNotAirportTerminal/);
   assert.match(read('placement-previews.js'), /selectedTool === 'airport-terminal' && typeof whyNotAirportTerminal/);
@@ -96,16 +96,24 @@ test('terminal: only two places, in line with the airport terminal, beyond eithe
   });
 });
 
-test('a terminal only goes up in the views where the airport art lines up with its apron', () => {
+test('a terminal has art in every view, so it can be built in any', () => {
   const { isAirportTerminalViewAligned } = require('../airport-routes.js');
-  assert.deepEqual([0, 1, 2, 3].map(isAirportTerminalViewAligned), [true, false, true, false]);
+  assert.deepEqual([0, 1, 2, 3].map(isAirportTerminalViewAligned), [true, true, true, true]);
 });
 
 test('rotation art: a model per view is found by sprite key, and none by default', () => {
   const fs = require('node:fs');
   const vm = require('node:vm');
   const src = fs.readFileSync(require('node:path').join(__dirname, '..', 'constants.js'), 'utf8');
-  assert.match(src, /SPECIAL_BUILDING_ROTATION_MODELS = \{ airport: \{\}, airport_terminal: \{\} \}/);
+  assert.match(src, /const SPECIAL_BUILDING_ROTATION_MODELS = \{/);
   assert.match(src, /function getSpecialBuildingRotationModel/);
   assert.ok(fs.existsSync(require('node:path').join(__dirname, '..', 'building-rotation-art.js')));
+});
+
+test('rotation art: the four airport pictures and the terminal\'s four exist, at the sizes the lots expect', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const size = (file) => { const b = fs.readFileSync(path.join(ROOT, file)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+  for (let i = 0; i < 4; i++) assert.deepEqual(size(`Models/airPort/12x12/airport12-rot${i}.png`), [2048, 1024]);
+  [0, 1, 2, 3].forEach((i) => assert.deepEqual(size(`Models/airPort/terminal/6x6/airportTerminal6-rot${i}.png`), [787, 409]));
 });

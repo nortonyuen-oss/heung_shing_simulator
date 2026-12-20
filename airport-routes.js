@@ -31,7 +31,7 @@ const AIRPORT_TUNING = Object.freeze({
   terminalGates: 4,                    // more gates for each 機場客運大樓 built beside the airport
   // where a 機場客運大樓 (6x6) may stand, as the top-left tile's offset from the airport's own: its art
   // continues the airport terminal's line (apron to apron), beyond either end of it
-  terminalSlots: Object.freeze([Object.freeze({ dRow: 0, dCol: 12 }), Object.freeze({ dRow: 0, dCol: -6 })]),
+  terminalSlots: Object.freeze([Object.freeze({ dRow: 12, dCol: 0 }), Object.freeze({ dRow: -6, dCol: 0 })]),
   nightPenaltyMax: 0.04,               // happiness, all homes under the noise and a busy night
   busyNightFlights: 20,                // daily flights at which the night is at its worst
   historyMonths: 12,
@@ -133,12 +133,11 @@ function computeAirportState(state, inputs, hasAirport = true, tuning = AIRPORT_
 }
 
 // The top-left tiles a terminal may be built on, round the airport lot { row, col }.
-// The airport art is one fixed picture, with its apron running down-right / up-left on screen only in
-// views 0 and 2; in 1 and 3 a terminal on a slot would sit at the airport's side, its apron not joining.
-// (Drops once the airport has art for every view: AIRPORT_ROTATION_ART_COMPLETE.)
+// A terminal is built only in a view it has art for (SPECIAL_BUILDING_ROTATION_MODELS.airport_terminal): all four now.
 function isAirportTerminalViewAligned(rotation) {
-  if (typeof AIRPORT_ROTATION_ART_COMPLETE !== 'undefined' && AIRPORT_ROTATION_ART_COMPLETE) return true;
-  return (((Number(rotation) || 0) % 4) + 4) % 2 === 0;
+  const turn = ((Number(rotation) || 0) % 4 + 4) % 4;
+  if (typeof getSpecialBuildingRotationModel === 'function') return !!getSpecialBuildingRotationModel('airport_terminal', turn);
+  return true;
 }
 
 function getAirportTerminalSlots(lot, tuning = AIRPORT_TUNING) {
@@ -267,7 +266,7 @@ function whyNotAirportTerminal(row, col) {
   const lot = getAirportLot();
   if (!lot) return airportUiT('airport.terminal.needsAirport', '機場客運大樓要起喺機場隔籬：先起機場。');
   if (!isAirportTerminalViewAligned(typeof mapRotation === 'number' ? mapRotation : 0)) {
-    return airportUiT('airport.terminal.view', '呢個角度嘅機場美術同客運大樓接唔埋：請轉去另一個方向（轉 180° 或回到原本方向）再起。');
+    return airportUiT('airport.terminal.view', '呢個角度嘅機場美術同客運大樓接唔埋：請轉 90° 去機場停機坪向右下嘅角度再起。');
   }
   if (!isAirportTerminalSlot(lot, row, col)) {
     return airportUiT('airport.terminal.slot', '機場客運大樓要接駁機場客運大樓嘅停機坪：只可以起喺機場兩端（綠色格仔）。');

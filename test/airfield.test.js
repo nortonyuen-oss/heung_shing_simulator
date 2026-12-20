@@ -46,3 +46,18 @@ test('apron beside a taxiway draws a stand lead-in and stop bar', () => {
   assert.notDeepEqual(plain, line);
   assert.notEqual(airfieldTextureKey('A', neigh, 0), airfieldTextureKey('A', { n: 'A', s: '', e: 'A', w: 'A' }, 0));
 });
+
+test('terminal tiles: tool kind, cost, and gate markings on a beside apron', () => {
+  const { airfieldProject } = require('../airfield.js');
+  assert.equal(AIRFIELD.toolKinds['airfield-terminal'], 'B');
+  assert.ok(AIRFIELD.cost.B > AIRFIELD.cost.A);
+  const neigh = { n: 'B', s: '', e: 'A', w: 'A' };
+  assert.deepEqual(airfieldColourAt('A', neigh, 0.5, 0.5, 0.5), [226, 190, 50, 255]); // stand centreline
+  assert.notEqual(airfieldTextureKey('A', neigh, 0), airfieldTextureKey('A', { n: 'A', s: '', e: 'A', w: 'A' }, 0));
+  // terminal textures ignore non-terminal neighbours, and merge with terminal ones
+  assert.equal(airfieldTextureKey('B', { n: 'R', s: 'A', e: '', w: '' }, 0), airfieldTextureKey('B', { n: '', s: '', e: '', w: '' }, 0));
+  assert.notEqual(airfieldTextureKey('B', { n: 'B', s: '', e: '', w: '' }, 0), airfieldTextureKey('B', { n: '', s: '', e: '', w: '' }, 0));
+  // projection: the tile centre sits mid-width, one half-tile down; height lifts it
+  const p = airfieldProject(0.5, 0.5, 200, 100, 0, 0); const q = airfieldProject(0.5, 0.5, 200, 100, 0, 30);
+  assert.equal(p.x, 100); assert.equal(p.y, 50); assert.equal(q.y, 20);
+});

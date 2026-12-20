@@ -7,14 +7,15 @@
 // each of the four map rotations, so the four views are exact turns of one another and the markings of
 // neighbouring tiles always meet (every line sits at a fixed fraction of the tile).
 //
-// State: city.airfield.tiles = { 'row:col': 'R' | 'T' | 'A' }.
+// State: city.airfield.tiles = { 'row:col': 'R' | 'T' | 'A' | 'B' }.  B = 航站樓 (terminal) tile: neighbouring B tiles
+// merge into one building; an apron tile beside a B tile gets a jet bridge and the stand's centreline (a gate).
 
 const AIRFIELD = Object.freeze({
-  cost: Object.freeze({ R: 650, T: 280, A: 380 }),     // $ a tile
-  upkeep: Object.freeze({ R: 3, T: 1.2, A: 2 }),        // $ a month, a tile
+  cost: Object.freeze({ R: 650, T: 280, A: 380, B: 900 }),     // $ a tile
+  upkeep: Object.freeze({ R: 3, T: 1.2, A: 2, B: 6 }),        // $ a month, a tile
   resolution: 'roseGardenAirportProject',               // the council's airport project unlocks it (and sandbox)
-  kinds: Object.freeze({ R: 'runway', T: 'taxiway', A: 'apron' }),
-  toolKinds: Object.freeze({ 'airfield-runway': 'R', 'airfield-taxiway': 'T', 'airfield-apron': 'A' }),
+  kinds: Object.freeze({ R: 'runway', T: 'taxiway', A: 'apron', B: 'terminal' }),
+  toolKinds: Object.freeze({ 'airfield-runway': 'R', 'airfield-taxiway': 'T', 'airfield-apron': 'A', 'airfield-terminal': 'B' }),
 });
 
 // side -> [dRow, dCol] in the map's own (logical) rows and columns
@@ -76,6 +77,8 @@ function airfieldTextureKey(kind, neigh, rotation) {
     const k = neigh[s];
     if (!k) return '0';
     if (kind === 'R') return k === 'R' ? 'r' : 'p';
+    if (kind === 'B') return k === 'B' ? 'b' : '0';
+    if (kind === 'A' && k === 'B') return 'b'; // a terminal beside an apron makes a gate
     if (kind === 'A' && k === 'T') return 't'; // a taxiway meeting an apron draws a stand lead-in
     return k === kind || k === 'R' || k === 'T' || k === 'A' ? 'p' : '0';
   };
@@ -133,6 +136,16 @@ function airfieldColourAt(kind, neigh, u, v, grain) {
       const dEdge = side[s];                                    // distance from the taxiway side
       if (dEdge <= 0.5 && Math.abs(lat - 0.5) < 0.012) return yellow;                // lead-in line
       if (Math.abs(dEdge - 0.5) < 0.02 && Math.abs(lat - 0.5) < 0.17) return yellow;  // stop bar
+    }
+    // gate: a jet bridge from the terminal wall, then the stand centreline and a nose-wheel stop bar
+    for (const s of AIRFIELD_SIDE_ORDER) {
+      if (neigh[s] !== 'B') continue;
+      const lat = (s === 'n' || s === 's') ? v : u;
+      const dEdge = side[s];
+      const off = Math.abs(lat - 0.5);
+      if (dEdge < 0.3 && off < 0.065) return off > 0.05 || dEdge > 0.28 ? [70, 72, 78, 255] : [186 + g, 190 + g, 194 + g, 255];
+      if (dEdge >= 0.3 && off < 0.011) return yellow;
+      if (Math.abs(dEdge - 0.72) < 0.018 && off < 0.12) return yellow;
     }
     return [rgb[0], rgb[1], rgb[2], 255];
   }
@@ -198,7 +211,76 @@ function airfieldColourAt(kind, neigh, u, v, grain) {
   return [Math.max(0, rgb[0]), Math.max(0, rgb[1]), Math.max(0, rgb[2]), 255];
 }
 
-const AIRFIELD_ART = Object.freeze({ scale: 2 });
+const AIRFIELD_ART = Object.freeze({ scale: 2, terminalHeight: 64 }); // the terminal's storey, in texture px
+
+// Where a ground point (u, v in 0..1 of the tile's logical rows/cols) falls on a tile picture of w x h seen
+// from `rotation`; `z` lifts it (texture px). The forward projection of airfieldGroundAt.
+function airfieldProject(u, v, w, h, rotation, z = 0) {
+  const up = u - 0.5; const vp = v - 0.5;
+  let vc; let vr;
+  if (rotation === 1) { vc = -up; vr = vp; }
+  else if (rotation === 2) { vr = -up; vc = -vp; }
+  else if (rotation === 3) { vc = up; vr = -vp; }
+  else { vr = up; vc = vp; }
+  return { x: (w / 2) * (1 + vc - vr), y: ((vc + vr + 1) * h) / 2 - z, depth: vc + vr };
+}
+
+// A terminal tile: concrete apron slab, glass walls on the sides no other terminal tile meets, a flat roof.
+function drawAirfieldTerminalCanvas(neigh, rotation) {
+  const w = (typeof TILE_WIDTH === 'number' ? TILE_WIDTH : 100) * AIRFIELD_ART.scale;
+  const h = (typeof TILE_HEIGHT === 'number' ? TILE_HEIGHT : 50) * AIRFIELD_ART.scale;
+  const Z = AIRFIELD_ART.terminalHeight;
+  const extra = Z + 4;
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h + extra;
+  const ctx = canvas.getContext('2d');
+  const P = (u, v, z = 0) => { const p = airfieldProject(u, v, w, h, rotation, z); return [p.x, p.y + extra]; };
+  const poly = (pts, fill, stroke) => {
+    ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+  };
+  poly([P(0, 0), P(1, 0), P(1, 1), P(0, 1)], '#8d8c85');
+  // walls: side -> its two ground corners (u, v) and outward normal (du, dv)
+  const walls = [
+    ['n', [0, 0], [0, 1], [-1, 0]], ['s', [1, 0], [1, 1], [1, 0]],
+    ['w', [0, 0], [1, 0], [0, -1]], ['e', [0, 1], [1, 1], [0, 1]],
+  ];
+  const drawn = [];
+  walls.forEach(([sideName, a, b, n]) => {
+    if (neigh[sideName] === 'B') return;
+    const toward = airfieldProject(0.5 + n[0], 0.5 + n[1], w, h, rotation).depth; // > 0: faces the viewer
+    if (toward <= 0) return;
+    drawn.push([sideName, a, b, n]);
+  });
+  drawn.forEach(([sideName, a, b, n]) => {
+    const A0 = P(a[0], a[1]); const B0 = P(b[0], b[1]); const A1 = P(a[0], a[1], Z); const B1 = P(b[0], b[1], Z);
+    const nx = airfieldProject(0.5 + n[0], 0.5 + n[1], w, h, rotation).x - w / 2; // sunlit when it faces screen-right
+    const glass = nx > 0 ? ['#4f7f96', '#2f5568'] : ['#3d6478', '#223f4f'];
+    const lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+    poly([A0, B0, B1, A1], glass[0]);
+    // lower half of the glass is a shade darker (the ground storey), a floor slab band between
+    poly([A0, B0, lerp(B0, B1, 0.46), lerp(A0, A1, 0.46)], glass[1]);
+    poly([lerp(A0, A1, 0.46), lerp(B0, B1, 0.46), lerp(B0, B1, 0.54), lerp(A0, A1, 0.54)], '#c9cdd0');
+    // mullions
+    ctx.strokeStyle = 'rgba(210,218,222,0.75)'; ctx.lineWidth = 1;
+    for (let i = 1; i < 5; i++) {
+      const t = i / 5; const lo = lerp(A0, B0, t); const hi = lerp(A1, B1, t);
+      ctx.beginPath(); ctx.moveTo(lo[0], lo[1]); ctx.lineTo(hi[0], hi[1]); ctx.stroke();
+    }
+    // roof fascia
+    poly([lerp(A0, A1, 0.9), lerp(B0, B1, 0.9), B1, A1], '#dfe2e3');
+  });
+  // roof, with a darker coping on the sides that meet nothing
+  poly([P(0, 0, Z), P(1, 0, Z), P(1, 1, Z), P(0, 1, Z)], '#d4d6d4');
+  const inset = (a, b, c, d) => poly([P(a, b, Z), P(c, b, Z), P(c, d, Z), P(a, d, Z)], '#c3c7c8');
+  inset(0.18, 0.18, 0.82, 0.82);
+  // a skylight strip along the run of terminal (toward its terminal neighbours, else along the long side)
+  const along = (neigh.e === 'B' || neigh.w === 'B') || !(neigh.n === 'B' || neigh.s === 'B');
+  if (along) poly([P(0.4, 0, Z), P(0.6, 0, Z), P(0.6, 1, Z), P(0.4, 1, Z)], '#8fb3c4');
+  else poly([P(0, 0.4, Z), P(1, 0.4, Z), P(1, 0.6, Z), P(0, 0.6, Z)], '#8fb3c4');
+  return { canvas, extra, w, h };
+}
 
 function drawAirfieldTileCanvas(kind, neigh, rotation) {
   const w = (typeof TILE_WIDTH === 'number' ? TILE_WIDTH : 100) * AIRFIELD_ART.scale;
@@ -222,7 +304,9 @@ function drawAirfieldTileCanvas(kind, neigh, rotation) {
 
 function ensureAirfieldTexture(scene, kind, neigh, rotation) {
   const key = airfieldTextureKey(kind, neigh, rotation);
-  if (!scene.textures.exists(key)) scene.textures.addCanvas(key, drawAirfieldTileCanvas(kind, neigh, rotation));
+  if (!scene.textures.exists(key)) {
+    scene.textures.addCanvas(key, kind === 'B' ? drawAirfieldTerminalCanvas(neigh, rotation).canvas : drawAirfieldTileCanvas(kind, neigh, rotation));
+  }
   return key;
 }
 
@@ -303,14 +387,17 @@ function syncAirfieldSprites(scene = typeof activeScene !== 'undefined' ? active
     let sprite = store.get(key);
     if (!sprite) {
       sprite = scene.add.image(0, 0, textureKey);
-      sprite.setOrigin(0.5, 0.5);
       sprite.setScale((typeof TILE_WIDTH === 'number' ? TILE_WIDTH : 100) / ((typeof TILE_WIDTH === 'number' ? TILE_WIDTH : 100) * AIRFIELD_ART.scale));
       if (scene.worldMask) sprite.setMask(scene.worldMask);
       store.set(key, sprite);
     } else if (sprite.texture.key !== textureKey) sprite.setTexture(textureKey);
+    // a terminal tile's picture stands taller than the diamond; its ground centre is the origin
+    const hh = (typeof TILE_HEIGHT === 'number' ? TILE_HEIGHT : 50) * AIRFIELD_ART.scale;
+    const lift = AIRFIELD_ART.terminalHeight + 4;
+    sprite.setOrigin(0.5, kind === 'B' ? (lift + hh / 2) / (hh + lift) : 0.5);
     const face = getTileFaceGeometry(row, col, scene.offsetX, scene.offsetY);
     sprite.setPosition(face.center.x, face.center.y);
-    sprite.setDepth(getWorldDepth('road', face.center.y + 0.6));
+    sprite.setDepth(kind === 'B' ? getWorldDepth('object', face.center.y + 0.4) : getWorldDepth('road', face.center.y + 0.6));
     sprite.mapRow = row; sprite.mapCol = col;
     if (typeof applyNightPropTint === 'function') applyNightPropTint(scene, sprite);
   });
@@ -360,6 +447,6 @@ function getAirfieldMonthlyUpkeep() {
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     AIRFIELD, normalizeAirfieldState, getAirfieldNeighbours, getAirfieldRunwayShape, airfieldTextureKey,
-    airfieldGroundAt, airfieldColourAt, airfieldHash,
+    airfieldGroundAt, airfieldColourAt, airfieldHash, airfieldProject,
   };
 }

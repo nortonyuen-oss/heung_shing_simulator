@@ -17,6 +17,13 @@ const AIRFIELD = Object.freeze({
   toolKinds: Object.freeze({ 'airfield-runway': 'R', 'airfield-taxiway': 'T', 'airfield-apron': 'A' }),
 });
 
+// Two surfaces only, so the ground reads as one: asphalt (runway, taxiway strip) and concrete (apron, taxiway
+// shoulder). The concrete matches the painted terminal's own apron as it shows in the game.
+const AIRFIELD_ASPHALT = Object.freeze([72, 72, 77]);
+// Measured from the terminal art as (132, 122, 114), then matched by eye in the game: tiles sit under the ground pass (like the
+// roads), which darkens them a little, while the painted buildings above it are not darkened.
+const AIRFIELD_CONCRETE = Object.freeze([136, 124, 108]);
+
 // side -> [dRow, dCol] in the map's own (logical) rows and columns
 const AIRFIELD_SIDES = Object.freeze({ n: [-1, 0], e: [0, 1], s: [1, 0], w: [0, -1] });
 const AIRFIELD_SIDE_ORDER = Object.freeze(['n', 'e', 's', 'w']);
@@ -129,7 +136,7 @@ function airfieldColourAt(kind, neigh, u, v, grain) {
   const paved = (s) => !!neigh[s];
 
   if (kind === 'A') {
-    let c = 146 + g; let rgb = [c + 2, c - 6, c - 18]; // warm concrete, like the painted terminal's own apron
+    let rgb = AIRFIELD_CONCRETE.map((x) => x + g); // the same concrete as the painted terminal's own apron
     // slabs: a seam at every half tile
     if (Math.abs(u - 0.5) < 0.012 || Math.abs(v - 0.5) < 0.012) rgb = rgb.map((x) => x - 14);
     // the rim toward ground with no paving: kerb, darker, with a painted edge
@@ -177,15 +184,15 @@ function airfieldColourAt(kind, neigh, u, v, grain) {
     if (arms.includes('w')) test('ew', 0, 0.5); if (arms.includes('e')) test('ew', 0.5, 1);
     if (!inShoulder) return [0, 0, 0, 0];
     if (onLine) return [226, 190, 50, 255];
-    if (inStrip) return [82 + g, 82 + g, 86 + g, 255];
-    return [128 + g, 126 + g, 118 + g, 255];
+    if (inStrip) return [AIRFIELD_ASPHALT[0] + g, AIRFIELD_ASPHALT[1] + g, AIRFIELD_ASPHALT[2] + g, 255];
+    return [AIRFIELD_CONCRETE[0] + g, AIRFIELD_CONCRETE[1] + g, AIRFIELD_CONCRETE[2] + g, 255];
   }
 
   // runway: asphalt over the whole tile
   const shape = getAirfieldRunwayShape(neigh);
   const rw = (s) => neigh[s] === 'R';
   const ns = rw('n') || rw('s'); const ew = rw('e') || rw('w');
-  let rgb = [72 + g, 72 + g, 77 + g];
+  let rgb = AIRFIELD_ASPHALT.map((x) => x + g);
   const white = [226 + g, 226 + g, 220 + g];
   const lineW = 0.022;
   // edge lines on the sides that meet no runway and no other paving (a taxiway opening has none)
@@ -338,7 +345,9 @@ function syncAirfieldSprites(scene = typeof activeScene !== 'undefined' ? active
     sprite.setPosition(face.center.x, face.center.y);
     sprite.setDepth(getWorldDepth('road', face.center.y + 0.6));
     sprite.mapRow = row; sprite.mapCol = col;
-    if (typeof applyNightPropTint === 'function') applyNightPropTint(scene, sprite);
+    // drawn in the road layer, under the ground pass like the roads: it darkens them already, so no second tint
+    sprite.__nightNone = true;
+    sprite.clearTint?.();
   });
   scene.terrainViewportCacheKey = null;
 }

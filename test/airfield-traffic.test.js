@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { findAirfieldRunways, analyseAirfield, planAirfieldVisit, getAirfieldGateCap } = require('../airfield-traffic.js');
+const { findAirfieldRunways, analyseAirfield, planAirfieldVisit, getAirfieldGateCap, getAirfieldMaxDaily } = require('../airfield-traffic.js');
 
 function layout() {
   const cells = {};
@@ -57,8 +57,16 @@ test('no runway or no reachable gate means no visit', () => {
 });
 
 test('gate cap follows the flights ordered and the gates laid', () => {
-  assert.equal(getAirfieldGateCap(4, 0), 3);     // default 9 a day / 3 a gate
+  assert.equal(getAirfieldGateCap(4, 0), 0);     // no flights ordered, no aircraft
   assert.equal(getAirfieldGateCap(2, 30), 2);    // never more than the gates
   assert.equal(getAirfieldGateCap(6, 4), 2);
   assert.equal(getAirfieldGateCap(0, 30), 0);
+});
+
+test('route cap grows with runways and gates; nothing without both', () => {
+  assert.equal(getAirfieldMaxDaily(0, 6), 0);
+  assert.equal(getAirfieldMaxDaily(1, 0), 0);
+  assert.equal(getAirfieldMaxDaily(1, 6), 7);    // 2 + 2 + 3
+  assert.equal(getAirfieldMaxDaily(2, 8), 10);   // 2 + 4 + 4
+  assert.equal(getAirfieldMaxDaily(9, 99), 18);  // capped
 });

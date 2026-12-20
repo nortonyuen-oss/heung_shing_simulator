@@ -131,6 +131,7 @@ const city = {
   cruiseTerminal: null,
   cruiseHistory: [],
   airportRoutes: null,
+  airportRoutesSeeded: false,
   airportHistory: [],
   // 九龍城寨文化園區 (walled-city.js): the film shooting, the films made
   walledCity: null,
@@ -520,6 +521,7 @@ function resetGameState() {
   city.cruiseTerminal = null;
   city.cruiseHistory = [];
   city.airportRoutes = null;
+  city.airportRoutesSeeded = false;
   city.airportHistory = [];
   city.walledCity = null;
   city.housingZones = {};

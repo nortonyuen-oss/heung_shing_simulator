@@ -392,7 +392,8 @@ function computeRegionFlows({ labourForce = 0, jobs = 0, industrialCount = 0 } =
   const spareJobs = Math.max(0, jobs - labourForce);
   const into = Math.round(Math.min(Math.max(0, capacity - out), spareJobs * REGION_TUNING.commuteInShare * Math.max(0.4, pull.residents)));
   const hasPort = typeof hasBuildingType === 'function' && hasBuildingType('container_port');
-  const hasAirport = typeof hasBuildingType === 'function' && hasBuildingType('airport');
+  const hasAirport = (typeof hasBuildingType === 'function' && hasBuildingType('airport'))
+    || (typeof getAirfieldAirport === 'function' && !!getAirfieldAirport());
   const goodsRoute = connections.length > 0 ? 'road' : hasPort ? 'port' : 'none';
   // each district a line runs to brings visitors as a road connection does
   const links = connections.length + transit.destinations.length;

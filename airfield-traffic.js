@@ -12,7 +12,11 @@ const AIRFIELD_TRAFFIC = Object.freeze({
   id: 'airfield:modular',
   minRunway: 6,
   approachLength: 16,        // tiles the final approach / the climb-out run beyond the runway
-  defaultDailyFlights: 9,    // the timetable of a city with no 機場 panel yet (phase 4 gives it its own)
+  baseDaily: 2,              // daily flights a route may have on a bare field...
+  runwayDaily: 2,            // ...and for each runway (up to maxRunways)
+  maxRunways: 3,
+  gatesPerDaily: 2,          // ...and one more for every this many gates
+  maxDaily: 18,
   standSetback: 0.15,        // the parked nose-in point, toward the terminal from the tile centre
 });
 
@@ -158,8 +162,15 @@ function planAirfieldVisit(analysis, gateKey, random = Math.random) {
 // How many gates the layout's traffic fills: the flights ordered (the 機場 panel's, else a default) over the
 // flights each gate turns round in a day.
 function getAirfieldGateCap(gateCount, dailyFlights, flightsPerGate = 3) {
-  const flights = dailyFlights > 0 ? dailyFlights : AIRFIELD_TRAFFIC.defaultDailyFlights;
-  return Math.max(0, Math.min(gateCount, Math.ceil(flights / Math.max(1, flightsPerGate))));
+  return Math.max(0, Math.min(gateCount, Math.ceil(Math.max(0, dailyFlights) / Math.max(1, flightsPerGate))));
+}
+
+// The most daily flights one route may have from what is laid: runways (each a run of six or more) and
+// gates. Nothing flies without both a runway and a gate.
+function getAirfieldMaxDaily(runways, gates, tuning = AIRFIELD_TRAFFIC) {
+  if (!(runways > 0) || !(gates > 0)) return 0;
+  return Math.min(tuning.maxDaily, tuning.baseDaily + tuning.runwayDaily * Math.min(runways, tuning.maxRunways)
+    + Math.floor(gates / tuning.gatesPerDaily));
 }
 
 // ── the live layout, for the game ───────────────────────────────────────────────────────────────────
@@ -192,6 +203,21 @@ function getAirfieldTrafficEntry(now = Date.now()) {
   return airfieldTrafficCache.entry;
 }
 
+// The airfield as an airport for the economy: null without a runway and a gate; else its bounding lot
+// (what the noise reaches from), its cap and its counts.
+function getAirfieldAirport() {
+  const entry = getAirfieldTrafficEntry();
+  if (!entry) return null;
+  const tiles = Object.keys(getAirfieldState().tiles).map((k) => k.split(':').map(Number));
+  const rows = tiles.map(([r]) => r); const cols = tiles.map(([, c]) => c);
+  const row = Math.min(...rows); const col = Math.min(...cols);
+  const runways = entry.analysis.runways.length; const gates = entry.gateKeys.length;
+  return {
+    row, col, rows: Math.max(...rows) - row + 1, cols: Math.max(...cols) - col + 1,
+    runways, gates, maxDaily: getAirfieldMaxDaily(runways, gates),
+  };
+}
+
 // Whether the tiles a visit uses are all still laid (the aircraft layer asks while a plane is on them).
 function airfieldTilesStillLaid(tileKeys) {
   if (typeof getAirfieldState !== 'function') return false;
@@ -201,6 +227,6 @@ function airfieldTilesStillLaid(tileKeys) {
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
-    AIRFIELD_TRAFFIC, findAirfieldRunways, analyseAirfield, planAirfieldVisit, getAirfieldGateCap,
+    AIRFIELD_TRAFFIC, findAirfieldRunways, analyseAirfield, planAirfieldVisit, getAirfieldGateCap, getAirfieldMaxDaily,
   };
 }

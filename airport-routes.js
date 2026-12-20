@@ -209,7 +209,13 @@ function getAirportLot() {
 // The cap now: the airport's own, and the terminals built beside it.
 function getAirportMaxDailyNow() {
   const count = (type) => (typeof getBuildingCount === 'function' ? getBuildingCount(type) : 0);
-  return getAirportMaxDaily(count('airport_terminal'), count('airport_runway'));
+  const old = getAirportLot() ? getAirportMaxDaily(count('airport_terminal'), count('airport_runway')) : 0;
+  return Math.max(old, getAirfieldAirportNow()?.maxDaily || 0);
+}
+
+// The player's own airfield (airfield-traffic.js) when it has a runway and a gate, else null.
+function getAirfieldAirportNow() {
+  return typeof getAirfieldAirport === 'function' ? getAirfieldAirport() : null;
 }
 
 // The routes the city has set; an airport that has none yet (built before them) gets the defaults.
@@ -217,6 +223,11 @@ function getAirportRoutes() {
   if (typeof city === 'undefined') return normalizeAirportRoutes(null);
   if (!city.airportRoutes || typeof city.airportRoutes !== 'object') {
     city.airportRoutes = getAirportLot() ? { routes: { ...AIRPORT_TUNING.defaultRoutes }, curfew: false } : { routes: {}, curfew: false };
+  }
+  // an airfield laid with no old airport starts with the default routes, once (the player's changes stand)
+  if (!city.airportRoutesSeeded && !getAirportLot() && getAirfieldAirportNow()) {
+    city.airportRoutesSeeded = true;
+    if (!Object.keys(city.airportRoutes.routes || {}).length) city.airportRoutes = { routes: { ...AIRPORT_TUNING.defaultRoutes }, curfew: city.airportRoutes.curfew === true };
   }
   const normalized = normalizeAirportRoutes(city.airportRoutes, getAirportMaxDailyNow());
   city.airportRoutes = normalized;
@@ -258,10 +269,13 @@ function getAirportState() {
     visitors: Number.isFinite(Number(city.baseVisitors)) ? city.baseVisitors : city.monthlyVisitors,
     appeal: city.tourismAppeal,
   };
-  const state = computeAirportState(routes, inputs, !!lot);
+  const field = lot ? null : getAirfieldAirportNow();
+  const state = computeAirportState(routes, inputs, !!lot || !!field);
   state.lot = lot;
+  state.modular = !!field;
+  state.hasAirport = !!lot || !!field;
   state.curfew = routes.curfew;
-  state.noiseResidents = lot ? getAirportNoiseResidents(lot) : 0;
+  state.noiseResidents = lot || field ? getAirportNoiseResidents(lot || field) : 0;
   const population = typeof city === 'undefined' ? 0 : Number(city.population) || 0;
   state.nightPenalty = getAirportNightPenalty(population > 0 ? state.noiseResidents / population : 0, state.nightFlights);
   airportStateCache = { tick, count, key, state };
@@ -358,7 +372,7 @@ function recordAirportMonth() {
   invalidateAirportState();
   const history = normalizeAirportHistory(city.airportHistory);
   const state = getAirportState();
-  if (!state.lot && !history.length) return;
+  if (!state.hasAirport && !history.length) return;
   const monthIndex = (typeof getCityMonthIndex === 'function' ? getCityMonthIndex() : 0) - 1;
   if (history.at(-1)?.monthIndex === monthIndex) return;   // (settled once)
   history.push({ monthIndex, routes: state.routesFlying,
@@ -379,7 +393,7 @@ function airportSay(text) {
 
 function buildAirportInspectHtml() {
   const state = getAirportState();
-  if (!state.lot) return '';
+  if (!state.hasAirport) return '';
   const fmt = (v) => Math.round(Number(v) || 0).toLocaleString();
   const byId = Object.fromEntries(state.routes.map((route) => [route.id, route]));
   const routes = getAirportRoutes();

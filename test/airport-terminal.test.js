@@ -75,3 +75,23 @@ test('terminal: each terminal brings its own gates, and the daily flights call f
   assert.equal(air.getAirportGateCapForFlights(7, T, 2), Math.ceil(7 / T.flightsPerGate), 'few flights use few gates');
   assert.equal(air.getAirportGateCapForFlights(0, T, 2), 0);
 });
+
+test('terminal: only two places, in line with the airport terminal, beyond either end of it', () => {
+  const lot = { row: 40, col: 80, rows: 12, cols: 12 };
+  assert.deepEqual(air.getAirportTerminalSlots(lot), [{ row: 40, col: 92 }, { row: 40, col: 74 }]);
+  assert.equal(air.isAirportTerminalSlot(lot, 40, 92), true);
+  assert.equal(air.isAirportTerminalSlot(lot, 40, 74), true);
+  assert.equal(air.isAirportTerminalSlot(lot, 43, 92), false, 'off the line');
+  assert.equal(air.isAirportTerminalSlot(lot, 40, 93), false);
+  assert.deepEqual(air.getAirportTerminalSlots(null), []);
+  // both are clear of the airport's own 12x12 and of each other
+  const spans = air.getAirportTerminalSlots(lot).map((s) => [s.col, s.col + 5]);
+  spans.forEach(([from, to]) => assert.ok(to < 80 || from >= 92));
+  // and the placement rule is wired into the quote, the hover preview and every language
+  assert.match(read('tools.js'), /buildingType === 'airport_terminal' && typeof whyNotAirportTerminal/);
+  assert.match(read('placement-previews.js'), /selectedTool === 'airport-terminal' && typeof whyNotAirportTerminal/);
+  const i18n = read('i18n.js');
+  ['airport.terminal.needsAirport', 'airport.terminal.slot', 'airport.terminal.blocked'].forEach((key) => {
+    assert.equal(i18n.split(`'${key}':`).length - 1, 3, key);
+  });
+});

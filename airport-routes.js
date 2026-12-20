@@ -27,7 +27,11 @@ const AIRPORT_TUNING = Object.freeze({
   visitorSpend: 0.3,                   // $ tourism takings a visitor by air
   flightsPerGate: 3,
   gates: 6,
+  terminalSize: 6,
   terminalGates: 4,                    // more gates for each 機場客運大樓 built beside the airport
+  // where a 機場客運大樓 (6x6) may stand, as the top-left tile's offset from the airport's own: its art
+  // continues the airport terminal's line (apron to apron), beyond either end of it
+  terminalSlots: Object.freeze([Object.freeze({ dRow: 0, dCol: 12 }), Object.freeze({ dRow: 0, dCol: -6 })]),
   nightPenaltyMax: 0.04,               // happiness, all homes under the noise and a busy night
   busyNightFlights: 20,                // daily flights at which the night is at its worst
   historyMonths: 12,
@@ -126,6 +130,16 @@ function computeAirportState(state, inputs, hasAirport = true, tuning = AIRPORT_
   // a day's flights spread over the 24 hours: 7 of them at night, unless the curfew stops them
   total.nightFlights = state?.curfew ? 0 : Math.round(total.dailyFlights * 7 / 24 * 10) / 10;
   return { routes, ...total };
+}
+
+// The top-left tiles a terminal may be built on, round the airport lot { row, col }.
+function getAirportTerminalSlots(lot, tuning = AIRPORT_TUNING) {
+  if (!lot) return [];
+  return tuning.terminalSlots.map((slot) => ({ row: lot.row + slot.dRow, col: lot.col + slot.dCol }));
+}
+
+function isAirportTerminalSlot(lot, row, col, tuning = AIRPORT_TUNING) {
+  return getAirportTerminalSlots(lot, tuning).some((slot) => slot.row === row && slot.col === col);
 }
 
 // The gates in use for a day's flights (the aircraft on screen).
@@ -239,6 +253,19 @@ function getAirportTourismRevenue() { return getAirportState().tourism; }
 function getAirportRouteFinancials() { const s = getAirportState(); return { revenue: s.fees, upkeep: s.cost }; }
 function getAirportNightHappinessPenalty() { return getAirportState().nightPenalty; }
 
+// Why a 機場客運大樓 cannot go on (row, col), or '' when it can: it needs the airport, and one of its two
+// places (the apron lines up there), and level ground.
+function whyNotAirportTerminal(row, col) {
+  const lot = getAirportLot();
+  if (!lot) return airportUiT('airport.terminal.needsAirport', '機場客運大樓要起喺機場隔籬：先起機場。');
+  if (!isAirportTerminalSlot(lot, row, col)) {
+    return airportUiT('airport.terminal.slot', '機場客運大樓要接駁機場客運大樓嘅停機坪：只可以起喺機場兩端（綠色格仔）。');
+  }
+  const size = AIRPORT_TUNING.terminalSize;
+  return typeof canPlaceBuildingFootprint === 'function' && !canPlaceBuildingFootprint(row, col, size, size)
+    ? airportUiT('airport.terminal.blocked', '呢度唔夠位：機場客運大樓要 6×6 格平地。') : '';
+}
+
 // For the aircraft (aircraft-visuals.js): the gates in use, and whether the curfew holds now.
 function getAirportGateCap() {
   const terminals = typeof getBuildingCount === 'function' ? getBuildingCount('airport_terminal') : 0;
@@ -339,5 +366,5 @@ function buildAirportInspectHtml() {
 
 if (typeof module !== 'undefined' && module.exports) module.exports = {
   AIRPORT_TUNING, AIRPORT_DESTINATIONS, AIRPORT_DESTINATIONS_BY_ID, normalizeAirportRoutes, getAirportMaxDaily, getAirportRouteDemand,
-  computeAirportState, getAirportGateCapForFlights, isAirportCurfewMinute, getAirportNightPenalty, normalizeAirportHistory,
+  computeAirportState, getAirportGateCapForFlights, getAirportTerminalSlots, isAirportTerminalSlot, isAirportCurfewMinute, getAirportNightPenalty, normalizeAirportHistory,
 };

@@ -377,6 +377,14 @@ function parseAircraftAnnexGateKey(gateKey) {
   return gate ? { annexId: match[1], index: Number(match[2]), gate } : null;
 }
 
+// The sprite of the terminal a gate belongs to (null for the airport's own gates).
+function getAircraftTerminalSprite(scene, gateKey) {
+  const parsed = parseAircraftAnnexGateKey(gateKey);
+  if (!parsed) return null;
+  const entry = getAircraftAnnexEntries().find((candidate) => candidate.id === parsed.annexId);
+  return entry ? getAircraftFacilitySprite(scene, entry) : null;
+}
+
 function getAircraftLiveAnchor(row, col, footprintCols, footprintRows) {
   if (typeof getBuildingAnchor === 'function') return getBuildingAnchor(row, col, footprintCols, footprintRows);
   return typeof isoToScreen === 'function' ? isoToScreen(col, row) : { x: 0, y: 0 };
@@ -658,7 +666,11 @@ function setAircraftVisual(scene, event, logicalPoint, altitudePixels, forcedDir
     // much larger scale here since the airport sprite is far bigger than a
     // harbor piece).
     const airportDepth = Number(event.airportSprite?.depth);
-    const depth = Number.isFinite(airportDepth) ? Math.max(baseDepth, airportDepth + 1) : baseDepth;
+    let depth = Number.isFinite(airportDepth) ? Math.max(baseDepth, airportDepth + 1) : baseDepth;
+    // a plane on a 機場客運大樓 gate: that terminal is a sprite of its own, sorted by its own anchor,
+    // and the plane stands in front of it just the same
+    const terminalDepth = Number(event.terminalSprite?.depth);
+    if (Number.isFinite(terminalDepth)) depth = Math.max(depth, terminalDepth + 1);
     event.sprite.setDepth(depth);
   }
   event.lastWorld = world;
@@ -702,6 +714,7 @@ function spawnAircraft(scene, state, airportState, entry, gateKey, random = Math
     id: `aircraft_${state.nextId++}`,
     airportId: entry.id,
     airportSprite: getAircraftFacilitySprite(scene, entry),
+    terminalSprite: getAircraftTerminalSprite(scene, gateKey),
     anchor,
     route,
     livery,

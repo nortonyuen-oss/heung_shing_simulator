@@ -468,6 +468,9 @@ function getInfraPlacementQuote(row, col, buildingType, buildingModel) {
     reason = whyNotTyphoonShelterBuilding(row, col, footprintCols, footprintRows) || '';
   } else if (buildingType === 'cruise_terminal' && typeof whyNotCruiseTerminal === 'function') {
     reason = whyNotCruiseTerminal(row, col) || '';
+  } else if (buildingType === 'airport_terminal' && typeof whyNotAirportTerminal === 'function') {
+    // 機場客運大樓: beside the airport only, at the end of its terminal line (airport-routes.js)
+    reason = whyNotAirportTerminal(row, col) || '';
   } else if (buildingType === 'racecourse' && typeof getRacecourseFootprint === 'function') {
     // its 6x12 lot (racecourse.js), quoted whole so the touch preview shows all of it
     ({ footprintCols, footprintRows } = getRacecourseFootprint());

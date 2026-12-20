@@ -13,11 +13,17 @@
 - 機場夜景：跑道邊燈、中線燈、入口燈、引進閃燈、滑行道燈、塔頂紅燈；客運大樓玻璃用冷白光連續發亮。
 - 飛機沿自己鋪嘅跑道降落、滑行、泊空橋同起飛；同一片停機坪唔同閘口可以同時滑行，跑道一次一架，後面跟車，唔會迎頭撞，等起飛嘅飛機先到先飛。
 
+## 地鐵：地底同地面唔重疊
+
+- 地鐵路軌：地底已經有隧道嘅格唔可以再喺上面起地面或者高架路軌；地底模式下只起地底路軌，工具列多咗「地底模式」剔選格（預設開）。
+
 **台灣中文：** 模組化機場（SimCity 2000 式）：跑道、滑行道、停機坪逐格鋪設，自動拼接直、橫、十字與 T 字；航廈、塔臺、雷達、燈塔、消防局、油庫、停車場等機場元件，四個方向都有美術。機場規劃區：選一塊 12×12 基地，像國宅一樣分期興建，參考赤鱲角佈局。第一期南跑道，每條航線每日最多 10 班；立法會通過北跑道（二跑）升到 14 班，三跑升到 18 班。二跑與三跑各有門檻：機場每日航班、每日旅客、城市人口與商業大樓數量；機場資訊欄逐項顯示 ✓／✗。三跑會超支：沒有廉政公署有七成機會，有廉政公署則是三成；超支由政府庫房買單，香城討論區會有討論串，恥笑度上升。機場夜景：跑道邊燈、中線燈、入口燈、引進閃光燈、滑行道燈、塔頂紅燈；航廈玻璃以冷白光連續發亮。飛機沿自己鋪的跑道降落、滑行、停靠空橋與起飛；同一片停機坪不同登機門可以同時滑行，跑道一次一架，後方跟隨，不會迎面相撞，等待起飛的飛機先到先飛。
 
 **English:** A modular airport, SimCity 2000 style: lay runway, taxiway and apron tile by tile and they join up straight, crossing and in a T; terminals, control towers, radar, a light mast, a fire station, a fuel farm and a car park, drawn for all four views. The planned airport: mark a 12x12 site and it builds in phases like a housing estate, laid out after Chek Lap Kok. The South Runway first, up to 10 flights a day on each route; the council passes the North Runway for 14 and the Third Runway for 18. The second and third runways each wait on the airport's daily flights and passengers, the population and the commercial buildings; the airport panel ticks each one off. The Third Runway overruns 7 times in 10 without the ICAC, 3 in 10 with it: the treasury pays, the city forum has its say and the city is laughed at. The airport at night: runway edge, centre, threshold and approach strobe lights, taxiway lights, red beacons on the towers, and terminal glass lit a steady cool white. Planes land, taxi, park at the jet bridges and take off on the runways you lay; several gates on one apron taxi at once, one plane a runway, following in line, never head on, departures first come first served.
 
 **日本語:** モジュール式空港（SimCity 2000 風）：滑走路・誘導路・エプロンを1マスずつ敷くと、直線・交差・T字に自動でつながります。ターミナル、管制塔、レーダー、照明塔、消防署、燃料施設、駐車場など、4方向すべての絵があります。空港計画区：12×12 の敷地を選ぶと、公営団地のように段階的に建設されます（赤鱲角の配置を参考）。第1期は南滑走路で各路線1日最大10便、議会で北滑走路を可決すると14便、第3滑走路で18便。第2・第3滑走路には、空港の1日の便数と旅客数、人口、商業ビル数の条件があり、空港パネルに ✓／✗ で表示されます。第3滑走路は予算超過することがあります：廉政公署がなければ7割、あれば3割。超過分は政府庫房が負担し、香城掲示板で話題になり、嘲笑度が上がります。夜の空港：滑走路の灯火、進入灯のストロボ、誘導路灯、塔の赤い航空障害灯。ターミナルのガラスは途切れない寒色の白で光ります。飛行機は自分で敷いた滑走路に着陸し、誘導路を走り、ボーディングブリッジに着いて離陸します。同じエプロンの複数ゲートが同時に動き、滑走路は1機ずつ、正面衝突はなく、離陸待ちは先着順です。
+
+地鐵軌道：地底已有隧道的格子不能再在上面蓋地面或高架軌道；地底模式下只能蓋地底軌道，工具列新增「地底模式」勾選框（預設開啟）。 Metro track: no ground or elevated track over a tile with tunnel under it, and only tunnel while the underground view is on; a new 地底模式 (underground mode) tick box, on by default. 地下鉄の線路：地下にトンネルがあるマスの上には地上・高架の線路を敷けません。地下表示中は地下の線路のみ。ツールに「地下モード」チェック（既定でオン）を追加。
 
 ## 下載
 

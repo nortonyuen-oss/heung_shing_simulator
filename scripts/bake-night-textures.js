@@ -473,6 +473,32 @@ async function main() {
   if (missing.length) console.warn(`No staged art for ${missing.length} profile(s): ${missing.join(', ')}`);
   if (sampleOnly.length) fs.mkdirSync(SAMPLE_DIR, { recursive: true });
 
+  // A model drawn mirrored in the odd map turns (<slug>_m, zone-mirror-art.js) wears its own night
+  // art mirrored: the calibration is made on the model's art, and the mirror's staged texture is
+  // that texture's mirror image (the same trim, mirrored - to the pixel of pow2 padding).
+  const flopRaw = (raw, width, height) => {
+    const out = Buffer.alloc(raw.length);
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        raw.copy(out, (y * width + (width - 1 - x)) * 4, (y * width + x) * 4, (y * width + x) * 4 + 4);
+      }
+    }
+    return out;
+  };
+  const writeMirrored = async (slug, suffix, raw, width, height, hash) => {
+    const mirror = staged.get(`${slug}_m`);
+    if (!mirror || sampleOnly.length) return false;
+    const logical = mirror.logicalPath.replace(/\.[^.]+$/, `${suffix}.png`);
+    const packagedPath = mirror.entry.packagedPath.replace(/\.webp$/, `${suffix}.webp`);
+    const shipped = shippedNightImage(flopRaw(raw, width, height), width, height);
+    await shipped.img.webp({ lossless: true }).toFile(path.join(STAGE_ROOT, packagedPath));
+    manifest.entries[logical] = {
+      logicalPath: logical, packagedPath, hash: `${mirror.entry.hash}${hash}`,
+      outputWidth: shipped.width, outputHeight: shipped.height, nightScale: shipped.width / width,
+    };
+    return true;
+  };
+
   let written = 0;
   for (const slug of targets) {
     const { logicalPath, entry } = staged.get(slug);
@@ -514,6 +540,7 @@ async function main() {
           nightScale: shipped.width / width,
         };
       }
+      if (await writeMirrored(slug, variant.suffix, raw, width, height, variant.suffix)) written += 1;
       counts.push(`${variant.bucket} ${lit}w/${kept}L` + (dropped ? ` (${dropped} lamp(s) spill, dropped)` : ''));
       written += 1;
     }
@@ -538,6 +565,7 @@ async function main() {
         const shipped = shippedNightImage(base.data, width, height);
         await shipped.img.webp({ lossless:true }).toFile(path.join(STAGE_ROOT,packagedPath));
         manifest.entries[christmasLogical] = { logicalPath:christmasLogical,packagedPath,hash: require('crypto').createHash('sha256').update(base.data).digest('hex'),outputWidth:shipped.width,outputHeight:shipped.height,nightScale:shipped.width / width };
+        await writeMirrored(slug, '__nightchristmas', base.data, width, height, `__nightchristmas${manifest.entries[christmasLogical].hash.slice(0, 12)}`);
       }
       written++;
     }

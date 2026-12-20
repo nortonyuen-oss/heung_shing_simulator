@@ -249,6 +249,8 @@ function placeSpriteBuilding(scene, row, col, key, options = {}) {
       building.spriteOffsetY = next.offsetY ?? 0;
       positionBuilding(scene, building);
       markBuildingNightArtDirty(scene);
+      // in an odd map turn a 3x4 office wears its mirror (zone-mirror-art.js)
+      if (typeof syncZoneMirrorArt === 'function') syncZoneMirrorArt(scene, building);
     }, { persistent: true, sprite: building });
   }
   addToRenderLayer(scene, building, 'objectLayer');
@@ -330,6 +332,8 @@ function placeSpriteBuilding(scene, row, col, key, options = {}) {
   // 起左樓就唔要電線 (Norton 2026-12-13): the line beside it too, where the buildings carry the power on
   if (typeof queuePowerLineTidyAround === 'function') queuePowerLineTidyAround(scene, row, col, footprintCols, footprintRows);
   if (typeof markNightRemoteDarknessDirty === 'function') markNightRemoteDarknessDirty(scene);
+  // in an odd map turn a 3x4 office wears its mirror (zone-mirror-art.js)
+  if (typeof syncZoneMirrorArt === 'function') syncZoneMirrorArt(scene, building);
   // 建築顯示: see-through or hidden from the start, when the setting says so (building-view.js)
   if (typeof applyBuildingViewOnPlace === 'function') applyBuildingViewOnPlace(scene, building);
   invalidateBuildingCountCache();

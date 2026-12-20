@@ -2429,6 +2429,8 @@ function createBuildingLightGlow(scene, sprite) {
     texH: h,
     originX: sprite.originX ?? 0.5,
     originY: sprite.originY ?? 1,
+    // drawn mirrored (zone-mirror-art.js): the profile, made on the model's own art, mirrored too
+    mirrored: !!sprite.__zoneMirrored,
     seed,
     personality: getBuildingLightPersonality(seed),
     record,
@@ -2528,8 +2530,9 @@ function relightBuildingGlow(scene, sprite, glow, bucket, time) {
   // Baked art already carries the windows and lamps; only the beacons are live.
   const drawStatic = !glow.beaconsOnly;
   // window normal-space -> Graphics-local px (relative to the sprite's origin)
+  const nx = (x) => (glow.mirrored ? 1 - x : x);
   const px = (q) => q.map((p) => ({
-    x: (p[0] - glow.originX) * glow.texW,
+    x: (nx(p[0]) - glow.originX) * glow.texW,
     y: (p[1] - glow.originY) * glow.texH,
   }));
 
@@ -2565,7 +2568,7 @@ function relightBuildingGlow(scene, sprite, glow, bucket, time) {
   // A touch dimmer in the deep-night bucket.
   const lampScale = bucket === 'deepNight' ? 0.66 : 1;
   const lampPx = (n) => ({
-    x: (n.x - glow.originX) * glow.texW,
+    x: (nx(n.x) - glow.originX) * glow.texW,
     y: (n.y - glow.originY) * glow.texH,
   });
   const lamps = drawStatic ? (profile.lamps || []) : [];

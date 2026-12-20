@@ -490,7 +490,7 @@ function getBuildingNightSlug(sprite, record) {
   // buildings with no night art are never memoised by syncBuildingNightTextures, so without this
   // they went through the fixed-model tables again on every displayed minute (太子: ~6% of a frame).
   const index = buildBuildingNightTextureIndex();
-  const sig = `${record?.sourceFileName ?? ''}|${sprite.modelSourceFileName ?? ''}|${record?.spriteKey ?? sprite.logicalSpriteKey ?? ''}|${index.size}`;
+  const sig = `${record?.sourceFileName ?? ''}|${sprite.modelSourceFileName ?? ''}|${record?.spriteKey ?? sprite.logicalSpriteKey ?? ''}|${index.size}|${sprite.__zoneMirrored ? 'm' : ''}`;
   if (sprite.__nightSlugSig === sig) return sprite.__nightSlug;
   // The record wins: it is rewritten by every path that changes a building's
   // model (placement, save load, and redevelopment in sim-growth), so it can
@@ -501,7 +501,8 @@ function getBuildingNightSlug(sprite, record) {
   const file = record?.sourceFileName
     ?? sprite.modelSourceFileName
     ?? getFixedBuildingModelBySpriteKey(record?.spriteKey ?? sprite.logicalSpriteKey)?.path?.split('/').pop();
-  const slug = file ? String(file).replace(/\.[^.]+$/, '') : null;
+  // a 3x4 office drawn mirrored (zone-mirror-art.js) wears its mirror's night art, or none
+  const slug = file ? String(file).replace(/\.[^.]+$/, '') + (sprite.__zoneMirrored ? '_m' : '') : null;
   sprite.__nightSlugSig = sig;
   sprite.__nightSlug = slug && index.has(slug) ? slug : null;
   return sprite.__nightSlug;

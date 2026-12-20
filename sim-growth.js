@@ -366,6 +366,10 @@ function swapZoneBuildingModel(scene, id, record, newModel) {
   // Without this, Phaser keeps the old scale/origin while displaying the new
   // texture's pixel dimensions, producing an incorrect apparent size.
   sprite.setTexture(newModel.key);
+  // (what the sprite shows now: the calibrators, the lights and the mirror art read these)
+  sprite.logicalSpriteKey = newModel.key;
+  sprite.renderTextureKey = newModel.key;
+  if (typeof getBuildingModelLogicalPath === 'function') sprite.modelLogicalPath = getBuildingModelLogicalPath(newModel.key);
   // The night texture is resolved from this filename, and the packaged art in
   // one folder is not all the same pixel size (a 2x2 slim tower stages to
   // 256x512, its neighbours to 512x512). Leaving the old model's name here
@@ -406,6 +410,8 @@ function swapZoneBuildingModel(scene, id, record, newModel) {
   record.anchorMode = meta.anchorMode ?? record.anchorMode;
   if (newModel.wealthTier) record.wealthTier = newModel.wealthTier;
   if (newModel.commercialTier) record.commercialTier = newModel.commercialTier;
+  // in an odd map turn a 3x4 office wears its mirror (zone-mirror-art.js)
+  if (typeof syncZoneMirrorArt === 'function') syncZoneMirrorArt(scene, sprite);
   return true;
 }
 

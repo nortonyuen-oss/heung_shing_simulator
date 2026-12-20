@@ -282,7 +282,10 @@ function sortModelFiles(fileNames, config) {
     // Defence in depth against baked night art being treated as a model: these
     // are derived from a model's day texture and must never take a discovery
     // slot, because the slot index is the key saved buildings resolve by.
-    .filter((fileName) => !/__night(half|deep|lamps|christmas)?\.[^.]+$/.test(fileName));
+    .filter((fileName) => !/__night(half|deep|lamps|christmas)?\.[^.]+$/.test(fileName))
+    // ...nor a model's mirror (<name>_m, model-catalog.js mirroredFiles): it is that model's art
+    // for the odd map turns (zone-mirror-art.js), not a model of its own
+    .filter((fileName) => !/_m\.[^.]+$/.test(fileName));
 
   safeFileNames.filter((fileName) => !isDisabledModelFile(fileName, config.disabledFiles)).forEach((fileName) => {
     const canonicalFileName = getModelFileAlias(fileName, aliases);
@@ -367,6 +370,16 @@ function createModelEntry(keyPrefix, index, entry, config, placeConfig = config)
     ...(placeConfig === config ? {} : { borrowedFrom: config.apiFolder ?? null }),
     metadata: null,
   };
+  // its mirror, beside it in the folder, for the odd map turns (zone-mirror-art.js)
+  if ((config.mirroredFiles ?? []).some((file) => file.replace(/\.[^.]+$/, '') === baseName)) {
+    const mirrorFile = sourceFileName.replace(/(\.[^.]+)$/, '_m$1');
+    model.mirror = {
+      key: `${model.key}_m`,
+      sourceFileName: mirrorFile,
+      logicalPath: `${config.folder}${mirrorFile}`,
+      path: resolveModelAssetPath(`${config.folder}${mirrorFile}`),
+    };
+  }
   model.metadata = getManifestZoneModelMetadata(model);
   return model;
 }

@@ -384,6 +384,11 @@ function updateGameFrame(time, delta) {
     && !(typeof isAttractLightsSuppressed === 'function' && isAttractLightsSuppressed())) {
     updateBuildingLights(this, time);
   }
+  // 機場夜景: runway, taxiway and apron lights, the terminals' glass, the towers' beacons (airport-lights.js)
+  if (typeof updateAirportLights === 'function'
+    && !(typeof isAttractLightsSuppressed === 'function' && isAttractLightsSuppressed())) {
+    updateAirportLights(this, time);
+  }
   if (typeof updateSeaFlowAnimation === 'function') updateSeaFlowAnimation(this, time);
   // 海濱步道: a tile a road, building or the sea has since taken goes (promenade.js)
   if (typeof updatePromenade === 'function') updatePromenade(this, time);
@@ -3294,6 +3299,7 @@ async function generateNewTerrain() {
 function clearBuildings(scene) {
   if (!scene?.buildingSprites) return;
   if (typeof clearBuildingLights === 'function') clearBuildingLights(scene);
+  if (typeof clearAirportLights === 'function') clearAirportLights(scene);
   new Set(scene.buildingSprites.values()).forEach((building) => {
     building.destroy();
   });
@@ -3383,6 +3389,8 @@ function getHillSlopeBaseHeight(row, col) {
 }
 
 function getTerrainTileVisualOffset(row, col, key = getTileKey(row, col)) {
+  // (a point off the map - a plane on its approach from beyond the edge: the ground there is level)
+  if (typeof key !== 'string') return isInsideMap(row, col) ? getElevationVisualOffset(row, col) : 0;
   if (key.startsWith('hill_')) {
     if (key === 'hill_plateau') return getElevationVisualOffset(row, col) - 2;
     return -getHillSlopeBaseHeight(row, col) * HEIGHT_STEP_PIXELS;

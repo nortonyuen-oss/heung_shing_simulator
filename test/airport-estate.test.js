@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const ROOT = path.join(__dirname, '..');
-const { AIRFIELD_PART_TERMINALS, getAirfieldPartTerminalGates, analyseAirfield, getAirfieldMaxDaily, getAirfieldTowerBonus } = require('../airfield-traffic.js');
+const { AIRFIELD_PART_TERMINALS, getAirfieldPartTerminalGates, analyseAirfield, planAirfieldVisit, getAirfieldMaxDaily, getAirfieldTowerBonus } = require('../airfield-traffic.js');
 
 function loadEstate() {
   const context = vm.createContext({ console });
@@ -104,6 +104,20 @@ test('the planned airport follows Chek Lap Kok: terminals between parallel runwa
         assert.equal(g.heading.dRow, 1);
         assert.ok(g.stand.row < turned.row + turned.size / 2, 'the stand on the apron side');
       });
+  }
+});
+
+// each runway takes its own planes (aircraft-visuals.js lets one move on each at once)
+test('the planned airport terminals share out its runways: T1 the south, the concourses and T2 the centre and north', () => {
+  const estate = loadEstate();
+  const { tiles, buildings } = layout(estate, 3);
+  const entries = buildings.filter((b) => AIRFIELD_PART_TERMINALS[b.type]).map((b) => ({ id: `${b.row}:${b.col}`, type: b.type, row: b.row, col: b.col, record: { artTurn: b.turn } }));
+  for (let rotation = 0; rotation < 4; rotation++) {
+    const analysis = analyseAirfield((r, c) => tiles[`${r}:${c}`] || null, getAirfieldPartTerminalGates(entries, rotation), Object.keys(tiles));
+    const runwayRow = (gate) => analysis.runways[planAirfieldVisit(analysis, gate.key, () => 0.5).runwayIndex].tiles[0].row;
+    const byTerminal = {};
+    analysis.gates.forEach((gate) => { byTerminal[gate.terminalId] = runwayRow(gate); });
+    assert.deepEqual(byTerminal, { '0:0': 9, '-4:0': -8, '-4:4': -8, '-4:8': -8, '-17:0': -8, '-16:6': -20 }, `rotation ${rotation}`);
   }
 });
 

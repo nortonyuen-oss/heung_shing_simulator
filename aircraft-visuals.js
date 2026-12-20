@@ -758,6 +758,8 @@ function buildAirfieldRoute(entry, gateKey, random = Math.random) {
     taxiInDistance: distanceTo('gate'),
     taxiOutDistance: distanceTo('takeoffStart'),
     tiles: plan.tiles,
+    // the runway it lands on and takes off from: on an airfield of several, each runway takes its own plane
+    runwayIndex: Number.isInteger(plan.runwayIndex) ? plan.runwayIndex : null,
     // the way a plane shows at the stand (the parts-pack terminals: each view its own)
     facing: entry.analysis.gates.find((gate) => gate.key === gateKey)?.facing ?? null,
   };
@@ -1062,7 +1064,8 @@ function updateAircraftAirports(scene, state, scaledDelta, eligibleAirports, all
     // gate-count long, so re-scanning it per event is cheap.
     for (let i = airportState.events.length - 1; i >= 0; i--) {
       const event = airportState.events[i];
-      const runwayBusy = airportState.events.some((other) => other !== event && other.phase !== 'parked');
+      const runwayBusy = airportState.events.some((other) => other !== event && other.phase !== 'parked'
+        && aircraftSameRunway(other, event));
       const keepAlive = updateAircraftEvent(scene, event, scaledDelta, runwayBusy, severeWeather, random);
       if (!keepAlive) airportState.events.splice(i, 1);
     }
@@ -1077,9 +1080,14 @@ function updateAircraftAirports(scene, state, scaledDelta, eligibleAirports, all
     // Re-check fresh (not the tick-start snapshot): a parked event above may
     // have just taken the runway this same tick, and that must block a new
     // arrival from also claiming it.
-    if (airportState.events.some((event) => event.phase !== 'parked')) continue;
+    // (on the modular airfield, per runway: 二跑 and 三跑 each land and launch their own planes)
+    const busyRunways = new Set(airportState.events.filter((event) => event.phase !== 'parked')
+      .map((event) => (entry.modular ? event.route.runwayIndex : 'all')));
+    if (!entry.modular && busyRunways.size) continue;
+    if (busyRunways.has(null)) continue;
     const usedGateKeys = new Set(airportState.events.map((event) => event.route.gateKey));
-    const freeGateKeys = (entry.modular ? entry.gateKeys : getAircraftGateKeys()).filter((key) => !usedGateKeys.has(key));
+    const freeGateKeys = (entry.modular ? entry.gateKeys : getAircraftGateKeys()).filter((key) => !usedGateKeys.has(key)
+      && !(entry.modular && busyRunways.has(getAirfieldGateRunwayIndex(entry, key))));
     if (!freeGateKeys.length) continue;
     // 航班 (airport-routes.js): as many gates in use as the timetable's daily flights call for, and
     // nothing new in under a night curfew
@@ -1099,6 +1107,25 @@ function updateAircraftAirports(scene, state, scaledDelta, eligibleAirports, all
       airportState.cooldownMs = AIRCRAFT_VISUAL_CONFIG.retryCooldownMs;
     }
   }
+}
+
+// Two events share a runway: always on the old airport, on the airfield when their routes use the same one.
+function aircraftSameRunway(a, b) {
+  const ra = a?.route?.runwayIndex; const rb = b?.route?.runwayIndex;
+  if (ra == null || rb == null) return true;
+  return ra === rb;
+}
+
+// The runway a gate's planes use on the airfield (cached on the traffic entry's analysis).
+function getAirfieldGateRunwayIndex(entry, gateKey) {
+  const analysis = entry?.analysis;
+  if (!analysis || typeof planAirfieldVisit !== 'function') return null;
+  if (!analysis.__gateRunway) Object.defineProperty(analysis, '__gateRunway', { value: new Map(), enumerable: false });
+  if (!analysis.__gateRunway.has(gateKey)) {
+    const plan = planAirfieldVisit(analysis, gateKey, () => 0.5);
+    analysis.__gateRunway.set(gateKey, Number.isInteger(plan?.runwayIndex) ? plan.runwayIndex : null);
+  }
+  return analysis.__gateRunway.get(gateKey);
 }
 
 function setupAircraftVisuals(scene) {

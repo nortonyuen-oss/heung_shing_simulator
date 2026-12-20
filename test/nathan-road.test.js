@@ -1,0 +1,154 @@
+// 彌敦道: the Nathan Road buildings (scripts/source-art/nathanRoad) in the commercial zone, with night
+// art from their painted night renders (scripts/painted-night.js) instead of a light calibration.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const ROOT = path.resolve(__dirname, '..');
+const source = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+const ASSETS = JSON.parse(source('scripts/source-art/nathanRoad/assets.json')).assets;
+const painted = require('../scripts/painted-night.js');
+
+const isPow2 = (n) => n > 0 && (n & (n - 1)) === 0;
+const dayFile = (spec) => path.join(ROOT, 'Models/commercial', `${spec.lot}x${spec.lot}`, `${spec.name}.png`);
+const nightFile = (spec) => path.join(ROOT, 'scripts/source-art/nathanRoad/night', `${spec.name}.png`);
+
+test('fifteen buildings, B03 left out; the originals kept', () => {
+  assert.equal(Object.keys(ASSETS).length, 15);
+  assert.ok(!ASSETS.B03, 'B03 (three tong lau in a row) would read its signs backwards mirrored');
+  for (let n = 1; n <= 16; n++) {
+    const id = `B${String(n).padStart(2, '0')}`;
+    for (const kind of ['day', 'night']) {
+      assert.ok(fs.existsSync(path.join(ROOT, 'scripts/source-art/nathanRoad/original', `${id}-${kind}-rot0.png`)), `${id} ${kind}`);
+    }
+  }
+});
+
+test('day and night art: power-of-two pictures, one canvas, one silhouette', async () => {
+  const sharp = require('sharp');
+  for (const [id, spec] of Object.entries(ASSETS)) {
+    const [day, night] = await Promise.all([dayFile(spec), nightFile(spec)].map((file) => sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true })));
+    assert.ok(isPow2(day.info.width) && isPow2(day.info.height), `${id} ${day.info.width}x${day.info.height}`);
+    assert.deepEqual([night.info.width, night.info.height], [day.info.width, day.info.height], `${id} night canvas`);
+    for (let i = 3; i < day.data.length; i += 4) {
+      if (day.data[i] !== night.data[i]) assert.fail(`${id}: the night's alpha differs from the day's at pixel ${(i - 3) / 4}`);
+    }
+  }
+});
+
+test('B13 no longer carries the generator\'s "B13" caption on its corner', async () => {
+  const sharp = require('sharp');
+  const spec = ASSETS.B13;
+  // the caption's box in the original, carried through prep.py's crop and padding
+  const original = await sharp(path.join(ROOT, 'scripts/source-art/nathanRoad/original/B13-day-rot0.png')).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  let minX = Infinity; let minY = Infinity; let maxX = -1; let maxY = -1;
+  for (let p = 0; p < original.info.width * original.info.height; p++) {
+    if (!original.data[p * 4 + 3]) continue;
+    const x = p % original.info.width; const y = (p - x) / original.info.width;
+    minX = Math.min(minX, x); minY = Math.min(minY, y); maxX = Math.max(maxX, x); maxY = Math.max(maxY, y);
+  }
+  const w = maxX - minX + 1 + 4; const h = maxY - minY + 1 + 4;
+  for (const file of [dayFile(spec), nightFile(spec)]) {
+    const art = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const ox = Math.floor((art.info.width - w) / 2) - (minX - 2);
+    const oy = art.info.height - h - (minY - 2);
+    const [x0, y0, x1, y1] = spec.eraseLabel;
+    let brightest = 0;
+    for (let y = y0 + 4; y < y1 - 4; y++) for (let x = x0 + 4; x < x1 - 4; x++) {
+      const i = ((y + oy) * art.info.width + (x + ox)) * 4;
+      if (art.data[i + 3] < 200) continue;
+      brightest = Math.max(brightest, art.data[i] * 0.299 + art.data[i + 1] * 0.587 + art.data[i + 2] * 0.114);
+    }
+    assert.ok(brightest < 150, `${path.basename(path.dirname(file))}: brightest pixel ${brightest.toFixed(0)} in the caption's box`);
+  }
+});
+
+test('the buildings join the commercial sets after every older model, on their lots and grades', () => {
+  const context = vm.createContext({});
+  vm.runInContext(source('model-catalog.js'), context, { filename: 'model-catalog.js' });
+  const sets = vm.runInContext('COMMERCIAL_BUILDING_MODEL_SETS', context);
+  [1, 2, 3].forEach((n) => {
+    const config = sets.find((set) => set.footprintCols === n);
+    const added = Object.values(ASSETS).filter((spec) => spec.lot === n).map((spec) => `${spec.name}.png`);
+    for (const list of [config.preferredFiles, config.fallbackSourceFiles]) {
+      assert.deepEqual([...list].slice(-added.length), added, `${n}x${n}: last in the list`);
+      assert.equal(new Set(list).size, list.length, `${n}x${n}: no file twice`);
+    }
+  });
+  const grades = Object.values(ASSETS).map((spec) => spec.name.split('-').pop());
+  assert.deepEqual(grades.reduce((acc, g) => ({ ...acc, [g]: (acc[g] || 0) + 1 }), {}), { L: 3, M: 6, H: 6 });
+});
+
+test('every painted night is found by the bake, named as its day art', () => {
+  const found = painted.findPaintedNightSources(ROOT);
+  assert.deepEqual([...found.keys()].sort(), Object.values(ASSETS).map((spec) => spec.name).sort());
+  const bake = source('scripts/bake-night-textures.js');
+  assert.match(bake, /require\('\.\/painted-night\.js'\)/);
+  assert.match(bake, /paintedNight\.stagePaintedNight\(sharp, paintedSources\.get\(slug\), entry\)/);
+  assert.match(bake, /for \(const variant of VARIANTS\) \{\n\s+const raw = variants\[variant\.suffix\];/);
+  // the four variants the game picks among, with the bake's own dims
+  const bakeVariants = [...bake.matchAll(/\{ suffix: '(__night[a-z]*)', bucket: '[A-Za-z]+', dim: Number\(process\.env\.BAKE_DIM(?:_DEEP)? \|\| ([0-9.]+)\)/g)]
+    .map((m) => [m[1], Number(m[2])]);
+  assert.deepEqual(bakeVariants, Object.entries(painted.PAINTED_NIGHT_VARIANTS).map(([s, v]) => [s, v.dim]));
+});
+
+// A small wall: grey by day, dark at night, with two lit windows up high and a shop light at the foot.
+function syntheticModel() {
+  const W = 40; const H = 100;
+  const day = Buffer.alloc(W * H * 4);
+  const night = Buffer.alloc(W * H * 4);
+  const set = (buf, x, y, rgb, a = 255) => { const i = (y * W + x) * 4; buf[i] = rgb[0]; buf[i + 1] = rgb[1]; buf[i + 2] = rgb[2]; buf[i + 3] = a; };
+  for (let y = 10; y < H; y++) for (let x = 5; x < 35; x++) { set(day, x, y, [180, 180, 175]); set(night, x, y, [55, 55, 60]); }
+  const box = (x0, y0, x1, y1, d, n) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { set(day, x, y, d); set(night, x, y, n); } };
+  box(8, 20, 14, 26, [60, 70, 80], [250, 210, 140]);    // a window, dark glass by day, lit at night
+  box(24, 40, 30, 46, [200, 195, 185], [240, 200, 130]); // a window in a pale wall, lit
+  box(10, 90, 30, 97, [90, 90, 90], [255, 230, 180]);    // the shop front at street level
+  return { W, H, day, night };
+}
+
+test('painted lights: each window and the shop front found as a light, the wall not', () => {
+  const { W, H, day, night } = syntheticModel();
+  const { id, lights } = painted.paintedNightLights(day, night, W, H);
+  const at = (x, y) => id[y * W + x];
+  assert.ok(at(11, 23) > 0 && at(27, 43) > 0 && at(20, 93) > 0, 'both windows and the shop lit');
+  assert.equal(at(20, 60), 0, 'the plain wall is no light');
+  assert.notEqual(at(11, 23), at(27, 43), 'separate windows are separate lights');
+  assert.equal(lights[at(20, 93)].street, true, 'the shop front is the street\'s');
+  assert.equal(lights[at(11, 23)].street, false);
+});
+
+test('painted night variants: the bake\'s facade, the day\'s alpha, lights nested from lamps to the peak', () => {
+  const { W, H, day, night } = syntheticModel();
+  const { variants, stats } = painted.paintedNightVariants(day, night, W, H, 'synthetic');
+  const { mask, id, lights } = painted.paintedNightLights(day, night, W, H);
+  const order = ['__nightlamps', '__nightdeep', '__nighthalf', '__night'];
+  assert.deepEqual(Object.keys(variants).sort(), [...order].sort());
+  const wall = (20 * 60 + 20) * 4;
+  for (const suffix of order) {
+    const raw = variants[suffix];
+    const dim = painted.PAINTED_NIGHT_VARIANTS[suffix].dim;
+    for (let i = 3; i < raw.length; i += 4) assert.equal(raw[i], day[i]);
+    // the wall: the day art dimmed toward the bake's cool tint, never the painting's darker wall
+    assert.equal(raw[wall], Math.round(180 * (1 - dim) + 180 * (0x8f / 255) * dim), suffix);
+  }
+  // the shop front is lit in every variant; a light lit in one variant is lit in every later one
+  const litIn = (suffix) => new Set(lights.map((light, k) => k).filter((k) => k > 0 && (() => {
+    for (let p = 0; p < W * H; p++) if (id[p] === k && mask[p] >= 0.5) return variants[suffix][p * 4] > night[p * 4] * 0.9;
+    return false;
+  })()));
+  const sets = order.map(litIn);
+  assert.ok(sets[0].has(id[93 * W + 20]), 'the shop at dusk');
+  for (let v = 1; v < sets.length; v++) for (const k of sets[v - 1]) assert.ok(sets[v].has(k), `${order[v - 1]} ⊆ ${order[v]}`);
+  assert.equal(stats.__night.lights, lights.length - 1, 'every light at the peak');
+  assert.equal(stats.__nightlamps.lights, lights.filter((light) => light?.street).length, 'only the street at dusk');
+});
+
+test('a light keeps its colour, lifted with the brighter facade', () => {
+  const { W, H, day, night } = syntheticModel();
+  const { variants } = painted.paintedNightVariants(day, night, W, H, 'synthetic');
+  const i = (23 * W + 11) * 4;
+  const [r, g, b] = variants.__night.subarray(i, i + 3);
+  assert.ok(r >= 245 && r >= g && g >= b, `warm and bright: ${r},${g},${b}`);
+});

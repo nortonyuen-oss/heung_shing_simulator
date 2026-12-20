@@ -14,7 +14,9 @@ const MEMORY_BUDGET_MB = Object.freeze({
   // textures' share is the bigger one)
   // (sound: what is decoded - the long recordings are streamed; heapPeak: the heap between garbage
   // collections, as a phone holds it at the top speed - Norton 2026-11-29)
-  check: Object.freeze({ textures: 420, heap: 150, audio: 60, heapPeak: 260, total: 500 }),
+  // (total 500 -> 600, textures 420 -> 450: Norton 2026-12-20, 上限可能要調到600MB冇咩辦法 - the
+  // uncompressed (WebP) run reached 504 with the 彌敦道 buildings; the ASTC phone run stays ~340)
+  check: Object.freeze({ textures: 450, heap: 150, audio: 60, heapPeak: 260, total: 600 }),
   // building night art kept loaded (beyond what is on screen now) / zone building art
   nightTextures: Object.freeze({ low: 64, web: 192, desktop: 640 }),
   // ...where the building art is not GPU-compressed (a phone without ASTC: its day art four times over)

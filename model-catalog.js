@@ -279,6 +279,15 @@ const COMMERCIAL_BUILDING_MODEL_SETS = [
       'commercialBuilding1-03-L.png',
       'commercialBuilding1-04-M.png',
       'commercialBuilding1-05-L.png',
+      // Nathan Road (scripts/source-art/nathanRoad)
+      'commercialBuilding1-06-L.png',
+      'commercialBuilding1-07-L.png',
+      'commercialBuilding1-08-L.png',
+      'commercialBuilding1-09-M.png',
+      'commercialBuilding1-10-M.png',
+      'commercialBuilding1-11-M.png',
+      'commercialBuilding1-12-M.png',
+      'commercialBuilding1-13-M.png',
     ],
     preferredFiles: [
       'commercialBuilding1-01-L.png',
@@ -286,6 +295,15 @@ const COMMERCIAL_BUILDING_MODEL_SETS = [
       'commercialBuilding1-03-L.png',
       'commercialBuilding1-04-M.png',
       'commercialBuilding1-05-L.png',
+      // Nathan Road (scripts/source-art/nathanRoad)
+      'commercialBuilding1-06-L.png',
+      'commercialBuilding1-07-L.png',
+      'commercialBuilding1-08-L.png',
+      'commercialBuilding1-09-M.png',
+      'commercialBuilding1-10-M.png',
+      'commercialBuilding1-11-M.png',
+      'commercialBuilding1-12-M.png',
+      'commercialBuilding1-13-M.png',
     ],
     footprintCols: 1,
     footprintRows: 1,
@@ -314,6 +332,13 @@ const COMMERCIAL_BUILDING_MODEL_SETS = [
       'commercialBuilding2-16-H.png',
       'commercialBuilding2-17-H.png',
       'commercialBuilding2-18-H.png',
+      // Nathan Road (scripts/source-art/nathanRoad)
+      'commercialBuilding2-19-M.png',
+      'commercialBuilding2-20-H.png',
+      'commercialBuilding2-21-H.png',
+      'commercialBuilding2-22-H.png',
+      'commercialBuilding2-23-H.png',
+      'commercialBuilding2-24-H.png',
     ],
     preferredFiles: [
       'commercialBuilding2-02-H.png',
@@ -334,6 +359,13 @@ const COMMERCIAL_BUILDING_MODEL_SETS = [
       'commercialBuilding2-16-H.png',
       'commercialBuilding2-17-H.png',
       'commercialBuilding2-18-H.png',
+      // Nathan Road (scripts/source-art/nathanRoad)
+      'commercialBuilding2-19-M.png',
+      'commercialBuilding2-20-H.png',
+      'commercialBuilding2-21-H.png',
+      'commercialBuilding2-22-H.png',
+      'commercialBuilding2-23-H.png',
+      'commercialBuilding2-24-H.png',
     ],
     footprintCols: 2,
     footprintRows: 2,
@@ -362,6 +394,8 @@ const COMMERCIAL_BUILDING_MODEL_SETS = [
       'commercialBuilding3-17-H.png',
       'commercialBuilding3-18-H.png',
       'commercialBuilding3-19-H.png',
+      // Nathan Road (scripts/source-art/nathanRoad)
+      'commercialBuilding3-20-H.png',
     ],
     preferredFiles: [
       'commercialBuilding3-03-M.png',
@@ -382,6 +416,8 @@ const COMMERCIAL_BUILDING_MODEL_SETS = [
       'commercialBuilding3-17-H.png',
       'commercialBuilding3-18-H.png',
       'commercialBuilding3-19-H.png',
+      // Nathan Road (scripts/source-art/nathanRoad)
+      'commercialBuilding3-20-H.png',
     ],
     footprintCols: 3,
     footprintRows: 3,

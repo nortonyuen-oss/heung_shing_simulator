@@ -65,8 +65,9 @@ test('the offices join the commercial sets after every older model, so saved slo
     const config = sets.find((set) => set.footprintCols === Number(n));
     const added = ASSETS.filter((asset) => asset.lot === Number(n)).map((asset) => `${asset.name}.png`);
     const expected = [...names.map((name) => `commercialBuilding${name}.png`), ...added];
-    assert.deepEqual([...config.preferredFiles], expected, `${n}x${n} preferred order`);
-    assert.deepEqual([...config.fallbackSourceFiles], expected, `${n}x${n} fallback list`);
+    // (art added later still comes after them: 彌敦道, test/nathan-road.test.js)
+    assert.deepEqual([...config.preferredFiles].slice(0, expected.length), expected, `${n}x${n} preferred order`);
+    assert.deepEqual([...config.fallbackSourceFiles].slice(0, expected.length), expected, `${n}x${n} fallback list`);
   });
   const fourByFour = sets.find((set) => set.footprintCols === 4);
   assert.deepEqual([...fourByFour.mirroredFiles], ['commercialBuilding4-06-H.png', 'commercialBuilding4-07-H.png']);

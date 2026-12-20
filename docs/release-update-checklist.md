@@ -36,8 +36,9 @@ node --check save.js
 
 Norton, 2026-11-28: a phone browser closed the game after a while of play - the game held ~1.2 GB
 (building night art, a suspension bridge's cables). The game's own memory on a phone must stay
-within `MEMORY_BUDGET_MB.check` in `memory-budget.js`: **textures 420 MB, JavaScript heap 150 MB,
-decoded sound 60 MB, 500 MB together; the heap between garbage collections 260 MB**.
+within `MEMORY_BUDGET_MB.check` in `memory-budget.js`: **textures 450 MB, JavaScript heap 150 MB,
+decoded sound 60 MB, 600 MB together; the heap between garbage collections 260 MB** (500 / 420
+until 2026-12-20, when Norton raised it for the uncompressed WebP run; the ASTC phone run is ~340).
 
 ```bash
 npm run build:web

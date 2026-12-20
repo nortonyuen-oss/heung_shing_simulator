@@ -1,3 +1,29 @@
+# Heung Shing Simulator v6.5.1 — 【衝上雲霄II】
+
+- 廣東話／台灣中文：【衝上雲霄II】
+- English: 【Triumph in the Skies II】
+- 日本語：【衝上雲霄II】
+
+## 商業區：甲級寫字樓
+
+- **商業區新增 23 棟甲級寫字樓**：2×2 十二棟、3×3 六棟、4×4 五棟，其中四棟係最高級（UH），有玻璃幕牆、尖頂、裙樓同平台花園。
+- 地盤地磚一律灰色，唔再係紅磚。
+- 兩棟 3×4 嘅寫字樓擺喺 4×4 地盤，長邊貼後，前面留淡色地盤；地圖轉 90° 或者 270° 會換鏡像圖，角度企得正。
+- 舊存檔嘅樓唔變；新樓喺商業區發展同重建時出現。
+- 新寫字樓嘅夜景燈光之後再逐棟校正。
+
+**台灣中文：** 商業區新增 23 棟甲級辦公大樓：2×2 十二棟、3×3 六棟、4×4 五棟，其中四棟為最高級（UH），有玻璃帷幕、尖頂、裙樓與平台花園。基地地磚一律為灰色，不再是紅磚。兩棟 3×4 的辦公大樓蓋在 4×4 基地上，長邊靠後，前方留淡色基地；地圖旋轉 90° 或 270° 時改用鏡像圖，角度保持正確。舊存檔的建築不變；新大樓會在商業區發展與重建時出現。新辦公大樓的夜景燈光之後再逐棟校正。
+
+**English:** 23 Grade A office towers for commercial zones: twelve 2x2, six 3x3 and five 4x4, four of them in the top grade (UH), with glass curtain walls, spires, podiums and podium gardens. Their paving is grey rather than red brick. Two are 3x4 towers on 4x4 lots, the long side at the back and a faint lot in front; turn the map 90 or 270 degrees and they are drawn mirrored, so they keep facing the right way. Buildings in saved cities stay as they are; the new towers come up as commercial zones grow and rebuild. Their night lights will be set tower by tower in a later update.
+
+**日本語:** 商業区にAグレードのオフィスタワー23棟を追加：2×2 が12棟、3×3 が6棟、4×4 が5棟、うち4棟は最上級（UH）。カーテンウォール、尖塔、低層部、屋上庭園があります。敷地の舗装は赤レンガからグレーに。2棟は 4×4 の敷地に建つ 3×4 のタワーで、長い辺が奥、手前は薄い敷地。マップを90°・270°回すと鏡像の画像に切り替わり、向きが正しく保たれます。保存した都市の建物はそのまま。新しいタワーは商業区の発展や建て替えで現れます。夜の灯りは今後1棟ずつ調整します。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.5.0 — 【衝上雲霄II】
 
 - 廣東話／台灣中文：【衝上雲霄II】

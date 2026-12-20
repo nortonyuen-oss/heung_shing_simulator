@@ -1,5 +1,5 @@
 const I18N_STORAGE_KEY = 'citybuilder.language';
-let appVersion = '6.5.0';
+let appVersion = '6.5.1';
 let appReleaseTheme = '【衝上雲霄II】';
 const APP_RELEASE_THEMES = {"en":"【Triumph in the Skies II】","zhHant":"【衝上雲霄II】","zhTW":"【衝上雲霄II】","ja":"【衝上雲霄II】"};
 function localizedReleaseTheme() {

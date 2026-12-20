@@ -306,6 +306,7 @@ const SITE_FEATURE_LIST = {
 // ── Changelog ─────────────────────────────────────────────────────────────────
 const SITE_CHANGELOG = {
   "zh-HK": [
+    {"version": "v6.5.1", "date": "2026-12-20", "dateLabel": "2026年12月20日", "title": "衝上雲霄II", "items": ["商業區新增 23 棟甲級寫字樓：2×2 十二棟、3×3 六棟、4×4 五棟，玻璃幕牆、尖頂、裙樓同平台花園都有，地盤地磚一律灰色。","兩棟 3×4 嘅寫字樓擺喺 4×4 地盤，長邊貼後；地圖轉 90° 或者 270° 會換鏡像圖，角度企得正。","舊存檔嘅樓唔變；新樓喺商業區發展同重建時出現。"]},
     {"version": "v6.5.0", "date": "2026-12-20", "dateLabel": "2026年12月20日", "title": "衝上雲霄II", "items": ["舊機場無縫升級：讀舊存檔時，原有機場會原地變成機場規劃區第一期（南跑道、一號客運大樓同配套全部建成，免費），航線班次照舊，吸引力、收支同獎牌都同以前一樣；之後可以喺立法會推北跑道同三跑。舊式單座機場唔再提供興建。", "模組化機場（SimCity 2000 式）：跑道、滑行道、停機坪逐格鋪，自動拼接直、橫、十字同 T 字；客運大樓、控制塔、雷達、燈塔、消防局、油庫、停車場等機場部件，四個方向都有美術。", "機場規劃區：揀一塊 12×12 地盤，好似公共屋邨咁分期起，參考赤鱲角佈局。第一期南跑道，每條航線每日最多 10 班；立法會通過北跑道（二跑）升到 14 班，三跑升到 18 班。", "二跑同三跑各有門檻：機場每日航班、每日旅客、城市人口同商業樓宇數目；機場資料欄逐項顯示 ✓／✗。", "三跑會超支：冇廉政公署有七成機會，有廉政公署三成；超支由政府庫房埋單，香城討論區有帖，恥笑度上升。", "機場夜景：跑道邊燈、中線燈、入口燈、引進閃燈、滑行道燈、塔頂紅燈；客運大樓玻璃用冷白光連續發亮。", "飛機沿自己鋪嘅跑道降落、滑行、泊空橋同起飛；同一片停機坪唔同閘口可以同時滑行，跑道一次一架，後面跟車，唔會迎頭撞，等起飛嘅飛機先到先飛。", "地鐵路軌：地底已經有隧道嘅格唔可以再喺上面起地面或者高架路軌；地底模式下只起地底路軌，工具列多咗「地底模式」剔選格（預設開）。"]},
     {"version": "v6.4.12", "date": "2026-12-15", "dateLabel": "2026年12月15日", "title": "上車", "items": ["巴士循環線：新增或者改路線嗰陣剔「循環線」，巴士由最後一個站搵路返第一個站，一路單向兜圈。", "電車循環綫、輕鐵同地鐵環狀綫：路線卡一剔，車由尾站沿路軌兜返頭站，喺總站唔再掉頭；地底地鐵掘埋返頭站嗰段隧道（只收一次錢）。最少三個站，出區嘅綫做唔到。"]},
     {"version": "v6.4.11", "date": "2026-12-13", "dateLabel": "2026年12月13日", "title": "上車", "items": ["起咗樓嘅地方電線自動拆：樓宇同馬路本身會傳電，市區入面用唔著嘅電線會自己拆走，拆之前確保冇樓宇或者分區冇電；郊外嘅電線照舊。讀舊存檔都會執一次。", "成個城鋪滿電線（連馬路）唔再變一團白霧：一段電線最多跨 12 格、唔會兜過幾個路口。多謝 Threads 玩家回報。", "效能：iPad 同大城市順咗。路面交通、運輸模式嘅地鐵出區 icon、地鐵列車同畫面前後次序都慳咗好多時間，每格嘅遊戲運算大約減半。"]},
@@ -734,6 +735,7 @@ const SITE_CHANGELOG = {
 // title/items text.
 const SITE_CHANGELOG_TRANSLATIONS = {
   "zh-TW": {
+    "v6.5.1": {"title": "衝上雲霄II", "items": ["商業區新增 23 棟甲級辦公大樓：2×2 十二棟、3×3 六棟、4×4 五棟，玻璃帷幕、尖頂、裙樓與平台花園都有，基地地磚一律灰色。","兩棟 3×4 的辦公大樓蓋在 4×4 基地上，長邊靠後；地圖旋轉 90° 或 270° 時改用鏡像圖，角度保持正確。","舊存檔的建築不變；新大樓會在商業區發展與重建時出現。"]},
     "v6.5.0": {"title": "衝上雲霄II", "items": ["舊機場無縫升級：讀取舊存檔時，原有機場會原地變成機場規劃區第一期（南跑道、第一航廈與配套全部完工，免費），航線班次照舊，吸引力、收支與獎牌都和以前一樣；之後可以在立法會推動北跑道與三跑。舊式單座機場不再提供興建。", "模組化機場（SimCity 2000 式）：跑道、滑行道、停機坪逐格鋪設，自動拼接直、橫、十字與 T 字；航廈、塔臺、雷達、燈塔、消防局、油庫、停車場等機場元件，四個方向都有美術。", "機場規劃區：選一塊 12×12 基地，像國宅一樣分期興建，參考赤鱲角佈局。第一期南跑道，每條航線每日最多 10 班；立法會通過北跑道（二跑）升到 14 班，三跑升到 18 班。", "二跑與三跑各有門檻：機場每日航班、每日旅客、城市人口與商業大樓數量；機場資訊欄逐項顯示 ✓／✗。", "三跑會超支：沒有廉政公署有七成機會，有廉政公署則是三成；超支由政府庫房買單，香城討論區會有討論串，恥笑度上升。", "機場夜景：跑道邊燈、中線燈、入口燈、引進閃光燈、滑行道燈、塔頂紅燈；航廈玻璃以冷白光連續發亮。", "飛機沿自己鋪的跑道降落、滑行、停靠空橋與起飛；同一片停機坪不同登機門可以同時滑行，跑道一次一架，後方跟隨，不會迎面相撞，等待起飛的飛機先到先飛。", "地鐵軌道：地底已有隧道的格子不能再在上面蓋地面或高架軌道；地底模式下只能蓋地底軌道，工具列新增「地底模式」勾選框（預設開啟）。"]},
     "v6.4.12": {"title": "上車", "items": ["公車循環線：新增或修改路線時勾選「循環線」，公車會從最後一站找路回到第一站，一路單向繞圈。", "電車循環線、輕鐵和地鐵環狀線：在路線卡一勾，車輛從終點站沿軌道繞回起點站，不再在總站迴轉；地下地鐵會挖好回起點站那段隧道（只收一次錢）。至少三站，開往區外的路線不能設定。"]},
     "v6.4.11": {"title": "上車", "items": ["蓋了樓的地方電線自動拆除：建築和道路本身會傳電，市區裡用不到的電線會自己拆走，拆之前確保沒有建築或分區斷電；郊外的電線照舊。讀取舊存檔也會整理一次。", "整座城市鋪滿電線（連道路）也不會再變成一團白霧：一段電線最多跨 12 格、不會繞過好幾個路口。感謝 Threads 玩家回報。", "效能：iPad 和大城市順暢多了。路面交通、運輸模式的地鐵出區圖示、地鐵列車和畫面前後順序都省下很多時間，每格的遊戲運算大約減半。"]},
@@ -1155,6 +1157,7 @@ const SITE_CHANGELOG_TRANSLATIONS = {
     ] },
   },
   en: {
+    "v6.5.1": {"title": "Triumph in the Skies II", "items": ["23 Grade A office towers for commercial zones: twelve 2x2, six 3x3 and five 4x4, with curtain walls, spires, podiums and podium gardens, all on grey paving.","Two of them are 3x4 towers on 4x4 lots, the long side at the back; turn the map 90° or 270° and they are drawn mirrored, so they still face the right way.","Buildings in saved cities stay as they are; the new towers come up as commercial zones grow and rebuild."]},
     "v6.5.0": {"title": "Triumph in the Skies II", "items": ["The old airport carries straight on: a saved city's airport becomes the planned airport's first level where it stands (the South Runway, Terminal 1 and its parts, built in full and free), with its routes, draw, running costs and medals as before; the North and Third Runways follow through the council. The one-building airport is no longer built.", "A modular airport, SimCity 2000 style: lay runway, taxiway and apron tile by tile and they join up straight, crossing and in a T; terminals, control towers, radar, a light mast, a fire station, a fuel farm and a car park, drawn for all four views.", "The planned airport: mark a 12x12 site and it builds in phases like a housing estate, laid out after Chek Lap Kok. The South Runway first, up to 10 flights a day on each route; the council passes the North Runway for 14 and the Third Runway for 18.", "The second and third runways each wait on the airport's daily flights and passengers, the population and the commercial buildings; the airport panel ticks each one off.", "The Third Runway overruns 7 times in 10 without the ICAC, 3 in 10 with it: the treasury pays, the city forum has its say and the city is laughed at.", "The airport at night: runway edge, centre, threshold and approach strobe lights, taxiway lights, red beacons on the towers, and terminal glass lit a steady cool white.", "Planes land, taxi, park at the jet bridges and take off on the runways you lay; several gates on one apron taxi at once, one plane a runway, following in line, never head on, departures first come first served.", "Metro track: no ground or elevated track over a tile with tunnel under it, and only tunnel while the underground view is on; a new 地底模式 (underground mode) tick box, on by default."]},
     "v6.4.12": {"title": "All Aboard", "items": ["Circular bus routes: tick 循環線 in the route editor and the buses find their way from the last stop on to the first, one way round.", "Circular tram lines and light rail and metro loop lines: tick the box on the line's card and it runs on along the track from its last stop round to its first, never turning back at the ends; an underground metro line digs the closing tunnel, paid for once. Three stops or more, and not for a line off the map."]},
     "v6.4.11": {"title": "All Aboard", "items": ["Line in a built-up town comes down by itself: buildings and roads carry the power, so line they make unneeded is taken away, never leaving a building or a zone without power; line across open land stays. Old saves tidy themselves as they load.", "A city laid all over with line, roads and all, no longer sits under a white haze: a span crosses no more than 12 tiles and one junction. Thanks to the player on Threads who reported it.", "Smoother on the iPad and in big cities: the street traffic, the metro's exit icons in transport mode, the metro's trains and the drawing order take much less time; the game's own time a frame is about halved."]},
@@ -1576,6 +1579,7 @@ const SITE_CHANGELOG_TRANSLATIONS = {
     ] },
   },
   ja: {
+    "v6.5.1": {"title": "衝上雲霄II", "items": ["商業区にAグレードのオフィスタワー23棟を追加：2×2 が12棟、3×3 が6棟、4×4 が5棟。カーテンウォール、尖塔、低層部、屋上庭園があり、敷地の舗装はグレーに統一。","うち2棟は 4×4 の敷地に建つ 3×4 のタワーで、長い辺が奥側。マップを90°・270°回すと鏡像の画像に切り替わり、向きが正しく保たれます。","保存した都市の建物はそのまま。新しいタワーは商業区の発展や建て替えで現れます。"]},
     "v6.5.0": {"title": "衝上雲霄II", "items": ["旧空港はそのまま移行：保存した都市の空港は、その場で空港計画区の第1期（南滑走路・第1ターミナルと付帯施設、すべて完成済み・無料）になり、路線・集客・収支・メダルは従来どおり。北滑走路と第3滑走路は議会で進められます。旧来の一体型空港は建設できなくなりました。", "モジュール式空港（SimCity 2000 風）：滑走路・誘導路・エプロンを1マスずつ敷くと、直線・交差・T字に自動でつながります。ターミナル、管制塔、レーダー、照明塔、消防署、燃料施設、駐車場など、4方向すべての絵があります。", "空港計画区：12×12 の敷地を選ぶと、公営団地のように段階的に建設されます（赤鱲角の配置を参考）。第1期は南滑走路で各路線1日最大10便、議会で北滑走路を可決すると14便、第3滑走路で18便。", "第2・第3滑走路には、空港の1日の便数と旅客数、人口、商業ビル数の条件があり、空港パネルに ✓／✗ で表示されます。", "第3滑走路は予算超過することがあります：廉政公署がなければ7割、あれば3割。超過分は政府庫房が負担し、香城掲示板で話題になり、嘲笑度が上がります。", "夜の空港：滑走路の灯火、進入灯のストロボ、誘導路灯、塔の赤い航空障害灯。ターミナルのガラスは途切れない寒色の白で光ります。", "飛行機は自分で敷いた滑走路に着陸し、誘導路を走り、ボーディングブリッジに着いて離陸します。同じエプロンの複数ゲートが同時に動き、滑走路は1機ずつ、正面衝突はなく、離陸待ちは先着順です。", "地下鉄の線路：地下にトンネルがあるマスの上には地上・高架の線路を敷けません。地下表示中は地下の線路のみ。ツールに「地下モード」チェック（既定でオン）を追加。"]},
     "v6.4.12": {"title": "ご乗車ください", "items": ["バスの循環線：ルートの作成・編集で「循環線」にチェックすると、最後の停留所から最初の停留所へ道を探して戻り、一方向に周回します。", "トラムの循環線、軽鉄と地下鉄の環状線：路線カードでチェックすると、終点から線路を通って始発へ戻り、終点で折り返さなくなります。地下の地下鉄は始発へ戻るトンネルを掘ります（費用は1回だけ）。3駅以上が必要で、区外へ出る路線には使えません。"]},
     "v6.4.11": {"title": "ご乗車ください", "items": ["建物が建った場所では送電線が自動で撤去されます。建物と道路が電気を通すので、市街地で不要な送電線は取り除かれ、電気が止まる建物やゾーンは出ません。郊外の送電線は残ります。古いセーブも読み込み時に整理されます。", "道路も含めて街じゅうに送電線を敷いても、白いもやのようになりません。1径間は最大12マス・交差点1か所までです。Threads で報告してくれたプレイヤーに感謝します。", "iPad と大きな街が軽くなりました。道路の交通、交通モードの地下鉄の区外アイコン、地下鉄の列車、描画順の並べ替えにかかる時間が大きく減り、1フレームあたりのゲーム処理はおよそ半分になりました。"]},
@@ -2022,8 +2026,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城模擬器",
       title: "香城模擬器",
-      versionBadge: "v6.5.0 — 【衝上雲霄II】",
-      versionDesc: "6.5.0【衝上雲霄II】：SimCity 2000 式模組化機場，跑道、滑行道、停機坪逐格鋪，自動拼接；揀塊 12×12 地盤起機場規劃區，參考赤鱲角，南跑道、北跑道、三跑分期擴建，立法會要睇航班、旅客、人口同商業先肯通過；三跑隨時超支，冇廉署更大機會。仲有機場夜景燈光，飛機喺自己鋪嘅跑道升降、滑行、泊空橋，同一片停機坪幾架一齊郁。",
+      versionBadge: "v6.5.1 — 【衝上雲霄II】",
+      versionDesc: "6.5.1【衝上雲霄II】：SimCity 2000 式模組化機場，跑道、滑行道、停機坪逐格鋪，自動拼接；揀塊 12×12 地盤起機場規劃區，參考赤鱲角，南跑道、北跑道、三跑分期擴建，立法會要睇航班、旅客、人口同商業先肯通過；三跑隨時超支，冇廉署更大機會。仲有機場夜景燈光，飛機喺自己鋪嘅跑道升降、滑行、泊空橋，同一片停機坪幾架一齊郁；6.5.1 商業區多咗 23 棟甲級寫字樓，玻璃幕牆、尖頂、平台花園都有，地磚一律灰色。",
       lede: "一款向 SimCity 2000 致敬、以香港城市生活為靈感嘅城市建設遊戲。起街道、規劃社區、經營自己嘅香城巴士公司、處理議會同天氣，再睇住一座有性格嘅香城慢慢成長。",
       freeLabel: "完全免費 · 瀏覽器 + macOS + Windows · 本機存檔",
       downloadBtn: "【免費下載】",
@@ -2136,8 +2140,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城模擬器",
       title: "香城模擬器",
-      versionBadge: "v6.5.0 — 【衝上雲霄II】",
-      versionDesc: "6.5.0【衝上雲霄II】：SimCity 2000 式模組化機場，跑道、滑行道、停機坪逐格鋪設，自動拼接；選一塊 12×12 基地興建機場規劃區，參考赤鱲角，南跑道、北跑道、三跑分期擴建，立法會要看航班、旅客、人口與商業才會通過；三跑隨時超支，沒有廉政公署機會更大。還有機場夜景燈光，飛機在自己鋪的跑道起降、滑行、停靠空橋，同一片停機坪多架同時移動。",
+      versionBadge: "v6.5.1 — 【衝上雲霄II】",
+      versionDesc: "6.5.1【衝上雲霄II】：SimCity 2000 式模組化機場，跑道、滑行道、停機坪逐格鋪設，自動拼接；選一塊 12×12 基地興建機場規劃區，參考赤鱲角，南跑道、北跑道、三跑分期擴建，立法會要看航班、旅客、人口與商業才會通過；三跑隨時超支，沒有廉政公署機會更大。還有機場夜景燈光，飛機在自己鋪的跑道起降、滑行、停靠空橋，同一片停機坪多架同時移動；6.5.1 商業區新增 23 棟甲級辦公大樓，玻璃帷幕、尖頂、平台花園都有，地磚一律灰色。",
       lede: "一款向 SimCity 2000 致敬、以香港城市生活為靈感的城市建設遊戲。興建街道、規劃社區、經營自己的香城公車公司、處理議會與天氣，看著一座有個性的香城慢慢成長。",
       freeLabel: "完全免費 · 瀏覽器 + macOS + Windows · 本機存檔",
       downloadBtn: "【免費下載】",
@@ -2250,8 +2254,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "Heung Shing Simulator",
       title: "Heung Shing Simulator",
-      versionBadge: "v6.5.0 — 【Triumph in the Skies II】",
-      versionDesc: "6.5.0 【Triumph in the Skies II】: a modular airport, SimCity 2000 style - runway, taxiway and apron laid tile by tile and joined up; a planned airport on a 12x12 site after Chek Lap Kok, the South Runway, North Runway and Third Runway built in phases once the council sees the flights, passengers, population and commerce; and the Third Runway may well overrun, the more so without the ICAC. Plus the airport lit at night, and planes landing, taxiing, parking at the jet bridges and taking off on your own runways, several on one apron at once.",
+      versionBadge: "v6.5.1 — 【Triumph in the Skies II】",
+      versionDesc: "6.5.1 【Triumph in the Skies II】: a modular airport, SimCity 2000 style - runway, taxiway and apron laid tile by tile and joined up; a planned airport on a 12x12 site after Chek Lap Kok, the South Runway, North Runway and Third Runway built in phases once the council sees the flights, passengers, population and commerce; and the Third Runway may well overrun, the more so without the ICAC. Plus the airport lit at night, and planes landing, taxiing, parking at the jet bridges and taking off on your own runways, several on one apron at once; 6.5.1 adds 23 Grade A office towers to commercial zones - curtain walls, spires and podium gardens on grey paving.",
       lede: "A city-building game inspired by Hong Kong life and made in tribute to SimCity 2000. Build streets, shape neighbourhoods, run your own Heung Shing Bus Company, navigate council politics and weather, then watch a city with real personality grow.",
       freeLabel: "Completely free · Browser + macOS + Windows · Local saves",
       downloadBtn: "【Free Download】",
@@ -2365,8 +2369,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城シミュレーター",
       title: "香城シミュレーター",
-      versionBadge: "v6.5.0 — 【衝上雲霄II】",
-      versionDesc: "6.5.0【衝上雲霄II】：SimCity 2000 風のモジュール式空港。滑走路・誘導路・エプロンを1マスずつ敷くと自動でつながります。12×12 の空港計画区は赤鱲角を参考に、南滑走路・北滑走路・第3滑走路と段階的に拡張（議会は便数・旅客・人口・商業を見て可決）。第3滑走路は予算超過しがちで、廉政公署がなければなおさら。夜の空港の灯火、自分で敷いた滑走路での離着陸・地上走行・ブリッジ駐機、同じエプロンで複数機が同時に動きます。",
+      versionBadge: "v6.5.1 — 【衝上雲霄II】",
+      versionDesc: "6.5.1【衝上雲霄II】：SimCity 2000 風のモジュール式空港。滑走路・誘導路・エプロンを1マスずつ敷くと自動でつながります。12×12 の空港計画区は赤鱲角を参考に、南滑走路・北滑走路・第3滑走路と段階的に拡張（議会は便数・旅客・人口・商業を見て可決）。第3滑走路は予算超過しがちで、廉政公署がなければなおさら。夜の空港の灯火、自分で敷いた滑走路での離着陸・地上走行・ブリッジ駐機、同じエプロンで複数機が同時に動きます。6.5.1 では商業区にAグレードのオフィスタワー23棟を追加（カーテンウォール、尖塔、屋上庭園、グレーの舗装）。",
       lede: "香港の都市生活から着想を得た、SimCity 2000へのオマージュとなる都市建設ゲーム。道路を築き、地区を計画し、自分だけの香城バス会社を経営し、議会や天候に向き合いながら、個性ある香城の成長を見守ります。",
       freeLabel: "完全無料 · ブラウザー + macOS + Windows · ローカルセーブ",
       downloadBtn: "【無料ダウンロード】",

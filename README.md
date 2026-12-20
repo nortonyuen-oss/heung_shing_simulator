@@ -1,6 +1,6 @@
-# 香城模擬器 (Heung Shing Simulator) v6.5.0 — 【衝上雲霄II】
+# 香城模擬器 (Heung Shing Simulator) v6.5.1 — 【衝上雲霄II】
 
-香城模擬器 (Heung Shing Simulator) v6.5.0 — 【衝上雲霄II】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
+香城模擬器 (Heung Shing Simulator) v6.5.1 — 【衝上雲霄II】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
 
 Website and downloads: https://nortonyuen-oss.github.io/heung_shing_simulator/
 
@@ -10,9 +10,11 @@ post or reply. Website messages are tracked with the `website-feedback` issue la
 
 ![The Heung Shing skyline at night, zoomed out: dense lights, the airport and the harbour](docs/assets/gameplay/nightSkyline.webp)
 
-## New in v6.5.0 — 【衝上雲霄II】 / 【Triumph in the Skies II】
+## New in v6.5.1 — 【衝上雲霄II】 / 【Triumph in the Skies II】
 
 The old airport carries straight on: a saved city's airport becomes the planned airport's first level where it stands (the South Runway, Terminal 1 and its parts, built in full and free), with its routes, draw, running costs and medals as before; the North and Third Runways follow through the council. The one-building airport is no longer built. A modular airport, SimCity 2000 style: lay runway, taxiway and apron tile by tile and they join up straight, crossing and in a T; terminals, control towers, radar, a light mast, a fire station, a fuel farm and a car park, drawn for all four views. The planned airport: mark a 12x12 site and it builds in phases like a housing estate, laid out after Chek Lap Kok. The South Runway first, up to 10 flights a day on each route; the council passes the North Runway for 14 and the Third Runway for 18. The second and third runways each wait on the airport's daily flights and passengers, the population and the commercial buildings; the airport panel ticks each one off. The Third Runway overruns 7 times in 10 without the ICAC, 3 in 10 with it: the treasury pays, the city forum has its say and the city is laughed at. The airport at night: runway edge, centre, threshold and approach strobe lights, taxiway lights, red beacons on the towers, and terminal glass lit a steady cool white. Planes land, taxi, park at the jet bridges and take off on the runways you lay; several gates on one apron taxi at once, one plane a runway, following in line, never head on, departures first come first served. Metro track: no ground or elevated track over a tile with tunnel under it, and only tunnel while the underground view is on; a new 地底模式 (underground mode) tick box, on by default.
+
+6.5.1 adds 23 Grade A office towers to commercial zones: twelve 2x2, six 3x3 and five 4x4, four of them in the top grade, with glass curtain walls, spires, podiums and podium gardens, on grey paving. Two are 3x4 towers on 4x4 lots, the long side at the back, drawn mirrored when the map is turned 90 or 270 degrees so they keep facing the right way. Buildings in saved cities stay as they are; the new towers come up as commercial zones grow and rebuild.
 
 ## New in v6.4.12 — 【上車】 / 【All Aboard】
 

@@ -28,6 +28,39 @@ const AIRFIELD_CONCRETE = Object.freeze([136, 124, 108]);
 const AIRFIELD_SIDES = Object.freeze({ n: [-1, 0], e: [0, 1], s: [1, 0], w: [0, -1] });
 const AIRFIELD_SIDE_ORDER = Object.freeze(['n', 'e', 's', 'w']);
 
+// A ready-made 12x12 field ('.' empty, R runway, T taxiway, A apron; the 機場客運大樓 6x6 goes at `terminal`):
+// a 12-tile runway along the north edge, three exits to a parallel taxiway, two links down to a ring of apron
+// round the terminal - so whichever way the map is turned, its gates have paving behind them.
+const AIRFIELD_PRESETS = Object.freeze({
+  standard12: Object.freeze({
+    size: 12,
+    terminal: Object.freeze({ row: 5, col: 3 }),
+    rows: Object.freeze([
+      'RRRRRRRRRRRR',
+      '..T..T...T..',
+      'TTTTTTTTTTTT',
+      '..T......T..',
+      '..AAAAAAAA..',
+      '..A......A..',
+      '..A......A..',
+      '..A......A..',
+      '..A......A..',
+      '..A......A..',
+      '..A......A..',
+      '..AAAAAAAA..',
+    ]),
+  }),
+});
+
+// The tiles of a preset as [{ row, col, kind }] offsets from its top-left corner.
+function getAirfieldPresetTiles(name) {
+  const preset = AIRFIELD_PRESETS[name];
+  if (!preset) return [];
+  const out = [];
+  preset.rows.forEach((line, row) => [...line].forEach((ch, col) => { if (ch !== '.') out.push({ row, col, kind: ch }); }));
+  return out;
+}
+
 function normalizeAirfieldState(raw) {
   const tiles = {};
   Object.entries(raw?.tiles || {}).forEach(([key, kind]) => {
@@ -368,7 +401,7 @@ function getAirfieldMonthlyUpkeep() {
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
-    AIRFIELD, normalizeAirfieldState, getAirfieldNeighbours, getAirfieldRunwayShape, airfieldTextureKey,
+    AIRFIELD, AIRFIELD_PRESETS, getAirfieldPresetTiles, normalizeAirfieldState, getAirfieldNeighbours, getAirfieldRunwayShape, airfieldTextureKey,
     airfieldGroundAt, airfieldColourAt, airfieldHash,
   };
 }

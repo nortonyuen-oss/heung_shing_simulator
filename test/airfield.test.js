@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { AIRFIELD, normalizeAirfieldState, getAirfieldNeighbours, getAirfieldRunwayShape, airfieldTextureKey, airfieldColourAt } = require('../airfield.js');
+const { AIRFIELD, AIRFIELD_PRESETS, getAirfieldPresetTiles, normalizeAirfieldState, getAirfieldNeighbours, getAirfieldRunwayShape, airfieldTextureKey, airfieldColourAt } = require('../airfield.js');
 
 const grid = (cells) => (r, c) => cells[`${r}:${c}`] || '';
 
@@ -55,4 +55,23 @@ test('painted terminal beside the modular airfield: an apron tile must touch the
   assert.equal(airportTerminalTouchesApron(10, 3, 6, at), true);     // and against the east side of this one
   assert.equal(airportTerminalTouchesApron(10, 4, 6, at), false);    // it is inside this lot
   assert.equal(airportTerminalTouchesApron(20, 21, 6, at), false);   // runway is not an apron
+});
+
+test('the standard 12x12 preset: sizes, costs, one runway, links, a ring round the terminal lot', () => {
+  const p = AIRFIELD_PRESETS.standard12;
+  assert.equal(p.rows.length, 12);
+  assert.ok(p.rows.every((r) => r.length === 12));
+  const tiles = getAirfieldPresetTiles('standard12');
+  const at = (r, c) => tiles.find((t) => t.row === r && t.col === c)?.kind || null;
+  assert.equal(tiles.filter((t) => t.kind === 'R').length, 12);
+  // the 6x6 terminal lot is empty and ringed by apron on all four sides
+  for (let i = 0; i < 6; i++) {
+    for (let j = 0; j < 6; j++) assert.equal(at(p.terminal.row + i, p.terminal.col + j), null);
+    assert.equal(at(p.terminal.row - 1, p.terminal.col + i), 'A');
+    assert.equal(at(p.terminal.row + 6, p.terminal.col + i), 'A');
+    assert.equal(at(p.terminal.row + i, p.terminal.col - 1), 'A');
+    assert.equal(at(p.terminal.row + i, p.terminal.col + 6), 'A');
+  }
+  const cost = tiles.reduce((sum, t) => sum + AIRFIELD.cost[t.kind], 0);
+  assert.equal(cost, 12 * 650 + 17 * 280 + 28 * 380);
 });

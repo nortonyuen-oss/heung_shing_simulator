@@ -387,6 +387,8 @@ function updateGameFrame(time, delta) {
   if (typeof updateSeaFlowAnimation === 'function') updateSeaFlowAnimation(this, time);
   // 海濱步道: a tile a road, building or the sea has since taken goes (promenade.js)
   if (typeof updatePromenade === 'function') updatePromenade(this, time);
+  // 模組機場: a tile a road or building has since taken goes; its tool rows follow the council (airfield.js)
+  if (typeof updateAirfield === 'function') updateAirfield(this, time);
   // 節慶: the festivals on this month, their decorations and notices (festival-sprites.js)
   if (typeof updateBunHillMapEvent === 'function') updateBunHillMapEvent(this, time);
   if (!this.bunHillEventSession) {
@@ -1992,6 +1994,7 @@ function positionAllTiles(scene) {
   if (typeof refreshAllStreetFurnitureSprites === 'function') refreshAllStreetFurnitureSprites(scene);
   if (typeof refreshAllOverheadSignSprites === 'function') refreshAllOverheadSignSprites(scene);
   if (typeof refreshPromenadeProps === 'function') refreshPromenadeProps(scene);
+  if (typeof refreshAirfieldSprites === 'function') refreshAirfieldSprites(scene);
   if (typeof refreshFestivalSprites === 'function') refreshFestivalSprites(scene);
   // 避風塘 objects re-pick their texture for the new rotation as well as moving.
   if (typeof refreshAllTyphoonShelterSprites === 'function') refreshAllTyphoonShelterSprites(scene);
@@ -2088,6 +2091,7 @@ function isNewToolHandledByToolsModule(tool) {
     || tool === 'ferry-pier'
     || tool === 'ferry-route'
     || tool === 'promenade'
+    || (typeof AIRFIELD !== 'undefined' && AIRFIELD.toolKinds[tool])
     || tool === 'undersea-tunnel'
     || tool === 'metro-station'
     || tool === 'metro-line'
@@ -2104,6 +2108,7 @@ function getSelectedPlacementFootprint() {
   if (selectedTool === 'district-sign') return { footprintCols: 1, footprintRows: 1 };
   if (selectedTool === 'tree') return { footprintCols: 1, footprintRows: 1 };
   if (selectedTool === 'promenade') return { footprintCols: 1, footprintRows: 1 };
+  if (typeof AIRFIELD !== 'undefined' && AIRFIELD.toolKinds[selectedTool]) return { footprintCols: 1, footprintRows: 1 };
   if (selectedTool === 'undersea-tunnel') return { footprintCols: 1, footprintRows: 1 };
   if (selectedTool === 'house') {
     const config = HOUSE_MODEL_SETS[selectedHouseSet] ?? HOUSE_MODEL_SETS.house;
@@ -2268,6 +2273,8 @@ function applyToolAtLegacy(scene, row, col, pointer = null) {
     if (typeof demolishFerryPierAt === 'function' && demolishFerryPierAt(scene, row, col)) return;
     // and a tile of 海濱步道 taken up (promenade.js)
     if (typeof demolishPromenadeAt === 'function' && demolishPromenadeAt(scene, row, col)) return;
+    // and a tile of the modular airfield (airfield.js)
+    if (typeof demolishAirfieldAt === 'function' && demolishAirfieldAt(scene, row, col)) return;
     // and a 海底隧道 filled in whole (undersea-tunnel.js)
     if (typeof demolishUnderseaTunnelAt === 'function' && demolishUnderseaTunnelAt(scene, row, col)) return;
     // a 天橋 / 懸索橋 tile comes down before the track under it (road-flyovers.js)

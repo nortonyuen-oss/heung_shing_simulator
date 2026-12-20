@@ -1795,6 +1795,8 @@ function rebuildSceneFromSave(scene, save) {
   if (typeof syncMetroStations === 'function') syncMetroStations(scene);
   // and the 海濱步道 (promenade.js; its ground came with the shelters' quay terrain above)
   if (typeof syncPromenadeSprites === 'function') syncPromenadeSprites(scene);
+  // and the modular airfield (airfield.js)
+  if (typeof syncAirfieldSprites === 'function') syncAirfieldSprites(scene);
   if (typeof refreshEventGroundPaving === 'function') refreshEventGroundPaving(scene);
   if (typeof sortWorldRenderLayers === 'function') sortWorldRenderLayers(scene);
   // Weather advances on the environmental clock and only repaints its overlay

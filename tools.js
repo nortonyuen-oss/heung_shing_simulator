@@ -111,6 +111,8 @@ function handleNewTool(scene, tile) {
   if (selectedTool === 'ferry-pier') return placeFerryPier(scene, row, col);
   // 海濱步道, a tile at a time (a drag lays a run of it): promenade.js
   if (selectedTool === 'promenade') return typeof placePromenade === 'function' && placePromenade(scene, row, col);
+  // 模組機場: a runway, taxiway or apron tile at a time (airfield.js)
+  if (typeof AIRFIELD !== 'undefined' && AIRFIELD.toolKinds[selectedTool]) return placeAirfield(scene, row, col, AIRFIELD.toolKinds[selectedTool]);
   if (selectedTool === 'ferry-route') {
     const result = handleFerryRouteClick(scene, row, col);
     if (typeof refreshTransportToolHint === 'function') refreshTransportToolHint();

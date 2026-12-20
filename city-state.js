@@ -303,6 +303,8 @@ const city = {
   typhoonShelters: { version: 1, nextId: 1, shelters: [] },
   // 海濱步道 built from the parks menu (promenade.js): its tiles and their public piers
   promenade: { version: 1, tiles: {} },
+  // 模組機場 laid tile by tile (airfield.js): runway, taxiway and apron tiles
+  airfield: { version: 1, tiles: {} },
   // 漁業 (typhoon-shelter-fishery.js): the last night settled and the months' catch and money
   fishery: { lastSettledDay: null, lastMonth: null, history: [] },
   // 香城節令 (festivals.js): switches, funding tiers, chosen venues, past years, the UFO
@@ -530,6 +532,7 @@ function resetGameState() {
   city.underseaTunnels = [];
   city.typhoonShelters = { version: 1, nextId: 1, shelters: [] };
   city.promenade = { version: 1, tiles: {} };
+  city.airfield = { version: 1, tiles: {} };
   city.fishery = { lastSettledDay: null, lastMonth: null, history: [] };
   city.fisheryLabour = null;
   city.festivals = typeof createFestivalState === 'function' ? createFestivalState() : null;
@@ -952,6 +955,11 @@ function normalizeCityFinanceState() {
       ? normalizePromenadeState(city.promenade)
       : (city.promenade && typeof city.promenade === 'object' ? city.promenade : { version: 1, tiles: {} }));
   }
+  if (!isNormalizedCityStateObject(city.airfield)) {
+    city.airfield = rememberNormalizedCityStateObject(typeof normalizeAirfieldState === 'function'
+      ? normalizeAirfieldState(city.airfield)
+      : (city.airfield && typeof city.airfield === 'object' ? city.airfield : { version: 1, tiles: {} }));
+  }
   if (!isNormalizedCityStateObject(city.fishery)) {
     city.fishery = rememberNormalizedCityStateObject(typeof normalizeCityFishery === 'function'
       ? normalizeCityFishery(city.fishery)
@@ -1115,6 +1123,8 @@ function computeLandmarkFinancials() {
     revenue += count * (effects.revenue || 0);
     upkeep += count * (effects.upkeep || 0);
   });
+  // and the modular airfield's paving (airfield.js)
+  if (typeof getAirfieldMonthlyUpkeep === 'function') upkeep += getAirfieldMonthlyUpkeep();
   if (typeof getPublicMarketMonthlyRevenue === 'function') revenue += getPublicMarketMonthlyRevenue();
   // the container ports' dues on what they carried, on top of their flat lease (port-freight.js)
   if (typeof getPortFreightMonthlyDues === 'function') revenue += getPortFreightMonthlyDues();

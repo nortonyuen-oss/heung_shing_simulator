@@ -1,0 +1,37 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { AIRFIELD, normalizeAirfieldState, getAirfieldNeighbours, getAirfieldRunwayShape, airfieldTextureKey, airfieldColourAt } = require('../airfield.js');
+
+const grid = (cells) => (r, c) => cells[`${r}:${c}`] || '';
+
+test('runway shapes auto-join: end, straight, corner, tee, cross', () => {
+  const shape = (cells, r, c) => getAirfieldRunwayShape(getAirfieldNeighbours(r, c, grid(cells)));
+  assert.equal(shape({ '5:5': 'R' }, 5, 5), 'isolated');
+  assert.equal(shape({ '5:5': 'R', '5:6': 'R' }, 5, 5), 'end');
+  assert.equal(shape({ '5:4': 'R', '5:5': 'R', '5:6': 'R' }, 5, 5), 'straight');
+  assert.equal(shape({ '4:5': 'R', '5:5': 'R', '5:6': 'R' }, 5, 5), 'corner');
+  assert.equal(shape({ '4:5': 'R', '5:4': 'R', '5:5': 'R', '5:6': 'R' }, 5, 5), 'tee');
+  assert.equal(shape({ '4:5': 'R', '6:5': 'R', '5:4': 'R', '5:5': 'R', '5:6': 'R' }, 5, 5), 'cross');
+});
+
+test('normalizeAirfieldState drops bad keys and kinds', () => {
+  const s = normalizeAirfieldState({ tiles: { '1:2': 'R', 'x': 'R', '3:4': 'Z', '5:6': 'A' } });
+  assert.deepEqual(s.tiles, { '1:2': 'R', '5:6': 'A' });
+  assert.deepEqual(normalizeAirfieldState(null).tiles, {});
+});
+
+test('texture keys differ by joins and view, and are stable', () => {
+  const a = airfieldTextureKey('R', { n: 'R', s: 'R', e: '', w: '' }, 0);
+  const b = airfieldTextureKey('R', { n: 'R', s: '', e: 'R', w: '' }, 0);
+  assert.notEqual(a, b);
+  assert.notEqual(a, airfieldTextureKey('R', { n: 'R', s: 'R', e: '', w: '' }, 1));
+  assert.equal(a, airfieldTextureKey('R', { n: 'R', s: 'R', e: '', w: '' }, 4));
+});
+
+test('colour function returns RGBA for every kind', () => {
+  ['R', 'T', 'A'].forEach((kind) => {
+    const px = airfieldColourAt(kind, { n: 'R', s: 'R', e: '', w: '' }, 0.5, 0.5, 1);
+    assert.equal(px.length, 4);
+  });
+  assert.ok(AIRFIELD.toolKinds['airfield-runway']);
+});

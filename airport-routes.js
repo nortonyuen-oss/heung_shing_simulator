@@ -315,6 +315,25 @@ function airportTerminalTouchesApron(row, col, size, kindAt = typeof getAirfield
   return false;
 }
 
+// Why a parts-pack terminal (airfield-traffic.js AIRFIELD_PART_TERMINALS) cannot go on (row, col), or '' when it
+// can: on the airfield only, its own apron's edge (the lot's +row side, where the planes back out) touching an
+// apron or taxiway tile.
+function whyNotAirfieldPartTerminal(row, col, type, kindAt = typeof getAirfieldKind === 'function' ? getAirfieldKind : () => null) {
+  const size = typeof AIRFIELD_PART_TERMINALS !== 'undefined' ? AIRFIELD_PART_TERMINALS[type]?.size : 0;
+  if (!size) return '';
+  if (!(typeof isAirfieldUnlocked === 'function' && isAirfieldUnlocked())) {
+    return airportUiT('airport.terminal.needsAirport', '機場客運大樓要起喺機場隔籬：先起機場。');
+  }
+  let touches = false;
+  for (let i = 0; i < size; i++) {
+    const kind = kindAt(row + size, col + i);
+    if (kind === 'A' || kind === 'T') touches = true;
+  }
+  if (!touches) return airportUiT('airport.partTerminal.apronSide', '客運大樓自帶停機坪嗰一邊要貼住停機坪或者滑行道格（飛機由嗰邊出入）。');
+  return typeof canPlaceBuildingFootprint === 'function' && !canPlaceBuildingFootprint(row, col, size, size)
+    ? airportUiT('airport.partTerminal.blocked', '呢度唔夠位：客運大樓要成塊平地。') : '';
+}
+
 // Why a runway section cannot go on (row, col), or '' when it can.
 function whyNotAirportRunway(row, col) {
   const lot = getAirportLot();
@@ -425,7 +444,7 @@ function buildAirportInspectHtml() {
 }
 
 if (typeof module !== 'undefined' && module.exports) module.exports = {
-  airportTerminalTouchesApron,
+  airportTerminalTouchesApron, whyNotAirfieldPartTerminal,
   AIRPORT_TUNING, AIRPORT_DESTINATIONS, AIRPORT_DESTINATIONS_BY_ID, normalizeAirportRoutes, getAirportMaxDaily, getAirportRouteDemand,
   computeAirportState, getAirportGateCapForFlights, getAirportTerminalSlots, isAirportTerminalSlot, getAirportRunwaySlots, isAirportRunwaySlot, isAirportTerminalViewAligned, isAirportCurfewMinute, getAirportNightPenalty, normalizeAirportHistory,
 };

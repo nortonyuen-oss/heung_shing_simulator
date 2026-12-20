@@ -1182,6 +1182,38 @@ SPECIAL_BUILDING_MODELS.airport_runway = {
   scaleYMultiplier: 0.964,
 };
 
+// 機場配套建築 (the airport parts art pack, Models/airPort/parts/, staged by airport-parts-draft/build_parts.py):
+// square lots with one picture per map rotation. The pack's pictures turn the other way round from the
+// airport's (its rot1 is the view a quarter turn the other way), so map rotation r shows picture (4 - r) % 4.
+const AIRPORT_PART_TYPES = Object.freeze({
+  airport_tower_small:     Object.freeze({ folder: 'towerS', size: 1 }),
+  airport_tower_large:     Object.freeze({ folder: 'towerL', size: 2 }),
+  airport_radar:           Object.freeze({ folder: 'radar', size: 1 }),
+  airport_light_mast:      Object.freeze({ folder: 'lightmast', size: 1 }),
+  airport_fire_station:    Object.freeze({ folder: 'firestation', size: 2 }),
+  airport_fuel_farm:       Object.freeze({ folder: 'fuelfarm', size: 2 }),
+  airport_car_park:        Object.freeze({ folder: 'carpark', size: 3 }),
+  airport_terminal_small:  Object.freeze({ folder: 'terminalS', size: 4 }),
+  airport_terminal_medium: Object.freeze({ folder: 'terminalM', size: 6 }),
+});
+const AIRPORT_PART_CACHE_VERSION = '20261220-airport-parts-v1';
+function getAirportPartPicture(rotation) {
+  return (4 - (((Number(rotation) || 0) % 4) + 4) % 4) % 4;
+}
+function getAirportPartModel(type, picture) {
+  const part = AIRPORT_PART_TYPES[type];
+  return {
+    spriteKey: `${type}_rot${picture}`,
+    path: `Models/airPort/parts/${part.folder}/${part.folder}-rot${picture}.png`,
+    cacheVersion: AIRPORT_PART_CACHE_VERSION,
+    footprintCols: part.size,
+    footprintRows: part.size,
+  };
+}
+Object.keys(AIRPORT_PART_TYPES).forEach((type) => {
+  SPECIAL_BUILDING_MODELS[type] = getAirportPartModel(type, 0);
+});
+
 // Existing saves used the same source art as a 6x6 airport. Keep that visual
 // footprint loadable so migration never claims or overwrites adjacent tiles.
 const LEGACY_AIRPORT_MODEL = {
@@ -1398,6 +1430,11 @@ const SPECIAL_BUILDING_ROTATION_MODELS = {
     scaleYMultiplier: 0.964,
   }])),
 };
+Object.keys(AIRPORT_PART_TYPES).forEach((type) => {
+  SPECIAL_BUILDING_ROTATION_MODELS[type] = Object.fromEntries([0, 1, 2, 3].map((rotation) => [
+    rotation, getAirportPartModel(type, getAirportPartPicture(rotation)),
+  ]));
+});
 
 function getSpecialBuildingRotationModel(buildingType, rotation) {
   return SPECIAL_BUILDING_ROTATION_MODELS[buildingType]?.[((Number(rotation) || 0) % 4 + 4) % 4] ?? null;
@@ -1669,6 +1706,16 @@ const SPECIAL_BUILDING_UNLOCKS = {
   // 機場客運大樓: only beside a built airport (airport-routes.js: each lifts the routes' daily cap)
   airport_terminal:   { requiresBuildingType: 'airport', hideUntilApproved: true, maxCount: 2 },
   airport_runway:     { requiresBuildingType: 'airport', hideUntilApproved: true, maxCount: 2 },
+  // 機場配套 (AIRPORT_PART_TYPES): with the airport project, like the airfield tiles (airfield.js)
+  airport_tower_small:     { requiresResolution: 'roseGardenAirportProject', hideUntilApproved: true, maxCount: 2 },
+  airport_tower_large:     { requiresResolution: 'roseGardenAirportProject', hideUntilApproved: true, maxCount: 1 },
+  airport_radar:           { requiresResolution: 'roseGardenAirportProject', hideUntilApproved: true, maxCount: 4 },
+  airport_light_mast:      { requiresResolution: 'roseGardenAirportProject', hideUntilApproved: true, maxCount: 40 },
+  airport_fire_station:    { requiresResolution: 'roseGardenAirportProject', hideUntilApproved: true, maxCount: 2 },
+  airport_fuel_farm:       { requiresResolution: 'roseGardenAirportProject', hideUntilApproved: true, maxCount: 2 },
+  airport_car_park:        { requiresResolution: 'roseGardenAirportProject', hideUntilApproved: true, maxCount: 6 },
+  airport_terminal_small:  { requiresResolution: 'roseGardenAirportProject', hideUntilApproved: true, maxCount: 3 },
+  airport_terminal_medium: { requiresResolution: 'roseGardenAirportProject', hideUntilApproved: true, maxCount: 3 },
   container_port:     { unlockPopulation: 15000 },
 };
 
@@ -1720,6 +1767,16 @@ const SPECIAL_BUILDING_EFFECTS = {
     nuisanceRadius: 14, nuisanceStrength: 0.14,
     revenue: 150, upkeep: 700,
   },
+  // 機場配套: the control tower lifts the airfield's daily flights (airfield-traffic.js), the rest are upkeep
+  airport_tower_small:     { upkeep: 120 },
+  airport_tower_large:     { attractivenessBonus: 1, upkeep: 260 },
+  airport_radar:           { upkeep: 80 },
+  airport_light_mast:      { upkeep: 10 },
+  airport_fire_station:    { upkeep: 220 },
+  airport_fuel_farm:       { nuisanceRadius: 4, nuisanceStrength: 0.10, revenue: 120, upkeep: 150 },
+  airport_car_park:        { revenue: 160, upkeep: 60 },
+  airport_terminal_small:  { attractivenessBonus: 1, landValueBonus: 0.02, landValueRadius: 5, nuisanceRadius: 10, nuisanceStrength: 0.10, revenue: 160, upkeep: 450 },
+  airport_terminal_medium: { attractivenessBonus: 2, landValueBonus: 0.03, landValueRadius: 6, nuisanceRadius: 12, nuisanceStrength: 0.12, revenue: 300, upkeep: 900 },
   airport_terminal:   {
     attractivenessBonus: 2, landValueBonus: 0.03, landValueRadius: 6,
     nuisanceRadius: 12, nuisanceStrength: 0.12,
@@ -1763,6 +1820,15 @@ const SPECIAL_BUILDING_COSTS = {
   airport:           150000,
   airport_terminal:   60000,
   airport_runway:     45000,
+  airport_tower_small:      6000,
+  airport_tower_large:     14000,
+  airport_radar:            3500,
+  airport_light_mast:        400,
+  airport_fire_station:     5000,
+  airport_fuel_farm:        4500,
+  airport_car_park:         2500,
+  airport_terminal_small:  35000,
+  airport_terminal_medium: 60000,
   container_port:     12000,
 };
 
@@ -1867,6 +1933,15 @@ const BUILDING_POWER_DEMAND = {
   airport: 60,
   airport_terminal: 18,
   airport_runway: 2,
+  airport_tower_small: 3,
+  airport_tower_large: 5,
+  airport_radar: 3,
+  airport_light_mast: 1,
+  airport_fire_station: 3,
+  airport_fuel_farm: 2,
+  airport_car_park: 1,
+  airport_terminal_small: 10,
+  airport_terminal_medium: 18,
   container_port: 20,
 };
 

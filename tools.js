@@ -57,6 +57,16 @@ const LANDMARK_TOOL_BUILDING_TYPES = {
   'airport':           'airport',
   'airport-terminal':  'airport_terminal',
   'airport-runway':    'airport_runway',
+  // 機場配套 (constants.js AIRPORT_PART_TYPES)
+  'airport-tower-small': 'airport_tower_small',
+  'airport-tower-large': 'airport_tower_large',
+  'airport-radar': 'airport_radar',
+  'airport-light-mast': 'airport_light_mast',
+  'airport-fire-station': 'airport_fire_station',
+  'airport-fuel-farm': 'airport_fuel_farm',
+  'airport-car-park': 'airport_car_park',
+  'airport-terminal-small': 'airport_terminal_small',
+  'airport-terminal-medium': 'airport_terminal_medium',
   'harbor':            HARBOR_BUILDING_TYPE,
   // 海事處 (typhoon-shelter-market.js)
   'fish-market':        'fish_market',
@@ -474,6 +484,10 @@ function getInfraPlacementQuote(row, col, buildingType, buildingModel) {
   } else if (buildingType === 'airport_runway' && typeof whyNotAirportRunway === 'function') {
     // 機場跑道（二號）: one of the two lots along the airport's runway side (airport-routes.js)
     reason = whyNotAirportRunway(row, col) || '';
+  } else if (typeof AIRFIELD_PART_TERMINALS !== 'undefined' && AIRFIELD_PART_TERMINALS[buildingType]
+      && typeof whyNotAirfieldPartTerminal === 'function') {
+    // 機場配套's terminals: their apron's edge on the airfield's paving (airport-routes.js)
+    reason = whyNotAirfieldPartTerminal(row, col, buildingType) || '';
   } else if (buildingType === 'airport_terminal' && typeof whyNotAirportTerminal === 'function') {
     // 機場客運大樓: beside the airport only, at the end of its terminal line (airport-routes.js)
     reason = whyNotAirportTerminal(row, col) || '';

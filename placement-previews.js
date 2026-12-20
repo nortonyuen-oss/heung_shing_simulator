@@ -196,6 +196,9 @@ function updateBuildingPlacementGuide(scene, pointer) {
         ? !whyNotAirportRunway(tile.row, tile.col)
       : selectedTool === 'airport-terminal' && typeof whyNotAirportTerminal === 'function'
         ? !whyNotAirportTerminal(tile.row, tile.col)
+      : typeof AIRFIELD_PART_TERMINALS !== 'undefined' && typeof LANDMARK_TOOL_BUILDING_TYPES !== 'undefined'
+          && AIRFIELD_PART_TERMINALS[LANDMARK_TOOL_BUILDING_TYPES[selectedTool]] && typeof whyNotAirfieldPartTerminal === 'function'
+        ? !whyNotAirfieldPartTerminal(tile.row, tile.col, LANDMARK_TOOL_BUILDING_TYPES[selectedTool])
       : selectedTool === 'promenade' && typeof whyNotPromenadeAt === 'function'
         ? !whyNotPromenadeAt(tile.row, tile.col)
       : selectedTool === 'tree'

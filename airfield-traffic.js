@@ -20,6 +20,49 @@ const AIRFIELD_TRAFFIC = Object.freeze({
   maxLeadIn: 8,              // tiles back from a stand to look for the paving a plane comes in from (it crosses the painted apron)
 });
 
+// The terminals of the airport parts pack (constants.js AIRPORT_PART_TYPES): their stands, measured off the
+// picture each shows at map rotation 0 (Models/airPort/parts/<folder>/<folder>-rot0.png, the view the pack was
+// drawn for). `tips` are where each jet bridge's cab ends, in the lot's own frame (rows and cols from its top
+// corner, 0..size); the apron is along the lot's +row side, so a plane noses in toward -row, its door (left side)
+// at the cab: it stands `standBack` rows out from the cab and `standAside` cols to its right. The other three
+// pictures show the same lot turned, so the same stands serve every view.
+const AIRFIELD_PART_TERMINALS = Object.freeze({
+  airport_terminal_small: Object.freeze({
+    size: 4,
+    tips: Object.freeze([Object.freeze({ dRow: 2.67, dCol: 0.58 }), Object.freeze({ dRow: 2.55, dCol: 3.36 })]),
+  }),
+  airport_terminal_medium: Object.freeze({
+    size: 6,
+    tips: Object.freeze([
+      Object.freeze({ dRow: 4.03, dCol: 0.94 }), Object.freeze({ dRow: 4.02, dCol: 2.79 }), Object.freeze({ dRow: 3.89, dCol: 4.48 }),
+    ]),
+  }),
+});
+const AIRFIELD_PART_STAND = Object.freeze({ standBack: 1.0, standAside: 0.3 });
+// 控制塔: more daily flights on the airfield (the best tower built counts)
+const AIRFIELD_TOWER_BONUS = Object.freeze({ airport_tower_small: 2, airport_tower_large: 3 });
+
+// The stands of the parts-pack terminals standing at `entries` ([{ id, type, row, col }]): the same shape as
+// getAirfieldTerminalGates' (a tile's centre at the integer, so the lot's frame is shifted half a tile).
+function getAirfieldPartTerminalGates(entries, tuning = AIRFIELD_PART_STAND) {
+  const out = [];
+  (entries || []).forEach((entry) => {
+    const terminal = AIRFIELD_PART_TERMINALS[entry.type];
+    if (!terminal) return;
+    terminal.tips.forEach((tip, index) => out.push({
+      key: `mod:${entry.id}:${index}`,
+      terminalId: entry.id,
+      stand: { row: entry.row + tip.dRow - 0.5 + tuning.standBack, col: entry.col + tip.dCol - 0.5 + tuning.standAside },
+      heading: { dRow: -1, dCol: 0 },
+    }));
+  });
+  return out;
+}
+
+function getAirfieldTowerBonus(countOf) {
+  return Math.max(0, ...Object.entries(AIRFIELD_TOWER_BONUS).map(([type, bonus]) => (countOf(type) > 0 ? bonus : 0)));
+}
+
 const AIRFIELD_TRAFFIC_SIDES = Object.freeze([[-1, 0], [0, 1], [1, 0], [0, -1]]);
 
 function airfieldTrafficKey(row, col) { return `${row}:${col}`; }
@@ -199,7 +242,13 @@ function getAirfieldTrafficEntry(now = Date.now()) {
   const keys = Object.keys(getAirfieldState().tiles);
   // the painted terminals' gates serve the airfield only when no old 12x12 airport has them (its own planes use them)
   const oldAirport = typeof getAirportLot === 'function' && !!getAirportLot();
-  const terminalGates = !oldAirport && typeof getAirfieldTerminalGates === 'function' ? getAirfieldTerminalGates() : [];
+  const terminalGates = [
+    ...(!oldAirport && typeof getAirfieldTerminalGates === 'function' ? getAirfieldTerminalGates() : []),
+    // the parts-pack terminals belong to the airfield alone
+    ...(typeof getBuildingFacilityEntries === 'function'
+      ? getAirfieldPartTerminalGates(Object.keys(AIRFIELD_PART_TERMINALS).flatMap((type) => getBuildingFacilityEntries(type)))
+      : []),
+  ];
   const gateSig = terminalGates.map((g) => `${g.key}@${g.stand.row.toFixed(2)},${g.stand.col.toFixed(2)}>${g.heading.dRow},${g.heading.dCol}`).join(';');
   const signature = `${keys.join(',')}|${gateSig}|${keys.map((k) => getAirfieldState().tiles[k]).join('')}`;
   airfieldTrafficCache.at = now;
@@ -234,7 +283,9 @@ function getAirfieldAirport() {
   const runways = entry.analysis.runways.length; const gates = entry.gateKeys.length;
   return {
     row, col, rows: Math.max(...rows) - row + 1, cols: Math.max(...cols) - col + 1,
-    runways, gates, maxDaily: getAirfieldMaxDaily(runways, gates),
+    runways, gates,
+    maxDaily: Math.min(AIRFIELD_TRAFFIC.maxDaily, getAirfieldMaxDaily(runways, gates)
+      + (typeof getBuildingCount === 'function' ? getAirfieldTowerBonus(getBuildingCount) : 0)),
   };
 }
 
@@ -247,6 +298,6 @@ function airfieldTilesStillLaid(tileKeys) {
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
-    AIRFIELD_TRAFFIC, findAirfieldRunways, analyseAirfield, planAirfieldVisit, pickAirfieldGateKey, getAirfieldGateCap, getAirfieldMaxDaily,
+    AIRFIELD_TRAFFIC, AIRFIELD_PART_TERMINALS, getAirfieldPartTerminalGates, getAirfieldTowerBonus, findAirfieldRunways, analyseAirfield, planAirfieldVisit, pickAirfieldGateKey, getAirfieldGateCap, getAirfieldMaxDaily,
   };
 }

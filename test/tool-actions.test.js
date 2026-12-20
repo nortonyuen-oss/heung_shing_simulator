@@ -39,17 +39,17 @@ function preview(c, tool, start, end = start, options = {}) {
   return c.previewTouchToolAction(c.scene, { tool, start, end, options });
 }
 
-test('Phase B covers exactly the approved 39 buildings and six other tools; legacy house stays desktop-only', () => {
+test('Phase B covers exactly the approved 48 buildings and six other tools; legacy house stays desktop-only', () => {
   const c = setup();
   // 38 with the 機場客運大樓 (airport_terminal, airport expansion phase 1), the 社區中心 (welfare.js, P4), the 郵輪碼頭 (cruise-terminal.js, P4), the 城寨園區 (walled-city.js, P4),
   // the 濕地公園 and the 沙田馬場 (racecourse.js, 2026-11-21 art)
-  assert.equal(vm.runInContext('Object.keys(TOUCH_BUILDING_TYPES).length', c), 39);
+  assert.equal(vm.runInContext('Object.keys(TOUCH_BUILDING_TYPES).length', c), 48); // + the nine 機場配套 (AIRPORT_PART_TYPES)
   assert.equal(vm.runInContext("TOUCH_BUILDING_TYPES['racecourse']", c), 'racecourse');
   assert.equal(vm.runInContext("TOUCH_BUILDING_TYPES['wetland-park']", c), 'wetland_park');
   assert.equal(vm.runInContext("TOUCH_BUILDING_TYPES['community-centre']", c), 'community_centre');
   assert.equal(vm.runInContext("TOUCH_BUILDING_TYPES['cruise-terminal']", c), 'cruise_terminal');
   assert.equal(vm.runInContext("TOUCH_BUILDING_TYPES['walled-city-park']", c), 'walled_city_park');
-  assert.equal(vm.runInContext('TOUCH_PHASE_B_TOOLS.length', c), 45);
+  assert.equal(vm.runInContext('TOUCH_PHASE_B_TOOLS.length', c), 54);
   assert.equal(vm.runInContext("TOUCH_PHASE_B_TOOLS.includes('house')", c), false);
 });
 

@@ -20,44 +20,94 @@ const AIRFIELD_TRAFFIC = Object.freeze({
   maxLeadIn: 8,              // tiles back from a stand to look for the paving a plane comes in from (it crosses the painted apron)
 });
 
-// The terminals of the airport parts pack (constants.js AIRPORT_PART_TYPES): their stands, measured off the
-// picture each shows at map rotation 0 (Models/airPort/parts/<folder>/<folder>-rot0.png, the view the pack was
-// drawn for). `tips` are where each jet bridge's cab ends, in the lot's own frame (rows and cols from its top
-// corner, 0..size); the apron is along the lot's +row side, so a plane noses in toward -row, its door (left side)
-// at the cab: it stands `standBack` rows out from the cab and `standAside` cols to its right. The other three
-// pictures show the same lot turned, so the same stands serve every view.
+// The terminals of the airport parts pack (constants.js AIRPORT_PART_TYPES): their stands, measured off each of
+// their four pictures (Models/airPort/parts/<folder>/<folder>-rot{n}.png, as staged): `tips` are where each jet
+// bridge's cab ends, in picture pixels, and `facing` is the way a plane noses in to them on screen (toward the
+// terminal wall, against the bridges). The pictures are not one model turned exactly (generated art), so each
+// view's stands follow its own bridges. Picture rotN shows at map rotation (4 - N) % 4. In waveroof rot3 the
+// first bridge is hidden behind the roof; its stand is where the row of bridges puts it.
 const AIRFIELD_PART_TERMINALS = Object.freeze({
   airport_terminal_small: Object.freeze({
     size: 4,
-    tips: Object.freeze([Object.freeze({ dRow: 2.67, dCol: 0.58 }), Object.freeze({ dRow: 2.55, dCol: 3.36 })]),
+    width: 512,
+    pictures: Object.freeze([
+      Object.freeze({ height: 271, facing: 'ne', tips: Object.freeze([[122, 118], [306, 200]]), stand: [0.2, 0.02] }),
+      Object.freeze({ height: 256, facing: 'nw', tips: Object.freeze([[397, 93], [240, 183]]), stand: [0.04, 0.45] }),
+      Object.freeze({ height: 259, facing: 'sw', tips: Object.freeze([[190, 55], [370, 133]]), stand: [0.45, 0.04] }),
+      Object.freeze({ height: 256, facing: 'se', tips: Object.freeze([[272, 62], [115, 150]]), stand: [0.8, -0.07] }),
+    ]),
   }),
   airport_terminal_medium: Object.freeze({
     size: 6,
-    tips: Object.freeze([
-      Object.freeze({ dRow: 4.03, dCol: 0.94 }), Object.freeze({ dRow: 4.02, dCol: 2.79 }), Object.freeze({ dRow: 3.89, dCol: 4.48 }),
+    width: 768,
+    pictures: Object.freeze([
+      Object.freeze({ height: 389, facing: 'ne', tips: Object.freeze([[186, 167], [302, 218], [420, 272]]), stand: [0.2, 0.02] }),
+      Object.freeze({ height: 391, facing: 'nw', tips: Object.freeze([[578, 158], [486, 212], [373, 272]]), stand: [0.04, 0.45] }),
+      Object.freeze({ height: 390, facing: 'sw', tips: Object.freeze([[335, 96], [440, 146], [557, 199]]), stand: [0.45, 0.04] }),
+      Object.freeze({ height: 389, facing: 'se', tips: Object.freeze([[377, 97], [282, 152], [187, 207]]), stand: [0.8, -0.07] }),
     ]),
   }),
 });
-const AIRFIELD_PART_STAND = Object.freeze({ standBack: 1.0, standAside: 0.3 });
-// 控制塔: more daily flights on the airfield (the best tower built counts)
-const AIRFIELD_TOWER_BONUS = Object.freeze({ airport_tower_small: 2, airport_tower_large: 3 });
+// how far the plane's centre stands from the cab: back out along its nose, and to its right (the door is on its left);
+// a picture's own `stand` [back, aside] (fitted on screen, 2026-12-20) wins
+const AIRFIELD_PART_STAND = Object.freeze({ standBack: 0.7, standAside: 0.25 });
+// a screen direction as a step in the view's own rows and columns (the view's col runs down-right, row down-left)
+const AIRFIELD_VIEW_STEPS = Object.freeze({ ne: [-1, 0], sw: [1, 0], se: [0, 1], nw: [0, -1] });
 
-// The stands of the parts-pack terminals standing at `entries` ([{ id, type, row, col }]): the same shape as
-// getAirfieldTerminalGates' (a tile's centre at the integer, so the lot's frame is shifted half a tile).
-function getAirfieldPartTerminalGates(entries, tuning = AIRFIELD_PART_STAND) {
+function getAirfieldPartPicture(rotation) {
+  return (4 - ((((Number(rotation) || 0) % 4) + 4) % 4)) % 4;
+}
+
+// A point of a size x size lot in the view's frame (rows/cols from the lot's top corner on screen) -> the lot's own
+// frame (rows/cols from its anchor tile's corner), at map rotation r (main.js isoToScreen); `dir` drops the shift.
+function airfieldViewToLot(vr, vc, size, rotation, dir = false) {
+  const n = dir ? 0 : size;
+  if (rotation === 1) return { dRow: n - vc, dCol: vr };
+  if (rotation === 2) return { dRow: n - vr, dCol: n - vc };
+  if (rotation === 3) return { dRow: vc, dCol: n - vr };
+  return { dRow: vr, dCol: vc };
+}
+
+// The stands of the parts-pack terminals standing at `entries` ([{ id, type, row, col }]), in the view at
+// `rotation`: the same shape as getAirfieldTerminalGates' (a tile's centre at the integer, so the lot's frame is
+// shifted half a tile), plus the screen `facing` a parked plane shows.
+function getAirfieldPartTerminalGates(entries, rotation = typeof mapRotation === 'number' ? mapRotation : 0, tuning = AIRFIELD_PART_STAND) {
+  const turn = (((Number(rotation) || 0) % 4) + 4) % 4;
   const out = [];
   (entries || []).forEach((entry) => {
     const terminal = AIRFIELD_PART_TERMINALS[entry.type];
     if (!terminal) return;
-    terminal.tips.forEach((tip, index) => out.push({
-      key: `mod:${entry.id}:${index}`,
-      terminalId: entry.id,
-      stand: { row: entry.row + tip.dRow - 0.5 + tuning.standBack, col: entry.col + tip.dCol - 0.5 + tuning.standAside },
-      heading: { dRow: -1, dCol: 0 },
-    }));
+    const picture = terminal.pictures[getAirfieldPartPicture(turn)];
+    const half = terminal.width / 2;
+    const tileW = terminal.width / (2 * terminal.size);   // a tile's half width in the picture
+    const tileH = tileW / 2;
+    const top = picture.height - 1 - half;                // the lot's top corner (the bottom corner is the picture's last row)
+    const [hr, hc] = AIRFIELD_VIEW_STEPS[picture.facing];
+    const [rr, rc] = [hc, -hr];                           // the plane's right, on screen
+    const heading = airfieldViewToLot(hr, hc, terminal.size, turn, true);
+    const [back, aside] = picture.stand || [tuning.standBack, tuning.standAside];
+    // (numbered along the lot, the same way in every view, so a gate keeps its place when the map turns)
+    picture.tips.map(([x, y]) => {
+      const u = (x - half) / tileW;
+      const v = (y - top) / tileH;
+      const vr = (v - u) / 2 - hr * back + rr * aside;
+      const vc = (u + v) / 2 - hc * back + rc * aside;
+      return airfieldViewToLot(vr, vc, terminal.size, turn);
+    }).sort((a, b) => a.dCol - b.dCol).forEach((lot, index) => {
+      out.push({
+        key: `mod:${entry.id}:${index}`,
+        terminalId: entry.id,
+        stand: { row: entry.row + lot.dRow - 0.5, col: entry.col + lot.dCol - 0.5 },
+        heading: { dRow: heading.dRow + 0, dCol: heading.dCol + 0 },
+        facing: picture.facing,
+      });
+    });
   });
   return out;
 }
+
+// 控制塔: more daily flights on the airfield (the best tower built counts)
+const AIRFIELD_TOWER_BONUS = Object.freeze({ airport_tower_small: 2, airport_tower_large: 3 });
 
 function getAirfieldTowerBonus(countOf) {
   return Math.max(0, ...Object.entries(AIRFIELD_TOWER_BONUS).map(([type, bonus]) => (countOf(type) > 0 ? bonus : 0)));
@@ -298,6 +348,6 @@ function airfieldTilesStillLaid(tileKeys) {
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
-    AIRFIELD_TRAFFIC, AIRFIELD_PART_TERMINALS, getAirfieldPartTerminalGates, getAirfieldTowerBonus, findAirfieldRunways, analyseAirfield, planAirfieldVisit, pickAirfieldGateKey, getAirfieldGateCap, getAirfieldMaxDaily,
+    AIRFIELD_TRAFFIC, AIRFIELD_PART_TERMINALS, getAirfieldPartTerminalGates, getAirfieldPartPicture, airfieldViewToLot, getAirfieldTowerBonus, findAirfieldRunways, analyseAirfield, planAirfieldVisit, pickAirfieldGateKey, getAirfieldGateCap, getAirfieldMaxDaily,
   };
 }

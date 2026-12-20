@@ -758,6 +758,8 @@ function buildAirfieldRoute(entry, gateKey, random = Math.random) {
     taxiInDistance: distanceTo('gate'),
     taxiOutDistance: distanceTo('takeoffStart'),
     tiles: plan.tiles,
+    // the way a plane shows at the stand (the parts-pack terminals: each view its own)
+    facing: entry.analysis.gates.find((gate) => gate.key === gateKey)?.facing ?? null,
   };
 }
 
@@ -941,7 +943,7 @@ function updateAircraftEvent(scene, event, scaledDelta, runwayBusy, severeWeathe
   }
 
   if (event.phase === 'parked') {
-    const facing = getAircraftGateFacingDirection(event.route.gateKey, event.direction);
+    const facing = event.route.facing || getAircraftGateFacingDirection(event.route.gateKey, event.direction);
     setAircraftVisual(scene, event, event.lastLogical, 0, facing);
     event.dwellMs -= scaledDelta;
     // Ready to leave, but either another aircraft is still using the runway

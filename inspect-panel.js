@@ -425,7 +425,14 @@ function showInspectPanel(scene, row, col, pointer = null) {
       html += buildContainerPortInspectHtml(`${inspectRecord.anchorRow}:${inspectRecord.anchorCol}`);
     }
     // 航班 (airport-routes.js): the routes, their daily flights and the night curfew
-    if ((bData.type === 'airport' || bData.type === 'airport_terminal') && typeof buildAirportInspectHtml === 'function') html += buildAirportInspectHtml();
+    const airportPart = typeof AIRPORT_PART_TYPES !== 'undefined' && !!AIRPORT_PART_TYPES[bData.type];
+    if ((bData.type === 'airport' || bData.type === 'airport_terminal' || bData.type === 'airport_terminal_small'
+      || bData.type === 'airport_terminal_medium' || bData.type === 'airport_tower_small' || bData.type === 'airport_tower_large')
+      && typeof buildAirportInspectHtml === 'function') html += buildAirportInspectHtml();
+    // 機場規劃區 (airport-estate.js): its level, its phases and what the next level needs
+    if (airportPart && typeof isAirportEstateTile === 'function' && isAirportEstateTile(inspectRecord.anchorRow, inspectRecord.anchorCol)) {
+      html += buildAirportEstateInspectHtml();
+    }
     // 郵輪碼頭 (cruise-terminal.js): the month's calls, the passengers and how they get into town
     if (bData.type === 'cruise_terminal' && typeof buildCruiseTerminalInspectHtml === 'function') {
       html += buildCruiseTerminalInspectHtml(`${inspectRecord.anchorRow}:${inspectRecord.anchorCol}`);

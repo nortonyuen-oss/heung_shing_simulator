@@ -2100,6 +2100,7 @@ function isNewToolHandledByToolsModule(tool) {
     || tool === 'ferry-pier'
     || tool === 'ferry-route'
     || tool === 'promenade'
+    || tool === 'airfield-estate'
     || (typeof AIRFIELD !== 'undefined' && AIRFIELD.toolKinds[tool])
     || tool === 'undersea-tunnel'
     || tool === 'metro-station'
@@ -2118,6 +2119,7 @@ function getSelectedPlacementFootprint() {
   if (selectedTool === 'tree') return { footprintCols: 1, footprintRows: 1 };
   if (selectedTool === 'promenade') return { footprintCols: 1, footprintRows: 1 };
   if (typeof AIRFIELD !== 'undefined' && AIRFIELD.toolKinds[selectedTool]) return { footprintCols: 1, footprintRows: 1 };
+  if (selectedTool === 'airfield-estate') return { footprintCols: 12, footprintRows: 12 };
   if (selectedTool === 'undersea-tunnel') return { footprintCols: 1, footprintRows: 1 };
   if (selectedTool === 'house') {
     const config = HOUSE_MODEL_SETS[selectedHouseSet] ?? HOUSE_MODEL_SETS.house;

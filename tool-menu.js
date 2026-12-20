@@ -444,6 +444,7 @@ function getToolCategoryForTool(tool) {
     || tool === 'airport-car-park'
     || tool === 'airport-terminal-small'
     || tool === 'airport-terminal-medium'
+    || tool === 'airfield-estate'
     || tool === 'airfield-runway'
     || tool === 'airfield-taxiway'
     || tool === 'airfield-apron'

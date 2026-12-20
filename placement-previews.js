@@ -150,6 +150,11 @@ function updateBuildingPlacementGuide(scene, pointer) {
   }
 
   const { footprintCols, footprintRows } = footprint;
+  // 機場規劃區: the first level, and the land the 二跑 / 三跑 expansions will take outlined (airport-estate.js)
+  if (selectedTool === 'airfield-estate' && typeof drawAirportEstatePlacementPreview === 'function') {
+    drawAirportEstatePlacementPreview(scene, tile.row, tile.col);
+    return;
+  }
   // 海底隧道: dragged from shore to shore (drawUnderseaTunnelDragPreview); before the drag, the
   // tile it would start from, green on land at sea level
   if (selectedTool === 'undersea-tunnel') {

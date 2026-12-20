@@ -121,6 +121,8 @@ function handleNewTool(scene, tile) {
   if (selectedTool === 'ferry-pier') return placeFerryPier(scene, row, col);
   // 海濱步道, a tile at a time (a drag lays a run of it): promenade.js
   if (selectedTool === 'promenade') return typeof placePromenade === 'function' && placePromenade(scene, row, col);
+  // 機場規劃區: the whole airport planned on a 12x12 site, built a phase a month (airport-estate.js)
+  if (selectedTool === 'airfield-estate') return typeof placeAirportEstate === 'function' && placeAirportEstate(scene, row, col);
   // 模組機場: a runway, taxiway or apron tile at a time (airfield.js)
   if (typeof AIRFIELD !== 'undefined' && AIRFIELD.toolKinds[selectedTool]) return placeAirfield(scene, row, col, AIRFIELD.toolKinds[selectedTool]);
   if (selectedTool === 'ferry-route') {
@@ -468,8 +470,9 @@ function getInfraPlacementLock(buildingType) {
   return SPECIAL_BUILDING_UNLOCKS[buildingType] ? getSpecialBuildingUnlockState(buildingType) : { unlocked: true };
 }
 
-function getInfraPlacementQuote(row, col, buildingType, buildingModel) {
-  const lock = getInfraPlacementLock(buildingType);
+function getInfraPlacementQuote(row, col, buildingType, buildingModel, options = {}) {
+  // (a 機場規劃區 raises its parts itself, the level paid for: airport-estate.js)
+  const lock = options.estate ? { unlocked: true } : getInfraPlacementLock(buildingType);
   if (!lock.unlocked) return { ok: false, reason: describeSpecialBuildingLockReason(lock) };
   if (!buildingModel) return { ok: false, reason: t('mobile.blocked') };
   let { footprintCols, footprintRows } = buildingModel;
@@ -500,17 +503,17 @@ function getInfraPlacementQuote(row, col, buildingType, buildingModel) {
   return { ok: !reason, reason, cost: INFRA_COSTS[buildingType], footprintCols, footprintRows };
 }
 
-function placeInfraBuilding(scene, row, col, buildingType, placementModel = null) {
+function placeInfraBuilding(scene, row, col, buildingType, placementModel = null, options = {}) {
   if (!isInsideMap(row, col)) return false;
   const buildingModel = placementModel || selectInfraPlacementModel(buildingType);
-  const quote = getInfraPlacementQuote(row, col, buildingType, buildingModel);
+  const quote = getInfraPlacementQuote(row, col, buildingType, buildingModel, options);
   if (!quote.ok) {
-    if (quote.reason && typeof showToast === 'function') showToast(quote.reason, 'warning');
+    if (quote.reason && !options.estate && typeof showToast === 'function') showToast(quote.reason, 'warning');
     return false;
   }
   const { footprintCols, footprintRows } = quote;
   const marine = typeof isTyphoonShelterBuildingType === 'function' && isTyphoonShelterBuildingType(buildingType);
-  const cost = INFRA_COSTS[buildingType];
+  const cost = options.estate ? 0 : INFRA_COSTS[buildingType];
   if (!spendBudget(cost)) {
     showToast(t('toast.notEnoughFunds'), 'warning');
     return false;

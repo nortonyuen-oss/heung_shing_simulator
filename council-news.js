@@ -170,6 +170,13 @@ function getResolutionCanonicalFacts(resolutionId, outcome, extra = {}) {
       ? [`${title}獲立法會通過，新機場正式解鎖，可以 $150,000 興建 12×12 機場。`, '政府將展開選址及工程準備，預計帶動旅遊、物流及高端商業。']
       : [`${title} has been approved and the new airport is unlocked: a 12x12 airport can now be built for $150,000.`, 'Site selection and engineering preparation begin, with tourism, logistics and high-end business expected to follow.'];
   }
+  // 二跑 / 三跑 (airport-estate.js)
+  if (resolutionId === 'airportSecondRunwayProject' || resolutionId === 'airportThirdRunwayProject') {
+    const third = resolutionId === 'airportThirdRunwayProject';
+    return zh
+      ? [`${title}獲立法會通過，機場規劃區將向跑道外擴建，加建第${third ? '三' : '二'}條跑道。`, third ? '工程包括第二座波浪頂客運大樓同大型控制塔，下個月起分期動工。' : '工程包括三座客運大樓同新停機坪，下個月起分期動工。']
+      : [`${title} has been approved: the planned airport widens beyond its runways for a ${third ? 'third' : 'second'} runway.`, third ? 'A second wave-roof terminal and the large control tower follow, built in phases from next month.' : 'Three terminals and a new apron follow, built in phases from next month.'];
+  }
   if (resolutionId === 'metroRailwayFunding') {
     const grant = `$${Number(extra.grant || extra.cost || 0).toLocaleString()}`;
     return zh

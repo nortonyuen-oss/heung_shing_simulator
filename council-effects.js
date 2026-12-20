@@ -212,7 +212,7 @@ function getCouncilResolutionReadiness(resolutionId, salt = '') {
 function resolveCouncilResolutionOutcome(resolutionId) {
   const definition = getCouncilResolutionDefinition(resolutionId);
   if (!definition) return null;
-  if (definition.unlockBuildingType) {
+  if (definition.unlockBuildingType || definition.projectApproval) {
     return { outcome: 'success', readiness: 1, refundCost: 0, modifiers: {} };
   }
   // 地下鐵路撥款 / 輕便鐵路撥款: the money the city paid goes to the transport company, for the metro

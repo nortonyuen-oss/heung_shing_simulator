@@ -57,6 +57,11 @@ function getCouncilMotionAvailability(itemType, itemId, motion) {
     if (definition.requiresTransportCompany && !(typeof isTransportExpansionActive === 'function' && isTransportExpansionActive())) {
       return { available: false, reason: 'needsTransportCompany' };
     }
+    // 二跑 / 三跑: the planned airport built to the level before (airport-estate.js)
+    if (definition.requiresAirportLevel && !(typeof getAirportEstateLevelReached === 'function'
+      && getAirportEstateLevelReached() >= definition.requiresAirportLevel)) {
+      return { available: false, reason: 'needsAirportLevel', level: definition.requiresAirportLevel };
+    }
     if (definition.unlockPopulation && city.population < definition.unlockPopulation) {
       return { available: false, reason: 'population', threshold: definition.unlockPopulation, current: city.population };
     }

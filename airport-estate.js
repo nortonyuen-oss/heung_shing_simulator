@@ -396,6 +396,26 @@ function pickLegacyAirportEstateSite(lots, tileOk, size = AIRPORT_ESTATE_COLS) {
 
 const LEGACY_AIRPORT_TYPES = Object.freeze(['airport', 'airport_terminal', 'airport_runway']);
 
+// The old airport's pictures once it has gone, unless a building still standing draws from them: the
+// browser holds only what the city shows (a phone's memory - memory-budget.js) and fetches them again for
+// a later city that has an old airport. The desktop app loads its fixed art once and keeps it.
+function releaseLegacyAirportTextures(scene, records) {
+  if (globalThis.HEUNG_SHING_CONFIG?.platform !== 'web' || !scene?.textures || !Array.isArray(records)) return [];
+  const keyOf = (record) => {
+    if (!record) return '';
+    const sprite = record.spriteKey || (typeof deriveFallbackSpriteKey === 'function' ? deriveFallbackSpriteKey(record) : '');
+    return typeof getSpriteBuildingTextureKey === 'function' ? getSpriteBuildingTextureKey(sprite) : sprite;
+  };
+  const inUse = new Set(Object.values(typeof buildingData !== 'undefined' && buildingData ? buildingData : {}).map(keyOf));
+  const released = [];
+  new Set(records.map(keyOf)).forEach((key) => {
+    if (!key || inUse.has(key) || !scene.textures.exists(key)) return;
+    scene.textures.remove(key);
+    released.push(key);
+  });
+  return released;
+}
+
 function convertLegacyAirportToEstate(scene = typeof activeScene !== 'undefined' ? activeScene : null) {
   if (!scene || typeof buildingData === 'undefined' || !buildingData || getAirportEstate()) return false;
   const lots = [];
@@ -412,8 +432,10 @@ function convertLegacyAirportToEstate(scene = typeof activeScene !== 'undefined'
   // the routes as they were (with no airport between the old going and the new laid, they would be cut to nothing)
   const routes = city.airportRoutes ? JSON.parse(JSON.stringify(city.airportRoutes)) : null;
   // the old buildings go (no refund: the new airport is free), then the first level is laid in full
+  const oldRecords = lots.map((lot) => buildingData[`${lot.row}:${lot.col}`]).filter(Boolean);
   lots.forEach((lot) => { if (typeof removeBuilding === 'function') removeBuilding(scene, lot.row, lot.col); delete buildingData[`${lot.row}:${lot.col}`]; });
   if (typeof invalidateBuildingCountCache === 'function') invalidateBuildingCountCache();
+  releaseLegacyAirportTextures(scene, oldRecords);
   city.airportEstate = { row: site.row, col: site.col, level: 1, slot: 0, lastBuildMonth: -1, blocked: 0 };
   const def = AIRPORT_ESTATE_LEVELS[0];
   while (getAirportEstate().slot < def.slots.length) buildNextAirportEstateSlot(scene);

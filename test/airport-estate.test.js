@@ -204,3 +204,24 @@ test('a saved old airport becomes the first level where a 12x12 site covers its 
   // nowhere: the old airport stays
   assert.equal(site([{ row: 20, col: 30, rows: 6, cols: 6 }], () => false), null);
 });
+
+test('in the browser the old airport lets go of its picture once converted, unless a building still draws from it', () => {
+  const run = (platform, standing) => {
+    const context = vm.createContext({ console });
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'constants.js'), 'utf8'), context);
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'airport-estate.js'), 'utf8'), context);
+    const held = new Set(['airport_12x12', 'bank_tower_3x3']);
+    context.HEUNG_SHING_CONFIG = { platform };
+    context.buildingData = standing;
+    // (building-placement.js: sprite key to the texture it draws from; the old footprints share the 12x12 art)
+    context.getSpriteBuildingTextureKey = (key) => (/^airport_(12x12|8x8_legacy|6x6_legacy)$/.test(key) ? 'airport_12x12' : key);
+    const scene = { textures: { exists: (key) => held.has(key), remove: (key) => held.delete(key) } };
+    const released = vm.runInContext('releaseLegacyAirportTextures', context)(scene, [{ type: 'airport', spriteKey: 'airport_6x6_legacy' }]);
+    return { released: [...released], held: [...held].sort() };
+  };
+  assert.deepEqual(run('web', { '3:3': { type: 'bank', spriteKey: 'bank_tower_3x3' } }), { released: ['airport_12x12'], held: ['bank_tower_3x3'] });
+  // another old airport still standing (no 12x12 site round it) keeps the shared picture
+  assert.deepEqual(run('web', { '40:40': { type: 'airport', spriteKey: 'airport_8x8_legacy' } }).released, []);
+  // the desktop app keeps its fixed art loaded
+  assert.deepEqual(run('electron', {}).released, []);
+});

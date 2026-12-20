@@ -8,7 +8,7 @@ function refreshBuildingRotationArtSprites(scene) {
     const type = record?.type;
     if (!SPECIAL_BUILDING_ROTATION_MODELS[type] || !Object.keys(SPECIAL_BUILDING_ROTATION_MODELS[type]).length) return;
     const plain = SPECIAL_BUILDING_MODELS[type];
-    const model = getSpecialBuildingRotationModel(type, rotation) ?? plain;
+    const model = getSpecialBuildingRotationModel(type, rotation + (Number(record.artTurn) || 0)) ?? plain;
     if (!model || model.spriteKey === record.spriteKey) return;
     const textureKey = getFixedBuildingTextureKey(model);
     const sprite = scene?.buildingSprites?.get(id);

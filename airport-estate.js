@@ -1,63 +1,73 @@
 'use strict';
 
 // 機場規劃區 (Norton, 2026-12-20: 「整個 12x12 嘅機場預設模型，然後整 3 個 level 嘅擴充，好似公共屋村嘅做法」;
-// 地盤越擴越大，立法會通過二跑、三跑先擴). The housing estates' way (housing-estates.js) for the airport:
+// 地盤越擴越大，立法會通過二跑、三跑先擴; then 「參考香港機場再佈局」). The housing estates' way
+// (housing-estates.js) for the airport:
 // - the player marks the site once (a 12 x 12 lot), paid in one sum;
-// - the whole airport is planned: runway, taxiways, apron, terminals and the parts round them;
+// - the whole airport is planned: runways, taxiways, aprons, terminals and the parts round them;
 // - it is built a phase at a time (分期), one slot a month;
-// - each level after the first is a council resolution (二跑 / 三跑) and widens the site 8 or 10 rows to the
-//   +row side (the way the runways stack: each new runway beyond the last, its own terminals and apron between).
-// The plan is fixed in the map's own frame: row 0 the terminals' landside, the runways toward +row.
+// - each level after the first is a council resolution (二跑 / 三跑) and widens the site to the -row side.
+// Laid out after 赤鱲角: the runways run parallel along the site, the terminals stand BETWEEN them with an
+// apron on each runway's side (T1's north concourses face the second runway, T2 sits between the centre and the
+// third, the way 三跑 was built north of the old airport), the landside (car park, fire station, fuel) at the east
+// (+col) end. The plan is fixed in the map's own frame; rows count from the first level's top, so the
+// expansions' rows are negative. A terminal with `turn` 2 faces -row (its art turned a half turn round).
 // The tiles go into the modular airfield (airfield.js) and the parts are the parts pack's buildings
 // (constants.js AIRPORT_PART_TYPES), so the aircraft (airfield-traffic.js) and the economy see one airfield.
 
 const AIRPORT_ESTATE_COLS = 12;
 const AIRPORT_ESTATE_LINK_ROW = '..T...T...T.';
+const AIRPORT_ESTATE_FULL = (kind) => kind.repeat(AIRPORT_ESTATE_COLS);
 const AIRPORT_ESTATE_LEVELS = Object.freeze([
+  // 第一期: the south runway, T1 (the wave roof) with its apron on the runway side, the landside to the east
   Object.freeze({
-    rows: 12,
+    top: 0,
+    bottom: 12,
     cost: 150000,
     resolution: null,
     slots: Object.freeze([
-      Object.freeze({ tiles: Object.freeze([[9, 'RRRRRRRRRRRR']]) }),
-      Object.freeze({ tiles: Object.freeze([[7, 'TTTTTTTTTTTT'], [8, AIRPORT_ESTATE_LINK_ROW]]) }),
-      Object.freeze({ tiles: Object.freeze([[6, 'AAAAAAAAAAAA']]) }),
+      Object.freeze({ tiles: Object.freeze([[9, AIRPORT_ESTATE_FULL('R')]]) }),
+      Object.freeze({ tiles: Object.freeze([[7, AIRPORT_ESTATE_FULL('T')], [8, AIRPORT_ESTATE_LINK_ROW]]) }),
+      Object.freeze({ tiles: Object.freeze([[6, AIRPORT_ESTATE_FULL('A')]]) }),
       Object.freeze({ buildings: Object.freeze([['airport_terminal_medium', 0, 0]]) }),
-      Object.freeze({ buildings: Object.freeze([['airport_tower_small', 0, 10], ['airport_radar', 0, 11]]) }),
-      Object.freeze({ buildings: Object.freeze([['airport_fire_station', 0, 6], ['airport_fuel_farm', 0, 8]]) }),
-      Object.freeze({ buildings: Object.freeze([['airport_light_mast', 3, 11], ['airport_light_mast', 5, 10]]) }),
+      Object.freeze({ buildings: Object.freeze([['airport_car_park', 0, 9]]) }),
+      Object.freeze({ buildings: Object.freeze([['airport_tower_small', 3, 9], ['airport_radar', 3, 11]]) }),
+      Object.freeze({ buildings: Object.freeze([['airport_fire_station', 0, 6], ['airport_fuel_farm', 2, 6]]) }),
+      Object.freeze({ buildings: Object.freeze([['airport_light_mast', 4, 6], ['airport_light_mast', 5, 8], ['airport_light_mast', 5, 11]]) }),
     ]),
   }),
-  // 二跑: a second runway beyond the first, three small terminals (one in the first level's spare corner)
+  // 二跑: the second runway to the north and T1's north concourses facing it across their own apron
   Object.freeze({
-    rows: 20,
+    top: -8,
+    bottom: 12,
     cost: 90000,
     resolution: 'airportSecondRunwayProject',
     slots: Object.freeze([
-      Object.freeze({ tiles: Object.freeze([[19, 'RRRRRRRRRRRR']]) }),
-      Object.freeze({ tiles: Object.freeze([[17, 'TTTTTTTTTTTT'], [18, AIRPORT_ESTATE_LINK_ROW]]) }),
-      Object.freeze({ tiles: Object.freeze([[16, 'AAAAAAAAAAAA']]) }),
-      Object.freeze({ buildings: Object.freeze([['airport_terminal_small', 12, 0]]) }),
-      Object.freeze({ buildings: Object.freeze([['airport_terminal_small', 12, 4]]) }),
-      Object.freeze({ buildings: Object.freeze([['airport_terminal_small', 2, 6]]) }),
-      Object.freeze({ buildings: Object.freeze([['airport_car_park', 12, 8], ['airport_radar', 12, 11]]) }),
-      Object.freeze({ buildings: Object.freeze([['airport_light_mast', 10, 3], ['airport_light_mast', 10, 8], ['airport_light_mast', 15, 10]]) }),
+      Object.freeze({ tiles: Object.freeze([[-8, AIRPORT_ESTATE_FULL('R')]]) }),
+      Object.freeze({ tiles: Object.freeze([[-6, AIRPORT_ESTATE_FULL('T')], [-7, AIRPORT_ESTATE_LINK_ROW]]) }),
+      Object.freeze({ tiles: Object.freeze([[-5, AIRPORT_ESTATE_FULL('A')]]) }),
+      Object.freeze({ buildings: Object.freeze([['airport_terminal_small', -4, 0, 2]]) }),
+      Object.freeze({ buildings: Object.freeze([['airport_terminal_small', -4, 4, 2]]) }),
+      Object.freeze({ buildings: Object.freeze([['airport_terminal_small', -4, 8, 2]]) }),
     ]),
   }),
-  // 三跑: a third runway, a second wave-roof terminal and the large tower
+  // 三跑: the third runway north again; T2 between the centre runway and it (its wave roof facing the centre
+  // runway, a concourse facing the third), the large tower in the middle of the field
   Object.freeze({
-    rows: 30,
+    top: -20,
+    bottom: 12,
     cost: 120000,
     resolution: 'airportThirdRunwayProject',
     slots: Object.freeze([
-      Object.freeze({ tiles: Object.freeze([[29, 'RRRRRRRRRRRR']]) }),
-      Object.freeze({ tiles: Object.freeze([[27, 'TTTTTTTTTTTT'], [28, AIRPORT_ESTATE_LINK_ROW]]) }),
-      Object.freeze({ tiles: Object.freeze([[26, 'AAAAAAAAAAAA']]) }),
-      Object.freeze({ buildings: Object.freeze([['airport_terminal_medium', 20, 0]]) }),
-      Object.freeze({ buildings: Object.freeze([['airport_tower_large', 20, 10], ['airport_radar', 22, 10]]) }),
-      Object.freeze({ buildings: Object.freeze([['airport_car_park', 20, 6]]) }),
-      Object.freeze({ buildings: Object.freeze([['airport_fire_station', 23, 6], ['airport_fuel_farm', 23, 8]]) }),
-      Object.freeze({ buildings: Object.freeze([['airport_light_mast', 25, 8], ['airport_light_mast', 25, 11]]) }),
+      Object.freeze({ tiles: Object.freeze([[-20, AIRPORT_ESTATE_FULL('R')]]) }),
+      Object.freeze({ tiles: Object.freeze([[-18, AIRPORT_ESTATE_FULL('T')], [-19, AIRPORT_ESTATE_LINK_ROW]]) }),
+      Object.freeze({ tiles: Object.freeze([[-10, AIRPORT_ESTATE_FULL('T')], [-9, AIRPORT_ESTATE_LINK_ROW]]) }),
+      Object.freeze({ tiles: Object.freeze([[-11, AIRPORT_ESTATE_FULL('A')], [-17, '......AAAAAA']]) }),
+      Object.freeze({ buildings: Object.freeze([['airport_terminal_medium', -17, 0]]) }),
+      Object.freeze({ buildings: Object.freeze([['airport_terminal_small', -16, 6, 2]]) }),
+      Object.freeze({ buildings: Object.freeze([['airport_tower_large', -16, 10], ['airport_radar', -14, 10]]) }),
+      Object.freeze({ buildings: Object.freeze([['airport_fire_station', -13, 10], ['airport_light_mast', -14, 11]]) }),
+      Object.freeze({ buildings: Object.freeze([['airport_light_mast', -12, 6], ['airport_light_mast', -12, 8]]) }),
     ]),
   }),
 ]);
@@ -72,7 +82,7 @@ function airportEstatePartSize(type) {
 function getAirportEstateSlotItems(slot) {
   const tiles = [];
   (slot.tiles || []).forEach(([row, line]) => [...line].forEach((kind, col) => { if (kind !== '.') tiles.push({ row, col, kind }); }));
-  const buildings = (slot.buildings || []).map(([type, row, col]) => ({ type, row, col, size: airportEstatePartSize(type) }));
+  const buildings = (slot.buildings || []).map(([type, row, col, turn = 0]) => ({ type, row, col, turn, size: airportEstatePartSize(type) }));
   return { tiles, buildings };
 }
 
@@ -80,15 +90,26 @@ function getAirportEstateSlotItems(slot) {
 function getAirportEstateLevelLand(level) {
   const def = AIRPORT_ESTATE_LEVELS[level - 1];
   if (!def) return [];
-  const from = level > 1 ? AIRPORT_ESTATE_LEVELS[level - 2].rows : 0;
+  const prev = level > 1 ? AIRPORT_ESTATE_LEVELS[level - 2] : null;
+  const isOld = (row) => !!prev && row >= prev.top && row < prev.bottom;
   const out = [];
-  for (let row = from; row < def.rows; row++) for (let col = 0; col < AIRPORT_ESTATE_COLS; col++) out.push({ row, col });
-  // and any building of the level that stands on the older land (二跑's terminal in the first level's corner)
+  for (let row = def.top; row < def.bottom; row++) {
+    if (isOld(row)) continue;
+    for (let col = 0; col < AIRPORT_ESTATE_COLS; col++) out.push({ row, col });
+  }
+  // and any building of the level that stands on the older land
   def.slots.forEach((slot) => getAirportEstateSlotItems(slot).buildings.forEach((b) => {
-    if (b.row >= from) return;
-    for (let r = 0; r < b.size; r++) for (let c = 0; c < b.size; c++) out.push({ row: b.row + r, col: b.col + c });
+    for (let r = 0; r < b.size; r++) {
+      if (!isOld(b.row + r)) continue;
+      for (let c = 0; c < b.size; c++) out.push({ row: b.row + r, col: b.col + c });
+    }
   }));
   return out;
+}
+
+function getAirportEstateLevelRows(level) {
+  const def = AIRPORT_ESTATE_LEVELS[level - 1];
+  return def ? def.bottom - def.top : 0;
 }
 
 // What a level comes to: runways, gates, terminals.
@@ -102,7 +123,7 @@ function summarizeAirportEstateLevel(level) {
       if (b.type === 'airport_terminal_small') { gates += 2; terminals += 1; }
     });
   }));
-  return { runways, gates, terminals, rows: AIRPORT_ESTATE_LEVELS[level - 1]?.rows ?? 0, cols: AIRPORT_ESTATE_COLS };
+  return { runways, gates, terminals, rows: getAirportEstateLevelRows(level), cols: AIRPORT_ESTATE_COLS };
 }
 
 // ── the estate in the city ───────────────────────────────────────────────────────────────────────────
@@ -230,7 +251,7 @@ function buildNextAirportEstateSlot(scene = typeof activeScene !== 'undefined' ?
   buildings.forEach((b) => {
     const row = estate.row + b.row; const col = estate.col + b.col;
     for (let r = 0; r < b.size; r++) for (let c = 0; c < b.size; c++) prepareAirportEstateTile(scene, row + r, col + c);
-    placeInfraBuilding(scene, row, col, b.type, null, { estate: true });
+    placeInfraBuilding(scene, row, col, b.type, null, { estate: true, artTurn: b.turn });
   });
   estate.slot += 1;
   estate.lastBuildMonth = airportEstateMonth();
@@ -252,7 +273,7 @@ function growAirportEstate(scene = typeof activeScene !== 'undefined' ? activeSc
   if (blocked.length) {
     if (estate.blockedNoticeMonth !== month && typeof showToast === 'function') {
       estate.blockedNoticeMonth = month;
-      showToast(airportEstateUiT('airportEstate.expansionBlocked', '機場擴建地盤有 {count} 格被佔用：清走機場 +行方向嗰邊嘅建築同路先可以擴建。', { count: blocked.length }), 'warning');
+      showToast(airportEstateUiT('airportEstate.expansionBlocked', '機場擴建地盤有 {count} 格被佔用：清走擴建地盤（擺放時嘅黃框）入面嘅建築同路先可以擴建。', { count: blocked.length }), 'warning');
     }
     return false;
   }
@@ -270,8 +291,8 @@ function growAirportEstate(scene = typeof activeScene !== 'undefined' ? activeSc
 function isAirportEstateTile(row, col) {
   const estate = getAirportEstate();
   if (!estate) return false;
-  const rows = AIRPORT_ESTATE_LEVELS[estate.level - 1].rows;
-  return row >= estate.row && row < estate.row + rows && col >= estate.col && col < estate.col + AIRPORT_ESTATE_COLS;
+  const def = AIRPORT_ESTATE_LEVELS[estate.level - 1];
+  return row >= estate.row + def.top && row < estate.row + def.bottom && col >= estate.col && col < estate.col + AIRPORT_ESTATE_COLS;
 }
 
 function buildAirportEstateInspectHtml() {
@@ -281,7 +302,7 @@ function buildAirportEstateInspectHtml() {
   const done = isAirportEstateComplete(estate);
   const sum = summarizeAirportEstateLevel(estate.level);
   const lines = [
-    airportEstateUiT('airportEstate.inspect.level', '機場規劃：第 {level} 期（{rows}×{cols}）', { level: estate.level, rows: def.rows, cols: AIRPORT_ESTATE_COLS }),
+    airportEstateUiT('airportEstate.inspect.level', '機場規劃：第 {level} 期（{rows}×{cols}）', { level: estate.level, rows: getAirportEstateLevelRows(estate.level), cols: AIRPORT_ESTATE_COLS }),
     airportEstateUiT('airportEstate.inspect.plan', '{runways} 條跑道，{terminals} 座客運大樓，{gates} 個閘口', sum),
     done
       ? airportEstateUiT('airportEstate.inspect.done', '本期已經落成')
@@ -305,13 +326,13 @@ function buildAirportEstateInspectHtml() {
 function drawAirportEstatePlacementPreview(scene, row, col) {
   if (typeof drawFootprintGuide !== 'function') return;
   const ok = !whyNotAirportEstate(row, col);
-  drawFootprintGuide(scene, row, col, AIRPORT_ESTATE_COLS, AIRPORT_ESTATE_LEVELS[0].rows, ok);
+  drawFootprintGuide(scene, row, col, AIRPORT_ESTATE_COLS, getAirportEstateLevelRows(1), ok);
   const g = scene.buildingGuideGraphic;
   if (!g || typeof getTileFaceVertices !== 'function') return;
-  const last = AIRPORT_ESTATE_LEVELS[AIRPORT_ESTATE_LEVELS.length - 1].rows;
   g.lineStyle(2, 0xffd166, 0.75);
-  [AIRPORT_ESTATE_LEVELS[1].rows, last].forEach((rows) => {
-    const vertices = [[row, col], [row, col + AIRPORT_ESTATE_COLS - 1], [row + rows - 1, col], [row + rows - 1, col + AIRPORT_ESTATE_COLS - 1]]
+  AIRPORT_ESTATE_LEVELS.slice(1).forEach(({ top, bottom }) => {
+    const r0 = row + top; const r1 = row + bottom - 1;
+    const vertices = [[r0, col], [r0, col + AIRPORT_ESTATE_COLS - 1], [r1, col], [r1, col + AIRPORT_ESTATE_COLS - 1]]
       .flatMap(([r, c]) => getTileFaceVertices(r, c, scene.offsetX, scene.offsetY, TILE_WIDTH / 2, TILE_HEIGHT / 2));
     let north = vertices[0]; let east = vertices[0]; let south = vertices[0]; let west = vertices[0];
     vertices.forEach((pt) => {
@@ -327,7 +348,7 @@ function drawAirportEstatePlacementPreview(scene, row, col) {
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
-    AIRPORT_ESTATE_COLS, AIRPORT_ESTATE_LEVELS, getAirportEstateSlotItems, getAirportEstateLevelLand,
+    AIRPORT_ESTATE_COLS, AIRPORT_ESTATE_LEVELS, getAirportEstateSlotItems, getAirportEstateLevelLand, getAirportEstateLevelRows,
     summarizeAirportEstateLevel, normalizeAirportEstate,
   };
 }

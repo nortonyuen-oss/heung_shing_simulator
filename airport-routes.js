@@ -318,7 +318,8 @@ function airportTerminalTouchesApron(row, col, size, kindAt = typeof getAirfield
 // Why a parts-pack terminal (airfield-traffic.js AIRFIELD_PART_TERMINALS) cannot go on (row, col), or '' when it
 // can: on the airfield only, its own apron's edge (the lot's +row side, where the planes back out) touching an
 // apron or taxiway tile.
-function whyNotAirfieldPartTerminal(row, col, type, kindAt = typeof getAirfieldKind === 'function' ? getAirfieldKind : () => null) {
+function whyNotAirfieldPartTerminal(row, col, type, kindAt, artTurn = 0) {
+  if (typeof kindAt !== 'function') kindAt = typeof getAirfieldKind === 'function' ? getAirfieldKind : () => null;
   const size = typeof AIRFIELD_PART_TERMINALS !== 'undefined' ? AIRFIELD_PART_TERMINALS[type]?.size : 0;
   if (!size) return '';
   if (!(typeof isAirfieldUnlocked === 'function' && isAirfieldUnlocked())) {
@@ -326,7 +327,8 @@ function whyNotAirfieldPartTerminal(row, col, type, kindAt = typeof getAirfieldK
   }
   let touches = false;
   for (let i = 0; i < size; i++) {
-    const kind = kindAt(row + size, col + i);
+    // (its apron side is +row, or -row on a lot turned round)
+    const kind = (Number(artTurn) || 0) % 4 === 2 ? kindAt(row - 1, col + size - 1 - i) : kindAt(row + size, col + i);
     if (kind === 'A' || kind === 'T') touches = true;
   }
   if (!touches) return airportUiT('airport.partTerminal.apronSide', '客運大樓自帶停機坪嗰一邊要貼住停機坪或者滑行道格（飛機由嗰邊出入）。');

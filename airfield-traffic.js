@@ -77,14 +77,20 @@ function getAirfieldPartTerminalGates(entries, rotation = typeof mapRotation ===
   (entries || []).forEach((entry) => {
     const terminal = AIRFIELD_PART_TERMINALS[entry.type];
     if (!terminal) return;
-    const picture = terminal.pictures[getAirfieldPartPicture(turn)];
+    // a terminal turned a half turn on its lot (apron to -row): read as the view turned with it, then
+    // turned back into the map's frame
+    const flip = ((Number(entry.record?.artTurn) || 0) % 4) === 2;
+    const artView = (turn + (flip ? 2 : 0)) % 4;
+    const n = terminal.size;
+    const picture = terminal.pictures[getAirfieldPartPicture(artView)];
     const half = terminal.width / 2;
     const tileW = terminal.width / (2 * terminal.size);   // a tile's half width in the picture
     const tileH = tileW / 2;
     const top = picture.height - 1 - half;                // the lot's top corner (the bottom corner is the picture's last row)
     const [hr, hc] = AIRFIELD_VIEW_STEPS[picture.facing];
     const [rr, rc] = [hc, -hr];                           // the plane's right, on screen
-    const heading = airfieldViewToLot(hr, hc, terminal.size, turn, true);
+    const ownHeading = airfieldViewToLot(hr, hc, terminal.size, artView, true);
+    const heading = flip ? { dRow: -ownHeading.dRow, dCol: -ownHeading.dCol } : ownHeading;
     const [back, aside] = picture.stand || [tuning.standBack, tuning.standAside];
     // (numbered along the lot, the same way in every view, so a gate keeps its place when the map turns)
     picture.tips.map(([x, y]) => {
@@ -92,7 +98,8 @@ function getAirfieldPartTerminalGates(entries, rotation = typeof mapRotation ===
       const v = (y - top) / tileH;
       const vr = (v - u) / 2 - hr * back + rr * aside;
       const vc = (u + v) / 2 - hc * back + rc * aside;
-      return airfieldViewToLot(vr, vc, terminal.size, turn);
+      const own = airfieldViewToLot(vr, vc, terminal.size, artView);
+      return flip ? { dRow: n - own.dRow, dCol: n - own.dCol } : own;
     }).sort((a, b) => a.dCol - b.dCol).forEach((lot, index) => {
       out.push({
         key: `mod:${entry.id}:${index}`,
@@ -100,6 +107,7 @@ function getAirfieldPartTerminalGates(entries, rotation = typeof mapRotation ===
         stand: { row: entry.row + lot.dRow - 0.5, col: entry.col + lot.dCol - 0.5 },
         heading: { dRow: heading.dRow + 0, dCol: heading.dCol + 0 },
         facing: picture.facing,
+        span: { row: entry.row, col: entry.col, size: n },
       });
     });
   });
@@ -172,8 +180,13 @@ function analyseAirfield(kindAt, terminalGates, keys) {
   const gates = [];
   (terminalGates || []).forEach((gate) => {
     for (let step = 0.5; step <= AIRFIELD_TRAFFIC.maxLeadIn; step += 0.5) {
-      const row = Math.round(gate.stand.row - gate.heading.dRow * step);
-      const col = Math.round(gate.stand.col - gate.heading.dCol * step);
+      // (a stand drawn just past its terminal's end finds its way in from the apron in front of the terminal)
+      const span = gate.span;
+      const clamp = (value, lo, hi) => Math.min(hi, Math.max(lo, value));
+      let row = Math.round(gate.stand.row - gate.heading.dRow * step);
+      let col = Math.round(gate.stand.col - gate.heading.dCol * step);
+      if (span && gate.heading.dCol === 0) col = clamp(col, span.col, span.col + span.size - 1);
+      if (span && gate.heading.dRow === 0) row = clamp(row, span.row, span.row + span.size - 1);
       if (!isAirfieldTaxiKind(kindAt(row, col))) continue;
       if (parent.has(airfieldTrafficKey(row, col))) gates.push({ ...gate, entry: { row, col } });
       return;

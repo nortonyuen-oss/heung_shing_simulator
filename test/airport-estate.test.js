@@ -11,7 +11,7 @@ function loadEstate() {
   const context = vm.createContext({ console });
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'constants.js'), 'utf8'), context);
   vm.runInContext(`${fs.readFileSync(path.join(ROOT, 'airport-estate.js'), 'utf8')}
-    globalThis.__estate = { AIRPORT_ESTATE_COLS, AIRPORT_ESTATE_LEVELS, getAirportEstateSlotItems, getAirportEstateLevelLand, summarizeAirportEstateLevel, normalizeAirportEstate };`, context);
+    globalThis.__estate = { AIRPORT_ESTATE_COLS, AIRPORT_ESTATE_LEVELS, getAirportEstateSlotItems, getAirportEstateLevelLand, getAirportEstateLevelRows, summarizeAirportEstateLevel, normalizeAirportEstate };`, context);
   return context.__estate;
 }
 
@@ -28,29 +28,30 @@ function layout(estate, level) {
 
 test('each level of the planned airport fits its site, nothing overlapping', () => {
   const estate = loadEstate();
-  assert.equal(JSON.stringify(estate.AIRPORT_ESTATE_LEVELS.map((l) => l.rows)), '[12,20,30]');
+  assert.equal(JSON.stringify([1, 2, 3].map((level) => estate.getAirportEstateLevelRows(level))), '[12,20,32]');
   for (let level = 1; level <= 3; level++) {
     const { tiles, buildings } = layout(estate, level);
-    const rows = estate.AIRPORT_ESTATE_LEVELS[level - 1].rows;
+    const { top, bottom } = estate.AIRPORT_ESTATE_LEVELS[level - 1];
+    const inside = (row) => row >= top && row < bottom;
     const taken = new Map(Object.keys(tiles).map((k) => [k, 'tile']));
     buildings.forEach((b) => {
       for (let r = 0; r < b.size; r++) for (let c = 0; c < b.size; c++) {
         const key = `${b.row + r}:${b.col + c}`;
-        assert.ok(b.row + r < rows && b.col + c < estate.AIRPORT_ESTATE_COLS, `${b.type} inside the level ${level} site`);
+        assert.ok(inside(b.row + r) && b.col + c >= 0 && b.col + c < estate.AIRPORT_ESTATE_COLS, `${b.type} inside the level ${level} site`);
         assert.ok(!taken.has(key), `${b.type} at ${key} overlaps ${taken.get(key)} (level ${level})`);
         taken.set(key, b.type);
       }
     });
-    Object.keys(tiles).forEach((k) => assert.ok(Number(k.split(':')[0]) < rows));
+    Object.keys(tiles).forEach((k) => assert.ok(inside(Number(k.split(':')[0]))));
   }
 });
 
 test('every terminal of every level gets its planes: its stands reach a runway', () => {
   const estate = loadEstate();
-  const expected = [{ runways: 1, gates: 3 }, { runways: 2, gates: 9 }, { runways: 3, gates: 12 }];
+  const expected = [{ runways: 1, gates: 3 }, { runways: 2, gates: 9 }, { runways: 3, gates: 14 }];
   for (let level = 1; level <= 3; level++) {
     const { tiles, buildings } = layout(estate, level);
-    const entries = buildings.filter((b) => AIRFIELD_PART_TERMINALS[b.type]).map((b) => ({ id: `${b.row}:${b.col}`, type: b.type, row: b.row, col: b.col }));
+    const entries = buildings.filter((b) => AIRFIELD_PART_TERMINALS[b.type]).map((b) => ({ id: `${b.row}:${b.col}`, type: b.type, row: b.row, col: b.col, record: { artTurn: b.turn } }));
     for (let rotation = 0; rotation < 4; rotation++) {
       const gates = getAirfieldPartTerminalGates(entries, rotation);
       const analysis = analyseAirfield((r, c) => tiles[`${r}:${c}`] || null, gates, Object.keys(tiles));
@@ -64,17 +65,46 @@ test('every terminal of every level gets its planes: its stands reach a runway',
   // what the routes may fly: 2 + 2 a runway + a flight for two gates, and the tower's lift
   const count = (level) => (type) => layout(estate, level).buildings.filter((b) => b.type === type).length;
   assert.deepEqual([1, 2, 3].map((level) => getAirfieldMaxDaily(expected[level - 1].runways, expected[level - 1].gates) + getAirfieldTowerBonus(count(level))),
-    [2 + 2 + 1 + 2, 2 + 4 + 4 + 2, Math.min(18, 2 + 6 + 6) + 3]);
+    [7, 12, getAirfieldMaxDaily(3, 14) + 3]);
 });
 
 test('a level widens the site: its land is the new rows and any spot it builds on the old', () => {
   const estate = loadEstate();
   assert.equal(estate.getAirportEstateLevelLand(1).length, 144);
   const second = estate.getAirportEstateLevelLand(2);
-  assert.ok(second.some((t) => t.row === 2 && t.col === 6), 'the corner terminal on the first level land');
-  assert.equal(second.filter((t) => t.row >= 12).length, 8 * 12);
+  assert.equal(second.length, 8 * 12);
+  assert.ok(second.every((t) => t.row >= -8 && t.row < 0), 'the second level widens the site to the north');
+  const third = estate.getAirportEstateLevelLand(3);
+  assert.equal(third.length, 12 * 12);
+  assert.ok(third.every((t) => t.row >= -20 && t.row < -8));
   assert.equal(estate.normalizeAirportEstate({ row: 3, col: 4, level: 9, slot: 99 }).level, 3);
   assert.equal(estate.normalizeAirportEstate(null), null);
+});
+
+// 赤鱲角's way: the terminals between the runways, an apron on each runway's side
+test('the planned airport follows Chek Lap Kok: terminals between parallel runways, the expansions to the north', () => {
+  const estate = loadEstate();
+  const { tiles, buildings } = layout(estate, 3);
+  const runwayRows = [...new Set(Object.entries(tiles).filter(([, k]) => k === 'R').map(([key]) => Number(key.split(':')[0])))].sort((a, b) => a - b);
+  assert.deepEqual(runwayRows, [-20, -8, 9]);
+  const terminals = buildings.filter((b) => AIRFIELD_PART_TERMINALS[b.type]);
+  terminals.forEach((b) => {
+    const between = runwayRows.some((r, i) => i < runwayRows.length - 1 && b.row > r && b.row + b.size - 1 < runwayRows[i + 1]);
+    assert.ok(between, `${b.type} at ${b.row}:${b.col} between two runways`);
+    // its apron's edge is on paving on the side it faces
+    const edge = b.turn === 2 ? b.row - 1 : b.row + b.size;
+    assert.ok([...Array(b.size).keys()].some((i) => ['A', 'T'].includes(tiles[`${edge}:${b.col + i}`])), `${b.type} at ${b.row}:${b.col} faces its apron`);
+  });
+  assert.ok(terminals.some((b) => b.turn === 2) && terminals.some((b) => !b.turn), 'concourses face both ways');
+  // a terminal turned round: its planes nose in toward +row
+  const turned = terminals.find((b) => b.turn === 2);
+  for (let rotation = 0; rotation < 4; rotation++) {
+    getAirfieldPartTerminalGates([{ id: 't', type: turned.type, row: turned.row, col: turned.col, record: { artTurn: 2 } }], rotation)
+      .forEach((g) => {
+        assert.equal(g.heading.dRow, 1);
+        assert.ok(g.stand.row < turned.row + turned.size / 2, 'the stand on the apron side');
+      });
+  }
 });
 
 test('the second and third runway are council projects that need the level before', () => {

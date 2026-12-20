@@ -490,7 +490,7 @@ function getInfraPlacementQuote(row, col, buildingType, buildingModel, options =
   } else if (typeof AIRFIELD_PART_TERMINALS !== 'undefined' && AIRFIELD_PART_TERMINALS[buildingType]
       && typeof whyNotAirfieldPartTerminal === 'function') {
     // 機場配套's terminals: their apron's edge on the airfield's paving (airport-routes.js)
-    reason = whyNotAirfieldPartTerminal(row, col, buildingType) || '';
+    reason = whyNotAirfieldPartTerminal(row, col, buildingType, undefined, options.artTurn) || '';
   } else if (buildingType === 'airport_terminal' && typeof whyNotAirportTerminal === 'function') {
     // 機場客運大樓: beside the airport only, at the end of its terminal line (airport-routes.js)
     reason = whyNotAirportTerminal(row, col) || '';
@@ -554,6 +554,8 @@ function placeInfraBuilding(scene, row, col, buildingType, placementModel = null
     offsetY: opts.offsetY,
     anchorMode: opts.anchorMode,
   };
+  // a building turned on its lot (機場規劃區's north-facing terminals): its art drawn a half turn round
+  if (options.artTurn) buildingData[id].artTurn = ((Math.round(Number(options.artTurn)) % 4) + 4) % 4;
 
   if (buildingType === 'power_plant_coal' || buildingType === 'power_plant_solar' || buildingType === 'power_plant_nuclear') {
     powerSources.add(id);

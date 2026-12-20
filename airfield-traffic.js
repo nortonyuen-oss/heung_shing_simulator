@@ -273,6 +273,20 @@ function planAirfieldVisit(analysis, gateKey, random = Math.random) {
   };
 }
 
+// Whether two visits' ways cross: a tile both use (their tiles from planAirfieldVisit - the taxi and apron
+// tiles and the runway's). A shared runway, a shared taxiway or apron, a runway one crosses: one at a time.
+const airfieldRouteTileSets = new WeakMap();
+function airfieldRoutesConflict(tilesA, tilesB) {
+  if (!tilesA || !tilesB) return true;
+  const setOf = (tiles) => {
+    let set = airfieldRouteTileSets.get(tiles);
+    if (!set) { set = new Set(tiles); airfieldRouteTileSets.set(tiles, set); }
+    return set;
+  };
+  const [small, big] = tilesA.length <= tilesB.length ? [tilesA, setOf(tilesB)] : [tilesB, setOf(tilesA)];
+  return small.some((key) => big.has(key));
+}
+
 // Of the free gates, the one deepest along its heading (farthest from the paving it comes in by).
 function pickAirfieldGateKey(entry, freeKeys) {
   const depth = (key) => {
@@ -361,6 +375,6 @@ function airfieldTilesStillLaid(tileKeys) {
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
-    AIRFIELD_TRAFFIC, AIRFIELD_PART_TERMINALS, getAirfieldPartTerminalGates, getAirfieldPartPicture, airfieldViewToLot, getAirfieldTowerBonus, findAirfieldRunways, analyseAirfield, planAirfieldVisit, pickAirfieldGateKey, getAirfieldGateCap, getAirfieldMaxDaily,
+    AIRFIELD_TRAFFIC, AIRFIELD_PART_TERMINALS, getAirfieldPartTerminalGates, getAirfieldPartPicture, airfieldViewToLot, getAirfieldTowerBonus, findAirfieldRunways, analyseAirfield, planAirfieldVisit, airfieldRoutesConflict, pickAirfieldGateKey, getAirfieldGateCap, getAirfieldMaxDaily,
   };
 }

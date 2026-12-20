@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const ROOT = path.join(__dirname, '..');
-const { AIRFIELD_PART_TERMINALS, getAirfieldPartTerminalGates, analyseAirfield, planAirfieldVisit, getAirfieldMaxDaily, getAirfieldTowerBonus } = require('../airfield-traffic.js');
+const { AIRFIELD_PART_TERMINALS, getAirfieldPartTerminalGates, analyseAirfield, planAirfieldVisit, airfieldRoutesConflict, getAirfieldMaxDaily, getAirfieldTowerBonus } = require('../airfield-traffic.js');
 
 function loadEstate() {
   const context = vm.createContext({ console });
@@ -119,6 +119,39 @@ test('the planned airport terminals share out its runways: T1 the south, the con
     analysis.gates.forEach((gate) => { byTerminal[gate.terminalId] = runwayRow(gate); });
     assert.deepEqual(byTerminal, { '0:0': 9, '-4:0': -8, '-4:4': -8, '-4:8': -8, '-17:0': -8, '-16:6': -20 }, `rotation ${rotation}`);
   }
+});
+
+// 避讓: planes whose ways share a tile take turns; the planned airport's three areas never wait on each other
+test('planes on a shared taxiway or runway take turns; the planned airport keeps its three runways apart', () => {
+  assert.equal(airfieldRoutesConflict(['1:1', '1:2'], ['1:2', '5:5']), true);
+  assert.equal(airfieldRoutesConflict(['1:1'], ['2:2']), false);
+  assert.equal(airfieldRoutesConflict(null, ['2:2']), true);
+  const estate = loadEstate();
+  const { tiles, buildings } = layout(estate, 3);
+  const entries = buildings.filter((b) => AIRFIELD_PART_TERMINALS[b.type]).map((b) => ({ id: `${b.row}:${b.col}`, type: b.type, row: b.row, col: b.col, record: { artTurn: b.turn } }));
+  const analysis = analyseAirfield((r, c) => tiles[`${r}:${c}`] || null, getAirfieldPartTerminalGates(entries, 0), Object.keys(tiles));
+  const route = (terminal) => planAirfieldVisit(analysis, analysis.gates.find((g) => g.terminalId === terminal).key, () => 0.5).tiles;
+  assert.equal(airfieldRoutesConflict(route('0:0'), route('-4:0')), false, 'T1 south and its north concourse: two runways, no shared taxiway');
+  assert.equal(airfieldRoutesConflict(route('0:0'), route('-16:6')), false);
+  assert.equal(airfieldRoutesConflict(route('-4:0'), route('-16:6')), false);
+  assert.equal(airfieldRoutesConflict(route('-4:0'), route('-17:0')), true, 'the north concourses and T2 share the centre runway');
+});
+
+// two runways fed by one taxiway: their planes take turns on it
+test('two runways sharing one taxiway: their visits conflict', () => {
+  const t = {};
+  for (let c = 0; c < 8; c++) { t[`0:${c}`] = 'R'; t[`4:${c}`] = 'R'; t[`2:${c}`] = 'T'; }
+  t['1:1'] = 'T'; t['3:6'] = 'T';
+  for (let c = 0; c < 4; c++) t[`2:${c + 10}`] = 'A';
+  t['2:8'] = 'T'; t['2:9'] = 'T';
+  const gates = [
+    { key: 'g0', terminalId: 'x', stand: { row: 2, col: 12 }, heading: { dRow: 0, dCol: 1 } },
+  ];
+  const analysis = analyseAirfield((r, c) => t[`${r}:${c}`] || null, gates, Object.keys(t));
+  assert.equal(analysis.runways.length, 2);
+  const visit = planAirfieldVisit(analysis, 'g0', () => 0.5);
+  const other = { tiles: ['2:5', '2:6', '3:6', '4:0', '4:1'] };   // a plane from the other runway on the shared taxiway
+  assert.equal(airfieldRoutesConflict(visit.tiles, other.tiles), true);
 });
 
 test('the second and third runway are council projects that need the level before', () => {

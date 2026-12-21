@@ -1,5 +1,5 @@
 const I18N_STORAGE_KEY = 'citybuilder.language';
-let appVersion = '6.6.1';
+let appVersion = '6.6.2';
 let appReleaseTheme = '【光輝歲月】';
 const APP_RELEASE_THEMES = {"en":"【Glorious Years】","zhHant":"【光輝歲月】","zhTW":"【光輝歲月】","ja":"【光輝歳月】"};
 function localizedReleaseTheme() {

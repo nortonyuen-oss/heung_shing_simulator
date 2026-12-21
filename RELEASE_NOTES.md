@@ -1,3 +1,27 @@
+# Heung Shing Simulator v6.6.2 — 【光輝歲月】
+
+- 廣東話／台灣中文：【光輝歲月】
+- English: 【Glorious Years】
+- 日本語：【光輝歳月】
+
+## 新舊統一
+
+- **新舊樓宇睇落一致：後加嘅甲級寫字樓同彌敦道舊樓，光暗、暖度、細節同老化程度向第一批建築看齊；舊唐樓外牆有窗台流落嚟嘅水漬同污跡，寫字樓色調暖返啲。冇重畫任何一棟樓。**
+- 天橋舊咗：混凝土變灰，橋邊有雨水流落嚟嘅水漬，多咗伸縮縫、預製件接縫同修補過嘅斑塊；路面有補過嘅瀝青，標線磨蝕；橋墩腳污咗，天橋底地面有影，夜晚淡啲。懸索橋保持新淨。
+- 霓虹招牌更貼合唐樓：太高或太長嘅招牌會縮細掛上去（最細六成），鐘錶、夜總會、海鮮酒家同高身直招牌終於會出現；同一座樓嘅招牌唔會遮住另一個多過三成；金行、茶餐廳、電器音響唔會再成條街都係。
+
+**台灣中文：** 新舊建築看起來一致：後來加入的甲級辦公大樓與彌敦道舊樓，在光影、色溫、細節與老化程度上向第一批建築看齊；舊唐樓外牆有從窗台流下的水漬與污痕，辦公大樓色調暖一點。沒有重畫任何一棟樓。天橋變舊了：混凝土轉灰，橋邊有雨水流下的水漬，多了伸縮縫、預鑄構件接縫與修補過的斑塊；路面有補過的柏油，標線磨損；橋墩底部變髒，天橋下的地面有陰影，晚上淡一些。懸索橋維持新穎。霓虹招牌更貼合唐樓：太高或太長的招牌會縮小掛上去（最小六成），鐘錶、夜總會、海鮮酒家與高直招牌終於會出現；同一棟樓的招牌不會遮住另一塊超過三成；金行、茶餐廳、電器音響不會再整條街都是。
+
+**English:** New and old buildings share one look: the later Grade A offices and Nathan Road blocks take the first buildings' shadows, warm light, detail and wear. The old walk-ups' walls carry rain streaks and grime run down from every sill, and the offices stand in a warmer light. No building was redrawn. The flyover has aged: grey weathered concrete, water stains along the deck edge, joints and patched repairs, tar patches and worn paint on its road, grime at the piers' feet, and its shade on the ground below, fainter at night. The suspension bridge stays clean. Neon signs fit the walk-ups: a sign too tall or too long for its wall hangs smaller (down to 60%), so the clock shop, nightclub, seafood restaurant and tall blades finally appear. No sign hides more than 30% of another on the same block, and no goldsmith, cha chaan teng or electrical shop fills a whole street.
+
+**日本語:** 新旧の建物に統一感：後から加わったAクラスオフィスと彌敦道の旧ビルが、陰影・暖かい光・細部・経年感を最初の建物群に合わせました。古い唐樓の外壁には窓台から流れた雨染みと汚れ、オフィスは暖かみのある色調に。描き直した建物はありません。高架道路が古びた姿に：灰色に風化したコンクリート、橋の縁の雨染み、目地と補修跡、路面の補修アスファルトとかすれた区画線、橋脚の足元の汚れ。高架下の地面には影が落ち、夜は薄くなります。吊り橋はきれいなまま。ネオン看板が唐樓に合うように：壁に対して高すぎ・長すぎる看板は縮小して掲げ（最小60%）、時計店・ナイトクラブ・海鮮酒家・縦長の看板もようやく登場。同じ建物の看板が別の看板を3割以上隠すことはなく、金行・茶餐廳・電器店が通りを埋め尽くすこともなくなりました。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.6.1 — 【光輝歲月】
 
 - 廣東話／台灣中文：【光輝歲月】

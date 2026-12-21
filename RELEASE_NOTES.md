@@ -1,3 +1,30 @@
+# Heung Shing Simulator v6.6.1 — 【光輝歲月】
+
+- 廣東話／台灣中文：【光輝歲月】
+- English: 【Glorious Years】
+- 日本語：【光輝歳月】
+
+## 機場區
+
+- **機場改做機場區：好似劃公屋區咁拖出機場，佢自己排位。長嗰邊係跑道；最少 12×12 格一條跑道，深 20 格兩條，深 32 格三條。**
+- 跑道最長 36 格：12 格之後每長 4 格，每一期就多一座細客運大樓，每條航線每日多 1 班，最多 24 班。
+- 由機場拖出去就可以擴大：拖深加跑道、拖長加客運大樓；已經起好嘅唔會郁。
+- 唔使再等立法會：上一期起好、庫房夠錢，下一期就自己動工；三跑照樣可能超支。
+- 換個方向劃，機場區會成個轉 90°，客運大樓同空橋跟住轉。手機同平板都可以拖機場區。
+- 跑道、滑行道、停機坪同機場部件嘅逐格工具，而家只喺沙盒模式出現。舊存檔嘅機場原封不動，變成機場區。
+
+**台灣中文：** 機場改為機場區：像劃國宅區一樣拖出機場，它會自己排好位置。長的那一邊是跑道；至少 12×12 格一條跑道，深 20 格兩條，深 32 格三條。跑道最長 36 格：超過 12 格後每長 4 格，每一期就多一座小航廈，每條航線每天多 1 班，最多 24 班。從機場往外拖就能擴大：拖深加跑道、拉長加航廈；已經蓋好的不會移動。不用再等立法會：上一期完工、國庫夠錢，下一期就自動動工；三跑一樣可能超支。換個方向劃，機場區會整個轉 90°，航廈與空橋跟著轉。手機與平板也能拖出機場區。跑道、滑行道、停機坪與機場元件的逐格工具，現在只在沙盒模式出現。舊存檔的機場原封不動，變成機場區。
+
+**English:** The airport is a zone now: drag it out like a housing estate and it lays itself out. Its long side is the runways: at least 12x12 for one runway, 20 deep for two, 32 deep for three. Runways run up to 36 tiles long; past 12, every 4 tiles more add a small terminal to each level and one more flight a day on each route, up to 24. Drag again from the airport to grow it, deeper for another runway or longer for more terminals; nothing already built moves. No more waiting on the council: once a level is built and the treasury can pay, the next one starts by itself; the Third Runway can still overrun. A zone drawn the other way turns the whole plan a quarter, terminals and jet bridges with it. Phones and tablets can drag out the airport zone too. The tile tools for runway, taxiway and apron and the airport parts are in sandbox mode only now. Airports in saved cities stay where they are and become airport zones.
+
+**日本語:** 空港が「空港区域」に。公営団地のようにドラッグすると、空港が自動で配置されます。長辺が滑走路で、最低12×12で1本、奥行20マスで2本、32マスで3本。滑走路は最長36マス。12マスを超えて4マス延ばすごとに各期に小さなターミナルが1棟増え、各路線の1日の便数が1便増えます（最大24便）。空港からもう一度ドラッグすると拡張：奥行を広げて滑走路、長さを延ばしてターミナルを追加。建設済みの施設は動きません。議会の可決は不要に：前の期が完成し庫房に資金があれば、次の期が自動で着工。第3滑走路の予算超過はそのまま。向きを変えて引くと、空港区域の計画全体が90°回り、ターミナルとボーディングブリッジも一緒に回ります。スマートフォンとタブレットでもドラッグできます。滑走路・誘導路・エプロンのマス単位ツールと空港の部品はサンドボックス専用に。保存した都市の空港はそのまま空港区域になります。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.6.0 — 【光輝歲月】
 
 - 廣東話／台灣中文：【光輝歲月】

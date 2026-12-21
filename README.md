@@ -1,6 +1,6 @@
-# 香城模擬器 (Heung Shing Simulator) v6.6.0 — 【光輝歲月】
+# 香城模擬器 (Heung Shing Simulator) v6.6.1 — 【光輝歲月】
 
-香城模擬器 (Heung Shing Simulator) v6.6.0 — 【光輝歲月】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
+香城模擬器 (Heung Shing Simulator) v6.6.1 — 【光輝歲月】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
 
 Website and downloads: https://nortonyuen-oss.github.io/heung_shing_simulator/
 
@@ -10,11 +10,13 @@ post or reply. Website messages are tracked with the `website-feedback` issue la
 
 ![The Heung Shing skyline at night, zoomed out: dense lights, the airport and the harbour](docs/assets/gameplay/nightSkyline.webp)
 
-## New in v6.6.0 — 【光輝歲月】 / 【Glorious Years】
+## New in v6.6.1 — 【光輝歲月】 / 【Glorious Years】
 
 The old tong lau of the commercial zones are hung with neon signs, after photos of Nathan Road in the 1980s: from above the shop fronts up to the third floor, sticking out over the street or flat on the wall, the corner blocks the busiest, and past a back corner over the road behind, so a block shows them whichever way the map is turned. There are 18 signs - a pawnshop, a goldsmith, a Chinese restaurant, a guesthouse, karaoke, a nightclub, a cha chaan teng, a mahjong school and more - each block's own, seeded by its lot. They light with the street lamps; the shops' signs go dark between 11 pm and 1:30 am, while the hotels, guesthouses, karaoke, nightclub, sauna and mahjong school burn till dawn.
 
 Commercial UH towers need quality 0.75 now (was 0.78), and a commercial lot's scenery counts its city view as well as sea and hill views: parks nearby (more for each part of Victoria Park in reach), the trees around it, and the landmarks in sight, graded by how much of a sight each is - Ocean Park, the wetland park and the racecourse the most. The inspector says when Victoria Park is near.
+
+6.6.1 makes the airport a zone. Drag it out like a housing estate and it lays itself out: runways along its long side, one runway for a 12x12 zone, two at 20 tiles deep, three at 32. Runways run up to 36 tiles long; past 12, every 4 tiles more add a small terminal to each level and one more flight a day on each route, up to 24. Drag again from the airport to grow it, deeper for another runway or longer for more terminals, and nothing already built moves. The council no longer votes on the North and Third Runways: once a level is built and the treasury can pay, the next one starts by itself, and the Third Runway can still overrun. A zone drawn the other way turns the whole plan a quarter, terminals and jet bridges with it; phones and tablets can drag it out too. The tile tools for runway, taxiway and apron and the airport parts are in sandbox mode only now, and airports in saved cities stay where they are and become airport zones.
 
 ## New in v6.5.2 — 【衝上雲霄II】 / 【Triumph in the Skies II】
 

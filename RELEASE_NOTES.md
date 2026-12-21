@@ -1,3 +1,32 @@
+# Heung Shing Simulator v6.6.0 — 【光輝歲月】
+
+- 廣東話／台灣中文：【光輝歲月】
+- English: 【Glorious Years】
+- 日本語：【光輝歳月】
+
+## 霓虹招牌：八十年代彌敦道
+
+- **舊式唐樓掛滿霓虹招牌：參考八十年代彌敦道舊相，招牌由地舖頂一路掛到三樓，有伸出街、有貼住牆，轉角樓最熱鬧；18 款招牌，押、金行、酒樓、賓館、卡拉OK、夜總會、茶餐廳、麻雀館等等。**
+- 招牌跟街燈一齊着；夜深 11 點至凌晨 1 點半舖頭招牌陸續熄，酒店、賓館、卡拉OK、夜總會、桑拿、麻雀館着到天光。
+- 招牌跟住每座樓嘅地段揀，同一座樓唔會變；轉地圖方向，後面街嘅招牌會喺樓後角伸出嚟。
+
+## 商業區：UH 同景觀
+
+- **商業區高級（UH）門檻降低：品質 0.75 就夠（原本 0.78）。**
+- 商業區景觀計埋城市景觀：附近公園（維多利亞公園每多一部分再加）、樹木同地標（海洋公園、濕地公園、馬場最高）；查詢面板會話你附近有維多利亞公園。
+
+**台灣中文：** 舊式唐樓掛滿霓虹招牌：參考八〇年代彌敦道老照片，招牌從店面上方一路掛到四樓，有伸出街道的、有貼著牆的，轉角樓最熱鬧；18 款招牌，當鋪、銀樓、酒樓、賓館、卡拉OK、夜總會、茶餐廳、麻將館等等。招牌與路燈一起亮；深夜 11 點到凌晨 1 點半店家招牌陸續熄滅，飯店、賓館、卡拉OK、夜總會、三溫暖、麻將館亮到天亮。商業區高級（UH）門檻調低：品質 0.75 即可（原為 0.78）。商業區景觀加入城市景觀：附近公園（維多利亞公園每多一部分再加分）、樹木與地標（海洋公園、濕地公園、馬場最高）；查詢面板會顯示附近有維多利亞公園。
+
+**English:** Old tong lau hung with neon signs, after photos of 1980s Nathan Road: from above the shop front up to the third floor, sticking out over the street or flat on the wall, the corner blocks the busiest - 18 signs, among them a pawnshop, a goldsmith, a Chinese restaurant, a guesthouse, karaoke, a nightclub, a cha chaan teng and a mahjong school. They light with the street lamps; the shops' signs go dark between 11 pm and 1:30 am, while the hotels, guesthouses, karaoke, nightclub, sauna and mahjong school burn till dawn. Commercial UH towers now need quality 0.75 (was 0.78). A commercial lot's scenery counts its city view too: parks nearby (more for each part of Victoria Park), trees, and landmarks (Ocean Park, the wetland park and the racecourse the most); the inspector says when Victoria Park is near.
+
+**日本語:** 古い唐樓にネオン看板がずらり。1980年代の彌敦道の写真を参考に、店の上から4階（香港式の3階）まで、通りに突き出す看板と壁に沿う看板が並び、角の建物ほどにぎやか。質屋、金行、酒楼、ゲストハウス、カラオケ、ナイトクラブ、茶餐廳、麻雀館など18種類。看板は街灯と一緒に点灯。深夜23時〜1時半に店の看板が順に消え、ホテル、ゲストハウス、カラオケ、ナイトクラブ、サウナ、麻雀館は夜明けまで灯ります。商業区のUH（最上級）の条件を品質0.75に引き下げ（従来0.78）。商業区の景観に街の眺めも加算：近くの公園（ビクトリア・パークは区画が増えるほど加算）、樹木、ランドマーク（オーシャンパーク、湿地公園、競馬場が最大）。調査パネルに「近くにビクトリア・パーク」と表示。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.5.2 — 【衝上雲霄II】
 
 - 廣東話／台灣中文：【衝上雲霄II】

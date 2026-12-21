@@ -306,6 +306,7 @@ const SITE_FEATURE_LIST = {
 // ── Changelog ─────────────────────────────────────────────────────────────────
 const SITE_CHANGELOG = {
   "zh-HK": [
+    {"version": "v6.6.0", "date": "2026-12-21", "dateLabel": "2026年12月21日", "title": "光輝歲月", "items": ["舊式唐樓掛滿霓虹招牌：參考八十年代彌敦道舊相，招牌由地舖頂一路掛到三樓，有伸出街、有貼住牆，轉角樓最熱鬧；18 款招牌，押、金行、酒樓、賓館、卡拉OK、夜總會、茶餐廳、麻雀館等等。","招牌跟街燈一齊着；夜深 11 點至凌晨 1 點半舖頭招牌陸續熄，酒店、賓館、卡拉OK、夜總會、桑拿、麻雀館着到天光。","商業區高級（UH）門檻降低：品質 0.75 就夠（原本 0.78）。","商業區景觀計埋城市景觀：附近公園（維多利亞公園每多一部分再加）、樹木同地標（海洋公園、濕地公園、馬場最高）；查詢面板會話你附近有維多利亞公園。"]},
     {"version": "v6.5.2", "date": "2026-12-21", "dateLabel": "2026年12月21日", "title": "衝上雲霄II", "items": ["商業區新增 15 座彌敦道街景大廈：1×1 八座、2×2 六座、3×3 一座，有唐樓茶餐廳、押、金行、酒樓、賓館、卡拉OK、戲院、百貨公司、酒店同商場平台大廈。","夜晚用返原畫夜景：霓虹招牌、酒樓同酒店嘅窗、地舖都會着燈；夜深高層燈慢慢熄，街舖燈着成晚。","舊存檔嘅樓唔變；新樓喺商業區發展同重建時出現。"]},
     {"version": "v6.5.1", "date": "2026-12-20", "dateLabel": "2026年12月20日", "title": "衝上雲霄II", "items": ["商業區新增 23 棟甲級寫字樓：2×2 十二棟、3×3 六棟、4×4 五棟，玻璃幕牆、尖頂、裙樓同平台花園都有，地盤地磚一律灰色。","兩棟 3×4 嘅寫字樓擺喺 4×4 地盤，長邊貼後；地圖轉 90° 或者 270° 會換鏡像圖，角度企得正。","舊存檔嘅樓唔變；新樓喺商業區發展同重建時出現。", "修正網頁版（手機）轉地圖之後，機場客運大樓同配套建築仲係舊角度、飛機泊咗上航廈屋頂。"]},
     {"version": "v6.5.0", "date": "2026-12-20", "dateLabel": "2026年12月20日", "title": "衝上雲霄II", "items": ["舊機場無縫升級：讀舊存檔時，原有機場會原地變成機場規劃區第一期（南跑道、一號客運大樓同配套全部建成，免費），航線班次照舊，吸引力、收支同獎牌都同以前一樣；之後可以喺立法會推北跑道同三跑。舊式單座機場唔再提供興建。", "模組化機場（SimCity 2000 式）：跑道、滑行道、停機坪逐格鋪，自動拼接直、橫、十字同 T 字；客運大樓、控制塔、雷達、燈塔、消防局、油庫、停車場等機場部件，四個方向都有美術。", "機場規劃區：揀一塊 12×12 地盤，好似公共屋邨咁分期起，參考赤鱲角佈局。第一期南跑道，每條航線每日最多 10 班；立法會通過北跑道（二跑）升到 14 班，三跑升到 18 班。", "二跑同三跑各有門檻：機場每日航班、每日旅客、城市人口同商業樓宇數目；機場資料欄逐項顯示 ✓／✗。", "三跑會超支：冇廉政公署有七成機會，有廉政公署三成；超支由政府庫房埋單，香城討論區有帖，恥笑度上升。", "機場夜景：跑道邊燈、中線燈、入口燈、引進閃燈、滑行道燈、塔頂紅燈；客運大樓玻璃用冷白光連續發亮。", "飛機沿自己鋪嘅跑道降落、滑行、泊空橋同起飛；同一片停機坪唔同閘口可以同時滑行，跑道一次一架，後面跟車，唔會迎頭撞，等起飛嘅飛機先到先飛。", "地鐵路軌：地底已經有隧道嘅格唔可以再喺上面起地面或者高架路軌；地底模式下只起地底路軌，工具列多咗「地底模式」剔選格（預設開）。"]},
@@ -736,6 +737,7 @@ const SITE_CHANGELOG = {
 // title/items text.
 const SITE_CHANGELOG_TRANSLATIONS = {
   "zh-TW": {
+    "v6.6.0": {"title": "光輝歲月", "items": ["舊式唐樓掛滿霓虹招牌：參考八〇年代彌敦道老照片，招牌從店面上方一路掛到四樓，有伸出街道的、有貼著牆的，轉角樓最熱鬧；18 款招牌，當鋪、銀樓、酒樓、賓館、卡拉OK、夜總會、茶餐廳、麻將館等等。","招牌與路燈一起亮；深夜 11 點到凌晨 1 點半店家招牌陸續熄滅，飯店、賓館、卡拉OK、夜總會、三溫暖、麻將館亮到天亮。","商業區高級（UH）門檻調低：品質 0.75 即可（原為 0.78）。","商業區景觀加入城市景觀：附近公園（維多利亞公園每多一部分再加分）、樹木與地標（海洋公園、濕地公園、馬場最高）；查詢面板會顯示附近有維多利亞公園。"]},
     "v6.5.2": {"title": "衝上雲霄II", "items": ["商業區新增 15 棟彌敦道街景建築：1×1 八棟、2×2 六棟、3×3 一棟，有唐樓茶餐廳、當鋪、銀樓、酒樓、賓館、卡拉OK、戲院、百貨公司、飯店與商場平台大樓。","夜晚使用原畫夜景：霓虹招牌、酒樓與飯店的窗戶、一樓店面都會亮燈；夜深後高樓層的燈慢慢熄滅，街邊店面的燈整夜亮著。","舊存檔的建築不變；新建築會在商業區發展與重建時出現。"]},
     "v6.5.1": {"title": "衝上雲霄II", "items": ["商業區新增 23 棟甲級辦公大樓：2×2 十二棟、3×3 六棟、4×4 五棟，玻璃帷幕、尖頂、裙樓與平台花園都有，基地地磚一律灰色。","兩棟 3×4 的辦公大樓蓋在 4×4 基地上，長邊靠後；地圖旋轉 90° 或 270° 時改用鏡像圖，角度保持正確。","舊存檔的建築不變；新大樓會在商業區發展與重建時出現。", "修正網頁版（手機）旋轉地圖後，機場航廈與配套建築仍維持舊角度、飛機停到航廈屋頂上的問題。"]},
     "v6.5.0": {"title": "衝上雲霄II", "items": ["舊機場無縫升級：讀取舊存檔時，原有機場會原地變成機場規劃區第一期（南跑道、第一航廈與配套全部完工，免費），航線班次照舊，吸引力、收支與獎牌都和以前一樣；之後可以在立法會推動北跑道與三跑。舊式單座機場不再提供興建。", "模組化機場（SimCity 2000 式）：跑道、滑行道、停機坪逐格鋪設，自動拼接直、橫、十字與 T 字；航廈、塔臺、雷達、燈塔、消防局、油庫、停車場等機場元件，四個方向都有美術。", "機場規劃區：選一塊 12×12 基地，像國宅一樣分期興建，參考赤鱲角佈局。第一期南跑道，每條航線每日最多 10 班；立法會通過北跑道（二跑）升到 14 班，三跑升到 18 班。", "二跑與三跑各有門檻：機場每日航班、每日旅客、城市人口與商業大樓數量；機場資訊欄逐項顯示 ✓／✗。", "三跑會超支：沒有廉政公署有七成機會，有廉政公署則是三成；超支由政府庫房買單，香城討論區會有討論串，恥笑度上升。", "機場夜景：跑道邊燈、中線燈、入口燈、引進閃光燈、滑行道燈、塔頂紅燈；航廈玻璃以冷白光連續發亮。", "飛機沿自己鋪的跑道降落、滑行、停靠空橋與起飛；同一片停機坪不同登機門可以同時滑行，跑道一次一架，後方跟隨，不會迎面相撞，等待起飛的飛機先到先飛。", "地鐵軌道：地底已有隧道的格子不能再在上面蓋地面或高架軌道；地底模式下只能蓋地底軌道，工具列新增「地底模式」勾選框（預設開啟）。"]},
@@ -1159,6 +1161,7 @@ const SITE_CHANGELOG_TRANSLATIONS = {
     ] },
   },
   en: {
+    "v6.6.0": {"title": "Glorious Years", "items": ["Old tong lau hung with neon signs, after photos of 1980s Nathan Road: from above the shop front up to the third floor, sticking out over the street or flat on the wall, the corner blocks the busiest - 18 signs, among them a pawnshop, a goldsmith, a Chinese restaurant, a guesthouse, karaoke, a nightclub, a cha chaan teng and a mahjong school.","They light with the street lamps; the shops' signs go dark between 11 pm and 1:30 am, while the hotels, guesthouses, karaoke, nightclub, sauna and mahjong school burn till dawn.","Commercial UH towers now need quality 0.75 (was 0.78).","A commercial lot's scenery counts its city view too: parks nearby (more for each part of Victoria Park), trees, and landmarks (Ocean Park, the wetland park and the racecourse the most); the inspector says when Victoria Park is near."]},
     "v6.5.2": {"title": "Triumph in the Skies II", "items": ["15 Nathan Road buildings for commercial zones: eight 1x1, six 2x2 and one 3x3 - tong lau with a cha chaan teng, a pawnshop, a goldsmith, a Chinese restaurant, a guesthouse and a karaoke, a cinema, a department store, a hotel, and towers on a shopping podium.","At night they show their own painted night views: neon signs, lit restaurant and hotel windows and shop fronts; late at night the upper floors go dark while the street-level shops stay lit.","Buildings in saved cities stay as they are; the new ones come up as commercial zones grow and rebuild."]},
     "v6.5.1": {"title": "Triumph in the Skies II", "items": ["23 Grade A office towers for commercial zones: twelve 2x2, six 3x3 and five 4x4, with curtain walls, spires, podiums and podium gardens, all on grey paving.","Two of them are 3x4 towers on 4x4 lots, the long side at the back; turn the map 90° or 270° and they are drawn mirrored, so they still face the right way.","Buildings in saved cities stay as they are; the new towers come up as commercial zones grow and rebuild.", "Fixed in the browser version (phones): after a map turn the airport's terminal and other buildings kept their old view, and planes parked on the terminal's roof."]},
     "v6.5.0": {"title": "Triumph in the Skies II", "items": ["The old airport carries straight on: a saved city's airport becomes the planned airport's first level where it stands (the South Runway, Terminal 1 and its parts, built in full and free), with its routes, draw, running costs and medals as before; the North and Third Runways follow through the council. The one-building airport is no longer built.", "A modular airport, SimCity 2000 style: lay runway, taxiway and apron tile by tile and they join up straight, crossing and in a T; terminals, control towers, radar, a light mast, a fire station, a fuel farm and a car park, drawn for all four views.", "The planned airport: mark a 12x12 site and it builds in phases like a housing estate, laid out after Chek Lap Kok. The South Runway first, up to 10 flights a day on each route; the council passes the North Runway for 14 and the Third Runway for 18.", "The second and third runways each wait on the airport's daily flights and passengers, the population and the commercial buildings; the airport panel ticks each one off.", "The Third Runway overruns 7 times in 10 without the ICAC, 3 in 10 with it: the treasury pays, the city forum has its say and the city is laughed at.", "The airport at night: runway edge, centre, threshold and approach strobe lights, taxiway lights, red beacons on the towers, and terminal glass lit a steady cool white.", "Planes land, taxi, park at the jet bridges and take off on the runways you lay; several gates on one apron taxi at once, one plane a runway, following in line, never head on, departures first come first served.", "Metro track: no ground or elevated track over a tile with tunnel under it, and only tunnel while the underground view is on; a new 地底模式 (underground mode) tick box, on by default."]},
@@ -1582,6 +1585,7 @@ const SITE_CHANGELOG_TRANSLATIONS = {
     ] },
   },
   ja: {
+    "v6.6.0": {"title": "光輝歳月", "items": ["古い唐樓にネオン看板がずらり。1980年代の彌敦道の写真を参考に、店の上から4階（香港式の3階）まで、通りに突き出す看板と壁に沿う看板が並び、角の建物ほどにぎやか。質屋、金行、酒楼、ゲストハウス、カラオケ、ナイトクラブ、茶餐廳、麻雀館など18種類。","看板は街灯と一緒に点灯。深夜23時〜1時半に店の看板が順に消え、ホテル、ゲストハウス、カラオケ、ナイトクラブ、サウナ、麻雀館は夜明けまで灯ります。","商業区のUH（最上級）の条件を品質0.75に引き下げ（従来0.78）。","商業区の景観に街の眺めも加算：近くの公園（ビクトリア・パークは区画が増えるほど加算）、樹木、ランドマーク（オーシャンパーク、湿地公園、競馬場が最大）。調査パネルに「近くにビクトリア・パーク」と表示。"]},
     "v6.5.2": {"title": "衝上雲霄II", "items": ["商業区に彌敦道（ネイザン・ロード）の建物15棟を追加：1×1 が8棟、2×2 が6棟、3×3 が1棟。茶餐廳の入った唐樓、質屋、金行、酒楼、ゲストハウス、カラオケ、映画館、百貨店、ホテル、商業施設の上に建つタワーなど。","夜は描き下ろしの夜景で、ネオン看板、酒楼やホテルの窓、1階の店が灯ります。夜が更けると上の階の灯りが消え、通りの店は一晩中明るいまま。","保存した都市の建物はそのまま。新しい建物は商業区の発展や建て替えで現れます。"]},
     "v6.5.1": {"title": "衝上雲霄II", "items": ["商業区にAグレードのオフィスタワー23棟を追加：2×2 が12棟、3×3 が6棟、4×4 が5棟。カーテンウォール、尖塔、低層部、屋上庭園があり、敷地の舗装はグレーに統一。","うち2棟は 4×4 の敷地に建つ 3×4 のタワーで、長い辺が奥側。マップを90°・270°回すと鏡像の画像に切り替わり、向きが正しく保たれます。","保存した都市の建物はそのまま。新しいタワーは商業区の発展や建て替えで現れます。", "ブラウザー版（スマートフォン）でマップを回すと、空港のターミナルや付帯施設が元の向きのままで、飛行機がターミナルの屋根に駐機していた問題を修正。"]},
     "v6.5.0": {"title": "衝上雲霄II", "items": ["旧空港はそのまま移行：保存した都市の空港は、その場で空港計画区の第1期（南滑走路・第1ターミナルと付帯施設、すべて完成済み・無料）になり、路線・集客・収支・メダルは従来どおり。北滑走路と第3滑走路は議会で進められます。旧来の一体型空港は建設できなくなりました。", "モジュール式空港（SimCity 2000 風）：滑走路・誘導路・エプロンを1マスずつ敷くと、直線・交差・T字に自動でつながります。ターミナル、管制塔、レーダー、照明塔、消防署、燃料施設、駐車場など、4方向すべての絵があります。", "空港計画区：12×12 の敷地を選ぶと、公営団地のように段階的に建設されます（赤鱲角の配置を参考）。第1期は南滑走路で各路線1日最大10便、議会で北滑走路を可決すると14便、第3滑走路で18便。", "第2・第3滑走路には、空港の1日の便数と旅客数、人口、商業ビル数の条件があり、空港パネルに ✓／✗ で表示されます。", "第3滑走路は予算超過することがあります：廉政公署がなければ7割、あれば3割。超過分は政府庫房が負担し、香城掲示板で話題になり、嘲笑度が上がります。", "夜の空港：滑走路の灯火、進入灯のストロボ、誘導路灯、塔の赤い航空障害灯。ターミナルのガラスは途切れない寒色の白で光ります。", "飛行機は自分で敷いた滑走路に着陸し、誘導路を走り、ボーディングブリッジに着いて離陸します。同じエプロンの複数ゲートが同時に動き、滑走路は1機ずつ、正面衝突はなく、離陸待ちは先着順です。", "地下鉄の線路：地下にトンネルがあるマスの上には地上・高架の線路を敷けません。地下表示中は地下の線路のみ。ツールに「地下モード」チェック（既定でオン）を追加。"]},
@@ -2030,8 +2034,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城模擬器",
       title: "香城模擬器",
-      versionBadge: "v6.5.2 — 【衝上雲霄II】",
-      versionDesc: "6.5.2【衝上雲霄II】：SimCity 2000 式模組化機場，跑道、滑行道、停機坪逐格鋪，自動拼接；揀塊 12×12 地盤起機場規劃區，參考赤鱲角，南跑道、北跑道、三跑分期擴建，立法會要睇航班、旅客、人口同商業先肯通過；三跑隨時超支，冇廉署更大機會。仲有機場夜景燈光，飛機喺自己鋪嘅跑道升降、滑行、泊空橋，同一片停機坪幾架一齊郁；商業區多咗 23 棟甲級寫字樓，6.5.2 再加 15 座彌敦道街景大廈：唐樓、戲院、酒店，夜晚霓虹招牌着晒燈。",
+      versionBadge: "v6.6.0 — 【光輝歲月】",
+      versionDesc: "6.6.0【光輝歲月】：參考八十年代彌敦道，舊式唐樓掛滿霓虹招牌，由地舖頂掛到三樓，伸出街、貼住牆，轉角樓最熱鬧；招牌跟街燈一齊着，夜深舖頭招牌陸續熄，酒店、卡拉OK、夜總會着到天光。商業區 UH 門檻降到品質 0.75，景觀仲計埋附近公園、樹木同地標。",
       lede: "一款向 SimCity 2000 致敬、以香港城市生活為靈感嘅城市建設遊戲。起街道、規劃社區、經營自己嘅香城巴士公司、處理議會同天氣，再睇住一座有性格嘅香城慢慢成長。",
       freeLabel: "完全免費 · 瀏覽器 + macOS + Windows · 本機存檔",
       downloadBtn: "【免費下載】",
@@ -2144,8 +2148,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城模擬器",
       title: "香城模擬器",
-      versionBadge: "v6.5.2 — 【衝上雲霄II】",
-      versionDesc: "6.5.2【衝上雲霄II】：SimCity 2000 式模組化機場，跑道、滑行道、停機坪逐格鋪設，自動拼接；選一塊 12×12 基地興建機場規劃區，參考赤鱲角，南跑道、北跑道、三跑分期擴建，立法會要看航班、旅客、人口與商業才會通過；三跑隨時超支，沒有廉政公署機會更大。還有機場夜景燈光，飛機在自己鋪的跑道起降、滑行、停靠空橋，同一片停機坪多架同時移動；商業區新增 23 棟甲級辦公大樓，6.5.2 再加 15 棟彌敦道街景建築：唐樓、戲院、飯店，夜晚霓虹招牌全部亮燈。",
+      versionBadge: "v6.6.0 — 【光輝歲月】",
+      versionDesc: "6.6.0【光輝歲月】：參考八〇年代彌敦道，舊式唐樓掛滿霓虹招牌，從店面上方掛到四樓，伸出街道、貼著牆面，轉角樓最熱鬧；招牌與路燈一起亮，深夜店家招牌陸續熄滅，飯店、卡拉OK、夜總會亮到天亮。商業區 UH 門檻降到品質 0.75，景觀還會計入附近公園、樹木與地標。",
       lede: "一款向 SimCity 2000 致敬、以香港城市生活為靈感的城市建設遊戲。興建街道、規劃社區、經營自己的香城公車公司、處理議會與天氣，看著一座有個性的香城慢慢成長。",
       freeLabel: "完全免費 · 瀏覽器 + macOS + Windows · 本機存檔",
       downloadBtn: "【免費下載】",
@@ -2258,8 +2262,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "Heung Shing Simulator",
       title: "Heung Shing Simulator",
-      versionBadge: "v6.5.2 — 【Triumph in the Skies II】",
-      versionDesc: "6.5.2 【Triumph in the Skies II】: a modular airport, SimCity 2000 style - runway, taxiway and apron laid tile by tile and joined up; a planned airport on a 12x12 site after Chek Lap Kok, the South Runway, North Runway and Third Runway built in phases once the council sees the flights, passengers, population and commerce; and the Third Runway may well overrun, the more so without the ICAC. Plus the airport lit at night, and planes landing, taxiing, parking at the jet bridges and taking off on your own runways, several on one apron at once; commercial zones gain 23 Grade A office towers, and 6.5.2 adds 15 Nathan Road buildings - tong lau, a cinema, a hotel - their neon lit at night.",
+      versionBadge: "v6.6.0 — 【Glorious Years】",
+      versionDesc: "6.6.0 【Glorious Years】: 1980s Nathan Road - the old tong lau hung with neon signs from the shop fronts up to the third floor, sticking out over the street and flat on the walls, the corner blocks the busiest; they light with the street lamps, the shops' signs go dark late at night while the hotels, karaoke and nightclub burn till dawn. Commercial UH towers need quality 0.75 now, and a lot's scenery counts the parks, trees and landmarks nearby.",
       lede: "A city-building game inspired by Hong Kong life and made in tribute to SimCity 2000. Build streets, shape neighbourhoods, run your own Heung Shing Bus Company, navigate council politics and weather, then watch a city with real personality grow.",
       freeLabel: "Completely free · Browser + macOS + Windows · Local saves",
       downloadBtn: "【Free Download】",
@@ -2373,8 +2377,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城シミュレーター",
       title: "香城シミュレーター",
-      versionBadge: "v6.5.2 — 【衝上雲霄II】",
-      versionDesc: "6.5.2【衝上雲霄II】：SimCity 2000 風のモジュール式空港。滑走路・誘導路・エプロンを1マスずつ敷くと自動でつながります。12×12 の空港計画区は赤鱲角を参考に、南滑走路・北滑走路・第3滑走路と段階的に拡張（議会は便数・旅客・人口・商業を見て可決）。第3滑走路は予算超過しがちで、廉政公署がなければなおさら。夜の空港の灯火、自分で敷いた滑走路での離着陸・地上走行・ブリッジ駐機、同じエプロンで複数機が同時に動きます。商業区にはAグレードのオフィスタワー23棟、6.5.2 では彌敦道の建物15棟（唐樓、映画館、ホテル）を追加し、夜はネオンが灯ります。",
+      versionBadge: "v6.6.0 — 【光輝歳月】",
+      versionDesc: "6.6.0【光輝歳月】：1980年代の彌敦道をイメージ。古い唐樓に店の上から4階（香港式の3階）までネオン看板が並び、通りに突き出したり壁に沿ったり、角の建物ほどにぎやか。看板は街灯と一緒に灯り、深夜は店の看板が消えてもホテル、カラオケ、ナイトクラブは夜明けまで。商業区のUH条件は品質0.75に下がり、景観には近くの公園・樹木・ランドマークも加わります。",
       lede: "香港の都市生活から着想を得た、SimCity 2000へのオマージュとなる都市建設ゲーム。道路を築き、地区を計画し、自分だけの香城バス会社を経営し、議会や天候に向き合いながら、個性ある香城の成長を見守ります。",
       freeLabel: "完全無料 · ブラウザー + macOS + Windows · ローカルセーブ",
       downloadBtn: "【無料ダウンロード】",

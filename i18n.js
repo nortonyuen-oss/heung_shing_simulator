@@ -1,7 +1,7 @@
 const I18N_STORAGE_KEY = 'citybuilder.language';
-let appVersion = '6.5.2';
-let appReleaseTheme = '【衝上雲霄II】';
-const APP_RELEASE_THEMES = {"en":"【Triumph in the Skies II】","zhHant":"【衝上雲霄II】","zhTW":"【衝上雲霄II】","ja":"【衝上雲霄II】"};
+let appVersion = '6.6.0';
+let appReleaseTheme = '【光輝歲月】';
+const APP_RELEASE_THEMES = {"en":"【Glorious Years】","zhHant":"【光輝歲月】","zhTW":"【光輝歲月】","ja":"【光輝歳月】"};
 function localizedReleaseTheme() {
   if (currentLanguage === 'zhHant' && /^zh-(hk|mo)\b/i.test(navigator.language || '')) return appReleaseTheme;
   return APP_RELEASE_THEMES[currentLanguage] || appReleaseTheme;

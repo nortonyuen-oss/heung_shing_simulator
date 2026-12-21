@@ -1,6 +1,6 @@
-# 香城模擬器 (Heung Shing Simulator) v6.5.2 — 【衝上雲霄II】
+# 香城模擬器 (Heung Shing Simulator) v6.6.0 — 【光輝歲月】
 
-香城模擬器 (Heung Shing Simulator) v6.5.2 — 【衝上雲霄II】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
+香城模擬器 (Heung Shing Simulator) v6.6.0 — 【光輝歲月】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
 
 Website and downloads: https://nortonyuen-oss.github.io/heung_shing_simulator/
 
@@ -9,6 +9,12 @@ Read public posts and replies on the website; sign in to GitHub to confirm a new
 post or reply. Website messages are tracked with the `website-feedback` issue label.
 
 ![The Heung Shing skyline at night, zoomed out: dense lights, the airport and the harbour](docs/assets/gameplay/nightSkyline.webp)
+
+## New in v6.6.0 — 【光輝歲月】 / 【Glorious Years】
+
+The old tong lau of the commercial zones are hung with neon signs, after photos of Nathan Road in the 1980s: from above the shop fronts up to the third floor, sticking out over the street or flat on the wall, the corner blocks the busiest, and past a back corner over the road behind, so a block shows them whichever way the map is turned. There are 18 signs - a pawnshop, a goldsmith, a Chinese restaurant, a guesthouse, karaoke, a nightclub, a cha chaan teng, a mahjong school and more - each block's own, seeded by its lot. They light with the street lamps; the shops' signs go dark between 11 pm and 1:30 am, while the hotels, guesthouses, karaoke, nightclub, sauna and mahjong school burn till dawn.
+
+Commercial UH towers need quality 0.75 now (was 0.78), and a commercial lot's scenery counts its city view as well as sea and hill views: parks nearby (more for each part of Victoria Park in reach), the trees around it, and the landmarks in sight, graded by how much of a sight each is - Ocean Park, the wetland park and the racecourse the most. The inspector says when Victoria Park is near.
 
 ## New in v6.5.2 — 【衝上雲霄II】 / 【Triumph in the Skies II】
 

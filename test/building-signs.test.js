@@ -15,6 +15,13 @@ const pngSize = (file) => {
   return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
 };
 const ALL_ROADS = { left: true, right: true, backLeft: true, backRight: true };
+// world px a px of each walk-up's picture as the game draws it (at 20 m a tile a walk-up is some 12 m
+// wide, so its three floors are some 30 px): read off the game, 2026-12-21
+const WALK_UP_K = {
+  'commercialBuilding1-06-L': 0.1887, 'commercialBuilding1-07-L': 0.1638, 'commercialBuilding1-08-L': 0.2439,
+  'commercialBuilding1-09-M': 0.1794, 'commercialBuilding1-10-M': 0.2174, 'commercialBuilding1-11-M': 0.152,
+  'commercialBuilding1-12-M': 0.2033,
+};
 
 test('the 霓虹招牌 come as two 1024-px sheets, one frame a sign, none over another', () => {
   assert.deepEqual(pngSize(BUILDING_SIGN_SHEETS.file), { width: 1024, height: 1024 });
@@ -67,8 +74,9 @@ test('the walk-ups that take signs are real pictures, their corners on the canva
 });
 
 test('a building keeps its signs, on the walls over a road only, each sign once, all on the wall', () => {
-  const k = 0.29;
+  assert.deepEqual(Object.keys(WALK_UP_K).sort(), Object.keys(signs.BUILDING_SIGN_SLOTS).sort());
   Object.keys(signs.BUILDING_SIGN_SLOTS).forEach((name) => {
+    const k = WALK_UP_K[name];
     const slot = signs.BUILDING_SIGN_SLOTS[name];
     let total = 0;
     for (let i = 0; i < 60; i++) {
@@ -79,7 +87,10 @@ test('a building keeps its signs, on the walls over a road only, each sign once,
       total += placed.length;
       placed.forEach((p) => {
         const art = BUILDING_SIGN_ART[p.sign];
-        const half = (signs.getBuildingSignBody(art).half * signs.BUILDING_SIGN_SCREEN_PX / art.scale) / k;
+        // (a tall blade on a low walk-up drawn smaller to fit its band, never under BUILDING_SIGN_MIN_FIT)
+        const fit = p.fit || 1;
+        assert.ok(fit >= signs.BUILDING_SIGN_MIN_FIT && fit <= 1, `${name} ${p.sign} fit ${fit}`);
+        const half = (signs.getBuildingSignBody(art).half * signs.BUILDING_SIGN_SCREEN_PX * fit / art.scale) / k;
         assert.ok(p.h - half >= slot.wall[0] - 1e-6 && p.h + half <= slot.wall[1] + 1e-6, `${name} ${p.sign} on the band`);
         assert.ok(p.u >= 0 && p.u <= 1, `${name} ${p.sign} on the wall`);
         if (p.use === 'left' || p.use === 'right') assert.notEqual(slot[p.use], null, `${name} has no signs on its ${p.use} wall`);
@@ -92,6 +103,43 @@ test('a building keeps its signs, on the walls over a road only, each sign once,
     // 80年代: a corner block over four roads averages three signs or more
     assert.ok(total / 60 >= 3, `${name} averages ${total / 60}`);
   });
+});
+
+test('as drawn, no sign hides much of another on its building, and no board crowds the street', () => {
+  // Norton 2026-12-21 (執執啲細節位): 戲院 over 百貨公司, 麻雀館 over 茶餐廳 over 戲院, five 百貨公司 in a view
+  const count = {};
+  let total = 0;
+  // a street as built: most lots on one road (by a wall or past a back corner), corner lots on two, a few on four
+  const on = (...sides) => ({ left: sides.includes('left'), right: sides.includes('right'), backLeft: sides.includes('backLeft'), backRight: sides.includes('backRight') });
+  const sidesList = [on('right'), on('backLeft'), on('left'), on('backRight'), on('right', 'backRight'), on('left', 'backLeft'), on('left', 'right'), ALL_ROADS];
+  Object.keys(signs.BUILDING_SIGN_SLOTS).forEach((name) => {
+    const k = WALK_UP_K[name];
+    const slot = signs.BUILDING_SIGN_SLOTS[name];
+    sidesList.forEach((sides) => {
+      for (let i = 0; i < 80; i++) {
+        const placed = signs.layoutBuildingSigns(name, sides, signs.hashBuildingSignSeed(`${i}:${i * 7}|${name}`), k, k);
+        const shapes = placed.map((p) => signs.getBuildingSignShape(slot, p, k, k));
+        shapes.forEach((a, x) => shapes.forEach((b, y) => {
+          if (x !== y) assert.ok(signs.getBuildingSignCover(a, b) <= signs.BUILDING_SIGN_MAX_COVER, `${name} ${placed[y].sign} hides ${placed[x].sign}`);
+        }));
+        placed.forEach((p) => { count[p.sign] = (count[p.sign] || 0) + 1; total += 1; });
+      }
+    });
+  });
+  // the cover test itself: a sign hides all of itself, and none of one far off
+  const k = 0.29;
+  const one = { sign: 'N12', use: 'left', mount: 'flat', u: 0.6, h: 180 };
+  const shape = signs.getBuildingSignShape(signs.BUILDING_SIGN_SLOTS['commercialBuilding1-08-L'], one, k, k);
+  assert.equal(signs.getBuildingSignCover(shape, shape), 1);
+  const far = signs.getBuildingSignShape(signs.BUILDING_SIGN_SLOTS['commercialBuilding1-08-L'], { ...one, sign: 'N05', use: 'right', u: 0.9 }, k, k);
+  assert.equal(signs.getBuildingSignCover(shape, far), 0);
+  // 戲院 and 百貨公司 are one venue a street; no sign is more than a seventh of them all, every one shows
+  const share = (id) => (count[id] || 0) / total;
+  assert.ok(share('N12') < 0.06 && share('N16') < 0.06, `戲院 ${share('N12')} 百貨公司 ${share('N16')}`);
+  assert.ok(share('N10') < 0.09 && share('N13') < 0.09, `電器音響 ${share('N10')} 茶餐廳 ${share('N13')}`);
+  // (鐘錶, 夜總會 and 海鮮酒家, longer than a walk-up's wall, never hung before they were drawn to fit it)
+  Object.keys(BUILDING_SIGN_ART).forEach((id) => assert.ok(share(id) < 1 / 7 && share(id) > 0.005, `${id} ${share(id)}`));
+  ['N06', 'N08', 'N09'].forEach((id) => assert.ok(share(id) > 0.02, `${id} ${share(id)}`));
 });
 
 test('the roads around a lot are read off the map as it is turned', () => {

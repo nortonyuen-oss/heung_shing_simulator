@@ -39,6 +39,13 @@ const BUILDING_SIGN_SLOTS = Object.freeze({
 const BUILDING_SIGN_WALL_RANGE = Object.freeze([0.06, 0.94]);
 // past a back corner: how far along the back wall (from the corner) the sign meets it
 const BUILDING_SIGN_BACK_RANGE = Object.freeze([0.08, 0.3]);
+// the most of a sign another of the same building may hide, as drawn (Norton 2026-12-21, 執執啲細節位:
+// a 戲院 board over the 百貨公司 one, 麻雀館 over 茶餐廳 over 戲院 read as a heap, not a street)
+const BUILDING_SIGN_MAX_COVER = 0.3;
+// a sign too tall for a low walk-up's band, or too long for its wall, is drawn smaller to fit, down to this much of its size
+// (else the tall blades - 酒店, 麻雀館, 桑拿, 藥房, 理髮 - never hung on three of the seven walk-ups, and
+// 茶餐廳 and 電器音響 filled every street)
+const BUILDING_SIGN_MIN_FIT = 0.6;
 
 // Which signs hang which way. A sign drawn lying along the left wall is drawn just as one sticking out of
 // the right wall would be (and one along the right wall as one out of the left), so the ones with no
@@ -53,29 +60,39 @@ const BUILDING_SIGN_USES = Object.freeze({
     flat: Object.freeze(['N02', 'N05', 'N09']),
     out: Object.freeze(['N03', 'N14', 'N15', 'N10', 'N12', 'N13', 'N16']),
   }),
-  // (卡拉OK's brackets are on its right end, 押's on its left: the ends that meet the back wall)
-  backLeft: Object.freeze(['N07', 'N10', 'N12', 'N13', 'N16']),
+  // (卡拉OK's brackets are on its right end, 押's on its left: the ends that meet the back wall; the
+  // 藥房 and 理髮 blades' are at their top right)
+  backLeft: Object.freeze(['N07', 'N10', 'N11', 'N12', 'N13', 'N16', 'N17']),
   backRight: Object.freeze(['N02', 'N05']),
 });
 
 // How many (the old photos: signs over signs): a walk-up with none only now and then; on a wall over a
 // road a flat board most times (now and then a second), and up to three signs sticking out (a tall one
-// four); up to two past the left back corner over the road behind, one past the right (only two signs
-// hang that way: two would always be both). Weights for 0, 1, 2... of each.
+// four) - most times three, as many as the wall takes once no sign may hide much of another; up to two
+// past the left back corner over the road behind, one past the right (only two signs hang that way:
+// two would always be both). Weights for 0, 1, 2... of each.
 const BUILDING_SIGN_DENSITY = Object.freeze({
   none: 0.04,
   flat: 0.75,
   secondFlat: 0.3,
-  out: Object.freeze([0.04, 0.22, 0.42, 0.32]),
+  out: Object.freeze([0.02, 0.12, 0.36, 0.5]),
   outTall: Object.freeze([0.02, 0.12, 0.3, 0.34, 0.22]),
   tallWall: 420,
-  back: Object.freeze([0.2, 0.5, 0.3]),
+  back: Object.freeze([0.1, 0.45, 0.45]),
   backRight: Object.freeze([0.3, 0.7]),
 });
 
-// How often a sign comes up against the others (1 if not here): the 押 blade is one of only two that
-// hang past a right-hand corner, and at an even chance a street of them read as all pawnshops.
-const BUILDING_SIGN_WEIGHT = Object.freeze({ N02: 0.25 });
+// How often a sign comes up against the others (1 if not here). The bracketless boards hang three ways
+// (flat, out, past a corner) and 金行 three too, so at even odds they were a third of a street: five
+// 百貨公司 in one view (Norton 2026-12-21). 戲院 and 百貨公司 are one venue a street, under the rest; the
+// signs that hang only one way (鐘錶, 夜總會, the tall blades) over them. 押 and 金行 are two of the
+// three boards along a right wall and the only two past a right-hand corner, so they stay the most
+// common: over a street of lots each on one road an eighth of the signs or so; the 桑拿 blade, which
+// fits few walls, a hundredth.
+const BUILDING_SIGN_WEIGHT = Object.freeze({
+  N01: 0.9, N02: 0.18, N03: 2.4, N05: 0.18, N06: 2.2, N08: 2.2, N09: 0.9, N10: 0.6, N11: 1.8,
+  N12: 0.3, N13: 0.6, N14: 2.2, N15: 5, N16: 0.3, N17: 1.8,
+});
 
 // After the last show: the shops' signs go off between 23:00 and 01:30; the hotels, karaoke, the
 // nightclub, the sauna and the mahjong school burn till the lamps go out.
@@ -175,6 +192,7 @@ function layoutBuildingSigns(slotName, sides, seed, kx, ky, art = BUILDING_SIGN_
   const tall = high - low > BUILDING_SIGN_DENSITY.tallWall;
   const used = new Set();
   const placed = [];
+  const shapes = [];
   const pick = (ids) => {
     const free = ids.filter((id) => !used.has(id) && art[id]);
     if (!free.length) return null;
@@ -187,9 +205,16 @@ function layoutBuildingSigns(slotName, sides, seed, kx, ky, art = BUILDING_SIGN_
     return free[free.length - 1];
   };
   const scaleOf = (id) => BUILDING_SIGN_SCREEN_PX / art[id].scale;
+  // how much smaller a sign is drawn so it fits the wall's band (a tall blade on a low walk-up), 1 if
+  // it fits, 0 if it would be too small to read
+  const fitOf = (id) => {
+    const tall = (2 * getBuildingSignBody(art[id]).half * scaleOf(id)) / ky;
+    const fit = tall > high - low ? ((high - low) / tall) * 0.98 : 1;
+    return fit >= BUILDING_SIGN_MIN_FIT ? fit : 0;
+  };
   // the height range a sign's wall end may take, so the whole sign stays on the wall's band
-  const heightRange = (id) => {
-    const half = (getBuildingSignBody(art[id]).half * scaleOf(id)) / ky;
+  const heightRange = (id, fit) => {
+    const half = (getBuildingSignBody(art[id]).half * scaleOf(id) * fit) / ky;
     return [low + half, high - half, half];
   };
   const wallSpan = (a, b) => Math.abs(b[0] - a[0]) * kx;
@@ -197,15 +222,29 @@ function layoutBuildingSigns(slotName, sides, seed, kx, ky, art = BUILDING_SIGN_
     for (let attempt = 0; attempt < 10; attempt++) {
       const id = pick(ids);
       if (!id) return false;
-      const [hMin, hMax, half] = heightRange(id);
-      if (hMax < hMin) { used.add(id); continue; }
-      const h = hMin + rand() * (hMax - hMin);
-      let u0, u1, u;
+      let fit = fitOf(id);
+      if (!fit) { used.add(id); continue; }
+      // a board along a wall: as long as the wall's stretch at most (鐘錶, 夜總會 and 海鮮酒家 are longer
+      // than a 12 m walk-up's wall: drawn full size they never hung at all)
+      let len = 0;
       if (mount === 'flat') {
         const a = use === 'left' ? slot.L : slot.FR;
         const b = use === 'left' ? slot.FL : slot.R;
-        const len = (getBuildingSignBody(art[id]).length * scaleOf(id)) / Math.max(1, wallSpan(a, b));
-        if (len > range[1] - range[0]) continue;
+        len = (getBuildingSignBody(art[id]).length * scaleOf(id) * fit) / Math.max(1, wallSpan(a, b));
+        const room = range[1] - range[0];
+        if (len > room) {
+          const shrink = (room / len) * 0.98;
+          if (fit * shrink < BUILDING_SIGN_MIN_FIT) continue;
+          fit *= shrink;
+          len *= shrink;
+        }
+      }
+      // (kept to 4 places, rounded down so the sign stays inside the band and the stretch it was fitted to)
+      fit = Math.floor(fit * 1e4) / 1e4;
+      const [hMin, hMax, half] = heightRange(id, fit);
+      const h = hMin + rand() * (hMax - hMin);
+      let u0, u1, u;
+      if (mount === 'flat') {
         // its wall end on the left wall is its right one, on the right wall its left one
         u = use === 'left' ? range[0] + len + rand() * (range[1] - range[0] - len) : range[0] + rand() * (range[1] - range[0] - len);
         [u0, u1] = use === 'left' ? [u - len, u] : [u, u + len];
@@ -215,9 +254,14 @@ function layoutBuildingSigns(slotName, sides, seed, kx, ky, art = BUILDING_SIGN_
       }
       const box = { u0, u1, h0: h - half, h1: h + half };
       if (boxes.some((o) => box.u0 < o.u1 && o.u0 < box.u1 && box.h0 < o.h1 && o.h0 < box.h1)) continue;
+      // and as drawn: a sign out of one wall reaches across the other's, so no sign may hide much of another
+      const placement = fit < 1 ? { sign: id, use, mount, u, h, fit } : { sign: id, use, mount, u, h };
+      const shape = getBuildingSignShape(slot, placement, kx, ky, art);
+      if (shapes.some((o) => getBuildingSignCover(shape, o) > BUILDING_SIGN_MAX_COVER || getBuildingSignCover(o, shape) > BUILDING_SIGN_MAX_COVER)) continue;
+      shapes.push(shape);
       boxes.push(box);
       used.add(id);
-      placed.push({ sign: id, use, mount, u, h });
+      placed.push(placement);
       return true;
     }
     return false;
@@ -241,6 +285,35 @@ function layoutBuildingSigns(slotName, sides, seed, kx, ky, art = BUILDING_SIGN_
     for (let i = 0; i < count; i++) tryPlace(use, 'back', BUILDING_SIGN_USES[use], BUILDING_SIGN_BACK_RANGE, boxes);
   });
   return placed;
+}
+
+// A sign's body as drawn, in the building's picture px: points across it (8 along, 4 across) and a test
+// for a point inside it (the body is a parallelogram along the sign's slope).
+function getBuildingSignShape(slot, placement, kx, ky, art = BUILDING_SIGN_ART) {
+  const a = art[placement.sign];
+  const end = getBuildingSignEnd(a, placement.use);
+  const [sx, sy] = getBuildingSignWallPoint(slot, placement);
+  const f = (BUILDING_SIGN_SCREEN_PX / a.scale) * (placement.fit || 1);
+  const b = a.body;
+  const { half } = getBuildingSignBody(a);
+  const mx = (b.x0 + b.x1) / 2, my = (b.y0 + b.y1) / 2;
+  const points = [];
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) {
+    const ax = b.x0 + ((b.x1 - b.x0) * (i + 0.5)) / 8;
+    const ay = my + a.slope * (ax - mx) + half * (((j + 0.5) * 2) / 4 - 1);
+    points.push([sx + ((ax - end.x) * f) / kx, sy + ((ay - end.y) * f) / ky]);
+  }
+  const inside = (px, py) => {
+    const ax = end.x + ((px - sx) * kx) / f;
+    const ay = end.y + ((py - sy) * ky) / f;
+    return ax >= b.x0 && ax <= b.x1 && Math.abs(ay - (my + a.slope * (ax - mx))) <= half;
+  };
+  return { points, inside };
+}
+
+// How much of one sign another hides (0 to 1), as drawn.
+function getBuildingSignCover(shape, over) {
+  return shape.points.filter(([x, y]) => over.inside(x, y)).length / shape.points.length;
 }
 
 // Where a sign's wall end is, in the building's picture px.
@@ -415,7 +488,7 @@ function placeBuildingSignGroup(scene, id, group) {
     const [sx, sy] = getBuildingSignWallPoint(slot, placement);
     const at = mapping.at(sx, sy);
     sprite.setOrigin(end.x / art.frame.w, end.y / art.frame.h);
-    sprite.setScale(BUILDING_SIGN_SCREEN_PX / art.scale / (scene.buildingSignSheetScale || 1));
+    sprite.setScale((BUILDING_SIGN_SCREEN_PX / art.scale / (scene.buildingSignSheetScale || 1)) * (placement.fit || 1));
     sprite.setPosition(at.x, at.y);
     sprite.setDepth(getBuildingSignDepth(building.depth, placement));
     // culled with its building
@@ -490,5 +563,6 @@ if (typeof module !== 'undefined' && module.exports) {
     getBuildingSignModelName, hashBuildingSignSeed, makeBuildingSignRandom, getBuildingSignBody, getBuildingSignEnd,
     getBuildingSignStreetSides, getBuildingSignVizTile, getBuildingSignLogicalTile, layoutBuildingSigns,
     getBuildingSignWallPoint, getBuildingSignDepth, getBuildingSignOffMinute, isBuildingSignOffAt,
+    getBuildingSignShape, getBuildingSignCover, BUILDING_SIGN_MAX_COVER, BUILDING_SIGN_MIN_FIT,
   };
 }

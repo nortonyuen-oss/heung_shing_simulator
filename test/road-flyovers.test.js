@@ -210,3 +210,22 @@ test('立交: the road under a 天橋 is drawn as the road it is, not a junction
   assert.equal(join(1, 2, 1, 3), true, 'the deck runs onto its ramp (its top at the deck\'s level)');
   assert.equal(join(1, 2, 0, 2), false, 'a deck\'s side has no road');
 });
+
+test('a 天橋 wears its age: rain streaks in three sets, joints, its shade on the ground faint at night', () => {
+  // Norton 2026-12-21 (執執啲細節位): the flyover read plain beside the old city
+  const src = source('road-flyovers.js');
+  const stains = src.match(/const HB_STAINS = Object\.freeze\(\[([\s\S]*?)\]\);/);
+  assert.ok(stains, 'HB_STAINS');
+  assert.equal((stains[1].match(/Object\.freeze\(\[\[/g) || []).length, 3, 'three sets of streaks');
+  // a deck tile picks its set by its lot, the 懸索橋's truss deck keeps its own look
+  assert.match(src, /const variant = \(row \* 7 \+ col \* 3\) % HB_STAINS\.length;/);
+  assert.match(src, /suspension \? `hb_deck_\$\{visAxis\}_s` : `hb_deck_\$\{visAxis\}_f\$\{variant\}`/);
+  // the shade: under a 天橋's deck over land only, under every object there, its tiles meeting exactly
+  assert.match(src, /info\.kind === 'deck' && !info\.suspension && !water\) \{\s*const sprite = hbPlace\(scene, old\.get\('shadow'\), hbShadowTexture\(scene, visAxis\), flat\.x, flat\.y - ground \* step, getWorldDepth\('object'\) - 0\.23\)/);
+  assert.match(src, /hbSurface\(ctx, frame, -b, b, \(\) => 0, 0, HB_COLOUR\.shadow, -0\.5, 0\.5\)/);
+  // faint at night, with the city's lights: when the deck is placed and as the night comes
+  assert.equal((src.match(/1 - \(1 - HB_SHADOW_NIGHT\) \* (highBridgeLightStrength\(scene\)|strength)/g) || []).length, 2);
+  // and darkened with the ground by the night tint like the rest of the bridge (not a light)
+  const lighting = source('day-night-lighting.js');
+  assert.match(lighting, /if \(sprite && !sprite\.__hbLit && !sprite\.__hbReflection\) apply\(sprite\);/);
+});

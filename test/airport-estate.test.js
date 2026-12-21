@@ -7,78 +7,223 @@ const vm = require('node:vm');
 const ROOT = path.join(__dirname, '..');
 const { AIRFIELD_PART_TERMINALS, getAirfieldPartTerminalGates, analyseAirfield, planAirfieldVisit, airfieldRoutesConflict, getAirfieldMaxDaily, getAirfieldTowerBonus } = require('../airfield-traffic.js');
 
-function loadEstate() {
-  const context = vm.createContext({ console });
+function loadEstate(extra = {}) {
+  const context = vm.createContext({ console, ...extra });
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'constants.js'), 'utf8'), context);
   vm.runInContext(`${fs.readFileSync(path.join(ROOT, 'airport-estate.js'), 'utf8')}
-    globalThis.__estate = { AIRPORT_ESTATE_COLS, AIRPORT_ESTATE_LEVELS, getAirportEstateSlotItems, getAirportEstateLevelLand, getAirportEstateLevelRows, summarizeAirportEstateLevel, normalizeAirportEstate, rollAirportThirdRunwayOverrun, AIRPORT_ESTATE_RUNWAY_NAMES, pickLegacyAirportEstateSite };`, context);
+    globalThis.__estate = { AIRPORT_ESTATE_COLS, AIRPORT_ESTATE_LEVELS, AIRPORT_ESTATE_LEVEL_DEPTHS, AIRPORT_ESTATE_MAX_DAILY, getAirportEstateSlotItems,
+      getAirportEstateLevelSlots, getAirportEstateLevelLand, getAirportEstateLevelCount, getAirportEstateLevelCost, summarizeAirportEstatePlan,
+      getAirportEstateFrame, airportEstatePlanTile, getAirportEstatePlanOnMap, computeAirportEstateSite, normalizeAirportEstate,
+      rollAirportThirdRunwayOverrun, AIRPORT_ESTATE_RUNWAY_NAMES, pickLegacyAirportEstateSite,
+      commitAirportEstateDrag, growAirportEstate, getAirportEstate, getAirportEstateDailyCap, getAirportEstateBuildingLevel };`, context);
   return context.__estate;
 }
 
-// the airport as built to `level`: its tiles and buildings, relative to the site
-function layout(estate, level) {
+// the airport as built to `level` on the plan's own 12 tiles: its tiles and buildings, in the plan's frame
+function layout(estate, level, length = 12) {
   const tiles = {}; const buildings = [];
-  estate.AIRPORT_ESTATE_LEVELS.slice(0, level).forEach((def) => def.slots.forEach((slot) => {
+  for (let l = 1; l <= level; l++) estate.getAirportEstateLevelSlots(l, length).forEach((slot) => {
     const items = estate.getAirportEstateSlotItems(slot);
     items.tiles.forEach((t) => { tiles[`${t.row}:${t.col}`] = t.kind; });
     buildings.push(...items.buildings);
-  }));
+  });
   return { tiles, buildings };
 }
 
-test('each level of the planned airport fits its site, nothing overlapping', () => {
+// a site of `levels` levels, `length` long, on either axis
+function siteOf(estate, axis, levels, length, row = 50, col = 40) {
+  const depth = estate.AIRPORT_ESTATE_LEVEL_DEPTHS[levels - 1];
+  return axis === 'row' ? { row, col, rows: length, cols: depth, axis } : { row, col, rows: depth, cols: length, axis };
+}
+
+const SHAPES = [];
+['col', 'row'].forEach((axis) => [12, 16, 22, 36].forEach((length) => [1, 2, 3].forEach((levels) => SHAPES.push({ axis, length, levels }))));
+
+test('every airport zone fits its site, nothing overlapping, on either axis and any length', () => {
   const estate = loadEstate();
-  assert.equal(JSON.stringify([1, 2, 3].map((level) => estate.getAirportEstateLevelRows(level))), '[12,20,32]');
-  for (let level = 1; level <= 3; level++) {
-    const { tiles, buildings } = layout(estate, level);
-    const { top, bottom } = estate.AIRPORT_ESTATE_LEVELS[level - 1];
-    const inside = (row) => row >= top && row < bottom;
-    const taken = new Map(Object.keys(tiles).map((k) => [k, 'tile']));
-    buildings.forEach((b) => {
+  assert.equal(JSON.stringify([...estate.AIRPORT_ESTATE_LEVEL_DEPTHS]), '[12,20,32]');
+  SHAPES.forEach(({ axis, length, levels }) => {
+    const site = siteOf(estate, axis, levels, length);
+    const plan = estate.getAirportEstatePlanOnMap(site, levels);
+    const inside = (r, c) => r >= site.row && r < site.row + site.rows && c >= site.col && c < site.col + site.cols;
+    const taken = new Map();
+    plan.tiles.forEach((t) => {
+      assert.ok(inside(t.row, t.col), `${axis} ${length} ${levels}: tile ${t.row}:${t.col} inside`);
+      assert.ok(!taken.has(`${t.row}:${t.col}`), `${axis} ${length} ${levels}: one kind a tile`);
+      taken.set(`${t.row}:${t.col}`, t.kind);
+    });
+    plan.lots.forEach((b) => {
       for (let r = 0; r < b.size; r++) for (let c = 0; c < b.size; c++) {
         const key = `${b.row + r}:${b.col + c}`;
-        assert.ok(inside(b.row + r) && b.col + c >= 0 && b.col + c < estate.AIRPORT_ESTATE_COLS, `${b.type} inside the level ${level} site`);
-        assert.ok(!taken.has(key), `${b.type} at ${key} overlaps ${taken.get(key)} (level ${level})`);
+        assert.ok(inside(b.row + r, b.col + c), `${b.type} inside (${axis} ${length} ${levels})`);
+        assert.ok(!taken.has(key), `${b.type} at ${key} overlaps ${taken.get(key)} (${axis} ${length} ${levels})`);
         taken.set(key, b.type);
       }
     });
-    Object.keys(tiles).forEach((k) => assert.ok(inside(Number(k.split(':')[0]))));
-  }
+    // the runways run the site's whole length
+    const runwayTiles = plan.tiles.filter((t) => t.kind === 'R').length;
+    assert.equal(runwayTiles, levels * length, `${axis} ${length} ${levels}: runways the site's length`);
+  });
 });
 
-test('every terminal of every level gets its planes: its stands reach a runway', () => {
+test('every terminal of every airport zone gets its planes, in every view: its stands reach a runway', () => {
   const estate = loadEstate();
-  const expected = [{ runways: 1, gates: 3 }, { runways: 2, gates: 9 }, { runways: 3, gates: 14 }];
-  for (let level = 1; level <= 3; level++) {
-    const { tiles, buildings } = layout(estate, level);
-    const entries = buildings.filter((b) => AIRFIELD_PART_TERMINALS[b.type]).map((b) => ({ id: `${b.row}:${b.col}`, type: b.type, row: b.row, col: b.col, record: { artTurn: b.turn } }));
+  SHAPES.forEach(({ axis, length, levels }) => {
+    const plan = estate.getAirportEstatePlanOnMap(siteOf(estate, axis, levels, length), levels);
+    const tiles = {}; plan.tiles.forEach((t) => { tiles[`${t.row}:${t.col}`] = t.kind; });
+    const entries = plan.lots.filter((b) => AIRFIELD_PART_TERMINALS[b.type]).map((b) => ({ id: `${b.row}:${b.col}`, type: b.type, row: b.row, col: b.col, record: { artTurn: b.turn } }));
+    const sum = estate.summarizeAirportEstatePlan(levels, length);
+    assert.equal(sum.runways, levels);
     for (let rotation = 0; rotation < 4; rotation++) {
-      const gates = getAirfieldPartTerminalGates(entries, rotation);
-      const analysis = analyseAirfield((r, c) => tiles[`${r}:${c}`] || null, gates, Object.keys(tiles));
-      assert.equal(analysis.runways.length, expected[level - 1].runways, `level ${level}`);
-      assert.equal(analysis.gates.length, expected[level - 1].gates, `level ${level}, rotation ${rotation}`);
+      const analysis = analyseAirfield((r, c) => tiles[`${r}:${c}`] || null, getAirfieldPartTerminalGates(entries, rotation), Object.keys(tiles));
+      assert.equal(analysis.runways.length, levels, `${axis} ${length} ${levels}, rotation ${rotation}`);
+      assert.equal(analysis.gates.length, sum.gates, `${axis} ${length} ${levels}, rotation ${rotation}`);
     }
-    const sum = estate.summarizeAirportEstateLevel(level);
-    assert.equal(sum.runways, expected[level - 1].runways);
-    assert.equal(sum.gates, expected[level - 1].gates);
-  }
-  // what the routes may fly: 2 + 2 a runway + a flight for two gates, and the tower's lift
+  });
+  // the plan's own 12 tiles: 3, 9 and 14 gates, as before the 機場區; what the routes may fly from the field itself
+  assert.deepEqual([1, 2, 3].map((levels) => estate.summarizeAirportEstatePlan(levels).gates), [3, 9, 14]);
   const count = (level) => (type) => layout(estate, level).buildings.filter((b) => b.type === type).length;
-  assert.deepEqual([1, 2, 3].map((level) => getAirfieldMaxDaily(expected[level - 1].runways, expected[level - 1].gates) + getAirfieldTowerBonus(count(level))),
-    [7, 12, getAirfieldMaxDaily(3, 14) + 3]);
+  assert.deepEqual([1, 2].map((level) => getAirfieldMaxDaily(level, [3, 9][level - 1]) + getAirfieldTowerBonus(count(level))), [7, 12]);
 });
 
-test('a level widens the site: its land is the new rows and any spot it builds on the old', () => {
+// a pack terminal's apron side follows its art's turn (the 機場區's 'row' axis turns every part once)
+test('a terminal turned a quarter needs its paving on the side its art faces', () => {
+  const { whyNotAirfieldPartTerminal } = require('../airport-routes.js');
+  global.isAirfieldUnlocked = () => true;
+  global.AIRFIELD_PART_TERMINALS = AIRFIELD_PART_TERMINALS;
+  try {
+    const at = (cells) => (r, c) => cells[`${r}:${c}`] || null;
+    // a 4x4 terminal at 10:10, paving on its +row, -col, -row and +col side: for art turns 0, 1, 2, 3
+    const sides = [{ '14:11': 'A' }, { '11:9': 'A' }, { '9:11': 'A' }, { '11:14': 'A' }];
+    for (let turn = 0; turn < 4; turn++) {
+      sides.forEach((cells, side) => {
+        const why = whyNotAirfieldPartTerminal(10, 10, 'airport_terminal_small', at(cells), turn);
+        assert.equal(!/停機坪嗰一邊|apron/.test(why), side === turn, `art turn ${turn}, paving on side ${side}: ${why}`);
+      });
+    }
+  } finally { delete global.isAirfieldUnlocked; delete global.AIRFIELD_PART_TERMINALS; }
+});
+
+// 機場區 (Norton 2026-12-21): dragged out as a zone; runways along the long side; the depth decides the runways
+test('a drag makes the airport zone: runways along its long side, as deep as its levels need, at most 36 long', () => {
   const estate = loadEstate();
-  assert.equal(estate.getAirportEstateLevelLand(1).length, 144);
-  const second = estate.getAirportEstateLevelLand(2);
-  assert.equal(second.length, 8 * 12);
-  assert.ok(second.every((t) => t.row >= -8 && t.row < 0), 'the second level widens the site to the north');
-  const third = estate.getAirportEstateLevelLand(3);
-  assert.equal(third.length, 12 * 12);
-  assert.ok(third.every((t) => t.row >= -20 && t.row < -8));
+  const drag = (r0, c0, r1, c1, old = null) => estate.computeAirportEstateSite({ row: r0, col: c0 }, { row: r1, col: c1 }, old);
+  const pick = (d) => d.site && [d.site.row, d.site.col, d.site.rows, d.site.cols, d.site.axis, d.levels];
+  assert.deepEqual(pick(drag(0, 0, 11, 11)), [0, 0, 12, 12, 'col', 1], 'square: runways along the columns');
+  assert.deepEqual(pick(drag(0, 0, 19, 29)), [0, 0, 20, 30, 'col', 2]);
+  assert.deepEqual(pick(drag(0, 0, 29, 19)), [0, 0, 30, 20, 'row', 2], 'taller than wide: runways along the rows');
+  // deeper than a level needs is cut back, keeping the first level's edge (+row on 'col', -col on 'row')
+  assert.deepEqual(pick(drag(0, 0, 24, 40)), [5, 0, 20, 36, 'col', 2], 'and no longer than 36');
+  assert.deepEqual(pick(drag(0, 0, 40, 24)), [0, 0, 36, 20, 'row', 2]);
+  assert.deepEqual(pick(drag(0, 0, 60, 60)), [29, 0, 32, 36, 'col', 3]);
+  assert.equal(drag(0, 0, 10, 30).reason, 'small');
+  // the first level's cost, and each 4 tiles of length more
+  assert.equal(drag(0, 0, 11, 11).cost, 150000);
+  assert.equal(drag(0, 0, 11, 19).cost, 190000);
+  assert.equal(drag(0, 0, 19, 29).nextDepth, 32, 'the hint: how deep for the next runway');
+});
+
+test('an airport zone grows deeper toward its later levels and longer toward its runways\' end, never moving what is built', () => {
+  const estate = loadEstate();
+  const grow = (old, r0, c0, r1, c1) => estate.computeAirportEstateSite({ row: r0, col: c0 }, { row: r1, col: c1 }, old);
+  ['col', 'row'].forEach((axis) => {
+    const old = { ...siteOf(estate, axis, 1, 12, 50, 40), level: 1 };
+    const deeper = axis === 'col' ? grow(old, 55, 45, 38, 45) : grow(old, 55, 45, 55, 63);
+    assert.equal(deeper.levels, 2, `${axis}: 20 deep`);
+    assert.equal(estate.getAirportEstateFrame(deeper.site).length, 12);
+    assert.equal(deeper.cost, 0, `${axis}: a level not started is paid for when it starts`);
+    const longer = axis === 'col' ? grow(old, 55, 45, 55, 59) : grow(old, 55, 45, 69, 45);
+    assert.equal(estate.getAirportEstateFrame(longer.site).length, 20, `${axis}: 20 long`);
+    assert.equal(longer.cost, 40000, `${axis}: the started level's length`);
+    assert.equal(longer.newTiles.length, 8 * 12);
+    // the plan's tiles stay on the map where they were
+    [deeper.site, longer.site].forEach((site) => {
+      [[0, 0], [9, 11], [6, 5]].forEach(([p, q]) => assert.deepEqual(estate.airportEstatePlanTile(site, p, q), estate.airportEstatePlanTile(old, p, q), `${axis} ${p}:${q}`));
+    });
+    assert.equal(grow(old, 0, 0, 5, 5).reason, 'apart');
+    assert.equal(grow(old, 52, 42, 55, 45).reason, 'same');
+    // dragged the wrong way only: the anchored sides do not move
+    assert.equal(axis === 'col' ? grow(old, 55, 45, 70, 45).reason : grow(old, 55, 45, 55, 30).reason, 'same');
+  });
+});
+
+test('a saved airport keeps its site: the old 12-wide plan, or the zone as dragged', () => {
+  const estate = loadEstate();
+  const legacy = estate.normalizeAirportEstate({ row: 3, col: 4, level: 2, slot: 2 });
+  assert.deepEqual([legacy.row, legacy.col, legacy.rows, legacy.cols, legacy.axis, legacy.level, [...legacy.built]], [-5, 4, 20, 12, 'col', 2, [8, 2, 0]]);
+  // the old plan's tiles are where the old code put them (its first level's top at the saved row)
+  assert.deepEqual({ ...estate.airportEstatePlanTile(legacy, 0, 0) }, { row: 3, col: 4 });
   assert.equal(estate.normalizeAirportEstate({ row: 3, col: 4, level: 9, slot: 99 }).level, 3);
   assert.equal(estate.normalizeAirportEstate(null), null);
+  const zone = estate.normalizeAirportEstate({ row: 10, col: 20, rows: 24, cols: 30, axis: 'col', level: 3, built: [99, 2, 0] });
+  assert.deepEqual([zone.row, zone.rows, zone.cols, zone.level, [...zone.built]], [14, 20, 30, 2, [estate.getAirportEstateLevelSlots(1, 30).length, 2, 0]],
+    "cut to its levels' depth, the first level where it was");
+  assert.equal(estate.normalizeAirportEstate({ row: 1, col: 2, rows: 32, cols: 12, level: 3, overrun: 48000 }).overrun, 48000);
+  assert.equal('overrun' in estate.normalizeAirportEstate({ row: 1, col: 2 }), false);
+});
+
+function worksContext(budget) {
+  const placed = [];
+  const field = { tiles: {} };
+  const ctx = {
+    city: { budget, airportEstate: null },
+    isAirfieldUnlocked: () => true, isInsideMap: () => true, airfieldTileIsFree: () => true,
+    getAirfieldKind: (r, c) => field.tiles[`${r}:${c}`] || null, getAirfieldState: () => field, onAirfieldChanged() {},
+    placeInfraBuilding: (scene, row, col, type, model, options) => { placed.push({ row, col, type, artTurn: options.artTurn }); return true; },
+    spendBudget(amount) { if (ctx.city.budget < amount) return false; ctx.city.budget -= amount; return true; },
+    getCityMonthIndex: () => ctx.month, month: 0, t: (key) => key, getTileId: (r, c) => `${r}:${c}`, zoneMap: [], ZONE_NONE: 0,
+  };
+  return { ctx, placed, field };
+}
+
+// the month-by-month works: no council, the treasury pays each level as it starts
+test('the airport zone builds itself a phase a month, starts its next level by itself, and builds a longer stretch', () => {
+  const { ctx, placed, field } = worksContext(1000000);
+  const estate = loadEstate(ctx);
+  const scene = {};
+  assert.equal(estate.commitAirportEstateDrag(scene, { row: 0, col: 0 }, { row: 19, col: 23 }), true);
+  assert.equal(ctx.city.budget, 1000000 - 210000, 'the first level, 24 long');
+  const month = () => { ctx.month += 1; return estate.growAirportEstate(scene); };
+  while (estate.getAirportEstateBuildingLevel()) month();
+  assert.equal(estate.getAirportEstate().level, 1);
+  assert.equal(month(), true, 'the next month the North Runway starts by itself');
+  assert.equal(ctx.city.budget, 1000000 - 210000 - 135000);
+  while (estate.getAirportEstateBuildingLevel()) month();
+  assert.equal(month(), false, '20 deep: no third runway');
+  assert.equal(estate.getAirportEstateDailyCap(), 14 + 6, 'a terminal more on each level for each 4 tiles more');
+  const before = placed.map((b) => `${b.type}@${b.row}:${b.col}`);
+  // longer: 8 tiles more on both levels started
+  assert.equal(estate.commitAirportEstateDrag(scene, { row: 10, col: 10 }, { row: 10, col: 31 }), true);
+  assert.equal(ctx.city.budget, 1000000 - 210000 - 135000 - 40000 - 30000);
+  while (estate.getAirportEstateBuildingLevel()) month();
+  assert.equal(estate.getAirportEstateDailyCap(), 24, '14 and a flight for each of 10 terminals more, at most 24');
+  assert.deepEqual(placed.slice(0, before.length).map((b) => `${b.type}@${b.row}:${b.col}`), before, 'what was built stays');
+  assert.equal(placed.filter((b) => b.type === 'airport_terminal_small').length, 5 + 3 + 5);
+  // runways the zone's length: two of 32
+  assert.equal(Object.values(field.tiles).filter((k) => k === 'R').length, 64);
+});
+
+test('a next level waits for the treasury, and a taller-than-wide zone turns every part a quarter', () => {
+  const { ctx } = worksContext(190000);
+  const estate = loadEstate(ctx);
+  assert.equal(estate.commitAirportEstateDrag({}, { row: 0, col: 0 }, { row: 19, col: 19 }), true);
+  while (estate.getAirportEstateBuildingLevel()) { ctx.month += 1; estate.growAirportEstate({}); }
+  ctx.month += 1;
+  assert.equal(estate.growAirportEstate({}), false, 'no money: the North Runway waits');
+  assert.equal(estate.getAirportEstate().level, 1);
+  ctx.city.budget = 120000;
+  ctx.month += 1;
+  assert.equal(estate.growAirportEstate({}), true);
+  assert.equal(estate.getAirportEstate().level, 2);
+  assert.equal(ctx.city.budget, 0);
+  // 16 tall and 12 wide: one runway down the rows, the parts' art turned once
+  const tall = worksContext(1e7);
+  const turned = loadEstate(tall.ctx);
+  turned.commitAirportEstateDrag({}, { row: 0, col: 0 }, { row: 15, col: 11 });
+  while (turned.getAirportEstateBuildingLevel()) { tall.ctx.month += 1; turned.growAirportEstate({}); }
+  const runwayCols = [...new Set(Object.entries(tall.field.tiles).filter(([, k]) => k === 'R').map(([key]) => Number(key.split(':')[1])))];
+  assert.deepEqual(runwayCols, [2], 'one runway, down the rows');
+  assert.ok(tall.placed.length && tall.placed.every((b) => b.artTurn === 1), 'every part turned once');
 });
 
 // 赤鱲角's way: the terminals between the runways, an apron on each runway's side
@@ -154,19 +299,22 @@ test('two runways sharing one taxiway: their visits conflict', () => {
   assert.equal(airfieldRoutesConflict(visit.tiles, other.tiles), true);
 });
 
-test('the second and third runway are council projects that need the level before', () => {
+test("no council votes for the second and third runways: the zone's depth decides", () => {
   const src = fs.readFileSync(path.join(ROOT, 'council-definitions.js'), 'utf8');
-  assert.match(src, /id: 'airportSecondRunwayProject'[\s\S]*?requiresAirportLevel: 1/);
-  assert.match(src, /id: 'airportThirdRunwayProject'[\s\S]*?requiresAirportLevel: 2/);
-  assert.match(fs.readFileSync(path.join(ROOT, 'council-voting.js'), 'utf8'), /needsAirportLevel/);
+  assert.doesNotMatch(src, /airportSecondRunwayProject|airportThirdRunwayProject/);
+  assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'council-voting.js'), 'utf8'), /needsAirportLevel/);
+  assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'airport-estate.js'), 'utf8'), /isCouncilResolutionApproved/);
+  const estate = loadEstate();
+  assert.deepEqual([11, 12, 19, 20, 31, 32, 40].map((d) => estate.getAirportEstateLevelCount(d)), [0, 1, 1, 2, 2, 3, 3]);
 });
 
-test('the runways are named, each level lifts the per-route cap, and the overrun survives a save', () => {
+test('the runways are named, and each level and each 4 tiles of length lift the per-route cap', () => {
   const estate = loadEstate();
   assert.deepEqual([...estate.AIRPORT_ESTATE_LEVELS.map((l) => estate.AIRPORT_ESTATE_RUNWAY_NAMES[l.runway])], ['南跑道', '北跑道', '三跑']);
   assert.deepEqual([...estate.AIRPORT_ESTATE_LEVELS.map((l) => l.daily)], [10, 14, 18]);
-  assert.equal(estate.normalizeAirportEstate({ row: 1, col: 2, level: 3, overrun: 48000 }).overrun, 48000);
-  assert.equal('overrun' in estate.normalizeAirportEstate({ row: 1, col: 2 }), false);
+  // a longer zone: a flight more a day for each terminal it adds, never past 24
+  assert.deepEqual([12, 16, 20, 36].map((length) => estate.summarizeAirportEstatePlan(1, length).daily), [10, 11, 12, 16]);
+  assert.equal(estate.summarizeAirportEstatePlan(3, 36).daily, estate.AIRPORT_ESTATE_MAX_DAILY);
 });
 
 test('三跑 overruns three in ten with the ICAC and seven in ten without, by 30% to 60%', () => {
@@ -178,14 +326,6 @@ test('三跑 overruns three in ten with the ICAC and seven in ten without, by 30
   assert.equal(estate.rollAirportThirdRunwayOverrun(seq(0.71, 0), false).overrun, false);
   assert.equal(estate.rollAirportThirdRunwayOverrun(seq(0.1, 0), false, 120000).amount, 36000);
   assert.equal(estate.rollAirportThirdRunwayOverrun(seq(0.1, 0.9999), false, 120000).amount, 72000);
-});
-
-test('二跑 and 三跑 wait on flights, passengers, population and commerce', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'council-definitions.js'), 'utf8');
-  assert.match(src, /id: 'airportSecondRunwayProject'[\s\S]*?requiresAirportDailyFlights: 40,[\s\S]*?requiresAirportDailyPassengers: 3000,[\s\S]*?unlockPopulation: 150000,[\s\S]*?requiresCommercialCount: 200/);
-  assert.match(src, /id: 'airportThirdRunwayProject'[\s\S]*?requiresAirportDailyFlights: 80,[\s\S]*?requiresAirportDailyPassengers: 6000,[\s\S]*?unlockPopulation: 250000,[\s\S]*?requiresCommercialCount: 400/);
-  const voting = fs.readFileSync(path.join(ROOT, 'council-voting.js'), 'utf8');
-  ['airportFlights', 'airportPassengers', 'commercial'].forEach((reason) => assert.match(voting, new RegExp(`reason: '${reason}'`)));
 });
 
 test('a saved old airport becomes the first level where a 12x12 site covers its lot', () => {

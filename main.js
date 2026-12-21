@@ -1166,8 +1166,9 @@ function create() {
       lastKnownTile = startTile ? { row: startTile.row, col: startTile.col } : null;
       // Roads are committed on pointerup so a drag can become a SimCity-style bridge span;
       // so is a 海底隧道, dragged from shore to shore.
-      // (and 地鐵路軌, metro-surface.js)
-      if (selectedTool !== 'road' && selectedTool !== 'undersea-tunnel' && !METRO_DRAG_TOOLS.has(selectedTool)) applySelectedTool(this, pointer);
+      // (and 地鐵路軌, metro-surface.js; and the 機場區, dragged out as a zone: airport-estate.js)
+      if (selectedTool !== 'road' && selectedTool !== 'undersea-tunnel' && selectedTool !== 'airfield-estate'
+        && !METRO_DRAG_TOOLS.has(selectedTool)) applySelectedTool(this, pointer);
     } else if (pointer.button === 2) {
       this.isPanning = true;
       this.panPrevX = pointer.x;
@@ -1246,6 +1247,13 @@ function create() {
         if (cur) {
           lastKnownTile = { row: cur.row, col: cur.col };
           drawMetroTrackDragPreview(this, dragStartTile, cur);
+        }
+      } else if (selectedTool === 'airfield-estate' && dragStartTile) {
+        // 機場區: the airport the rectangle would make (or the airport grown); committed on pointerup (airport-estate.js)
+        const cur = pointerToTile(this, pointer);
+        if (cur && (!lastKnownTile || cur.row !== lastKnownTile.row || cur.col !== lastKnownTile.col)) {
+          lastKnownTile = { row: cur.row, col: cur.col };
+          if (typeof drawAirportEstateDragPreview === 'function') drawAirportEstateDragPreview(this, dragStartTile, cur);
         }
       } else if (selectedTool === 'typhoon-shelter') {
         // 避風塘 水域: preview the rectangle and the plan it would make; committed on pointerup.
@@ -2127,7 +2135,7 @@ function getSelectedPlacementFootprint() {
   if (selectedTool === 'tree') return { footprintCols: 1, footprintRows: 1 };
   if (selectedTool === 'promenade') return { footprintCols: 1, footprintRows: 1 };
   if (typeof AIRFIELD !== 'undefined' && AIRFIELD.toolKinds[selectedTool]) return { footprintCols: 1, footprintRows: 1 };
-  if (selectedTool === 'airfield-estate') return { footprintCols: 12, footprintRows: 12 };
+  if (selectedTool === 'airfield-estate') return { footprintCols: 1, footprintRows: 1 };
   if (selectedTool === 'undersea-tunnel') return { footprintCols: 1, footprintRows: 1 };
   if (selectedTool === 'house') {
     const config = HOUSE_MODEL_SETS[selectedHouseSet] ?? HOUSE_MODEL_SETS.house;

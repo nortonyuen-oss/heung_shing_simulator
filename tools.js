@@ -121,8 +121,8 @@ function handleNewTool(scene, tile) {
   if (selectedTool === 'ferry-pier') return placeFerryPier(scene, row, col);
   // 海濱步道, a tile at a time (a drag lays a run of it): promenade.js
   if (selectedTool === 'promenade') return typeof placePromenade === 'function' && placePromenade(scene, row, col);
-  // 機場規劃區: the whole airport planned on a 12x12 site, built a phase a month (airport-estate.js)
-  if (selectedTool === 'airfield-estate') return typeof placeAirportEstate === 'function' && placeAirportEstate(scene, row, col);
+  // 機場區: dragged out as a zone and committed on pointerup, not per tile (airport-estate.js commitAirportEstateDrag)
+  if (selectedTool === 'airfield-estate') return true;
   // 模組機場: a runway, taxiway or apron tile at a time (airfield.js)
   if (typeof AIRFIELD !== 'undefined' && AIRFIELD.toolKinds[selectedTool]) return placeAirfield(scene, row, col, AIRFIELD.toolKinds[selectedTool]);
   if (selectedTool === 'ferry-route') {
@@ -471,7 +471,7 @@ function getInfraPlacementLock(buildingType) {
 }
 
 function getInfraPlacementQuote(row, col, buildingType, buildingModel, options = {}) {
-  // (a 機場規劃區 raises its parts itself, the level paid for: airport-estate.js)
+  // (a 機場區 raises its parts itself, the level paid for: airport-estate.js)
   const lock = options.estate ? { unlocked: true } : getInfraPlacementLock(buildingType);
   if (!lock.unlocked) return { ok: false, reason: describeSpecialBuildingLockReason(lock) };
   if (!buildingModel) return { ok: false, reason: t('mobile.blocked') };
@@ -554,7 +554,8 @@ function placeInfraBuilding(scene, row, col, buildingType, placementModel = null
     offsetY: opts.offsetY,
     anchorMode: opts.anchorMode,
   };
-  // a building turned on its lot (機場規劃區's north-facing terminals): its art drawn a half turn round
+  // a building turned on its lot (the 機場區's parts: its north-facing terminals, and every part on a 'row' axis
+  // site): its art drawn that many quarter turns round
   if (options.artTurn) buildingData[id].artTurn = ((Math.round(Number(options.artTurn)) % 4) + 4) % 4;
   // a part of the planned airport: its running costs and draw are the airport's (city-state.js)
   if (options.estate) buildingData[id].estate = true;

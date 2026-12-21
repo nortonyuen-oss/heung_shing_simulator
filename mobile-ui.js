@@ -204,6 +204,8 @@ function mobileRenderDraft(draft) {
   if (draft.tool === 'metro-track' && plan?.ok) status.textContent = mobileText('metroTrackPreview', { parts: metroTrackSummary(plan.kinds) });
   if (draft.tool === 'light-rail-track' && plan?.ok) status.textContent = mobileText('metroTrackPreview', { parts: lightRailTrackSummary(plan.kinds) });
   if (draft.tool === 'promenade' && plan?.pierToggle) status.textContent = mobileText('pierToggleHint');
+  // 機場區: the airport the rectangle makes - runways, terminals, flights - or what stops it (airport-estate.js)
+  if (draft.tool === 'airfield-estate' && plan?.airportSummary) status.textContent = plan.airportSummary;
   if (plan?.option) document.getElementById('mobile-build-name').textContent = t(plan.option.titleKey);
   status.style.color = plan && !plan.ok ? '#8d1f1e' : '#374451';
   document.getElementById('mobile-build-cost').textContent = plan ? formatMoney(plan.cost) : '—';
@@ -534,7 +536,9 @@ function mobileRenderPage() {
     if (!mobileCategory) {
       body.innerHTML = intro + `<div class="m-categories">${categories.map((button) => `<button type="button" class="m-category" data-mobile-category="${button.dataset.toolCategory}"><span aria-hidden="true">${button.querySelector('.tool-category-icon').textContent}</span><strong>${mobileEscape(button.querySelector('.tool-category-title').textContent)}</strong></button>`).join('')}</div><p>${mobileText('toolInfo')}</p>`;
     } else {
-      const tools = TOUCH_SUPPORTED_TOOLS.filter((tool) => tool !== 'inspect' && tool !== 'bulldoze' && (document.querySelector(`#tool-menu [data-tool="${tool}"]`)?.closest('[data-tool-panel]')?.dataset.toolPanel || getToolCategoryForTool(tool)) === mobileCategory);
+      const tools = TOUCH_SUPPORTED_TOOLS.filter((tool) => tool !== 'inspect' && tool !== 'bulldoze' && (document.querySelector(`#tool-menu [data-tool="${tool}"]`)?.closest('[data-tool-panel]')?.dataset.toolPanel || getToolCategoryForTool(tool)) === mobileCategory)
+        // (the old airport's tools, and the airport's own parts outside the sandbox, the 機場區 until it is unlocked: tool-menu.js)
+        .filter((tool) => !(typeof isAirportToolHiddenNow === 'function' && isAirportToolHiddenNow(tool)));
       body.innerHTML = intro + `<div class="m-list">${tools.map((tool) => {
         const type = TOUCH_BUILDING_TYPES[tool];
         const lock = type ? getInfraPlacementLock(type) : { unlocked: true };
@@ -543,6 +547,7 @@ function mobileRenderPage() {
           : tool === 'bus-stop' ? formatMoney(COST_BUS_STOP) : tool === 'bus-depot' ? formatMoney(COST_BUS_DEPOT)
             : tool === 'dezone' ? t('toolRow.free') : tool === 'tree' ? formatMoney(COST_TREE)
               : tool === 'power-line' ? formatMoney(COST_POWER_LINE) : tool === 'district-sign' ? formatMoney(DISTRICT_SIGN_COST)
+                : tool === 'airfield-estate' && typeof AIRPORT_ESTATE_LEVELS !== 'undefined' ? `${formatMoney(AIRPORT_ESTATE_LEVELS[0].cost)}+`
                 : getTouchRecreationOptions(tool).length ? mobileText('chooseStyle') : '';
         return mobileRow(`data-mobile-tool="${tool}" ${!lock.unlocked ? 'aria-disabled="true"' : ''}`, mobileToolLabel(tool), detail, mobileToolIcon(tool), lock.unlocked ? cost : '🔒');
       }).join('')}</div><p>${mobileText('futureTools')}</p>`;

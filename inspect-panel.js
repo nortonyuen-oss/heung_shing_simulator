@@ -430,7 +430,7 @@ function showInspectPanel(scene, row, col, pointer = null) {
     if ((bData.type === 'airport' || bData.type === 'airport_terminal' || bData.type === 'airport_terminal_small'
       || bData.type === 'airport_terminal_medium' || bData.type === 'airport_tower_small' || bData.type === 'airport_tower_large')
       && typeof buildAirportInspectHtml === 'function') html += buildAirportInspectHtml();
-    // 機場規劃區 (airport-estate.js): its level, its phases and what the next level needs
+    // 機場區 (airport-estate.js): its runways, its phases and how to grow it
     if (airportPart && typeof isAirportEstateTile === 'function' && isAirportEstateTile(inspectRecord.anchorRow, inspectRecord.anchorCol)) {
       html += buildAirportEstateInspectHtml();
     }

@@ -132,7 +132,7 @@ const city = {
   cruiseHistory: [],
   airportRoutes: null,
   airportRoutesSeeded: false,
-  // 機場規劃區 (airport-estate.js): null, or { row, col, level, slot, lastBuildMonth, blocked }
+  // 機場區 (airport-estate.js): null, or { row, col, rows, cols, axis, level, built, lastBuildMonth, blocked }
   airportEstate: null,
   airportHistory: [],
   // 九龍城寨文化園區 (walled-city.js): the film shooting, the films made

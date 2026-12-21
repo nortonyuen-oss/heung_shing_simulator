@@ -150,7 +150,7 @@ function updateBuildingPlacementGuide(scene, pointer) {
   }
 
   const { footprintCols, footprintRows } = footprint;
-  // 機場規劃區: the first level, and the land the 二跑 / 三跑 expansions will take outlined (airport-estate.js)
+  // 機場區: the tile a drag would start from, and the airport there is outlined (airport-estate.js)
   if (selectedTool === 'airfield-estate' && typeof drawAirportEstatePlacementPreview === 'function') {
     drawAirportEstatePlacementPreview(scene, tile.row, tile.col);
     return;
@@ -462,6 +462,10 @@ function drawTouchPlacementPreview(scene, draft) {
     g.closePath().fillPath().strokePath();
   });
   if (draft.tool === 'bus-stop' || draft.tool === 'bus-depot') drawTouchBusPlacementPreview(scene, draft);
+  // 機場區: its runways, taxiways, aprons and buildings' lots over the land (airport-estate.js)
+  if (draft.tool === 'airfield-estate' && draft.end && typeof drawAirportEstatePlan === 'function') {
+    drawAirportEstatePlan(scene, g, getAirportEstateDrag(draft.start, draft.end));
+  }
   // 公屋／居屋: the estate it would plan - blocks, facilities and parks - with its summary in the status
   // line (housing-estates.js)
   if (plan.ok && housingType !== 'private' && draft.end && typeof drawHousingEstatePlanPreview === 'function') {

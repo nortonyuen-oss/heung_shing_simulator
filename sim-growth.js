@@ -729,7 +729,7 @@ function buildZoneGrowthSteps(scene) {
   step('legacyRenewal', () => renewLegacyModelBuildings(scene, ctx.qualityContexts));
   // 公屋／居屋屋邨: a block at a time, and 空格綠化 monthly (housing-estates.js)
   if (typeof growHousingEstates === 'function') step('housingEstates', () => growHousingEstates(scene));
-  // 機場規劃區: a phase a month, and the next level once the council has passed it (airport-estate.js)
+  // 機場區: a phase a month, and the next level once the one before is built and the site is deep enough (airport-estate.js)
   if (typeof growAirportEstate === 'function') step('airportEstate', () => growAirportEstate(scene));
   // The tile list is read when the chunk runs (it is cached and may be invalidated by the
   // steps before it); each chunk walks its own slice.

@@ -95,6 +95,10 @@ function setupToolMenu() {
     if (isPainting && dragStartTile && selectedTool === 'undersea-tunnel' && activeScene) {
       placeUnderseaTunnel(activeScene, dragStartTile, lastKnownTile ?? dragStartTile);
     }
+    // 機場區: the rectangle dragged out marks the airport, or grows it (a click only says how: airport-estate.js)
+    if (isPainting && dragStartTile && selectedTool === 'airfield-estate' && activeScene && typeof commitAirportEstateDrag === 'function') {
+      commitAirportEstateDrag(activeScene, dragStartTile, lastKnownTile ?? dragStartTile);
+    }
     // 避風塘 水域: a drag adds (or with Shift cuts) a rectangle; a click without a drag does nothing.
     if (isPainting && dragStartTile && activeScene && typeof isTyphoonShelterBasinDrag === 'function' && isTyphoonShelterBasinDrag()) {
       const endTile = lastKnownTile ?? dragStartTile;
@@ -1257,6 +1261,21 @@ function toCamelToolKey(buildingType) {
 }
 
 const RETIRED_AIRPORT_TOOLS = new Set(['airport', 'airport-terminal', 'airport-runway']);
+// 機場區 (Norton 2026-12-21: 「收埋，只留沙盒」): the airport lays its own paving and parts, so the airfield's tiles
+// and the parts pack's buildings are tools of the sandbox only
+const SANDBOX_AIRPORT_TOOLS = new Set(['airfield-runway', 'airfield-taxiway', 'airfield-apron', 'airport-tower-small', 'airport-tower-large',
+  'airport-radar', 'airport-light-mast', 'airport-fire-station', 'airport-fuel-farm', 'airport-car-park', 'airport-terminal-small',
+  'airport-terminal-medium']);
+
+// Whether an airport tool is off the menus now: the old airport's always, the sandbox's outside the sandbox, the
+// 機場區 until the council passes the Rose Garden (airfield.js isAirfieldUnlocked).
+function isAirportToolHiddenNow(tool) {
+  if (RETIRED_AIRPORT_TOOLS.has(tool)) return true;
+  const sandbox = typeof city !== 'undefined' && !!city.sandbox;
+  if (SANDBOX_AIRPORT_TOOLS.has(tool)) return !sandbox;
+  if (tool === 'airfield-estate') return !(typeof isAirfieldUnlocked === 'function' && isAirfieldUnlocked());
+  return false;
+}
 
 function updateLandmarkToolUi() {
   if (typeof getSpecialBuildingUnlockState !== 'function') return;
@@ -1266,8 +1285,8 @@ function updateLandmarkToolUi() {
     const state = getSpecialBuildingUnlockState(buildingType);
     const rule = SPECIAL_BUILDING_UNLOCKS[buildingType];
     row.hidden = Boolean(rule?.hideUntilApproved && !state.unlocked);
-    // the old one-building airport and its add-ons: the planned airport (機場規劃區) has taken their place
-    if (RETIRED_AIRPORT_TOOLS.has(tool)) row.hidden = true;
+    // the old one-building airport and its add-ons: the 機場區 has taken their place; its parts, the sandbox's
+    if (isAirportToolHiddenNow(tool)) row.hidden = true;
     row.classList.toggle('is-locked', !state.unlocked);
     row.title = state.unlocked ? '' : describeSpecialBuildingLockReason(state);
   });

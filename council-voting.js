@@ -14,7 +14,8 @@ function getCouncilItemMetadata(itemType, itemId) {
 
 function getCouncilItemTitleKey(itemType, itemId) {
   const definition = getCouncilItemDefinition(itemType, itemId);
-  return definition?.titleKey || '';
+  // (a motion since taken off the books keeps its name in the vote history: 二跑 / 三跑, airport-estate.js)
+  return definition?.titleKey || (itemType === 'resolution' && itemId ? `resolution.${itemId}.title` : '');
 }
 
 function getCouncilItemDisplayTitle(itemType, itemId) {
@@ -56,21 +57,6 @@ function getCouncilMotionAvailability(itemType, itemId, motion) {
     // 地下鐵路撥款: a grant needs a transport company to take it (metro.js)
     if (definition.requiresTransportCompany && !(typeof isTransportExpansionActive === 'function' && isTransportExpansionActive())) {
       return { available: false, reason: 'needsTransportCompany' };
-    }
-    // 二跑 / 三跑: the planned airport built to the level before (airport-estate.js)
-    if (definition.requiresAirportLevel && !(typeof getAirportEstateLevelReached === 'function'
-      && getAirportEstateLevelReached() >= definition.requiresAirportLevel)) {
-      return { available: false, reason: 'needsAirportLevel', level: definition.requiresAirportLevel };
-    }
-    // (the airport growth: its timetable and its passengers, airport-routes.js)
-    if (definition.requiresAirportDailyFlights || definition.requiresAirportDailyPassengers) {
-      const airport = typeof getAirportGrowthNow === 'function' ? getAirportGrowthNow() : { dailyFlights: 0, dailyPassengers: 0 };
-      if (definition.requiresAirportDailyFlights && airport.dailyFlights < definition.requiresAirportDailyFlights) {
-        return { available: false, reason: 'airportFlights', threshold: definition.requiresAirportDailyFlights, current: airport.dailyFlights };
-      }
-      if (definition.requiresAirportDailyPassengers && airport.dailyPassengers < definition.requiresAirportDailyPassengers) {
-        return { available: false, reason: 'airportPassengers', threshold: definition.requiresAirportDailyPassengers, current: airport.dailyPassengers };
-      }
     }
     if (definition.unlockPopulation && city.population < definition.unlockPopulation) {
       return { available: false, reason: 'population', threshold: definition.unlockPopulation, current: city.population };

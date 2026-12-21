@@ -203,7 +203,9 @@ function normalizeCouncilState(rawCouncil, activePolicies = {}) {
     relationships,
     policyStates,
     specialEventState,
-    activeSession: raw.activeSession && typeof raw.activeSession === 'object' ? raw.activeSession : null,
+    // (a session on a motion since taken off the books - 二跑 / 三跑, now the 機場區's own: airport-estate.js - is dropped)
+    activeSession: raw.activeSession && typeof raw.activeSession === 'object'
+      && !(raw.activeSession.itemType === 'resolution' && !COUNCIL_RESOLUTION_IDS.includes(raw.activeSession.itemId)) ? raw.activeSession : null,
     voteHistory: (Array.isArray(raw.voteHistory) ? raw.voteHistory : []).filter((vote) => vote && typeof vote === 'object').slice(-50),
     resolutionStates,
     activePrograms: (Array.isArray(raw.activePrograms) ? raw.activePrograms : [])

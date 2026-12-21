@@ -388,10 +388,12 @@ function updateAirfield(scene, time) {
   if (!scene || time < (scene.airfieldNextCheckAt || 0)) return;
   scene.airfieldNextCheckAt = time + 500;
   if (getAirfieldTileKeys().length) pruneAirfield(scene);
-  // its tool rows appear with the council's approval
+  // its tool rows: the 機場區 with the council's approval, the airfield's own tiles in the sandbox only (tool-menu.js)
   if (typeof document !== 'undefined') {
-    const open = isAirfieldUnlocked();
-    document.querySelectorAll('[data-tool^="airfield-"]').forEach((el) => { if (el.hidden === open) el.hidden = !open; });
+    document.querySelectorAll('[data-tool^="airfield-"]').forEach((el) => {
+      const hidden = typeof isAirportToolHiddenNow === 'function' ? isAirportToolHiddenNow(el.dataset.tool) : !isAirfieldUnlocked();
+      if (el.hidden !== hidden) el.hidden = hidden;
+    });
   }
 }
 

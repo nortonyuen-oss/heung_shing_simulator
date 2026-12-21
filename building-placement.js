@@ -576,6 +576,7 @@ function removeBuilding(scene, row, col, options = {}) {
   if (removedHarborSide) rebuildHarborFrontageTileCache();
 
   if (typeof releaseBuildingLightGlow === 'function') releaseBuildingLightGlow(scene, building);
+  if (typeof removeBuildingSigns === 'function') removeBuildingSigns(scene, building);
   building.destroy();
   getFootprintTiles(
     building.mapRow,

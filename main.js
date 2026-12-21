@@ -402,6 +402,8 @@ function updateGameFrame(time, delta) {
     updateDragonBoatAudio(this);
     if (typeof updateFestivals === 'function') updateFestivals(this, time);
   }
+  // 霓虹招牌: the old walk-ups' signs, lit with the street lamps (building-signs.js)
+  if (typeof updateBuildingSigns === 'function') updateBuildingSigns(this, time);
   // 平日小食墟: event_ground venues a festival has not claimed right now (street-food-sprites.js)
   if (typeof updateStreetFoodMarkets === 'function') updateStreetFoodMarkets(this, time);
   // 行花市: people in the 年宵 markets' aisles (festival-visitors.js)
@@ -2010,6 +2012,7 @@ function positionAllTiles(scene) {
   if (typeof refreshPromenadeProps === 'function') refreshPromenadeProps(scene);
   if (typeof refreshAirfieldSprites === 'function') refreshAirfieldSprites(scene);
   if (typeof refreshFestivalSprites === 'function') refreshFestivalSprites(scene);
+  if (typeof refreshBuildingSigns === 'function') refreshBuildingSigns(scene);
   // 避風塘 objects re-pick their texture for the new rotation as well as moving.
   if (typeof refreshAllTyphoonShelterSprites === 'function') refreshAllTyphoonShelterSprites(scene);
   if (typeof redrawTyphoonShelterPlanning === 'function') redrawTyphoonShelterPlanning(scene);

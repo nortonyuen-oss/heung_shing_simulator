@@ -20,20 +20,21 @@ const BUILDING_SIGN_LIT_TEXTURE_KEY = 'building_signs_lit';
 // The walk-ups that take signs, by their pictures' file names (1-03-L wears a street of its own already).
 // In px of the model's picture: the base corners L (left), FL / FR (the front corner, as the left wall
 // ends and the right wall starts: two points on a cut corner), R (right); wall = the lowest a sign's
-// bottom and the highest its top may reach, in px over the base (above the shopfront, below the roof);
+// bottom and the highest its top may reach, in px over the base: from the shopfront's top to the top of
+// the third floor (Norton 2026-12-21: 招牌最多在3樓; measured off each picture's floors);
 // left / right = the stretch of each front wall (0 at its left end) the signs may use, null for none -
 // clear of the signs painted on it.
 const BUILDING_SIGN_SLOTS = Object.freeze({
-  'commercialBuilding1-06-L': { L: [338, 872], FL: [512, 957], FR: [512, 957], R: [686, 870], wall: [105, 430] },
-  'commercialBuilding1-07-L': { L: [318, 838], FL: [505, 930], FR: [520, 930], R: [718, 832], wall: [120, 440] },
+  'commercialBuilding1-06-L': { L: [338, 872], FL: [512, 957], FR: [512, 957], R: [686, 870], wall: [100, 250] },
+  'commercialBuilding1-07-L': { L: [318, 838], FL: [505, 930], FR: [520, 930], R: [718, 832], wall: [115, 300] },
   // (押 is painted near its right corner)
-  'commercialBuilding1-08-L': { L: [132, 905], FL: [258, 965], FR: [258, 965], R: [380, 905], wall: [150, 480], right: [0.1, 0.6] },
-  'commercialBuilding1-09-M': { L: [330, 845], FL: [512, 928], FR: [512, 928], R: [695, 842], wall: [130, 640] },
+  'commercialBuilding1-08-L': { L: [132, 905], FL: [258, 965], FR: [258, 965], R: [380, 905], wall: [135, 405], right: [0.1, 0.6] },
+  'commercialBuilding1-09-M': { L: [330, 845], FL: [512, 928], FR: [512, 928], R: [695, 842], wall: [130, 296] },
   // (賓館 boards painted up its left wall)
-  'commercialBuilding1-10-M': { L: [126, 885], FL: [256, 955], FR: [256, 955], R: [386, 885], wall: [120, 660], left: null },
+  'commercialBuilding1-10-M': { L: [126, 885], FL: [256, 955], FR: [256, 955], R: [386, 885], wall: [105, 242], left: null },
   // (its own 酒樓 sign by the front corner)
-  'commercialBuilding1-11-M': { L: [302, 862], FL: [505, 958], FR: [520, 958], R: [716, 862], wall: [140, 460], right: [0.45, 0.94] },
-  'commercialBuilding1-12-M': { L: [94, 880], FL: [256, 960], FR: [256, 960], R: [416, 880], wall: [170, 560] },
+  'commercialBuilding1-11-M': { L: [302, 862], FL: [505, 958], FR: [520, 958], R: [716, 862], wall: [90, 330], right: [0.45, 0.94] },
+  'commercialBuilding1-12-M': { L: [94, 880], FL: [256, 960], FR: [256, 960], R: [416, 880], wall: [175, 322] },
 });
 const BUILDING_SIGN_WALL_RANGE = Object.freeze([0.06, 0.94]);
 // past a back corner: how far along the back wall (from the corner) the sign meets it

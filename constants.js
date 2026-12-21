@@ -388,8 +388,9 @@ const COMMERCIAL_H_MINIMUMS = Object.freeze({
   environment: 0.40,
   economy: 0.52,
 });
+// quality 0.78 -> 0.75: Norton 2026-12-21 (將UH調到75%)
 const COMMERCIAL_UH_MINIMUMS = Object.freeze({
-  quality: 0.78,
+  quality: 0.75,
   landValue: 0.70,
   scenic: 0.35,
   environment: 0.55,
@@ -717,6 +718,39 @@ const TREE_FIRE_RISK_MATURE = 0.045;
 const SCENIC_VIEW_RADIUS = 6;
 const SCENIC_HAPPINESS_BONUS_MAX = 0.08;
 const SCENIC_LAND_VALUE_BONUS_MAX = 0.16;
+// The view a commercial lot's H/UH checklist reads (景觀) also counts what the city builds in
+// sight - Norton 2026-12-21: 城市景觀一直好差好難升上UH. The natural view (getScenicValue: the
+// sea within 6 tiles, or a hill) left an inland centre near 0, so UH's 0.35 was out of reach
+// whatever the player built. A park by its kind (small/promenade, large), 維多利亞公園 by how
+// many of its six parts are within reach, the tree canopy and the landmarks in sight add up to
+// CITY_VIEW_BUILT_MAX on top. Land value and happiness still read the natural view alone.
+const CITY_VIEW_PARK = Object.freeze({ 1: 0.10, 2: 0.18, 3: 0.30 });
+// 維多利亞公園 (park_flagship, six 4x4 parts): the first part within FLAGSHIP_PARK_RADIUS gives
+// CITY_VIEW_PARK[3], every further part more (Norton: 維多利亞公園疊加既景觀可以再上升多啲)
+const CITY_VIEW_FLAGSHIP_EXTRA_PART = 0.08;
+const CITY_VIEW_FLAGSHIP_PARTS_MAX = 6;
+const CITY_VIEW_CANOPY = 0.15;
+// Landmarks by their size and draw (Norton: 海洋公園，濕地公園，馬場 higher): view at the landmark,
+// fading out over its radius. The strongest counts in full, the next at half, the third at a quarter.
+const CITY_VIEW_LANDMARKS = Object.freeze({
+  ocean_park: Object.freeze({ view: 0.40, radius: 18 }),
+  wetland_park: Object.freeze({ view: 0.36, radius: 18 }),
+  racecourse: Object.freeze({ view: 0.36, radius: 18 }),
+  buddha_statue: Object.freeze({ view: 0.32, radius: 16 }),
+  yacht_club: Object.freeze({ view: 0.30, radius: 16 }),
+  walled_city_park: Object.freeze({ view: 0.28, radius: 14 }),
+  cultural_center: Object.freeze({ view: 0.28, radius: 14 }),
+  exhibition_center: Object.freeze({ view: 0.28, radius: 14 }),
+  indoor_coliseum: Object.freeze({ view: 0.24, radius: 14 }),
+  football_stadium: Object.freeze({ view: 0.24, radius: 14 }),
+  grand_temple: Object.freeze({ view: 0.24, radius: 14 }),
+  space_museum: Object.freeze({ view: 0.24, radius: 12 }),
+  murray_house: Object.freeze({ view: 0.22, radius: 12 }),
+  heritage_church: Object.freeze({ view: 0.20, radius: 10 }),
+  heritage_temple: Object.freeze({ view: 0.18, radius: 10 }),
+});
+const CITY_VIEW_LANDMARK_STACK = Object.freeze([1, 0.5, 0.25]);
+const CITY_VIEW_BUILT_MAX = 0.80;
 
 // Bare land: dirt patches scattered across large flat grass regions, and
 // derelict debris (dumped vehicles/containers) scattered across those dirt

@@ -270,6 +270,7 @@ function buildCommercialEligibilityHtml(row, col, bData, anchorRow, anchorCol, d
       ${hStatus}
       ${uhStatus}
       <div class="insp-row insp-muted" style="font-size:10px">${t('inspect.economyIsCitywide')}</div>
+      <div class="insp-row insp-muted" style="font-size:10px">${t('inspect.scenicIncludesBuilt')}</div>
     </div>`;
 }
 
@@ -554,7 +555,7 @@ function showInspectPanel(scene, row, col, pointer = null) {
       <div class="insp-section">
         <div class="insp-row ${svc?.fire   ? 'insp-ok' : 'insp-muted'}">🚒 ${svc?.fire   ? t('inspect.fireProtected')  : t('inspect.noFireCover')}</div>
         <div class="insp-row ${svc?.police ? 'insp-ok' : 'insp-muted'}">👮 ${svc?.police ? t('inspect.policeCoverage') : t('inspect.noPoliceCover')}</div>
-        <div class="insp-row ${svc?.park   ? 'insp-ok' : 'insp-muted'}">🌳 ${svc?.park === 2 ? t('inspect.largeParkNearby') : svc?.park === 1 ? t('inspect.smallParkNearby') : t('inspect.noParkNearby')}</div>
+        <div class="insp-row ${svc?.park   ? 'insp-ok' : 'insp-muted'}">🌳 ${svc?.park >= 3 ? t('inspect.flagshipParkNearby') : svc?.park === 2 ? t('inspect.largeParkNearby') : svc?.park === 1 ? t('inspect.smallParkNearby') : t('inspect.noParkNearby')}</div>
         <div class="insp-row ${svc?.health ? 'insp-ok' : 'insp-muted'}">🏥 ${svc?.health ? t('inspect.hospitalCoverage', { value: hospitalCoveragePct }) : t('inspect.noHospitalCover')}</div>
         <div class="insp-row insp-muted">🧑‍⚕️ ${t('inspect.hospitalUsage', { value: hospitalUsagePct })}</div>
         <div class="insp-row ${city.epidemicSeverity > 0.01 ? 'insp-warn' : 'insp-muted'}">🦠 ${t('inspect.epidemicStatus', { risk: epidemicRiskPct, severity: epidemicSeverityPct })}</div>

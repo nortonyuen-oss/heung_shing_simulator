@@ -1951,9 +1951,55 @@ function createCommercialQualityContext(landValueMap = null) {
     stockExchanges: getCommercialCatalystLocations('stock_exchange'),
     airports: getCommercialCatalystLocations('airport'),
     harbors: getCommercialCatalystLocations('container_port'),
+    viewLandmarks: getCityViewLandmarkLocations(),
+    viewFlagshipParks: getCityViewFlagshipParkLocations(),
     skylineRecords: createSkylineRecordIndex('commercial'),
     tileFactors: new Map(),
   };
+}
+
+// 景觀 the city builds (CITY_VIEW_* in constants.js): the landmarks in sight (each with its type,
+// CITY_VIEW_LANDMARKS), and the parts of 維多利亞公園.
+function getCityViewLandmarkLocations() {
+  if (typeof CITY_VIEW_LANDMARKS === 'undefined') return [];
+  return Object.keys(CITY_VIEW_LANDMARKS).flatMap((type) => (
+    getCommercialCatalystLocationsOf(type).map((location) => ({ ...location, type }))
+  ));
+}
+
+function getCityViewFlagshipParkLocations() {
+  return getCommercialCatalystLocationsOf('park_flagship');
+}
+
+// What the city builds in sight of a tile, on top of its natural view: its park (by kind, and
+// 維多利亞公園 by its parts within reach), the tree canopy and the landmarks - capped at
+// CITY_VIEW_BUILT_MAX (Norton 2026-12-21).
+function getBuiltCityViewValue(row, col, canopy = 0, landmarks = [], flagshipParks = null) {
+  if (typeof CITY_VIEW_PARK === 'undefined') return 0;
+  const parkLevel = typeof serviceMap !== 'undefined' && serviceMap
+    ? Math.min(3, Math.max(0, Math.floor(serviceMap.get(getTileId(row, col))?.park ?? 0)))
+    : 0;
+  let park = CITY_VIEW_PARK[parkLevel] ?? 0;
+  if (Array.isArray(flagshipParks) && flagshipParks.length) {
+    const parts = flagshipParks.filter((location) => (
+      Math.abs(row - location.row) + Math.abs(col - location.col) <= FLAGSHIP_PARK_RADIUS
+    )).length;
+    if (parts > 0) {
+      park = Math.max(park, CITY_VIEW_PARK[3]
+        + (Math.min(parts, CITY_VIEW_FLAGSHIP_PARTS_MAX) - 1) * CITY_VIEW_FLAGSHIP_EXTRA_PART);
+    }
+  }
+  const sights = [];
+  (landmarks ?? []).forEach((location) => {
+    const spec = CITY_VIEW_LANDMARKS[location.type];
+    if (!spec) return;
+    const distance = Math.abs(row - location.row) + Math.abs(col - location.col);
+    if (distance > spec.radius) return;
+    sights.push(spec.view * (1 - distance / (spec.radius + 1)));
+  });
+  sights.sort((x, y) => y - x);
+  const landmark = CITY_VIEW_LANDMARK_STACK.reduce((sum, share, index) => sum + (sights[index] ?? 0) * share, 0);
+  return clamp(park + clamp(canopy, 0, 1) * CITY_VIEW_CANOPY + landmark, 0, CITY_VIEW_BUILT_MAX);
 }
 
 function getCommercialTileFactors(row, col, context) {
@@ -1964,13 +2010,15 @@ function getCommercialTileFactors(row, col, context) {
   const landValue = Array.isArray(context.landValueMap)
     ? clamp(context.landValueMap[row]?.[col] ?? 0, 0, 1)
     : getZoneGrowthLandScore(row, col, ZONE_COM, null);
-  const scenic = typeof getScenicValue === 'function' ? clamp(getScenicValue(row, col), 0, 1) : 0;
   const pollution = typeof getLocalHealthPollutionPressure === 'function'
     ? clamp(getLocalHealthPollutionPressure(row, col, context.pollutionSources), 0, 1)
     : clamp((city.pollution ?? 0) / 160, 0, 1);
   const canopy = typeof getTreeInfluenceValue === 'function'
     ? clamp(getTreeInfluenceValue(row, col), 0, 1)
     : 0;
+  // the sea and the hills in sight, and what the city builds there (getBuiltCityViewValue)
+  const naturalScenic = typeof getScenicValue === 'function' ? clamp(getScenicValue(row, col), 0, 1) : 0;
+  const scenic = clamp(naturalScenic + getBuiltCityViewValue(row, col, canopy, context.viewLandmarks, context.viewFlagshipParks), 0, 1);
   const park = clamp(Math.min(serviceMap.get(getTileId(row, col))?.park ?? 0, 2) / 2, 0, 1);
   const environment = clamp((1 - pollution) * 0.60 + canopy * 0.20 + park * 0.20, 0, 1);
   const factors = { landValue, scenic, pollution, environment };

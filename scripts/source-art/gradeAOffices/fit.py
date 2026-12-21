@@ -25,11 +25,16 @@ Per render:
      ground pad over the whole lot, so the sprite fit still reads the full lot. They are also
      written mirrored (<name>_m.png): the art for the odd map turns, when the long side runs along
      the other diagonal (zone-mirror-art.js).
+  5. the house finish (../houseStyle/house_style.py): the first art set's shadows, warm light, small
+     detail and a light weathering, so the towers stand in the same city as the older buildings.
 
 No night art: the windows are lit later with the building light calibrator."""
 import json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'houseStyle'))
+import house_style  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..', '..', '..')
@@ -261,6 +266,9 @@ def main():
             Image.fromarray(vis.astype(np.uint8)).save(os.path.join(debug, asset['id'] + '-mask.png'))
         im, corners, diamond, sl = warp(toned, asset)
         report(asset, corners, diamond, sl, im.size)
+        px = np.asarray(im.convert('RGBA'))
+        im = Image.fromarray(house_style.finish(px, asset['name'], house_style.shown_scale(px, asset['lot']),
+                                                house_style.STYLES['gradeAOffices']), 'RGBA')
         folder = os.path.join(ROOT, 'Models', 'commercial', f"{asset['lot']}x{asset['lot']}")
         im.save(os.path.join(folder, asset['name'] + '.png'), optimize=True)
         if asset['plan'] != f"{asset['lot']}x{asset['lot']}":

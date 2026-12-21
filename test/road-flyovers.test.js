@@ -229,3 +229,22 @@ test('a 天橋 wears its age: rain streaks in three sets, joints, its shade on t
   const lighting = source('day-night-lighting.js');
   assert.match(lighting, /if \(sprite && !sprite\.__hbLit && !sprite\.__hbReflection\) apply\(sprite\);/);
 });
+
+test('a 天橋 is older than the 懸索橋: grey concrete, patched, its road tar-patched and worn', () => {
+  // Norton 2026-12-21 (條橋做得舊少少), with the buildings given the first art set's wear
+  const src = source('road-flyovers.js');
+  for (const name of ['HB_PATCHES', 'HB_TAR']) {
+    const sets = src.match(new RegExp(`const ${name} = Object\\.freeze\\(\\[([\\s\\S]*?)\\]\\);`));
+    assert.ok(sets, name);
+    assert.equal((sets[1].match(/Object\.freeze\(\[\[/g) || []).length, 3, `${name}: a set to each set of streaks`);
+  }
+  // its own aged concrete, the 懸索橋 keeping the fresh cream
+  assert.match(src, /suspension \? \[HB_COLOUR\.slabLit, HB_COLOUR\.slabShade\] : \[HB_COLOUR\.oldSlabLit, HB_COLOUR\.oldSlabShade\]/);
+  assert.match(src, /lit \? HB_COLOUR\.oldGirderLit : HB_COLOUR\.oldGirderShade/);
+  // girder and parapet aged with the tile's set; the worn road on a 天橋 only
+  assert.match(src, /hbAgedFace\(ctx, frame, HB\.girderHalf, -HB\.slab - HB\.girder, -HB\.slab, variant \+ 1\)/);
+  assert.match(src, /if \(!suspension\) hbAgedFace\(ctx, frame, HB\.half, -HB\.slab, HB\.kerbUp, variant\)/);
+  assert.match(src, /hbDrawRoad\(ctx, frame, visAxis, zero, A0, A1, suspension \? -1 : variant\)/);
+  // the ramps (hbDrawRoad's default) keep a clean road
+  assert.match(src, /function hbDrawRoad\(ctx, frame, visAxis, z, a0, a1, worn = -1\)/);
+});

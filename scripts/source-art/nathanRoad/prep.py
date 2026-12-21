@@ -13,6 +13,10 @@ For each asset in assets.json:
   - the day art goes to Models/commercial/<lot>x<lot>/<name>.png, the night art to night/<name>.png,
     which scripts/bake-night-textures.js turns into the four night variants.
 
+  - the day art takes the house finish (../houseStyle/house_style.py): the first art set's shadows,
+    small detail and weathering (these renders came spotless and soft). The night art does not: the
+    night bake makes the facade from the day art, and takes only the lights from the painting.
+
 The art is already square on a 2:1 plate with grey paving: no squaring or re-tinting here.
 """
 import json
@@ -24,6 +28,8 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+sys.path.insert(0, str(HERE.parent / 'houseStyle'))
+import house_style  # noqa: E402
 
 
 def pow2(n):
@@ -108,6 +114,9 @@ def main():
             canvas = np.zeros((H, W, 4), np.uint8)
             ox = (W - w) // 2
             canvas[H - h:, ox:ox + w] = src[y0:y1, x0:x1]
+            if dst == out_day:
+                canvas = house_style.finish(canvas, spec['name'], house_style.shown_scale(canvas, lot),
+                                            house_style.STYLES['nathanRoad'])
             Image.fromarray(canvas, 'RGBA').save(dst, optimize=True)
         print(f'{aid} -> {spec["name"]} {lot}x{lot}: content {w}x{h} on {W}x{H}'
               + (f', label strokes painted out {erased}' if erased else ''))

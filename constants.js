@@ -174,7 +174,9 @@ const STOCK_MARKET_REGIME_DURATION_MONTHS = {
 // lifting it), and a single stock can't be cornered outright. That market
 // impact is what makes buying beaten-down HSI names during a crash function
 // as an actual rescue rather than a quiet side investment.
-const STOCK_GOV_UNLOCK_BUDGET = 10000000;
+// Norton 2026-12-22 (城市資金過50萬就可以投資): buying needs a treasury above $500,000, down from
+// $10M; selling a holding needs only the exchange (isGovernmentStockSellingUnlocked).
+const STOCK_GOV_UNLOCK_BUDGET = 500000;
 const STOCK_GOV_TRANSACTION_FEE_RATE = 0.0025;
 const STOCK_GOV_MAX_OWNERSHIP_FRACTION = 0.15;
 const STOCK_GOV_PRICE_IMPACT_COEFFICIENT = 0.6;

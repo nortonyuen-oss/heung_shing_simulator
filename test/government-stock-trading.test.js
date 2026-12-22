@@ -56,7 +56,7 @@ function makeContext({ budget = 20000000, hasExchange = true, gttShares = 100000
 }
 
 test('trading is locked below the treasury threshold or without a stock exchange', () => {
-  const belowThreshold = makeContext({ budget: 5000000 });
+  const belowThreshold = makeContext({ budget: 400000 });
   const result1 = vm.runInContext("buyGovernmentStock('GTT', 1000)", belowThreshold);
   assert.equal(result1.success, false);
   assert.equal(result1.reason, 'locked');
@@ -66,10 +66,41 @@ test('trading is locked below the treasury threshold or without a stock exchange
   assert.equal(result2.success, false);
   assert.equal(result2.reason, 'locked');
 
-  const unlocked = vm.runInContext('isGovernmentStockTradingUnlocked()', makeContext({ budget: 10000001 }));
+  // Norton 2026-12-22: 城市資金過50萬就可以投資
+  assert.equal(vm.runInContext('STOCK_GOV_UNLOCK_BUDGET', belowThreshold), 500000);
+  const unlocked = vm.runInContext('isGovernmentStockTradingUnlocked()', makeContext({ budget: 500001 }));
   assert.equal(unlocked, true);
-  const exactlyAtThreshold = vm.runInContext('isGovernmentStockTradingUnlocked()', makeContext({ budget: 10000000 }));
+  const exactlyAtThreshold = vm.runInContext('isGovernmentStockTradingUnlocked()', makeContext({ budget: 500000 }));
   assert.equal(exactlyAtThreshold, false);
+});
+
+test('shares bought stay sellable after the buy takes the treasury under the bar', () => {
+  const context = makeContext({ budget: 600000 });
+  const buy = vm.runInContext("buyGovernmentStock('GTT', 300000)", context);
+  assert.equal(buy.success, true);
+  assert.ok(vm.runInContext('city.budget', context) < 500000);
+  assert.equal(vm.runInContext('isGovernmentStockTradingUnlocked()', context), false);
+  assert.equal(vm.runInContext('isGovernmentStockSellingUnlocked()', context), true);
+
+  const moreBuy = vm.runInContext("buyGovernmentStock('GTT', 1000)", context);
+  assert.equal(moreBuy.reason, 'locked');
+  const sale = vm.runInContext(`sellGovernmentStock('GTT', ${buy.shares})`, context);
+  assert.equal(sale.success, true);
+  assert.equal(vm.runInContext('isGovernmentStockSellingUnlocked()', context), false);
+
+  // without the exchange nothing trades, held shares included
+  const noExchange = makeContext({ budget: 600000, hasExchange: false });
+  vm.runInContext("city.stockMarket.governmentPortfolio.positions.GTT = { shares: 100, avgCost: 100 }", noExchange);
+  assert.equal(vm.runInContext("sellGovernmentStock('GTT', 100).reason", noExchange), 'locked');
+});
+
+test('the trading panel keeps holdings open for selling while buying is locked', () => {
+  const hud = source('hud.js');
+  assert.match(hud, /isGovernmentStockSellingUnlocked\(\)/);
+  assert.match(hud, /stockExchange\.govBuyLockedHint/);
+  assert.match(hud, /buyBtn\.disabled = atCap \|\| !canBuyGovernmentStockNow\(\)/);
+  const i18n = source('i18n.js');
+  assert.equal((i18n.match(/'stockExchange\.govBuyLockedHint'/g) || []).length, 3);
 });
 
 test('buying deducts cash including fee, records shares/avgCost, and lifts the price', () => {

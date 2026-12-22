@@ -342,14 +342,33 @@ function tryRedecoratePremiumBuilding(
     const context = residentialQualityContext ?? createResidentialQualityContext();
     const factors = getResidentialSiteFactors(r, c, Math.max(fp, fpr), context);
     newModel = getRandomHouseModel(setKey, factors.quality, true, density, factors);
-  } else if (zone === ZONE_COM) {
-    const density = record.density ?? (zoneDensityMap[r]?.[c] ?? DENSITY_LOW);
-    const context = commercialQualityContext ?? createCommercialQualityContext();
-    const factors = getCommercialSiteFactors(r, c, Math.max(fp, fpr), context);
-    newModel = getRandomCommercialBuildingModel(fp, fpr, factors.quality, true, density, factors);
   }
   if (!newModel || newModel.key === record.spriteKey) return;
   swapZoneBuildingModel(scene, id, record, newModel);
+}
+
+// 商業區地級 (Norton 2026-12-22): a standing building whose tier its land no longer takes - an L
+// shop on H land, an H tower on M land - re-picks at its lot size by its land's odds. One whose
+// tier fits keeps its look, except an H tower on UH land, which turns UH at the land's UH odds.
+function repickCommercialBuildingForLand(scene, r, c, commercialQualityContext = null) {
+  const id = getTileId(r, c);
+  const record = buildingData[id];
+  if (record?.type !== 'commercial') return false;
+  const fp = record.footprintCols ?? 1;
+  const fpr = record.footprintRows ?? 1;
+  const density = record.density ?? (zoneDensityMap[r]?.[c] ?? DENSITY_LOW);
+  const context = commercialQualityContext ?? createCommercialQualityContext();
+  const factors = getCommercialSiteFactors(r, c, Math.max(fp, fpr), context);
+  const weights = getCommercialTierWeights(factors, density, getSelectableCommercialModels(fp, fpr));
+  const tier = record.commercialTier;
+  let newModel = null;
+  if (!(weights[tier] > 0)) {
+    newModel = getRandomCommercialBuildingModel(fp, fpr, factors.quality, false, density, factors);
+  } else if (tier === 'H' && weights.UH > 0 && Math.random() < weights.UH) {
+    newModel = getRandomCommercialBuildingModel(fp, fpr, factors.quality, false, density, factors, 'UH');
+  }
+  if (!newModel || newModel.key === record.spriteKey) return false;
+  return swapZoneBuildingModel(scene, id, record, newModel);
 }
 
 // Shows another model of the same lot size on a standing zone building, keeping its lot, level
@@ -725,6 +744,9 @@ function buildZoneGrowthSteps(scene) {
     ctx.commercialMergeBudget = runCommercialMerge ? 4 : 0;
   });
   step('largeLots', () => scanForLargeResidentialLots(scene, ctx.qualityContexts));
+  step('commercialGaps', () => {
+    if (city.tick % TICKS_PER_MONTH === 0) fillCommercialZoneGaps(scene, ctx.commercialQualityContext);
+  });
   step('estateUpgrades', () => scanForLowDensityEstateUpgrades(scene, ctx.qualityContexts));
   step('legacyRenewal', () => renewLegacyModelBuildings(scene, ctx.qualityContexts));
   // 公屋／居屋屋邨: a block at a time, and 空格綠化 monthly (housing-estates.js)
@@ -791,6 +813,7 @@ function growZoneTile(scene, { row: r, col: c, id }, ctx) {
     if (hasRoad && demand > 0 && Math.random() < demand * GROW_CHANCE_BASE * powerMul * densityMul * growthLandMul * marketGrowthMul) {
       spawnZoneBuilding(scene, r, c, zone, 1, density, {
         landScore,
+        freshGrowth: true,
         residentialQualityContext: ctx.residentialQualityContext,
         commercialQualityContext: ctx.commercialQualityContext,
       });
@@ -824,8 +847,15 @@ function growZoneTile(scene, { row: r, col: c, id }, ctx) {
       if (zone === ZONE_RES && !inHousingEstate && tryMergeResidentialCluster(scene, r, c, record, ctx.residentialQualityContext)) return;
       upgradeZoneBuilding(scene, r, c, zone, landScore, ctx.residentialQualityContext, ctx.commercialQualityContext);
     } else if (
+      zone === ZONE_COM
+      && runMonthlyVisualCheck
+      && Math.random() < COMMERCIAL_LAND_REPICK_CHANCE_PER_MONTH
+    ) {
+      // 商業區地級: a building its land no longer takes re-picks by the land's odds
+      repickCommercialBuildingForLand(scene, r, c, ctx.commercialQualityContext);
+    } else if (
       record.level >= 3
-      && (zone === ZONE_RES || zone === ZONE_COM)
+      && zone === ZONE_RES
       && !inHousingEstate
       && runMonthlyVisualCheck
       && isBuildingHighScoreVisual(record)
@@ -843,7 +873,7 @@ function growZoneTile(scene, { row: r, col: c, id }, ctx) {
       );
     } else if (
       record.level >= 3
-      && (zone === ZONE_RES || zone === ZONE_COM)
+      && zone === ZONE_RES
       && !inHousingEstate
       && runMonthlyVisualCheck
       && isHighScoreModelEligible(landScore)
@@ -925,7 +955,7 @@ function spawnZoneBuilding(scene, r, c, zone, level, density = DENSITY_LOW, opti
     const commercialQualityContext = optionsOverride.commercialQualityContext
       ?? createCommercialQualityContext(optionsOverride.landValueMap ?? null);
     const anchorFactors = getCommercialSiteFactors(r, c, 1, commercialQualityContext);
-    const footprintSize = chooseNonResidentialFootprint(
+    let footprintSize = chooseNonResidentialFootprint(
       scene,
       r,
       c,
@@ -935,6 +965,20 @@ function spawnZoneBuilding(scene, r, c, zone, level, density = DENSITY_LOW, opti
       optionsOverride,
       anchorFactors,
     );
+    // H and UH land grow no 1x1 lot (no H or UH art is that small): a new lot there rolls its tier
+    // by the land's odds first, then takes a lot size that tier has art for (UH: 3x3 or more), packed
+    // tight; where no lot fits the tile waits for a neighbour's lot, or becomes a small park
+    // (fillCommercialZoneGaps)
+    let freshTier = null;
+    const landGrade = getCommercialLandTier(anchorFactors, density);
+    if (optionsOverride.freshGrowth && (landGrade === 'H' || landGrade === 'UH')) {
+      const lot = chooseFreshCommercialLot(scene, r, c, Math.max(2, footprintSize), landGrade, landScore, density, commercialQualityContext);
+      if (!lot) return false;
+      r = lot.row;
+      c = lot.col;
+      footprintSize = lot.size;
+      freshTier = lot.tier;
+    }
     const siteFactors = getCommercialSiteFactors(r, c, footprintSize, commercialQualityContext);
     const model = getRandomCommercialBuildingModel(
       footprintSize,
@@ -943,6 +987,7 @@ function spawnZoneBuilding(scene, r, c, zone, level, density = DENSITY_LOW, opti
       preferHighScore,
       density,
       siteFactors,
+      freshTier,
     );
     if (!model) return false;
 
@@ -1107,6 +1152,122 @@ function canPlace2x2Residential(scene, r, c) {
 
 // Multi-tile zone buildings need every footprint tile to match the same zone,
 // be empty, buildable, and sit on the same height plane.
+// ── 商業區卡位小公園 (Norton 2026-12-22: 如果有卡啦位起唔到屋，可以自己起啲小公園; H同UH都可以用呢套原則)
+// H and UH land grow no 1x1 lot. A tile of it that no 2x2 lot could ever cover, as the land lies
+// now, empty COMMERCIAL_GAP_PARK_MONTHS months, becomes a free small park - as 空格綠化 does for
+// 公屋／居屋 land (housing-estates.js). Shops already standing are never cleared for one.
+const COMMERCIAL_GAP_PARK_VARIANTS = Object.freeze(['garden_plaza', 'open_ground', 'playground']);
+
+// Empty commercial tiles beside a size x size lot at (row, col) that a 2x2 could cover now and
+// could not once the lot stands: on H/UH land each one waits for a park.
+function countCommercialTilesStrandedBy(scene, row, col, size) {
+  const coversLot = (r, c) => r < row + size && r + 1 >= row && c < col + size && c + 1 >= col;
+  let stranded = 0;
+  for (let r = row - 1; r <= row + size; r++) {
+    for (let c = col - 1; c <= col + size; c++) {
+      if (r >= row && r < row + size && c >= col && c < col + size) continue;
+      if (!isInsideMap(r, c) || zoneMap[r][c] !== ZONE_COM || scene.buildingSprites.has(getTileId(r, c))) continue;
+      let openBefore = false;
+      let openAfter = false;
+      for (let ar = r - 1; ar <= r && !openAfter; ar++) {
+        for (let ac = c - 1; ac <= c && !openAfter; ac++) {
+          if (!canPlaceZoneBuildingFootprint(scene, ar, ac, ZONE_COM, 2, 2)) continue;
+          openBefore = true;
+          if (!coversLot(ar, ac)) openAfter = true;
+        }
+      }
+      if (openBefore && !openAfter) stranded++;
+    }
+  }
+  return stranded;
+}
+
+// Sides of a size x size lot at (row, col) that already meet a road, another lot or the map edge
+function countCommercialLotContacts(scene, row, col, size) {
+  let contacts = 0;
+  const blocked = (r, c) => !isInsideMap(r, c) || zoneMap[r][c] !== ZONE_COM || scene.buildingSprites.has(getTileId(r, c));
+  for (let k = 0; k < size; k++) {
+    if (blocked(row - 1, col + k)) contacts++;
+    if (blocked(row + size, col + k)) contacts++;
+    if (blocked(row + k, col - 1)) contacts++;
+    if (blocked(row + k, col + size)) contacts++;
+  }
+  return contacts;
+}
+
+// The size x size lot over (row, col) that fits, has art, strands the fewest neighbours and sits
+// tightest against what stands around it (this tile as its top-left corner on a tie)
+function chooseCommercialLotAnchor(scene, row, col, size, landScore, density, context) {
+  let best = null;
+  for (let dr = 0; dr < size; dr++) {
+    for (let dc = 0; dc < size; dc++) {
+      const ar = row - dr;
+      const ac = col - dc;
+      if (!canPlaceZoneBuildingFootprint(scene, ar, ac, ZONE_COM, size, size)) continue;
+      if (!hasCommercialBuildingModelForFootprint(size, landScore, density, getCommercialSiteFactors(ar, ac, size, context))) continue;
+      const score = countCommercialTilesStrandedBy(scene, ar, ac, size) * 4 * size - countCommercialLotContacts(scene, ar, ac, size);
+      if (!best || score < best.score) best = { row: ar, col: ac, size, score };
+    }
+  }
+  return best;
+}
+
+// A new lot on H/UH land (Norton 2026-12-22: UH 地 H 40% UH 60%): the tier is rolled by the land's
+// odds before the lot size, since most lots would otherwise be the 2x2s that have no UH art. The
+// rolled tier takes the size growth drew where it has art there, else its nearest size with art;
+// when no such lot fits, the land's other tier is tried.
+function chooseFreshCommercialLot(scene, row, col, size, landGrade, landScore, density, context) {
+  const odds = COMMERCIAL_LAND_TIER_ODDS[landGrade];
+  const rolled = pickResidentialWealthTier(odds);
+  const tiers = [rolled, ...COMMERCIAL_TIERS.filter((tier) => tier !== rolled && odds[tier] > 0)].filter(Boolean);
+  for (const tier of tiers) {
+    const sizes = [2, 3, 4, 5].filter((s) => getSelectableCommercialModels(s, s).some((model) => model.commercialTier === tier));
+    if (sizes.length === 0) continue;
+    const preferred = sizes.includes(size) ? size : (sizes.find((s) => s > size) ?? sizes[sizes.length - 1]);
+    for (const candidate of [preferred, ...sizes.filter((s) => s < preferred).reverse()]) {
+      const anchor = chooseCommercialLotAnchor(scene, row, col, candidate, landScore, density, context);
+      if (anchor) return { ...anchor, tier };
+    }
+  }
+  return null;
+}
+
+function isCommercialGapTile(scene, row, col) {
+  for (let r = row - 1; r <= row; r++) {
+    for (let c = col - 1; c <= col; c++) {
+      if (canPlaceZoneBuildingFootprint(scene, r, c, ZONE_COM, 2, 2)) return false;
+    }
+  }
+  return true;
+}
+
+function fillCommercialZoneGaps(scene, commercialQualityContext = null) {
+  if (!city.commercialGapMonths || typeof city.commercialGapMonths !== 'object' || Array.isArray(city.commercialGapMonths)) {
+    city.commercialGapMonths = {};
+  }
+  const months = city.commercialGapMonths;
+  const seen = new Set();
+  let context = commercialQualityContext;
+  let filled = 0;
+  getDetailedZoneGrowthTiles().forEach(({ row, col, id }) => {
+    if (zoneMap[row]?.[col] !== ZONE_COM || scene.buildingSprites.has(id)) return;
+    if (typeof canPlaceBuilding === 'function' && !canPlaceBuilding(row, col)) return;
+    if (!isCommercialGapTile(scene, row, col)) return;
+    context ??= createCommercialQualityContext();
+    const density = zoneDensityMap[row]?.[col] ?? DENSITY_LOW;
+    if (!['H', 'UH'].includes(getCommercialLandTier(getCommercialSiteFactors(row, col, 1, context), density))) return;
+    seen.add(id);
+    months[id] = (months[id] || 0) + 1;
+    if (months[id] < COMMERCIAL_GAP_PARK_MONTHS) return;
+    const variant = COMMERCIAL_GAP_PARK_VARIANTS[(row + col) % COMMERCIAL_GAP_PARK_VARIANTS.length];
+    const park = typeof PARK_OPTIONS !== 'undefined' ? PARK_OPTIONS.find((entry) => entry.id === variant) : null;
+    if (park && typeof placePark === 'function' && placePark(scene, row, col, park, { free: true, refresh: false })) filled += 1;
+  });
+  Object.keys(months).forEach((id) => { if (!seen.has(id)) delete months[id]; });
+  if (filled && typeof refreshInfrastructureEffects === 'function') refreshInfrastructureEffects(scene);
+  return filled;
+}
+
 function canPlace2x2ZoneBuilding(scene, r, c, zoneType) {
   return canPlaceZoneBuildingFootprint(scene, r, c, zoneType, 2, 2);
 }
@@ -1287,8 +1448,9 @@ function getMergeableResidentialBuildingsAt(scene, r, c, footprintSize) {
   return anchors.size >= 2 ? [...anchors.values()] : null;
 }
 
+// 4x4 merges only where the 4x4 lot may take a UH tower (Norton 2026-12-22: UH地合併到 4x4).
 function tryMergeCommercialCluster(scene, r, c, record, landScore = 0.5, commercialQualityContext = null) {
-  for (const footprintSize of [3, 2]) {
+  for (const footprintSize of [4, 3, 2]) {
     const anchor = findMergeableCommercialAnchor(
       scene,
       r,
@@ -1359,6 +1521,7 @@ function getMergeableCommercialBuildingsAt(
   const density = getDominantResidentialDensity(r, c, footprintSize, footprintSize);
   const context = commercialQualityContext ?? createCommercialQualityContext();
   const factors = getCommercialSiteFactors(r, c, footprintSize, context);
+  if (footprintSize >= 4 && getCommercialLandTier(factors, density) !== 'UH') return null;
   if (!hasCommercialBuildingModelForFootprint(footprintSize, landScore, density, factors)) return null;
 
   const baseHeight = getTileHeight(r, c);
@@ -1378,6 +1541,7 @@ function getMergeableCommercialBuildingsAt(
       const rec = sprite ? buildingData[getTileId(sprite.mapRow, sprite.mapCol)] : null;
       if (!sprite || !rec) return null;
       if (rec.type !== 'commercial') return null;
+      if (rec.commercialTier === 'UH') return null;  // a UH tower is a landmark: never merged away
       if ((rec.level ?? 1) < 3) return null;
       if (requireOneByOne && ((rec.footprintCols ?? 1) !== 1 || (rec.footprintRows ?? 1) !== 1)) return null;
       if (!isBuildingInsideFootprint(sprite.mapRow, sprite.mapCol, rec, r, c, footprintSize, footprintSize)) return null;
@@ -1405,15 +1569,7 @@ function hasCommercialBuildingModelForFootprint(
   density = DENSITY_LOW,
   siteFactors = null,
 ) {
-  const all = Array.isArray(commercialBuildingModels) ? commercialBuildingModels : [];
-  const valid = all.filter((m) => (
-    !m.legacy  // kept only for buildings already standing (model-catalog.js legacyFiles)
-    && m.metadata
-    && m.metadata.scale > 0.05
-    && isSelectableZoneModelTexture(m)
-    && m.footprintCols === footprintSize
-    && m.footprintRows === footprintSize
-  ));
+  const valid = getSelectableCommercialModels(footprintSize, footprintSize);
   if (valid.length === 0) return false;
   const factors = siteFactors ?? createFallbackCommercialFactors(landScore);
   const weights = getCommercialTierWeights(factors, density, valid);
@@ -1487,7 +1643,7 @@ function upgradeZoneBuilding(
   const id      = getTileId(r, c);
   const record  = buildingData[id];
   if (!record || record.level >= 3) return;
-  if (zone === ZONE_IND && isScienceParkIndustrialRecord(record)) {
+  if ((zone === ZONE_IND && isScienceParkIndustrialRecord(record)) || isCommercialUhRecord(record)) {
     record.level++;
     markPowerGridDirty();
     invalidateBuildingCountCache();
@@ -1532,7 +1688,7 @@ function shrinkOrRemoveZoneBuilding(scene, r, c) {
   if (!record) return false;
 
   if (record.level > 1) {
-    if (record.type === 'industrial' && isScienceParkIndustrialRecord(record)) {
+    if ((record.type === 'industrial' && isScienceParkIndustrialRecord(record)) || isCommercialUhRecord(record)) {
       record.level--;
       markPowerGridDirty();
       invalidateBuildingCountCache();
@@ -2124,64 +2280,56 @@ function isHighCommercialTierEligible(factors) {
   return meetsResidentialMinimums(factors, COMMERCIAL_H_MINIMUMS);
 }
 
-function isUltraHighCommercialTierEligible(factors, density) {
+// A UH tower is a landmark: it levels up and down in place, keeping its lot and its art, as a
+// science park does (a commercial level change otherwise rebuilds the lot from scratch).
+function isCommercialUhRecord(record) {
+  return record?.type === 'commercial' && record.commercialTier === 'UH';
+}
+
+// The UH checklist itself: 商業(甲類) (high density) and every COMMERCIAL_UH_MINIMUMS line.
+function passesCommercialUhChecklist(factors, density) {
   return density === DENSITY_HIGH
     && meetsResidentialMinimums(factors, COMMERCIAL_UH_MINIMUMS);
 }
 
-function applySkylineTierPressure(weights, factors, density, buildingType) {
-  const adjusted = { ...weights };
-  const treatAsTower = buildingType === 'commercial' || density >= DENSITY_MED;
-  if (!treatAsTower) return adjusted;
-
-  // High-rises remain possible citywide, but become substantially more likely
-  // around valuable, road-rich CBD/transport nodes than in ordinary blocks.
-  const urbanCore = clamp(factors?.urbanCore ?? 0.5, 0, 1);
-  const coreStrength = clamp((urbanCore - 0.18) / 0.62, 0.12, 1);
-  adjusted.H *= coreStrength;
-  adjusted.UH *= coreStrength * coreStrength;
-
-  const stats = factors?.skylineStats ?? {};
-  const highRiseCount = Number(stats.highRiseCount) || 0;
-  const highRiseRatio = Number(stats.highRiseRatio) || 0;
-  if (highRiseCount >= 3 && highRiseRatio >= 0.30) {
-    adjusted.H = 0;
-    adjusted.UH = 0;
-  } else if (highRiseCount >= 2 && highRiseRatio >= 0.25) {
-    adjusted.H *= 0.45;
-    adjusted.UH *= 0.12;
-  }
-  return adjusted;
+// 商業區地級 (constants.js COMMERCIAL_LAND_TIER_ODDS): the highest grade whose checklist the lot
+// passes. H land is 甲類 or 乙類 (medium density and up); 丙類 (low density) stops at M.
+function getCommercialLandTier(factors, density) {
+  if (!factors) return 'L';
+  if (passesCommercialUhChecklist(factors, density)) return 'UH';
+  if (density >= DENSITY_MED && isHighCommercialTierEligible(factors)) return 'H';
+  if (meetsResidentialMinimums(factors, COMMERCIAL_M_MINIMUMS)) return 'M';
+  return 'L';
 }
 
-function isLocalSkylineSaturated(factors, density, buildingType) {
-  if (buildingType === 'residential' && density < DENSITY_MED) return false;
-  const stats = factors?.skylineStats ?? {};
-  return (Number(stats.highRiseCount) || 0) >= 3
-    && (Number(stats.highRiseRatio) || 0) >= 0.30;
-}
-
+// The odds of each tier on this lot: its land's (COMMERCIAL_LAND_TIER_ODDS), over the tiers that
+// have art at this lot size (models). A tier with no art here hands its share to the land's
+// other tiers that have; when none of the land's tiers has art at this size, the highest tier
+// below them that does takes it all (a standing 1x1 on UH land re-picks as an M shop). All zero:
+// nothing of this land grows at this lot size (a 3x3 on L land, a 5x5 below UH land).
 function getCommercialTierWeights(factors, density, models = []) {
-  const quality = clamp(factors?.quality ?? 0.5, 0, 1);
-  const band = COMMERCIAL_TIER_PROBABILITIES.find((entry) => quality <= entry.maxQuality)
-    ?? COMMERCIAL_TIER_PROBABILITIES[COMMERCIAL_TIER_PROBABILITIES.length - 1];
   const availableTiers = new Set(models.map((model) => model.commercialTier).filter(Boolean));
-  const weights = applySkylineTierPressure(band.weights, factors, density, 'commercial');
-  if (!isHighCommercialTierEligible(factors)) weights.H = 0;
-  if (!isUltraHighCommercialTierEligible(factors, density)) weights.UH = 0;
-  Object.keys(weights).forEach((tier) => {
-    if (!availableTiers.has(tier)) weights[tier] = 0;
+  const odds = COMMERCIAL_LAND_TIER_ODDS[getCommercialLandTier(factors, density)];
+  const weights = { L: 0, M: 0, H: 0, UH: 0 };
+  let total = 0;
+  COMMERCIAL_TIERS.forEach((tier) => {
+    if (odds[tier] > 0 && availableTiers.has(tier)) {
+      weights[tier] = odds[tier];
+      total += odds[tier];
+    }
   });
-
-  if (Object.values(weights).some((weight) => weight > 0)) return weights;
-  const eligibleFallbacks = ['L', 'M', 'H', 'UH'].filter((tier) => (
-    availableTiers.has(tier)
-    && (tier !== 'H' || isHighCommercialTierEligible(factors))
-    && (tier !== 'UH' || isUltraHighCommercialTierEligible(factors, density))
-    && (!isLocalSkylineSaturated(factors, density, 'commercial') || (tier !== 'H' && tier !== 'UH'))
-  ));
-  const fallbackTier = eligibleFallbacks[0];
-  return Object.fromEntries(Object.keys(weights).map((tier) => [tier, tier === fallbackTier ? 1 : 0]));
+  if (total > 0) {
+    COMMERCIAL_TIERS.forEach((tier) => { weights[tier] /= total; });
+    return weights;
+  }
+  const lowest = COMMERCIAL_TIERS.findIndex((tier) => odds[tier] > 0);
+  for (let index = lowest - 1; index >= 0; index--) {
+    if (availableTiers.has(COMMERCIAL_TIERS[index])) {
+      weights[COMMERCIAL_TIERS[index]] = 1;
+      return weights;
+    }
+  }
+  return weights;
 }
 
 function meetsResidentialMinimums(factors, minimums) {
@@ -2298,16 +2446,10 @@ function getRandomHouseModel(
   return rememberSelectedZoneModel(selected);
 }
 
-function getRandomCommercialBuildingModel(
-  footprintCols = null,
-  footprintRows = null,
-  landScore = 0.5,
-  preferHighScore = false,
-  density = DENSITY_LOW,
-  siteFactors = null,
-) {
+// The commercial art growth may pick at this lot size (null: any size)
+function getSelectableCommercialModels(footprintCols = null, footprintRows = null) {
   const all = Array.isArray(commercialBuildingModels) ? commercialBuildingModels : [];
-  const valid = all.filter((m) => {
+  return all.filter((m) => {
     if (m.legacy) return false;  // kept only for buildings already standing (model-catalog.js legacyFiles)
     if (!m.metadata || m.metadata.scale <= 0.05) return false;
     if (!isSelectableZoneModelTexture(m)) return false;
@@ -2315,10 +2457,23 @@ function getRandomCommercialBuildingModel(
     if (footprintRows !== null && m.footprintRows !== footprintRows) return false;
     return !!m.commercialTier;
   });
+}
+
+function getRandomCommercialBuildingModel(
+  footprintCols = null,
+  footprintRows = null,
+  landScore = 0.5,
+  preferHighScore = false,
+  density = DENSITY_LOW,
+  siteFactors = null,
+  onlyTier = null,  // pick within this tier, and only if the lot may take it
+) {
+  const valid = getSelectableCommercialModels(footprintCols, footprintRows);
   if (valid.length === 0) return null;
   const factors = siteFactors ?? createFallbackCommercialFactors(landScore);
   const weights = getCommercialTierWeights(factors, density, valid);
-  const selectedTier = pickResidentialWealthTier(weights);
+  if (onlyTier && !(weights[onlyTier] > 0)) return null;
+  const selectedTier = onlyTier ?? pickResidentialWealthTier(weights);
   if (!selectedTier) return null;
   const tierModels = valid.filter((model) => model.commercialTier === selectedTier);
   const selected = pickVariedModel(

@@ -232,45 +232,69 @@ function buildPublicMarketResidentialInspectHtml(row, col, record, districtTier 
     ${points < 0 ? `<div class="insp-row insp-muted">${t('market.ultraRichNuisance')}</div>` : ''}`;
 }
 
-// Commercial: the existing per-tile H/UH minimums checklist, unchanged.
+// 公屋／居屋 are not zoned by group (Norton 2026-12-22): no density next to their name.
+function isUnclassedHousingTile(zone, row, col) {
+  return zone === ZONE_RES && typeof getHousingZoneType === 'function' && getHousingZoneType(row, col) !== 'private';
+}
+
+// Commercial (Norton 2026-12-22): each site's land grade is the highest of M/H/UH whose checklist
+// passes (else L), and the grade alone sets the L/M/H/UH odds (COMMERCIAL_LAND_TIER_ODDS).
+// 丙類 land stops at M, 乙類 at H; only 甲類 reaches UH.
+function formatCommercialTierOdds(weights) {
+  return COMMERCIAL_TIERS
+    .filter((tier) => weights[tier] > 0)
+    .map((tier) => `${tier} ${Math.round(weights[tier] * 100)}%`)
+    .join(t('inspect.landGradeOddsJoin')) || '—';
+}
+
 function buildCommercialEligibilityHtml(row, col, bData, anchorRow, anchorCol, density) {
-  const footprintSize = bData ? Math.max(bData.footprintCols ?? 1, bData.footprintRows ?? 1) : 1;
+  const footprintCols = bData ? (bData.footprintCols ?? 1) : 1;
+  const footprintRows = bData ? (bData.footprintRows ?? 1) : 1;
+  const footprintSize = Math.max(footprintCols, footprintRows);
   const targetRow = bData ? anchorRow : row;
   const targetCol = bData ? anchorCol : col;
 
   const factors = getCommercialSiteFactors(targetRow, targetCol, footprintSize, createCommercialQualityContext());
-  const hMinimums = COMMERCIAL_H_MINIMUMS;
-  const uhMinimums = COMMERCIAL_UH_MINIMUMS;
+  const checklists = [['M', COMMERCIAL_M_MINIMUMS], ['H', COMMERCIAL_H_MINIMUMS], ['UH', COMMERCIAL_UH_MINIMUMS]];
   const factorKeys = ['quality', 'landValue', 'scenic', 'environment', 'economy', 'stockExchange', 'airport', 'pollution'];
-  const densityOk = density === DENSITY_HIGH;
-  const densityNoteKey = 'inspect.tierUhNeedsHighDensity';
 
   const rows = factorKeys.map((key) => {
     const value = factors[key] ?? 0;
-    const hThreshold = getZoneEligibilityFactorThreshold(hMinimums, key);
-    const uhThreshold = getZoneEligibilityFactorThreshold(uhMinimums, key);
-    if (!hThreshold && !uhThreshold) return '';
+    const thresholds = checklists.map(([, minimums]) => getZoneEligibilityFactorThreshold(minimums, key));
+    if (!thresholds.some(Boolean)) return '';
     const label = t(ZONE_ELIGIBILITY_FACTOR_LABEL_KEYS[key]);
     const pct = `${Math.round(clampUnit(value) * 100)}%`;
-    return `<div class="insp-row insp-muted">${label} ${pct} H${renderZoneEligibilityMark(hThreshold, value)} UH${renderZoneEligibilityMark(uhThreshold, value)}</div>`;
+    const marks = checklists.map(([tier], index) => `${tier}${renderZoneEligibilityMark(thresholds[index], value)}`).join(' ');
+    return `<div class="insp-row insp-muted">${label} ${pct} ${marks}</div>`;
   }).join('');
 
-  const hEligible = zonePassesMinimums(factors, hMinimums);
-  const uhFactorsEligible = zonePassesMinimums(factors, uhMinimums);
-  const uhEligible = uhFactorsEligible && densityOk;
-
-  const hStatus = `<div class="insp-row ${hEligible ? 'insp-ok' : 'insp-fail'}">${t(hEligible ? 'inspect.tierHEligible' : 'inspect.tierHNotEligible')}</div>`;
-  const uhStatus = `<div class="insp-row ${uhEligible ? 'insp-ok' : 'insp-fail'}">${t(uhEligible ? 'inspect.tierUhEligible' : 'inspect.tierUhNotEligible')}${uhEligible ? '' : t(densityNoteKey)}</div>`;
+  const grade = getCommercialLandTier(factors, density);
+  const gradeAtHighDensity = getCommercialLandTier(factors, DENSITY_HIGH);
+  const tierOrder = COMMERCIAL_TIERS.indexOf.bind(COMMERCIAL_TIERS);
+  const capNote = tierOrder(gradeAtHighDensity) <= tierOrder(grade) ? ''
+    : density <= DENSITY_LOW ? t('inspect.landGradeCapLow', { grade: gradeAtHighDensity })
+      : t('inspect.landGradeCapMedium');
+  const tallGrade = grade === 'H' || grade === 'UH';
+  const odds = bData
+    ? t('inspect.landGradeOdds', { odds: formatCommercialTierOdds(getCommercialTierWeights(factors, density, getSelectableCommercialModels(footprintCols, footprintRows))) })
+    : t('inspect.landGradeOddsEmpty', { odds: formatCommercialTierOdds(COMMERCIAL_LAND_TIER_ODDS[grade]) });
+  const lotNote = !tallGrade ? ''
+    : bData && footprintSize === 1 ? t('inspect.landGradeSmallLot')
+      : !bData ? t('inspect.landGradeGapPark')
+        : '';
+  const note = (text, cls = 'insp-muted') => (text ? `<div class="insp-row ${cls}" style="font-size:10px">${text}</div>` : '');
 
   return `
     <div class="insp-section">
       <div class="insp-row insp-muted" style="font-weight:bold">${t('inspect.growthEligibilityTitle')}</div>
       ${rows}
       <div class="insp-divider"></div>
-      ${hStatus}
-      ${uhStatus}
-      <div class="insp-row insp-muted" style="font-size:10px">${t('inspect.economyIsCitywide')}</div>
-      <div class="insp-row insp-muted" style="font-size:10px">${t('inspect.scenicIncludesBuilt')}</div>
+      <div class="insp-row ${grade === 'L' ? 'insp-muted' : 'insp-ok'}" style="font-weight:bold">${t('inspect.landGrade', { grade })}</div>
+      <div class="insp-row">${odds}</div>
+      ${note(capNote, 'insp-warn')}
+      ${note(lotNote)}
+      ${note(t('inspect.economyIsCitywide'))}
+      ${note(t('inspect.scenicIncludesBuilt'))}
     </div>`;
 }
 
@@ -534,7 +558,7 @@ function showInspectPanel(scene, row, col, pointer = null) {
 
     html += `
       <div class="insp-section">
-        <div class="insp-zone-name" style="color:${zColor}">${getZoneName(zone, row, col)} · ${getDensityLabel(density)}</div>
+        <div class="insp-zone-name" style="color:${zColor}">${getZoneName(zone, row, col)}${isUnclassedHousingTile(zone, row, col) ? '' : ` · ${getDensityLabel(density, zone)}`}</div>
         ${bldgHtml}
         <div class="insp-divider"></div>
         <div class="insp-row ${hasRoad  ? 'insp-ok' : 'insp-fail'}">${t('inspect.roadAccess', { status: hasRoad ? '✓' : t('inspect.needed') })}</div>

@@ -878,8 +878,8 @@ function openZoneDensityMenu(toolKey, triggerButton) {
   const science = zoneType === 'ind' && getSelectedIndustrialType() === 'science';
   const letter   = zoneType === 'res' ? getHousingZoneLetter(housingType) : zoneType === 'com' ? 'C' : science ? 'S' : 'I';
   const colorKey = zoneType === 'res' ? getHousingZoneColorKey(housingType) : science ? 'sci' : zoneType;
-  // 公屋／居屋 zone at medium density at least (tools.js getHousingZoneDensity)
-  const minDensity = housingType === 'private' ? 1 : 2;
+  // 公屋／居屋 are not zoned by group: always 甲類 (tools.js getHousingZoneDensity)
+  const unclassedHousing = housingType === 'public' || housingType === 'hos';
   const baseCost = zoneType === 'res' ? 50 : zoneType === 'com' ? 60 : 50;
   const currentDensity = zoneType === 'res' && typeof getHousingZoneDensity === 'function'
     ? getHousingZoneDensity(selectedZoneDensity.res ?? 1, housingType)
@@ -890,7 +890,14 @@ function openZoneDensityMenu(toolKey, triggerButton) {
   densityMenu.dataset.currentZone = zoneType;
   densityMenu.innerHTML = '';
 
-  ZONE_DENSITY_OPTIONS.forEach((opt) => {
+  if (unclassedHousing) {
+    const note = document.createElement('div');
+    note.className = 'popup-section-label';
+    note.textContent = t('zone.housingMinDensityTip');
+    densityMenu.append(note);
+  }
+
+  (unclassedHousing ? [] : ZONE_DENSITY_OPTIONS).forEach((opt) => {
     const btn = document.createElement('button');
     btn.className = 'popup-button';
     btn.type = 'button';
@@ -900,9 +907,6 @@ function openZoneDensityMenu(toolKey, triggerButton) {
     if (opt.density > maxDensity) {
       btn.disabled = true;
       btn.title = t('district.heightCapTip');
-    } else if (opt.density < minDensity && maxDensity >= minDensity) {
-      btn.disabled = true;
-      btn.title = t('zone.housingMinDensityTip');
     }
 
     const block = document.createElement('span');
@@ -911,7 +915,7 @@ function openZoneDensityMenu(toolKey, triggerButton) {
 
     const label = document.createElement('span');
     label.className = 'popup-label';
-    label.textContent = t(opt.labelKey);
+    label.textContent = getDensityLabel(opt.density, zoneType);
 
     const cost = document.createElement('span');
     cost.className = 'popup-cost';
@@ -1028,7 +1032,7 @@ function updateZoneDensityBadges() {
       const cost = typeof getDistrictZoningCost === 'function' ? getDistrictZoningCost(baseCost) : Math.round(baseCost);
       const zone = type === 'res' && housingType !== 'private' ? t(`zone.housing.${housingType}`)
         : science ? t('zone.industry.science') : getZoneLabel(type);
-      const densityName = getDensityLabel(density);
+      const densityName = getDensityLabel(density, type);
       const title = t('tool.zone', { zone, density: densityName, cost });
       btn.title = title;
       btn.setAttribute('aria-label', t('tool.zoneAria', { zone, density: densityName }));

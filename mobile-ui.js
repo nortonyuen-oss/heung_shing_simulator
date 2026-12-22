@@ -273,7 +273,9 @@ function mobileRenderDraft(draft) {
   confirm.disabled = !building || !draft.ready || !plan?.ok;
   document.getElementById('mobile-build-step').textContent = mobileText(!draft.start ? 'tapStart' : !draft.ready ? 'tapEnd' : 'ready');
   const isZone = draft.tool.startsWith('zone-');
-  document.getElementById('mobile-density').hidden = !isZone;
+  // 公屋／居屋 are not zoned by group (always 甲類), so they show no density buttons
+  const unclassedHousing = draft.tool === 'zone-res' && ['public', 'hos'].includes(draft.options.housingType);
+  document.getElementById('mobile-density').hidden = !isZone || unclassedHousing;
   document.getElementById('mobile-bulldoze-options').hidden = draft.tool !== 'bulldoze';
   // 地底: the bulldozer digs for 地鐵 tunnels, the ground dimmed and the tunnels drawn while it does
   // (the desktop's 地底 button sits in the top bar the phone hides)
@@ -300,12 +302,16 @@ function mobileRenderDraft(draft) {
     }).join('');
   }
   const maxDensity = getDistrictMaxZoneDensity();
-  const minDensity = housingType === 'private' || maxDensity < DENSITY_MED ? DENSITY_LOW : DENSITY_MED;
   const density = isZone && typeof getHousingZoneDensity === 'function' ? getHousingZoneDensity(draft.options.density, housingType) : draft.options.density;
+  // 住宅／商業 read 甲／乙／丙類, 工業 keeps 低／中／高密度
+  const grouped = draft.tool === 'zone-res' || draft.tool === 'zone-com';
   document.querySelectorAll('[data-mobile-density]').forEach((button) => {
     const value = Number(button.dataset.mobileDensity);
     button.setAttribute('aria-pressed', String(value === density));
-    button.disabled = value > maxDensity || value < minDensity;
+    button.disabled = value > maxDensity;
+    const level = { [DENSITY_LOW]: 'low', [DENSITY_MED]: 'medium', [DENSITY_HIGH]: 'high' }[value];
+    button.dataset.mobileText = grouped ? `group${level[0].toUpperCase()}${level.slice(1)}` : level;
+    button.textContent = mobileText(button.dataset.mobileText);
   });
   document.querySelectorAll('[data-mobile-range]').forEach((button) => {
     button.setAttribute('aria-pressed', String((button.dataset.mobileRange === 'true') === draft.options.range));

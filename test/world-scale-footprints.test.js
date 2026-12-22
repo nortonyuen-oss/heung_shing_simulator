@@ -67,7 +67,10 @@ test('moved residential models keep their old slot as legacy and join the new se
 
 test('growth, the house tool, preloading and the texture pool skip legacy models', () => {
   const growth = source('sim-growth.js');
-  assert.equal((growth.match(/!m\.legacy/g) || []).length, 4, 'residential, commercial and industrial pickers, and an estate\'s own design (housing-estates.js)');
+  assert.equal((growth.match(/!m\.legacy/g) || []).length, 3, 'residential and industrial pickers, and an estate\'s own design (housing-estates.js)');
+  // commercial: the picker and the lot-size check share one list that drops legacy art
+  assert.match(growth, /function getSelectableCommercialModels\([^)]*\) \{[\s\S]{0,200}if \(m\.legacy\) return false;/);
+  assert.match(growth, /function hasCommercialBuildingModelForFootprint\([\s\S]{0,200}const valid = getSelectableCommercialModels\(footprintSize, footprintSize\);/);
   const main = source('main.js');
   assert.match(main, /function getPlaceableHouseModels\(tool\) \{\n\s+return \(houseModelSets\[tool\] \?\? \[\]\)\.filter\(\(model\) => !model\.legacy\);/);
   assert.doesNotMatch(main, /const models = houseModelSets\[(selectedHouseSet|tool)\] \?\? \[\];/);

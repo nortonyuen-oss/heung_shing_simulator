@@ -142,9 +142,9 @@ test('a commercial lot\'s view counts the parks, trees and landmarks the city bu
 test('UH towers need quality 0.75 (Norton 2026-12-21: 將UH調到75%), and the help says so', () => {
   const minimums = vm.runInContext('COMMERCIAL_UH_MINIMUMS', makeGrowthContext());
   assert.equal(minimums.quality, 0.75);
-  assert.match(source('i18n.js'), /UH towers: high density only; quality ≥0\.75,/);
-  assert.match(source('i18n.js'), /UH 世界級摩天大樓：只限高密度；質素 ≥0\.75、/);
-  assert.doesNotMatch(source('zh-tw-text.js'), /UH 世界級摩天大樓：只限高密度；(質素|品質) ≥0\.78/);
+  assert.match(source('i18n.js'), /Grade UH: Commercial \(Group A\) only; quality ≥0\.75,/);
+  assert.match(source('i18n.js'), /UH 級：只限商業（甲類）；質素 ≥0\.75、/);
+  assert.match(source('zh-tw-text.js'), /UH 級：只限商業（甲類）；品質 ≥0\.75、/);
 });
 
 test('the built view feeds only the commercial checklist: land value and happiness keep the natural view', () => {
@@ -170,6 +170,35 @@ test('stock exchange and airport provide presence plus proximity bonuses', () =>
   assert.equal(factors.absent, 0);
   assert.equal(factors.nearby, 1);
   assert.equal(factors.distant, 0.6);
+});
+
+// Norton 2026-12-22: 有UH地都唔起UH樓 - the panel said UH ✓ while growth had more gates it never
+// showed. Now each site has one land grade, and the help and the panel give that grade's odds.
+test('the help and the tile panel give the commercial land grade and its odds', () => {
+  const i18n = source('i18n.js');
+  const growth = makeGrowthContext();
+  const h = vm.runInContext('COMMERCIAL_H_MINIMUMS', growth);
+  const m = vm.runInContext('COMMERCIAL_M_MINIMUMS', growth);
+  // the help's H line matches the code's H checklist (it said 0.56 while the code read 0.60)
+  assert.match(i18n, new RegExp(`Grade H: Commercial \\(Group A or B\\); quality ≥${h.quality.toFixed(2)}, land ≥${h.landValue.toFixed(2)}, environment ≥${h.environment.toFixed(2)}, economy ≥${h.economy.toFixed(2)} → M 30%, H 70%`));
+  assert.match(i18n, new RegExp(`H 級：商業（甲類）或（乙類）；質素 ≥${h.quality.toFixed(2)}、地價 ≥${h.landValue.toFixed(2)}、環境 ≥${h.environment.toFixed(2)}、經濟 ≥${h.economy.toFixed(2)} → M 30%、H 70%`));
+  assert.match(i18n, new RegExp(`M 級：質素 ≥${m.quality.toFixed(2)}、地價 ≥${m.landValue.toFixed(2)} → L 50%、M 50%`));
+  assert.match(i18n, /UH 級：只限商業（甲類）；[^\n]*→ H 40%、UH 60%/);
+  assert.match(i18n, /UHランク：商業（甲類）のみ。[^\n]*→ H 40%・UH 60%/);
+  assert.match(source('zh-tw-text.js'), /H 級：商業（甲類）或（乙類）；品質 ≥0\.60、/);
+  // the old 60%-and-spacing round is gone from the help, the panel and the code
+  assert.doesNotMatch(i18n, /≥0\.56|6 格內只起一幢|uhNeedsBigLot|uhNearbyTower|uhChance/);
+  assert.doesNotMatch(source('zh-tw-text.js'), /≥0\.56|6 格內只蓋一棟|六成機會起 UH/);
+  const panel = source('inspect-panel.js');
+  assert.doesNotMatch(panel, /hasNearbyCommercialUhTower|COMMERCIAL_UH_MIN_LOT/);
+  ['inspect.landGrade', 'inspect.landGradeOdds', 'inspect.landGradeOddsEmpty', 'inspect.landGradeCapLow',
+    'inspect.landGradeCapMedium', 'inspect.landGradeSmallLot', 'inspect.landGradeGapPark'].forEach((key) => {
+    assert.equal(i18n.split(`'${key}':`).length - 1, 3, key);
+    assert.match(panel, new RegExp(`'${key.replace('.', '\\.')}'`));
+  });
+  assert.match(panel, /getCommercialLandTier\(factors, density\)/);
+  assert.match(panel, /getCommercialTierWeights\(factors, density, getSelectableCommercialModels\(footprintCols, footprintRows\)\)/);
+  assert.match(panel, /COMMERCIAL_LAND_TIER_ODDS\[grade\]/);
 });
 
 test('UH requires high density, a stock exchange and an airport', () => {
@@ -200,7 +229,9 @@ test('UH requires high density, a stock exchange and an airport', () => {
   assert.ok(weights.high.UH > 0);
   assert.equal(weights.noExchange.UH, 0);
   assert.equal(weights.noAirport.UH, 0);
-  [weights.low, weights.medium, weights.high].forEach((entry) => assert.ok(entry.H > 0));
+  // 商業(丙類) (low density) land stops at M; 乙類 and 甲類 take H
+  assert.equal(weights.low.H, 0);
+  [weights.medium, weights.high].forEach((entry) => assert.ok(entry.H > 0));
 });
 
 test('an UH-only footprint is unavailable before all UH conditions pass', () => {

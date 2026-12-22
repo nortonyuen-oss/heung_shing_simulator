@@ -364,24 +364,28 @@ const WEALTH_DISTRICT_NOXIOUS_FACILITY_TYPES = Object.freeze([
   'industrial', 'power_plant_coal', 'power_plant_solar', 'power_plant_nuclear',
   'container_port', 'airport',
 ]);
-// Mirrors the residential rebalance: mainstream Hong Kong retail (L - street
-// shops, markets, walk-up commercial buildings) stays the plurality even at
-// high land quality, M (ordinary malls/offices) is the solid second tier, and
-// H (prestige office towers/malls) is a genuine minority rather than roughly
-// one in five. UH is untouched here - it's gated by COMMERCIAL_UH_MINIMUMS
-// (stock exchange + airport + high density) far more than by this weight, and
-// represents named one-off landmarks (HSBC HQ, Bank of China Tower) rather
-// than a repeatable building class, so it's deliberately left uncapped.
-const COMMERCIAL_TIER_PROBABILITIES = [
-  { maxQuality: 0.29, weights: { L: 0.84, M: 0.15, H: 0.01, UH: 0.00 } },
-  { maxQuality: 0.44, weights: { L: 0.74, M: 0.24, H: 0.02, UH: 0.00 } },
-  { maxQuality: 0.59, weights: { L: 0.63, M: 0.32, H: 0.05, UH: 0.00 } },
-  { maxQuality: 0.74, weights: { L: 0.55, M: 0.35, H: 0.10, UH: 0.00 } },
-  { maxQuality: 0.84, weights: { L: 0.49, M: 0.36, H: 0.13, UH: 0.02 } },
-  { maxQuality: 0.90, weights: { L: 0.45, M: 0.37, H: 0.15, UH: 0.03 } },
-  { maxQuality: 0.96, weights: { L: 0.41, M: 0.36, H: 0.17, UH: 0.06 } },
-  { maxQuality: 1.00, weights: { L: 0.37, M: 0.35, H: 0.19, UH: 0.09 } },
-];
+// 商業區地級 (Norton 2026-12-22: 有UH地都唔起UH樓, then the grades themselves): every commercial lot
+// is L, M, H or UH land - the highest of UH / H / M whose checklist below it passes, else L - and
+// its land fixes the odds of what grows there. UH land is 商業(甲類) (high density) only, H land
+// 甲類 or 乙類; 丙類 (low density) land stops at M. The old quality bands, the CBD-core weighting,
+// the crowded-skyline rule and the one-UH-in-six-tiles spacing are all gone.
+const COMMERCIAL_LAND_TIER_ODDS = Object.freeze({
+  L: Object.freeze({ L: 1.00, M: 0.00, H: 0.00, UH: 0.00 }),
+  M: Object.freeze({ L: 0.50, M: 0.50, H: 0.00, UH: 0.00 }),
+  H: Object.freeze({ L: 0.00, M: 0.30, H: 0.70, UH: 0.00 }),
+  UH: Object.freeze({ L: 0.00, M: 0.00, H: 0.40, UH: 0.60 }),
+});
+const COMMERCIAL_TIERS = Object.freeze(['L', 'M', 'H', 'UH']);
+const COMMERCIAL_M_MINIMUMS = Object.freeze({
+  quality: 0.40,
+  landValue: 0.30,
+});
+// A standing commercial building whose tier its land no longer takes (an L shop on H land, an H
+// tower on M land) re-picks by its land's odds at this chance a month - about half within a year.
+const COMMERCIAL_LAND_REPICK_CHANCE_PER_MONTH = 0.05;
+// H and UH land grow no 1x1 lot (there is no H or UH art that small): a tile there that no 2x2
+// lot can ever cover, empty this many months, becomes a small park (as 空格綠化 does for estates).
+const COMMERCIAL_GAP_PARK_MONTHS = 6;
 const COMMERCIAL_H_MINIMUMS = Object.freeze({
   quality: 0.60,
   landValue: 0.50,

@@ -115,7 +115,7 @@
     {
       id: 'A04', series: 'A', tier: 'silver', tierDraft: true, status: 'active',
       name: T('八萬五建屋計劃', 'The 85,000 Homes Plan', '八万五千戸住宅計画'),
-      desc: T('高密度住宅居民超過 85,000 人', 'More than 85,000 residents in high-density housing', '高密度住宅の住民が85,000人を超える'),
+      desc: T('住宅（甲類）居民超過 85,000 人', 'More than 85,000 residents in Group A (high-density) housing', '住宅（甲類）の住民が85,000人を超える'),
       live: (s) => num(s.highDensityResidents) > 85000,
     },
     {

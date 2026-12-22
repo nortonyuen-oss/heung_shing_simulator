@@ -1,3 +1,31 @@
+# Heung Shing Simulator v6.7.0 — 【市區重建】
+
+- 廣東話：【市區重建】
+- 台灣中文：【都市更新】
+- English: 【Urban Renewal】
+- 日本語：【市街地再開発】
+
+## 市區重建
+
+- **商業區地段評級：每個地段評一級（L／M／H／UH），取過到門檻嘅最高一級，再按呢級嘅機會起樓——L 級 L 100%；M 級 L、M 各半；H 級 M 30%、H 70%；UH 級 H 40%、UH 60%。取消「附近高樓太多」同「6 格內只起一幢 UH」。**
+- UH 地終於起 UH 樓：H／UH 級地段嘅新樓先抽級再揀地盤，抽中 UH 就起 3×3 或以上；UH 樓喺原址升降級，唔會被合併拆走；地段升做 UH 級，現有 H 樓都有機會轉做 UH。
+- 丙類用地最高 M 級，H 級要乙類或甲類，UH 級只限甲類。樓宇唔啱地段等級，每月有 5% 機會按地段重揀。
+- H／UH 級地段唔再起 1×1 細舖：新樓盡量貼住路同隔籬樓起，舊細舖慢慢合併；起唔到樓嘅卡位空置 6 個月，自動變免費小公園。
+- 高中低密度改做港式叫法：住宅同商業分甲類（高密度）、乙類（中密度）、丙類（低密度），工業照舊。公屋、居屋唔再分密度，一律甲類（地區限高較低就跟限高）；之前劃好嘅屋邨保留原有密度。
+- 地塊查詢面板顯示地段評級、呢個地盤嘅起樓機會，同埋點解封頂；說明入面 H 甲級寫字樓嘅質素門檻改正做 0.60。
+
+**台灣中文：** 商業區地段評級：每個地段評一級（L／M／H／UH），取符合門檻的最高一級，再依這級的機率蓋樓——L 級 L 100%；M 級 L、M 各半；H 級 M 30%、H 70%；UH 級 H 40%、UH 60%。取消「附近高樓太多」與「6 格內只蓋一棟 UH」。UH 地終於蓋 UH 大樓：H／UH 級地段的新樓先抽等級再選地段，抽中 UH 就蓋 3×3 以上；UH 大樓在原地升降級，不會被合併拆掉；地段升為 UH 級，現有 H 大樓也有機會轉為 UH。丙類用地最高 M 級，H 級要乙類或甲類，UH 級只限甲類。建築與地段等級不符，每月有 5% 機率依地段重選。H／UH 級地段不再蓋 1×1 小店：新樓盡量貼著道路與隔壁大樓蓋，舊小店慢慢合併；蓋不了樓的空格空置 6 個月，自動變成免費小公園。高中低密度改為港式叫法：住宅與商業分甲類（高密度）、乙類（中密度）、丙類（低密度），工業不變。公屋、居屋不再分密度，一律甲類（地區限高較低就依限高）；之前劃好的屋邨保留原有密度。地塊查詢面板顯示地段評級、這個地段的蓋樓機率，以及為何封頂；說明中 H 甲級辦公大樓的品質門檻更正為 0.60。
+
+**English:** Commercial land grades: each site gets one grade - L, M, H or UH, the highest whose thresholds it passes - and builds by that grade's odds: grade L builds L 100%; grade M L and M half each; grade H M 30%, H 70%; grade UH H 40%, UH 60%. The "too many towers nearby" rule and the one-UH-within-6-tiles rule are gone. UH land grows UH towers at last: a new lot on grade H or UH land rolls its tier first and then its size, so a UH roll builds on 3x3 or more. UH towers level up and down where they stand and are never merged away; when land rises to grade UH, its H towers can turn UH. Group C land stops at grade M, grade H needs Group B or A, grade UH Group A only. A building that no longer fits its land's grade re-picks by the land's odds at 5% a month. Grade H and UH land grows no 1x1 shops: new lots pack against the road and their neighbours, old shops merge over time, and a stuck tile left empty 6 months becomes a free small park. Densities take Hong Kong's planning names: residential and commercial land is Group A (high), Group B (medium) or Group C (low density); industrial is unchanged. Public and HOS housing no longer take a density - always Group A, or the district's height limit where lower; estates zoned before keep theirs. The tile inspector shows the land grade, this lot's building odds and why a grade is capped; the help's Grade A office quality threshold is corrected to 0.60.
+
+**日本語:** 商業地の土地ランク：各敷地にL・M・H・UHのランクが1つ付き（条件を満たす最高ランク）、そのランクの確率で建ちます。LランクはL 100%、MランクはLとMが半々、HランクはM 30%・H 70%、UHランクはH 40%・UH 60%。「周辺に高層ビルが多すぎる」判定と「6マス以内にUHは1棟」の制限は廃止。UHの土地にようやくUHタワーが建つように：H・UHランクの土地の新しい区画は先にランクを抽選してから大きさを選び、UHが出れば3×3以上に建ちます。UHタワーはその場でレベルが上下し、統合で取り壊されることはありません。土地がUHランクに上がると、既存のHタワーもUHに変わることがあります。丙類の土地はMランクまで、Hランクは乙類か甲類、UHランクは甲類のみ。土地のランクに合わない建物は毎月5%の確率で建て替えられます。H・UHランクの土地には1×1の店舗は建ちません。新しい区画は道路や隣の建物に寄せて建ち、古い店舗は徐々に統合され、建物が建たない隙間は6か月空くと無料の小公園になります。密度は香港式の呼び方に：住宅と商業は甲類（高密度）・乙類（中密度）・丙類（低密度）、工業はそのまま。公営住宅と居屋は密度を選ばず常に甲類（地区の高さ制限が低ければそれに従う）。以前に指定した団地は元の密度のままです。マス調査パネルに土地ランク、この区画の建物の確率、上限の理由を表示。ヘルプのAクラスオフィスの品質条件を0.60に訂正しました。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.6.2 — 【光輝歲月】
 
 - 廣東話／台灣中文：【光輝歲月】

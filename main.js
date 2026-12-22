@@ -647,9 +647,12 @@ function getTerrainLabel(option) {
   return t(option.titleKey);
 }
 
-function getDensityLabel(density) {
-  const key = { 1: 'density.low', 2: 'density.medium', 3: 'density.high' }[density];
-  return key ? t(key) : '';
+// 住宅 and 商業 land read as 港式 甲／乙／丙類 (Norton 2026-12-22); 工業 keeps 低／中／高密度.
+function getDensityLabel(density, zoneType = null) {
+  const level = { 1: 'low', 2: 'medium', 3: 'high' }[density];
+  if (!level) return '';
+  const grouped = zoneType === 'res' || zoneType === 'com' || zoneType === ZONE_RES || zoneType === ZONE_COM;
+  return t(grouped ? `density.group.${level}` : `density.${level}`);
 }
 
 function getZoneLabel(type) {

@@ -244,16 +244,22 @@ function getSelectedHousingType() {
   return typeof getAvailableHousingType === 'function' ? getAvailableHousingType(picked) : picked;
 }
 
-// 公屋區／居屋區 (housing-types.js) are zoned at medium density at least, as estates are, unless the
-// district caps the height lower
-function getHousingZoneDensity(density, housingType = 'private') {
-  const maxDensity = typeof getDistrictMaxZoneDensity === 'function' ? getDistrictMaxZoneDensity() : DENSITY_HIGH;
-  const floor = housingType === 'public' || housingType === 'hos' ? DENSITY_MED : DENSITY_LOW;
-  return Math.min(Math.max(density, floor), maxDensity);
+// 公屋區／居屋區 (housing-types.js) are not zoned by group (Norton 2026-12-22): always 甲類 (high
+// density), or the district's height cap where that is lower
+function isUnclassedHousingType(housingType) {
+  return housingType === 'public' || housingType === 'hos';
 }
 
+function getHousingZoneDensity(density, housingType = 'private') {
+  const maxDensity = typeof getDistrictMaxZoneDensity === 'function' ? getDistrictMaxZoneDensity() : DENSITY_HIGH;
+  return isUnclassedHousingType(housingType) ? maxDensity : Math.min(Math.max(density, DENSITY_LOW), maxDensity);
+}
+
+// An estate zoned before the 2026-12-22 change keeps its density: repainting the same housing type
+// over it is a no-op, never a rebuild at 甲類.
 function isSameZoneAt(row, col, zoneType, density, housingType, industrialType = 'regular') {
-  return zoneMap[row][col] === zoneType && zoneDensityMap[row][col] === density
+  const sameDensity = zoneDensityMap[row][col] === density || (zoneType === ZONE_RES && isUnclassedHousingType(housingType));
+  return zoneMap[row][col] === zoneType && sameDensity
     && (zoneType !== ZONE_RES || typeof getHousingZoneType !== 'function' || getHousingZoneType(row, col) === housingType)
     && (zoneType !== ZONE_IND || typeof getIndustrialZoneType !== 'function' || getIndustrialZoneType(row, col) === industrialType);
 }
@@ -276,7 +282,7 @@ function placeZone(scene, row, col, zoneType, density = DENSITY_LOW, housingType
   industrialType = typeof normalizeIndustrialType === 'function' ? normalizeIndustrialType(industrialType) : 'regular';
   housingType = zoneType === ZONE_RES && typeof getAvailableHousingType === 'function' ? getAvailableHousingType(housingType)
     : zoneType === ZONE_RES && typeof normalizeHousingType === 'function' ? normalizeHousingType(housingType) : 'private';
-  if (housingType !== 'private') density = Math.max(density, DENSITY_MED);
+  if (zoneType === ZONE_RES) density = getHousingZoneDensity(density, housingType);
 
   // 地區特色: a height-capped district (西貢, 南丫島…) zones at its cap instead; one notice per
   // few seconds, not one per painted tile

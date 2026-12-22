@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <script src="ui-profile.js"></script>
-  <title>香城模擬器 | Heung Shing Simulator v6.6.2 — 【光輝歲月】</title>
+  <title>香城模擬器 | Heung Shing Simulator v6.7.0 — 【市區重建】</title>
   <link rel="icon" type="image/png" href="build/icon.png" />
   <style>
     * { box-sizing: border-box; }
@@ -2653,8 +2653,9 @@
     #zone-density-menu {
       z-index: 14;
     }
-    #zone-density-menu[data-current-zone="ind"] { width: 246px; max-width: calc(100vw - 24px); }
-    #zone-density-menu[data-current-zone="ind"] .popup-button { width: 100%; }
+    /* (住宅／商業 read 甲／乙／丙類（高／中／低密度）: as wide as the industrial menu, one line a pick) */
+    #zone-density-menu { width: 246px; max-width: calc(100vw - 24px); }
+    #zone-density-menu .popup-button { width: 100%; }
 
     /* Shared popup button */
     .popup-button {
@@ -7166,7 +7167,7 @@ Airport           Council project: population 80,000, income $12,000, surplus $2
         <div class="about-text">
           <div class="about-name" data-i18n="app.name">Heung Shing Simulator</div>
           <div class="about-english" data-i18n="dialog.aboutEnglishName">Heung Shing Simulator</div>
-          <div class="about-version" data-i18n="dialog.version">Version 6.6.2 — 【光輝歲月】</div>
+          <div class="about-version" data-i18n="dialog.version">Version 6.7.0 — 【市區重建】</div>
           <div id="visual-route-calibration-test-mode-label" hidden>【test mode】</div>
           <div class="about-inspired" data-i18n="dialog.aboutInspired">A Hong Kong-themed city simulation brand title</div>
           <div class="about-motto" data-i18n="dialog.aboutMotto">Plan · Build · Govern · Thrive</div>

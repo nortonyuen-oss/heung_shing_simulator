@@ -1,6 +1,6 @@
-# 香城模擬器 (Heung Shing Simulator) v6.7.1 — 【市區重建】
+# 香城模擬器 (Heung Shing Simulator) v6.7.2 — 【市區重建】
 
-香城模擬器 (Heung Shing Simulator) v6.7.1 — 【市區重建】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
+香城模擬器 (Heung Shing Simulator) v6.7.2 — 【市區重建】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
 
 Website and downloads: https://nortonyuen-oss.github.io/heung_shing_simulator/
 
@@ -9,6 +9,10 @@ Read public posts and replies on the website; sign in to GitHub to confirm a new
 post or reply. Website messages are tracked with the `website-feedback` issue label.
 
 ![The Heung Shing skyline at night, zoomed out: dense lights, the airport and the harbour](docs/assets/gameplay/nightSkyline.webp)
+
+## New in v6.7.2 — 【市區重建】 / 【Urban Renewal】
+
+Taxis heading north-east or north-west, and the Odyssey, are drawn as big as the rest of the traffic again: the release art packaging had shrunk six vehicle pictures by up to a fifth, their night head and tail lamps left hanging off the body. Vehicle pictures now keep their full size in every direction.
 
 ## New in v6.7.1 — 【市區重建】 / 【Urban Renewal】
 

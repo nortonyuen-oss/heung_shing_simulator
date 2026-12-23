@@ -1,3 +1,26 @@
+# Heung Shing Simulator v6.7.2 — 【市區重建】
+
+- 廣東話：【市區重建】
+- 台灣中文：【都市更新】
+- English: 【Urban Renewal】
+- 日本語：【市街地再開発】
+
+## 市區重建
+
+- **向東北、西北行嘅的士（紅的、綠的、藍的）同 Odyssey 唔再細過其他車：發佈版打包唔再縮細車輛圖，每個方向都同原圖一樣大，夜晚車頭燈、車尾燈都返返去車身上。**
+
+**台灣中文：** 往東北、西北行駛的計程車（紅色、綠色、藍色）與 Odyssey 不再比其他車小：發布版打包不再縮小車輛圖，每個方向都和原圖一樣大，夜間車頭燈、車尾燈也回到車身上。
+
+**English:** Taxis heading north-east or north-west (red, green and blue) and the Odyssey are no longer smaller than the rest of the traffic: the release art no longer shrinks vehicle pictures, so every direction is drawn at its full size, and the head and tail lamps sit on the body again at night.
+
+**日本語:** 北東・北西へ走るタクシー（赤・緑・青）とオデッセイが他の車より小さく表示されなくなりました：リリース版の画像処理で車両の画像を縮小しなくなり、どの向きも元の大きさで描かれ、夜のヘッドライトとテールランプも車体に戻りました。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.7.1 — 【市區重建】
 
 - 廣東話：【市區重建】

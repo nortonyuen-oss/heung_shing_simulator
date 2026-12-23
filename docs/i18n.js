@@ -310,6 +310,7 @@ const SITE_FEATURE_LIST = {
 // ── Changelog ─────────────────────────────────────────────────────────────────
 const SITE_CHANGELOG = {
   "zh-HK": [
+    {"version": "v6.7.1", "date": "2026-12-23", "dateLabel": "2026年12月23日", "title": "市區重建", "items": ["夜繽週同年宵放大到街道比例：車仔、小販、排隊客、檯凳、燈串、年宵帳篷同行花市嘅市民，同街上嘅人、街燈、交通燈一樣大小（大約大 1.63 倍）；間距跟住放大，所以檔口大咗、少咗，唔會疊埋。", "1×1 嘅夜繽週中間擺一張檯；頭頂燈串跨過兩格之間嘅接縫掛（2×2 或以上先有）。", "年宵收入照舊：每個大咗嘅檔當返佢佔地嘅細檔計，花市收入同之前差唔多。", "股市：庫房超過 $500,000（原本 $10,000,000）就可以投資；買入令庫房跌穿門檻，手上嘅股票照樣可以沽出，面板會顯示持倉，等庫房回升先可以再買。"]},
     {"version": "v6.7.0", "date": "2026-12-22", "dateLabel": "2026年12月22日", "title": "市區重建", "items": ["商業區地段評級：每個地段評一級（L／M／H／UH），取過到門檻嘅最高一級，再按呢級嘅機會起樓——L 級 L 100%；M 級 L、M 各半；H 級 M 30%、H 70%；UH 級 H 40%、UH 60%。取消「附近高樓太多」同「6 格內只起一幢 UH」。", "UH 地終於起 UH 樓：H／UH 級地段嘅新樓先抽級再揀地盤，抽中 UH 就起 3×3 或以上；UH 樓喺原址升降級，唔會被合併拆走；地段升做 UH 級，現有 H 樓都有機會轉做 UH。", "丙類用地最高 M 級，H 級要乙類或甲類，UH 級只限甲類。樓宇唔啱地段等級，每月有 5% 機會按地段重揀。", "H／UH 級地段唔再起 1×1 細舖：新樓盡量貼住路同隔籬樓起，舊細舖慢慢合併；起唔到樓嘅卡位空置 6 個月，自動變免費小公園。", "高中低密度改做港式叫法：住宅同商業分甲類（高密度）、乙類（中密度）、丙類（低密度），工業照舊。公屋、居屋唔再分密度，一律甲類（地區限高較低就跟限高）；之前劃好嘅屋邨保留原有密度。", "地塊查詢面板顯示地段評級、呢個地盤嘅起樓機會，同埋點解封頂；說明入面 H 甲級寫字樓嘅質素門檻改正做 0.60。"]},
     {"version": "v6.6.2", "date": "2026-12-21", "dateLabel": "2026年12月21日", "title": "光輝歲月", "items": ["新舊樓宇睇落一致：後加嘅甲級寫字樓同彌敦道舊樓，光暗、暖度、細節同老化程度向第一批建築看齊；舊唐樓外牆有窗台流落嚟嘅水漬同污跡，寫字樓色調暖返啲。冇重畫任何一棟樓。","天橋舊咗：混凝土變灰，橋邊有雨水流落嚟嘅水漬，多咗伸縮縫、預製件接縫同修補過嘅斑塊；路面有補過嘅瀝青，標線磨蝕；橋墩腳污咗，天橋底地面有影，夜晚淡啲。懸索橋保持新淨。","霓虹招牌更貼合唐樓：太高或太長嘅招牌會縮細掛上去（最細六成），鐘錶、夜總會、海鮮酒家同高身直招牌終於會出現；同一座樓嘅招牌唔會遮住另一個多過三成；金行、茶餐廳、電器音響唔會再成條街都係。"]},
     {"version": "v6.6.1", "date": "2026-12-21", "dateLabel": "2026年12月21日", "title": "光輝歲月", "items": ["機場區：好似劃公屋區咁拖出機場，佢自己排位。長嗰邊係跑道；最少 12×12 格一條跑道，深 20 格兩條，深 32 格三條。","跑道最長 36 格：12 格之後每長 4 格，每一期就多一座細客運大樓，每條航線每日多 1 班，最多 24 班。","由機場拖出去就可以擴大：拖深加跑道、拖長加客運大樓；已經起好嘅唔會郁。","唔使再等立法會：上一期起好、庫房夠錢，下一期就自己動工；三跑照樣可能超支。","換個方向劃，機場區會成個轉 90°，客運大樓同空橋跟住轉。手機同平板都可以拖機場區。","跑道、滑行道、停機坪同機場部件嘅逐格工具，而家只喺沙盒模式出現。舊存檔嘅機場原封不動，變成機場區。"]},
@@ -744,6 +745,7 @@ const SITE_CHANGELOG = {
 // title/items text.
 const SITE_CHANGELOG_TRANSLATIONS = {
   "zh-TW": {
+    "v6.7.1": {"title": "都市更新", "items": ["夜繽週與年宵放大到街道比例：攤車、小販、排隊顧客、桌椅、燈串、年宵帳篷與逛花市的市民，和街上的行人、路燈、紅綠燈一樣大小（約放大 1.63 倍）；間距跟著放大，所以攤位變大、變少，不會重疊。", "1×1 的夜繽週中間擺一張桌子；頭頂燈串跨過兩格之間的接縫掛（2×2 以上才有）。", "年宵收入不變：每個變大的攤位按它占地的小攤位數計算，花市收入和之前差不多。", "股市：市庫超過 $500,000（原本 $10,000,000）就能投資；買進後市庫跌破門檻，手上的股票照樣可以賣出，面板會顯示持股，等市庫回升才能再買。"]},
     "v6.7.0": {"title": "都市更新", "items": ["商業區地段評級：每個地段評一級（L／M／H／UH），取符合門檻的最高一級，再依這級的機率蓋樓——L 級 L 100%；M 級 L、M 各半；H 級 M 30%、H 70%；UH 級 H 40%、UH 60%。取消「附近高樓太多」與「6 格內只蓋一棟 UH」。", "UH 地終於蓋 UH 大樓：H／UH 級地段的新樓先抽等級再選地段，抽中 UH 就蓋 3×3 以上；UH 大樓在原地升降級，不會被合併拆掉；地段升為 UH 級，現有 H 大樓也有機會轉為 UH。", "丙類用地最高 M 級，H 級要乙類或甲類，UH 級只限甲類。建築與地段等級不符，每月有 5% 機率依地段重選。", "H／UH 級地段不再蓋 1×1 小店：新樓盡量貼著道路與隔壁大樓蓋，舊小店慢慢合併；蓋不了樓的空格空置 6 個月，自動變成免費小公園。", "高中低密度改為港式叫法：住宅與商業分甲類（高密度）、乙類（中密度）、丙類（低密度），工業不變。公屋、居屋不再分密度，一律甲類（地區限高較低就依限高）；之前劃好的屋邨保留原有密度。", "地塊查詢面板顯示地段評級、這個地段的蓋樓機率，以及為何封頂；說明中 H 甲級辦公大樓的品質門檻更正為 0.60。"]},
     "v6.6.2": {"title": "光輝歲月", "items": ["新舊建築看起來一致：後來加入的甲級辦公大樓與彌敦道舊樓，在光影、色溫、細節與老化程度上向第一批建築看齊；舊唐樓外牆有從窗台流下的水漬與污痕，辦公大樓色調暖一點。沒有重畫任何一棟樓。","天橋變舊了：混凝土轉灰，橋邊有雨水流下的水漬，多了伸縮縫、預鑄構件接縫與修補過的斑塊；路面有補過的柏油，標線磨損；橋墩底部變髒，天橋下的地面有陰影，晚上淡一些。懸索橋維持新穎。","霓虹招牌更貼合唐樓：太高或太長的招牌會縮小掛上去（最小六成），鐘錶、夜總會、海鮮酒家與高直招牌終於會出現；同一棟樓的招牌不會遮住另一塊超過三成；金行、茶餐廳、電器音響不會再整條街都是。"]},
     "v6.6.1": {"title": "光輝歲月", "items": ["機場區：像劃國宅區一樣拖出機場，它會自己排好位置。長的那一邊是跑道；至少 12×12 格一條跑道，深 20 格兩條，深 32 格三條。","跑道最長 36 格：超過 12 格後每長 4 格，每一期就多一座小航廈，每條航線每天多 1 班，最多 24 班。","從機場往外拖就能擴大：拖深加跑道、拉長加航廈；已經蓋好的不會移動。","不用再等立法會：上一期完工、國庫夠錢，下一期就自動動工；三跑一樣可能超支。","換個方向劃，機場區會整個轉 90°，航廈與空橋跟著轉。手機與平板也能拖出機場區。","跑道、滑行道、停機坪與機場元件的逐格工具，現在只在沙盒模式出現。舊存檔的機場原封不動，變成機場區。"]},
@@ -1171,6 +1173,7 @@ const SITE_CHANGELOG_TRANSLATIONS = {
     ] },
   },
   en: {
+    "v6.7.1": {"title": "Urban Renewal", "items": ["The Night Bloom Weekends market and the Lunar New Year fair stand at the street's scale: carts, hawkers, queues, tables, string lights, fair booths and the people browsing them are the size of the people, lamps and traffic lights beside them (about 1.63 times larger), the gaps between them scaled too, so a lot holds fewer, bigger stalls and none overlap.", "A 1x1 night market keeps one table in its middle; the overhead string lights hang across the joints between tiles (2x2 lots and up).", "The fair's income stays about the same: each bigger booth is let as the smaller stalls its ground used to hold.", "Stock trading: the city can invest once the treasury passes $500,000 (was $10,000,000). A buy that takes the treasury under that no longer locks the shares: the holdings stay on the panel to sell, and buying opens again when the treasury is back over it."]},
     "v6.7.0": {"title": "Urban Renewal", "items": ["Commercial land grades: each site gets one grade - L, M, H or UH, the highest whose thresholds it passes - and builds by that grade's odds: grade L builds L 100%; grade M L and M half each; grade H M 30%, H 70%; grade UH H 40%, UH 60%. The \"too many towers nearby\" rule and the one-UH-within-6-tiles rule are gone.", "UH land grows UH towers at last: a new lot on grade H or UH land rolls its tier first and then its size, so a UH roll builds on 3x3 or more. UH towers level up and down where they stand and are never merged away; when land rises to grade UH, its H towers can turn UH.", "Group C land stops at grade M, grade H needs Group B or A, grade UH Group A only. A building that no longer fits its land's grade re-picks by the land's odds at 5% a month.", "Grade H and UH land grows no 1x1 shops: new lots pack against the road and their neighbours, old shops merge over time, and a stuck tile left empty 6 months becomes a free small park.", "Densities take Hong Kong's planning names: residential and commercial land is Group A (high), Group B (medium) or Group C (low density); industrial is unchanged. Public and HOS housing no longer take a density - always Group A, or the district's height limit where lower; estates zoned before keep theirs.", "The tile inspector shows the land grade, this lot's building odds and why a grade is capped; the help's Grade A office quality threshold is corrected to 0.60."]},
     "v6.6.2": {"title": "Glorious Years", "items": ["New and old buildings share one look: the later Grade A offices and Nathan Road blocks take the first buildings' shadows, warm light, detail and wear. The old walk-ups' walls carry rain streaks and grime run down from every sill, and the offices stand in a warmer light. No building was redrawn.","The flyover has aged: grey weathered concrete, water stains along the deck edge, joints and patched repairs, tar patches and worn paint on its road, grime at the piers' feet, and its shade on the ground below, fainter at night. The suspension bridge stays clean.","Neon signs fit the walk-ups: a sign too tall or too long for its wall hangs smaller (down to 60%), so the clock shop, nightclub, seafood restaurant and tall blades finally appear. No sign hides more than 30% of another on the same block, and no goldsmith, cha chaan teng or electrical shop fills a whole street."]},
     "v6.6.1": {"title": "Glorious Years", "items": ["The airport zone: drag the airport out like a housing estate and it lays itself out. Its long side is the runways: at least 12x12 for one runway, 20 deep for two, 32 deep for three.","Runways up to 36 tiles long: past 12, every 4 tiles more add a small terminal to each level and one more flight a day on each route, up to 24.","Drag again from the airport to grow it: deeper for another runway, longer for more terminals; nothing already built moves.","No more waiting on the council: once a level is built and the treasury can pay, the next one starts by itself; the Third Runway can still overrun.","A zone drawn the other way turns the whole plan a quarter, terminals and jet bridges with it. Phones and tablets can drag out the airport zone too.","The tile tools for runway, taxiway and apron and the airport parts are in sandbox mode only now. Airports in saved cities stay where they are and become airport zones."]},
@@ -1598,6 +1601,7 @@ const SITE_CHANGELOG_TRANSLATIONS = {
     ] },
   },
   ja: {
+    "v6.7.1": {"title": "市街地再開発", "items": ["香城夜繽週の屋台と年宵の花市を街並みの縮尺に：屋台車、売り子、行列、テーブルと椅子、ストリングライト、年宵のテントと花市の人々が、通りの人・街灯・信号機と同じ大きさ（約1.63倍）になりました。間隔も一緒に広がるので、屋台は大きく数は少なくなり、重なりません。", "1×1の夜繽週は中央にテーブル1卓。頭上のストリングライトはマスの継ぎ目をまたいで張られます（2×2以上）。", "年宵の収入はほぼ従来どおり：大きくなった屋台は、その敷地に並んでいた小さな屋台の数として貸し出されます。", "株式：庫房が$500,000（従来$10,000,000）を超えると投資できます。買い付けで庫房が基準を下回っても保有株は売却でき、パネルに保有株が表示され、庫房が戻れば再び買い付けできます。"]},
     "v6.7.0": {"title": "市街地再開発", "items": ["商業地の土地ランク：各敷地にL・M・H・UHのランクが1つ付き（条件を満たす最高ランク）、そのランクの確率で建ちます。LランクはL 100%、MランクはLとMが半々、HランクはM 30%・H 70%、UHランクはH 40%・UH 60%。「周辺に高層ビルが多すぎる」判定と「6マス以内にUHは1棟」の制限は廃止。", "UHの土地にようやくUHタワーが建つように：H・UHランクの土地の新しい区画は先にランクを抽選してから大きさを選び、UHが出れば3×3以上に建ちます。UHタワーはその場でレベルが上下し、統合で取り壊されることはありません。土地がUHランクに上がると、既存のHタワーもUHに変わることがあります。", "丙類の土地はMランクまで、Hランクは乙類か甲類、UHランクは甲類のみ。土地のランクに合わない建物は毎月5%の確率で建て替えられます。", "H・UHランクの土地には1×1の店舗は建ちません。新しい区画は道路や隣の建物に寄せて建ち、古い店舗は徐々に統合され、建物が建たない隙間は6か月空くと無料の小公園になります。", "密度は香港式の呼び方に：住宅と商業は甲類（高密度）・乙類（中密度）・丙類（低密度）、工業はそのまま。公営住宅と居屋は密度を選ばず常に甲類（地区の高さ制限が低ければそれに従う）。以前に指定した団地は元の密度のままです。", "マス調査パネルに土地ランク、この区画の建物の確率、上限の理由を表示。ヘルプのAクラスオフィスの品質条件を0.60に訂正しました。"]},
     "v6.6.2": {"title": "光輝歳月", "items": ["新旧の建物に統一感：後から加わったAクラスオフィスと彌敦道の旧ビルが、陰影・暖かい光・細部・経年感を最初の建物群に合わせました。古い唐樓の外壁には窓台から流れた雨染みと汚れ、オフィスは暖かみのある色調に。描き直した建物はありません。","高架道路が古びた姿に：灰色に風化したコンクリート、橋の縁の雨染み、目地と補修跡、路面の補修アスファルトとかすれた区画線、橋脚の足元の汚れ。高架下の地面には影が落ち、夜は薄くなります。吊り橋はきれいなまま。","ネオン看板が唐樓に合うように：壁に対して高すぎ・長すぎる看板は縮小して掲げ（最小60%）、時計店・ナイトクラブ・海鮮酒家・縦長の看板もようやく登場。同じ建物の看板が別の看板を3割以上隠すことはなく、金行・茶餐廳・電器店が通りを埋め尽くすこともなくなりました。"]},
     "v6.6.1": {"title": "光輝歳月", "items": ["空港区域：公営団地のようにドラッグすると、空港が自動で配置されます。長辺が滑走路で、最低12×12で1本、奥行20マスで2本、32マスで3本。","滑走路は最長36マス。12マスを超えて4マス延ばすごとに各期に小さなターミナルが1棟増え、各路線の1日の便数が1便増えます（最大24便）。","空港からもう一度ドラッグすると拡張：奥行を広げて滑走路、長さを延ばしてターミナルを追加。建設済みの施設は動きません。","議会の可決は不要に：前の期が完成し庫房に資金があれば、次の期が自動で着工。第3滑走路の予算超過はそのまま。","向きを変えて引くと、空港区域の計画全体が90°回り、ターミナルとボーディングブリッジも一緒に回ります。スマートフォンとタブレットでもドラッグできます。","滑走路・誘導路・エプロンのマス単位ツールと空港の部品はサンドボックス専用に。保存した都市の空港はそのまま空港区域になります。"]},
@@ -2050,8 +2054,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城模擬器",
       title: "香城模擬器",
-      versionBadge: "v6.7.0 — 【市區重建】",
-      versionDesc: "6.7.0【市區重建】：商業區逐個地段評級，L／M／H／UH 級地各有固定起樓機會，UH 級地六成起 UH 摩天大樓，取消附近高樓太多同 UH 間距限制；H／UH 級地段唔起 1×1 細舖，卡位空置半年變小公園。住宅同商業改用港式甲／乙／丙類，公屋、居屋一律甲類。",
+      versionBadge: "v6.7.1 — 【市區重建】",
+      versionDesc: "6.7.0【市區重建】：商業區逐個地段評級，L／M／H／UH 級地各有固定起樓機會，UH 級地六成起 UH 摩天大樓，取消附近高樓太多同 UH 間距限制；H／UH 級地段唔起 1×1 細舖，卡位空置半年變小公園。住宅同商業改用港式甲／乙／丙類，公屋、居屋一律甲類。6.7.1 夜繽週同年宵放大到街道比例，庫房過 50 萬就可以投資股市。",
       lede: "一款向 SimCity 2000 致敬、以香港城市生活為靈感嘅城市建設遊戲。起街道、規劃社區、經營自己嘅香城巴士公司、處理議會同天氣，再睇住一座有性格嘅香城慢慢成長。",
       freeLabel: "完全免費 · 瀏覽器 + macOS + Windows · 本機存檔",
       downloadBtn: "【免費下載】",
@@ -2164,8 +2168,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城模擬器",
       title: "香城模擬器",
-      versionBadge: "v6.7.0 — 【都市更新】",
-      versionDesc: "6.7.0【都市更新】：商業區逐一地段評級，L／M／H／UH 級地各有固定蓋樓機率，UH 級地六成蓋 UH 摩天大樓，取消附近高樓太多與 UH 間距限制；H／UH 級地段不蓋 1×1 小店，空格空置半年變成小公園。住宅與商業改用港式甲／乙／丙類，公屋、居屋一律甲類。",
+      versionBadge: "v6.7.1 — 【都市更新】",
+      versionDesc: "6.7.0【都市更新】：商業區逐一地段評級，L／M／H／UH 級地各有固定蓋樓機率，UH 級地六成蓋 UH 摩天大樓，取消附近高樓太多與 UH 間距限制；H／UH 級地段不蓋 1×1 小店，空格空置半年變成小公園。住宅與商業改用港式甲／乙／丙類，公屋、居屋一律甲類。6.7.1 夜繽週與年宵放大到街道比例，市庫超過 50 萬就能投資股市。",
       lede: "一款向 SimCity 2000 致敬、以香港城市生活為靈感的城市建設遊戲。興建街道、規劃社區、經營自己的香城公車公司、處理議會與天氣，看著一座有個性的香城慢慢成長。",
       freeLabel: "完全免費 · 瀏覽器 + macOS + Windows · 本機存檔",
       downloadBtn: "【免費下載】",
@@ -2278,8 +2282,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "Heung Shing Simulator",
       title: "Heung Shing Simulator",
-      versionBadge: "v6.7.0 — 【Urban Renewal】",
-      versionDesc: "6.7.0 【Urban Renewal】: every commercial site gets a land grade, L, M, H or UH, each with fixed building odds - grade UH land builds UH skyscrapers 60% of the time, with no crowded-skyline or UH-spacing rules. Grade H and UH land grows no 1x1 shops, and a stuck tile empty half a year becomes a small park. Residential and commercial land take Hong Kong's Group A/B/C names, and public and HOS housing are always Group A.",
+      versionBadge: "v6.7.1 — 【Urban Renewal】",
+      versionDesc: "6.7.0 【Urban Renewal】: every commercial site gets a land grade, L, M, H or UH, each with fixed building odds - grade UH land builds UH skyscrapers 60% of the time, with no crowded-skyline or UH-spacing rules. Grade H and UH land grows no 1x1 shops, and a stuck tile empty half a year becomes a small park. Residential and commercial land take Hong Kong's Group A/B/C names, and public and HOS housing are always Group A. 6.7.1 brings the night market and the Lunar New Year fair to the street's scale, and the city can invest in stocks once its treasury passes $500,000.",
       lede: "A city-building game inspired by Hong Kong life and made in tribute to SimCity 2000. Build streets, shape neighbourhoods, run your own Heung Shing Bus Company, navigate council politics and weather, then watch a city with real personality grow.",
       freeLabel: "Completely free · Browser + macOS + Windows · Local saves",
       downloadBtn: "【Free Download】",
@@ -2393,8 +2397,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城シミュレーター",
       title: "香城シミュレーター",
-      versionBadge: "v6.7.0 — 【市街地再開発】",
-      versionDesc: "6.7.0【市街地再開発】：商業地の敷地ごとにL・M・H・UHの土地ランクが付き、ランクごとに建物の確率が決まります。UHランクの土地では6割の確率でUH超高層ビルが建ち、周辺の高層密度やUHの間隔の制限はなくなりました。H・UHランクの土地には1×1の店舗は建たず、半年空いた隙間は小公園に。住宅と商業は香港式の甲類・乙類・丙類に、公営住宅と居屋は常に甲類です。",
+      versionBadge: "v6.7.1 — 【市街地再開発】",
+      versionDesc: "6.7.0【市街地再開発】：商業地の敷地ごとにL・M・H・UHの土地ランクが付き、ランクごとに建物の確率が決まります。UHランクの土地では6割の確率でUH超高層ビルが建ち、周辺の高層密度やUHの間隔の制限はなくなりました。H・UHランクの土地には1×1の店舗は建たず、半年空いた隙間は小公園に。住宅と商業は香港式の甲類・乙類・丙類に、公営住宅と居屋は常に甲類です。6.7.1 では夜繽週と年宵を街並みの縮尺に拡大し、庫房が50万ドルを超えると株式に投資できるようになりました。",
       lede: "香港の都市生活から着想を得た、SimCity 2000へのオマージュとなる都市建設ゲーム。道路を築き、地区を計画し、自分だけの香城バス会社を経営し、議会や天候に向き合いながら、個性ある香城の成長を見守ります。",
       freeLabel: "完全無料 · ブラウザー + macOS + Windows · ローカルセーブ",
       downloadBtn: "【無料ダウンロード】",

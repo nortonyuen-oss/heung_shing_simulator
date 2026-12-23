@@ -1,6 +1,6 @@
-# 香城模擬器 (Heung Shing Simulator) v6.7.0 — 【市區重建】
+# 香城模擬器 (Heung Shing Simulator) v6.7.1 — 【市區重建】
 
-香城模擬器 (Heung Shing Simulator) v6.7.0 — 【市區重建】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
+香城模擬器 (Heung Shing Simulator) v6.7.1 — 【市區重建】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
 
 Website and downloads: https://nortonyuen-oss.github.io/heung_shing_simulator/
 
@@ -9,6 +9,10 @@ Read public posts and replies on the website; sign in to GitHub to confirm a new
 post or reply. Website messages are tracked with the `website-feedback` issue label.
 
 ![The Heung Shing skyline at night, zoomed out: dense lights, the airport and the harbour](docs/assets/gameplay/nightSkyline.webp)
+
+## New in v6.7.1 — 【市區重建】 / 【Urban Renewal】
+
+The Night Bloom Weekends market and the Lunar New Year fair stand at the street's scale: carts, hawkers, tables, string lights, fair booths and the people browsing them are the size of the people, lamps and traffic lights beside them (about 1.63 times larger), the gaps scaled too, so a lot holds fewer, bigger stalls; the fair's income stays about the same. The city can invest in stocks once its treasury passes $500,000 (was $10,000,000), and shares already held can always be sold.
 
 ## New in v6.7.0 — 【市區重建】 / 【Urban Renewal】
 

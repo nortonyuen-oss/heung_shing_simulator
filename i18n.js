@@ -1,5 +1,5 @@
 const I18N_STORAGE_KEY = 'citybuilder.language';
-let appVersion = '6.7.0';
+let appVersion = '6.7.1';
 let appReleaseTheme = '【市區重建】';
 const APP_RELEASE_THEMES = {"en":"【Urban Renewal】","zhHant":"【市區重建】","zhTW":"【都市更新】","ja":"【市街地再開発】"};
 function localizedReleaseTheme() {

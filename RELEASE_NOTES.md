@@ -1,3 +1,29 @@
+# Heung Shing Simulator v6.7.1 — 【市區重建】
+
+- 廣東話：【市區重建】
+- 台灣中文：【都市更新】
+- English: 【Urban Renewal】
+- 日本語：【市街地再開発】
+
+## 市區重建
+
+- **夜繽週同年宵放大到街道比例：車仔、小販、排隊客、檯凳、燈串、年宵帳篷同行花市嘅市民，同街上嘅人、街燈、交通燈一樣大小（大約大 1.63 倍）；間距跟住放大，所以檔口大咗、少咗，唔會疊埋。**
+- 1×1 嘅夜繽週中間擺一張檯；頭頂燈串跨過兩格之間嘅接縫掛（2×2 或以上先有）。
+- 年宵收入照舊：每個大咗嘅檔當返佢佔地嘅細檔計，花市收入同之前差唔多。
+- 股市：庫房超過 $500,000（原本 $10,000,000）就可以投資；買入令庫房跌穿門檻，手上嘅股票照樣可以沽出，面板會顯示持倉，等庫房回升先可以再買。
+
+**台灣中文：** 夜繽週與年宵放大到街道比例：攤車、小販、排隊顧客、桌椅、燈串、年宵帳篷與逛花市的市民，和街上的行人、路燈、紅綠燈一樣大小（約放大 1.63 倍）；間距跟著放大，所以攤位變大、變少，不會重疊。1×1 的夜繽週中間擺一張桌子；頭頂燈串跨過兩格之間的接縫掛（2×2 以上才有）。年宵收入不變：每個變大的攤位按它占地的小攤位數計算，花市收入和之前差不多。股市：市庫超過 $500,000（原本 $10,000,000）就能投資；買進後市庫跌破門檻，手上的股票照樣可以賣出，面板會顯示持股，等市庫回升才能再買。
+
+**English:** The Night Bloom Weekends market and the Lunar New Year fair stand at the street's scale: carts, hawkers, queues, tables, string lights, fair booths and the people browsing them are the size of the people, lamps and traffic lights beside them (about 1.63 times larger), the gaps between them scaled too, so a lot holds fewer, bigger stalls and none overlap. A 1x1 night market keeps one table in its middle; the overhead string lights hang across the joints between tiles (2x2 lots and up). The fair's income stays about the same: each bigger booth is let as the smaller stalls its ground used to hold. Stock trading: the city can invest once the treasury passes $500,000 (was $10,000,000). A buy that takes the treasury under that no longer locks the shares: the holdings stay on the panel to sell, and buying opens again when the treasury is back over it.
+
+**日本語:** 香城夜繽週の屋台と年宵の花市を街並みの縮尺に：屋台車、売り子、行列、テーブルと椅子、ストリングライト、年宵のテントと花市の人々が、通りの人・街灯・信号機と同じ大きさ（約1.63倍）になりました。間隔も一緒に広がるので、屋台は大きく数は少なくなり、重なりません。1×1の夜繽週は中央にテーブル1卓。頭上のストリングライトはマスの継ぎ目をまたいで張られます（2×2以上）。年宵の収入はほぼ従来どおり：大きくなった屋台は、その敷地に並んでいた小さな屋台の数として貸し出されます。株式：庫房が$500,000（従来$10,000,000）を超えると投資できます。買い付けで庫房が基準を下回っても保有株は売却でき、パネルに保有株が表示され、庫房が戻れば再び買い付けできます。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.7.0 — 【市區重建】
 
 - 廣東話：【市區重建】

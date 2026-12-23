@@ -1,5 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const {getEventGroundVenueComponents,findEventGroundRectangle,layoutLunarNewYear,getFestivalVenueContext}=require('../festival-venues');
+const {getEventGroundVenueComponents,findEventGroundRectangle,layoutLunarNewYear,getFestivalVenueContext,LNY_EVENT_TILE_M}=require('../festival-venues');
+// the fair's metres: drawn at the street scale, 12.25 of them to a tile (Norton 2026-12-23)
+const T=LNY_EVENT_TILE_M;
 
 test('activity grounds join only across level shared edges and never fill holes',()=>{
  const tiles=[[5,5],[5,6],[6,5],[6,6],[7,7],[4,5]];
@@ -22,15 +24,15 @@ test('continuous fair rows respect metres, aisles, zones, holes and deterministi
  for(const p of placements){assert.equal(p.mode,'tile');assert.ok(ctx.eventGroundTiles.some(([r,c])=>p.groundBuildingId===`${r}:${c}`));}
  for(const p of stalls){
   assert.equal(p.partId==='lnyStallEmpty',!p.sold);
-  const x=(p.col-8.5)*20,y=(p.row-7.5)*20;
-  assert.ok(x-1>=2&&x+1<=38&&y-1>=2&&y+1<=38);
-  if(p.marketZone!=='food')assert.ok(Math.abs(x-20)>=3,'four-metre main aisle');
+  const x=(p.col-8.5)*T,y=(p.row-7.5)*T;
+  const e=1e-9;assert.ok(x-1>=2-e&&x+1<=2*T-2+e&&y-1>=2-e&&y+1<=2*T-2+e);
+  if(p.marketZone!=='food')assert.ok(Math.abs(x-T)>=3-e,'four-metre main aisle');
  }
  for(let i=0;i<stalls.length;i++)for(let j=i+1;j<stalls.length;j++){
-  const dr=Math.abs(stalls[i].row-stalls[j].row)*20,dc=Math.abs(stalls[i].col-stalls[j].col)*20;
+  const dr=Math.abs(stalls[i].row-stalls[j].row)*T,dc=Math.abs(stalls[i].col-stalls[j].col)*T;
   assert.ok(dr>=2-1e-7||dc>=2-1e-7,'no overlapping booth footprints');
  }
- assert.ok(stalls.some((a,i)=>stalls.slice(i+1).some(b=>a.marketRow===b.marketRow&&Math.abs(a.col-b.col)*20<2.01)),'connected rows');
+ assert.ok(stalls.some((a,i)=>stalls.slice(i+1).some(b=>a.marketRow===b.marketRow&&Math.abs(a.col-b.col)*T<2.01)),'connected rows');
  assert.ok(layoutLunarNewYear({...ctx,phase:'setup'}).filter(p=>p.stall).every(p=>p.partId==='lnyStallEmpty'));
  assert.ok(layoutLunarNewYear({...ctx,tier:'basic'}).filter(p=>p.stall).length<stalls.length);
  assert.equal(layoutLunarNewYear({...ctx,tier:'skip'}).length,0);

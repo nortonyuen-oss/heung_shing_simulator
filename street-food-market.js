@@ -73,13 +73,19 @@ function getStreetFoodVenues(ctx, claimed = () => false) {
   return grounds.filter((venue) => venue.tiles.length > 0 && !claimed(venue));
 }
 
-// ── layout at true size (1 tile = 20 m) ──────────────────────────────────────────────────────
-// Norton 2026-10-31 (按真實尺寸重新排位): a 2.3 m cart is a ninth of a tile's edge, so the lot is
-// laid out in metres - a line of carts along every open edge, each with a hawker's working strip
-// behind it and a queue in front, then round tables with folding stools on a grid in the middle,
-// split by aisles where the passers-by walk. Positions come out in fractional tile units
-// (row/col, a tile's centre at its integer row/col, its edges at +-0.5).
-const STREET_FOOD_TILE_M = 20;
+// ── layout in metres, at the street's scale ──────────────────────────────────────────────────
+// Norton 2026-10-31 (按真實尺寸重新排位): the lot is laid out in metres - a line of carts along every
+// open edge, each with a hawker's working strip behind it and a queue in front, then round tables
+// with folding stools on a grid in the middle, split by aisles where the passers-by walk. Positions
+// come out in fractional tile units (row/col, a tile's centre at its integer row/col, its edges at
+// +-0.5).
+// Norton 2026-12-23 (夜繽週街邊檔啲攤販太細唔啱比例): at the 20 m tile's true size the market's people
+// stood shorter than the people, lamps and traffic signals on the street beside it, all drawn 5 px
+// a metre up. The whole market - carts, people, tables, lamps, string lights and the gaps between
+// them - is drawn at that street scale now, 1.63 times its true size, so a tile holds 12.25 of
+// the market's metres.
+const STREET_FOOD_DISPLAY_SCALE = 5 / (2.5 * Math.cos(Math.PI / 6) / Math.cos(Math.PI / 4));
+const STREET_FOOD_TILE_M = 20 / STREET_FOOD_DISPLAY_SCALE;
 const STREET_FOOD_STALL_LAYOUT = Object.freeze({
   spacingM: 4, // centre to centre along an edge: a 2.3 m cart and ~1.7 m between neighbours
   endMarginM: 3.5, // keep clear of a run's ends, so two edges meeting at a corner do not collide
@@ -93,11 +99,12 @@ const STREET_FOOD_STALL_LAYOUT = Object.freeze({
   fixtureClearM: 1.5, // a cart or its hawker this far from a lamp post, electric box or string pole
   maxStalls: 40,
 });
-// 中間空就放多幾張檯 (Norton 2026-10-31): a 2.8-3 m grid (a 1.5 m table, its stools 1.05 m out, a
-// narrow gangway between neighbours' stools), the tile's 10 m centre line kept as an aisle.
+// 中間空就放多幾張檯 (Norton 2026-10-31): a 3 m grid (a 1.5 m table, its stools 1.05 m out, a
+// narrow gangway between neighbours' stools), the tile's centre line kept as an aisle - 3 m on
+// from one tile's last row to the next tile's first.
 const STREET_FOOD_TABLE_LAYOUT = Object.freeze({
-  gridLocalM: [2.5, 5.5, 8.3, 11.7, 14.5, 17.5],
-  aisleLocalM: 10,
+  gridLocalM: [1.5, 4.5, 7.75, 10.75],
+  aisleLocalM: STREET_FOOD_TILE_M / 2,
   minInsetM: 5.5, // the stools clear of the second queuer (3.9 m in)
   keepShare: 0.8,
   stoolOffsetM: 1.05, // a stool's centre from the 1.5 m table's centre: its rim, then half a stool
@@ -107,9 +114,9 @@ const STREET_FOOD_TABLE_LAYOUT = Object.freeze({
 });
 
 // The lot's own fixtures (Norton 2026-10-31): a heritage park lamp post (公園燈柱) on every outside
-// corner and every 20 m along a long edge, one or two electric boxes (電箱) standing in corners
-// the way the roadside ones stand at a kerb, and while the market is up, 排檔燈串 - two-pole
-// string-light spans - laid along each 20 m edge, two to an edge.
+// corner and at every tile joint along a long edge, one or two electric boxes (電箱) standing in
+// corners the way the roadside ones stand at a kerb, and while the market is up, 排檔燈串 - two-pole
+// string-light spans - laid along each tile's edge, as many as fit (one at the street scale).
 const STREET_FOOD_FIXTURE_LAYOUT = Object.freeze({
   lampInsetM: 0.6, // in from both edges at a corner, in from the one edge between corners
   cabinetAlongM: 1.2, // a box beside its corner, not on it
@@ -117,8 +124,9 @@ const STREET_FOOD_FIXTURE_LAYOUT = Object.freeze({
   stringInsetM: 0.3, // the string poles' concrete blocks, against the lot's edge
   stringSpanM: 7.8, // pole to pole (data/street-food-lighting.json display.spanM)
   stringGapM: 0.4, // between two spans' neighbouring poles
-  // 大排檔 overhead: one span down each of a tile's two centre aisles, over the tables, centred on
-  // the tile, wherever both its poles stand clear of the cart queues
+  // 大排檔 overhead: spans down the tiles' centre aisles, over the tables, each across a joint
+  // between two of the lot's tiles, wherever both its poles stand clear of the cart queues (one
+  // centred on a tile leaves a pole in the queues at the street scale; a lone tile has none)
   aisleStringMinInsetM: 4.5,
 });
 
@@ -228,7 +236,7 @@ function getStreetFoodVenueFixtures(venue, { seed = venue.id, stringSpanM = STRE
         const joint = streetFoodRunPoint(run, u * STREET_FOOD_TILE_M, F.lampInsetM);
         lamps.push({ id: `${venue.id}|lamp:${run.side}${run.fixed}:${u}`, ...joint });
       }
-      // spans laid end to end along this 20 m of edge, centred on it
+      // spans laid end to end along this tile's edge, centred on it
       const count = Math.max(0, Math.floor((STREET_FOOD_TILE_M - 2 + F.stringGapM) / (stringSpanM + F.stringGapM)));
       const startM = u * STREET_FOOD_TILE_M + (STREET_FOOD_TILE_M - (count * stringSpanM + (count - 1) * F.stringGapM)) / 2;
       for (let k = 0; k < count; k++) {
@@ -244,9 +252,12 @@ function getStreetFoodVenueFixtures(venue, { seed = venue.id, stringSpanM = STRE
     }
   });
   venue.tiles.forEach(([r, c]) => ['row', 'col'].forEach((axis) => {
+    // across the joint with the next tile along this axis
+    if (axis === 'row' ? !has(r + 1, c) : !has(r, c + 1)) return;
     const half = (stringSpanM / 2) * M;
-    const a = axis === 'row' ? { row: r - half, col: c } : { row: r, col: c - half };
-    const b = axis === 'row' ? { row: r + half, col: c } : { row: r, col: c + half };
+    const mid = axis === 'row' ? { row: r + 0.5, col: c } : { row: r, col: c + 0.5 };
+    const a = axis === 'row' ? { row: mid.row - half, col: c } : { row: r, col: mid.col - half };
+    const b = axis === 'row' ? { row: mid.row + half, col: c } : { row: r, col: mid.col + half };
     if ([a, b].some((end) => streetFoodEdgeDistanceM(runs, end.row, end.col) < F.aisleStringMinInsetM - STREET_FOOD_EPSILON_M)) return;
     strings.push({ id: `${venue.id}|string:aisle:${r}:${c}:${axis}`, side: 'aisle', axis, a, b, overhead: true });
   }));
@@ -305,12 +316,19 @@ function getStreetFoodVenuePlan(venue, { seed, stringSpanM, tables: withTables }
     }
   });
   const keptPitches = streetFoodKeep(pitches, S.keepShare, S.maxStalls, seed, 'pitch');
-  // tables: the interior 4 m grid, deep enough in to clear the queues, the tile centre lines left as aisles
+  // tables: the interior 3 m grid, deep enough in to clear the queues, the tile centre lines left as
+  // aisles - or, on a lot too small for any of it (a lone tile, its carts on all four sides), one
+  // table in the middle of each tile that has room
   const spots = [];
+  const deepEnough = (spot) => streetFoodEdgeDistanceM(runs, spot.row, spot.col) >= T.minInsetM - STREET_FOOD_EPSILON_M;
   venue.tiles.forEach(([r, c]) => T.gridLocalM.forEach((ly) => T.gridLocalM.forEach((lx) => {
     const spot = { row: r - 0.5 + ly / STREET_FOOD_TILE_M, col: c - 0.5 + lx / STREET_FOOD_TILE_M, key: `${r}:${c}:${ly}:${lx}` };
-    if (streetFoodEdgeDistanceM(runs, spot.row, spot.col) >= T.minInsetM - STREET_FOOD_EPSILON_M) spots.push(spot);
+    if (deepEnough(spot)) spots.push(spot);
   })));
+  if (!spots.length) venue.tiles.forEach(([r, c]) => {
+    const spot = { row: r, col: c, key: `${r}:${c}:middle` };
+    if (deepEnough(spot)) spots.push(spot);
+  });
   const tableSpots = withTables ? streetFoodKeep(spots, T.keepShare, T.maxTables, seed, 'table') : [];
   // passers-by drift along the aisles
   const aisleSpots = [];
@@ -422,6 +440,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = {
   STREET_FOOD_SCHEDULE, streetFoodWrapMinute, getStreetFoodPhase,
   getStreetFoodWeatherState, STREET_FOOD_WEATHER_DINER_SHARE,
   getStreetFoodVenues, STREET_FOOD_STALL_LAYOUT, STREET_FOOD_TABLE_LAYOUT, STREET_FOOD_FIXTURE_LAYOUT,
+  STREET_FOOD_DISPLAY_SCALE, STREET_FOOD_TILE_M,
   getStreetFoodVenueFixtures,
   getStreetFoodVenueEdgeRuns, streetFoodEdgeDistanceM, getStreetFoodVenueLayout,
 };

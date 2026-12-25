@@ -40,11 +40,14 @@ TYRE_WIDTH = 0.28
 ARCH_RADIUS = 0.58
 
 BODY_BOTTOM = 0.26
-ROOF_CORNER = 0.20
-FRONT_ROUND = 0.10
+ROOF_CORNER = 0.23           # the roof's edge, up (Norton: 個頂唔掂 - the DA1 and DA9 models' roofs curve wide and soft)
+ROOF_CORNER_Y = 0.55         # and across: an ellipse, not a quarter circle
+FRONT_ROUND = 0.14
 REAR_ROUND = 0.15
-FRONT_DOME = 0.30            # the roof's front edge, rounded (side view)
+FRONT_DOME = 0.30            # the roof's front edge, rounded (side view): up
+FRONT_DOME_X = 0.55          # and back along the roof - an ellipse, as the models' soft domes
 REAR_DOME = 0.34
+REAR_DOME_X = 0.48
 
 # side heights (the horizontal loop cuts)
 Z_SKIRT = 0.32
@@ -53,10 +56,10 @@ Z_LOWER_SILL = 1.57          # lower-deck windows (side photo: 1.57 to 2.29)
 Z_LOWER_HEAD = 2.29
 Z_DOOR_HEAD = 2.34           # the doors and the cab window: to the band's top
 Z_LIVERY = 2.52              # blue below, cream above
-Z_UPPER_BAND = (3.36, 4.13)
+Z_UPPER_BAND = (3.36, 4.12)
 Z_UPPER_SILL = 3.41
 Z_UPPER_HEAD = 4.09
-Z_CANTRAIL = 4.18
+Z_CANTRAIL = 4.15
 SIDE_LEVELS = [BODY_BOTTOM, Z_SKIRT, Z_LOWER_BAND[0], Z_LOWER_SILL, Z_LOWER_HEAD, Z_LOWER_BAND[1],
                Z_LIVERY, Z_UPPER_BAND[0], Z_UPPER_SILL, Z_UPPER_HEAD, Z_UPPER_BAND[1], Z_CANTRAIL]
 STRIPE = (1.38, 1.46)        # the white stripe along the lower deck and across the front
@@ -112,7 +115,7 @@ FRONT = dict(
     screen_panes=[(-1.13, -0.02), (0.02, 1.13)],     # the windscreen, two panes
     screen_z=(1.55, 2.38),
     screen_bar=1.84,
-    upper_panes=[(-1.10, -0.02), (0.02, 1.10)],
+    upper_panes=[(-1.08, 1.08)],                     # one wide pane (DA1, DA9)
     upper_z=(3.40, 4.08),
     dest_box=(-0.78, 0.78, 2.62, 2.98),              # one black box: the destination, then the number
     grille=(-0.66, 0.66, 0.60, 0.98),
@@ -149,6 +152,14 @@ LIVERIES = {
                   lettering=(0.0, 0.30, 0.36), route=dict(en='CAUSEWAY BAY', zh='銅鑼灣', number='592'),
                   plate='EV 1394', fleet='DA16'),
 }
+# New World First Bus (from Norton's photos of DA15, DA26, DA43, DA49, DA56, DA81 after 1998): the same Condors in
+# NWFB's colours - the roof green above the upper windows, white, orange below the lower windows (the front and
+# the back white), a green skirt all round; amber blinds; the 新巴 logo high on the front and low behind the door
+LIVERIES['nwfb'] = dict(lower=(0.82, 0.14, 0.004), upper=(0.80, 0.82, 0.82), roof=(0.0, 0.24, 0.10),
+                        band=(0.0, 0.24, 0.10), route=dict(en='North Point', zh='北角', number='23'),
+                        plate='EV 9176', fleet='DA26', blind=(255, 196, 40), lettering=(0.0, 0.24, 0.10))
+NWFB_LIVERY = 1.52                 # orange below: the lower windows' band's foot
+NWFB_LOGO = dict(d=(1.30, 3.00), z=(0.92, 1.36))   # the side, on the orange behind the front door
 WHITE_BAND = (2.34, 2.54)          # over the lower deck's window band, the fleet name in it
 WHITE_SKIRT = (0.26, 0.44)
 WHITE_LETTERING = dict(d=(0.80, 5.60), z=(2.70, 3.18))   # front half only (DA16)
@@ -166,8 +177,8 @@ def cross_section(roof_segments=8):
     import math
     right = [(side_half_width(z), z) for z in SIDE_LEVELS]
     y0 = side_half_width(Z_CANTRAIL)
-    cy, cz = y0 - ROOF_CORNER, Z_CANTRAIL
-    arc = [(cy + ROOF_CORNER * math.cos(math.pi / 2 * i / roof_segments), cz + ROOF_CORNER * math.sin(math.pi / 2 * i / roof_segments))
+    cy, cz = y0 - ROOF_CORNER_Y, Z_CANTRAIL
+    arc = [(cy + ROOF_CORNER_Y * math.cos(math.pi / 2 * i / roof_segments), cz + ROOF_CORNER * math.sin(math.pi / 2 * i / roof_segments))
            for i in range(1, roof_segments + 1)]
     half = right + arc
     left = [(-y, z) for (y, z) in reversed(half)]

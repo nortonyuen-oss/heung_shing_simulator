@@ -1378,7 +1378,7 @@ test('bus designs: each has its own figures, a route counts each bus by its own 
   assert.deepEqual(Object.keys(classes), [
     'standard_double_decker', 'express_single_deck', 'triaxle_double_decker',
     'kmb_classic_double_decker', 'cmb_classic_double_decker', 'cmb_dms_double_decker', 'cmb_guy_arab_double_decker', 'kmb_cream_red_double_decker',
-    'cmb_aircon_white', 'cmb_aircon_cream', 'airport_express', 'nwfb_modern_double_decker',
+    'cmb_aircon_white', 'cmb_aircon_cream', 'nwfb_dennis_condor_double_decker', 'airport_express', 'nwfb_modern_double_decker',
   ]);
   assert.equal(classes.triaxle_double_decker.skin, 'bus_nwfb');
   assert.equal(transport.getTransportVehicleClassTopSpeed(classes.standard_double_decker), 70);

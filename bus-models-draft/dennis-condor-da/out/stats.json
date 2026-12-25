@@ -1,10 +1,10 @@
 {
  "final": {
-  "triangles": 110668,
-  "vertices": 57071
+  "triangles": 110018,
+  "vertices": 56744
  },
  "files": {
-  "da.blend": 1392459,
-  "da_cmb.glb": 2929824
+  "da.blend": 1378834,
+  "da_cmb.glb": 2898080
  }
 }

@@ -1,6 +1,6 @@
-# 香城模擬器 (Heung Shing Simulator) v6.7.2 — 【市區重建】
+# 香城模擬器 (Heung Shing Simulator) v6.8.0 — 【衝上雲霄 III】
 
-香城模擬器 (Heung Shing Simulator) v6.7.2 — 【市區重建】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
+香城模擬器 (Heung Shing Simulator) v6.8.0 — 【衝上雲霄 III】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
 
 Website and downloads: https://nortonyuen-oss.github.io/heung_shing_simulator/
 
@@ -9,6 +9,10 @@ Read public posts and replies on the website; sign in to GitHub to confirm a new
 post or reply. Website messages are tracked with the `website-feedback` issue label.
 
 ![The Heung Shing skyline at night, zoomed out: dense lights, the airport and the harbour](docs/assets/gameplay/nightSkyline.webp)
+
+## New in v6.8.0 — 【衝上雲霄 III】 / 【Triumph in the Skies III】
+
+The airport is planned first and then grows by itself. The airport zone tool opens a planning window: pick 1 to 3 runways and the number of terminals, then drag the land - a new airport, or new land beside one, with a runway on either long side or longer runways at either end. Buildings, roads and power lines on that land are resumed with compensation and the sea is reclaimed; large terminals go in where the land allows, the runways lengthen up to 36 tiles when the terminals need it, and the airport builds a phase a month. Airports in older saves carry over as they stand.
 
 ## New in v6.7.2 — 【市區重建】 / 【Urban Renewal】
 

@@ -1,3 +1,29 @@
+# Heung Shing Simulator v6.8.0 — 【衝上雲霄 III】
+
+- 廣東話／台灣中文：【衝上雲霄 III】
+- English: 【Triumph in the Skies III】
+- 日本語：【衝上雲霄 III】
+
+## 衝上雲霄 III
+
+- **機場規劃：揀機場區工具（或者喺機場撳「擴建機場」）會先彈出規劃窗，揀幾多條跑道（1–3 條）同幾多座客運大樓，即刻睇到要幾大塊地、工程費同每條航線每日幾多班；之後先拖地，地唔夠會自動補足。**
+- 擴建唔再限方向：新跑道加喺機場兩條長邊任何一邊，跑道尾兩頭都可以拖長加客運大樓；機場自己排位，逐個月起好。
+- 收地同填海：加建地有樓、路或者電線，政府會收地兼賠償，上新聞同討論區；畫落海就填海，每格 $500。鐵路、碼頭、隧道、橋、海濱長廊同避風塘收唔到，要揀第二個位。
+- 地拉得大，客運大樓起大型（3 個閘口）；地細就起細型（2 個閘口）；擺唔落會自動加長跑道，最長 36 格。
+- 舊存檔嘅機場原封不動轉過嚟，已經起好嘅跑道、客運大樓同航線照舊。
+
+**台灣中文：** 機場規劃：選擇機場區工具（或在機場點「擴建機場」）會先彈出規劃視窗，選擇幾條跑道（1–3 條）與幾座航廈，立即看到需要多大的土地、工程費與每條航線每天幾班；之後再拖曳土地，土地不夠會自動補足。擴建不再限制方向：新跑道可加在機場兩條長邊任何一邊，跑道尾端兩頭都能拉長以加建航廈；機場會自己安排位置，逐月完工。徵收土地與填海：擴建用地上有建築、道路或電線，政府會徵收並補償，登上新聞與討論區；劃到海上就填海，每格 $500。鐵路、碼頭、隧道、橋梁、海濱長廊與避風塘無法徵收，需要另選位置。土地拉得大，航廈蓋成大型（3 個登機門）；土地小就蓋小型（2 個登機門）；放不下會自動延長跑道，最長 36 格。舊存檔的機場原封不動轉換過來，已完工的跑道、航廈與航線照舊。
+
+**English:** Airport planning: the airport zone tool (or Expand airport on the airport itself) opens a planning window first. Pick 1 to 3 runways and the number of terminals and see the land, the cost and each route's daily flights at once; then drag the land, made up to size if it is too small. Expansion in any direction: a new runway goes on either long side of the airport, and the runways can be dragged longer at either end for more terminals. The airport lays itself out and builds a phase a month. Land resumption and reclamation: buildings, roads and power lines on the new land are resumed with compensation, in the news and on the forum; land drawn over the sea is reclaimed at $500 a tile. Railways, piers, tunnels, bridges, the promenade and typhoon shelters cannot be taken - pick another spot. Bigger land, bigger terminals: large terminals (3 gates) where the land is deep or wide enough, small ones (2 gates) elsewhere; the runways lengthen by themselves, up to 36 tiles, until the terminals fit. Airports in older saves carry over as they stand: their runways, terminals and routes are kept.
+
+**日本語:** 空港計画：空港エリアツール（または空港の「空港を拡張」）でまず計画ウィンドウが開きます。滑走路（1〜3本）とターミナルの数を選ぶと、必要な土地・工事費・各路線の1日の便数がすぐに分かり、そのあとで土地をドラッグします。土地が足りなければ自動で広げます。どの方向にも拡張：新しい滑走路は空港の長辺のどちら側にも追加でき、滑走路の両端を延ばしてターミナルを増やせます。空港は自分で配置を決め、1か月に1期ずつ完成します。土地収用と埋め立て：拡張用地の建物・道路・電線は政府が収用して補償し、ニュースと掲示板に載ります。海に描いた部分は1マス$500で埋め立て。鉄道・桟橋・トンネル・橋・海浜プロムナード・避風塘は収用できないので、別の場所を選びます。土地が大きければ大型ターミナル（ゲート3つ）、小さければ小型（ゲート2つ）。入りきらなければ滑走路が最長36マスまで自動で延びます。以前のセーブの空港はそのまま引き継がれ、完成済みの滑走路・ターミナル・路線も変わりません。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.7.2 — 【市區重建】
 
 - 廣東話：【市區重建】

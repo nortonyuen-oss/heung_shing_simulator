@@ -310,6 +310,7 @@ const SITE_FEATURE_LIST = {
 // ── Changelog ─────────────────────────────────────────────────────────────────
 const SITE_CHANGELOG = {
   "zh-HK": [
+    {"version": "v6.8.0", "date": "2026-12-25", "dateLabel": "2026年12月25日", "title": "衝上雲霄 III", "items": ["機場規劃：揀機場區工具（或者喺機場撳「擴建機場」）會先彈出規劃窗，揀幾多條跑道（1–3 條）同幾多座客運大樓，即刻睇到要幾大塊地、工程費同每條航線每日幾多班；之後先拖地，地唔夠會自動補足。", "擴建唔再限方向：新跑道加喺機場兩條長邊任何一邊，跑道尾兩頭都可以拖長加客運大樓；機場自己排位，逐個月起好。", "收地同填海：加建地有樓、路或者電線，政府會收地兼賠償，上新聞同討論區；畫落海就填海，每格 $500。鐵路、碼頭、隧道、橋、海濱長廊同避風塘收唔到，要揀第二個位。", "地拉得大，客運大樓起大型（3 個閘口）；地細就起細型（2 個閘口）；擺唔落會自動加長跑道，最長 36 格。", "舊存檔嘅機場原封不動轉過嚟，已經起好嘅跑道、客運大樓同航線照舊。"]},
     {"version": "v6.7.2", "date": "2026-12-23", "dateLabel": "2026年12月23日", "title": "市區重建", "items": ["向東北、西北行嘅的士（紅的、綠的、藍的）同 Odyssey 唔再細過其他車：發佈版打包唔再縮細車輛圖，每個方向都同原圖一樣大，夜晚車頭燈、車尾燈都返返去車身上。"]},
     {"version": "v6.7.1", "date": "2026-12-23", "dateLabel": "2026年12月23日", "title": "市區重建", "items": ["夜繽週同年宵放大到街道比例：車仔、小販、排隊客、檯凳、燈串、年宵帳篷同行花市嘅市民，同街上嘅人、街燈、交通燈一樣大小（大約大 1.63 倍）；間距跟住放大，所以檔口大咗、少咗，唔會疊埋。", "1×1 嘅夜繽週中間擺一張檯；頭頂燈串跨過兩格之間嘅接縫掛（2×2 或以上先有）。", "年宵收入照舊：每個大咗嘅檔當返佢佔地嘅細檔計，花市收入同之前差唔多。", "股市：庫房超過 $500,000（原本 $10,000,000）就可以投資；買入令庫房跌穿門檻，手上嘅股票照樣可以沽出，面板會顯示持倉，等庫房回升先可以再買。"]},
     {"version": "v6.7.0", "date": "2026-12-22", "dateLabel": "2026年12月22日", "title": "市區重建", "items": ["商業區地段評級：每個地段評一級（L／M／H／UH），取過到門檻嘅最高一級，再按呢級嘅機會起樓——L 級 L 100%；M 級 L、M 各半；H 級 M 30%、H 70%；UH 級 H 40%、UH 60%。取消「附近高樓太多」同「6 格內只起一幢 UH」。", "UH 地終於起 UH 樓：H／UH 級地段嘅新樓先抽級再揀地盤，抽中 UH 就起 3×3 或以上；UH 樓喺原址升降級，唔會被合併拆走；地段升做 UH 級，現有 H 樓都有機會轉做 UH。", "丙類用地最高 M 級，H 級要乙類或甲類，UH 級只限甲類。樓宇唔啱地段等級，每月有 5% 機會按地段重揀。", "H／UH 級地段唔再起 1×1 細舖：新樓盡量貼住路同隔籬樓起，舊細舖慢慢合併；起唔到樓嘅卡位空置 6 個月，自動變免費小公園。", "高中低密度改做港式叫法：住宅同商業分甲類（高密度）、乙類（中密度）、丙類（低密度），工業照舊。公屋、居屋唔再分密度，一律甲類（地區限高較低就跟限高）；之前劃好嘅屋邨保留原有密度。", "地塊查詢面板顯示地段評級、呢個地盤嘅起樓機會，同埋點解封頂；說明入面 H 甲級寫字樓嘅質素門檻改正做 0.60。"]},
@@ -746,6 +747,7 @@ const SITE_CHANGELOG = {
 // title/items text.
 const SITE_CHANGELOG_TRANSLATIONS = {
   "zh-TW": {
+    "v6.8.0": {"title": "衝上雲霄 III", "items": ["機場規劃：選擇機場區工具（或在機場點「擴建機場」）會先彈出規劃視窗，選擇幾條跑道（1–3 條）與幾座航廈，立即看到需要多大的土地、工程費與每條航線每天幾班；之後再拖曳土地，土地不夠會自動補足。", "擴建不再限制方向：新跑道可加在機場兩條長邊任何一邊，跑道尾端兩頭都能拉長以加建航廈；機場會自己安排位置，逐月完工。", "徵收土地與填海：擴建用地上有建築、道路或電線，政府會徵收並補償，登上新聞與討論區；劃到海上就填海，每格 $500。鐵路、碼頭、隧道、橋梁、海濱長廊與避風塘無法徵收，需要另選位置。", "土地拉得大，航廈蓋成大型（3 個登機門）；土地小就蓋小型（2 個登機門）；放不下會自動延長跑道，最長 36 格。", "舊存檔的機場原封不動轉換過來，已完工的跑道、航廈與航線照舊。"]},
     "v6.7.2": {"title": "都市更新", "items": ["往東北、西北行駛的計程車（紅色、綠色、藍色）與 Odyssey 不再比其他車小：發布版打包不再縮小車輛圖，每個方向都和原圖一樣大，夜間車頭燈、車尾燈也回到車身上。"]},
     "v6.7.1": {"title": "都市更新", "items": ["夜繽週與年宵放大到街道比例：攤車、小販、排隊顧客、桌椅、燈串、年宵帳篷與逛花市的市民，和街上的行人、路燈、紅綠燈一樣大小（約放大 1.63 倍）；間距跟著放大，所以攤位變大、變少，不會重疊。", "1×1 的夜繽週中間擺一張桌子；頭頂燈串跨過兩格之間的接縫掛（2×2 以上才有）。", "年宵收入不變：每個變大的攤位按它占地的小攤位數計算，花市收入和之前差不多。", "股市：市庫超過 $500,000（原本 $10,000,000）就能投資；買進後市庫跌破門檻，手上的股票照樣可以賣出，面板會顯示持股，等市庫回升才能再買。"]},
     "v6.7.0": {"title": "都市更新", "items": ["商業區地段評級：每個地段評一級（L／M／H／UH），取符合門檻的最高一級，再依這級的機率蓋樓——L 級 L 100%；M 級 L、M 各半；H 級 M 30%、H 70%；UH 級 H 40%、UH 60%。取消「附近高樓太多」與「6 格內只蓋一棟 UH」。", "UH 地終於蓋 UH 大樓：H／UH 級地段的新樓先抽等級再選地段，抽中 UH 就蓋 3×3 以上；UH 大樓在原地升降級，不會被合併拆掉；地段升為 UH 級，現有 H 大樓也有機會轉為 UH。", "丙類用地最高 M 級，H 級要乙類或甲類，UH 級只限甲類。建築與地段等級不符，每月有 5% 機率依地段重選。", "H／UH 級地段不再蓋 1×1 小店：新樓盡量貼著道路與隔壁大樓蓋，舊小店慢慢合併；蓋不了樓的空格空置 6 個月，自動變成免費小公園。", "高中低密度改為港式叫法：住宅與商業分甲類（高密度）、乙類（中密度）、丙類（低密度），工業不變。公屋、居屋不再分密度，一律甲類（地區限高較低就依限高）；之前劃好的屋邨保留原有密度。", "地塊查詢面板顯示地段評級、這個地段的蓋樓機率，以及為何封頂；說明中 H 甲級辦公大樓的品質門檻更正為 0.60。"]},
@@ -1175,6 +1177,7 @@ const SITE_CHANGELOG_TRANSLATIONS = {
     ] },
   },
   en: {
+    "v6.8.0": {"title": "Triumph in the Skies III", "items": ["Airport planning: the airport zone tool (or Expand airport on the airport itself) opens a planning window first. Pick 1 to 3 runways and the number of terminals and see the land, the cost and each route's daily flights at once; then drag the land, made up to size if it is too small.", "Expansion in any direction: a new runway goes on either long side of the airport, and the runways can be dragged longer at either end for more terminals. The airport lays itself out and builds a phase a month.", "Land resumption and reclamation: buildings, roads and power lines on the new land are resumed with compensation, in the news and on the forum; land drawn over the sea is reclaimed at $500 a tile. Railways, piers, tunnels, bridges, the promenade and typhoon shelters cannot be taken - pick another spot.", "Bigger land, bigger terminals: large terminals (3 gates) where the land is deep or wide enough, small ones (2 gates) elsewhere; the runways lengthen by themselves, up to 36 tiles, until the terminals fit.", "Airports in older saves carry over as they stand: their runways, terminals and routes are kept."]},
     "v6.7.2": {"title": "Urban Renewal", "items": ["Taxis heading north-east or north-west (red, green and blue) and the Odyssey are no longer smaller than the rest of the traffic: the release art no longer shrinks vehicle pictures, so every direction is drawn at its full size, and the head and tail lamps sit on the body again at night."]},
     "v6.7.1": {"title": "Urban Renewal", "items": ["The Night Bloom Weekends market and the Lunar New Year fair stand at the street's scale: carts, hawkers, queues, tables, string lights, fair booths and the people browsing them are the size of the people, lamps and traffic lights beside them (about 1.63 times larger), the gaps between them scaled too, so a lot holds fewer, bigger stalls and none overlap.", "A 1x1 night market keeps one table in its middle; the overhead string lights hang across the joints between tiles (2x2 lots and up).", "The fair's income stays about the same: each bigger booth is let as the smaller stalls its ground used to hold.", "Stock trading: the city can invest once the treasury passes $500,000 (was $10,000,000). A buy that takes the treasury under that no longer locks the shares: the holdings stay on the panel to sell, and buying opens again when the treasury is back over it."]},
     "v6.7.0": {"title": "Urban Renewal", "items": ["Commercial land grades: each site gets one grade - L, M, H or UH, the highest whose thresholds it passes - and builds by that grade's odds: grade L builds L 100%; grade M L and M half each; grade H M 30%, H 70%; grade UH H 40%, UH 60%. The \"too many towers nearby\" rule and the one-UH-within-6-tiles rule are gone.", "UH land grows UH towers at last: a new lot on grade H or UH land rolls its tier first and then its size, so a UH roll builds on 3x3 or more. UH towers level up and down where they stand and are never merged away; when land rises to grade UH, its H towers can turn UH.", "Group C land stops at grade M, grade H needs Group B or A, grade UH Group A only. A building that no longer fits its land's grade re-picks by the land's odds at 5% a month.", "Grade H and UH land grows no 1x1 shops: new lots pack against the road and their neighbours, old shops merge over time, and a stuck tile left empty 6 months becomes a free small park.", "Densities take Hong Kong's planning names: residential and commercial land is Group A (high), Group B (medium) or Group C (low density); industrial is unchanged. Public and HOS housing no longer take a density - always Group A, or the district's height limit where lower; estates zoned before keep theirs.", "The tile inspector shows the land grade, this lot's building odds and why a grade is capped; the help's Grade A office quality threshold is corrected to 0.60."]},
@@ -1604,6 +1607,7 @@ const SITE_CHANGELOG_TRANSLATIONS = {
     ] },
   },
   ja: {
+    "v6.8.0": {"title": "衝上雲霄 III", "items": ["空港計画：空港エリアツール（または空港の「空港を拡張」）でまず計画ウィンドウが開きます。滑走路（1〜3本）とターミナルの数を選ぶと、必要な土地・工事費・各路線の1日の便数がすぐに分かり、そのあとで土地をドラッグします。土地が足りなければ自動で広げます。", "どの方向にも拡張：新しい滑走路は空港の長辺のどちら側にも追加でき、滑走路の両端を延ばしてターミナルを増やせます。空港は自分で配置を決め、1か月に1期ずつ完成します。", "土地収用と埋め立て：拡張用地の建物・道路・電線は政府が収用して補償し、ニュースと掲示板に載ります。海に描いた部分は1マス$500で埋め立て。鉄道・桟橋・トンネル・橋・海浜プロムナード・避風塘は収用できないので、別の場所を選びます。", "土地が大きければ大型ターミナル（ゲート3つ）、小さければ小型（ゲート2つ）。入りきらなければ滑走路が最長36マスまで自動で延びます。", "以前のセーブの空港はそのまま引き継がれ、完成済みの滑走路・ターミナル・路線も変わりません。"]},
     "v6.7.2": {"title": "市街地再開発", "items": ["北東・北西へ走るタクシー（赤・緑・青）とオデッセイが他の車より小さく表示されなくなりました：リリース版の画像処理で車両の画像を縮小しなくなり、どの向きも元の大きさで描かれ、夜のヘッドライトとテールランプも車体に戻りました。"]},
     "v6.7.1": {"title": "市街地再開発", "items": ["香城夜繽週の屋台と年宵の花市を街並みの縮尺に：屋台車、売り子、行列、テーブルと椅子、ストリングライト、年宵のテントと花市の人々が、通りの人・街灯・信号機と同じ大きさ（約1.63倍）になりました。間隔も一緒に広がるので、屋台は大きく数は少なくなり、重なりません。", "1×1の夜繽週は中央にテーブル1卓。頭上のストリングライトはマスの継ぎ目をまたいで張られます（2×2以上）。", "年宵の収入はほぼ従来どおり：大きくなった屋台は、その敷地に並んでいた小さな屋台の数として貸し出されます。", "株式：庫房が$500,000（従来$10,000,000）を超えると投資できます。買い付けで庫房が基準を下回っても保有株は売却でき、パネルに保有株が表示され、庫房が戻れば再び買い付けできます。"]},
     "v6.7.0": {"title": "市街地再開発", "items": ["商業地の土地ランク：各敷地にL・M・H・UHのランクが1つ付き（条件を満たす最高ランク）、そのランクの確率で建ちます。LランクはL 100%、MランクはLとMが半々、HランクはM 30%・H 70%、UHランクはH 40%・UH 60%。「周辺に高層ビルが多すぎる」判定と「6マス以内にUHは1棟」の制限は廃止。", "UHの土地にようやくUHタワーが建つように：H・UHランクの土地の新しい区画は先にランクを抽選してから大きさを選び、UHが出れば3×3以上に建ちます。UHタワーはその場でレベルが上下し、統合で取り壊されることはありません。土地がUHランクに上がると、既存のHタワーもUHに変わることがあります。", "丙類の土地はMランクまで、Hランクは乙類か甲類、UHランクは甲類のみ。土地のランクに合わない建物は毎月5%の確率で建て替えられます。", "H・UHランクの土地には1×1の店舗は建ちません。新しい区画は道路や隣の建物に寄せて建ち、古い店舗は徐々に統合され、建物が建たない隙間は6か月空くと無料の小公園になります。", "密度は香港式の呼び方に：住宅と商業は甲類（高密度）・乙類（中密度）・丙類（低密度）、工業はそのまま。公営住宅と居屋は密度を選ばず常に甲類（地区の高さ制限が低ければそれに従う）。以前に指定した団地は元の密度のままです。", "マス調査パネルに土地ランク、この区画の建物の確率、上限の理由を表示。ヘルプのAクラスオフィスの品質条件を0.60に訂正しました。"]},
@@ -2058,8 +2062,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城模擬器",
       title: "香城模擬器",
-      versionBadge: "v6.7.2 — 【市區重建】",
-      versionDesc: "6.7.0【市區重建】：商業區逐個地段評級，L／M／H／UH 級地各有固定起樓機會，UH 級地六成起 UH 摩天大樓，取消附近高樓太多同 UH 間距限制；H／UH 級地段唔起 1×1 細舖，卡位空置半年變小公園。住宅同商業改用港式甲／乙／丙類，公屋、居屋一律甲類。6.7.1 夜繽週同年宵放大到街道比例，庫房過 50 萬就可以投資股市。 6.7.2 修正向東北、西北行嘅的士細過其他車。",
+      versionBadge: "v6.8.0 — 【衝上雲霄 III】",
+      versionDesc: "6.8.0【衝上雲霄 III】：機場先規劃後擴建——揀好跑道同客運大樓數目，再喺機場邊劃加建地，兩條長邊都加得跑道，跑道尾兩頭都拖得長。加建地有樓有路就收地賠償，畫落海就填海；地大起大型客運大樓，位唔夠自動加長跑道，機場逐個月自己起好。",
       lede: "一款向 SimCity 2000 致敬、以香港城市生活為靈感嘅城市建設遊戲。起街道、規劃社區、經營自己嘅香城巴士公司、處理議會同天氣，再睇住一座有性格嘅香城慢慢成長。",
       freeLabel: "完全免費 · 瀏覽器 + macOS + Windows · 本機存檔",
       downloadBtn: "【免費下載】",
@@ -2172,8 +2176,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城模擬器",
       title: "香城模擬器",
-      versionBadge: "v6.7.2 — 【都市更新】",
-      versionDesc: "6.7.0【都市更新】：商業區逐一地段評級，L／M／H／UH 級地各有固定蓋樓機率，UH 級地六成蓋 UH 摩天大樓，取消附近高樓太多與 UH 間距限制；H／UH 級地段不蓋 1×1 小店，空格空置半年變成小公園。住宅與商業改用港式甲／乙／丙類，公屋、居屋一律甲類。6.7.1 夜繽週與年宵放大到街道比例，市庫超過 50 萬就能投資股市。 6.7.2 修正往東北、西北行駛的計程車比其他車小。",
+      versionBadge: "v6.8.0 — 【衝上雲霄 III】",
+      versionDesc: "6.8.0【衝上雲霄 III】：機場先規劃後擴建——選好跑道與航廈數量，再在機場旁劃出擴建用地，兩條長邊都能加跑道，跑道尾端兩頭都能拉長。擴建用地上有建築或道路就徵收並補償，劃到海上就填海；土地大就蓋大型航廈，空間不夠自動延長跑道，機場逐月自己完工。",
       lede: "一款向 SimCity 2000 致敬、以香港城市生活為靈感的城市建設遊戲。興建街道、規劃社區、經營自己的香城公車公司、處理議會與天氣，看著一座有個性的香城慢慢成長。",
       freeLabel: "完全免費 · 瀏覽器 + macOS + Windows · 本機存檔",
       downloadBtn: "【免費下載】",
@@ -2286,8 +2290,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "Heung Shing Simulator",
       title: "Heung Shing Simulator",
-      versionBadge: "v6.7.2 — 【Urban Renewal】",
-      versionDesc: "6.7.0 【Urban Renewal】: every commercial site gets a land grade, L, M, H or UH, each with fixed building odds - grade UH land builds UH skyscrapers 60% of the time, with no crowded-skyline or UH-spacing rules. Grade H and UH land grows no 1x1 shops, and a stuck tile empty half a year becomes a small park. Residential and commercial land take Hong Kong's Group A/B/C names, and public and HOS housing are always Group A. 6.7.1 brings the night market and the Lunar New Year fair to the street's scale, and the city can invest in stocks once its treasury passes $500,000. 6.7.2 fixes taxis heading north-east or north-west being drawn smaller than the other cars.",
+      versionBadge: "v6.8.0 — 【Triumph in the Skies III】",
+      versionDesc: "6.8.0 【Triumph in the Skies III】: plan the airport, then let it grow - choose its runways and terminals, then mark new land beside it: a runway on either long side, longer runways at either end. Buildings and roads on the land are resumed with compensation and the sea is reclaimed; big land gets large terminals, the runways lengthen when they must, and the airport builds itself a phase a month.",
       lede: "A city-building game inspired by Hong Kong life and made in tribute to SimCity 2000. Build streets, shape neighbourhoods, run your own Heung Shing Bus Company, navigate council politics and weather, then watch a city with real personality grow.",
       freeLabel: "Completely free · Browser + macOS + Windows · Local saves",
       downloadBtn: "【Free Download】",
@@ -2401,8 +2405,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城シミュレーター",
       title: "香城シミュレーター",
-      versionBadge: "v6.7.2 — 【市街地再開発】",
-      versionDesc: "6.7.0【市街地再開発】：商業地の敷地ごとにL・M・H・UHの土地ランクが付き、ランクごとに建物の確率が決まります。UHランクの土地では6割の確率でUH超高層ビルが建ち、周辺の高層密度やUHの間隔の制限はなくなりました。H・UHランクの土地には1×1の店舗は建たず、半年空いた隙間は小公園に。住宅と商業は香港式の甲類・乙類・丙類に、公営住宅と居屋は常に甲類です。6.7.1 では夜繽週と年宵を街並みの縮尺に拡大し、庫房が50万ドルを超えると株式に投資できるようになりました。6.7.2 では北東・北西へ走るタクシーが他の車より小さく表示される問題を修正しました。",
+      versionBadge: "v6.8.0 — 【衝上雲霄 III】",
+      versionDesc: "6.8.0【衝上雲霄 III】：空港はまず計画、あとは自動で拡張——滑走路とターミナルの数を決め、空港の隣に拡張用地を描くだけ。長辺のどちら側にも滑走路を追加でき、滑走路の両端も延ばせます。用地の建物や道路は収用・補償、海は埋め立て。広い土地には大型ターミナル、足りなければ滑走路が自動で延び、空港は毎月1期ずつ完成します。",
       lede: "香港の都市生活から着想を得た、SimCity 2000へのオマージュとなる都市建設ゲーム。道路を築き、地区を計画し、自分だけの香城バス会社を経営し、議会や天候に向き合いながら、個性ある香城の成長を見守ります。",
       freeLabel: "完全無料 · ブラウザー + macOS + Windows · ローカルセーブ",
       downloadBtn: "【無料ダウンロード】",

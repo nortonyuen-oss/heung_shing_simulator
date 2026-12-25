@@ -71,10 +71,14 @@ NEAR_NUMBER = dict(x=bay(2.98, 3.42), z=(2.38, 2.60))      # the route number bo
 # the mudguard in front of it
 ENGINE_HATCH = dict(x=bay(0.15, 1.50), z=(0.98, 1.48))     # the engine's side access panel, nearside front
 # over the bonnet: the cab's front set back from the bonnet's, the open bay beside it set back further
-BONNET_TOP = 1.60          # the shelf the windscreen stands on
+BONNET_TOP = 1.645         # the shelf the windscreen stands on (not at a window line: coplanar faces break the boolean)
+BONNET_ROUND = 0.08        # the bonnet's top front edge, rounded (LX271)
 CANOPY = 2.46              # the upper deck's underside over the cab and the bay
-CAB_SETBACK = 0.15
-BAY = dict(y=(0.06, 1.12), depth=0.36)   # the open bay: from the cab's side wall to the corner pillar
+CAB_SETBACK = 0.19         # the cab's and the bay's front panel, back from the bonnet's face (kept ahead of the d 0.20 pillar line: across it the boolean fails)
+# the nearside half: a panel in line with the windscreen with a big round-cornered opening, unglazed,
+# a bright rim round it; behind it the bay, to the saloon's glazed bulkhead
+BAY = dict(y=(0.06, 1.12), depth=0.36)
+BAY_OPENING = dict(y=(0.10, 1.06), z=(1.74, 2.40), r=0.09)
 # lower deck, offside (side photo): the cab's side window and the driver's door, two windows, a blank panel
 # where the stairs are, then four windows
 OFF_CAB = [bay(0.23, 0.82), bay(0.99, 1.52)]
@@ -113,7 +117,7 @@ STATIONS = sorted(edges | {REAR_X, FRONT_X})
 # the front (y across, + nearside; the model's front view)
 FRONT = dict(
     screen_panes=[(-1.12, -0.02)],                   # the driver's only; the nearside half is the open bay
-    screen_z=(1.67, 2.40),
+    screen_z=(1.74, 2.40),
     screen_bar=1.90,                                  # the bar across the screen's lower pane (LX271)
     upper_panes=[(-1.035, -0.05), (0.07, 1.03)],
     upper_z=(3.44, 4.07),

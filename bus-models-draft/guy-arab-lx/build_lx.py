@@ -351,9 +351,25 @@ def body_cuts(body, M, stage):
     sb = S.CAB_SETBACK
     cut(body, (2 * sb, S.WIDTH + 0.4, zc - zb), (fx, 0, (zb + zc) / 2), use('paint'), 'Cab setback')
     by0, by1 = S.BAY['y']; bd = S.BAY['depth']
-    cut(body, (2 * bd, by1 - by0, zc - zb), (fx, (by0 + by1) / 2, (zb + zc) / 2), use('paint'), 'Open bay')
-    cut(body, (0.06, by1 - by0 - 0.16, zc - zb - 0.22), (fx - bd, (by0 + by1) / 2, (zb + zc) / 2 + 0.03), use('glass'), 'Bulkhead window')
-    cut(body, (bd - sb - 0.06, 0.06, zc - zb - 0.24), (fx - (bd + sb) / 2, by0, (zb + zc) / 2 + 0.02), use('glass'), 'Cab side window')
+    # the bonnet's top front edge rounded: a box at the edge less a cylinder, taken off
+    r = S.BONNET_ROUND
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(fx - r / 2 + 0.01, 0, zb - r / 2 + 0.01))
+    fil = bpy.context.object; fil.scale = (r + 0.02, S.WIDTH + 0.4, r + 0.02)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=r, depth=S.WIDTH + 0.6, location=(fx - r, 0, zb - r), rotation=(math.radians(90), 0, 0))
+    cyl = bpy.context.object
+    m = fil.modifiers.new('less', 'BOOLEAN'); m.operation = 'DIFFERENCE'; m.object = cyl; m.solver = 'EXACT'
+    bpy.context.view_layer.objects.active = fil; bpy.ops.object.modifier_apply(modifier=m.name)
+    bpy.data.objects.remove(cyl, do_unlink=True)
+    fil.name = 'Bonnet round'; fil.data.materials.clear(); fil.data.materials.append(use('paint'))
+    cut_with(body, fil)
+    # the bay behind the nearside panel, its back the saloon's glazed bulkhead; the opening in the panel
+    skin = 0.04
+    x0, x1 = fx - bd, fx - sb - skin
+    cut(body, (x1 - x0, by1 - by0, zc - zb - 0.02), ((x0 + x1) / 2, (by0 + by1) / 2, (zb + zc) / 2 - 0.01), use('paint'), 'Bay')
+    cut(body, (0.05, by1 - by0 - 0.14, zc - zb - 0.24), (x0, (by0 + by1) / 2, (zb + zc) / 2 + 0.03), use('glass'), 'Bulkhead window')
+    o = S.BAY_OPENING
+    cut_with(body, rr_prism('Bay opening', *o['y'], *o['z'], o['r'], x1 - 0.01, fx, use('paint'), bpy.context.scene.collection))
     front_cuts(body, use)
     tmp = bpy.context.scene.collection
     w = S.REAR_UPPER_WINDOW
@@ -970,7 +986,7 @@ def blinds(coll):
     side(6, S.X(1.72), S.X(2.82), *zn, -1); side(5, S.X(0.82), S.X(1.18), 2.46, 2.55, -1)
     side(6, S.X(0.42), S.X(1.52), *zn, 1);  side(5, S.X(1.66), S.X(2.02), 2.46, 2.55, 1)
     end(5, rx - 0.003, 0.72, 1.08, 2.42, 2.51, -1)
-    end(5, fx + 0.003, -1.06, -0.72, 1.48, 1.57, 1)
+    end(5, fx + 0.003, -1.06, -0.72, 1.455, 1.535, 1)
     bm = bmesh.new(); uv = bm.loops.layers.uv.new()
     for k, vs in signs:
         f = bm.faces.new([bm.verts.new(v) for v in vs]); f.material_index = k
@@ -996,7 +1012,8 @@ def front_detail(M, coll, stage):
         P.append(rr_ring('Screen frame', y0 - 0.035, y1 + 0.035, FRONT['screen_z'][0] - 0.035, FRONT['screen_z'][1] + 0.035, 0.08, 0.016, sx - 0.002, sx + 0.008, use('alu'), coll))
         P.append(part('Screen bar', (0.02, y1 - y0, 0.03), (sx - 0.02, (y0 + y1) / 2, FRONT['screen_bar']), use('alu'), coll))
     # the bonnet's shelf: a bright edge along its front, a rubber strip where it meets the cab
-    P.append(part('Bonnet edge', (0.03, S.WIDTH - 0.10, 0.025), (fx - 0.01, 0, S.BONNET_TOP - 0.01), use('alu'), coll, 0.008))
+    o = S.BAY_OPENING
+    P.append(rr_ring('Bay opening rim', o['y'][0] - 0.01, o['y'][1] + 0.01, o['z'][0] - 0.01, o['z'][1] + 0.01, o['r'] + 0.01, 0.028, sx - 0.002, sx + 0.010, use('alu'), coll))
     by0, by1 = S.BAY['y']
     # the open bay: a grab rail across the bulkhead's window, a rubber edge round the canopy
     P.append(rod('Bay rail', 0.015, (fx - S.BAY['depth'] + 0.05, by0 + 0.15, 1.95), (fx - S.BAY['depth'] + 0.05, by1 - 0.15, 1.95), use('alu'), coll))

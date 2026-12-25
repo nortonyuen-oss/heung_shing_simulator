@@ -108,18 +108,19 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
     decks: 2,
     axles: 3,
   }),
-  // 新巴 1998 livery (scripts/source-art/buses): more riders than the KMB design for less, but a
-  // little slower and dearer to keep on the road.
+  // 新巴禿鷹: the CMB's Condors after New World First Bus took the franchise over in 1998, in NWFB's green, white
+  // and orange (bus-models-draft/dennis-condor-da, --livery nwfb), in place of the hand-drawn swoosh art: the same
+  // bus as the CMB's, older now - a little cheaper, a little dearer to keep
   triaxle_double_decker: Object.freeze({
     id: 'triaxle_double_decker',
-    skin: 'bus_nwfb',
-    capacity: 80,
+    skin: 'bus_nwfb_dennis_condor',
+    capacity: 75,
     speedFactor: 0.95,
-    purchasePrice: 260,
-    monthlyRidershipCap: 4800,
-    monthlyUpkeep: 4,
+    purchasePrice: 230,
+    monthlyRidershipCap: 4500,
+    monthlyUpkeep: 3.9,
     tileRunningCost: 0.00012,
-    lengthMetres: 12,
+    lengthMetres: 11.3,
     decks: 2,
     axles: 3,
   }),
@@ -221,21 +222,6 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
     monthlyRidershipCap: 4500,
     monthlyUpkeep: 3.5,
     tileRunningCost: 0.00011,
-    lengthMetres: 11.3,
-    decks: 2,
-    axles: 3,
-  }),
-  // 新巴禿鷹: the CMB's Condors after New World First Bus took the franchise over in 1998, in NWFB's green, white
-  // and orange - the same bus, older now: a little cheaper, a little dearer to keep
-  nwfb_dennis_condor_double_decker: Object.freeze({
-    id: 'nwfb_dennis_condor_double_decker',
-    skin: 'bus_nwfb_dennis_condor',
-    capacity: 75,
-    speedFactor: 0.95,
-    purchasePrice: 230,
-    monthlyRidershipCap: 4500,
-    monthlyUpkeep: 3.9,
-    tileRunningCost: 0.00012,
     lengthMetres: 11.3,
     decks: 2,
     axles: 3,

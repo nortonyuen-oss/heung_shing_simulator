@@ -1378,9 +1378,9 @@ test('bus designs: each has its own figures, a route counts each bus by its own 
   assert.deepEqual(Object.keys(classes), [
     'standard_double_decker', 'express_single_deck', 'triaxle_double_decker',
     'kmb_classic_double_decker', 'cmb_classic_double_decker', 'cmb_dms_double_decker', 'cmb_guy_arab_double_decker', 'kmb_cream_red_double_decker',
-    'cmb_aircon_white', 'cmb_aircon_cream', 'nwfb_dennis_condor_double_decker', 'ctb_olympian_double_decker', 'airport_express', 'nwfb_modern_double_decker',
+    'cmb_aircon_white', 'cmb_aircon_cream', 'ctb_olympian_double_decker', 'airport_express', 'nwfb_modern_double_decker',
   ]);
-  assert.equal(classes.triaxle_double_decker.skin, 'bus_nwfb');
+  assert.equal(classes.triaxle_double_decker.skin, 'bus_nwfb_dennis_condor');
   assert.equal(transport.getTransportVehicleClassTopSpeed(classes.standard_double_decker), 70);
   assert.equal(transport.getTransportVehicleClassTopSpeed(classes.express_single_deck), 88);
   assert.equal(transport.getTransportVehicleClassTopSpeed(classes.triaxle_double_decker), 67);
@@ -1411,9 +1411,9 @@ test('bus designs: each has its own figures, a route counts each bus by its own 
     rejected = setTransportRouteVehicleClass(route.id, 'flying_saucer');
   `, context);
   assert.equal(context.capBefore, 4200, 'no bus yet: the route\'s design');
-  assert.equal(context.paid, 260);
+  assert.equal(context.paid, 230);
   assert.equal(context.nwfb.classId, 'triaxle_double_decker');
-  assert.equal(context.capMixed, (4800 + 4200) / 2);
+  assert.equal(context.capMixed, (4500 + 4200) / 2);
   assert.equal(context.set, true);
   assert.equal(context.routeClass, 'triaxle_double_decker');
   assert.equal(context.planClass, 'triaxle_double_decker');

@@ -106,11 +106,10 @@
 - **出圖方法**：
   - 起模型：`python build_da.py out/nwfb --livery nwfb`；
   - 出 2D 圖：`python render_sprites.py --livery nwfb`，寫入 `nwfbDennisCondorDa{NE,NW,SE,SW}.png`。
-- **遊戲**：新款「新巴禿鷹」（`nwfb_dennis_condor_double_decker`）：
-  - $230，75 位；
-  - 速度 0.95；
-  - 每月維修費 3.9。
-  - 原有兩款新巴保留，有波浪紋嗰款之後先取代。
+- **遊戲**：取代咗手繪波浪紋嘅「新巴雙層巴士」（`triaxle_double_decker`），車款改名做「新巴禿鷹」：
+  - 75 位、$230、速度 0.95、每月維修費 3.9；
+  - 車款 id 唔變，舊存檔入面嘅新巴會直接換成禿鷹；
+  - 舊圖 `nwfb*.png` 刪走咗。
 
 ## 車頂（Norton：個頂唔掂）
 

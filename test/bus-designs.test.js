@@ -30,7 +30,7 @@ test('every design is drawn with registered four-view buses, named in all three 
 const COMPANY_ONLY = traffic.TRAFFIC_MODEL_REGISTRY.filter((model) => model.category === 'bus' && !['bus_kmb', 'bus_citybus'].includes(model.id));
 
 test('the new designs are the company\'s only: never picked for ambient traffic', () => {
-  assert.equal(COMPANY_ONLY.length, 13);
+  assert.equal(COMPANY_ONLY.length, 12);
   for (const model of COMPANY_ONLY) {
     assert.equal(model.weight, 0, model.id);
     assert.equal(model.scale, traffic.TRAFFIC_MODEL_BY_ID.get('bus_kmb').scale, model.id);
@@ -65,7 +65,7 @@ test('no bus lights its deck tubes (巴士唔要光管)', () => {
 });
 
 test('the 新巴 lamps: head and tail lamps in every view, the far side\'s off', () => {
-  const anchors = traffic.TRAFFIC_MODEL_BY_ID.get('bus_nwfb').lightAnchors;
+  const anchors = traffic.TRAFFIC_MODEL_BY_ID.get('bus_nwfb_dennis_condor').lightAnchors;
   const lamps = ['headL', 'headR', 'tailL', 'tailR'];
   const hidden = { ne: 'headL', nw: 'headR', se: 'tailL', sw: 'tailR' };
   for (const view of ['ne', 'nw', 'se', 'sw']) {

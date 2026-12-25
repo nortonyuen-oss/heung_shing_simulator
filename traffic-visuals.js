@@ -161,14 +161,6 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
     se: { headL: [22.81, 1.52], headR: [14.91, 5.87], tailL: [-5.81, -19.73, 0], tailR: [-23.09, -11.7], deckUpL: [-21.26, -28.87, 0], deckUpR: [12.14, -12.45, 0], deckLoL: [-19.36, -17.11, 0], deckLoR: [7.38, -3.96, 0] },
     sw: { headL: [-14.91, 5.87], headR: [-22.81, 1.52], tailL: [23.09, -11.7], tailR: [5.81, -19.73, 0], deckUpL: [-12.14, -12.45, 0], deckUpR: [21.26, -28.87, 0], deckLoL: [-7.38, -3.96, 0], deckLoR: [19.36, -17.11, 0] },
   },
-  // 新巴三軸: boxed to the KMB's shape by skew-bus.py like the designs below (2026-12-06); not yet
-  // calibrator-trimmed.
-  bus_nwfb: {
-    ne: { headL: [12.42, -13.23, 0], headR: [20.48, -9.2], tailL: [-20.51, 2.47], tailR: [-13.6, 5.92], deckUpL: [16.72, -18.26, 0], deckUpR: [-8.31, -5.74, 0], deckLoL: [16.72, -12.11, 0], deckLoR: [-8.31, 0.4, 0] },
-    nw: { headL: [-20.51, -9.12], headR: [-12.45, -13.15, 0], tailL: [13.57, 6.0], tailR: [20.47, 2.55], deckUpL: [-16.75, -18.18, 0], deckUpR: [8.27, -5.67, 0], deckLoL: [-16.75, -12.04, 0], deckLoR: [8.27, 0.48, 0] },
-    se: { headL: [18.93, 3.47], headR: [12.02, 6.93], tailL: [-14.0, -13.76, 0], tailR: [-22.06, -9.73], deckUpL: [-18.3, -18.02, 0], deckUpR: [6.72, -5.51, 0], deckLoL: [-18.3, -11.88, 0], deckLoR: [6.72, 0.63, 0] },
-    sw: { headL: [-12.32, 6.6], headR: [-19.23, 3.14], tailL: [21.76, -10.06], tailR: [13.7, -14.09, 0], deckUpL: [18.0, -18.35, 0], deckUpR: [-7.02, -5.84, 0], deckLoL: [18.0, -12.21, 0], deckLoR: [-7.02, 0.3, 0] },
-  },
   // The company's other designs, by scripts/source-art/buses/skew-bus.py (2026-12-06): the 10 m classics and
   // the 新巴新款 skewed, the other 12 m ones boxed (bus-box.py) to the KMB double-decker's shape on the road;
   // lamps set on the end faces at a share of the body's height, carried through the same transform; not yet
@@ -729,11 +721,6 @@ const TRAFFIC_MODEL_REGISTRY = Object.freeze([
   createTrafficModel({
     id: 'bus_citybus', category: 'bus', folder: 'bus', baseName: 'cityBus',
     scale: 0.18816, weight: 4, speedFactor: 1, headwayFactor: 1.38, lengthTiles: 0.75, originY: 0.79,
-  }),
-  createTrafficModel({
-    // the transport company's 新巴三軸 only (TRANSPORT_VEHICLE_CLASSES): weight 0, never ambient traffic
-    id: 'bus_nwfb', category: 'bus', folder: 'bus', baseName: 'nwfb',
-    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.4, lengthTiles: 0.76, originY: 0.79,
   }),
   // the rest of the company's designs (skew-bus.py): 10 m two-axle buses drawn 0.63 tiles long, set a
   // little lower on their sprite (originY) so their footprint sits on the lane as the 12 m ones do

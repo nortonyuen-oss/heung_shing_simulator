@@ -1,11 +1,10 @@
 {
  "final": {
-  "triangles": 85714,
-  "vertices": 43866
+  "triangles": 101348,
+  "vertices": 51783
  },
  "files": {
-  "dms.blend": 957946,
-  "dms_cmb.glb": 2306544,
-  "dms_london.glb": 2306568
+  "dms.blend": 1391955,
+  "dms_cmb.glb": 2909476
  }
 }

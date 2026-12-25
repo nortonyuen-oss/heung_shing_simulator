@@ -74,16 +74,17 @@ SIDE_BOXES = dict(y=(0.72, 1.12), z=(2.62, 3.20))
 HEADLIGHTS = dict(y=0.62, z=0.88, r=0.12)
 SIDELIGHTS = dict(y=1.08, z=0.45, r=0.05)
 INDICATORS = dict(y=1.10, z=1.15)
-# the back: small upper window, route number, the lower-deck back set in above the engine box
-REAR_UPPER_WINDOW = dict(y=0.66, z=(3.53, 3.91))
+# the back: small upper window, route number; the lower deck's back set well in under the upper deck,
+# above the engine box, the recess running the full width (as on the XF photos)
+REAR_UPPER_WINDOW = dict(y=0.55, z=(3.52, 3.95))
 REAR_NUMBER = dict(y=0.16, z=(2.75, 3.05))
-REAR_RECESS = dict(y=1.05, z=(1.70, 2.55), depth=0.28)
-REAR_LOWER_WINDOW = dict(y=0.69, z=(1.80, 2.22))
-ENGINE_COVER = dict(y=0.92, z=(0.55, 1.62))
-TAIL_LIGHTS = dict(y=1.10, z=(0.60, 1.10), w=0.10)
+REAR_RECESS = dict(y=1.6, z=(1.48, 2.52), depth=0.45)   # full width, open at the sides
+REAR_LOWER_WINDOW = dict(y=0.60, z=(1.74, 2.24))
+ENGINE_COVER = dict(y=0.72, z=(0.56, 1.32))
+TAIL_LIGHTS = dict(y=1.10, z=(0.62, 1.32), w=0.10)
 
 LIVERIES = {
-    'cmb': dict(lower=(0.035, 0.21, 0.50), upper=(0.78, 0.71, 0.55)),   # China Motor Bus: blue and cream
+    'cmb': dict(lower=(0.035, 0.21, 0.50), upper=(0.80, 0.67, 0.43)),   # China Motor Bus: blue and cream (sampled off the photos)
     'london': dict(lower=(0.45, 0.02, 0.015), upper=(0.45, 0.02, 0.015)),  # London Transport red
 }
 

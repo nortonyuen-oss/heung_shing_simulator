@@ -9,7 +9,7 @@
 5. UV + paint  - UVs unwrapped, and materials: paint, glass, rubber, lights, tyres, wheels.
 
 Run with Blender's Python (bpy):  python build_dms.py <out_dir> [--samples N] [--quick]
-Writes dms.blend, dms_cmb.glb, dms_london.glb and renders of each step into <out_dir>.
+Writes dms.blend, dms_cmb.glb (China Motor Bus livery) and renders of each step into <out_dir>.
 """
 import json
 import math
@@ -105,6 +105,8 @@ def materials():
         'ceiling': material('Lining cream', (0.70, 0.66, 0.55), rough=0.7),
         'seat': material('Seat vinyl', (0.28, 0.06, 0.04), rough=0.5),
         'lamp': material('Saloon light', (0.9, 0.95, 1.0), rough=0.3, emit=(0.95, 0.98, 1.0), emit_strength=3.0),
+        'head_lens': material('Lamp lens', (0.92, 0.92, 0.88), rough=0.05, emit=(1.0, 0.97, 0.88), emit_strength=0.8),
+        'mirror_glass': material('Mirror glass', (0.85, 0.87, 0.9), rough=0.02, metal=1.0),
         'clay': material('Clay', (0.55, 0.55, 0.55), rough=0.6),
         'ground': material('Ground', (0.32, 0.32, 0.33), rough=0.9),
     }
@@ -345,19 +347,15 @@ def body_cuts(body, M, stage):
             cut(body, (depth, half, z1 - z0), (x, sgn * (spec['mullion'] / 2 + half / 2), (z0 + z1) / 2), use(mat), name)
     def slab(y0, y1, z0, z1, x, mat, name, depth=0.06):
         cut(body, (depth, y1 - y0, z1 - z0), (x, (y0 + y1) / 2, (z0 + z1) / 2), use(mat), name)
-    pane(S.WINDSCREEN, fx, 'glass', 'Windscreen')
-    slab(-0.55, 0.55, 1.04, 1.21, fx, 'grille', 'Front slot', 0.05)
-    pane(S.UPPER_SCREEN, fx, 'glass', 'Upper screen')
-    d = S.DESTINATION; slab(-d['y'], d['y'], *d['z'], fx, 'dest', 'Destination')
-    a_, b_ = S.SIDE_BOXES['y']
-    for sgn in (-1, 1):
-        slab(min(sgn * a_, sgn * b_), max(sgn * a_, sgn * b_), *S.SIDE_BOXES['z'], fx, 'dest', 'Side box', 0.04)
-    w = S.REAR_UPPER_WINDOW; slab(-w['y'], w['y'], *w['z'], rx, 'glass', 'Rear upper window')
+    front_cuts(body, use)
+    w = S.REAR_UPPER_WINDOW
+    cut_with(body, rr_prism('Rear upper window', -w['y'], w['y'], *w['z'], 0.06, rx - 0.2, rx + 0.035, use('glass'), bpy.context.scene.collection))
     w = S.REAR_NUMBER; slab(-w['y'], w['y'], *w['z'], rx, 'dest', 'Rear number')
     # the lower deck's back sits in, above the engine box, under the upper deck
     r = S.REAR_RECESS
     cut(body, (2 * r['depth'], 2 * r['y'], r['z'][1] - r['z'][0]), (rx, 0, sum(r['z']) / 2), use('paint'), 'Rear recess')
-    w = S.REAR_LOWER_WINDOW; slab(-w['y'], w['y'], *w['z'], rx + r['depth'], 'glass', 'Rear lower window')
+    w = S.REAR_LOWER_WINDOW
+    cut_with(body, rr_prism('Rear lower window', -w['y'], w['y'], *w['z'], 0.07, rx + r['depth'] - 0.2, rx + r['depth'] + 0.035, use('glass'), bpy.context.scene.collection))
     # the engine bay: louvres on the nearside, the radiator grille on the offside
     g = S.NEAR_LOUVRE; cut(body, (g['x'][1] - g['x'][0], 0.06, g['z'][1] - g['z'][0]), (sum(g['x']) / 2, S.WIDTH / 2, sum(g['z']) / 2), use('grille'), 'Louvres')
     g = S.OFF_GRILLE; cut(body, (g['x'][1] - g['x'][0], 0.08, g['z'][1] - g['z'][0]), (sum(g['x']) / 2, -S.WIDTH / 2, sum(g['z']) / 2), use('grille'), 'Radiator grille')
@@ -449,23 +447,17 @@ def details(M, coll, stage):
     use = (lambda k: M['clay']) if stage == 'cuts' else (lambda k: M[k])
     fx, rx = S.FRONT_X, S.REAR_X
     parts = []
-    parts.append(box_part('Front bumper', (0.12, S.WIDTH - 0.06, 0.24), (fx + 0.03, 0, 0.43), use('bumper'), coll, 0.03))
     parts.append(box_part('Rear bumper', (0.12, S.WIDTH - 0.06, 0.24), (rx - 0.03, 0, 0.43), use('bumper'), coll, 0.03))
     def disc(name, r, loc, mat, axis='x'):
         rot = (0, math.radians(90), 0) if axis == 'x' else (math.radians(90), 0, 0)
         bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=r, depth=0.04, location=loc, rotation=rot)
         o = bpy.context.object; o.name = name; o.data.materials.append(mat); link_only(o, coll); parts.append(o)
     for sgn in (-1, 1):
-        disc('Headlamp', S.HEADLIGHTS['r'], (fx + 0.005, sgn * S.HEADLIGHTS['y'], S.HEADLIGHTS['z']), use('head'))
-        disc('Sidelight', S.SIDELIGHTS['r'], (fx + 0.005, sgn * S.SIDELIGHTS['y'], S.SIDELIGHTS['z']), use('amber'))
-        parts.append(box_part('Indicator', (0.03, 0.10, 0.07), (fx + 0.005, sgn * S.INDICATORS['y'], S.INDICATORS['z']), use('amber'), coll, 0.008))
         tl = S.TAIL_LIGHTS
-        for k in range(3):   # a stack of three round lamps, as on the XF's back
-            z = tl['z'][0] + 0.08 + k * (tl['z'][1] - tl['z'][0] - 0.16) / 2
-            disc('Tail lamp', 0.045, (rx - 0.005, sgn * tl['y'], z), use('tail' if k else 'amber'))
-        arm = box_part('Mirror arm', (0.04, 0.30, 0.03), (fx - 0.10, sgn * (S.WIDTH / 2 + 0.13), 2.35), use('bumper'), coll, 0.008)
-        head = box_part('Mirror', (0.05, 0.20, 0.32), (fx - 0.08, sgn * (S.WIDTH / 2 + 0.30), 2.18), use('mirror'), coll, 0.02)
-        parts += [arm, head]
+        for k in range(5):   # a stack of small round lamps at each corner, as on the XF's back
+            z = tl['z'][0] + 0.05 + k * (tl['z'][1] - tl['z'][0] - 0.10) / 4
+            disc('Tail lamp', 0.035, (rx - 0.012, sgn * tl['y'], z), use('amber' if k == 4 else 'tail'))
+            disc('Tail lamp rim', 0.045, (rx - 0.002, sgn * tl['y'], z), use('chassis'))
     # window sliders: a top-light bar across the side windows (not the front ones)
     def slider(a, b, z, side):
         parts.append(box_part('Slider bar', (b - a - 0.06, 0.03, 0.022), ((a + b) / 2, side * (S.side_half_width(z) - 0.035), z), use('alu'), coll, 0))
@@ -480,9 +472,10 @@ def details(M, coll, stage):
     # the engine cover on the back, with a louvre pair either side
     ec = S.ENGINE_COVER
     parts.append(box_part('Engine cover', (0.04, 2 * ec['y'], ec['z'][1] - ec['z'][0]), (rx - 0.01, 0, sum(ec['z']) / 2), use('paint'), coll, 0.02))
-    for sgn in (-1, 1):
-        for i in range(4):
-            parts.append(box_part('Louvre', (0.03, 0.32, 0.025), (rx - 0.035, sgn * 0.55, ec['z'][0] + 0.25 + i * 0.09), use('grille'), coll, 0.004))
+    # the offside louvre beside the cover: upright slats in a frame
+    parts.append(box_part('Louvre frame', (0.03, 0.26, 0.50), (rx - 0.012, -0.90, 1.00), use('grille'), coll, 0.01))
+    for i in range(8):
+        parts.append(box_part('Louvre slat', (0.035, 0.012, 0.44), (rx - 0.02, -1.0 + i * 0.028, 1.00), use('paint'), coll, 0))
     for i in range(6):
         g = S.OFF_GRILLE
         parts.append(box_part('Grille slat', (g['x'][1] - g['x'][0] - 0.06, 0.03, 0.02), (sum(g['x']) / 2, -S.WIDTH / 2 + 0.02, g['z'][0] + 0.06 + i * (g['z'][1] - g['z'][0] - 0.12) / 5), use('bumper'), coll, 0))
@@ -524,7 +517,8 @@ def trims(M, coll, stage):
     L = S.LENGTH - 0.24
     for side in (1, -1):
         # the bright moulding along the livery line, the rain gutter at the cantrail
-        P.append(part('Moulding', (L, 0.014, 0.028), (0, side * (W2 + 0.006), S.Z_LIVERY), use('alu'), coll, 0.004))
+        m0 = rx + S.REAR_RECESS['depth'] + 0.02; m1 = fx - 0.12
+        P.append(part('Moulding', (m1 - m0, 0.014, 0.028), ((m0 + m1) / 2, side * (W2 + 0.006), S.Z_LIVERY), use('alu'), coll, 0.004))
         P.append(part('Gutter', (L, 0.02, 0.022), (0, side * (S.side_half_width(S.Z_CANTRAIL) + 0.008), S.Z_CANTRAIL + 0.03), use('alu'), coll, 0.004))
         # the rubbing strip, broken at the doors on the nearside
         spans = [(rx + 0.12, fx - 0.12)]
@@ -574,8 +568,7 @@ def trims(M, coll, stage):
         for ax in (S.FRONT_AXLE_X, S.REAR_AXLE_X):
             P.append(part('Mudflap', (0.012, 0.34, 0.30), (ax - S.ARCH_RADIUS - 0.02, side * (W2 - 0.2), 0.30), use('tyre'), coll))
     # across the ends
-    for x, sg in ((fx, 1), (rx, -1)):
-        P.append(part('Moulding', (0.014, S.WIDTH - 0.24, 0.028), (x + sg * 0.006, 0, S.Z_LIVERY), use('alu'), coll, 0.004))
+    P.append(part('Moulding', (0.014, S.WIDTH - 0.24, 0.028), (fx + 0.006, 0, S.Z_LIVERY), use('alu'), coll, 0.004))
     # roof vents
     for x in (2.0, -1.6):
         P.append(part('Roof vent', (0.50, 0.50, 0.06), (x, 0, S.HEIGHT + 0.01), use('paint_upper'), coll, 0.02))
@@ -586,26 +579,17 @@ def front_and_back(M, coll, stage):
     use = (lambda k: M['clay']) if stage == 'cuts' else (lambda k: M[k])
     fx, rx = S.FRONT_X, S.REAR_X
     P = []
+    P.append(part('Rear plate', (0.02, 0.52, 0.11), (rx - 0.012, -0.30, 2.62), use('plate_rear'), coll, 0.004))
+    w = S.REAR_UPPER_WINDOW
+    P.append(rr_ring('Rear upper gasket', -w['y'] - 0.02, w['y'] + 0.02, w['z'][0] - 0.02, w['z'][1] + 0.02, 0.08, 0.035, rx - 0.012, rx + 0.002, use('rubber'), coll))
+    P.append(part('Rear top light bar', (0.02, 2 * w['y'] - 0.02, 0.02), (rx + 0.03, 0, w['z'][1] - 0.13), use('alu'), coll))
+    w = S.REAR_LOWER_WINDOW; d0 = rx + S.REAR_RECESS['depth']
+    P.append(rr_ring('Rear lower gasket', -w['y'] - 0.02, w['y'] + 0.02, w['z'][0] - 0.02, w['z'][1] + 0.02, 0.09, 0.035, d0 - 0.012, d0 + 0.002, use('rubber'), coll))
+    P.append(part('Rear lower mullion', (0.02, 0.025, w['z'][1] - w['z'][0]), (d0 + 0.03, 0.0, sum(w['z']) / 2), use('alu'), coll))
+    rr = S.REAR_RECESS
+    P.append(part('Overhang edge', (0.03, S.WIDTH - 0.10, 0.03), (rx - 0.005, 0, rr['z'][1] + 0.02), use('alu'), coll, 0.008))
     for sgn in (-1, 1):
-        # chrome rings round the headlamps
-        bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=S.HEADLIGHTS['r'] + 0.03, depth=0.03, location=(fx + 0.002, sgn * S.HEADLIGHTS['y'], S.HEADLIGHTS['z']), rotation=(0, math.radians(90), 0))
-        o = bpy.context.object; o.name = 'Headlamp ring'; o.data.materials.append(use('alu')); link_only(o, coll); P.append(o)
-        # wipers, parked on the screen's foot
-        y0 = sgn * 0.62
-        P.append(part('Wiper arm', (0.012, 0.018, 0.55), (fx + 0.035, y0 - sgn * 0.12, S.WINDSCREEN['z'][0] + 0.27), use('bumper'), coll, 0, rot=(math.radians(sgn * 28), 0, 0)))
-        P.append(part('Wiper blade', (0.016, 0.014, 0.50), (fx + 0.045, y0 - sgn * 0.14, S.WINDSCREEN['z'][0] + 0.29), use('rubber'), coll, 0, rot=(math.radians(sgn * 28), 0, 0)))
-    # the slot below the screen and its bars
-    for i in range(4):
-        P.append(part('Grille bar', (0.02, 1.06, 0.014), (fx - 0.012, 0, 1.08 + i * 0.035), use('alu'), coll))
-    # number plates (left blank), the route blinds' white roll in the boxes
-    P.append(part('Front plate', (0.02, 0.52, 0.12), (fx + 0.012, 0, 0.62), use('plate_front'), coll, 0.004))
-    P.append(part('Rear plate', (0.02, 0.52, 0.11), (rx - 0.012, 0, 2.62), use('plate_rear'), coll, 0.004))
-    d = S.DESTINATION
-    P.append(part('Blind', (0.01, 0.80, 0.30), (fx - 0.026, -0.15, sum(d['z']) / 2), use('blind'), coll))
-    P.append(part('Route number', (0.01, 0.30, 0.40), (fx - 0.026, d['y'] - 0.19, sum(d['z']) / 2), use('blind'), coll))
-    a_, b_ = S.SIDE_BOXES['y']
-    for sgn in (-1, 1):
-        P.append(part('Side blind', (0.01, b_ - a_ - 0.08, S.SIDE_BOXES['z'][1] - S.SIDE_BOXES['z'][0] - 0.10), (fx - 0.016, sgn * (a_ + b_) / 2, sum(S.SIDE_BOXES['z']) / 2), use('blind'), coll))
+        P.append(part('Overhang edge', (rr['depth'], 0.03, 0.03), (rx + rr['depth'] / 2, sgn * (S.WIDTH / 2 + 0.005), rr['z'][1] + 0.02), use('alu'), coll, 0.008))
     r = S.REAR_NUMBER
     P.append(part('Rear route number', (0.01, 2 * r['y'] - 0.06, r['z'][1] - r['z'][0] - 0.06), (rx + 0.026, 0, sum(r['z']) / 2), use('blind'), coll))
     # the engine cover's handles and hinge
@@ -650,7 +634,7 @@ def interior(M, coll):
     stair = (S.X(5.15), S.X(3.62))  # the offside bay with no window
     # floors and ceilings
     P.append(part('Lower floor', (fx - back - 0.1, 2 * iw, 0.06), ((fx + back) / 2 - 0.05, 0, ZL - 0.03), M['floor'], coll))
-    P.append(part('Lower ceiling', (S.LENGTH - 0.25, 2 * iw, 0.10), (0, 0, ZU - 0.07), M['ceiling'], coll))
+    P.append(part('Lower ceiling', (fx - back - 0.1, 2 * iw, 0.10), ((fx + back) / 2 - 0.05, 0, ZU - 0.07), M['ceiling'], coll))
     P.append(part('Upper floor', (S.LENGTH - 0.25, 2 * iw, 0.02), (0, 0, ZU - 0.01), M['floor'], coll))
     P.append(part('Upper ceiling', (S.LENGTH - 0.3, 2.2, 0.04), (0, 0, 4.17), M['ceiling'], coll))
     # cream lining under the windows, inside
@@ -667,7 +651,7 @@ def interior(M, coll):
         for ax in (S.FRONT_AXLE_X, S.REAR_AXLE_X):
             P.append(part('Wheel well', (1.30, 0.02, 1.15), (ax, side * (S.WIDTH / 2 - 0.50), 0.58), M['wheelwell'], coll))
         P.append(part('Lining', (S.LENGTH - 0.3, 0.01, S.Z_UPPER_SILL - ZU), (0, y, (S.Z_UPPER_SILL + ZU) / 2), M['ceiling'], coll))
-        P.append(part('Lining', (S.LENGTH - 0.3, 0.01, ZU - S.Z_DOOR_HEAD), (0, y, (ZU + S.Z_DOOR_HEAD) / 2), M['ceiling'], coll))
+        P.append(part('Lining', (fx - back - 0.15, 0.01, ZU - S.Z_DOOR_HEAD), ((fx + back) / 2 - 0.05, y, (ZU + S.Z_DOOR_HEAD) / 2), M['ceiling'], coll))
         # light strips
         for zc in (ZU - 0.125, 4.145):
             P.append(part('Ceiling light', (S.LENGTH - 1.2, 0.08, 0.01), (0, side * 0.55, zc), M['lamp'], coll))
@@ -768,6 +752,225 @@ def round_top_edge(body, x_end, r, sgn, mat):
     bpy.ops.object.modifier_apply(modifier=mod.name)
     bpy.data.objects.remove(box, do_unlink=True)
 
+
+# ── the front, in detail (as on the CMB XF: one destination box, the route number beside it) ─────────
+FRONT = dict(
+    panes=[(-1.13, -0.0175), (0.0175, 1.13)],     # the two halves of each screen
+    screen_z=(1.35, 2.30), upper_z=(3.28, 3.97),
+    dest_surround=(-0.82, 0.76, 2.54, 3.20), dest_box=(-0.74, 0.68, 2.62, 3.12),
+    dest_blind=(-0.66, 0.20, 2.70, 3.04), dest_number=(0.27, 0.60, 2.68, 3.06),
+    panel_recess=(-0.42, 0.42, 1.03, 1.18),
+)
+ROUTE = dict(en='NORTH POINT', zh='北角', number='85')
+
+
+def rr_points(y0, y1, z0, z1, r, seg=6):
+    """a rounded rectangle in the Y-Z plane, anticlockwise seen from +X"""
+    r = max(0.002, min(r, (y1 - y0) / 2 - 1e-4, (z1 - z0) / 2 - 1e-4))
+    pts = []
+    for (cy, cz, a0) in ((y1 - r, z0 + r, -90), (y1 - r, z1 - r, 0), (y0 + r, z1 - r, 90), (y0 + r, z0 + r, 180)):
+        for i in range(seg + 1):
+            a = math.radians(a0 + 90 * i / seg)
+            pts.append((cy + r * math.cos(a), cz + r * math.sin(a)))
+    return pts
+
+
+def mesh_object(name, bm, mat, coll):
+    me = bpy.data.meshes.new(name)
+    bm.normal_update()
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me); bm.free()
+    me.materials.append(mat)
+    o = bpy.data.objects.new(name, me)
+    coll.objects.link(o)
+    return o
+
+
+def rr_prism(name, y0, y1, z0, z1, r, x0, x1, mat, coll):
+    bm = bmesh.new()
+    pts = rr_points(y0, y1, z0, z1, r)
+    a = [bm.verts.new((x0, y, z)) for y, z in pts]
+    b = [bm.verts.new((x1, y, z)) for y, z in pts]
+    bm.faces.new(a); bm.faces.new(list(reversed(b)))
+    n = len(pts)
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((a[i], a[j], b[j], b[i]))
+    return mesh_object(name, bm, mat, coll)
+
+
+def rr_ring(name, y0, y1, z0, z1, r, band, x0, x1, mat, coll):
+    """a rounded-rectangle frame: gaskets, bezels, the destination box's surround"""
+    bm = bmesh.new()
+    out = rr_points(y0, y1, z0, z1, r)
+    inn = rr_points(y0 + band, y1 - band, z0 + band, z1 - band, max(0.004, r - band))
+    n = len(out)
+    O0 = [bm.verts.new((x0, y, z)) for y, z in out]; O1 = [bm.verts.new((x1, y, z)) for y, z in out]
+    I0 = [bm.verts.new((x0, y, z)) for y, z in inn]; I1 = [bm.verts.new((x1, y, z)) for y, z in inn]
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((O1[i], O1[j], I1[j], I1[i]))   # front
+        bm.faces.new((O0[j], O0[i], I0[i], I0[j]))   # back
+        bm.faces.new((O0[i], O0[j], O1[j], O1[i]))   # outer wall
+        bm.faces.new((I0[j], I0[i], I1[i], I1[j]))   # inner wall
+    return mesh_object(name, bm, mat, coll)
+
+
+def cut_with(target, cutter):
+    mod = target.modifiers.new(cutter.name, 'BOOLEAN')
+    mod.operation = 'DIFFERENCE'; mod.solver = 'EXACT'; mod.object = cutter; mod.material_mode = 'TRANSFER'
+    bpy.context.view_layer.objects.active = target
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    bpy.data.objects.remove(cutter, do_unlink=True)
+
+
+def front_cuts(body, use):
+    """the screens, the destination box and the panel under the screen, pressed into the front, round-cornered"""
+    fx = S.FRONT_X
+    tmp = bpy.context.scene.collection
+    for y0, y1 in FRONT['panes']:
+        cut_with(body, rr_prism('Windscreen cut', y0, y1, *FRONT['screen_z'], 0.07, fx - 0.035, fx + 0.2, use('glass'), tmp))
+        cut_with(body, rr_prism('Upper screen cut', y0, y1, *FRONT['upper_z'], 0.06, fx - 0.035, fx + 0.2, use('glass'), tmp))
+    cut_with(body, rr_prism('Destination cut', *FRONT['dest_box'], 0.03, fx - 0.05, fx + 0.2, use('dest'), tmp))
+    cut_with(body, rr_prism('Panel recess', *FRONT['panel_recess'], 0.05, fx - 0.022, fx + 0.2, use('paint'), tmp))
+
+
+def blind_images():
+    """the route blinds, white on black: written as images the blind faces carry"""
+    from PIL import Image, ImageDraw, ImageFont
+    tex = os.path.join(OUT, 'textures'); os.makedirs(tex, exist_ok=True)
+    en_font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf' if os.path.exists('/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf') else '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 98)
+    zh_font = ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc', 150)
+    num_font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 300)
+    y0, y1, z0, z1 = FRONT['dest_blind']
+    w, h = 860, int(860 * (z1 - z0) / (y1 - y0))
+    im = Image.new('RGB', (w, h), (12, 12, 12)); d = ImageDraw.Draw(im)
+    for text, font, cy in ((ROUTE['en'], en_font, h * 0.30), (ROUTE['zh'], zh_font, h * 0.72)):
+        bw = d.textlength(text, font=font)
+        d.text(((w - bw) / 2, cy), text, font=font, fill=(240, 240, 232), anchor='lm')
+    blind = os.path.join(tex, 'blind_destination.png'); im.save(blind)
+    y0, y1, z0, z1 = FRONT['dest_number']
+    w, h = 330, int(330 * (z1 - z0) / (y1 - y0))
+    im = Image.new('RGB', (w, h), (12, 12, 12)); d = ImageDraw.Draw(im)
+    bw = d.textlength(ROUTE['number'], font=num_font)
+    d.text(((w - bw) / 2, h / 2), ROUTE['number'], font=num_font, fill=(240, 240, 232), anchor='lm')
+    number = os.path.join(tex, 'blind_number.png'); im.save(number)
+    return blind, number
+
+
+def image_material(name, path):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    p = nt.nodes['Principled BSDF']
+    t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(path)
+    nt.links.new(t.outputs['Color'], p.inputs['Base Color'])
+    nt.links.new(t.outputs['Color'], p.inputs['Emission Color'])
+    p.inputs['Emission Strength'].default_value = 0.35
+    p.inputs['Roughness'].default_value = 0.5
+    return m
+
+
+def blinds(coll):
+    """the two blinds as flat faces with their own UVs (kept out of the smart unwrap)"""
+    blind, number = blind_images()
+    fx = S.FRONT_X
+    bm = bmesh.new(); uv = bm.loops.layers.uv.new()
+    for k, (y0, y1, z0, z1) in enumerate((FRONT['dest_blind'], FRONT['dest_number'])):
+        vs = [bm.verts.new((fx - 0.045, y, z)) for y, z in ((y0, z0), (y1, z0), (y1, z1), (y0, z1))]
+        f = bm.faces.new(vs); f.material_index = k
+        for loop in f.loops:
+            loop[uv].uv = ((loop.vert.co.y - y0) / (y1 - y0), (loop.vert.co.z - z0) / (z1 - z0))
+    me = bpy.data.meshes.new('DMS blinds'); bm.to_mesh(me); bm.free()
+    me.materials.append(image_material('Blind destination', blind))
+    me.materials.append(image_material('Blind number', number))
+    o = bpy.data.objects.new('DMS blinds', me); coll.objects.link(o)
+    return o
+
+
+def front_detail(M, coll, stage):
+    use = (lambda k: M['clay']) if stage == 'cuts' else (lambda k: M[k])
+    fx = S.FRONT_X
+    P = []
+    # rubber gaskets round every pane, a bright strip round the destination box, its raised surround
+    for y0, y1 in FRONT['panes']:
+        P.append(rr_ring('Screen gasket', y0 - 0.02, y1 + 0.02, FRONT['screen_z'][0] - 0.02, FRONT['screen_z'][1] + 0.02, 0.09, 0.035, fx - 0.002, fx + 0.012, use('rubber'), coll))
+        P.append(rr_ring('Upper gasket', y0 - 0.02, y1 + 0.02, FRONT['upper_z'][0] - 0.02, FRONT['upper_z'][1] + 0.02, 0.08, 0.033, fx - 0.002, fx + 0.012, use('rubber'), coll))
+        # the upper screen's top lights: a bar and a short mullion
+        P.append(part('Top light bar', (0.02, y1 - y0 - 0.02, 0.02), (fx - 0.03, (y0 + y1) / 2, FRONT['upper_z'][1] - 0.15), use('alu'), coll))
+    P.append(rr_ring('Destination surround', *FRONT['dest_surround'], 0.05, 0.075, fx - 0.002, fx + 0.025, use('paint_upper'), coll))
+    P.append(rr_ring('Destination trim', *FRONT['dest_box'], 0.03, 0.018, fx - 0.002, fx + 0.008, use('rubber'), coll))
+    P.append(part('Blind divider', (0.04, 0.05, FRONT['dest_box'][3] - FRONT['dest_box'][2] - 0.02), (fx - 0.03, 0.235, sum(FRONT['dest_box'][2:]) / 2), use('dest'), coll))
+    # the nearside screen's opening top section, propped open
+    y0, y1 = FRONT['panes'][1]
+    P.append(part('Vent bar', (0.02, y1 - y0 - 0.06, 0.025), (fx - 0.03, (y0 + y1) / 2, 2.13), use('alu'), coll))
+    P.append(part('Vent glass', (0.012, y1 - y0 - 0.10, 0.15), (fx - 0.005, (y0 + y1) / 2, 2.21), use('glass'), coll, rot=(0, math.radians(-14), 0)))
+    # wipers: the offside one hangs from the top, the nearside one stands from the foot
+    def wiper(pivot, tip):
+        p0, p1 = Vector(pivot), Vector(tip)
+        P.append(rod('Wiper arm', 0.009, p0, p1, use('chassis'), coll, 8))
+        side = (p1 - p0).cross(Vector((1, 0, 0))).normalized() * 0.018
+        P.append(rod('Wiper blade', 0.011, p0 + (p1 - p0) * 0.15 + side, p1 + side, use('rubber'), coll, 8))
+        bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.025, depth=0.03, location=pivot, rotation=(0, math.radians(90), 0))
+        o = bpy.context.object; o.name = 'Wiper pivot'; o.data.materials.append(use('chassis')); link_only(o, coll); P.append(o)
+    wiper((fx + 0.02, -0.62, 2.25), (fx + 0.02, -0.30, 1.62))
+    wiper((fx + 0.02, 0.86, 1.40), (fx + 0.02, 0.80, 1.98))
+    # panel joints on the front, the apron and its rubber edge, the plate
+    for z in (1.31, 0.74):
+        P.append(part('Front joint', (0.004, 2.24, 0.007), (fx + 0.001, 0, z), use('seam'), coll))
+    for sgn in (-1, 1):
+        P.append(part('Front joint', (0.004, 0.007, 0.57), (fx + 0.001, sgn * 0.86, 1.025), use('seam'), coll))
+    P.append(part('Apron', (0.05, S.WIDTH - 0.04, 0.40), (fx + 0.02, 0, 0.535), use('paint'), coll, 0.02))
+    P.append(part('Apron edge', (0.07, S.WIDTH - 0.06, 0.05), (fx + 0.03, 0, 0.355), use('rubber'), coll, 0.015))
+    P.append(part('Plate backing', (0.01, 0.56, 0.15), (fx + 0.049, 0, 0.58), use('chassis'), coll, 0.004))
+    P.append(part('Front plate', (0.01, 0.52, 0.12), (fx + 0.055, 0, 0.58), use('plate_front'), coll, 0.003))
+    P.append(part('Towing eye', (0.02, 0.10, 0.06), (fx + 0.046, -0.45, 0.42), use('chassis'), coll, 0.01))
+
+    def lamp(name, y, z, r, lens, x=fx, ring=True):
+        """a round lamp: housing, reflector, a domed lens, a chrome ring"""
+        bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=r + 0.012, depth=0.04, location=(x + 0.02, y, z), rotation=(0, math.radians(90), 0))
+        o = bpy.context.object; o.name = name + ' housing'; o.data.materials.append(use('chassis')); link_only(o, coll); P.append(o)
+        bpy.ops.mesh.primitive_cone_add(vertices=40, radius1=r * 0.45, radius2=r, depth=0.03, location=(x + 0.045, y, z), rotation=(0, math.radians(90), 0))
+        o = bpy.context.object; o.name = name + ' reflector'; o.data.materials.append(use('alu')); link_only(o, coll); P.append(o)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=r, location=(x + 0.058, y, z))
+        o = bpy.context.object; o.name = name + ' lens'; o.scale = (0.22, 1, 1); o.data.materials.append(use(lens)); link_only(o, coll); P.append(o)
+        if ring:
+            bpy.ops.mesh.primitive_torus_add(major_radius=r + 0.006, minor_radius=0.011, major_segments=40, minor_segments=8, location=(x + 0.06, y, z), rotation=(0, math.radians(90), 0))
+            o = bpy.context.object; o.name = name + ' ring'; o.data.materials.append(use('alu')); link_only(o, coll); P.append(o)
+
+    for sgn in (-1, 1):
+        lamp('Headlamp', sgn * 0.62, 0.88, 0.115, 'head_lens')
+        lamp('Sidelight', sgn * 1.04, 0.96, 0.035, 'head_lens')
+        lamp('Fog lamp', sgn * 1.00, 0.52, 0.05, 'head_lens', x=fx + 0.035)
+        # the corner indicator: a black housing, an amber lens
+        P.append(part('Indicator housing', (0.04, 0.14, 0.10), (fx + 0.02, sgn * 1.04, 1.14), use('chassis'), coll, 0.02))
+        P.append(part('Indicator lens', (0.02, 0.115, 0.075), (fx + 0.042, sgn * 1.04, 1.14), use('amber'), coll, 0.012))
+        # the amber marker at the top of the lower deck's corner
+        P.append(part('Marker lamp', (0.09, 0.025, 0.05), (fx - 0.07, sgn * (S.WIDTH / 2 + 0.01), 2.42), use('amber'), coll, 0.01))
+        # mirrors on swan-neck arms
+        a = (fx - 0.15, sgn * (S.WIDTH / 2 - 0.01), 2.28)
+        b = (fx + 0.05, sgn * (S.WIDTH / 2 + 0.22), 2.34)
+        c = (fx + 0.12, sgn * (S.WIDTH / 2 + 0.30), 2.12)
+        P.append(rod('Mirror arm', 0.017, a, b, use('chassis'), coll))
+        P.append(rod('Mirror arm', 0.017, b, c, use('chassis'), coll))
+        P.append(part('Mirror base', (0.10, 0.04, 0.08), (fx - 0.15, sgn * (S.WIDTH / 2 + 0.01), 2.28), use('chassis'), coll, 0.015))
+        P.append(part('Mirror head', (0.05, 0.21, 0.30), (fx + 0.13, sgn * (S.WIDTH / 2 + 0.30), 1.96), use('chassis'), coll, 0.035))
+        P.append(part('Mirror glass', (0.006, 0.18, 0.27), (fx + 0.103, sgn * (S.WIDTH / 2 + 0.30), 1.96), use('mirror_glass'), coll, 0.02))
+    # the round kerb mirror over the front door
+    P.append(rod('Kerb mirror arm', 0.012, (fx - 0.10, S.WIDTH / 2, 2.38), (fx + 0.04, S.WIDTH / 2 + 0.16, 2.45), use('chassis'), coll))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=0.10, depth=0.03, location=(fx + 0.05, S.WIDTH / 2 + 0.20, 2.40), rotation=(0, math.radians(90), 0))
+    o = bpy.context.object; o.name = 'Kerb mirror'; o.data.materials.append(use('chassis')); link_only(o, coll); P.append(o)
+    # in the cab: the instrument binnacle and its dials, the ticket machine, the sun visor
+    P.append(part('Binnacle', (0.14, 0.50, 0.18), (fx - 0.42, -0.68, 1.36), use('chassis'), coll, 0.03))
+    for dy in (-0.12, 0.12):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=0.055, depth=0.01, location=(fx - 0.495, -0.68 + dy, 1.40), rotation=(0, math.radians(90), 0))
+        o = bpy.context.object; o.name = 'Dial'; o.data.materials.append(use('blind')); link_only(o, coll); P.append(o)
+    P.append(part('Ticket machine', (0.22, 0.25, 0.30), (fx - 1.0, -0.08, 1.35), use('chassis'), coll, 0.02))
+    P.append(rod('Ticket machine post', 0.02, (fx - 1.0, -0.08, 0.62), (fx - 1.0, -0.08, 1.20), use('alu'), coll))
+    P.append(part('Sun visor', (0.20, 0.70, 0.01), (fx - 0.15, -0.60, 2.24), use('dest'), coll, 0, rot=(0, math.radians(20), 0)))
+    return P
+
+
 # ── step 4: bevels and smooth normals ────────────────────────────────────────────────────────────────
 def finish_surfaces(objs, body_bevel=True):
     for o in objs:
@@ -866,7 +1069,7 @@ def main():
     cc = collection('3 Cuts (clay)')
     body_c = body_mesh(M, 'cuts'); link_only(body_c, cc); body_cuts(body_c, M, 'cuts')
     wheel_c = make_wheel(M, cc, 'cuts'); wheels_c = place_wheels(wheel_c, cc)
-    det_c = details(M, cc, 'cuts') + trims(M, cc, 'cuts') + front_and_back(M, cc, 'cuts')
+    det_c = details(M, cc, 'cuts') + trims(M, cc, 'cuts') + front_and_back(M, cc, 'cuts') + front_detail(M, cc, 'cuts')
     for o in det_c:  # flat: no bevels yet
         for mod in list(o.modifiers):
             o.modifiers.remove(mod)
@@ -881,10 +1084,12 @@ def main():
     fc = collection('5 DMS')
     body = body_mesh(M, 'final'); body.name = 'DMS body'; link_only(body, fc); body_cuts(body, M, 'final')
     wheel = make_wheel(M, fc, 'final'); wheels = place_wheels(wheel, fc)
-    det = [join(details(M, fc, 'final') + trims(M, fc, 'final') + front_and_back(M, fc, 'final'), 'DMS details', fc),
+    det = [join(details(M, fc, 'final') + trims(M, fc, 'final') + front_and_back(M, fc, 'final') + front_detail(M, fc, 'final'), 'DMS details', fc),
            join(interior(M, fc), 'DMS interior', fc)]
     finish_surfaces([body] + det + [wheel])
     unwrap([body] + det + [wheel])
+    signs = blinds(fc)
+    det.append(signs)   # after the unwrap: the blinds keep their own UVs
     stats['final'] = report([body] + det + wheels)
 
     render(hero, os.path.join(OUT, 'step5_final_front34.png'))
@@ -892,7 +1097,10 @@ def main():
     close = [('detail_front.png', (S.FRONT_X + 3.2, 2.2, 1.6), (S.FRONT_X, 0.1, 1.5), 45),
              ('detail_door_wheel.png', (S.FRONT_AXLE_X + 0.4, 4.2, 1.2), (S.FRONT_AXLE_X + 0.4, 0, 1.0), 40),
              ('detail_upper_deck.png', (S.X(4.0), 3.3, 3.75), (S.X(4.6), 0, 3.4), 35),
-             ('detail_rear.png', (S.REAR_X - 3.0, -2.0, 1.8), (S.REAR_X, -0.2, 1.6), 45)]
+             ('detail_rear.png', (S.REAR_X - 3.0, -2.0, 1.8), (S.REAR_X, -0.2, 1.6), 45),
+             ('detail_front_straight.png', (S.FRONT_X + 6.0, 0.0, 1.9), (S.FRONT_X, 0.0, 1.9), 50),
+             ('detail_front_lamps.png', (S.FRONT_X + 1.6, 1.3, 0.95), (S.FRONT_X, 0.45, 0.9), 40),
+             ('detail_rear_recess.png', (S.REAR_X - 3.2, 2.6, 1.6), (S.REAR_X + 0.3, 0.2, 1.7), 40)]
     for name, loc, tgt, lens in close:
         render(camera('Cam ' + name, loc, tgt, lens=lens), os.path.join(OUT, name))
     # orthographic views at the blueprint's own size (100 px a metre) for the alignment check
@@ -915,14 +1123,7 @@ def main():
             o.select_set(True)
         bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name), use_selection=True, export_apply=True, export_format='GLB')
     export('dms_cmb.glb')
-    # the same bus in London Transport red, as it ran before it came to Hong Kong
-    for key, mat in (('lower', 'paint'), ('upper', 'paint_upper')):
-        c = S.LIVERIES['london'][key]
-        M[mat].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*c, 1)
-        M[mat].diffuse_color = (*c, 1)
-    render(hero, os.path.join(OUT, 'final_london_front34.png'))
-    export('dms_london.glb')
-    stats['files'] = {f: os.path.getsize(os.path.join(OUT, f)) for f in ('dms.blend', 'dms_cmb.glb', 'dms_london.glb')}
+    stats['files'] = {f: os.path.getsize(os.path.join(OUT, f)) for f in ('dms.blend', 'dms_cmb.glb')}
     json.dump(stats, open(os.path.join(OUT, 'stats.json'), 'w'), indent=1)
     print('STATS', json.dumps(stats), flush=True)
 

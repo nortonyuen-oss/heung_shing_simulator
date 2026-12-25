@@ -33,6 +33,8 @@ LV = S.LIVERIES[LIVERY]
 WHITE = LIVERY == 'white'
 NWFB = LIVERY == 'nwfb'
 CTB = LIVERY == 'ctb'
+KMB = LIVERY == 'kmb'
+OL = CTB or KMB          # the Olympian's own liveries (this folder)
 Z_LIVERY = S.NWFB_LIVERY if NWFB else S.Z_LIVERY
 INK = LV.get('blind', (240, 240, 232))
 os.makedirs(OUT, exist_ok=True)
@@ -90,10 +92,10 @@ def materials():
         'glass': material('Glass', (0.02, 0.035, 0.04), rough=0.03, alpha=0.42),
         'door': material('Door glass', (0.02, 0.03, 0.035), rough=0.06),
         'skirt': material('Skirt black', (0.02, 0.02, 0.02), rough=0.5),
-        'bumper': material('Bumper', LV['band'] if CTB else (0.05, 0.05, 0.055) if not NWFB else LV['roof'], rough=0.45),   # Citybus: the blue skirt's   # NWFB's green
+        'bumper': material('Bumper', LV['red'] if KMB else LV['band'] if CTB else (0.05, 0.05, 0.055) if not NWFB else LV['roof'], rough=0.45),   # Citybus: the blue skirt's   # NWFB's green
         'wheelwell': material('Wheel well', (0.03, 0.03, 0.03), rough=0.8),
         'tyre': material('Tyre', (0.016, 0.016, 0.016), rough=0.85),
-        'rim': material('Rim', (0.40, 0.018, 0.022), rough=0.45) if CTB else material('Rim', (0.78, 0.75, 0.64), rough=0.35) if not NWFB else material('Rim', (0.62, 0.63, 0.65), rough=0.3, metal=1.0),   # cream on the CMB's (DA1 model), steel on NWFB's
+        'rim': material('Rim', (0.62, 0.63, 0.65), rough=0.3, metal=1.0) if KMB else material('Rim', (0.40, 0.018, 0.022), rough=0.45) if CTB else material('Rim', (0.78, 0.75, 0.64), rough=0.35) if not NWFB else material('Rim', (0.62, 0.63, 0.65), rough=0.3, metal=1.0),   # cream on the CMB's (DA1 model), steel on NWFB's
         'hub': material('Wheel dish', (0.62, 0.63, 0.65), rough=0.3, metal=1.0) if CTB else material('Wheel dish', (0.70, 0.67, 0.56), rough=0.4) if not NWFB else material('Wheel dish', (0.40, 0.41, 0.42), rough=0.4, metal=0.6),
         'head': material('Headlamp', (0.9, 0.9, 0.85), rough=0.1, emit=(1.0, 0.95, 0.82), emit_strength=1.5),
         'amber': material('Indicator', (0.9, 0.45, 0.05), rough=0.2, emit=(1.0, 0.5, 0.05), emit_strength=0.4),
@@ -143,6 +145,7 @@ def add_lights():
     f = bpy.data.objects.new('Fill', fill)
     f.location = (12, 10, 9)
     f.rotation_euler = (math.radians(55), 0, math.radians(130))
+    f.visible_camera = False      # the 11 m bus brings the hero camera near enough to see it
     bpy.context.scene.collection.objects.link(f)
 
 
@@ -160,7 +163,7 @@ def link_only(obj, coll):
 
 # ── step 1: the blueprint as reference images ─────────────────────────────────────────────────────────
 def add_blueprints(coll):
-    bp_dir = os.path.join(HERE, 'blueprint')
+    bp_dir = os.path.join(HERE, 'blueprint_kmb' if KMB else 'blueprint')
     info = json.load(open(os.path.join(bp_dir, 'blueprint.json')))
     m = info['margin_m']
     placed = []
@@ -239,7 +242,7 @@ def body_mesh(M, stage):
     bm.normal_update()
     # a cut round the whole body at the livery line, so the ends take the two colours too
     bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-4, plane_co=(0, 0, Z_LIVERY), plane_no=(0, 0, 1))
-    if CTB:    # the red band and the blue under it, round the ends too; the roof white above the windows
+    if OL:     # the red band and the blue under it, round the ends too; the roof white above the windows
         for z in (S.Z_BLUE, S.Z_UPPER_BAND[1]):
             bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-4, plane_co=(0, 0, z), plane_no=(0, 0, 1))
     if NWFB:   # the green roof's edge, round the ends too
@@ -313,12 +316,12 @@ def body_mesh(M, stage):
         window(side_faces(a, b, S.Z_LOWER_SILL, S.Z_LOWER_HEAD, -1), 'glass')
     # livery: cream above the line; the windows' black bands, from the first window of a run to its last
     bands = [(a, b, S.Z_LOWER_BAND, 1) for a, b in S.NEAR_BANDS] + [(a, b, S.Z_LOWER_BAND, -1) for a, b in S.OFF_BANDS]
-    bands += [(*S.UPPER_BAND, S.Z_UPPER_BAND, sd) for sd in (1, -1)]
+    bands += [(*S.UPPER_BAND, S.Z_UPPER_BAND, sd) for sd in (1, -1)] if S.UPPER_BAND else []
     for f in bm.faces:
         c = f.calc_center_median()
         if f.material_index != 0:
             continue
-        if CTB and not (abs(f.normal.y) > 0.9 and any(a - 0.06 < c.x < b + 0.06 and z[0] < c.z < z[1] and (c.y > 0) == (sd > 0) for a, b, z, sd in bands)):
+        if OL and not (abs(f.normal.y) > 0.9 and any(a - 0.06 < c.x < b + 0.06 and z[0] < c.z < z[1] and (c.y > 0) == (sd > 0) for a, b, z, sd in bands)):
             f.material_index = mi['roof'] if c.z > S.Z_UPPER_BAND[1] else mi['band'] if c.z < S.Z_BLUE else mi['red'] if c.z < S.Z_RED else 0
         elif not NWFB and abs(f.normal.y) > 0.9 and any(a - 0.06 < c.x < b + 0.06 and z[0] < c.z < z[1] and (c.y > 0) == (sd > 0) for a, b, z, sd in bands):
             f.material_index = mi['rubber']
@@ -363,7 +366,7 @@ def body_cuts(body, M, stage):
     """The ends' windows, the destination box and grille pressed in, the wheel arches cut out."""
     use = (lambda k: M['clay']) if stage == 'cuts' else (lambda k: M[k])
     fx, rx = S.FRONT_X, S.REAR_X
-    dome = use('roof' if NWFB or CTB else 'paint_upper')     # NWFB: the domes green with the roof's edge
+    dome = use('roof' if NWFB or OL else 'paint_upper')     # NWFB: the domes green with the roof's edge
     round_top_edge(body, fx, S.FRONT_DOME, 1, dome, S.FRONT_DOME_X)
     round_top_edge(body, rx, S.REAR_DOME, -1, dome, S.REAR_DOME_X)
     def slab(y0, y1, z0, z1, x, mat, name, depth=0.06):
@@ -397,8 +400,8 @@ def make_wheel(M, coll, stage):
     for k in (-1, 0, 1):
         bpy.ops.mesh.primitive_torus_add(major_radius=S.WHEEL_RADIUS - 0.002, minor_radius=0.008, major_segments=72, minor_segments=6, location=(0, k * 0.06, 0), rotation=(math.radians(90), 0, 0))
         o = bpy.context.object; o.data.materials.append(use('wheelwell')); parts.append(o)
-    if CTB:
-        # Citybus's (686, 333, 889): a deep red steel wheel, smaller in the tyre, the black wall wide round it;
+    if OL:
+        # Citybus's (686, 333, 889; KMB's the same in steel): a deep red steel wheel, smaller in the tyre, the black wall wide round it;
         # a raised lip, ten round holes, a raised boss, a bright ring over the nuts and a bright hub cap
         F = T / 2
         def ring(R, r, y, mat):
@@ -419,7 +422,7 @@ def make_wheel(M, coll, stage):
             o = bpy.context.object; o.data.materials.append(use('alu')); parts.append(o)
         bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=12, radius=0.07, location=(0, F + 0.05, 0))
         o = bpy.context.object; o.scale = (1, 0.5, 1); o.data.materials.append(use('alu')); parts.append(o)   # the hub cap
-    for p in ([] if CTB else [0]):
+    for p in ([] if OL else [0]):
       cyl(0.345, T + 0.004, 0, 'rim')                  # the rim's lip
       cyl(0.33, T - 0.04, 0, 'rim' if CTB else 'hub')                    # the dish, set in
       for i in range(8):                               # hand holes
@@ -574,7 +577,7 @@ def trims(M, coll, stage):
         # the white stripe: along the lower deck, broken at the doors (not at the arches: it runs above them),
         # then a step up near the back and on to the corner
         doors = [(a - 0.01, b + 0.01) for a, b in S.NEAR_DOORS] if side > 0 else []
-        if CTB:     # the white line between the red and the blue, broken at the doors and the arches
+        if CTB and S.PINSTRIPE:     # the white line between the red and the blue, broken at the doors and the arches
             p0, p1 = S.PINSTRIPE
             for a, b in broken([(rx + 0.10, fx - 0.10)], doors + arches):
                 P.append(part('Pinstripe', (b - a, 0.006, p1 - p0), ((a + b) / 2, y, (p0 + p1) / 2), use('stripe'), coll))
@@ -586,11 +589,11 @@ def trims(M, coll, stage):
             k0, k1 = S.WHITE_SKIRT
             for a, b in (broken([(rx + 0.10, fx - 0.10)], doors + arches) if WHITE else []):   # NWFB: orange to the bottom
                 P.append(part('Skirt band', (b - a, 0.006, k1 - k0), ((a + b) / 2, y, (k0 + k1) / 2), use('band'), coll))
-        for a, b in ([] if WHITE or NWFB or CTB else broken([(xr0, fx - 0.10)], doors)):
+        for a, b in ([] if WHITE or NWFB or OL else broken([(xr0, fx - 0.10)], doors)):
             P.append(part('Stripe', (b - a, 0.006, s1 - s0), ((a + b) / 2, y, (s0 + s1) / 2), use('stripe'), coll))
         dz = rise['z'][0] - s0; dx = xr0 - xr1
         ang = math.atan2(dz, dx)
-        if not (WHITE or NWFB or CTB):
+        if not (WHITE or NWFB or OL):
             P.append(part('Stripe', (math.hypot(dx, dz) + 0.02, 0.006, s1 - s0), ((xr0 + xr1) / 2, y, (s0 + s1) / 2 + dz / 2), use('stripe'), coll, rot=(0, -ang, 0)))
             P.append(part('Stripe', (xr1 - (rx + 0.12), 0.006, s1 - s0), ((xr1 + rx + 0.12) / 2, y, rise['z'][0] + (s1 - s0) / 2), use('stripe'), coll))
         # panel joints: a dark line at every pillar, between the decks and below the lower windows
@@ -615,7 +618,14 @@ def trims(M, coll, stage):
             zk = z0 + 0.06 + k * (z1 - z0 - 0.12) / 8
             P.append(part('Intake louvre', (x1 - x0 - 0.06, 0.012, 0.018), ((x0 + x1) / 2, side * (W2 + 0.006), zk), use('chassis'), coll))
     # the stripe across the front, under the windscreen, and across the back lower down (DA13)
-    if CTB:
+    if KMB:   # the louvres over the lower windows (80, 36, 6)
+        for side in (1, -1):
+            for a, b in (S.NEAR_LOWER if side > 0 else S.OFF_LOWER + S.OFF_CAB):
+                n = max(1, int((b - a - 0.10) / 0.32))
+                for k in range(n):
+                    xk = a + 0.08 + (b - a - 0.16) * (k + 0.5) / n
+                    P.append(part('Vent slot', (0.20, 0.008, 0.035), (xk, side * (W2 + 0.002), S.Z_LOWER_BAND[1] + 0.10), use('grille'), coll))
+    elif CTB:
         p0, p1 = S.PINSTRIPE
         for x in (fx + 0.003, rx - 0.003):
             P.append(part('Pinstripe', (0.006, S.WIDTH - 0.20, p1 - p0), (x, 0, (p0 + p1) / 2), use('stripe'), coll))
@@ -659,6 +669,10 @@ def front_and_back(M, coll, stage):
     t.data.materials.append(use('alu'))
     bpy.ops.object.convert(target='MESH')
     t = bpy.context.object; t.name = 'Rear badge'; link_only(t, coll); P.append(t)
+    m = getattr(S, 'REAR_MARKERS', None) if KMB else None
+    if m:   # the dark markers either side of the upper window (39A)
+        for sg in (-1, 1):
+            P.append(part('Rear marker', (0.03, 0.10, m['z'][1] - m['z'][0]), (rx - 0.01, sg * m['y'], sum(m['z']) / 2), use('chassis'), coll, 0.01))
     r = S.REAR_NUMBER
     P.append(part('Rear route number', (0.01, 2 * r['y'] - 0.06, r['z'][1] - r['z'][0] - 0.05), (rx + 0.026, 0, sum(r['z']) / 2), use('chassis'), coll))
     g = S.NEAR_NUMBER
@@ -671,11 +685,11 @@ def front_and_back(M, coll, stage):
         leaves = 4 if wdt > 0.8 else 2
         for k in range(leaves + 1):
             xk = a + 0.02 + (wdt - 0.04) * k / leaves
-            P.append(part('Door stile', (0.055 if k in (0, leaves) else 0.045, 0.035, hgt), (xk, y, zc), use('chassis' if CTB else 'paint'), coll, 0.006))
+            P.append(part('Door stile', (0.055 if k in (0, leaves) else 0.045, 0.035, hgt), (xk, y, zc), use('chassis' if OL else 'paint'), coll, 0.006))
         for z in (S.BODY_BOTTOM + 0.04, S.BODY_BOTTOM + 0.36, S.Z_DOOR_HEAD - 0.04):
-            P.append(part('Door rail', (wdt - 0.04, 0.035, 0.05), ((a + b) / 2, y, z), use('chassis' if CTB else 'paint'), coll, 0.006))
+            P.append(part('Door rail', (wdt - 0.04, 0.035, 0.05), ((a + b) / 2, y, z), use('chassis' if OL else 'paint'), coll, 0.006))
         P.append(part('Door seal', (0.02, 0.045, hgt), (a + wdt / 2, y, zc), use('rubber'), coll))
-        P.append(part('Door gear', (wdt, 0.06, 0.07), ((a + b) / 2, S.WIDTH / 2 + 0.02, S.Z_DOOR_HEAD + 0.06), use('chassis' if CTB else 'bumper'), coll, 0.01))
+        P.append(part('Door gear', (wdt, 0.06, 0.07), ((a + b) / 2, S.WIDTH / 2 + 0.02, S.Z_DOOR_HEAD + 0.06), use('chassis' if OL else 'bumper'), coll, 0.01))
         for xr in (a + 0.06, b - 0.06):
             P.append(rod('Door handrail', 0.016, (xr, S.WIDTH / 2 - 0.20, 0.62), (xr, S.WIDTH / 2 - 0.20, 2.30), use('alu'), coll))
         # the step inside the door
@@ -829,6 +843,14 @@ def round_top_edge(body, x_end, r, sgn, mat, rx=None):
     bpy.context.view_layer.objects.active = body
     bpy.ops.object.modifier_apply(modifier=mod.name)
     bpy.data.objects.remove(box, do_unlink=True)
+    # the exact boolean can leave a sliver standing up off the roof's side edge (the 11 m KMB's front): its
+    # points above the roof go, with the thin faces they carry
+    bm = bmesh.new(); bm.from_mesh(body.data)
+    high = [v for v in bm.verts if v.co.z > S.HEIGHT + 0.02]
+    if high:
+        bmesh.ops.delete(bm, geom=high, context='VERTS')
+        bm.to_mesh(body.data)
+    bm.free()
 
 
 # ── the front, in detail (the Condor's Duple Metsec front: flat, one black box for the route, a low grille)
@@ -931,15 +953,18 @@ def ctb_blind_images():
     w, h = 900, int(900 * (z1 - z0) / (y1 - y0))
     im = Image.new('RGB', (w, h), (12, 12, 12)); d = ImageDraw.Draw(im)
     lh = int(h * 0.27)
-    d.rectangle([int(w * 0.03), int(h * 0.04), int(w * 0.80), int(h * 0.04) + lh], fill=(250, 165, 30))
-    c_arrow(d, int(w * 0.03) + lh * 0.55, int(h * 0.04) + lh / 2, lh * 0.36, streaks=False)
-    d.text((int(w * 0.03) + lh * 1.05, int(h * 0.04) + lh / 2), 'CITYBUS', font=ImageFont.truetype(bold, int(lh * 0.62)), fill=(200, 20, 25), anchor='lm')
-    d.text((int(w * 0.62), int(h * 0.04) + lh / 2), '城巴', font=ImageFont.truetype(zh, int(lh * 0.70)), fill=(200, 20, 25), anchor='lm')
-    for text, font, cy in ((ROUTE['zh'], ImageFont.truetype(zh, int(h * 0.30)), h * 0.53), (ROUTE['en'], ImageFont.truetype(bold, int(h * 0.20)), h * 0.83)):
+    if KMB:   # KMB's: the place in Chinese over English, white, the number big and white beside it
+        lh = -int(h * 0.16)
+    else:
+      d.rectangle([int(w * 0.03), int(h * 0.04), int(w * 0.80), int(h * 0.04) + lh], fill=(250, 165, 30))
+      c_arrow(d, int(w * 0.03) + lh * 0.55, int(h * 0.04) + lh / 2, lh * 0.36, streaks=False)
+      d.text((int(w * 0.03) + lh * 1.05, int(h * 0.04) + lh / 2), 'CITYBUS', font=ImageFont.truetype(bold, int(lh * 0.62)), fill=(200, 20, 25), anchor='lm')
+      d.text((int(w * 0.62), int(h * 0.04) + lh / 2), '城巴', font=ImageFont.truetype(zh, int(lh * 0.70)), fill=(200, 20, 25), anchor='lm')
+    for text, font, cy in ((ROUTE['zh'], ImageFont.truetype(zh, int(h * (0.36 if KMB else 0.30))), h * (0.36 if KMB else 0.53)), (ROUTE['en'], ImageFont.truetype(bold, int(h * (0.26 if KMB else 0.20))), h * (0.72 if KMB else 0.83))):
         bw = d.textlength(text, font=font)
         if bw > w * 0.92:
             font = font.font_variant(size=int(font.size * w * 0.92 / bw)); bw = d.textlength(text, font=font)
-        d.text((w * 0.04, cy), text, font=font, fill=INK, anchor='lm')
+        d.text((w * 0.5, cy) if KMB else (w * 0.04, cy), text, font=font, fill=INK, anchor='mm' if KMB else 'lm')
     blind = os.path.join(tex, 'blind_destination.png'); im.save(blind)
     y0, y1, z0, z1 = FRONT['dest_number']
     w, h = 340, int(340 * (z1 - z0) / (y1 - y0))
@@ -955,7 +980,7 @@ def ctb_blind_images():
 def blind_images():
     """the route blinds, white on black: written as images the blind faces carry"""
     from PIL import Image, ImageDraw, ImageFont
-    if CTB:
+    if OL:
         return ctb_blind_images()
     tex = os.path.join(OUT, 'textures'); os.makedirs(tex, exist_ok=True)
     en_font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf' if os.path.exists('/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf') else '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 98)
@@ -1019,12 +1044,12 @@ def sign_images():
     draw('number_small', (360, 160), ROUTE['number'], bold, 130, (*INK, 255), (12, 12, 12, 255), 0.2)
     # the plates square, the letters over the number (DA1)
     def plate(name, bg):
-        y0, y1, z0, z1 = FRONT['plate']
+        y0, y1, z0, z1 = FRONT['plate'] if name == 'plate_front' else (-S.REAR_PLATE['y'], S.REAR_PLATE['y'], *S.REAR_PLATE['z'])
         w = 400; h = int(w * (z1 - z0) / (y1 - y0))
         im = Image.new('RGBA', (w, h), bg); d = ImageDraw.Draw(im)
         f = ImageFont.truetype(bold, int(h * 0.40))
         a, b = PLATE.split()
-        if CTB:   # one line, long and low (686)
+        if OL and (CTB or name == 'plate_front'):   # one line, long and low (686, GK 9754); KMB's back plate square (49X)
             f = ImageFont.truetype(bold, int(h * 0.62)); bw = d.textlength(PLATE, font=f)
             if bw > w * 0.9: f = ImageFont.truetype(bold, int(h * 0.62 * w * 0.9 / bw))
             d.text((w / 2, h * 0.52), PLATE, font=f, fill=(15, 15, 15, 255), anchor='mm')
@@ -1046,7 +1071,7 @@ def sign_images():
     total = sum(d.textlength(t, font=f) for t, f in words); x = (w - total) / 2
     for t, f in words:
         d.text((x, h * 0.78), t, font=f, fill=(245, 245, 245, 255), anchor='ls'); x += d.textlength(t, font=f)
-    if NWFB or CTB:   # no China Motor Bus on a New World bus, or a Citybus
+    if NWFB or OL:   # no China Motor Bus on a New World bus, or a Citybus
         im = I2.new('RGBA', (w, h), (0, 0, 0, 0))
     path = os.path.join(tex, 'fleetname.png'); im.save(path); out['fleetname'] = path
     # 空調巴士 / Air Conditioned Bus in purple on the cream: swooshes at the ends (DA1 model)
@@ -1099,10 +1124,28 @@ def aircon_images(tex):
                 w = int(round((y1 - y0) * (0.05 + 0.07 * (i / 20 if not flip else 1 - i / 20))))
                 d.line([a, b], fill=purple, width=max(2, w))
     # the side: one long strip
-    L = S.CTB_LOGO if CTB else S.NWFB_LOGO if NWFB else S.WHITE_LETTERING if WHITE else S.SIDE_LETTERING
+    L = S.KMB_LOGO if KMB else S.CTB_LOGO if CTB else S.NWFB_LOGO if NWFB else S.WHITE_LETTERING if WHITE else S.SIDE_LETTERING
     (d0, d1), (z0, z1) = L['d'], L['z']
     w = 4000; h = int(round(w * (z1 - z0) / (d1 - d0)))
     im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    if KMB:
+        # KMB's mark (80, 36): the red emblem, KMB in red outline-heavy capitals, 九巴服務 日日進步 under it
+        red = (205, 30, 35, 255)
+        im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        u = h / 100
+        x0 = w * 0.5 - 62 * u
+        for k in range(3):                      # the emblem: three slanted strokes in a box, as the 九 of the badge
+            d.line([(x0 + 4 * u + k * 9 * u, 58 * u), (x0 + 16 * u + k * 9 * u, 8 * u)], fill=red, width=int(5 * u))
+        d.line([(x0, 10 * u), (x0 + 36 * u, 10 * u)], fill=red, width=int(5 * u))
+        d.line([(x0, 58 * u), (x0 + 30 * u, 58 * u)], fill=red, width=int(5 * u))
+        fk = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', int(58 * u))
+        d.text((x0 + 40 * u, 34 * u), 'KMB', font=fk, fill=red, anchor='lm')
+        fz = ImageFont.truetype(zh, int(20 * u))
+        d.text((w * 0.5, 84 * u), '九巴服務  日日進步', font=fz, fill=red, anchor='mm')
+        p = os.path.join(tex, 'kmb_side.png'); im.save(p); out['aircon_side'] = p
+        blank = os.path.join(tex, 'blank.png'); Image.new('RGBA', (8, 8), (0, 0, 0, 0)).save(blank)
+        out['aircon_en'] = out['aircon_zh_a'] = out['aircon_zh_b'] = blank
+        return out
     if CTB:
         def mark(size):
             # the side's and the back's: the C-arrow in a white disc, CITYBUS in red italic capitals, 城巴 (686, 19)
@@ -1215,17 +1258,19 @@ def blinds(coll):
     r = S.REAR_NUMBER; end(2, rx - 0.004, -r['y'] + 0.03, r['y'] - 0.03, r['z'][0] + 0.025, r['z'][1] - 0.025, -1)
     g = S.NEAR_NUMBER
     if g: side(2, g['x'][1] - 0.01, g['x'][0] + 0.01, g['z'][0] + 0.01, g['z'][1] - 0.01, 1, y=S.WIDTH / 2 - 0.094)
-    y0, y1, z0, z1 = FRONT['plate']; end(3, fx + (0.108 if CTB else 0.016), y0, y1, z0, z1, 1)
+    y0, y1, z0, z1 = FRONT['plate']; end(3, fx + (0.108 if OL else 0.016), y0, y1, z0, z1, 1)
     r = S.REAR_PLATE; end(4, rx - (0.116 if CTB else 0.023), -r['y'], r['y'], *r['z'], -1)
     # the lettering: the long strip both sides; China Motor Bus small over the front door's bay; the fleet
     # number by the front corner both sides, on the front under the windscreen and high on the back
-    L = S.CTB_LOGO if CTB else S.NWFB_LOGO if NWFB else S.WHITE_LETTERING if WHITE else S.SIDE_LETTERING
+    L = S.KMB_LOGO if KMB else S.CTB_LOGO if CTB else S.NWFB_LOGO if NWFB else S.WHITE_LETTERING if WHITE else S.SIDE_LETTERING
     (d0, d1), z = L['d'], L['z']
     for sg in (1, -1):
         side(7, S.X(d0), S.X(d1), *z, sg)
         side(6, S.X(S.FLEETNAME['d'][0]), S.X(S.FLEETNAME['d'][1]), *S.FLEETNAME['z'], sg)
-        side(11 if NWFB or CTB else 5, S.X(S.SIDE_FLEET['d'][0]), S.X(S.SIDE_FLEET['d'][1]), *S.SIDE_FLEET['z'], sg)
-    if CTB:   # the C-arrows either side of the route box; the Citybus name across the engine's door
+        side(11 if NWFB or OL else 5, S.X(S.SIDE_FLEET['d'][0]), S.X(S.SIDE_FLEET['d'][1]), *S.SIDE_FLEET['z'], sg)
+    if KMB:
+        pass      # KMB's ends carry no lettering
+    elif CTB:   # the C-arrows either side of the route box; the Citybus name across the engine's door
         for k, (y0, y1) in zip((9, 10), FRONT['arrows']):
             end(k, fx + 0.003, y0, y1, *FRONT['arrow_z'], 1)
         r = S.CTB_REAR_LOGO; end(8, rx - 0.003, -r['y'], r['y'], *r['z'], -1)
@@ -1264,7 +1309,7 @@ def front_detail(M, coll, stage):
     for y0, y1 in FRONT['upper_panes']:
         P.append(rr_ring('Upper gasket', y0 - 0.02, y1 + 0.02, FRONT['upper_z'][0] - 0.02, FRONT['upper_z'][1] + 0.02, 0.09, 0.033, fx - 0.002, fx + 0.012, use('rubber'), coll))
         # the upper screens' sliding top lights: a bar across and a short mullion
-        if not CTB: P.append(part('Top light bar', (0.02, y1 - y0 - 0.02, 0.022), (fx - 0.03, (y0 + y1) / 2, 3.86), use('alu'), coll))
+        if not OL: P.append(part('Top light bar', (0.02, y1 - y0 - 0.02, 0.022), (fx - 0.03, (y0 + y1) / 2, 3.86), use('alu'), coll))
     P.append(rr_ring('Route box trim', *FRONT['dest_box'], 0.05, 0.025, fx - 0.002, fx + 0.008, use('rubber'), coll))
     P.append(part('Route box divider', (0.01, 0.03, FRONT['dest_box'][3] - FRONT['dest_box'][2]), (fx - 0.045, (FRONT['dest_blind'][1] + FRONT['dest_number'][0]) / 2, sum(FRONT['dest_box'][2:]) / 2), use('rubber'), coll))
     # the grille: bright horizontal bars in a black frame; the slot vent above it
@@ -1272,9 +1317,18 @@ def front_detail(M, coll, stage):
     P.append(rr_ring('Grille frame', y0 - 0.02, y1 + 0.02, z0 - 0.02, z1 + 0.02, 0.04, 0.03, fx - 0.002, fx + 0.012, use('bumper'), coll))
     for k in range(7):
         z = z0 + 0.05 + k * (z1 - z0 - 0.10) / 6
-        P.append(part('Grille bar', (0.03, y1 - y0 - 0.04, 0.022), (fx - 0.02, (y0 + y1) / 2, z), use('red' if CTB else 'alu'), coll, 0.004))
+        P.append(part('Grille bar', (0.03, y1 - y0 - 0.04, 0.022), (fx - 0.02, (y0 + y1) / 2, z), use('red' if CTB else 'chassis' if KMB else 'alu'), coll, 0.004))
     v = FRONT['vent']
-    P.append(part('Front vent', (0.012, v[1] - v[0], v[3] - v[2]), (fx + 0.004, (v[0] + v[1]) / 2, (v[2] + v[3]) / 2), use('grille'), coll, 0.01))
+    if KMB:   # the black band right across, the lamps and grille in it; the panel over it louvred in three
+        b0, b1 = FRONT['band']
+        g0, g1 = FRONT['grille'][0] - 0.03, FRONT['grille'][1] + 0.03
+        for y0, y1 in ((-S.WIDTH / 2 + 0.05, g0), (g1, S.WIDTH / 2 - 0.05)):   # either side of the grille, which is set in
+            P.append(part('Front band', (0.012, y1 - y0, b1 - b0), (fx + 0.004, (y0 + y1) / 2, (b0 + b1) / 2), use('chassis'), coll, 0.008))
+        for g in range(3):
+            gy0 = v[0] + (v[1] - v[0]) * g / 3 + 0.03; gy1 = v[0] + (v[1] - v[0]) * (g + 1) / 3 - 0.03
+            for k in range(5):
+                P.append(part('Louvre', (0.02, gy1 - gy0, 0.022), (fx + 0.010, (gy0 + gy1) / 2, v[2] + 0.03 + k * (v[3] - v[2] - 0.06) / 4), use('grille'), coll, 0.004))
+    if not KMB: P.append(part('Front vent', (0.012, v[1] - v[0], v[3] - v[2]), (fx + 0.004, (v[0] + v[1]) / 2, (v[2] + v[3]) / 2), use('grille'), coll, 0.01))
     # the wipers, from the bottom of each pane
     def wiper(pivot, tip):
         p0, p1 = Vector(pivot), Vector(tip)
@@ -1289,7 +1343,7 @@ def front_detail(M, coll, stage):
     z0, z1 = FRONT['bumper']
     P.append(part('Front bumper', (0.12, S.WIDTH + 0.02, z1 - z0), (fx + 0.04, 0, (z0 + z1) / 2), use('bumper'), coll, 0.025))
     y0, y1, pz0, pz1 = FRONT['plate']
-    P.append(part('Front plate', (0.01, y1 - y0, pz1 - pz0), (fx + (0.10 if CTB else 0.008), (y0 + y1) / 2, (pz0 + pz1) / 2), use('plate_front'), coll, 0.003))
+    P.append(part('Front plate', (0.01, y1 - y0, pz1 - pz0), (fx + (0.10 if OL else 0.008), (y0 + y1) / 2, (pz0 + pz1) / 2), use('plate_front'), coll, 0.003))
     P.append(part('Towing eye', (0.04, 0.10, 0.06), (fx + 0.12, -0.45, 0.38), use('chassis'), coll, 0.01))
 
     def lamp(name, y, z, r, lens, x=fx, ring=True):
@@ -1307,7 +1361,7 @@ def front_detail(M, coll, stage):
     hl, ind = FRONT['headlamp'], FRONT['indicator']
     for sgn in (-1, 1):
         # two round lamps a side in a black panel, the amber indicator outboard
-        y0, y1 = sorted(FRONT['headlamps'])
+        hy = sorted(FRONT['headlamps']); y0, y1 = hy[0], hy[-1]
         if CTB:   # the Olympian's: one oblong lamp a side in the red band, a black surround, the indicator outboard
             P.append(part('Lamp surround', (0.02, y1 - y0 + 0.04, hl['h'] + 0.04), (fx + 0.006, sgn * (y0 + y1) / 2, hl['z']), use('chassis'), coll, 0.01))
             P.append(part('Headlamp lens', (0.02, y1 - y0, hl['h']), (fx + 0.014, sgn * (y0 + y1) / 2, hl['z']), use('head_lens'), coll, 0.012))
@@ -1472,7 +1526,7 @@ def main():
     for name, loc, tgt, lens in close:
         render(camera('Cam ' + name, loc, tgt, lens=lens), os.path.join(OUT, name))
     # orthographic views at the blueprint's own size (100 px a metre) for the alignment check
-    info = json.load(open(os.path.join(HERE, 'blueprint', 'blueprint.json')))
+    info = json.load(open(os.path.join(HERE, 'blueprint_kmb' if KMB else 'blueprint', 'blueprint.json')))
     for key, y in (('nearside', 30), ('offside', -30)):
         sd = info[key]
         cam = camera('Cam ' + key, (sd['center'][0], y, sd['center'][2]), (sd['center'][0], 0, sd['center'][2]), ortho=max(sd['width_m'], sd['height_m']))

@@ -32,7 +32,7 @@ INFO = os.path.join(HERE, 'out', 'sprites')
 LIVERY = arg('--livery', 'ctb')
 # the white (DA16) is built into out/white: python build_da.py out/white --livery white
 # the NWFB one into out/nwfb: python build_da.py out/nwfb --livery nwfb
-BASE = {'ctb': 'ctbLeylandOlympian'}[LIVERY]
+BASE = {'ctb': 'ctbLeylandOlympian', 'kmb': 'kmbLeylandOlympian'}[LIVERY]
 BLEND = os.path.join(HERE, 'out', *([] if LIVERY == 'ctb' else [LIVERY]), 'ol.blend')
 
 CANVAS, SS = 256, 4                         # the sprite, and the supersampling

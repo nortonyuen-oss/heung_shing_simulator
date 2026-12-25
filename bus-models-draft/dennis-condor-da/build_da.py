@@ -313,7 +313,7 @@ def body_mesh(M, stage):
         c = f.calc_center_median()
         if f.material_index != 0:
             continue
-        if abs(f.normal.y) > 0.9 and any(a - 0.06 < c.x < b + 0.06 and z[0] < c.z < z[1] and (c.y > 0) == (sd > 0) for a, b, z, sd in bands):
+        if not NWFB and abs(f.normal.y) > 0.9 and any(a - 0.06 < c.x < b + 0.06 and z[0] < c.z < z[1] and (c.y > 0) == (sd > 0) for a, b, z, sd in bands):
             f.material_index = mi['rubber']
         elif NWFB and c.z > S.Z_UPPER_BAND[1] and f.normal.z < 0.93:
             # the green round the roof's curved edge and the domes, the flat top white (Norton: 新巴綠色車頂唔係成塊綠色)
@@ -550,7 +550,7 @@ def trims(M, coll, stage):
             if WHITE:
                 P.append(part('Band', (S.LENGTH - 0.22, 0.006, b1 - b0), (0, y, (b0 + b1) / 2), use('band'), coll))
             k0, k1 = S.WHITE_SKIRT
-            for a, b in broken([(rx + 0.10, fx - 0.10)], doors + arches):
+            for a, b in (broken([(rx + 0.10, fx - 0.10)], doors + arches) if WHITE else []):   # NWFB: orange to the bottom
                 P.append(part('Skirt band', (b - a, 0.006, k1 - k0), ((a + b) / 2, y, (k0 + k1) / 2), use('band'), coll))
         for a, b in ([] if WHITE or NWFB else broken([(xr0, fx - 0.10)], doors)):
             P.append(part('Stripe', (b - a, 0.006, s1 - s0), ((a + b) / 2, y, (s0 + s1) / 2), use('stripe'), coll))
@@ -583,7 +583,7 @@ def trims(M, coll, stage):
     # the stripe across the front, under the windscreen, and across the back lower down (DA13)
     if WHITE or NWFB:
         for x, sg in ((fx + 0.003, 1), (rx - 0.003, -1)):
-            for z0, z1 in ((S.WHITE_BAND, S.WHITE_SKIRT) if WHITE else (S.WHITE_SKIRT,)):
+            for z0, z1 in ((S.WHITE_BAND, S.WHITE_SKIRT) if WHITE else ()):   # NWFB: the green bumpers alone
                 P.append(part('Band', (0.006, S.WIDTH - 0.22, z1 - z0), (x, 0, (z0 + z1) / 2), use('band'), coll))
     else:
         P.append(part('Stripe', (0.006, S.WIDTH - 0.22, s1 - s0), (fx + 0.003, 0, (s0 + s1) / 2), use('stripe'), coll))

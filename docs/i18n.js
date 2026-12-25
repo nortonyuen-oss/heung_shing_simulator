@@ -310,6 +310,7 @@ const SITE_FEATURE_LIST = {
 // ── Changelog ─────────────────────────────────────────────────────────────────
 const SITE_CHANGELOG = {
   "zh-HK": [
+    {"version": "v6.8.1", "date": "2026-12-25", "dateLabel": "2026年12月25日", "title": "衝上雲霄 III", "items": ["地鐵都有得揀車：路綫卡撳「加列車…」打開車款清單，同買輕鐵一樣有縮圖；揀咗嗰款放大，撳圖轉方向睇，列出投入服務年份、價錢、載客量、保養同已有幾多列。", "十二款列車，由 1979 年到 2022 年，各有載客量、價錢同保養：M-Train、黃頭（東鐵綫）、M-Train（新版）、東涌綫列車、機場快綫、SP1900、K-Train、迪士尼綫列車、C-Train、S-Train、R-Train、Q-Train。機場快綫有座位同行李架，載客最少；R-Train 同 S-Train 載客最多；Q-Train 保養最平。", "每列車有自己嘅車款，一條綫可以混住唔同車款行；路綫卡同列車追蹤都顯示車款。舊存檔嘅列車跟返條綫原本嘅車款（M-Train 或者黃頭），數字同以前一樣。以前叫「K-Train（黃頭）」嘅車改叫「黃頭（東鐵綫）」，因為 K-Train 係 2002 年將軍澳綫嗰款。", "機場快綫係新做嘅 3D 模型。每款車都接得埋，車頭卡同中間卡排成一直綫，同路軌平行；夜晚車窗燈、頭燈同尾燈喺啱嘅位。城市用緊邊款先載入邊款嘅圖。"]},
     {"version": "v6.8.0", "date": "2026-12-25", "dateLabel": "2026年12月25日", "title": "衝上雲霄 III", "items": ["機場規劃：揀機場區工具（或者喺機場撳「擴建機場」）會先彈出規劃窗，揀幾多條跑道（1–3 條）同幾多座客運大樓，即刻睇到要幾大塊地、工程費同每條航線每日幾多班；之後先拖地，地唔夠會自動補足。", "擴建唔再限方向：新跑道加喺機場兩條長邊任何一邊，跑道尾兩頭都可以拖長加客運大樓；機場自己排位，逐個月起好。", "收地同填海：加建地有樓、路或者電線，政府會收地兼賠償，上新聞同討論區；畫落海就填海，每格 $500。鐵路、碼頭、隧道、橋、海濱長廊同避風塘收唔到，要揀第二個位。", "地拉得大，客運大樓起大型（3 個閘口）；地細就起細型（2 個閘口）；擺唔落會自動加長跑道，最長 36 格。", "舊存檔嘅機場原封不動轉過嚟，已經起好嘅跑道、客運大樓同航線照舊。"]},
     {"version": "v6.7.2", "date": "2026-12-23", "dateLabel": "2026年12月23日", "title": "市區重建", "items": ["向東北、西北行嘅的士（紅的、綠的、藍的）同 Odyssey 唔再細過其他車：發佈版打包唔再縮細車輛圖，每個方向都同原圖一樣大，夜晚車頭燈、車尾燈都返返去車身上。"]},
     {"version": "v6.7.1", "date": "2026-12-23", "dateLabel": "2026年12月23日", "title": "市區重建", "items": ["夜繽週同年宵放大到街道比例：車仔、小販、排隊客、檯凳、燈串、年宵帳篷同行花市嘅市民，同街上嘅人、街燈、交通燈一樣大小（大約大 1.63 倍）；間距跟住放大，所以檔口大咗、少咗，唔會疊埋。", "1×1 嘅夜繽週中間擺一張檯；頭頂燈串跨過兩格之間嘅接縫掛（2×2 或以上先有）。", "年宵收入照舊：每個大咗嘅檔當返佢佔地嘅細檔計，花市收入同之前差唔多。", "股市：庫房超過 $500,000（原本 $10,000,000）就可以投資；買入令庫房跌穿門檻，手上嘅股票照樣可以沽出，面板會顯示持倉，等庫房回升先可以再買。"]},
@@ -747,6 +748,7 @@ const SITE_CHANGELOG = {
 // title/items text.
 const SITE_CHANGELOG_TRANSLATIONS = {
   "zh-TW": {
+    "v6.8.1": {"title": "衝上雲霄 III", "items": ["地鐵也能挑車了：路線卡點「加列車…」開啟車款清單，和買輕鐵一樣有縮圖；選中的放大顯示，點圖片轉方向看，列出啟用年份、價格、載客量、保養費與已有列數。", "十二款列車，從 1979 年到 2022 年，各有載客量、價格與保養費：M-Train、黃頭（東鐵線）、M-Train（新版）、東涌線列車、機場快線、SP1900、K-Train、迪士尼線列車、C-Train、S-Train、R-Train、Q-Train。機場快線有座位與行李架，載客最少；R-Train 與 S-Train 載客最多；Q-Train 保養費最低。", "每列車有自己的車款，一條路線可以混合不同車款行駛；路線卡與列車追蹤都會顯示車款。舊存檔的列車沿用路線原本的車款（M-Train 或黃頭），數值和以前一樣。以前叫「K-Train（黃頭）」的車改名「黃頭（東鐵線）」，因為 K-Train 是 2002 年將軍澳線的那款。", "機場快線是新做的 3D 模型。每款車都接得起來，車頭與中間車廂排成一直線，和軌道平行；夜間車窗燈、頭燈與尾燈位置正確。城市用到哪款才載入哪款的圖。"]},
     "v6.8.0": {"title": "衝上雲霄 III", "items": ["機場規劃：選擇機場區工具（或在機場點「擴建機場」）會先彈出規劃視窗，選擇幾條跑道（1–3 條）與幾座航廈，立即看到需要多大的土地、工程費與每條航線每天幾班；之後再拖曳土地，土地不夠會自動補足。", "擴建不再限制方向：新跑道可加在機場兩條長邊任何一邊，跑道尾端兩頭都能拉長以加建航廈；機場會自己安排位置，逐月完工。", "徵收土地與填海：擴建用地上有建築、道路或電線，政府會徵收並補償，登上新聞與討論區；劃到海上就填海，每格 $500。鐵路、碼頭、隧道、橋梁、海濱長廊與避風塘無法徵收，需要另選位置。", "土地拉得大，航廈蓋成大型（3 個登機門）；土地小就蓋小型（2 個登機門）；放不下會自動延長跑道，最長 36 格。", "舊存檔的機場原封不動轉換過來，已完工的跑道、航廈與航線照舊。"]},
     "v6.7.2": {"title": "都市更新", "items": ["往東北、西北行駛的計程車（紅色、綠色、藍色）與 Odyssey 不再比其他車小：發布版打包不再縮小車輛圖，每個方向都和原圖一樣大，夜間車頭燈、車尾燈也回到車身上。"]},
     "v6.7.1": {"title": "都市更新", "items": ["夜繽週與年宵放大到街道比例：攤車、小販、排隊顧客、桌椅、燈串、年宵帳篷與逛花市的市民，和街上的行人、路燈、紅綠燈一樣大小（約放大 1.63 倍）；間距跟著放大，所以攤位變大、變少，不會重疊。", "1×1 的夜繽週中間擺一張桌子；頭頂燈串跨過兩格之間的接縫掛（2×2 以上才有）。", "年宵收入不變：每個變大的攤位按它占地的小攤位數計算，花市收入和之前差不多。", "股市：市庫超過 $500,000（原本 $10,000,000）就能投資；買進後市庫跌破門檻，手上的股票照樣可以賣出，面板會顯示持股，等市庫回升才能再買。"]},
@@ -1177,6 +1179,7 @@ const SITE_CHANGELOG_TRANSLATIONS = {
     ] },
   },
   en: {
+    "v6.8.1": {"title": "Triumph in the Skies III", "items": ["Metro trains by design: \"Add train…\" on a line's card opens a list with a picture of every design, as for the light rail; the one you pick shows large (click it to turn it round) with its year, price, capacity, upkeep and how many you run.", "Twelve designs from 1979 to 2022, each with its own capacity, price and upkeep: the M-Train, the Yellow-head (East Rail), the refurbished M-Train, the Tung Chung line train, the Airport Express, the SP1900, the K-Train, the Disneyland Resort line train, the C-Train, the S-Train, the R-Train and the Q-Train. The Airport Express, with its seats and luggage racks, carries fewest; the R-Train and S-Train carry most; the Q-Train is cheapest to keep.", "Each train keeps its own design, so one line can run several; the line card and the train tracker show it. A saved city's trains take the design their line had (M-Train or Yellow-head), with the same figures as before. The old \"K-Train (yellow head)\" is now the Yellow-head (East Rail): the K-Train is the 2002 Tseung Kwan O line train.", "The Airport Express is a new 3D model. Every design couples up, its cab cars in one straight line with the middle cars and parallel to the track, and its window, head and tail lights sit right at night. Only the designs a city runs are loaded."]},
     "v6.8.0": {"title": "Triumph in the Skies III", "items": ["Airport planning: the airport zone tool (or Expand airport on the airport itself) opens a planning window first. Pick 1 to 3 runways and the number of terminals and see the land, the cost and each route's daily flights at once; then drag the land, made up to size if it is too small.", "Expansion in any direction: a new runway goes on either long side of the airport, and the runways can be dragged longer at either end for more terminals. The airport lays itself out and builds a phase a month.", "Land resumption and reclamation: buildings, roads and power lines on the new land are resumed with compensation, in the news and on the forum; land drawn over the sea is reclaimed at $500 a tile. Railways, piers, tunnels, bridges, the promenade and typhoon shelters cannot be taken - pick another spot.", "Bigger land, bigger terminals: large terminals (3 gates) where the land is deep or wide enough, small ones (2 gates) elsewhere; the runways lengthen by themselves, up to 36 tiles, until the terminals fit.", "Airports in older saves carry over as they stand: their runways, terminals and routes are kept."]},
     "v6.7.2": {"title": "Urban Renewal", "items": ["Taxis heading north-east or north-west (red, green and blue) and the Odyssey are no longer smaller than the rest of the traffic: the release art no longer shrinks vehicle pictures, so every direction is drawn at its full size, and the head and tail lamps sit on the body again at night."]},
     "v6.7.1": {"title": "Urban Renewal", "items": ["The Night Bloom Weekends market and the Lunar New Year fair stand at the street's scale: carts, hawkers, queues, tables, string lights, fair booths and the people browsing them are the size of the people, lamps and traffic lights beside them (about 1.63 times larger), the gaps between them scaled too, so a lot holds fewer, bigger stalls and none overlap.", "A 1x1 night market keeps one table in its middle; the overhead string lights hang across the joints between tiles (2x2 lots and up).", "The fair's income stays about the same: each bigger booth is let as the smaller stalls its ground used to hold.", "Stock trading: the city can invest once the treasury passes $500,000 (was $10,000,000). A buy that takes the treasury under that no longer locks the shares: the holdings stay on the panel to sell, and buying opens again when the treasury is back over it."]},
@@ -1607,6 +1610,7 @@ const SITE_CHANGELOG_TRANSLATIONS = {
     ] },
   },
   ja: {
+    "v6.8.1": {"title": "衝上雲霄 III", "items": ["地下鉄も車種を選べるように：路線カードの「列車を追加…」で各車種の縮小画像付き一覧が開きます。軽鉄と同じく、選んだ車種は大きく表示（クリックで向きを変更）、年式・価格・定員・保守費・保有編成数を表示します。", "1979年から2022年までの全12車種、定員・価格・保守費はそれぞれ異なります：M-Train、黄色い先頭（東鉄線）、M-Train（更新車）、東涌線の車両、エアポート・エクスプレス、SP1900、K-Train、ディズニーランド・リゾート線の車両、C-Train、S-Train、R-Train、Q-Train。座席と荷物棚のあるエアポート・エクスプレスは定員が最少、R-TrainとS-Trainが最多、Q-Trainは保守費が最安です。", "列車ごとに車種を持つので、1つの路線に複数の車種を走らせられます。路線カードと列車トラッカーにも車種を表示。保存済みの街の列車は路線の元の車種（M-Train または黄色い先頭）になり、性能は以前と同じです。旧「K-Train（黄色い先頭）」は「黄色い先頭（東鉄線）」に改名しました（K-Train は2002年の將軍澳線の車両です）。", "エアポート・エクスプレスは新しく作った3Dモデル。どの車種も連結でき、先頭車と中間車が線路と平行に一直線に並び、夜は窓明かり・ヘッドライト・テールランプが正しい位置に。街で使う車種の画像だけを読み込みます。"]},
     "v6.8.0": {"title": "衝上雲霄 III", "items": ["空港計画：空港エリアツール（または空港の「空港を拡張」）でまず計画ウィンドウが開きます。滑走路（1〜3本）とターミナルの数を選ぶと、必要な土地・工事費・各路線の1日の便数がすぐに分かり、そのあとで土地をドラッグします。土地が足りなければ自動で広げます。", "どの方向にも拡張：新しい滑走路は空港の長辺のどちら側にも追加でき、滑走路の両端を延ばしてターミナルを増やせます。空港は自分で配置を決め、1か月に1期ずつ完成します。", "土地収用と埋め立て：拡張用地の建物・道路・電線は政府が収用して補償し、ニュースと掲示板に載ります。海に描いた部分は1マス$500で埋め立て。鉄道・桟橋・トンネル・橋・海浜プロムナード・避風塘は収用できないので、別の場所を選びます。", "土地が大きければ大型ターミナル（ゲート3つ）、小さければ小型（ゲート2つ）。入りきらなければ滑走路が最長36マスまで自動で延びます。", "以前のセーブの空港はそのまま引き継がれ、完成済みの滑走路・ターミナル・路線も変わりません。"]},
     "v6.7.2": {"title": "市街地再開発", "items": ["北東・北西へ走るタクシー（赤・緑・青）とオデッセイが他の車より小さく表示されなくなりました：リリース版の画像処理で車両の画像を縮小しなくなり、どの向きも元の大きさで描かれ、夜のヘッドライトとテールランプも車体に戻りました。"]},
     "v6.7.1": {"title": "市街地再開発", "items": ["香城夜繽週の屋台と年宵の花市を街並みの縮尺に：屋台車、売り子、行列、テーブルと椅子、ストリングライト、年宵のテントと花市の人々が、通りの人・街灯・信号機と同じ大きさ（約1.63倍）になりました。間隔も一緒に広がるので、屋台は大きく数は少なくなり、重なりません。", "1×1の夜繽週は中央にテーブル1卓。頭上のストリングライトはマスの継ぎ目をまたいで張られます（2×2以上）。", "年宵の収入はほぼ従来どおり：大きくなった屋台は、その敷地に並んでいた小さな屋台の数として貸し出されます。", "株式：庫房が$500,000（従来$10,000,000）を超えると投資できます。買い付けで庫房が基準を下回っても保有株は売却でき、パネルに保有株が表示され、庫房が戻れば再び買い付けできます。"]},
@@ -2062,8 +2066,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城模擬器",
       title: "香城模擬器",
-      versionBadge: "v6.8.0 — 【衝上雲霄 III】",
-      versionDesc: "6.8.0【衝上雲霄 III】：機場先規劃後擴建——揀好跑道同客運大樓數目，再喺機場邊劃加建地，兩條長邊都加得跑道，跑道尾兩頭都拖得長。加建地有樓有路就收地賠償，畫落海就填海；地大起大型客運大樓，位唔夠自動加長跑道，機場逐個月自己起好。",
+      versionBadge: "v6.8.1 — 【衝上雲霄 III】",
+      versionDesc: "6.8.0【衝上雲霄 III】：機場先規劃後擴建——揀好跑道同客運大樓數目，再喺機場邊劃加建地，兩條長邊都加得跑道，跑道尾兩頭都拖得長。加建地有樓有路就收地賠償，畫落海就填海；地大起大型客運大樓，位唔夠自動加長跑道，機場逐個月自己起好。 6.8.1 地鐵可以揀車款：十二款列車，包括新做嘅機場快綫。",
       lede: "一款向 SimCity 2000 致敬、以香港城市生活為靈感嘅城市建設遊戲。起街道、規劃社區、經營自己嘅香城巴士公司、處理議會同天氣，再睇住一座有性格嘅香城慢慢成長。",
       freeLabel: "完全免費 · 瀏覽器 + macOS + Windows · 本機存檔",
       downloadBtn: "【免費下載】",
@@ -2176,8 +2180,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城模擬器",
       title: "香城模擬器",
-      versionBadge: "v6.8.0 — 【衝上雲霄 III】",
-      versionDesc: "6.8.0【衝上雲霄 III】：機場先規劃後擴建——選好跑道與航廈數量，再在機場旁劃出擴建用地，兩條長邊都能加跑道，跑道尾端兩頭都能拉長。擴建用地上有建築或道路就徵收並補償，劃到海上就填海；土地大就蓋大型航廈，空間不夠自動延長跑道，機場逐月自己完工。",
+      versionBadge: "v6.8.1 — 【衝上雲霄 III】",
+      versionDesc: "6.8.0【衝上雲霄 III】：機場先規劃後擴建——選好跑道與航廈數量，再在機場旁劃出擴建用地，兩條長邊都能加跑道，跑道尾端兩頭都能拉長。擴建用地上有建築或道路就徵收並補償，劃到海上就填海；土地大就蓋大型航廈，空間不夠自動延長跑道，機場逐月自己完工。 6.8.1 地鐵可以挑車款：十二款列車，包括新做的機場快線。",
       lede: "一款向 SimCity 2000 致敬、以香港城市生活為靈感的城市建設遊戲。興建街道、規劃社區、經營自己的香城公車公司、處理議會與天氣，看著一座有個性的香城慢慢成長。",
       freeLabel: "完全免費 · 瀏覽器 + macOS + Windows · 本機存檔",
       downloadBtn: "【免費下載】",
@@ -2290,8 +2294,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "Heung Shing Simulator",
       title: "Heung Shing Simulator",
-      versionBadge: "v6.8.0 — 【Triumph in the Skies III】",
-      versionDesc: "6.8.0 【Triumph in the Skies III】: plan the airport, then let it grow - choose its runways and terminals, then mark new land beside it: a runway on either long side, longer runways at either end. Buildings and roads on the land are resumed with compensation and the sea is reclaimed; big land gets large terminals, the runways lengthen when they must, and the airport builds itself a phase a month.",
+      versionBadge: "v6.8.1 — 【Triumph in the Skies III】",
+      versionDesc: "6.8.0 【Triumph in the Skies III】: plan the airport, then let it grow - choose its runways and terminals, then mark new land beside it: a runway on either long side, longer runways at either end. Buildings and roads on the land are resumed with compensation and the sea is reclaimed; big land gets large terminals, the runways lengthen when they must, and the airport builds itself a phase a month. 6.8.1 lets the metro buy its trains by design: twelve of them, among them a new Airport Express.",
       lede: "A city-building game inspired by Hong Kong life and made in tribute to SimCity 2000. Build streets, shape neighbourhoods, run your own Heung Shing Bus Company, navigate council politics and weather, then watch a city with real personality grow.",
       freeLabel: "Completely free · Browser + macOS + Windows · Local saves",
       downloadBtn: "【Free Download】",
@@ -2405,8 +2409,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城シミュレーター",
       title: "香城シミュレーター",
-      versionBadge: "v6.8.0 — 【衝上雲霄 III】",
-      versionDesc: "6.8.0【衝上雲霄 III】：空港はまず計画、あとは自動で拡張——滑走路とターミナルの数を決め、空港の隣に拡張用地を描くだけ。長辺のどちら側にも滑走路を追加でき、滑走路の両端も延ばせます。用地の建物や道路は収用・補償、海は埋め立て。広い土地には大型ターミナル、足りなければ滑走路が自動で延び、空港は毎月1期ずつ完成します。",
+      versionBadge: "v6.8.1 — 【衝上雲霄 III】",
+      versionDesc: "6.8.0【衝上雲霄 III】：空港はまず計画、あとは自動で拡張——滑走路とターミナルの数を決め、空港の隣に拡張用地を描くだけ。長辺のどちら側にも滑走路を追加でき、滑走路の両端も延ばせます。用地の建物や道路は収用・補償、海は埋め立て。広い土地には大型ターミナル、足りなければ滑走路が自動で延び、空港は毎月1期ずつ完成します。6.8.1 では地下鉄の車種を選べるように：新しいエアポート・エクスプレスを含む全12車種。",
       lede: "香港の都市生活から着想を得た、SimCity 2000へのオマージュとなる都市建設ゲーム。道路を築き、地区を計画し、自分だけの香城バス会社を経営し、議会や天候に向き合いながら、個性ある香城の成長を見守ります。",
       freeLabel: "完全無料 · ブラウザー + macOS + Windows · ローカルセーブ",
       downloadBtn: "【無料ダウンロード】",

@@ -1,3 +1,28 @@
+# Heung Shing Simulator v6.8.1 — 【衝上雲霄 III】
+
+- 廣東話／台灣中文：【衝上雲霄 III】
+- English: 【Triumph in the Skies III】
+- 日本語：【衝上雲霄 III】
+
+## 地鐵車款：好似輕鐵咁揀車
+
+- **地鐵都有得揀車：路綫卡撳「加列車…」打開車款清單，同買輕鐵一樣有縮圖；揀咗嗰款放大，撳圖轉方向睇，列出投入服務年份、價錢、載客量、保養同已有幾多列。**
+- 十二款列車，由 1979 年到 2022 年，各有載客量、價錢同保養：M-Train、黃頭（東鐵綫）、M-Train（新版）、東涌綫列車、機場快綫、SP1900、K-Train、迪士尼綫列車、C-Train、S-Train、R-Train、Q-Train。機場快綫有座位同行李架，載客最少；R-Train 同 S-Train 載客最多；Q-Train 保養最平。
+- 每列車有自己嘅車款，一條綫可以混住唔同車款行；路綫卡同列車追蹤都顯示車款。舊存檔嘅列車跟返條綫原本嘅車款（M-Train 或者黃頭），數字同以前一樣。以前叫「K-Train（黃頭）」嘅車改叫「黃頭（東鐵綫）」，因為 K-Train 係 2002 年將軍澳綫嗰款。
+- 機場快綫係新做嘅 3D 模型。每款車都接得埋，車頭卡同中間卡排成一直綫，同路軌平行；夜晚車窗燈、頭燈同尾燈喺啱嘅位。城市用緊邊款先載入邊款嘅圖。
+
+**台灣中文：** 地鐵也能挑車了：路線卡點「加列車…」開啟車款清單，和買輕鐵一樣有縮圖；選中的放大顯示，點圖片轉方向看，列出啟用年份、價格、載客量、保養費與已有列數。十二款列車，從 1979 年到 2022 年，各有載客量、價格與保養費：M-Train、黃頭（東鐵線）、M-Train（新版）、東涌線列車、機場快線、SP1900、K-Train、迪士尼線列車、C-Train、S-Train、R-Train、Q-Train。機場快線有座位與行李架，載客最少；R-Train 與 S-Train 載客最多；Q-Train 保養費最低。每列車有自己的車款，一條路線可以混合不同車款行駛；路線卡與列車追蹤都會顯示車款。舊存檔的列車沿用路線原本的車款（M-Train 或黃頭），數值和以前一樣。以前叫「K-Train（黃頭）」的車改名「黃頭（東鐵線）」，因為 K-Train 是 2002 年將軍澳線的那款。機場快線是新做的 3D 模型。每款車都接得起來，車頭與中間車廂排成一直線，和軌道平行；夜間車窗燈、頭燈與尾燈位置正確。城市用到哪款才載入哪款的圖。
+
+**English:** Metro trains by design: "Add train…" on a line's card opens a list with a picture of every design, as for the light rail; the one you pick shows large (click it to turn it round) with its year, price, capacity, upkeep and how many you run. Twelve designs from 1979 to 2022, each with its own capacity, price and upkeep: the M-Train, the Yellow-head (East Rail), the refurbished M-Train, the Tung Chung line train, the Airport Express, the SP1900, the K-Train, the Disneyland Resort line train, the C-Train, the S-Train, the R-Train and the Q-Train. The Airport Express, with its seats and luggage racks, carries fewest; the R-Train and S-Train carry most; the Q-Train is cheapest to keep. Each train keeps its own design, so one line can run several; the line card and the train tracker show it. A saved city's trains take the design their line had (M-Train or Yellow-head), with the same figures as before. The old "K-Train (yellow head)" is now the Yellow-head (East Rail): the K-Train is the 2002 Tseung Kwan O line train. The Airport Express is a new 3D model. Every design couples up, its cab cars in one straight line with the middle cars and parallel to the track, and its window, head and tail lights sit right at night. Only the designs a city runs are loaded.
+
+**日本語:** 地下鉄も車種を選べるように：路線カードの「列車を追加…」で各車種の縮小画像付き一覧が開きます。軽鉄と同じく、選んだ車種は大きく表示（クリックで向きを変更）、年式・価格・定員・保守費・保有編成数を表示します。1979年から2022年までの全12車種、定員・価格・保守費はそれぞれ異なります：M-Train、黄色い先頭（東鉄線）、M-Train（更新車）、東涌線の車両、エアポート・エクスプレス、SP1900、K-Train、ディズニーランド・リゾート線の車両、C-Train、S-Train、R-Train、Q-Train。座席と荷物棚のあるエアポート・エクスプレスは定員が最少、R-TrainとS-Trainが最多、Q-Trainは保守費が最安です。列車ごとに車種を持つので、1つの路線に複数の車種を走らせられます。路線カードと列車トラッカーにも車種を表示。保存済みの街の列車は路線の元の車種（M-Train または黄色い先頭）になり、性能は以前と同じです。旧「K-Train（黄色い先頭）」は「黄色い先頭（東鉄線）」に改名しました（K-Train は2002年の將軍澳線の車両です）。エアポート・エクスプレスは新しく作った3Dモデル。どの車種も連結でき、先頭車と中間車が線路と平行に一直線に並び、夜は窓明かり・ヘッドライト・テールランプが正しい位置に。街で使う車種の画像だけを読み込みます。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.8.0 — 【衝上雲霄 III】
 
 - 廣東話／台灣中文：【衝上雲霄 III】

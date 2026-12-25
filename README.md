@@ -1,6 +1,6 @@
-# 香城模擬器 (Heung Shing Simulator) v6.8.0 — 【衝上雲霄 III】
+# 香城模擬器 (Heung Shing Simulator) v6.8.1 — 【衝上雲霄 III】
 
-香城模擬器 (Heung Shing Simulator) v6.8.0 — 【衝上雲霄 III】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
+香城模擬器 (Heung Shing Simulator) v6.8.1 — 【衝上雲霄 III】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
 
 Website and downloads: https://nortonyuen-oss.github.io/heung_shing_simulator/
 
@@ -9,6 +9,10 @@ Read public posts and replies on the website; sign in to GitHub to confirm a new
 post or reply. Website messages are tracked with the `website-feedback` issue label.
 
 ![The Heung Shing skyline at night, zoomed out: dense lights, the airport and the harbour](docs/assets/gameplay/nightSkyline.webp)
+
+## New in v6.8.1 — 【衝上雲霄 III】 / 【Triumph in the Skies III】
+
+Metro trains are bought by design, from a list with a picture of each, as for the light rail: twelve designs from 1979 to 2022 - the M-Train, the Yellow-head (East Rail), the refurbished M-Train, the Tung Chung line train, a new 3D Airport Express, the SP1900, the K-Train, the Disneyland Resort line train, the C-Train, the S-Train, the R-Train and the Q-Train - each with its own price, capacity and upkeep. Each train keeps its own design, so a line can run several, and a saved city's trains keep the design their line had.
 
 ## New in v6.8.0 — 【衝上雲霄 III】 / 【Triumph in the Skies III】
 

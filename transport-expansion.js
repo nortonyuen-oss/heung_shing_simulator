@@ -207,17 +207,18 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
     decks: 2,
     axles: 3,
   }),
+  // the Dennis Condor (DA), China Motor Bus's first air-conditioned double-decker, drawn from the 3D model
+  // (bus-models-draft/dennis-condor-da): it took the place of the two hand-drawn liveries, out of proportion
   cmb_aircon_cream: Object.freeze({
     id: 'cmb_aircon_cream',
-    skin: 'bus_cmb_aircon_cream_a',
-    skins: Object.freeze(['bus_cmb_aircon_cream_a', 'bus_cmb_aircon_cream_b']),
+    skin: 'bus_cmb_dennis_condor',
     capacity: 75,
     speedFactor: 1.0,
     purchasePrice: 270,
     monthlyRidershipCap: 4500,
     monthlyUpkeep: 3.5,
     tileRunningCost: 0.00011,
-    lengthMetres: 12,
+    lengthMetres: 11.3,
     decks: 2,
     axles: 3,
   }),

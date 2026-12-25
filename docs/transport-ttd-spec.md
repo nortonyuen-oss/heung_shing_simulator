@@ -425,7 +425,7 @@ own design (`getTransportRouteRidershipCapPerBus`). Labels now name the design (
 | `cmb_classic_double_decker` (中巴舊款, 10 m) | bus_cmb_classic_a / _b | 60 | 0.85 | 150 | 3,600 | 4 | 0.00014 |
 | `kmb_cream_red_double_decker` (九巴紅白) | bus_kmb_triaxle | 80 | 0.95 | 250 | 4,800 | 4 | 0.00012 |
 | `cmb_aircon_white` (中巴空調白) | bus_cmb_aircon_white | 75 | 1.0 | 270 | 4,500 | 3.5 | 0.00011 |
-| `cmb_aircon_cream` (中巴空調米藍) | bus_cmb_aircon_cream_a / _b | 75 | 1.0 | 270 | 4,500 | 3.5 | 0.00011 |
+| `cmb_aircon_cream` (中巴空調米藍) | bus_cmb_dennis_condor (DA, 3D model) | 75 | 1.0 | 270 | 4,500 | 3.5 | 0.00011 |
 | `airport_express` (龍運機場巴士) | bus_lwb_airbus | 50 | 1.2 | 320 | 3,000 | 4 | 0.00013 |
 | `nwfb_modern_double_decker` (新巴新款) | bus_nwfb_modern | 85 | 1.05 | 320 | 5,100 | 3 | 0.0001 |
 

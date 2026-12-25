@@ -30,7 +30,7 @@ test('every design is drawn with registered four-view buses, named in all three 
 const COMPANY_ONLY = traffic.TRAFFIC_MODEL_REGISTRY.filter((model) => model.category === 'bus' && !['bus_kmb', 'bus_citybus'].includes(model.id));
 
 test('the new designs are the company\'s only: never picked for ambient traffic', () => {
-  assert.equal(COMPANY_ONLY.length, 12);
+  assert.equal(COMPANY_ONLY.length, 11);
   for (const model of COMPANY_ONLY) {
     assert.equal(model.weight, 0, model.id);
     assert.equal(model.scale, traffic.TRAFFIC_MODEL_BY_ID.get('bus_kmb').scale, model.id);

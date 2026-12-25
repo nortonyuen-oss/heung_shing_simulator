@@ -198,6 +198,13 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
     se: { headL: [15.54, 3.45], headR: [11.76, 5.34], tailL: [-11.8, -12.05, 0], tailR: [-18.51, -8.69], deckUpL: [10.54, -8.6, 0], deckUpR: [-12.04, -19.9, 0], deckLoL: [10.54, -1.3, 0], deckLoR: [-12.04, -12.59, 0] },
     sw: { headL: [-11.76, 5.34], headR: [-15.54, 3.45], tailL: [18.51, -8.69], tailR: [11.8, -12.05, 0], deckUpL: [-10.54, -8.6, 0], deckUpR: [12.04, -19.9, 0], deckLoL: [-10.54, -1.3, 0], deckLoR: [12.04, -12.59, 0] },
   },
+  // 中巴佳牌: projected from the 3D model by render_sprites.py, not calibrator-trimmed
+  bus_cmb_guy_arab: {
+    ne: { headL: [10.23, -11.55, 0], headR: [16.28, -8.53], tailL: [-17.81, 2.16], tailR: [-11.71, 5.21], deckUpL: [10.14, -19.32, 0], deckUpR: [-11.65, -8.43, 0], deckLoL: [10.14, -12.02, 0], deckLoR: [-11.65, -1.12, 0] },
+    nw: { headL: [-16.47, -8.53], headR: [-10.42, -11.55, 0], tailL: [11.52, 5.21], tailR: [17.62, 2.16], deckUpL: [-10.33, -19.32, 0], deckUpR: [11.46, -8.43, 0], deckLoL: [-10.33, -12.02, 0], deckLoR: [11.46, -1.12, 0] },
+    se: { headL: [16.28, 2.08], headR: [10.23, 5.1], tailL: [-11.71, -12.23, 0], tailR: [-17.81, -9.18], deckUpL: [10.14, -8.8, 0], deckUpR: [-11.65, -19.7, 0], deckLoL: [10.14, -1.5, 0], deckLoR: [-11.65, -12.39, 0] },
+    sw: { headL: [-10.42, 5.1], headR: [-16.47, 2.08], tailL: [17.62, -9.18], tailR: [11.52, -12.23, 0], deckUpL: [-10.33, -8.8, 0], deckUpR: [11.46, -19.7, 0], deckLoL: [-10.33, -1.5, 0], deckLoR: [11.46, -12.39, 0] },
+  },
   bus_kmb_triaxle: {
     ne: { headL: [12.66, -12.86, 0], headR: [20.72, -8.83], tailL: [-20.27, 2.84], tailR: [-13.36, 6.29], deckUpL: [16.96, -17.89, 0], deckUpR: [-8.07, -5.37, 0], deckLoL: [16.96, -11.74, 0], deckLoR: [-8.07, 0.77, 0] },
     nw: { headL: [-20.62, -9.31], headR: [-12.56, -13.34, 0], tailL: [13.46, 5.82], tailR: [20.37, 2.36], deckUpL: [-16.86, -18.37, 0], deckUpR: [8.17, -5.85, 0], deckLoL: [-16.86, -12.22, 0], deckLoR: [8.17, 0.29, 0] },
@@ -739,6 +746,12 @@ const TRAFFIC_MODEL_REGISTRY = Object.freeze([
   createTrafficModel({
     id: 'bus_cmb_dms', category: 'bus', folder: 'bus', baseName: 'cmbDms',
     scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.18, lengthTiles: 0.62, originY: 0.82,
+  }),
+  // 中巴佳牌 (2026-12-25): the front-engined Guy Arab V, China Motor Bus's LX class, rendered from the 3D
+  // model in bus-models-draft/guy-arab-lx (render_sprites.py) - 9.1 m long, its lamps projected
+  createTrafficModel({
+    id: 'bus_cmb_guy_arab', category: 'bus', folder: 'bus', baseName: 'cmbGuyArabLx',
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.18, lengthTiles: 0.6, originY: 0.82,
   }),
   createTrafficModel({
     id: 'bus_kmb_triaxle', category: 'bus', folder: 'bus', baseName: 'kmbTriaxle',

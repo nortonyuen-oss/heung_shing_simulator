@@ -166,6 +166,21 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
     decks: 2,
     axles: 2,
   }),
+  // 中巴佳牌: China Motor Bus's front-engined Guy Arab Vs (LX), the driver in a cab of his own beside the
+  // engine - more seats than the 倫敦寶, but the slowest double-decker on the road
+  cmb_guy_arab_double_decker: Object.freeze({
+    id: 'cmb_guy_arab_double_decker',
+    skin: 'bus_cmb_guy_arab',
+    capacity: 70,
+    speedFactor: 0.75,
+    purchasePrice: 130,
+    monthlyRidershipCap: 4200,
+    monthlyUpkeep: 4.4,
+    tileRunningCost: 0.00015,
+    lengthMetres: 9.1,
+    decks: 2,
+    axles: 2,
+  }),
   kmb_cream_red_double_decker: Object.freeze({
     id: 'kmb_cream_red_double_decker',
     skin: 'bus_kmb_triaxle',

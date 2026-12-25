@@ -1,0 +1,62 @@
+{
+ "base": "cmbGuyArabLx",
+ "originY": 0.82,
+ "scale": 0.18816,
+ "zStretch": 1.0859,
+ "orthoScale": 11.1603,
+ "views": {
+  "ne": {
+   "bbox": [
+    29,
+    78,
+    226,
+    256
+   ],
+   "widthPx": 197,
+   "shift": [
+    -4,
+    16
+   ]
+  },
+  "nw": {
+   "bbox": [
+    29,
+    78,
+    226,
+    256
+   ],
+   "widthPx": 197,
+   "shift": [
+    3,
+    16
+   ]
+  },
+  "se": {
+   "bbox": [
+    29,
+    76,
+    226,
+    256
+   ],
+   "widthPx": 197,
+   "shift": [
+    -4,
+    14
+   ]
+  },
+  "sw": {
+   "bbox": [
+    29,
+    76,
+    226,
+    256
+   ],
+   "widthPx": 197,
+   "shift": [
+    3,
+    14
+   ]
+  }
+ },
+ "lengthTiles": 0.6
+}

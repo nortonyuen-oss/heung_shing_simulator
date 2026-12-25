@@ -349,7 +349,7 @@ function previewTouchToolAction(scene, draft) {
     plan.cost = drag.cost || 0;
     plan.tiles = drag.site ? drag.newTiles.map(({ row: r, col: c }) => ({ row: r, col: c })) : [];
     plan.airportSummary = describeAirportEstateDrag(drag);
-    identity = drag.site ? [drag.site, (drag.blocked || []).length, getAirportEstate()?.level || 0] : [];
+    identity = drag.site ? [drag.site, (drag.blocked || []).length, getAirportEstate()?.revision || 0, JSON.stringify(getAirportEstateRequest())] : [];
   } else if (draft.tool === 'promenade') {
     const tiles = touchRectTiles(draft.start, draft.end);
     const singleExisting = draft.start.row === draft.end.row && draft.start.col === draft.end.col && isPromenadeTile(row, col);

@@ -825,6 +825,21 @@
       font-family: Arial, sans-serif;
     }
     .dialog-cancel-btn:hover { background: #e7e1cf; }
+    /* 機場規劃 (airport-estate.js openAirportEstatePlanDialog): runways and terminals before the land is dragged */
+    #airport-plan-dialog .airport-plan-box { max-width: 460px; width: 92vw; }
+    #airport-plan-dialog .dialog-body { display: grid; gap: 10px; line-height: 1.5; font-family: inherit; white-space: normal; }
+    .airport-plan-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-weight: 700; }
+    .airport-plan-choices { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+    .airport-plan-choice, .airport-plan-stepper button {
+      min-width: 44px; min-height: 32px; padding: 3px 10px; font-size: 13px; font-weight: 700; color: #1e2427;
+      background: #ece7d4; border: 2px solid #6f6b60; border-radius: 4px; cursor: pointer;
+    }
+    .airport-plan-choice.is-active { color: #fff; background: #1a6f5a; border-color: #105746; }
+    .airport-plan-choice:disabled, .airport-plan-stepper button:disabled { opacity: 0.45; cursor: default; }
+    .airport-plan-stepper { display: inline-flex; align-items: center; gap: 10px; }
+    .airport-plan-stepper b { min-width: 7em; text-align: center; }
+    .airport-plan-summary { padding: 8px 10px; background: #f1f4f8; border: 1px solid #c3ccd7; border-radius: 4px; font-size: 13px; }
+    .airport-plan-notes { margin: 0; padding-left: 20px; font-size: 12px; color: #4a5058; }
     .dialog-text-input {
       width: 100%;
       box-sizing: border-box;
@@ -7886,7 +7901,7 @@ Airport           Council project: population 80,000, income $12,000, surplus $2
         <button class="tool-row" type="button" data-tool="airport" hidden><span class="tool-row-icon">✈️</span><span class="tool-row-text" data-i18n="toolRow.airport">Airport</span><span class="tool-row-cost">$150000</span></button>
         <button class="tool-row" type="button" data-tool="airport-terminal" hidden><span class="tool-row-icon">🛄</span><span class="tool-row-main"><span class="tool-row-text" data-i18n="toolRow.airportTerminal">Airport Terminal B</span><span class="tool-row-desc" data-i18n="toolRow.airportTerminalDesc">Beside the airport: more gates, and each terminal lifts every route's daily flights by 2</span></span><span class="tool-row-cost">$60000</span></button>
         <button class="tool-row" type="button" data-tool="airport-runway" hidden><span class="tool-row-icon">🛫</span><span class="tool-row-main"><span class="tool-row-text" data-i18n="toolRow.airportRunway">Second Runway</span><span class="tool-row-desc" data-i18n="toolRow.airportRunwayDesc">Beside the airport runway: two sections end to end, each lifts every route's daily flights by 2</span></span><span class="tool-row-cost">$45000</span></button>
-        <button class="tool-row" type="button" data-tool="airfield-estate" hidden><span class="tool-row-icon">🛫</span><span class="tool-row-main"><span class="tool-row-text" data-i18n="toolRow.airfieldEstate">Airport zone</span><span class="tool-row-desc" data-i18n="toolRow.airfieldEstateDesc">Drag the airport out like a zone: runways along its long side; 20 deep for two runways, 32 for three; longer for more terminals</span></span><span class="tool-row-cost">$150000+</span></button>
+        <button class="tool-row" type="button" data-tool="airfield-estate" hidden><span class="tool-row-icon">🛫</span><span class="tool-row-main"><span class="tool-row-text" data-i18n="toolRow.airfieldEstate">Airport zone</span><span class="tool-row-desc" data-i18n="toolRow.airfieldEstateDesc">Say how many runways and terminals first, then drag the land: a new airport, or more land beside one (buildings resumed, the sea reclaimed)</span></span><span class="tool-row-cost">$150000+</span></button>
         <button class="tool-row" type="button" data-tool="airfield-runway" hidden><span class="tool-row-icon">🛬</span><span class="tool-row-main"><span class="tool-row-text" data-i18n="toolRow.airfieldRunway">Runway tile</span><span class="tool-row-desc" data-i18n="toolRow.airfieldRunwayDesc">Modular airfield: joins straight, turns, T and cross by itself</span></span><span class="tool-row-cost">$650 a tile</span></button>
         <button class="tool-row" type="button" data-tool="airfield-taxiway" hidden><span class="tool-row-icon">🟨</span><span class="tool-row-main"><span class="tool-row-text" data-i18n="toolRow.airfieldTaxiway">Taxiway tile</span><span class="tool-row-desc" data-i18n="toolRow.airfieldTaxiwayDesc">Modular airfield: links runway and apron</span></span><span class="tool-row-cost">$280 a tile</span></button>
         <button class="tool-row" type="button" data-tool="airfield-apron" hidden><span class="tool-row-icon">⬜</span><span class="tool-row-main"><span class="tool-row-text" data-i18n="toolRow.airfieldApron">Apron tile</span><span class="tool-row-desc" data-i18n="toolRow.airfieldApronDesc">Modular airfield: aircraft parking slab</span></span><span class="tool-row-cost">$380 a tile</span></button>

@@ -394,6 +394,9 @@ function setupToolMenu() {
     updateToolCategoryState(menu, selectedTool);
     updateHouseToolUi();
     closeToolPopups();
+    // 機場區: what the airport is to have is said first, then its land dragged (airport-estate.js 機場規劃)
+    if (selectedTool === 'airfield-estate' && typeof openAirportEstatePlanDialog === 'function'
+      && !(typeof airportEstateDialogQuiet !== 'undefined' && airportEstateDialogQuiet)) openAirportEstatePlanDialog();
 
     // When switching away from inspect: clear the highlight and hide the tooltip.
     // When switching TO inspect: nothing to do — hover will show them naturally.

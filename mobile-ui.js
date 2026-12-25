@@ -74,7 +74,7 @@ function mobileInvalidateWorld() {
   mobileWorldMap = typeof mapData === 'undefined' ? null : mapData;
   mobileCancelBuild();
 }
-function mobileSelectTool(tool) {
+function mobileSelectTool(tool, options = {}) {
   if (!TOUCH_SUPPORTED_TOOLS.includes(tool) && !MOBILE_DIRECT_TAP_TOOLS.includes(tool)) return;
   // another tool puts a typhoon shelter's panel away (it would cover half the map)
   if (tool !== 'typhoon-shelter' && typeof closeTyphoonShelterPanel === 'function' && typeof typhoonShelterSelectedId !== 'undefined' && typhoonShelterSelectedId) closeTyphoonShelterPanel();
@@ -92,6 +92,8 @@ function mobileSelectTool(tool) {
   if (tool === 'inspect') return;
   if (MOBILE_DIRECT_TAP_TOOLS.includes(tool)) { mobileSyncRoutePicker(); return; }
   mobileBuildSession.begin(tool, getTouchToolOptions(tool), mobileOwner);
+  // 機場區: what the airport is to have is said first, then its land dragged (airport-estate.js 機場規劃)
+  if (tool === 'airfield-estate' && !options.quiet && typeof openAirportEstatePlanDialog === 'function') openAirportEstatePlanDialog();
 }
 
 // 地鐵綫／電車綫／渡輪航線: each tap commits straight to the desktop writer (metro.js/tram-

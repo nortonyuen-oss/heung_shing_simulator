@@ -238,6 +238,21 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
     decks: 2,
     axles: 3,
   }),
+  // 城巴奧林比安: Citybus's 12 m three-axle Leyland Olympians, Alexander RH bodies (bus-models-draft/leyland-olympian-ctb):
+  // a big, quick bus for a fair price
+  ctb_olympian_double_decker: Object.freeze({
+    id: 'ctb_olympian_double_decker',
+    skin: 'bus_ctb_olympian',
+    capacity: 80,
+    speedFactor: 1.0,
+    purchasePrice: 250,
+    monthlyRidershipCap: 4800,
+    monthlyUpkeep: 3.6,
+    tileRunningCost: 0.00011,
+    lengthMetres: 11.9,
+    decks: 2,
+    axles: 3,
+  }),
   // luggage racks for seats: fewer riders, the fastest double-decker
   airport_express: Object.freeze({
     id: 'airport_express',

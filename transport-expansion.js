@@ -253,6 +253,21 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
     decks: 2,
     axles: 3,
   }),
+  // 九巴奧林比安: KMB's 11 m three-axle Leyland Olympians, the same Alexander RH body in cream and red
+  // (bus-models-draft/leyland-olympian-ctb, --livery kmb): a little smaller than Citybus's and cheaper
+  kmb_olympian_double_decker: Object.freeze({
+    id: 'kmb_olympian_double_decker',
+    skin: 'bus_kmb_olympian',
+    capacity: 76,
+    speedFactor: 1.0,
+    purchasePrice: 235,
+    monthlyRidershipCap: 4560,
+    monthlyUpkeep: 3.4,
+    tileRunningCost: 0.0001,
+    lengthMetres: 11,
+    decks: 2,
+    axles: 3,
+  }),
   // luggage racks for seats: fewer riders, the fastest double-decker
   airport_express: Object.freeze({
     id: 'airport_express',

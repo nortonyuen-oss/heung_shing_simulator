@@ -1,0 +1,62 @@
+{
+ "base": "kmbLeylandOlympian",
+ "originY": 0.82,
+ "scale": 0.18816,
+ "zStretch": 1.0859,
+ "orthoScale": 11.1603,
+ "views": {
+  "ne": {
+   "bbox": [
+    14,
+    60,
+    242,
+    256
+   ],
+   "widthPx": 228,
+   "shift": [
+    -3,
+    7
+   ]
+  },
+  "nw": {
+   "bbox": [
+    14,
+    60,
+    242,
+    256
+   ],
+   "widthPx": 228,
+   "shift": [
+    3,
+    7
+   ]
+  },
+  "se": {
+   "bbox": [
+    14,
+    59,
+    242,
+    256
+   ],
+   "widthPx": 228,
+   "shift": [
+    -3,
+    6
+   ]
+  },
+  "sw": {
+   "bbox": [
+    14,
+    59,
+    242,
+    256
+   ],
+   "widthPx": 228,
+   "shift": [
+    3,
+    6
+   ]
+  }
+ },
+ "lengthTiles": 0.694
+}

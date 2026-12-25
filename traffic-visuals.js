@@ -230,6 +230,13 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
     se: { headL: [20.13, 3.69], headR: [15.18, 6.16], tailL: [-15.49, -15.35, 0], tailR: [-22.08, -12.05], deckUpL: [14.54, -8.77, 0], deckUpR: [-15.67, -23.87, 0], deckLoL: [14.54, -1.46, 0], deckLoR: [-15.67, -16.57, 0] },
     sw: { headL: [-15.18, 6.16], headR: [-20.13, 3.69], tailL: [22.08, -12.05], tailR: [15.49, -15.35, 0], deckUpL: [-14.54, -8.77, 0], deckUpR: [15.67, -23.87, 0], deckLoL: [-14.54, -1.46, 0], deckLoR: [15.67, -16.57, 0] },
   },
+  // 九巴奧林比安: projected from the model (bus-models-draft/leyland-olympian-ctb/out/sprites)
+  bus_kmb_olympian: {
+    ne: { headL: [15.06, -12.59, 0], headR: [17.5, -11.37], tailL: [-20.65, 2.64], tailR: [-14.18, 5.88], deckUpL: [13.17, -22.43, 0], deckUpR: [-14.3, -8.7, 0], deckLoL: [13.17, -15.13, 0], deckLoR: [-14.3, -1.39, 0] },
+    nw: { headL: [-17.5, -11.37], headR: [-15.06, -12.59, 0], tailL: [14.18, 5.88], tailR: [20.65, 2.64], deckUpL: [-13.17, -22.43, 0], deckUpR: [14.3, -8.7, 0], deckLoL: [-13.17, -15.13, 0], deckLoR: [14.3, -1.39, 0] },
+    se: { headL: [17.5, 4.07], headR: [15.06, 5.29], tailL: [-14.18, -14.39, 0], tailR: [-20.65, -11.16], deckUpL: [13.17, -8.89, 0], deckUpR: [-14.3, -22.62, 0], deckLoL: [13.17, -1.58, 0], deckLoR: [-14.3, -15.32, 0] },
+    sw: { headL: [-15.06, 5.29], headR: [-17.5, 4.07], tailL: [20.65, -11.16], tailR: [14.18, -14.39, 0], deckUpL: [-13.17, -8.89, 0], deckUpR: [14.3, -22.62, 0], deckLoL: [-13.17, -1.58, 0], deckLoR: [14.3, -15.32, 0] },
+  },
   bus_kmb_triaxle: {
     ne: { headL: [12.66, -12.86, 0], headR: [20.72, -8.83], tailL: [-20.27, 2.84], tailR: [-13.36, 6.29], deckUpL: [16.96, -17.89, 0], deckUpR: [-8.07, -5.37, 0], deckLoL: [16.96, -11.74, 0], deckLoR: [-8.07, 0.77, 0] },
     nw: { headL: [-20.62, -9.31], headR: [-12.56, -13.34, 0], tailL: [13.46, 5.82], tailR: [20.37, 2.36], deckUpL: [-16.86, -18.37, 0], deckUpR: [8.17, -5.85, 0], deckLoL: [-16.86, -12.22, 0], deckLoR: [8.17, 0.29, 0] },
@@ -776,6 +783,11 @@ const TRAFFIC_MODEL_REGISTRY = Object.freeze([
     // 城巴奧林比安, the company's only (bus-models-draft/leyland-olympian-ctb): 11.9 m
     id: 'bus_ctb_olympian', category: 'bus', folder: 'bus', baseName: 'ctbLeylandOlympian',
     scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.38, lengthTiles: 0.75, originY: 0.82,
+  }),
+  createTrafficModel({
+    // 九巴奧林比安, the company's only (bus-models-draft/leyland-olympian-ctb, --livery kmb): 11 m
+    id: 'bus_kmb_olympian', category: 'bus', folder: 'bus', baseName: 'kmbLeylandOlympian',
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.32, lengthTiles: 0.69, originY: 0.82,
   }),
   createTrafficModel({
     id: 'bus_kmb_triaxle', category: 'bus', folder: 'bus', baseName: 'kmbTriaxle',

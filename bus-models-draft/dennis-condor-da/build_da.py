@@ -315,7 +315,8 @@ def body_mesh(M, stage):
             continue
         if abs(f.normal.y) > 0.9 and any(a - 0.06 < c.x < b + 0.06 and z[0] < c.z < z[1] and (c.y > 0) == (sd > 0) for a, b, z, sd in bands):
             f.material_index = mi['rubber']
-        elif NWFB and c.z > S.Z_UPPER_BAND[1]:
+        elif NWFB and c.z > S.Z_UPPER_BAND[1] and f.normal.z < 0.93:
+            # the green round the roof's curved edge and the domes, the flat top white (Norton: 新巴綠色車頂唔係成塊綠色)
             f.material_index = mi['roof']
         elif c.z > Z_LIVERY or (NWFB and abs(f.normal.x) > 0.5):   # NWFB: the ends white all the way down
             f.material_index = mi['paint_upper']
@@ -355,8 +356,9 @@ def body_cuts(body, M, stage):
     """The ends' windows, the destination box and grille pressed in, the wheel arches cut out."""
     use = (lambda k: M['clay']) if stage == 'cuts' else (lambda k: M[k])
     fx, rx = S.FRONT_X, S.REAR_X
-    round_top_edge(body, fx, S.FRONT_DOME, 1, use('paint_upper'), S.FRONT_DOME_X)
-    round_top_edge(body, rx, S.REAR_DOME, -1, use('paint_upper'), S.REAR_DOME_X)
+    dome = use('roof' if NWFB else 'paint_upper')     # NWFB: the domes green with the roof's edge
+    round_top_edge(body, fx, S.FRONT_DOME, 1, dome, S.FRONT_DOME_X)
+    round_top_edge(body, rx, S.REAR_DOME, -1, dome, S.REAR_DOME_X)
     def slab(y0, y1, z0, z1, x, mat, name, depth=0.06):
         cut(body, (depth, y1 - y0, z1 - z0), (x, (y0 + y1) / 2, (z0 + z1) / 2), use(mat), name)
     front_cuts(body, use)

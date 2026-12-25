@@ -315,8 +315,8 @@ def body_mesh(M, stage):
             continue
         if not NWFB and abs(f.normal.y) > 0.9 and any(a - 0.06 < c.x < b + 0.06 and z[0] < c.z < z[1] and (c.y > 0) == (sd > 0) for a, b, z, sd in bands):
             f.material_index = mi['rubber']
-        elif NWFB and c.z > S.Z_UPPER_BAND[1] and f.normal.z < 0.93:
-            # the green round the roof's curved edge and the domes, the flat top white (Norton: 新巴綠色車頂唔係成塊綠色)
+        elif NWFB and c.z > S.Z_UPPER_BAND[1]:
+            # the roof green, its top too (DA11 from above; Norton: 點解白頂架？綠頂架wor), the ends white below the domes
             f.material_index = mi['roof']
         elif c.z > Z_LIVERY or (NWFB and abs(f.normal.x) > 0.5):   # NWFB: the ends white all the way down
             f.material_index = mi['paint_upper']

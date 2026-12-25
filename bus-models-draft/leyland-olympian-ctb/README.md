@@ -113,7 +113,11 @@ Norton 俾嘅九巴相：
 
 - 起模型：`python build_ol.py out/kmb --livery kmb`
 - 出 2D 圖：`python render_sprites.py --livery kmb`，寫入 `kmbLeylandOlympian{NE,NW,SE,SW}.png`。
-- 新款巴士「九巴奧林比安」（`kmb_olympian_double_decker`）：$235，76 位，速度 1.0，每月維修費 3.4。
+- 取代遊戲原有手繪嘅「九巴紅白雙層巴士」（`kmb_cream_red_double_decker`，九巴熱狗）：
+  - 車款 id 同數字（80 位、$250、速度 0.95）保持不變，舊存檔會直接換成新模型；
+  - 車長改做 11 米；
+  - 舊手繪圖 `kmbTriaxle*.png` 刪走咗；
+  - 說明改咗：舊說明寫「冷氣」，但係呢款係熱狗。
 
 ### 修正
 

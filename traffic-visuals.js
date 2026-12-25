@@ -237,12 +237,6 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
     se: { headL: [17.5, 4.07], headR: [15.06, 5.29], tailL: [-14.18, -14.39, 0], tailR: [-20.65, -11.16], deckUpL: [13.17, -8.89, 0], deckUpR: [-14.3, -22.62, 0], deckLoL: [13.17, -1.58, 0], deckLoR: [-14.3, -15.32, 0] },
     sw: { headL: [-15.06, 5.29], headR: [-17.5, 4.07], tailL: [20.65, -11.16], tailR: [14.18, -14.39, 0], deckUpL: [-13.17, -8.89, 0], deckUpR: [14.3, -22.62, 0], deckLoL: [-13.17, -1.58, 0], deckLoR: [14.3, -15.32, 0] },
   },
-  bus_kmb_triaxle: {
-    ne: { headL: [12.66, -12.86, 0], headR: [20.72, -8.83], tailL: [-20.27, 2.84], tailR: [-13.36, 6.29], deckUpL: [16.96, -17.89, 0], deckUpR: [-8.07, -5.37, 0], deckLoL: [16.96, -11.74, 0], deckLoR: [-8.07, 0.77, 0] },
-    nw: { headL: [-20.62, -9.31], headR: [-12.56, -13.34, 0], tailL: [13.46, 5.82], tailR: [20.37, 2.36], deckUpL: [-16.86, -18.37, 0], deckUpR: [8.17, -5.85, 0], deckLoL: [-16.86, -12.22, 0], deckLoR: [8.17, 0.29, 0] },
-    se: { headL: [19.16, 3.37], headR: [12.25, 6.82], tailL: [-13.77, -13.86, 0], tailR: [-21.83, -9.83], deckUpL: [-18.07, -18.12, 0], deckUpR: [6.96, -5.61, 0], deckLoL: [-18.07, -11.98, 0], deckLoR: [6.96, 0.53, 0] },
-    sw: { headL: [-12.45, 6.52], headR: [-19.36, 3.07], tailL: [21.63, -10.13], tailR: [13.57, -14.16, 0], deckUpL: [17.87, -18.43, 0], deckUpR: [-7.16, -5.91, 0], deckLoL: [17.87, -12.28, 0], deckLoR: [-7.16, 0.23, 0] },
-  },
   bus_lwb_airbus: {
     ne: { headL: [12.47, -13.71, 0], headR: [21.48, -9.2], tailL: [-20.46, 1.99], tailR: [-12.74, 5.85], deckUpL: [17.74, -18.25, 0], deckUpR: [-7.28, -5.74, 0], deckLoL: [17.74, -12.11, 0], deckLoR: [-7.28, 0.4, 0] },
     nw: { headL: [-21.21, -8.89], headR: [-12.2, -13.39, 0], tailL: [13.01, 6.17], tailR: [20.73, 2.31], deckUpL: [-17.47, -17.93, 0], deckUpR: [7.56, -5.42, 0], deckLoL: [-17.47, -11.79, 0], deckLoR: [7.56, 0.72, 0] },
@@ -785,13 +779,9 @@ const TRAFFIC_MODEL_REGISTRY = Object.freeze([
     scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.38, lengthTiles: 0.75, originY: 0.82,
   }),
   createTrafficModel({
-    // 九巴奧林比安, the company's only (bus-models-draft/leyland-olympian-ctb, --livery kmb): 11 m
+    // 九巴紅白 (kmb_cream_red_double_decker): the KMB Olympian from the 3D model (bus-models-draft/leyland-olympian-ctb, --livery kmb), 11 m
     id: 'bus_kmb_olympian', category: 'bus', folder: 'bus', baseName: 'kmbLeylandOlympian',
     scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.32, lengthTiles: 0.69, originY: 0.82,
-  }),
-  createTrafficModel({
-    id: 'bus_kmb_triaxle', category: 'bus', folder: 'bus', baseName: 'kmbTriaxle',
-    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.4, lengthTiles: 0.76, originY: 0.79,
   }),
   createTrafficModel({
     id: 'bus_lwb_airbus', category: 'bus', folder: 'bus', baseName: 'lwbAirbus',

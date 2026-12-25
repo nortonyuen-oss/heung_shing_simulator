@@ -181,16 +181,18 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
     decks: 2,
     axles: 2,
   }),
+  // KMB's 11 m three-axle Leyland Olympian, Alexander RH body, cream and red, no air-con (熱狗), drawn from the 3D
+  // model (bus-models-draft/leyland-olympian-ctb, --livery kmb) in place of the hand-drawn art
   kmb_cream_red_double_decker: Object.freeze({
     id: 'kmb_cream_red_double_decker',
-    skin: 'bus_kmb_triaxle',
+    skin: 'bus_kmb_olympian',
     capacity: 80,
     speedFactor: 0.95,
     purchasePrice: 250,
     monthlyRidershipCap: 4800,
     monthlyUpkeep: 4,
     tileRunningCost: 0.00012,
-    lengthMetres: 12,
+    lengthMetres: 11,
     decks: 2,
     axles: 3,
   }),
@@ -250,21 +252,6 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
     monthlyUpkeep: 3.6,
     tileRunningCost: 0.00011,
     lengthMetres: 11.9,
-    decks: 2,
-    axles: 3,
-  }),
-  // 九巴奧林比安: KMB's 11 m three-axle Leyland Olympians, the same Alexander RH body in cream and red
-  // (bus-models-draft/leyland-olympian-ctb, --livery kmb): a little smaller than Citybus's and cheaper
-  kmb_olympian_double_decker: Object.freeze({
-    id: 'kmb_olympian_double_decker',
-    skin: 'bus_kmb_olympian',
-    capacity: 76,
-    speedFactor: 1.0,
-    purchasePrice: 235,
-    monthlyRidershipCap: 4560,
-    monthlyUpkeep: 3.4,
-    tileRunningCost: 0.0001,
-    lengthMetres: 11,
     decks: 2,
     axles: 3,
   }),

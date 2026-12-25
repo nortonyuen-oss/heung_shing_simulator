@@ -1,0 +1,62 @@
+{
+ "base": "ctbTridentAlx500",
+ "originY": 0.82,
+ "scale": 0.18816,
+ "zStretch": 1.0859,
+ "orthoScale": 11.1603,
+ "views": {
+  "ne": {
+   "bbox": [
+    6,
+    50,
+    250,
+    256
+   ],
+   "widthPx": 244,
+   "shift": [
+    -3,
+    2
+   ]
+  },
+  "nw": {
+   "bbox": [
+    6,
+    50,
+    250,
+    256
+   ],
+   "widthPx": 244,
+   "shift": [
+    3,
+    2
+   ]
+  },
+  "se": {
+   "bbox": [
+    6,
+    50,
+    250,
+    256
+   ],
+   "widthPx": 244,
+   "shift": [
+    -3,
+    2
+   ]
+  },
+  "sw": {
+   "bbox": [
+    6,
+    50,
+    250,
+    256
+   ],
+   "widthPx": 244,
+   "shift": [
+    3,
+    2
+   ]
+  }
+ },
+ "lengthTiles": 0.743
+}

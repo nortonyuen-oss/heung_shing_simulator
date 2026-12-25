@@ -391,6 +391,13 @@ def body_cuts(body, M, stage):
         cut_with(body, rr_prism('Rear lower window', y0, y1, *S.REAR_LOWER_Z, 0.06, rx - 0.2, rx + 0.035, use('door'), tmp))
     for ax in S.AXLES:
         cut(body, (S.ARCH_RADIUS, S.WIDTH + 0.4), (ax, 0, S.WHEEL_RADIUS), use('wheelwell'), 'Wheel arch', rotation=(math.radians(90), 0, 0), shape='cyl')
+    # a stray point the window's rounding can throw far off (the ALX500's, by the centre exit, at z -85896): gone
+    bm = bmesh.new(); bm.from_mesh(body.data)
+    stray = [v for v in bm.verts if v.co.z < S.BODY_BOTTOM - 0.05 or v.co.z > S.HEIGHT + 0.02 or abs(v.co.y) > S.WIDTH / 2 + 0.05]
+    if stray:
+        print('stray points removed', len(stray), flush=True)
+        bmesh.ops.delete(bm, geom=stray, context='VERTS'); bm.to_mesh(body.data)
+    bm.free()
 
 
 # ── one wheel, copied ────────────────────────────────────────────────────────────────────────────────

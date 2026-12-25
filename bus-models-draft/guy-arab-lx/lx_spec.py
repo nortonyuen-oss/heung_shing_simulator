@@ -75,10 +75,10 @@ BONNET_TOP = 1.645         # the shelf the windscreen stands on (not at a window
 BONNET_ROUND = 0.08        # the bonnet's top front edge, rounded (LX271)
 CANOPY = 2.46              # the upper deck's underside over the cab and the bay
 CAB_SETBACK = 0.19         # the cab's and the bay's front panel, back from the bonnet's face (kept ahead of the d 0.20 pillar line: across it the boolean fails)
-# the nearside half: a panel in line with the windscreen with a big round-cornered opening, unglazed,
-# a bright rim round it; behind it the bay, to the saloon's glazed bulkhead
-BAY = dict(y=(0.06, 1.12), depth=0.36)
-BAY_OPENING = dict(y=(0.10, 1.06), z=(1.74, 2.40), r=0.09)
+# the nearside half: open, front and top, over the bonnet - the driver's cab stands apart beside it, the
+# feature of these buses (Norton: 係吉㗎) - back to the saloon's glazed bulkhead; only a slim pillar at the
+# corner holds up the upper deck
+BAY = dict(y=(0.06, 1.17), depth=0.36)
 # lower deck, offside (side photo): the cab's side window and the driver's door, two windows, a blank panel
 # where the stairs are, then four windows
 OFF_CAB = [bay(0.23, 0.82), bay(0.99, 1.52)]

@@ -59,6 +59,42 @@ const METRO = Object.freeze({
 const METRO_LINE_COLORS = Object.freeze(['#e2231a', '#0075c2', '#00a040', '#f38b00', '#7d499d', '#b5bd00', '#923011', '#5eb7e8']);
 const METRO_DIRS = Object.freeze({ n: [-1, 0], e: [0, 1], s: [1, 0], w: [0, -1] });
 
+// 地鐵車款 (Norton 2026-12-25: 可揀車款，參考現在輕鐵的選擇方式): each train its own design, picked from a
+// buying list (metro-ui.js) as the 輕鐵's are. The first two are the old M-Train and the 東鐵 黃頭 (the
+// line liveries a train had before: METRO's figures, so a city's trains cost and carry as they did);
+// the 機場快綫 is rendered in Blender (metro-train-art-ael.js), the rest are from Norton's sheets
+// (metro-train-art-hybrid.js). Older ones cheaper to buy, newer ones cheaper to run; the airport and
+// Disney trains carry fewer (seats and luggage room).
+const METRO_TRAIN_DESIGNS = Object.freeze([
+  Object.freeze({ id: 'm', year: 1979, capacity: METRO.trainCapacity, price: METRO.trainPrice, upkeep: METRO.trainMonthlyUpkeep }),
+  Object.freeze({ id: 'k', year: 1982, capacity: METRO.trainCapacity, price: METRO.trainPrice, upkeep: METRO.trainMonthlyUpkeep }),
+  Object.freeze({ id: 'mtrain', year: 1998, capacity: 1500, price: 5200, upkeep: 145 }),
+  Object.freeze({ id: 'tcl', year: 1998, capacity: 1550, price: 6000, upkeep: 140 }),
+  Object.freeze({ id: 'ael', year: 1998, capacity: 1100, price: 6500, upkeep: 140 }),
+  Object.freeze({ id: 'sp1900', year: 2001, capacity: 1600, price: 6000, upkeep: 135 }),
+  Object.freeze({ id: 'ktrain', year: 2002, capacity: 1550, price: 6000, upkeep: 135 }),
+  Object.freeze({ id: 'disney', year: 2005, capacity: 1200, price: 5500, upkeep: 140 }),
+  Object.freeze({ id: 'ctrain', year: 2011, capacity: 1550, price: 6500, upkeep: 125 }),
+  Object.freeze({ id: 'strain', year: 2016, capacity: 1650, price: 7000, upkeep: 120 }),
+  Object.freeze({ id: 'rtrain', year: 2021, capacity: 1650, price: 7500, upkeep: 115 }),
+  Object.freeze({ id: 'qtrain', year: 2022, capacity: 1600, price: 7500, upkeep: 110 }),
+]);
+
+// The design last bought: a new line's first train is one too.
+let metroLastDesignId = METRO_TRAIN_DESIGNS[0].id;
+
+function isMetroTrainDesign(id) {
+  return METRO_TRAIN_DESIGNS.some((d) => d.id === id);
+}
+
+function getMetroTrainDesign(id) {
+  return METRO_TRAIN_DESIGNS.find((d) => d.id === id) || METRO_TRAIN_DESIGNS[0];
+}
+
+function metroTrainDesignOf(v) {
+  return getMetroTrainDesign(v && v.design);
+}
+
 function metroT(key, fallback, vars = {}) {
   const fill = (text) => text.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
   if (typeof t !== 'function') return fill(fallback);
@@ -121,8 +157,6 @@ function normalizeMetroState(raw) {
       // `loopTunnel` the two stations the tunnel closing an underground one was dug between (paid once)
       ...(l.circular === true && !offMap ? { circular: true } : {}),
       ...(typeof l.loopTunnel === 'string' && /^[^>]{1,40}>[^>]{1,40}$/.test(l.loopTunnel) ? { loopTunnel: l.loopTunnel } : {}),
-      // its trains' livery (Norton, 2026-11-06): 'm' the urban lines' M-Train, 'k' the 東鐵 黃頭
-      livery: l.livery === 'k' ? 'k' : 'm',
       // its opening news (香城討論區) still to come - only a line drawn since that began; older ones
       // count as told, so a load does not fill the forum
       ...(l.newsPending === true ? { newsPending: true } : {}),
@@ -153,14 +187,20 @@ function normalizeMetroState(raw) {
       station.transferByLine[k] = Math.min(station.transferByLine[k], station.waitingByLine[k] || 0);
     });
   });
-  const trains =(Array.isArray(src.trains) ? src.trains : []).map((v) => {
+  // (a train from before the designs (2026-12-25) takes its line's livery: 'm' the M-Train, 'k' the 黃頭,
+  // 'ael' the 機場快綫)
+  const liveries = new Map((Array.isArray(src.lines) ? src.lines : []).map((l) => [String(l?.id), l?.livery]));
+  const trains = (Array.isArray(src.trains) ? src.trains : []).map((v) => {
     if (!v?.id || !lineIds.has(String(v.lineId))) return null;
+    const livery = liveries.get(String(v.lineId));
+    const design = isMetroTrainDesign(v.design) ? v.design : livery === 'k' || livery === 'ael' ? livery : 'm';
     return {
       id: String(v.id).slice(0, 40),
       lineId: String(v.lineId),
+      design,
       phase: ((num(v.phase) % 1) + 1) % 1,
-      aboard: Math.max(0, Math.min(METRO.trainCapacity, Math.floor(num(v.aboard)))),
-      purchasePrice: Math.max(0, num(v.purchasePrice, METRO.trainPrice)),
+      aboard: Math.max(0, Math.min(getMetroTrainDesign(design).capacity, Math.floor(num(v.aboard)))),
+      purchasePrice: Math.max(0, num(v.purchasePrice, getMetroTrainDesign(design).price)),
       ageMonths: Math.max(0, Math.floor(num(v.ageMonths))),
       tilesThisMonth: Math.max(0, num(v.tilesThisMonth)),
       monthToDateRevenue: Math.max(0, num(v.monthToDateRevenue)),
@@ -404,11 +444,11 @@ function getMetroOffMapSummary() {
     const schedule = getMetroLineSchedule(line, state);
     if (!schedule) return;
     const riders = Math.max(0, Number(line.history?.at(-1)?.offMapPassengers) || 0);
-    const trains = getMetroLineTrains(line, state).length;
+    const room = getMetroLineTrains(line, state).reduce((sum, v) => sum + metroTrainDesignOf(v).capacity, 0);
     summary.lines += 1;
     summary.riders += riders;
     // round trips in the nineteen running hours of a month's sky-day, a load each way
-    summary.capacity += Math.round(trains * METRO.trainCapacity * 2 * ((19 * 60) / schedule.cycle));
+    summary.capacity += Math.round(room * 2 * ((19 * 60) / schedule.cycle));
     summary.byDestination[line.offMap.destination] = (summary.byDestination[line.offMap.destination] || 0) + riders;
   });
   return summary;
@@ -704,7 +744,7 @@ function handleMetroLineClick(scene, row, col) {
   if (bought && station.surface) return say('metro.line.openedSurface', '「{line}」開咗（沿路軌），買咗一列列車。撳下一個站延長，或者再撳「{name}」完成。', { line: line.name, name: station.name }, 'success');
   return bought
     ? say('metro.line.opened', '「{line}」開咗（隧道 ${cost}），買咗一列列車。撳下一個站延長，或者再撳「{name}」完成。', { line: line.name, cost: tunnel.cost.toLocaleString(), name: station.name }, 'success')
-    : say('metro.line.openedNoTrain', '「{line}」開咗，但公司資金唔夠買列車（${price}）：喺運輸公司路線表加車。', { line: line.name, price: METRO.trainPrice.toLocaleString() }, 'warning');
+    : say('metro.line.openedNoTrain', '「{line}」開咗，但公司資金唔夠買列車（${price}）：喺運輸公司路線表加車。', { line: line.name, price: getMetroTrainDesign(metroLastDesignId).price.toLocaleString() }, 'warning');
 }
 
 // The line being drawn carries on off the map, through the edge tile picked, to the nearest
@@ -1016,14 +1056,14 @@ function metroArrivalsAt(schedule, t0, t1, phases) {
  * everyone does; then the station's queue for the way the train leaves boards, up to its room, and
  * pays the boarding fare - but not those changing from another line (`transferShare` of the queue),
  * whose journey goes on by the tile, as the MTR's does. Pure. `arrivingAhead` counts this station
- * and those after it the way the train came; `share` is the part of the queue going the way it leaves.
- * Returns { alighting, boarding, revenue }.
+ * and those after it the way the train came; `share` is the part of the queue going the way it leaves;
+ * `capacity` what the train holds (its design's). Returns { alighting, boarding, revenue }.
  */
-function metroCall({ aboard, waiting, rodeTiles, arrivingAhead, share, transferShare = 0 }) {
+function metroCall({ aboard, waiting, rodeTiles, arrivingAhead, share, transferShare = 0, capacity = METRO.trainCapacity }) {
   const riding = Math.max(0, Math.floor(aboard || 0));
   const revenueRide = riding * Math.max(0, rodeTiles || 0) * METRO.farePerTile;
   const alighting = arrivingAhead <= 1 ? riding : Math.round(riding / arrivingAhead);
-  const room = METRO.trainCapacity - (riding - alighting);
+  const room = capacity - (riding - alighting);
   const boarding = Math.max(0, Math.min(room, Math.floor(Math.max(0, waiting || 0) * Math.max(0, Math.min(1, share)))));
   const paying = boarding * (1 - Math.max(0, Math.min(1, transferShare || 0)));
   return { alighting, boarding, revenue: revenueRide + paying * METRO.fareBase };
@@ -1071,20 +1111,24 @@ function metroJoiningPhase(phases) {
 
 // ── The company's trains ──────────────────────────────────────────────────────
 
-function buyMetroTrain(lineId) {
+// A train of `designId` (the design last bought, if none) onto the line. { ok, train, design } or
+// { ok: false, code: 'line' | 'full' | 'funds', design }.
+function buyMetroTrain(lineId, designId = metroLastDesignId) {
+  const design = getMetroTrainDesign(designId);
   const state = getMetroState();
   const line = state.lines.find((l) => l.id === lineId);
-  if (!line) return { ok: false, code: 'line' };
+  if (!line) return { ok: false, code: 'line', design };
   const fleet = getMetroLineTrains(line, state);
-  if (fleet.length >= METRO.maxTrainsPerLine) return { ok: false, code: 'full' };
-  if (!spendMetroFunds(METRO.trainPrice)) return { ok: false, code: 'funds' };
+  if (fleet.length >= METRO.maxTrainsPerLine) return { ok: false, code: 'full', design };
+  if (!spendMetroFunds(design.price)) return { ok: false, code: 'funds', design };
   const train = {
-    id: `train-${state.nextTrainId++}`, lineId, phase: metroJoiningPhase(fleet.map((v) => v.phase)),
-    aboard: 0, purchasePrice: METRO.trainPrice, ageMonths: 0, tilesThisMonth: 0, monthToDateRevenue: 0, lastMonthRevenue: 0,
+    id: `train-${state.nextTrainId++}`, lineId, design: design.id, phase: metroJoiningPhase(fleet.map((v) => v.phase)),
+    aboard: 0, purchasePrice: design.price, ageMonths: 0, tilesThisMonth: 0, monthToDateRevenue: 0, lastMonthRevenue: 0,
   };
   state.trains.push(train);
+  metroLastDesignId = design.id;
   if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
-  return { ok: true, train };
+  return { ok: true, train, design };
 }
 
 function metroTrainResaleValue(v) {
@@ -1209,6 +1253,7 @@ function callMetroTrains(state, fromMinutes, toMinutes) {
       const call = metroCall({
         aboard: v.aboard, waiting, rodeTiles: previous.length, arrivingAhead,
         share: leavingAhead / Math.max(1, n - 1), transferShare: waiting > 0 ? transfers / waiting : 0,
+        capacity: metroTrainDesignOf(v).capacity,
       });
       v.aboard = v.aboard - call.alighting + call.boarding;
       const left = Math.max(0, waiting - call.boarding);
@@ -1271,7 +1316,7 @@ function settleMetroMonth(ended = null) {
   const out = { revenue: 0, passengers: 0, cost: 0, property: 0 };
   state.lines.forEach((line) => {
     const fleet = getMetroLineTrains(line, state);
-    const cost = fleet.reduce((sum, v) => sum + METRO.trainMonthlyUpkeep + v.tilesThisMonth * METRO.tileRunningCost, 0);
+    const cost = fleet.reduce((sum, v) => sum + metroTrainDesignOf(v).upkeep + v.tilesThisMonth * METRO.tileRunningCost, 0);
     out.revenue += line.monthToDateRevenue;
     out.passengers += line.monthToDatePassengers;
     out.cost += cost;

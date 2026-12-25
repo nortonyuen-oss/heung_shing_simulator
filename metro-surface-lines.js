@@ -1468,13 +1468,12 @@ function updateMetroSurfaceTrains(scene) {
       }
       seen.add(v.id);
       surfaceTrainCars(geom, x, dir, picks).forEach((car, i) => {
-        // (the line's livery: K-Train pictures k_<view>, the M-Train's as they are)
+        // (the train's design: metroTrainDesignArtFor's pictures, else the M-Train's)
         const view = surfaceCarView(car.heading[0], car.heading[1], car.role, turn);
-        const pre = line.livery === 'k' ? 'k_' : '';
         // (on a slope its sheared view; else, turned a little off the line, its turned one)
         const sloped = metroSlopedCarView(car, view);
         const shown = sloped !== view ? sloped : metroYawedCarView(car, view, turn);
-        const art = METRO_TRAIN_ART[pre + shown] || METRO_TRAIN_ART[pre + view] || METRO_TRAIN_ART[view];
+        const art = metroTrainCarArt(scene, v.design, shown, view);
         const sprite = sprites[i];
         sprite.__art = art;
         sprite.__role = car.role;
@@ -1589,6 +1588,55 @@ function updateMetroSurfaceTrains(scene) {
   }));
 }
 
+// 地鐵車款 (Norton 2026-12-25): a design's pictures by view name - the M-Train's and the 黃頭's
+// (k_<view>) in metro-train-art.js, loaded with the first surface line; the 機場快綫's
+// (metro-train-art-ael.js, rendered in Blender) and the rest (metro-train-art-hybrid.js, from Norton's
+// sheets) in their own files.
+const metroTrainDesignArtMaps = new Map();
+function metroTrainDesignArtFor(designId) {
+  if (metroTrainDesignArtMaps.has(designId)) return metroTrainDesignArtMaps.get(designId);
+  let map = null;
+  if (typeof METRO_TRAIN_ART !== 'undefined' && (designId === 'm' || designId === 'k')) {
+    map = {};
+    Object.entries(METRO_TRAIN_ART).forEach(([name, art]) => {
+      const k = name.startsWith('k_');
+      if (k === (designId === 'k')) map[k ? name.slice(2) : name] = art;
+    });
+  } else if (designId === 'ael') {
+    map = typeof METRO_AEL_TRAIN_ART !== 'undefined' ? METRO_AEL_TRAIN_ART : null;
+  } else if (typeof METRO_HYBRID_TRAIN_ART !== 'undefined') {
+    map = METRO_HYBRID_TRAIN_ART[designId] || null;
+  }
+  metroTrainDesignArtMaps.set(designId, map);
+  return map;
+}
+
+// A car's picture for its train's design. The M-Train's and the 黃頭's are in when any surface line
+// runs; another design's are loaded only once a train of it runs - its twelve straight views together
+// (a train coming round shows them all), the sloped and turned ones as they are wanted. A picture not
+// in yet: its straight view, or until that is in the M-Train's.
+function metroTrainCarArt(scene, designId, shown, view) {
+  const id = designId || 'm';
+  const map = metroTrainDesignArtFor(id);
+  if (map && (id === 'm' || id === 'k')) {
+    const art = map[shown] || map[view];
+    if (art) return art;
+  } else if (map && typeof ensureRailTexture === 'function') {
+    const asked = scene.__metroDesignsAsked || (scene.__metroDesignsAsked = new Set());
+    if (!asked.has(id)) {
+      asked.add(id);
+      Object.entries(map).forEach(([name, art]) => {
+        if (!/_(?:up|dn)\d$|_y[sf]$/.test(name)) ensureRailTexture(scene, art.key);
+      });
+    }
+    for (const name of shown === view ? [view] : [shown, view]) {
+      const art = map[name];
+      if (art && ensureRailTexture(scene, art.key)) return art;
+    }
+  }
+  return METRO_TRAIN_ART[shown] || METRO_TRAIN_ART[view];
+}
+
 // The cab's lamps at night, as the buses' (traffic-visuals.js): the leading car's headlamps, the
 // trailing car's tail lamps, each a glow over the lamp the picture shows (metro-train-art.js `lamps`) -
 // where that part of the car is drawn (not in a tunnel or behind a hillside), after it.
@@ -1652,7 +1700,9 @@ const metroCarTextureMappings = new Map();
 function metroCarTextureMapping(scene, key) {
   if (!metroCarTexturePaths) {
     metroCarTexturePaths = {};
-    Object.values(typeof METRO_TRAIN_ART !== 'undefined' ? METRO_TRAIN_ART : {}).forEach((art) => {
+    [typeof METRO_TRAIN_ART !== 'undefined' ? METRO_TRAIN_ART : {},
+      typeof METRO_AEL_TRAIN_ART !== 'undefined' ? METRO_AEL_TRAIN_ART : {},
+      ...(typeof METRO_HYBRID_TRAIN_ART !== 'undefined' ? Object.values(METRO_HYBRID_TRAIN_ART) : [])].flatMap(Object.values).forEach((art) => {
       if (art?.key && art.path) metroCarTexturePaths[art.key] = art.path;
       if (art?.lit?.key && art.lit.path) metroCarTexturePaths[art.lit.key] = art.lit.path;
     });

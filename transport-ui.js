@@ -297,6 +297,11 @@ function ensureTransportPanelStyle() {
     .transport-panel-window .transport-buy-picture span.lrt-buy-pic { position:relative; right:auto; bottom:auto; color:inherit; }
     .transport-panel-window .transport-buy-picture .lrt-buy-pic img { max-width:none; max-height:none; }
     .transport-panel-window span.transport-buy-thumb { display:block; overflow:hidden; }
+    .transport-panel-window .metro-buy-window { margin-top:8px; }
+    .transport-panel-window .metro-buy-pic { position:relative; display:block; overflow:hidden; max-width:100%; }
+    .transport-panel-window .metro-buy-pic img { position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); max-width:none; max-height:none; }
+    .transport-panel-window .transport-buy-picture span.metro-buy-pic { position:relative; right:auto; bottom:auto; color:inherit; }
+    .transport-panel-window .transport-buy-picture .metro-buy-pic img { max-width:none; max-height:none; }
     .transport-panel-window .transport-finance-total td { border-top:2px solid #6b6355; font-weight:800; }
     .transport-panel-window .transport-note { padding:7px 9px; border-left:4px solid #277260; background:#e3edf0; color:#3f515a; }
     @media (max-width:720px) {

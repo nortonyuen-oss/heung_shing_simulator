@@ -2,7 +2,93 @@
 // tab - each with its stations, trains, takings and costs; a train bought or sold, the line
 // suspended, resumed, carried on or closed.
 
-const metroUiState = { expandedLineId: '' };
+const metroUiState = { expandedLineId: '', buyLineId: '', buyDesignId: '', buyView: 'fall_cabNear' };
+
+// ── 買列車: the designs (metro.js METRO_TRAIN_DESIGNS) as the 輕鐵's buying list (light-rail-ui.js) -
+// Norton 2026-12-25: 可揀車款，參考現在輕鐵的選擇方式. Opened from a line's 加列車, it buys for that line:
+// each design a row with its picture; the chosen one big (click it to turn it round), its figures, the
+// buy button.
+const METRO_BUY_VIEWS = ['fall_cabNear', 'rise_cabNear', 'horiz_cabR', 'rise_cabFar'];
+
+// (the zh-HK names, for when i18n is not there)
+const METRO_TRAIN_DESIGN_NAMES = Object.freeze({
+  m: 'M-Train',
+  k: '黃頭（東鐵綫）',
+  mtrain: 'M-Train（新版）',
+  tcl: '東涌綫列車',
+  ael: '機場快綫',
+  sp1900: 'SP1900',
+  ktrain: 'K-Train',
+  disney: '迪士尼綫列車',
+  ctrain: 'C-Train',
+  strain: 'S-Train',
+  rtrain: 'R-Train',
+  qtrain: 'Q-Train',
+});
+
+function metroTrainDesignName(design) {
+  return metroT(`metro.design.${design.id}`, METRO_TRAIN_DESIGN_NAMES[design.id] || design.id);
+}
+
+// A design's picture as the game draws it (metro-surface-lines.js metroTrainDesignArtFor), in a box
+// `w` x `h` px: its power-of-two canvas, the car in its middle, at the size that fits a car (some
+// 390 x 250 px of it, every design the same) in the box.
+function metroTrainDesignPicture(design, view, w, h, alt = '') {
+  const art = typeof metroTrainDesignArtFor === 'function' ? metroTrainDesignArtFor(design.id)?.[view] : null;
+  if (!art) return '';
+  const staged = typeof resolveModelAssetPath === 'function' ? resolveModelAssetPath(art.path) : art.path;
+  const src = typeof resolveBundledAssetPath === 'function' ? resolveBundledAssetPath(staged) : staged;
+  const [cw, ch] = art.size || [512, 256];
+  const k = Math.min(w / 390, h / 250);
+  return `<span class="metro-buy-pic" style="width:${w}px;height:${h}px"><img src="${metroUiEscape(src)}" alt="${metroUiEscape(alt)}" draggable="false" loading="lazy" style="width:${Math.round(cw * k)}px;height:${Math.round(ch * k)}px"></span>`;
+}
+
+function renderMetroBuyChooser(line, state) {
+  if (!METRO_TRAIN_DESIGNS.some((d) => d.id === metroUiState.buyDesignId)) metroUiState.buyDesignId = metroLastDesignId;
+  const chosen = getMetroTrainDesign(metroUiState.buyDesignId);
+  const view = METRO_BUY_VIEWS.includes(metroUiState.buyView) ? metroUiState.buyView : METRO_BUY_VIEWS[0];
+  const rows = METRO_TRAIN_DESIGNS.map((d) => {
+    const selected = d.id === chosen.id;
+    return `
+      <button type="button" role="option" aria-selected="${selected}" class="transport-buy-row${selected ? ' is-selected' : ''}" data-transport-action="metro-buy-select" data-line-id="${metroUiEscape(line.id)}" data-design-id="${metroUiEscape(d.id)}">
+        <span class="transport-buy-thumb">${metroTrainDesignPicture(d, METRO_BUY_VIEWS[0], 76, 58)}</span>
+        <span class="transport-buy-name"><strong>${metroUiEscape(metroTrainDesignName(d))}</strong><small>${metroUiEscape(metroT('metro.buy.rowStats', '載客 {capacity} · {year} 年', { capacity: d.capacity.toLocaleString(), year: d.year }))}</small></span>
+        <span class="transport-buy-price">${metroUiEscape(metroUiMoney(d.price))}</span>
+      </button>`;
+  }).join('');
+  const owned = state.trains.filter((v) => metroTrainDesignOf(v).id === chosen.id).length;
+  const spec = (label, value) => `<dt>${metroUiEscape(label)}</dt><dd>${metroUiEscape(value)}</dd>`;
+  const turn = metroT('metro.buy.turn', '撳一下轉方向');
+  const name = metroTrainDesignName(chosen);
+  const close = metroT('metro.buy.close', '收埋');
+  return `
+    <div class="transport-buy-window metro-buy-window">
+      <div class="transport-buy-bar">
+        <strong>${metroUiEscape(metroT('metro.buy.title', '揀列車車款'))}</strong>
+        <span class="transport-buy-for">${metroUiEscape(metroT('metro.buy.forLine', '加落「{line}」', { line: line.name }))}
+          <button type="button" class="transport-buy-for-clear" data-transport-action="metro-buy-close" aria-label="${metroUiEscape(close)}" title="${metroUiEscape(close)}">✕</button></span>
+      </div>
+      <div class="transport-buy-layout">
+        <div class="transport-buy-list" role="listbox" aria-label="${metroUiEscape(metroT('metro.buy.title', '揀列車車款'))}">${rows}</div>
+        <div class="transport-buy-detail">
+          <button type="button" class="transport-buy-picture" data-transport-action="metro-buy-turn" title="${metroUiEscape(turn)}" aria-label="${metroUiEscape(turn)}">
+            ${metroTrainDesignPicture(chosen, view, 220, 142, name)}
+            <span aria-hidden="true">⟳</span>
+          </button>
+          <div class="transport-buy-title">${metroUiEscape(name)}</div>
+          <p class="transport-buy-desc">${metroUiEscape(metroT(`metro.design.${chosen.id}.desc`, ''))}</p>
+          <dl class="transport-buy-specs">
+            ${spec(metroT('metro.buy.price', '售價'), metroUiMoney(chosen.price))}
+            ${spec(metroT('metro.buy.capacity', '載客量'), metroT('metro.buy.capacityValue', '每列 {count} 人', { count: chosen.capacity.toLocaleString() }))}
+            ${spec(metroT('metro.buy.upkeep', '保養費'), metroT('metro.buy.upkeepValue', '每列每月 ${cost}', { cost: chosen.upkeep }))}
+            ${spec(metroT('metro.buy.year', '投入服務'), metroT('metro.buy.yearValue', '{year} 年', { year: chosen.year }))}
+            ${spec(metroT('metro.buy.owned', '已有'), metroT('metro.buy.ownedValue', '{count} 列', { count: owned }))}
+          </dl>
+          <button class="transport-btn primary transport-buy-go" type="button" data-transport-action="metro-buy-go" data-line-id="${metroUiEscape(line.id)}" data-design-id="${metroUiEscape(chosen.id)}">${metroUiEscape(metroT('metro.buy.buy', '買呢款（${price}）', { price: chosen.price.toLocaleString() }))}</button>
+        </div>
+      </div>
+    </div>`;
+}
 
 function metroUiEscape(value) {
   return typeof transportEscapeHtml === 'function' ? transportEscapeHtml(value)
@@ -68,12 +154,13 @@ function renderMetroLineCard(line, state) {
       }).join('')}
       ${s.trains.map((v) => `
         <button class="transport-route-vehicle" type="button" data-transport-action="metro-watch" data-vehicle-id="${metroUiEscape(v.id)}" title="${metroUiEscape(metroT('metro.ui.watchHint', '實時監控'))}">
-          <span>📹 🚇 ${metroUiEscape(v.id)}</span>
-          <span>👤 ${Math.round(v.aboard || 0).toLocaleString()} / ${METRO.trainCapacity.toLocaleString()}</span>
+          <span>📹 🚇 ${metroUiEscape(v.id)} · ${metroUiEscape(metroTrainDesignName(metroTrainDesignOf(v)))}</span>
+          <span>👤 ${Math.round(v.aboard || 0).toLocaleString()} / ${metroTrainDesignOf(v).capacity.toLocaleString()}</span>
           <span>${metroUiEscape(metroUiMoney(v.monthToDateRevenue || 0))}</span>
         </button>`).join('')}
     </div>`;
   const statusKey = suspended ? 'suspended' : 'active';
+  const chooser = metroUiState.buyLineId === line.id ? renderMetroBuyChooser(line, state) : '';
   return `
     <article class="transport-route" style="--route-color:${metroUiEscape(line.color)}">
       <div class="transport-route-head">
@@ -95,15 +182,15 @@ function renderMetroLineCard(line, state) {
           : ''}
       <div class="transport-metrics">${metrics}</div>
       <div class="transport-actions">
-        <button class="transport-btn primary" type="button" data-transport-action="metro-buy" data-line-id="${id}">${metroUiEscape(metroT('metro.ui.buy', '加列車（${price}）', { price: METRO.trainPrice.toLocaleString() }))}</button>
+        <button class="transport-btn primary" type="button" data-transport-action="metro-buy" data-line-id="${id}" aria-expanded="${chooser ? 'true' : 'false'}">${metroUiEscape(metroT('metro.ui.buyChoose', '加列車…'))}</button>
         <button class="transport-btn" type="button" data-transport-action="metro-sell-one" data-line-id="${id}"${s.trains.length ? '' : ' disabled'}>${metroUiEscape(metroT('metro.ui.sellOne', '減列車'))}</button>
         <button class="transport-btn" type="button" data-transport-action="metro-extend" data-line-id="${id}">${metroUiEscape(metroT('metro.ui.extend', '延長'))}</button>
         ${typeof renderTransitCircularToggle === 'function' ? renderTransitCircularToggle('metro', line) : ''}
         <button class="transport-btn" type="button" data-transport-action="metro-rename" data-line-id="${id}">${metroUiEscape(metroT('metro.ui.rename', '改名'))}</button>
-        ${line.surface ? `<button class="transport-btn" type="button" data-transport-action="metro-livery" data-line-id="${id}" title="${metroUiEscape(metroT('metro.ui.liveryHint', '撳一下轉車款'))}">${metroUiEscape(metroT(`metro.livery.${line.livery === 'k' ? 'k' : 'm'}`, line.livery === 'k' ? 'K-Train（黃頭）' : 'M-Train'))}</button>` : ''}
         <button class="transport-btn" type="button" data-transport-action="metro-toggle" data-line-id="${id}">${metroUiEscape(typeof t === 'function' ? t(suspended ? 'transport.resume' : 'transport.suspend') : (suspended ? 'Resume' : 'Suspend'))}</button>
         <button class="transport-btn danger" type="button" data-transport-action="metro-delete" data-line-id="${id}">${metroUiEscape(typeof t === 'function' ? t('transport.delete') : 'Delete')}</button>
       </div>
+      ${chooser}
     </article>`;
 }
 
@@ -194,11 +281,22 @@ function handleMetroUiAction(action, button) {
   if (action === 'metro-toggle-stations') {
     metroUiState.expandedLineId = metroUiState.expandedLineId === lineId ? '' : lineId;
   } else if (action === 'metro-buy' && line) {
-    const result = buyMetroTrain(line.id);
-    if (result.ok) metroUiToast(metroT('metro.toast.bought', '買咗一列列車（${price}）。', { price: METRO.trainPrice.toLocaleString() }), 'success');
+    // the buying list for this line (again: shut)
+    metroUiState.buyLineId = metroUiState.buyLineId === line.id ? '' : line.id;
+  } else if (action === 'metro-buy-close') {
+    metroUiState.buyLineId = '';
+  } else if (action === 'metro-buy-select') {
+    metroUiState.buyDesignId = button.dataset.designId || '';
+  } else if (action === 'metro-buy-turn') {
+    const i = METRO_BUY_VIEWS.indexOf(metroUiState.buyView);
+    metroUiState.buyView = METRO_BUY_VIEWS[(i + 1) % METRO_BUY_VIEWS.length];
+  } else if (action === 'metro-buy-go' && line) {
+    const result = buyMetroTrain(line.id, button.dataset.designId);
+    const price = result.design.price.toLocaleString();
+    if (result.ok) metroUiToast(metroT('metro.toast.boughtDesign', '買咗一列{name}（${price}）。', { name: metroTrainDesignName(result.design), price }), 'success');
     else metroUiToast(result.code === 'full'
       ? metroT('metro.toast.full', '每條綫最多 {n} 列車。', { n: METRO.maxTrainsPerLine })
-      : metroT('metro.toast.funds', '公司資金唔夠買列車（要 ${price}）。', { price: METRO.trainPrice.toLocaleString() }), 'warning');
+      : metroT('metro.toast.funds', '公司資金唔夠買列車（要 ${price}）。', { price }), 'warning');
   } else if (action === 'metro-sell-one' && line) {
     if (typeof window !== 'undefined' && !window.confirm(metroT('metro.confirmSell', '賣出「{name}」一列列車？', { name: line.name }))) return true;
     const value = sellOneMetroTrain(line.id);
@@ -221,9 +319,6 @@ function handleMetroUiAction(action, button) {
       }).catch((error) => console.warn('[metro line rename]', error));
     }
     return true;
-  } else if (action === 'metro-livery' && line) {
-    line.livery = line.livery === 'k' ? 'm' : 'k';
-    if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
   } else if (action === 'metro-toggle' && line) {
     setMetroLineSuspended(line.id, line.status !== 'suspended');
   } else if (action === 'metro-delete' && line) {

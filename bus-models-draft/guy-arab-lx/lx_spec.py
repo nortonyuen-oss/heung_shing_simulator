@@ -139,8 +139,8 @@ TAIL_LIGHTS = dict(y=1.00, z=(0.88, 1.32), w=0.11)   # amber over white over red
 REAR_BUMPER = (0.33, 0.64)
 
 LIVERIES = {
-    # sampled off the photos: the LX's brighter blue, the cream
-    'cmb': dict(lower=(0.02, 0.24, 0.62), upper=(0.80, 0.69, 0.47)),
+    # sampled off the photos, then (Norton): the cream brighter, the blue a little deeper
+    'cmb': dict(lower=(0.012, 0.19, 0.53), upper=(0.88, 0.77, 0.47)),
 }
 
 

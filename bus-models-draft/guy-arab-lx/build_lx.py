@@ -88,7 +88,7 @@ def materials():
         'wheelwell': material('Wheel well', (0.03, 0.03, 0.03), rough=0.8),
         'tyre': material('Tyre', (0.016, 0.016, 0.016), rough=0.85),
         'rim': material('Rim', (0.62, 0.63, 0.65), rough=0.3, metal=1.0),
-        'hub': material('Wheel dish', (0.30, 0.31, 0.32), rough=0.45, metal=0.3),
+        'hub': material('Wheel dish', (0.13, 0.135, 0.14), rough=0.5, metal=0.2),
         'head': material('Headlamp', (0.9, 0.9, 0.85), rough=0.1, emit=(1.0, 0.95, 0.82), emit_strength=1.5),
         'amber': material('Indicator', (0.9, 0.45, 0.05), rough=0.2, emit=(1.0, 0.5, 0.05), emit_strength=0.4),
         'tail': material('Tail lamp', (0.5, 0.02, 0.02), rough=0.2, emit=(1.0, 0.05, 0.03), emit_strength=0.8),
@@ -244,7 +244,7 @@ def body_mesh(M, stage):
                 out.append(f)
         return out
 
-    def window(faces, inner_mat, corner=0.07, depth=0.035):
+    def window(faces, inner_mat, corner=0.09, depth=0.035, ring=0.05, frame=0.004):
         """one face for the opening, its corners rounded, then a black rubber ring, a bright frame,
         and the glass pushed in"""
         faces = [f for f in faces if f.is_valid]
@@ -253,7 +253,7 @@ def body_mesh(M, stage):
         f = faces[0] if len(faces) == 1 else bmesh.ops.dissolve_faces(bm, faces=faces)['region'][0]
         # the rubber ring first: the face inside it has clean corners, joined only to the ring, so
         # rounding them cannot pull at the body round the opening
-        r = bmesh.ops.inset_individual(bm, faces=[f], thickness=0.012, depth=0.0, use_even_offset=True)
+        r = bmesh.ops.inset_individual(bm, faces=[f], thickness=ring, depth=0.0, use_even_offset=True)
         for g in r['faces']:
             g.material_index = mi['rubber']
         # the in-line points other cuts left on the opening's edge go: nothing then sits between a
@@ -279,7 +279,7 @@ def body_mesh(M, stage):
             bm.normal_update()
             f = min((g for g in bm.faces if g.normal.dot(n0) > 0.99 and g.calc_area() > 0.8 * area0),
                     key=lambda g: (g.calc_center_median() - c0).length)
-        for thickness, mat, d in ((0.022, 'alu', 0.006), (0.006, 'rubber', -depth)):
+        for thickness, mat, d in ((frame, 'alu', 0.004), (0.012, 'rubber', -depth)):
             r = bmesh.ops.inset_individual(bm, faces=[f], thickness=thickness, depth=d, use_even_offset=True)
             for g in r['faces']:
                 g.material_index = mi[mat]
@@ -291,7 +291,7 @@ def body_mesh(M, stage):
     for a, b in S.NEAR_LOWER:
         window(side_faces(a, b, S.Z_LOWER_SILL, S.Z_LOWER_HEAD, 1), 'glass')
     for a, b in S.NEAR_DOORS:
-        window(side_faces(a, b, S.BODY_BOTTOM - 0.01, S.Z_DOOR_HEAD, 1), 'glass', corner=0.03, depth=0.07)
+        window(side_faces(a, b, S.BODY_BOTTOM - 0.01, S.Z_DOOR_HEAD, 1), 'glass', corner=0.03, depth=0.07, ring=0.012, frame=0.022)
     for a, b in S.OFF_CAB:
         window(side_faces(a, b, S.Z_LOWER_SILL, S.Z_DOOR_HEAD, -1), 'glass')
     for a, b in S.OFF_LOWER:
@@ -511,9 +511,9 @@ def trims(M, coll, stage):
     P = []
     L = S.LENGTH - 0.24
     for side in (1, -1):
-        # the bright moulding along the livery line, the rain gutter at the cantrail
-        m0 = rx + 0.12; m1 = fx - 0.12
-        P.append(part('Moulding', (m1 - m0, 0.014, 0.028), ((m0 + m1) / 2, side * (W2 + 0.006), S.Z_LIVERY), use('alu'), coll, 0.004))
+        # the black beading along the livery line (blue/cream), the rain gutter at the cantrail
+        m0 = rx + 0.10; m1 = fx - 0.07
+        P.append(part('Moulding', (m1 - m0, 0.016, 0.045), ((m0 + m1) / 2, side * (W2 + 0.006), S.Z_LIVERY), use('rubber'), coll, 0.005))
         P.append(part('Gutter', (L, 0.02, 0.022), (0, side * (S.side_half_width(S.Z_CANTRAIL) + 0.008), S.Z_CANTRAIL + 0.03), use('alu'), coll, 0.004))
         # the rubbing strip, broken at the doors on the nearside
         spans = [(rx + 0.12, fx - 0.12)]
@@ -541,8 +541,8 @@ def trims(M, coll, stage):
             return out
         spans = broken(spans, arches)
         for a, b in spans:
-            if b - a > 0.05:
-                P.append(part('Rubbing strip', (b - a, 0.025, 0.06), ((a + b) / 2, side * (W2 + 0.01), 0.62), use('bumper'), coll, 0.008))
+            pass   # the LX has no rubbing strip
+        P.append(part('Panel joint', (S.LENGTH - 0.5, 0.004, 0.007), (0, side * (S.side_half_width(3.20) + 0.001), 3.20), use('seam'), coll))
         # panel joints: a dark line at every pillar, between the decks and below the lower windows
         bays = sorted(S.UPPER_BAYS)
         for (a0, a1), (b0, b1) in zip(bays, bays[1:]):
@@ -577,11 +577,10 @@ def trims(M, coll, stage):
     outline(*h['x'], *h['z'], 1, 'Engine hatch joint')
     P.append(part('Engine hatch handle', (0.10, 0.03, 0.025), (h['x'][1] - 0.30, W2 + 0.012, h['z'][1] - 0.10), use('alu'), coll, 0.006))
     # across the ends
-    P.append(part('Moulding', (0.014, S.WIDTH - 0.24, 0.028), (fx + 0.006, 0, S.Z_LIVERY), use('alu'), coll, 0.004))
-    P.append(part('Moulding', (0.014, S.WIDTH - 0.24, 0.028), (rx - 0.006, 0, S.Z_LIVERY), use('alu'), coll, 0.004))
-    # roof vents
-    for x in (2.0, -1.6):
-        P.append(part('Roof vent', (0.50, 0.50, 0.06), (x, 0, S.HEIGHT + 0.01), use('paint_upper'), coll, 0.02))
+    P.append(part('Moulding', (0.016, S.WIDTH - 0.14, 0.045), (fx + 0.006, 0, S.Z_LIVERY), use('rubber'), coll, 0.005))
+    P.append(part('Moulding', (0.016, S.WIDTH - 0.22, 0.045), (rx - 0.006, 0, S.Z_LIVERY), use('rubber'), coll, 0.005))
+    # the fuel filler's black flap, low on the offside (LX300 model)
+    P.append(part('Fuel flap', (0.22, 0.012, 0.42), (S.X(5.0), -(W2 + 0.004), 0.54), use('bumper'), coll, 0.01))
     return P
 
 
@@ -598,9 +597,9 @@ def front_and_back(M, coll, stage):
     P.append(rr_ring('Rear lower gasket', -w['y'] - 0.02, w['y'] + 0.02, w['z'][0] - 0.02, w['z'][1] + 0.02, 0.09, 0.035, rx - 0.012, rx + 0.002, use('rubber'), coll))
     P.append(part('Rear lower mullion', (0.02, 0.025, w['z'][1] - w['z'][0]), (rx + 0.03, 0.12, sum(w['z']) / 2), use('alu'), coll))
     r = S.REAR_NUMBER
-    P.append(part('Rear route number', (0.01, 2 * r['y'] - 0.06, r['z'][1] - r['z'][0] - 0.05), (rx + 0.026, 0, sum(r['z']) / 2), use('blind'), coll))
+    P.append(part('Rear route number', (0.01, 2 * r['y'] - 0.06, r['z'][1] - r['z'][0] - 0.05), (rx + 0.026, 0, sum(r['z']) / 2), use('chassis'), coll))
     g = S.NEAR_NUMBER
-    P.append(part('Side route number', (g['x'][1] - g['x'][0] - 0.06, 0.01, g['z'][1] - g['z'][0] - 0.05), (sum(g['x']) / 2, S.WIDTH / 2 - 0.026, sum(g['z']) / 2), use('blind'), coll))
+    P.append(part('Side route number', (g['x'][1] - g['x'][0] - 0.06, 0.01, g['z'][1] - g['z'][0] - 0.05), (sum(g['x']) / 2, S.WIDTH / 2 - 0.026, sum(g['z']) / 2), use('chassis'), coll))
     # the back's corner panels' joints, as on the model
     for sgn in (-1, 1):
         P.append(part('Rear joint', (0.004, 0.007, S.Z_LIVERY - 0.70), (rx - 0.001, sgn * 0.86, (S.Z_LIVERY + 0.70) / 2), use('seam'), coll))
@@ -883,19 +882,104 @@ def image_material(name, path):
     return m
 
 
+FLEET = 'LX300'
+PLATE = 'CK 1486'
+
+
+def sign_images():
+    """the small route numbers, the plates, the fleet name and numbers; lettering on a clear ground"""
+    from PIL import Image, ImageDraw, ImageFont
+    tex = os.path.join(OUT, 'textures')
+    bold = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+    italic = '/usr/share/fonts/truetype/freefont/FreeSansBoldOblique.ttf'
+    out = {}
+
+    def draw(name, size, text, font, size_px, fg, bg=None, pad=0.0):
+        w, h = size
+        im = Image.new('RGBA', (w, h), bg or (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        f = ImageFont.truetype(font, size_px)
+        bw = d.textlength(text, font=f)
+        if bw > w * (1 - pad):     # shrink to fit
+            f = ImageFont.truetype(font, int(size_px * w * (1 - pad) / bw)); bw = d.textlength(text, font=f)
+        d.text(((w - bw) / 2, h / 2), text, font=f, fill=fg, anchor='lm')
+        path = os.path.join(tex, name + '.png'); im.save(path); out[name] = path
+
+    draw('number_small', (360, 160), ROUTE['number'], bold, 130, (240, 240, 232, 255), (12, 12, 12, 255), 0.2)
+    draw('plate_front', (600, 140), PLATE, bold, 110, (15, 15, 15, 255), (232, 232, 226, 255), 0.1)
+    draw('plate_rear', (600, 140), PLATE, bold, 110, (15, 15, 15, 255), (228, 172, 20, 255), 0.1)
+    draw('fleet', (400, 110), FLEET, bold, 90, (245, 245, 245, 255), None, 0.04)
+    # China Motor Bus, the capitals bigger, white italic
+    from PIL import Image as I2
+    w, h = 1300, 200
+    im = I2.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    big, small = ImageFont.truetype(italic, 170), ImageFont.truetype(italic, 120)
+    words = [('C', big), ('hina ', small), ('M', big), ('otor ', small), ('B', big), ('us', small)]
+    total = sum(d.textlength(t, font=f) for t, f in words); x = (w - total) / 2
+    for t, f in words:
+        d.text((x, h * 0.78), t, font=f, fill=(245, 245, 245, 255), anchor='ls'); x += d.textlength(t, font=f)
+    path = os.path.join(tex, 'fleetname.png'); im.save(path); out['fleetname'] = path
+    return out
+
+
+def image_material(name, path, alpha=False):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    p = nt.nodes['Principled BSDF']
+    t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(path)
+    nt.links.new(t.outputs['Color'], p.inputs['Base Color'])
+    if alpha:
+        nt.links.new(t.outputs['Alpha'], p.inputs['Alpha'])
+        m.surface_render_method = 'DITHERED'
+        p.inputs['Roughness'].default_value = 0.35
+    else:
+        nt.links.new(t.outputs['Color'], p.inputs['Emission Color'])
+        p.inputs['Emission Strength'].default_value = 0.35
+        p.inputs['Roughness'].default_value = 0.5
+    return m
+
+
 def blinds(coll):
-    """the two blinds as flat faces with their own UVs (kept out of the smart unwrap)"""
+    """the blinds, numbers, plates and lettering as flat faces with their own UVs (kept out of the smart
+    unwrap). Each is a rectangle: on an end (x fixed, u along y) or on a side (y fixed, u along x)."""
     blind, number = blind_images()
-    fx = S.FRONT_X
+    im = sign_images()
+    fx, rx = S.FRONT_X, S.REAR_X
+    W2 = lambda z: S.side_half_width(z) + 0.003
+    mats = [('Blind destination', blind, False), ('Blind number', number, False), ('Number small', im['number_small'], False),
+            ('Plate front', im['plate_front'], False), ('Plate rear', im['plate_rear'], False),
+            ('Fleet number', im['fleet'], True), ('Fleet name', im['fleetname'], True)]
+    signs = []
+    def end(k, x, y0, y1, z0, z1, facing):   # facing +1 front, -1 back (seen from behind, y runs the other way)
+        ys = (y0, y1) if facing > 0 else (y1, y0)
+        signs.append((k, [(x, ys[0], z0), (x, ys[1], z0), (x, ys[1], z1), (x, ys[0], z1)]))
+    def side(k, x_front, x_back, z0, z1, sgn, y=None):  # read left to right: seen from the nearside the front is on the left
+        xa, xb = (x_front, x_back) if sgn > 0 else (x_back, x_front)
+        ya, yb = (sgn * W2(z0), sgn * W2(z1)) if y is None else (y, y)
+        signs.append((k, [(xa, ya, z0), (xb, ya, z0), (xb, yb, z1), (xa, yb, z1)]))
+    end(0, fx - 0.045, *FRONT['dest_blind'], 1)
+    end(1, fx - 0.045, *FRONT['dest_number'], 1)
+    r = S.REAR_NUMBER; end(2, rx - 0.004, -r['y'] + 0.03, r['y'] - 0.03, r['z'][0] + 0.025, r['z'][1] - 0.025, -1)
+    g = S.NEAR_NUMBER
+    side(2, g['x'][1] - 0.03, g['x'][0] + 0.03, g['z'][0] + 0.025, g['z'][1] - 0.025, 1, y=S.WIDTH / 2 - 0.019)
+    y0, y1, z0, z1 = FRONT['plate']; end(3, fx + 0.131, y0, y1, z0, z1, 1)
+    r = S.REAR_PLATE; end(4, rx - 0.023, -r['y'], r['y'], *r['z'], -1)
+    # China Motor Bus over the lower deck's front windows, the fleet number by it, on both sides; the
+    # number again on the back (nearside corner) and on the front (offside, over the indicator)
+    zn = (2.39, 2.57)
+    side(6, S.X(1.72), S.X(2.82), *zn, -1); side(5, S.X(0.82), S.X(1.18), 2.46, 2.55, -1)
+    side(6, S.X(0.42), S.X(1.52), *zn, 1);  side(5, S.X(1.66), S.X(2.02), 2.46, 2.55, 1)
+    end(5, rx - 0.003, 0.72, 1.08, 2.42, 2.51, -1)
+    end(5, fx + 0.003, -1.06, -0.72, 1.48, 1.57, 1)
     bm = bmesh.new(); uv = bm.loops.layers.uv.new()
-    for k, (y0, y1, z0, z1) in enumerate((FRONT['dest_blind'], FRONT['dest_number'])):
-        vs = [bm.verts.new((fx - 0.045, y, z)) for y, z in ((y0, z0), (y1, z0), (y1, z1), (y0, z1))]
-        f = bm.faces.new(vs); f.material_index = k
-        for loop in f.loops:
-            loop[uv].uv = ((loop.vert.co.y - y0) / (y1 - y0), (loop.vert.co.z - z0) / (z1 - z0))
+    for k, vs in signs:
+        f = bm.faces.new([bm.verts.new(v) for v in vs]); f.material_index = k
+        for loop, (u, v) in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+            loop[uv].uv = (u, v)
+    bm.normal_update()
     me = bpy.data.meshes.new('LX blinds'); bm.to_mesh(me); bm.free()
-    me.materials.append(image_material('Blind destination', blind))
-    me.materials.append(image_material('Blind number', number))
+    for name, path, a in mats:
+        me.materials.append(image_material(name, path, a))
     o = bpy.data.objects.new('LX blinds', me); coll.objects.link(o)
     return o
 

@@ -1377,7 +1377,7 @@ test('bus designs: each has its own figures, a route counts each bus by its own 
   const classes = transport.TRANSPORT_VEHICLE_CLASSES;
   assert.deepEqual(Object.keys(classes), [
     'standard_double_decker', 'express_single_deck', 'triaxle_double_decker',
-    'kmb_classic_double_decker', 'cmb_classic_double_decker', 'kmb_cream_red_double_decker',
+    'kmb_classic_double_decker', 'cmb_classic_double_decker', 'cmb_dms_double_decker', 'kmb_cream_red_double_decker',
     'cmb_aircon_white', 'cmb_aircon_cream', 'airport_express', 'nwfb_modern_double_decker',
   ]);
   assert.equal(classes.triaxle_double_decker.skin, 'bus_nwfb');

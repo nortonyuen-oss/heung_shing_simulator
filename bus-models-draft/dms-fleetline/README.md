@@ -50,6 +50,20 @@
 
 全車大約 101,000 個三角面，.glb 大約 2.9 MB。之後會截 2D 圖用，所以唔需要慳面數。`detail_*.png` 係近鏡。
 
+## 遊戲用 2D 圖
+
+`render_sprites.py` 由 `out/dms.blend` 截四個方向嘅 256 px 圖，直接寫入 `Models/traffic/bus/cmbDms{NE,NW,SE,SW}.png`：
+
+- 用正交鏡頭，跟遊戲 2:1 等角；比例跟遊戲其他巴士（橫向每米 16.22 px，高度 1.33 倍），圖放喺畫布底部正中；
+- NE、NW 見車尾，SE、SW 見車頭；NE、SE 見遠側，NW、SW 見有門嗰邊；
+- 先用 4 倍解像度渲染，窗位嘅玻璃變實心，再縮細；
+- 下層藍色同光暗為 2D 圖另外調過，深色啲、冇咁反光，同遊戲原本嘅中巴舊款一致（模型本身唔變）；
+- 車頭燈同車尾燈嘅位置由 3D 位置投影計出，寫入 `out/sprites/cmbDms-lamps.json`，再抄入 `traffic-visuals.js`。
+
+遊戲入面係新款「中巴倫敦寶」（`cmb_dms_double_decker`）：全場最平嘅雙層巴士（$120），65 位，但最慢（56 km/h），維修費最貴。
+
+用法：`python render_sprites.py [--samples 64] [--blue r,g,b]`
+
 ## 檔案
 
 - `out/dms.blend`：五個步驟都喺入面，每步一個集合（collection）。

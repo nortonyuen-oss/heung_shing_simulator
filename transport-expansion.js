@@ -151,6 +151,21 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
     decks: 2,
     axles: 2,
   }),
+  // 倫敦寶: the Daimler Fleetlines China Motor Bus bought second-hand from London - the cheapest
+  // double-decker going, but the oldest: slow and the dearest to keep running
+  cmb_dms_double_decker: Object.freeze({
+    id: 'cmb_dms_double_decker',
+    skin: 'bus_cmb_dms',
+    capacity: 65,
+    speedFactor: 0.8,
+    purchasePrice: 120,
+    monthlyRidershipCap: 3900,
+    monthlyUpkeep: 4.5,
+    tileRunningCost: 0.00015,
+    lengthMetres: 9.4,
+    decks: 2,
+    axles: 2,
+  }),
   kmb_cream_red_double_decker: Object.freeze({
     id: 'kmb_cream_red_double_decker',
     skin: 'bus_kmb_triaxle',

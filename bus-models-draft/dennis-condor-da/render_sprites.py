@@ -29,7 +29,10 @@ def arg(name, default):
 SAMPLES = arg('--samples', 64)
 OUT = arg('--out', os.path.join(HERE, '..', '..', 'Models', 'traffic', 'bus'))
 INFO = os.path.join(HERE, 'out', 'sprites')
-BASE = 'cmbDennisCondorDa'
+LIVERY = arg('--livery', 'cmb')
+# the white (DA16) is built into out/white: python build_da.py out/white --livery white
+BASE = 'cmbDennisCondorDa' + ('White' if LIVERY == 'white' else '')
+BLEND = os.path.join(HERE, 'out', *(['white'] if LIVERY == 'white' else []), 'da.blend')
 
 CANVAS, SS = 256, 4                         # the sprite, and the supersampling
 PX_PER_M = 236 / (12 + 2.55)                # across: the KMB double-decker's 16.22 px a metre
@@ -43,7 +46,7 @@ ORTHO_PX_PER_M = PX_PER_M / math.cos(math.radians(45))
 ORTHO_SCALE = CANVAS / ORTHO_PX_PER_M
 Z_STRETCH = HEIGHT_PX_PER_M / (math.cos(ELEV) * ORTHO_PX_PER_M)
 
-bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, 'out', 'da.blend'))
+bpy.ops.wm.open_mainfile(filepath=BLEND)
 scene = bpy.context.scene
 keep = bpy.data.collections['5 DA']
 for coll in bpy.data.collections:
@@ -63,7 +66,7 @@ for mat in bpy.data.materials:
 # (Norton 2026-12-25: 個藍色係咪可以深啲match返原本啲模型) - measured on cmbClassicA/B's lit sides
 SPRITE_BLUE = tuple(float(v) for v in arg('--blue', '0.008,0.17,0.58').split(','))
 paint = bpy.data.materials.get('Paint lower')
-for node in paint.node_tree.nodes:
+for node in (paint.node_tree.nodes if LIVERY != 'white' else []):
     if node.type == 'BSDF_PRINCIPLED':
         node.inputs['Base Color'].default_value = (*SPRITE_BLUE, 1)
         node.inputs['Coat Weight'].default_value = 0.0
@@ -72,7 +75,7 @@ for node in paint.node_tree.nodes:
 # the cream: brighter than the DMS's, to match cmbClassicA's (Norton: 顏色 align 返之前啲模型);
 # the blue is the DMS's sprite blue, whose shaded and lit sides fall between cmbClassicA's and B's
 SPRITE_CREAM = tuple(float(v) for v in arg('--cream', '0.94,0.70,0.45').split(','))
-for node in bpy.data.materials.get('Paint upper').node_tree.nodes:
+for node in (bpy.data.materials.get('Paint upper').node_tree.nodes if LIVERY != 'white' else []):
     if node.type == 'BSDF_PRINCIPLED':
         node.inputs['Base Color'].default_value = (*SPRITE_CREAM, 1)
 

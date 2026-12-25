@@ -139,10 +139,19 @@ ENGINE_DOOR = dict(y=0.72, z=(0.34, 1.20))
 TAIL_LIGHTS = dict(y=1.06, z=(0.45, 0.92), w=0.10)  # amber over red over red, a stack each side
 REAR_BUMPER = (0.22, 0.40)
 
-LIVERIES = {
-    'cmb': dict(lower=(0.012, 0.19, 0.53), upper=(0.88, 0.77, 0.47)),   # the LX's
-}
 LETTERING = (0.17, 0.07, 0.40)                     # the purple of 空調巴士 (deep enough to read at sprite size)
+LIVERIES = {
+    'cmb': dict(lower=(0.012, 0.19, 0.53), upper=(0.88, 0.77, 0.47),   # the LX's
+                lettering=LETTERING, route=ROUTE, plate=PLATE, fleet=FLEET),
+    # DA16's white (photo of the DA16 model): white all over, a sea-blue band over the lower deck's windows and
+    # round the skirt, AIR-CONDITIONED BUS 空調巴士 in teal capitals, no swooshes, no white stripe
+    'white': dict(lower=(0.80, 0.82, 0.82), upper=(0.80, 0.82, 0.82), band=(0.010, 0.42, 0.62),
+                  lettering=(0.0, 0.30, 0.36), route=dict(en='CAUSEWAY BAY', zh='銅鑼灣', number='592'),
+                  plate='EV 1394', fleet='DA16'),
+}
+WHITE_BAND = (2.34, 2.54)          # over the lower deck's window band, the fleet name in it
+WHITE_SKIRT = (0.26, 0.44)
+WHITE_LETTERING = dict(d=(0.80, 5.60), z=(2.70, 3.18))   # front half only (DA16)
 
 
 def side_half_width(z):

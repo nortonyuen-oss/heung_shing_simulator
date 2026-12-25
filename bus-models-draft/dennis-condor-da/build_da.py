@@ -29,6 +29,8 @@ OUT = os.path.abspath(ARGS[0] if ARGS else os.path.join(HERE, 'out'))
 SAMPLES = int(ARGS[ARGS.index('--samples') + 1]) if '--samples' in ARGS else 64
 QUICK = '--quick' in ARGS
 LIVERY = ARGS[ARGS.index('--livery') + 1] if '--livery' in ARGS else 'cmb'
+LV = S.LIVERIES[LIVERY]
+WHITE = LIVERY == 'white'
 os.makedirs(OUT, exist_ok=True)
 
 
@@ -108,6 +110,7 @@ def materials():
         'head_lens': material('Lamp lens', (0.92, 0.92, 0.88), rough=0.05, emit=(1.0, 0.97, 0.88), emit_strength=0.8),
         'mirror_glass': material('Mirror glass', (0.85, 0.87, 0.9), rough=0.02, metal=1.0),
         'stripe': material('Stripe white', (0.86, 0.86, 0.84), rough=0.3, coat=0.6),
+        'band': material('Band blue', LV.get('band', (0.01, 0.42, 0.62)), rough=0.3, coat=0.6),
         'clay': material('Clay', (0.55, 0.55, 0.55), rough=0.6),
         'ground': material('Ground', (0.32, 0.32, 0.33), rough=0.9),
     }
@@ -531,12 +534,20 @@ def trims(M, coll, stage):
         # the white stripe: along the lower deck, broken at the doors (not at the arches: it runs above them),
         # then a step up near the back and on to the corner
         doors = [(a - 0.01, b + 0.01) for a, b in S.NEAR_DOORS] if side > 0 else []
-        for a, b in broken([(xr0, fx - 0.10)], doors):
+        if WHITE:
+            # DA16: the blue band the length of the bus, and the skirt, broken at the arches and the doors
+            b0, b1 = S.WHITE_BAND
+            P.append(part('Band', (S.LENGTH - 0.22, 0.006, b1 - b0), (0, y, (b0 + b1) / 2), use('band'), coll))
+            k0, k1 = S.WHITE_SKIRT
+            for a, b in broken([(rx + 0.10, fx - 0.10)], doors + arches):
+                P.append(part('Skirt band', (b - a, 0.006, k1 - k0), ((a + b) / 2, y, (k0 + k1) / 2), use('band'), coll))
+        for a, b in ([] if WHITE else broken([(xr0, fx - 0.10)], doors)):
             P.append(part('Stripe', (b - a, 0.006, s1 - s0), ((a + b) / 2, y, (s0 + s1) / 2), use('stripe'), coll))
         dz = rise['z'][0] - s0; dx = xr0 - xr1
         ang = math.atan2(dz, dx)
-        P.append(part('Stripe', (math.hypot(dx, dz) + 0.02, 0.006, s1 - s0), ((xr0 + xr1) / 2, y, (s0 + s1) / 2 + dz / 2), use('stripe'), coll, rot=(0, -ang, 0)))
-        P.append(part('Stripe', (xr1 - (rx + 0.12), 0.006, s1 - s0), ((xr1 + rx + 0.12) / 2, y, rise['z'][0] + (s1 - s0) / 2), use('stripe'), coll))
+        if not WHITE:
+            P.append(part('Stripe', (math.hypot(dx, dz) + 0.02, 0.006, s1 - s0), ((xr0 + xr1) / 2, y, (s0 + s1) / 2 + dz / 2), use('stripe'), coll, rot=(0, -ang, 0)))
+            P.append(part('Stripe', (xr1 - (rx + 0.12), 0.006, s1 - s0), ((xr1 + rx + 0.12) / 2, y, rise['z'][0] + (s1 - s0) / 2), use('stripe'), coll))
         # panel joints: a dark line at every pillar, between the decks and below the lower windows
         bays = sorted(S.UPPER_BAYS)
         for (a0, a1), (b0, b1) in zip(bays, bays[1:]):
@@ -559,8 +570,13 @@ def trims(M, coll, stage):
             zk = z0 + 0.06 + k * (z1 - z0 - 0.12) / 8
             P.append(part('Intake louvre', (x1 - x0 - 0.06, 0.012, 0.018), ((x0 + x1) / 2, side * (W2 + 0.006), zk), use('chassis'), coll))
     # the stripe across the front, under the windscreen, and across the back lower down (DA13)
-    P.append(part('Stripe', (0.006, S.WIDTH - 0.22, s1 - s0), (fx + 0.003, 0, (s0 + s1) / 2), use('stripe'), coll))
-    P.append(part('Stripe', (0.006, S.WIDTH - 0.32, 0.08), (rx - 0.003, 0, 1.29), use('stripe'), coll))
+    if WHITE:
+        for x, sg in ((fx + 0.003, 1), (rx - 0.003, -1)):
+            for z0, z1 in (S.WHITE_BAND, S.WHITE_SKIRT):
+                P.append(part('Band', (0.006, S.WIDTH - 0.22, z1 - z0), (x, 0, (z0 + z1) / 2), use('band'), coll))
+    else:
+        P.append(part('Stripe', (0.006, S.WIDTH - 0.22, s1 - s0), (fx + 0.003, 0, (s0 + s1) / 2), use('stripe'), coll))
+        P.append(part('Stripe', (0.006, S.WIDTH - 0.32, 0.08), (rx - 0.003, 0, 1.29), use('stripe'), coll))
     # the fuel filler's flap, low on the offside (DA35 model)
     P.append(part('Fuel flap', (0.14, 0.012, 0.14), (S.X(3.95), -(W2 + 0.004), 1.03), use('bumper'), coll, 0.01))
     return P
@@ -766,7 +782,7 @@ def round_top_edge(body, x_end, r, sgn, mat):
 
 # ── the front, in detail (the Condor's Duple Metsec front: flat, one black box for the route, a low grille)
 FRONT = S.FRONT
-ROUTE = S.ROUTE
+ROUTE = LV['route']
 
 
 def rr_points(y0, y1, z0, z1, r, seg=6):
@@ -881,8 +897,8 @@ def image_material(name, path):
     return m
 
 
-FLEET = S.FLEET
-PLATE = S.PLATE
+FLEET = LV['fleet']
+PLATE = LV['plate']
 
 
 def sign_images():
@@ -936,7 +952,7 @@ def sign_images():
 
 def aircon_images(tex):
     from PIL import Image, ImageDraw, ImageFont
-    purple = tuple(int(round(255 * c ** (1 / 2.2))) for c in S.LETTERING) + (255,)
+    purple = tuple(int(round(255 * c ** (1 / 2.2))) for c in LV['lettering']) + (255,)
     serif = '/usr/share/fonts/truetype/liberation/LiberationSerif-BoldItalic.ttf'
     zh = '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc'
     out = {}
@@ -953,9 +969,29 @@ def aircon_images(tex):
                 w = int(round((y1 - y0) * (0.05 + 0.07 * (i / 20 if not flip else 1 - i / 20))))
                 d.line([a, b], fill=purple, width=max(2, w))
     # the side: one long strip
-    (d0, d1), (z0, z1) = S.SIDE_LETTERING['d'], S.SIDE_LETTERING['z']
+    L = S.WHITE_LETTERING if WHITE else S.SIDE_LETTERING
+    (d0, d1), (z0, z1) = L['d'], L['z']
     w = 4000; h = int(round(w * (z1 - z0) / (d1 - d0)))
     im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    if WHITE:
+        # DA16: AIR-CONDITIONED BUS in serif capitals, then 空調巴士 spaced out, the same way round both sides
+        caps = '/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf'
+        f = ImageFont.truetype(caps, int(h * 0.50))
+        d.text((0, h * 0.62), 'AIR-CONDITIONED BUS', font=f, fill=purple, anchor='lm')
+        fz = ImageFont.truetype(zh, int(h * 0.82))
+        x = w * 0.645
+        for ch in '空調巴士':
+            d.text((x, h * 0.50), ch, font=fz, fill=purple, anchor='lm'); x += h * 1.08
+        p = os.path.join(tex, 'aircon_side.png'); im.save(p); out['aircon_side'] = p
+        im = Image.new('RGBA', (1400, 200), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        d.text((700, 105), 'AIR-CONDITIONED BUS', font=ImageFont.truetype(caps, 120), fill=purple, anchor='mm')
+        p = os.path.join(tex, 'aircon_en.png'); im.save(p); out['aircon_en'] = p
+        for name, text in (('aircon_zh_a', '空調'), ('aircon_zh_b', '巴士')):
+            im = Image.new('RGBA', (200, 400), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+            f = ImageFont.truetype(zh, 160)
+            d.text((100, 100), text[0], font=f, fill=purple, anchor='mm'); d.text((100, 300), text[1], font=f, fill=purple, anchor='mm')
+            p = os.path.join(tex, name + '.png'); im.save(p); out[name] = p
+        return out
     swoosh(d, 0, w * 0.075, h * 0.15, h * 0.85, False)
     swoosh(d, w * 0.925, w, h * 0.15, h * 0.85, True)
     fz = ImageFont.truetype(zh, int(h * 0.62))
@@ -1025,7 +1061,8 @@ def blinds(coll):
     r = S.REAR_PLATE; end(4, rx - 0.023, -r['y'], r['y'], *r['z'], -1)
     # the lettering: the long strip both sides; China Motor Bus small over the front door's bay; the fleet
     # number by the front corner both sides, on the front under the windscreen and high on the back
-    (d0, d1), z = S.SIDE_LETTERING['d'], S.SIDE_LETTERING['z']
+    L = S.WHITE_LETTERING if WHITE else S.SIDE_LETTERING
+    (d0, d1), z = L['d'], L['z']
     for sg in (1, -1):
         side(7, S.X(d0), S.X(d1), *z, sg)
         side(6, S.X(S.FLEETNAME['d'][0]), S.X(S.FLEETNAME['d'][1]), *S.FLEETNAME['z'], sg)
@@ -1034,7 +1071,7 @@ def blinds(coll):
     end(9, fx + 0.003, -1.16, -0.86, 2.58, 3.00, 1)
     end(10, fx + 0.003, 0.86, 1.16, 2.58, 3.00, 1)
     end(8, rx - 0.003, -0.62, 0.62, 2.70, 2.86, -1)
-    end(5, fx + 0.009, -1.12, -0.86, 1.48, 1.54, 1)
+    end(11 if WHITE else 5, fx + 0.009, -1.12, -0.86, 1.48, 1.54, 1)
     end(11, rx - 0.003, 0.74, 1.08, 3.04, 3.13, -1)
     bm = bmesh.new(); uv = bm.loops.layers.uv.new()
     for k, vs in signs:
@@ -1284,8 +1321,8 @@ def main():
         for o in [body, *det, *wheels]:
             o.select_set(True)
         bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name), use_selection=True, export_apply=True, export_format='GLB')
-    export('da_cmb.glb')
-    stats['files'] = {f: os.path.getsize(os.path.join(OUT, f)) for f in ('da.blend', 'da_cmb.glb')}
+    export(f'da_{LIVERY}.glb')
+    stats['files'] = {f: os.path.getsize(os.path.join(OUT, f)) for f in ('da.blend', f'da_{LIVERY}.glb')}
     json.dump(stats, open(os.path.join(OUT, 'stats.json'), 'w'), indent=1)
     print('STATS', json.dumps(stats), flush=True)
 

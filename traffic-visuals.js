@@ -211,6 +211,12 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
     se: { headL: [19.27, 3.12], headR: [13.84, 5.84], tailL: [-14.82, -13.98, 0], tailR: [-21.29, -10.74], deckUpL: [13.44, -8.85, 0], deckUpR: [-14.94, -23.04, 0], deckLoL: [13.44, -1.54, 0], deckLoR: [-14.94, -15.73, 0] },
     sw: { headL: [-14.02, 5.84], headR: [-19.46, 3.12], tailL: [21.1, -10.74], tailR: [14.63, -13.98, 0], deckUpL: [-13.63, -8.85, 0], deckUpR: [14.76, -23.04, 0], deckLoL: [-13.63, -1.54, 0], deckLoR: [14.76, -15.73, 0] },
   },
+  bus_cmb_dennis_condor_white: {
+    ne: { headL: [13.84, -14.37, 0], headR: [19.27, -11.66], tailL: [-21.29, 3.14], tailR: [-14.82, 6.38], deckUpL: [13.44, -23.23, 0], deckUpR: [-14.94, -9.04, 0], deckLoL: [13.44, -15.92, 0], deckLoR: [-14.94, -1.73, 0] },
+    nw: { headL: [-19.46, -11.66], headR: [-14.02, -14.37, 0], tailL: [14.63, 6.38], tailR: [21.1, 3.14], deckUpL: [-13.63, -23.23, 0], deckUpR: [14.76, -9.04, 0], deckLoL: [-13.63, -15.92, 0], deckLoR: [14.76, -1.73, 0] },
+    se: { headL: [19.27, 3.12], headR: [13.84, 5.84], tailL: [-14.82, -13.98, 0], tailR: [-21.29, -10.74], deckUpL: [13.44, -8.85, 0], deckUpR: [-14.94, -23.04, 0], deckLoL: [13.44, -1.54, 0], deckLoR: [-14.94, -15.73, 0] },
+    sw: { headL: [-14.02, 5.84], headR: [-19.46, 3.12], tailL: [21.1, -10.74], tailR: [14.63, -13.98, 0], deckUpL: [-13.63, -8.85, 0], deckUpR: [14.76, -23.04, 0], deckLoL: [-13.63, -1.54, 0], deckLoR: [14.76, -15.73, 0] },
+  },
   bus_kmb_triaxle: {
     ne: { headL: [12.66, -12.86, 0], headR: [20.72, -8.83], tailL: [-20.27, 2.84], tailR: [-13.36, 6.29], deckUpL: [16.96, -17.89, 0], deckUpR: [-8.07, -5.37, 0], deckLoL: [16.96, -11.74, 0], deckLoR: [-8.07, 0.77, 0] },
     nw: { headL: [-20.62, -9.31], headR: [-12.56, -13.34, 0], tailL: [13.46, 5.82], tailR: [20.37, 2.36], deckUpL: [-16.86, -18.37, 0], deckUpR: [8.17, -5.85, 0], deckLoL: [-16.86, -12.22, 0], deckLoR: [8.17, 0.29, 0] },
@@ -222,12 +228,6 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
     nw: { headL: [-21.21, -8.89], headR: [-12.2, -13.39, 0], tailL: [13.01, 6.17], tailR: [20.73, 2.31], deckUpL: [-17.47, -17.93, 0], deckUpR: [7.56, -5.42, 0], deckLoL: [-17.47, -11.79, 0], deckLoR: [7.56, 0.72, 0] },
     se: { headL: [19.51, 2.73], headR: [11.79, 6.59], tailL: [-13.42, -14.5, 0], tailR: [-22.42, -9.99], deckUpL: [-18.69, -18.27, 0], deckUpR: [6.34, -5.76, 0], deckLoL: [-18.69, -12.13, 0], deckLoR: [6.34, 0.38, 0] },
     sw: { headL: [-12.35, 6.58], headR: [-20.07, 2.72], tailL: [21.86, -10.01], tailR: [12.85, -14.51, 0], deckUpL: [18.13, -18.29, 0], deckUpR: [-6.9, -5.78, 0], deckLoL: [18.13, -12.15, 0], deckLoR: [-6.9, 0.36, 0] },
-  },
-  bus_cmb_aircon_white: {
-    ne: { headL: [12.62, -13.36, 0], headR: [21.63, -8.85], tailL: [-20.31, 2.34], tailR: [-12.59, 6.2], deckUpL: [17.89, -17.9, 0], deckUpR: [-7.13, -5.39, 0], deckLoL: [17.89, -11.76, 0], deckLoR: [-7.13, 0.75, 0] },
-    nw: { headL: [-21.63, -9.21], headR: [-12.63, -13.71, 0], tailL: [12.58, 5.85], tailR: [20.3, 1.99], deckUpL: [-17.9, -18.25, 0], deckUpR: [7.13, -5.74, 0], deckLoL: [-17.9, -12.11, 0], deckLoR: [7.13, 0.4, 0] },
-    se: { headL: [20.11, 2.35], headR: [12.39, 6.21], tailL: [-12.81, -14.88, 0], tailR: [-21.82, -10.37], deckUpL: [-18.09, -18.65, 0], deckUpR: [6.94, -6.14, 0], deckLoL: [-18.09, -12.51, 0], deckLoR: [6.94, -0.0, 0] },
-    sw: { headL: [-12.7, 6.21], headR: [-20.42, 2.35], tailL: [21.52, -10.38], tailR: [12.51, -14.88, 0], deckUpL: [17.78, -18.66, 0], deckUpR: [-7.25, -6.14, 0], deckLoL: [17.78, -12.52, 0], deckLoR: [-7.25, -0.0, 0] },
   },
   bus_nwfb_modern: {
     ne: { headL: [13.76, -13.81, 0], headR: [21.08, -10.11], tailL: [-21.77, 3.18], tailR: [-15.5, 6.35], deckUpL: [16.99, -20.47, 0], deckUpR: [-10.01, -6.91, 0], deckLoL: [16.99, -13.52, 0], deckLoR: [-10.01, 0.04, 0] },
@@ -752,15 +752,15 @@ const TRAFFIC_MODEL_REGISTRY = Object.freeze([
     scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.34, lengthTiles: 0.71, originY: 0.82,
   }),
   createTrafficModel({
+    id: 'bus_cmb_dennis_condor_white', category: 'bus', folder: 'bus', baseName: 'cmbDennisCondorDaWhite',
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.34, lengthTiles: 0.71, originY: 0.82,
+  }),
+  createTrafficModel({
     id: 'bus_kmb_triaxle', category: 'bus', folder: 'bus', baseName: 'kmbTriaxle',
     scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.4, lengthTiles: 0.76, originY: 0.79,
   }),
   createTrafficModel({
     id: 'bus_lwb_airbus', category: 'bus', folder: 'bus', baseName: 'lwbAirbus',
-    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.4, lengthTiles: 0.76, originY: 0.79,
-  }),
-  createTrafficModel({
-    id: 'bus_cmb_aircon_white', category: 'bus', folder: 'bus', baseName: 'cmbAirconWhite',
     scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.4, lengthTiles: 0.76, originY: 0.79,
   }),
   createTrafficModel({

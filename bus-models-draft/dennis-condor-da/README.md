@@ -68,6 +68,25 @@
 - 車長由 12 m 改做真實嘅 11.3 m，跟車距離用 headwayFactor 1.34；
 - 舊嘅 `cmbAirconCreamA/B` 圖同佢哋嘅車燈位置已經刪除。原圖（`scripts/source-art/buses/cmbAircon537a/b.png`）仲留喺度，不過已經唔再用。
 
+## 白色版（DA16）
+
+另外整咗一個白色版，取代遊戲原有嘅「中巴空調巴士（白）」（`cmb_aircon_white`）。
+
+- **塗裝**：跟 DA16 模型相：
+  - 全車白色；
+  - 下層窗頂有一條湖水藍色帶，「China Motor Bus」同車隊編號喺色帶入面；
+  - 裙腳都係湖水藍色；
+  - 冇白間，亦冇紫色波浪紋；
+  - 前半段寫藍綠色嘅「AIR-CONDITIONED BUS 空調巴士」。
+- **車牌同路線**：
+  - 車牌 EV 1394，車隊編號 DA16，即係模型相個號碼；
+  - 路線用 592，目的地「銅鑼灣 CAUSEWAY BAY」係我估嘅。
+- **出圖方法**：
+  - 起模型：`python build_da.py out/white --livery white`；
+  - 出 2D 圖：`python render_sprites.py --livery white`，寫入 `Models/traffic/bus/cmbDennisCondorDaWhite{NE,NW,SE,SW}.png`；
+  - 白色唔做調色，直接用模型嘅顏色。
+- **注意**：原本嗰款白色手繪圖其實係 VA41（Volvo，深藍色帶），唔係 DA。依家換咗做 DA16，款式 id 同數值都照舊。
+
 ## 檔案
 
 - `out/da.blend`：五個步驟都喺入面，每步一個集合（collection）。

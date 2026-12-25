@@ -5,6 +5,5 @@
   "kmbTriaxle": {"source": "kmbTriaxle.png", "base": "kmbTriaxle", "lengthM": 12, "widthM": 2.5, "heightM": 4.4, "originY": 0.79, "method": "box", "shape": {"side": 175, "face": 51, "height": 102}},
   "nwfbTriaxle": {"source": "nwfbTriaxle.png", "base": "nwfb", "lengthM": 12, "widthM": 2.5, "heightM": 4.4, "originY": 0.79, "method": "box", "shape": {"side": 175, "face": 51, "height": 102}},
   "lwbAirbus": {"source": "lwbAirbus.png", "base": "lwbAirbus", "lengthM": 12, "widthM": 2.5, "heightM": 4.4, "originY": 0.79, "method": "box", "shape": {"side": 175, "face": 57, "height": 102}},
-  "cmbAircon106": {"source": "cmbAircon106.png", "base": "cmbAirconWhite", "lengthM": 12, "widthM": 2.5, "heightM": 4.4, "originY": 0.79, "method": "box", "shape": {"side": 175, "face": 57, "height": 102}},
   "nwfbModern": {"source": "nwfbModern.png", "base": "nwfbModern", "lengthM": 12, "widthM": 2.5, "heightM": 4.4, "originY": 0.79}
 }

@@ -38,6 +38,7 @@ if N5:   # its front, and its offside plain: no KMB slant over the stairs
     S.FRONT.update(S.N5_FRONT)
     S.OFF_UPPER_BAYS = S.UPPER_BAYS
     S.OFF_LOWER = S.OFF_LOWER_PLAIN + S.OFF_LOWER[1:]
+    S.REAR_INTAKE, S.REAR_LOW_INTAKE = S.N5_REAR_INTAKE, S.N5_REAR_LOW_INTAKE
 CTB = LIVERY == 'ctb'
 KMB = LIVERY == 'kmb'
 E5 = getattr(S, 'E5', False)   # the Enviro500 MMC: KMB's red, its own front and back
@@ -97,7 +98,7 @@ def materials():
         'paint': material('Paint lower', S.LIVERIES[LIVERY]['lower'], rough=0.3, coat=0.6),
         'paint_upper': material('Paint upper', S.LIVERIES[LIVERY]['upper'], rough=0.3, coat=0.6),
         'rubber': material('Window rubber', (0.012, 0.012, 0.012), rough=0.6),
-        'glass': material('Glass', (0.02, 0.035, 0.04), rough=0.03, alpha=0.42),
+        'glass': material('Glass', (0.006, 0.008, 0.009) if N5 else (0.02, 0.035, 0.04), rough=0.03, alpha=0.78 if N5 else 0.42),   # 新巴's tinted dark
         'door': material('Door glass', (0.02, 0.03, 0.035), rough=0.06),
         'skirt': material('Skirt black', (0.02, 0.02, 0.02), rough=0.5),
         'bumper': material('Bumper', LV['green'] if N5 else LV['red'] if KMB or E5 else LV['band'] if CTB else (0.05, 0.05, 0.055) if not NWFB else LV['roof'], rough=0.45),   # Citybus: the blue skirt's   # NWFB's green
@@ -341,12 +342,12 @@ def body_mesh(M, stage):
                 f.material_index = mi['paint_upper'] if f.normal.z > 0.9 else mi['roof']
             elif side and c.z > S.Z_UPPER_HEAD + 0.01:   # the green over the upper windows, up into the roof's edge
                 f.material_index = mi['roof']
-            elif side and abs(f.normal.y) < 0.8 and any(lo - 0.03 < c.z < hi + 0.03 for lo, hi in ((S.Z_UPPER_SILL, S.Z_UPPER_HEAD), (S.Z_LOWER_SILL, S.Z_LOWER_HEAD))):
-                f.material_index = mi['rubber']   # the windows' reveals black, as the glazing's
+            elif side and any(lo - 0.03 < c.z < hi + 0.03 for lo, hi in ((S.Z_UPPER_SILL, S.Z_UPPER_HEAD),) + (((S.Z_LOWER_SILL, S.Z_LOWER_HEAD),) if c.x > S.X(S.N5_REAR_WHITE) else ())):
+                f.material_index = mi['rubber']   # the pillars between the panes black, the windows one dark band (Norton)
             elif abs(f.normal.x) > 0.5:
                 f.material_index = mi['roof'] if c.z < S.Z_RED else mi['paint_upper']
-            elif c.z > S.Z_LOWER_HEAD - 0.02:
-                f.material_index = mi['paint_upper']
+            elif c.z > S.Z_LOWER_HEAD - 0.02 or (side and c.x < S.X(S.N5_REAR_WHITE) and c.z > S.N5_REAR_CORNER['z'][1] - 0.02):
+                f.material_index = mi['paint_upper']   # the back corner's panel white down to the green wedge
         elif OL and not (abs(f.normal.y) > 0.9 and any(a - 0.06 < c.x < b + 0.06 and z[0] < c.z < z[1] and (c.y > 0) == (sd > 0) for a, b, z, sd in bands)):
             f.material_index = mi['roof'] if c.z > S.Z_UPPER_BAND[1] and (not E5 or f.normal.z > 0.9) else mi['band'] if c.z < S.Z_BLUE else mi['red'] if c.z < S.Z_RED else 0
         elif not NWFB and abs(f.normal.y) > 0.9 and any(a - 0.06 < c.x < b + 0.06 and z[0] < c.z < z[1] and (c.y > 0) == (sd > 0) for a, b, z, sd in bands):
@@ -1215,10 +1216,11 @@ def n5_images(tex, out):
     zh = '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc'
     bold = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
     oblique = '/usr/share/fonts/truetype/liberation/LiberationSans-BoldItalic.ttf'
-    orange, green, ink = (238, 116, 22, 255), (0, 138, 84, 255), (60, 40, 110, 255)
+    orange, green, ink = (231, 103, 10, 255), (0, 124, 77, 255), (60, 40, 110, 255)   # the paint's, in sRGB
     def save(im, name):
         p = os.path.join(tex, name); im.save(p); return p
-    def mark(w, h):          # the logo over the farewell line
+    def mark(w, h):          # the logo over the farewell line, drawn wide, then fitted to the space
+        W0, H0 = w, h; w = int(h * 5.0)
         im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
         logo = Image.open(nwfb_logo(tex, 'nwfb_logo_tmp.png', (int(h * 0.62 * 7), int(h * 0.62)), on_orange=False))
         im.alpha_composite(logo, (max(0, int(w * 0.02) - int(logo.width * 0.12)), 0))
@@ -1227,33 +1229,16 @@ def n5_images(tex, out):
         x = w * 0.06
         d.text((x, h * 0.84), '光榮告別新巴', font=fz, fill=ink, anchor='lm'); x += d.textlength('光榮告別新巴', font=fz) + h * 0.10
         d.text((x, h * 0.84), '·  Farewell to NWFB', font=fe, fill=ink, anchor='lm')
-        return im
+        im = im.crop(im.getbbox()); k = min(W0 / im.width, H0 / im.height)
+        im = im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS)
+        fit = Image.new('RGBA', (W0, H0), (0, 0, 0, 0)); fit.alpha_composite(im, (0, (H0 - im.height) // 2))
+        return fit
     def extent(L, k='near'):
         return L[k][1] - L[k][0], L['z'][1] - L['z'][0]
     dw, dz = extent(S.N5_LOGO); out['aircon_side'] = save(mark(2400, int(2400 * dz / dw)), 'nwfb_mark_side.png')
-    # the "waves" are the letters nw in a running hand, the logo's script writ large (Norton: the curvy wave is
-    # the characters nw): a lead-in rising, the n's two humps, then the w: down, a small rise, down, the last
-    # stroke up to the end. A thick green ribbon on a white line, the orange filled under it
-    dw, dz = extent(S.N5_WAVE); w = 4800; h = int(w * dz / dw)
-    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    K = [(0.00, 0.08), (0.14, 0.18), (0.25, 0.50), (0.30, 0.84), (0.345, 0.90), (0.38, 0.74), (0.40, 0.14),
-         (0.43, 0.10), (0.49, 0.48), (0.545, 0.86), (0.585, 0.90), (0.615, 0.72), (0.645, 0.13), (0.685, 0.08),
-         (0.745, 0.16), (0.785, 0.40), (0.815, 0.16), (0.855, 0.08), (0.91, 0.24), (0.965, 0.66), (1.00, 0.84)]
-    def spline(K, n=24):        # Catmull-Rom through the points
-        Q = [K[0]] + K + [K[-1]]; out = []
-        for i in range(1, len(Q) - 2):
-            p0, p1, p2, p3 = Q[i - 1], Q[i], Q[i + 1], Q[i + 2]
-            for j in range(n):
-                t = j / n; t2, t3 = t * t, t * t * t
-                out.append(tuple(0.5 * (2 * p1[k] + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2
-                                       + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3) for k in (0, 1)))
-        return out + [K[-1]]
-    e = spline(K)
-    P = lambda x, y, dy=0.0: (x * w, h * (1 - min(0.97, max(0.0, y * 0.86 + dy))))
-    d.polygon([P(x, y) for x, y in e] + [(w, h), (0, h)], fill=orange)
-    ribbon = [P(x, y, 0.06) for x, y in e]
-    d.line(ribbon, fill=(255, 255, 255, 255), width=int(h * 0.17), joint='curve')
-    d.line(ribbon, fill=green, width=int(h * 0.12), joint='curve')
+    # the waves: traced off a photo of 5839's offside, flattened to a side elevation (nwfb_wave_trace.png,
+    # Norton: 將幅相既圖平板化然後轉成塗裝設計線稿); the photo itself not kept
+    im = Image.open(os.path.join(HERE, 'nwfb_wave_trace.png'))
     out['aircon_en'] = save(im, 'nwfb_waves.png')
     y0, y1, z0, z1 = FRONT['logo']
     out['aircon_zh_a'] = nwfb_logo(tex, 'nwfb_logo_front.png', (900, int(900 * (z1 - z0) / (y1 - y0))), on_orange=False)
@@ -1267,10 +1252,14 @@ def n5_images(tex, out):
     # the orange showing through; the edge leaning back as it rises. The nearside's the mirror of it
     (a, b), (z0, z1) = S.N5_REAR_CORNER['d'], S.N5_REAR_CORNER['z']; w = 1000; h = int(w * (z1 - z0) / (b - a))
     X = lambda dd: (b - dd) / (b - a) * w
-    foot, head, gb = 10.80, 11.66, 0.30
-    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.polygon([(0, 0), (X(head), 0), (X(foot), h), (0, h)], fill=(219, 219, 216, 255))
-    d.polygon([(X(head), 0), (X(head - gb), 0), (X(foot - gb), h), (X(foot), h)], fill=green)
+    Z = lambda zz: (z1 - zz) / (z1 - z0) * h
+    Q = lambda pts: [(X(dd), Z(zz)) for dd, zz in pts]
+    wt = (219, 219, 216, 255); ws = S.N5_REAR_WHITE + 0.17
+    im = Image.new('RGBA', (w, h), orange); d = ImageDraw.Draw(im)
+    d.polygon(Q([(b, z1), (ws, z1), (ws, 0.40), (b, 0.31)]), fill=wt)                      # the white panel
+    d.polygon(Q([(ws, z1), (10.02, z1), (ws, 0.38)]), fill=wt)                              # the white stripe
+    d.polygon(Q([(ws, z1 - 0.02), (10.20, z1 - 0.02), (ws, 0.60)]), fill=green)            # the green wedge
+    d.polygon(Q([(b, 1.00), (11.82, 1.00), (11.82, z0), (b, z0)]), fill=green)              # the corner's green
     out['n5_rear_off'] = save(im, 'nwfb_rear_corner_off.png'); out['n5_rear_near'] = save(im.transpose(Image.FLIP_LEFT_RIGHT), 'nwfb_rear_corner_near.png')
     # the front corners, from the offside (the front on the right): the green skirt rising to the corner
     (a, b), (z0, z1) = S.N5_FRONT_CORNER['d'], S.N5_FRONT_CORNER['z']; w = 600; h = int(w * (z1 - z0) / (b - a))

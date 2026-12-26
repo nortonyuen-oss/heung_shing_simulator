@@ -203,9 +203,14 @@ LIVERIES = {
 # 新巴: the lettering's places. The sides read the same way round (the logo on the left as you look, so ahead on
 # the nearside, behind on the offside), the waves after it, rising to the far end; the ends' green diagonal under
 # the windows at the back corners, the green skirt at the front corners
-N5_LOGO = dict(near=(0.30, 3.10), off=(8.40, 11.12), z=(2.34, 3.20))   # clear of the back's grilles
-N5_WAVE = dict(near=(3.10, 11.15), off=(0.50, 8.40), z=(2.27, 3.24))
-N5_REAR_CORNER = dict(d=(10.10, 11.78), z=(0.30, 1.25))
+N5_LOGO = dict(near=(0.30, 2.80), off=(8.92, 11.18), z=(2.34, 3.20))   # off: as on 5839, clear of the grille
+N5_WAVE = dict(near=(2.88, 11.22), off=(0.05, 8.98), z=(2.26, 3.25))   # nwfb_wave_trace.png, traced off 5839's offside flattened
+N5_REAR_CORNER = dict(d=(10.00, 11.97), z=(0.30, 1.26))
+# 新巴's back corners (5839, flattened): no window behind 11.0, the panel white from the upper windows down, the
+# a/c grille tall in it and the radiator's under it; a green wedge and a white stripe sloping to the foot
+N5_REAR_WHITE = 11.05
+N5_REAR_INTAKE = dict(x=bay(11.28, 11.62), z=(1.85, 2.85))
+N5_REAR_LOW_INTAKE = dict(x=bay(11.24, 11.80), z=(0.42, 1.40))
 N5_FRONT_CORNER = dict(d=(0.36, 1.10), z=(0.30, 0.70))
 N5_REAR_MARK = dict(y=0.95, z=(2.66, 3.04))         # 新巴 and its farewell on the back, under the route number
 # 新巴's front (5518, 5839): a white panel in the middle, the 新巴 mark on it; an orange piece up each corner, three

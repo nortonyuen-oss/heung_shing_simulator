@@ -82,7 +82,7 @@ SEAMS_V += [(1, d, 0.515, 1.310) for d in (6.315, 7.885)] + [(1, 9.455, 0.615, 1
 SEAMS_V += [(-1, d, 0.515, 1.310) for d in (4.745, 6.315)] + [(-1, 3.200, 0.515, 2.205), (-1, 1.610, 0.285, 0.795), (-1, 10.240, 0.330, 1.490)]
 SEAMS_H = [(0, 2.205, 0.34, 10.45), (0, 1.310, 0.30, 10.22), (0, 0.515, 0.26, 9.30), (0, 0.612, 9.32, 10.22), (0, 1.490, 10.10, 11.05), (0, 0.545, 9.32, 11.05), (-1, 0.795, 0.26, 1.61)]
 BEADS = [(3.092, 0.42, 11.00)]                                     # the raised moulding under the upper windows
-GUTTER = (3.985, 0.36, 10.95)
+GUTTER = (3.985, 0.36, 10.83)
 HATCHES = [(-1, 3.42, 3.65, 0.69, 0.97), (-1, 1.33, 1.52, 0.955, 1.160)]
 LOCK = dict(d=(6.480, 6.630), z=(0.835, 1.035))                    # the dark recess in the offside
 EXIT_HANDLE = dict(d=(9.750, 9.925), z=(1.055, 1.205))
@@ -274,7 +274,20 @@ def skirt_z(d):
 
 
 # ── the liveries ─────────────────────────────────────────────────────────────────────────────────────────────────────
+def _box(d0, d1, z0, z1):
+    return [(d0, z0), (d1, z0), (d1, z1), (d0, z1)]
+
+
+# Colours are linear, off the photographs, between the sunlit 80 and the 93A under cloud.
+_RED = (0.33, 0.003, 0.006)      # the Victory II's and the Fleetline's
 LIVERIES = {
     'grey': dict(body=(0.36, 0.36, 0.36), rim=(0.34, 0.34, 0.34)),
+    # 九巴 red and cream: the roof red down to the gutter (lower round the front corners), a red skirt and bumpers, silver wheels, black round the lamps
+    'kmb': dict(body=(0.70, 0.570, 0.270), roof=_RED, skirt=_RED, bumper=_RED, rim=(0.44, 0.45, 0.46), door=(0.30, 0.30, 0.29), pole=(0.72, 0.50, 0.035), seat=(0.36, 0.045, 0.020),
+                side_lamp=(0.62, 0.13, 0.01), colours=dict(red=_RED),
+                regions=[('red', _box(-1.0, LENGTH + 1.0, GUTTER[0], 9.0), None), ('red', [(-1.0, 3.945), (0.24, 3.945), (0.42, GUTTER[0] + 0.001), (-1.0, GUTTER[0] + 0.001)], None),
+                         ('red', _box(0.26, 9.31, 0.0, 0.515), None), ('red', _box(9.31, LENGTH + 1.0, 0.0, 0.545), None), ('red', _box(-1.0, 0.26, 0.0, 0.476), None)]),
 }
-BUSES = {}
+BUSES = dict(kmb=dict(plate='GK9754', zh='美林', en='MEI LAM', number='80', depot='S', fleet='S3N'))      # its number in the fleet is too small to read
+INK = dict(red=(176, 14, 26), brown=(112, 44, 26))
+MARKS = dict(kmb=(3.410, 4.560, 2.495, 2.940))      # d (the offside's mirrored), z: the mark and its slogan

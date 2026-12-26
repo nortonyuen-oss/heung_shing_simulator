@@ -584,9 +584,9 @@ def lathe(name, prof, mat, coll, seg=72):
     return mesh_object(name, bm, mat, coll)
 
 
-def make_wheel(M, coll, stage):
+def make_wheel(M, coll, stage, deep=False):
     """one wheel, built round the Y axis with its face at +Y: a rounded tyre with its tread, a steel wheel dished in from the rim, hand
-    holes, the raised ring with ten nuts, the hub standing out of it"""
+    holes, the raised ring with ten nuts, the hub standing out of it. `deep`: the twins' outer wheel, its disc far in and the axle's end reaching out"""
     use = (lambda k: M['clay']) if stage == 'cuts' else (lambda k: M[k])
     R, h, parts = S.WHEEL_RADIUS, S.TYRE_WIDTH / 2, []
     wall = [(0.298, h - 0.030), (0.310, h - 0.008), (0.345, h + 0.002), (0.400, h + 0.004), (0.440, h - 0.004), (0.468, h - 0.020), (0.488, h - 0.040), (R - 0.004, h - 0.062)]
@@ -595,35 +595,42 @@ def make_wheel(M, coll, stage):
         tread += [(R, y + 0.007), (R - 0.012, y + 0.005), (R - 0.012, y - 0.005), (R, y - 0.007)]
     parts.append(lathe('Tyre', wall + tread + [(r, -y) for r, y in reversed(wall)], use('tyre'), coll, 96))
     f = h - 0.012      # the rim's lip, its well, the disc rising to the nuts
-    parts.append(lathe('Rim', [(0.300, f - 0.050), (0.303, f - 0.004), (0.297, f), (0.288, f - 0.004), (0.280, f - 0.022), (0.262, f - 0.036), (0.252, f - 0.066), (0.244, f - 0.074)], use('rim'), coll))
-    parts.append(lathe('Disc', [(0.246, f - 0.074), (0.222, f - 0.066), (0.198, f - 0.040), (0.180, f - 0.022), (0.172, f - 0.018), (0.122, f - 0.018), (0.116, f - 0.022)], use('hub'), coll))
-    parts.append(lathe('Hub', [(0.118, f - 0.024), (0.112, f + 0.012), (0.104, f + 0.020), (0.072, f + 0.022), (0.068, f + 0.034), (0.060, f + 0.040), (0.0, f + 0.041)], use('rim'), coll, 48))
+    lip = [(0.300, f - 0.050), (0.303, f - 0.004), (0.297, f), (0.288, f - 0.004), (0.280, f - 0.022)]
+    if deep:
+        q = f - 0.170      # where the nuts sit
+        parts.append(lathe('Rim', lip + [(0.274, f - 0.050), (0.268, f - 0.110), (0.262, q - 0.014), (0.252, q - 0.026)], use('rim'), coll))
+        parts.append(lathe('Disc', [(0.254, q - 0.026), (0.225, q - 0.024), (0.190, q - 0.008), (0.172, q), (0.112, q)], use('hub'), coll))
+        parts.append(lathe('Hub', [(0.114, q - 0.004), (0.110, q + 0.085), (0.104, q + 0.094), (0.082, q + 0.096), (0.078, q + 0.104), (0.0, q + 0.106)], use('hub'), coll, 48))
+    else:
+        q = f - 0.018
+        parts.append(lathe('Rim', lip + [(0.262, f - 0.036), (0.252, f - 0.066), (0.244, f - 0.074)], use('rim'), coll))
+        parts.append(lathe('Disc', [(0.246, f - 0.074), (0.222, f - 0.066), (0.198, f - 0.040), (0.180, f - 0.022), (0.172, f - 0.018), (0.122, f - 0.018), (0.116, f - 0.022)], use('hub'), coll))
+        parts.append(lathe('Hub', [(0.118, f - 0.024), (0.112, f + 0.012), (0.104, f + 0.020), (0.072, f + 0.022), (0.068, f + 0.034), (0.060, f + 0.040), (0.0, f + 0.041)], use('rim'), coll, 48))
     parts.append(lathe('Back', [(0.300, -f), (0.0, -f)], use('wheelwell'), coll))
     for i in range(8):      # hand holes, lying in the disc's slope
         a = 2 * math.pi * (i + 0.5) / 8; r = 0.2125
         o = lathe('Hand hole', [(0.0, 0.0015), (0.021, 0.0015), (0.024, -0.004)], use('wheelwell'), coll, 20)
-        o.matrix_world = Matrix.Translation((r * math.cos(a), f - 0.053, r * math.sin(a))) @ Vector((0, 1, 0)).rotation_difference(Vector((math.cos(a) * 0.72, 0.69, math.sin(a) * 0.72))).to_matrix().to_4x4()
+        o.matrix_world = Matrix.Translation((r * math.cos(a), q - 0.014 if deep else f - 0.053, r * math.sin(a))) @ Vector((0, 1, 0)).rotation_difference(Vector((math.cos(a) * 0.72, 0.69, math.sin(a) * 0.72))).to_matrix().to_4x4()
         parts.append(o)
     for i in range(10):
         a = 2 * math.pi * i / 10; x, z = 0.148 * math.cos(a), 0.148 * math.sin(a)
-        parts.append(rod('Nut', 0.0165, (x, f - 0.020, z), (x, f + 0.006, z), use('alu'), coll, 6)); parts.append(rod('Stud', 0.009, (x, f, z), (x, f + 0.018, z), use('alu'), coll, 8))
+        parts.append(rod('Nut', 0.0165, (x, q - 0.002, z), (x, q + 0.024, z), use('alu'), coll, 6)); parts.append(rod('Stud', 0.009, (x, q + 0.018, z), (x, q + 0.036, z), use('alu'), coll, 8))
     for o in parts:
         o.data.transform(o.matrix_world); o.matrix_world = Matrix.Identity(4)
     return join(parts, 'Wheel', coll)
 
 
-def place_wheels(wheel, coll):
-    """The one wheel, linked copies (Alt+D): singles on the front and last axles, twins on the driven one."""
-    out = HW - S.TYRE_WIDTH / 2 - 0.045; inner = out - S.TYRE_WIDTH - 0.03
-    spots = [(ax, side * y, side) for ax in S.AXLES for side in (1, -1) for y in ((out, inner) if ax == S.DRIVEN_AXLE_X else (out,))]
-    placed = []
-    for k, (x, y, side) in enumerate(spots):
-        w = wheel if k == 0 else wheel.copy()
-        if k:
-            coll.objects.link(w)
-        w.location = (x, y, S.WHEEL_RADIUS); w.rotation_euler = (0, 0, 0 if side > 0 else math.pi)   # the rim faces out
-        placed.append(w)
-    return placed
+def place_wheels(flat, deep, coll):
+    """The two wheels, linked copies (Alt+D): singles on the front and middle axles, twins on the driven one. The two masters come first."""
+    out = HW - S.TYRE_WIDTH / 2 - 0.045; inner = out - S.TYRE_WIDTH - 0.03; placed, more = [], []
+    for master, axles, ys in ((flat, (S.FRONT_AXLE_X, S.MIDDLE_AXLE_X), (out,)), (deep, (S.DRIVEN_AXLE_X,), (out, inner))):
+        for k, (x, y, side) in enumerate((ax, y, side) for ax in axles for side in (1, -1) for y in ys):
+            w = master if k == 0 else master.copy()
+            if k:
+                coll.objects.link(w)
+            w.location = (x, side * y, S.WHEEL_RADIUS); w.rotation_euler = (0, 0, 0 if side > 0 else math.pi)   # the rim faces out
+            (more if k else placed).append(w)
+    return placed + more
 
 
 # ── the parts ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1376,7 +1383,7 @@ def assemble(M, coll, stage):
     body = body_mesh(M, stage); link_only(body, coll); end_cuts(body, M, stage)
     ends = join(front(M, coll, stage) + back(M, coll, stage), 'Condor ends', coll)
     shape_ends([body, ends]); side_cuts(body, M, stage)
-    wheels = place_wheels(make_wheel(M, coll, stage), coll)
+    wheels = place_wheels(make_wheel(M, coll, stage), make_wheel(M, coll, stage, True), coll)
     sides = details(M, coll, stage) + trims(M, coll, stage) + mirrors(M, coll, stage) + chassis(M, coll, stage)
     if stage == 'cuts':      # flat: no bevels yet
         for o in sides:
@@ -1397,7 +1404,7 @@ def steps(M, hero):
     hide(block, True)
     skins, det, wheels = assemble(M, collection('3 Cuts (clay)'), 'cuts')
     render(hero, os.path.join(OUT, 'step3_loopcuts_flat.png'))
-    finish_surfaces(skins + det + wheels[:1])
+    finish_surfaces(skins + det + wheels[:2])
     render(hero, os.path.join(OUT, 'step4_bevel_smooth.png'))
     hide([*skins, *det, *wheels], True)
 
@@ -1418,7 +1425,7 @@ def main():
         steps(M, hero)
     fc = collection('5 Condor')
     skins, det, wheels = assemble(M, fc, 'final')
-    finish_surfaces(skins + det + wheels[:1])
+    finish_surfaces(skins + det + wheels[:2])
     marks = lettering(fc)
     bus = [*skins, *det, *wheels, *marks]
     stats['final'] = report(bus)
@@ -1427,7 +1434,7 @@ def main():
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'condor.blend'))
         print('STATS', json.dumps(stats), flush=True)
         return
-    unwrap(skins + det + wheels[:1])
+    unwrap(skins + det + wheels[:2])
     render(hero, os.path.join(OUT, 'step5_final_front34.png'))
     render(rear34, os.path.join(OUT, 'final_rear34.png'))
     for name, loc, tgt, lens in [('detail_front_straight.png', (FX + 6.0, 0.0, 1.9), (FX, 0.0, 1.9), 50),

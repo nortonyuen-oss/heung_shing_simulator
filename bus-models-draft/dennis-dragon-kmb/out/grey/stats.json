@@ -1,10 +1,10 @@
 {
  "final": {
-  "triangles": 212201,
-  "vertices": 111832
+  "triangles": 212289,
+  "vertices": 111880
  },
  "files": {
-  "dragon.blend": 4733903,
-  "dragon_grey.glb": 6151368
+  "dragon.blend": 4736326,
+  "dragon_grey.glb": 6157164
  }
 }

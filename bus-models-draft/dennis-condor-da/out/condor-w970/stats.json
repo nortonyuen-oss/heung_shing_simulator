@@ -1,10 +1,10 @@
 {
  "final": {
-  "triangles": 204596,
-  "vertices": 109247
+  "triangles": 203636,
+  "vertices": 108767
  },
  "files": {
-  "condor.blend": 3281088,
-  "condor_w970.glb": 6087352
+  "condor.blend": 3371952,
+  "condor_w970.glb": 6622912
  }
 }

@@ -45,8 +45,8 @@ def bay(d0, d1):
 FRONT_X = X(0.0)             # the plain box's front, before the profile below shapes it
 REAR_D = LENGTH
 REAR_X = X(REAR_D)
-AXLES = [X(D(d)) for d in (2.33, 7.34, 8.96)]      # the second drives, on twin tyres
-FRONT_AXLE_X, DRIVEN_AXLE_X, REAR_AXLE_X = AXLES
+AXLES = [X(D(d)) for d in (2.33, 7.34, 8.96)]      # the last drives, on twin tyres: its wheels are dished deep, the middle ones flat like the front's
+FRONT_AXLE_X, MIDDLE_AXLE_X, DRIVEN_AXLE_X = AXLES
 
 WHEEL_RADIUS = 0.50
 TYRE_WIDTH = 0.28

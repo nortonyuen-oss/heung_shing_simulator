@@ -109,6 +109,7 @@ def materials():
         'smoke_amber': material('Smoked lamp amber', (0.085, 0.034, 0.014), rough=0.18, coat=1.0),
         'door_lamp': material('Door lamp', (0.20, 0.21, 0.22), rough=0.25),
         'side_lamp': material('Side lamp', LV.get('side_lamp', (0.9, 0.45, 0.05)), rough=0.2),
+        'pole': material('Handrail', LV['pole'], rough=0.35, coat=0.4) if 'pole' in LV else material('Handrail', (0.80, 0.81, 0.83), rough=0.22, metal=1.0),
         'alu': material('Aluminium', (0.80, 0.81, 0.83), rough=0.22, metal=1.0),
         'line': material('Black line', (0.012, 0.012, 0.014), rough=0.5),
         'seam': material('Panel joint', (0.01, 0.01, 0.012), rough=0.7) if LIVERY == 'grey' else material('Panel joint', (0.05, 0.03, 0.02), rough=0.7, alpha=0.32),     # painted over: a shade, no black line
@@ -780,7 +781,7 @@ def details(M, coll, stage):
             flat('Door top', l0 + w, l1 - w, T - 0.075, T - 0.03, 'alu'); flat('Door foot', l0 + w, l1 - w, F + 0.02, F + S.DOOR_KICK, 'rim_grey', -0.004)
             flat('Door bottom', l0 + w, l1 - w, F + 0.02, F + 0.055, 'alu')
             flat('Door kick rail', l0 + w, l1 - w, F + S.DOOR_KICK - 0.012, F + S.DOOR_KICK + 0.014, 'alu')
-            P.append(rod('Door handle', 0.011, (S.X(l0 + 0.075), yf - 0.05, F + 0.62), (S.X(l1 - 0.075), yf - 0.05, F + 1.10), use('alu'), coll, 8))
+            P.append(rod('Door handle', 0.011, (S.X(l0 + 0.075), yf - 0.05, F + 0.62), (S.X(l1 - 0.075), yf - 0.05, F + 1.10), use('pole'), coll, 8))
         (_, u), (v, _) = leaves
         flat('Door gap', u, v, F + 0.02, T - 0.03, 'rubber', -0.004)
         for xx, ww in ((a + 0.004, 0.008), (b - 0.004, 0.008)):
@@ -1088,6 +1089,8 @@ def interior(M, coll):
     P.append(part('Driver seat back', (0.08, 0.50, 0.62), (X(1.43), -0.62, ZL + 0.80), M['seat'], coll, 0.03, rot=(0, math.radians(-12), 0)))
     bpy.ops.mesh.primitive_torus_add(major_radius=0.25, minor_radius=0.018, location=(X(0.74), -0.62, 1.46), rotation=(0, math.radians(-35), 0))
     o = bpy.context.object; o.name = 'Steering wheel'; o.data.materials.append(M['chassis']); link_only(o, coll); P.append(o)
+    for sg in (1, -1):      # the front seats' rail upstairs, seen through the screen
+        P.append(rod('Front rail', 0.016, (X(0.52), sg * 0.06, 3.47), (X(0.58), sg * 0.98, 3.47), M['pole'], coll))
     P.append(rod('Steering column', 0.03, (X(0.74), -0.62, 1.46), (X(0.54), -0.62, 1.05), M['chassis'], coll))
     P.append(part('Fare box', (0.28, 0.28, 0.80), (X(1.00), 0.05, ZL + 0.45), M['chassis'], coll, 0.02))
     for d in (1.85, 2.60):
@@ -1105,9 +1108,9 @@ def interior(M, coll):
             P.append(part('Stair', (run + 0.005, 0.60, top - low), (x, -(iw - 0.30), (low + top) / 2), M['floor'], coll))
     P.append(part('Stair screen', (stair[1] - stair[0], 0.02, 0.95), ((stair[0] + stair[1]) / 2, -(iw - 0.64), ZU + 0.475), M['ceiling'], coll))
     for d in (1.45, 3.15, 4.75, 6.3, 7.9, 9.3):
-        P.append(rod('Pole', 0.018, (X(d), 0.22, ZL), (X(d), 0.22, ZU - 0.12), M['alu'], coll))
+        P.append(rod('Pole', 0.018, (X(d), 0.22, ZL), (X(d), 0.22, ZU - 0.12), M['pole'], coll))
     for d in (1.3, 3.2, 5.6, 7.6, 9.4):
-        P.append(rod('Pole', 0.018, (X(d), 0.22, ZU), (X(d), 0.22, ZC), M['alu'], coll))
+        P.append(rod('Pole', 0.018, (X(d), 0.22, ZU), (X(d), 0.22, ZC), M['pole'], coll))
     for side in (1, -1):
         P.append(rod('Ceiling rail', 0.014, (back + 0.4, side * 0.28, ZU - 0.24), (FX - 1.7, side * 0.28, ZU - 0.24), M['alu'], coll))
         P.append(rod('Ceiling rail', 0.014, (RX + 0.8, side * 0.28, ZC - 0.12), (FX - 0.9, side * 0.28, ZC - 0.12), M['alu'], coll))
@@ -1202,9 +1205,67 @@ def finish_surfaces(objs):
 
 
 # ── the lettering ─────────────────────────────────────────────────────────────────────────────────────────────────
+def decal_material(name, path, solid):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; p = nt.nodes['Principled BSDF']
+    t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(path)
+    nt.links.new(t.outputs['Color'], p.inputs['Base Color']); p.inputs['Roughness'].default_value = 0.35
+    if solid:      # the blinds: lit from behind a little
+        nt.links.new(t.outputs['Color'], p.inputs['Emission Color']); p.inputs['Emission Strength'].default_value = 0.30
+    else:
+        nt.links.new(t.outputs['Alpha'], p.inputs['Alpha']); m.surface_render_method = 'BLENDED'
+    return m
+
+
 def lettering(coll):
-    """the marks, with the liveries: none on the grey model"""
-    return []
+    """the marks as flat pieces just off the finished skin, each with its own picture. d and z on the finished bus, y across the front on the untapered one"""
+    if LIVERY not in S.BUSES:
+        return []
+    import dragon_marks as G
+    C, K, I, B = G.C, G.K, S.INK, S.BUSES[LIVERY]
+    tex = os.path.join(OUT, 'textures'); os.makedirs(tex, exist_ok=True); objs = []
+
+    def lay(name, image, face, a, z, off=0.004, solid=False):
+        """face: near, off, front, rear. a: the piece's two ends as read, left then right: d on the sides, y at the ends"""
+        path = os.path.join(tex, name + '.png'); image.save(path)
+        bm = bmesh.new(); uv = bm.loops.layers.uv.new(); nu, nv = max(1, round(abs(a[1] - a[0]) / 0.05)), max(1, round(abs(z[1] - z[0]) / 0.04))
+        def put(i, j):
+            t, h = a[0] + (a[1] - a[0]) * i / nu, z[0] + (z[1] - z[0]) * j / nv
+            if face in ('near', 'off'):
+                side = 1 if face == 'near' else -1; return S.X(t), side * (S.side_half_width(h) * S.taper(t, h) + off), h
+            if face == 'rear':
+                return S.shape(RX, t, h)[0] - off, t, h
+            return S.tapered(S.shape(FX, t, h)[0] + off, t, h)
+        vs = [[bm.verts.new(put(i, j)) for j in range(nv + 1)] for i in range(nu + 1)]
+        for i in range(nu):
+            for j in range(nv):
+                f = bm.faces.new((vs[i][j], vs[i + 1][j], vs[i + 1][j + 1], vs[i][j + 1]))
+                for loop, (p, q) in zip(f.loops, ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))):
+                    loop[uv].uv = (p / nu, q / nv)
+        objs.append(mesh_object('Lettering ' + name, bm, decal_material('Lettering ' + name, path, solid), coll))
+    px = lambda a, z, k: (max(8, int(abs(a[1] - a[0]) * k)), max(8, int(abs(z[1] - z[0]) * k)))
+    red, brown = I['red'], I['brown']
+
+    # the blinds and the plates; the back's plate sits behind the dark glass beside its number
+    y0, y1, z0, z1 = S.DEST; a, z = (y0 + 0.018, y1 - 0.018), (z0 + 0.018, z1 - 0.018)
+    lay('blind_front', G.blind_front(*px(a, z, 1000), B['zh'], B['en'], B['number']), 'front', a, z, -0.022, True)
+    n = S.SIDE_NUMBER; a, z = (n['d'][0] + 0.02, n['d'][1] - 0.02), (n['z'][0] + 0.02, n['z'][1] - 0.02)
+    lay('number_near', G.number_box(*px(a, z, 1000), B['number'], 0.70, 0.80, 0.72), 'near', a, z, -0.022, True)
+    n = S.REAR_NUMBER; a, z = (n['y'][1] - 0.02, n['y'][0] + 0.02), (n['z'][0] + 0.02, n['z'][1] - 0.02)
+    lay('number_rear', G.number_box(*px(a, z, 1000), B['number'], 0.56, 0.57), 'rear', a, z, -0.022, True)
+    y0, y1, z0, z1 = S.PLATE; a, z = (y0 + 0.004, y1 - 0.004), (z0 + 0.004, z1 - 0.004)
+    lay('plate_front', C.plate(*px(a, z, 1600), B['plate'], (226, 226, 220), False), 'front', a, z, 0.009)
+    n = S.REAR_VENT; y, h = sum(n['y']) / 2, sum(n['z']) / 2; a, z = (y + 0.250, y - 0.250), (h - 0.052, h + 0.052)
+    lay('plate_rear', C.plate(*px(a, z, 1600), B['plate'], (150, 108, 20), False), 'rear', a, z, -0.012)
+
+    d0, d1, z0, z1 = S.MARKS['kmb']; mark = G.kmb(red, brown)
+    lay('kmb_near', mark, 'near', (d0, d1), (z0, z1)); lay('kmb_off', mark, 'off', (d1 + 0.03, d0 + 0.03), (z0, z1))
+    lay('depot', K.ringed(B['depot'], red), 'front', (-0.937, -0.843), (1.055, 1.149)); a, z = (-0.940, -0.840), (1.004, 1.034)
+    lay('fleet', K.tinted(C.stretched(B['fleet'], K.LATIN, *px(a, z, 2000)), red), 'front', a, z)
+    lay('person_near', G.person(brown), 'near', (1.445, 1.550), (1.150, 1.297)); lay('person_exit', G.person(brown, True), 'near', (4.780, 4.885), (1.150, 1.297))
+    a, z = (1.330, 1.590), (1.060, 1.125); lay('entrance', G.lines(['請由此上車', 'ENTRANCE'], *px(a, z, 2000), brown, 0.5), 'near', a, z)
+    a, z = (1.640, 2.260), (1.180, 1.290); lay('capacity', G.lines(['UPPER DECK SEATING CAPACITY', 'LOWER DECK SEATING CAPACITY', 'STANDING CAPACITY'], *px(a, z, 1500), brown), 'near', a, z)
+    a, z = (0.230, -0.330), (3.468, 3.500); lay('exit_rear', G.lines(['EMERGENCY EXIT'], *px(a, z, 2000), brown, 0.5), 'rear', a, z)
+    return objs
 
 
 # ── step 5: UVs ───────────────────────────────────────────────────────────────────────────────────────────────────

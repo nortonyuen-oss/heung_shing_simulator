@@ -253,6 +253,44 @@ def skirt_z(d):
     return BODY_BOTTOM if d < d0 else z0 + (z1 - z0) * (d - d0) / (d1 - d0)
 
 
-# Colours are linear. The liveries (中巴 cream and blue, 中巴 white, 新巴) wait for Norton's word on this grey model
-LIVERIES = {'grey': dict(body=(0.36, 0.36, 0.36), rim=(0.34, 0.34, 0.34))}
-BUSES = {}
+# ── the liveries ─────────────────────────────────────────────────────────────────────────────────────────────────────
+# Colours are linear. `regions` paint over the body's colour, the later over the earlier: (colour, [(d, z), ...] a convex outline seen from the
+# side, y: only this far either side of the middle). Levels off the flattened photographs; the lettering is in build_condor.lettering().
+FRONT_D = 0.60               # ahead of this, within 1.237 m of the middle: the front's own faces
+_level = lambda z0, z1, d0=-1.0, d1=20.0: [(d0, z0), (d1, z0), (d1, z1), (d0, z1)]
+_BAND = H(2.335, 2.520)      # between the lower windows' heads and the moulding over them
+_SKIRT = (0.0, H(0.480))
+_F_BUMPER = _level(0.0, H(0.500), -1.0, D(0.24))
+_R_BUMPER = _level(H(0.440), H(0.634), LENGTH - 0.10)
+_BLACK, _CREAM = (0.022, 0.022, 0.024), (0.83, 0.755, 0.49)
+_S0, _S1 = H(1.305, 1.418)   # CMB's cream line under the windows, and where it climbs over the engine's flap to run round the back
+_T0, _T1 = H(1.625, 1.765)
+
+LIVERIES = {
+    'grey': dict(body=(0.36, 0.36, 0.36), rim=(0.34, 0.34, 0.34)),
+    # 中巴米藍, off the photographs of the DA1 model (near side and front), DA13's (offside) and DA3's and DA13's (back)
+    'cmb': dict(body=(0.010, 0.135, 0.47), roof=_CREAM, rim=(0.72, 0.68, 0.48), mirror=(0.010, 0.135, 0.47), seat=(0.020, 0.035, 0.11), rib=(0.60, 0.62, 0.64), louvre=_BLACK,
+                colours=dict(cream=_CREAM, black=_BLACK, silver=(0.55, 0.56, 0.58)),
+                regions=[('cream', _level(H(2.505), 9.0), None), ('cream', [(0.19, _S0), (D(10.28), _S0), (D(10.28), _S1), (0.27, _S1)], None),
+                         ('cream', [(D(10.31), _S0), (D(10.40), _S0), (D(10.52), _T1), (D(10.43), _T1)], None), ('cream', _level(_T0, _T1, D(10.43)), None),
+                         ('silver', _level(*H(0.735, 0.995), -1.0, 0.26), None), ('body', _level(*H(0.735, 0.995), -1.0, 0.26), 0.745),
+                         ('black', _F_BUMPER, None), ('black', _R_BUMPER, None)]),
+    # 中巴白色: DA16's model (offside and back); its front and near side as DA37's, without the advert
+    'white': dict(body=(0.80, 0.82, 0.83), rim=(0.72, 0.64, 0.42), mirror=(0.80, 0.82, 0.83), seat=(0.020, 0.035, 0.11), rib=(0.80, 0.82, 0.83), louvre=_BLACK,
+                  colours=dict(blue=(0.010, 0.30, 0.58), black=_BLACK),
+                  regions=[('blue', _level(*_BAND), None), ('body', _level(0.0, H(2.435), -1.0, FRONT_D), 1.237), ('blue', _level(*H(2.435, 2.548), -1.0, FRONT_D), 1.237), ('blue', _level(*_SKIRT), None),
+                           ('black', _F_BUMPER, None), ('black', _R_BUMPER, None)]),
+    # 新巴, off photographs of DA15, DA20, DA26, DA43, DA49, DA56 (front, sides) and DM17, the same body unair-conditioned (its plain back)
+    'nwfb': dict(body=(0.80, 0.82, 0.82), roof=(0.004, 0.185, 0.083), rim=(0.46, 0.47, 0.48), seat=(0.030, 0.045, 0.16), hoppers=False,
+                 colours=dict(green=(0.004, 0.185, 0.083), orange=(0.70, 0.118, 0.006)), rear_plate=dict(y=0.260, z=H(0.500, 0.602)),
+                 regions=[('green', _level(H(4.150), 9.0), None), ('orange', _level(0.0, H(1.500), D(0.24)), None),
+                          ('body', _level(0.0, H(1.500), LENGTH - 0.30), 1.212), ('green', _F_BUMPER, None), ('green', _R_BUMPER, None)]),
+}
+# 西隧巴士970號: the white livery with the green strip (the real DA37, near side and front; the DA38 model, offside). The bus was photographed on the 111
+LIVERIES['w970'] = dict(LIVERIES['white'], rim=(0.62, 0.50, 0.26), colours=dict(blue=(0.040, 0.215, 0.42), green=(0.005, 0.088, 0.062), black=_BLACK),
+                        regions=[('green', _level(_BAND[1], H(3.268)), None)] + LIVERIES['white']['regions'])
+BUSES = dict(cmb=dict(fleet='DA1', plate='EM 8539', zh='華貴', en='WAH KWAI', number='543', ink=(240, 240, 236), ground=(190, 20, 28), zh_first=False),
+             white=dict(fleet='DA16', plate='EV 1394', zh='銅鑼灣', en='CAUSEWAY BAY', number='592', ink=(240, 240, 236)),
+             nwfb=dict(fleet='DA26', plate='EV 9176', zh='北角', en='North Point', number='23', ink=(214, 226, 60)),
+             w970=dict(fleet='DA37', plate='FS 3024', zh='蘇屋', en='SO UK', number='970', ink=(240, 240, 236), ground=(190, 20, 28), number_ground=(190, 20, 28)))
+INK = dict(purple=((92, 58, 150), (186, 168, 206)), white=(240, 242, 240), teal=(0, 128, 134), green=(14, 112, 74), blue=(28, 132, 196), black=(18, 18, 20), red=(186, 30, 30), brown=(120, 48, 20))

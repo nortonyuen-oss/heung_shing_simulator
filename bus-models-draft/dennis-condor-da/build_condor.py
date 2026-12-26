@@ -9,7 +9,7 @@ general functions these are), every size from condor_spec.py, which was measured
 4. smooth      - bevels, smooth normals;
 5. UV + paint  - UVs unwrapped, and materials.
 
-Run with Blender's Python (bpy):  python build_condor.py <out_dir> [--samples N] [--quick] [--shape] [--livery grey]
+Run with Blender's Python (bpy):  python build_condor.py <out_dir> [--samples N] [--quick] [--shape] [--livery grey|cmb|white|nwfb|w970]
 Writes condor.blend, condor_<livery>.glb and renders of each step into <out_dir>.
 """
 import json
@@ -119,6 +119,9 @@ def materials():
         'rim_grey': material('Frame grey', (0.30, 0.31, 0.32), rough=0.5, metal=0.3),
         'mirror_glass': material('Mirror glass', (0.85, 0.87, 0.9), rough=0.02, metal=1.0),
         'clay': material('Clay', (0.55, 0.55, 0.55), rough=0.6),
+        'louvre': material('Louvres', LV.get('louvre', LV['body']), rough=0.4),
+        'rib': material('Hood ribs', LV.get('rib', LV['body']), rough=0.3, coat=0.4),
+        **{'ink_' + k: material('Paint ' + k, c, rough=0.3, coat=0.6) for k, c in LV.get('colours', {}).items()},
         'ground': material('Ground', (0.32, 0.32, 0.33), rough=0.9),
     }
 
@@ -186,7 +189,8 @@ def blockout(coll, M):
 
 
 # ── step 3: the body ──────────────────────────────────────────────────────────────────────────────────────────────
-MAT_ORDER = ['paint', 'paint_roof', 'paint_skirt', 'alu', 'rubber', 'glass', 'door', 'skirt', 'wheelwell', 'dest', 'grille', 'tail']
+INKS = ['ink_' + k for k in LV.get('colours', {})]
+MAT_ORDER = ['paint', 'paint_roof', 'paint_skirt', 'alu', 'rubber', 'glass', 'door', 'skirt', 'wheelwell', 'dest', 'grille', 'tail', *INKS]
 
 
 def body_mesh(M, stage):
@@ -923,7 +927,7 @@ def front(M, coll, stage):
             strip('Grille bar', (-g['y'], (a[0][3] + b[0][2]) / 2), (g['y'], (a[0][3] + b[0][2]) / 2), 0.024, -0.044, 0.0, 'paint')
     rows = cells(S.GRILLE)
     for z in ((rows[1][0][3] + rows[2][0][2]) / 2, (rows[0][0][3] + rows[1][0][2]) / 2, S.GRILLE['z'][0] - 0.012):
-        strip('Hood rib', (-h['y'] + 0.012, z), (h['y'] - 0.012, z), 0.026, -0.006, 0.013, 'paint')
+        strip('Hood rib', (-h['y'] + 0.012, z), (h['y'] - 0.012, z), 0.026, -0.006, 0.013, 'rib')
     l, i = S.HEADLIGHTS, S.INDICATORS
     for sg in (-1, 1):
         lamp_parts(P, use, coll, sg * l['y'], l['z'], l['r'], 'head_lens')
@@ -985,7 +989,7 @@ def back(M, coll, stage):
     for sg in (-1, 1):
         for k in range(n):
             z = z0 + (z1 - z0) * (k + 0.5) / n
-            add(part('Louvre', (0.034, b - a - 0.01, 0.006), (RX + 0.016, sg * (a + b) / 2, z), use('paint'), coll, 0, (0, math.radians(-38), 0)))
+            add(part('Louvre', (0.034, b - a - 0.01, 0.006), (RX + 0.016, sg * (a + b) / 2, z), use('louvre'), coll, 0, (0, math.radians(-38), 0)))
         y0, y1 = sorted((sg * a, sg * b)); add(rr_ring('Louvre rim', y0, y1, z0, z1, 0.014, 0.018, RX - 0.006, RX + 0.020, use('paint'), coll))
         line(up(sg * S.REAR_JOINT_Y, S.REAR_LEDGES[1] + 0.02, S.REAR_LEDGES[0] - 0.02))
         line(up(sg * S.REAR_JOINT_Y, S.TAIL_RECESS['z'][1] + 0.01, S.REAR_LEDGES[1] - 0.02))
@@ -995,7 +999,7 @@ def back(M, coll, stage):
         shelf('Engine hinge', yy - 0.05, yy + 0.05, z1 - 0.012, z1 + 0.012, 0.010)
     shelf('Badge', *S.ENGINE_BADGE, 0.005, 'alu')
     add(rod('Engine catch', 0.022, (RX + 0.01, -0.33, S.H(1.19)), (RX - 0.006, -0.33, S.H(1.19)), use('chassis'), coll, 18))
-    p = S.REAR_PLATE; add(rr_prism('Rear plate', -p['y'], p['y'], *p['z'], 0.012, RX - 0.007, RX + 0.004, use('plate_rear'), coll))
+    p = LV.get('rear_plate', S.REAR_PLATE); add(rr_prism('Rear plate', -p['y'], p['y'], *p['z'], 0.012, RX - 0.007, RX + 0.004, use('plate_rear'), coll))
     f = S.REAR_FILLER; y0, y1 = f['y'] - f['w'] / 2, f['y'] + f['w'] / 2
     add(rr_prism('Rear socket', y0, y1, *f['z'], 0.012, RX - 0.006, RX + 0.004, use('chassis'), coll))
     t = S.TAIL_LIGHTS; (z0, z1), wd = t['z'], t['w']; pitch = (z1 - z0) / 3
@@ -1115,6 +1119,169 @@ def shape_ends(objs):
         o.data.update()
 
 
+def paint_regions(objs):
+    """the livery's colours over the finished shape: the painted faces cut along each region's edges, then given its colour by where they lie"""
+    for name, outline, half in LV.get('regions', []):
+        pts = [(S.X(d), z) for d, z in outline]; n = len(pts)
+        area = sum(pts[i][0] * pts[(i + 1) % n][1] - pts[(i + 1) % n][0] * pts[i][1] for i in range(n)); sg = 1 if area > 0 else -1
+        planes = []      # each edge, its normal pointing out of the region
+        for (x0, z0), (x1, z1) in zip(pts, pts[1:] + pts[:1]):
+            planes.append((Vector((x0, 0, z0)), Vector((sg * (z1 - z0), 0, -sg * (x1 - x0))).normalized()))
+        if half:
+            planes += [(Vector((0, half, 0)), Vector((0, 1, 0))), (Vector((0, -half, 0)), Vector((0, -1, 0)))]
+        for o in objs:
+            mats = [m.name if m else '' for m in o.data.materials]
+            key = 'Paint body' if name == 'body' else 'Paint ' + name
+            if key not in mats:
+                o.data.materials.append(bpy.data.materials[key]); mats.append(key)
+            wet = {i for i, m in enumerate(mats) if m.startswith('Paint ')}; to = mats.index(key)
+            bm = bmesh.new(); bm.from_mesh(o.data)
+            for co, no in planes:      # only faces the region reaches, and only where an edge truly crosses them
+                hit = []
+                for f in bm.faces:
+                    if f.material_index not in wet:
+                        continue
+                    if any(min((v.co - c).dot(m) for v in f.verts) > -1e-5 for c, m in planes):
+                        continue
+                    s = [(v.co - co).dot(no) for v in f.verts]
+                    if min(s) < -1e-4 and max(s) > 1e-4:
+                        hit.append(f)
+                if hit:
+                    geom = list({v for f in hit for v in f.verts}) + list({e for f in hit for e in f.edges}) + hit
+                    bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-5, plane_co=co, plane_no=no)
+            for f in bm.faces:
+                if f.material_index in wet and all((f.calc_center_median() - c).dot(m) < 0 for c, m in planes):
+                    f.material_index = to
+            bm.to_mesh(o.data); bm.free()
+
+
+# ── the lettering ─────────────────────────────────────────────────────────────────────────────────────────────────
+def decal_material(name, path, solid):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; p = nt.nodes['Principled BSDF']
+    t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(path)
+    nt.links.new(t.outputs['Color'], p.inputs['Base Color']); p.inputs['Roughness'].default_value = 0.35
+    if solid:      # the blinds: lit from behind a little
+        nt.links.new(t.outputs['Color'], p.inputs['Emission Color']); p.inputs['Emission Strength'].default_value = 0.30
+    else:
+        nt.links.new(t.outputs['Alpha'], p.inputs['Alpha']); m.surface_render_method = 'BLENDED'
+    return m
+
+
+def lettering(coll):
+    """the marks as flat pieces just off the finished skin, each with its own picture. d as the flattened photographs give it, z finished"""
+    if LIVERY not in S.BUSES:
+        return []
+    import condor_marks as C
+    from PIL import Image
+    K, I, B, D, H = C.K, S.INK, S.BUSES[LIVERY], S.D, S.H
+    tex = os.path.join(OUT, 'textures'); os.makedirs(tex, exist_ok=True); objs = []
+
+    def lay(name, image, face, a, z, off=0.004, solid=False):
+        """face: near, off, front, rear. a: the piece's two ends as read, left then right: d on the sides, y at the ends"""
+        path = os.path.join(tex, name + '.png'); image.save(path)
+        bm = bmesh.new(); uv = bm.loops.layers.uv.new(); nu, nv = max(1, round(abs(a[1] - a[0]) / 0.05)), max(1, round(abs(z[1] - z[0]) / 0.04))
+        def at(i, j):
+            t, h = a[0] + (a[1] - a[0]) * i / nu, z[0] + (z[1] - z[0]) * j / nv
+            if face in ('near', 'off'):
+                side = 1 if face == 'near' else -1; return (S.X(t), side * (S.side_half_width(h) + off), h)
+            return S.shape(FX, t, h)[0] + off, t, h
+        def back(i, j):
+            t, h = a[0] + (a[1] - a[0]) * i / nu, z[0] + (z[1] - z[0]) * j / nv
+            return S.shape(RX, t, h)[0] - off, t, h
+        put = back if face == 'rear' else at
+        vs = [[bm.verts.new(put(i, j)) for j in range(nv + 1)] for i in range(nu + 1)]
+        for i in range(nu):
+            for j in range(nv):
+                f = bm.faces.new((vs[i][j], vs[i + 1][j], vs[i + 1][j + 1], vs[i][j + 1]))
+                for loop, (p, q) in zip(f.loops, ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))):
+                    loop[uv].uv = (p / nu, q / nv)
+        objs.append(mesh_object('Lettering ' + name, bm, decal_material('Lettering ' + name, path, solid), coll))
+    px = lambda a, z, k=420: (max(8, int(abs(a[1] - a[0]) * k)), max(8, int(abs(z[1] - z[0]) * k)))
+    words = lambda t, w, h, ink, font=K.LATIN, bold=0, lean=0.0: K.tinted(C.stretched(t, font, w, h, bold, lean), ink)
+    def label(name, t, face, a, z, ink, font=K.LATIN, bold=0, lean=0.0):
+        lay(name, words(t, *px(a, z, 900), ink, font, bold, lean), face, a, z)
+    fleet, ink = B['fleet'], B['ink']
+    cmb = LIVERY != 'nwfb'
+
+    # the blinds and the plates, on every one
+    y0, y1, z0, z1 = S.DEST; a, z = (y0 + 0.018, y1 - 0.018), (z0 + 0.018, z1 - 0.018)
+    lay('blind_front', C.blind(*px(a, z, 1000), B['zh'], B['en'], B['number'], ink, B.get('ground'), B.get('number_ground'), B.get('zh_first', True)), 'front', a, z, -0.030, True)
+    n = S.REAR_NUMBER; a, z = (n['y'][1] - 0.02, n['y'][0] + 0.02), (n['z'][0] + 0.02, n['z'][1] - 0.02)
+    lay('blind_rear', C.small_number(*px(a, z, 900), B['number'], ink, 0.62), 'rear', a, z, -0.026, True)
+    y0, y1, z0, z1 = S.PLATE; lay('plate_front', C.plate(*px((y0, y1), (z0, z1), 1400), B['plate'], (226, 226, 220)), 'front', (y0 + 0.004, y1 - 0.004), (z0 + 0.004, z1 - 0.004), 0.009)
+    p = LV.get('rear_plate', S.REAR_PLATE); a = (p['y'] - 0.004, 0.004 - p['y'])
+    lay('plate_rear', C.plate(*px(a, p['z'], 1400), B['plate'], (226, 168, 24), cmb), 'rear', a, (p['z'][0] + 0.004, p['z'][1] - 0.004), 0.009)
+    a, z = (D(1.20), D(1.50)), H(1.60, 1.80)      # in the little window behind the front door
+    lay('number_near', C.small_number(*px(a, z, 900), B['number'], ink), 'near', a, z, -0.027, True)
+
+    def cmb_marks(d_near, d_off, z, ink):
+        """China Motor Bus, its capitals bigger: (d where it starts, d where it ends) as read"""
+        bus = K.china_motor_bus(ink)
+        for face, a in (('near', d_near), ('off', d_off)):
+            h = abs(a[1] - a[0]) * bus.height / bus.width * (0.94 if LIVERY == 'cmb' else 1.08); lay('china_motor_bus_' + face, bus, face, a, (z, z + h))
+    def steps_marks(ink):
+        """上 and 落 by the doors, CMB's crest amidships"""
+        label('entrance', '上', 'near', (D(1.15), D(1.33)), H(1.215, 1.395) if LIVERY != 'cmb' else H(0.76, 0.94), ink, K.CHINESE, 9)
+        label('exit', '落', 'near', (D(3.04), D(3.22)), H(1.215, 1.395) if LIVERY != 'cmb' else H(0.76, 0.94), ink, K.CHINESE, 9)
+        crest = K.crest(); lay('crest_near', crest, 'near', (D(5.50), D(5.77)), H(1.02, 1.29)); lay('crest_off', crest, 'off', (D(5.71), D(5.44)), H(1.02, 1.29))
+        if LIVERY != 'cmb':
+            lay('crest_rear', crest, 'rear', (0.125, -0.125), H(1.38, 1.63))
+    notice = K.text([('LICENSED PASSENGER CAPACITY', K.LATIN, 0.36, 0.5, 0.26), ('乘客限額  上層  下層  企位', K.CHINESE, 0.36, 0.5, 0.74)], (900, 130), I['black'] if LIVERY == 'cmb' else I['red'])
+    if cmb:
+        lay('capacity', notice, 'near', (D(1.68), D(2.22)), H(1.195, 1.275) if LIVERY == 'cmb' else H(1.33, 1.41))
+
+    if LIVERY == 'cmb':
+        top, foot = I['purple']; z = H(2.565, 3.215)
+        # off the DA1 model's near side and DA13's offside, by the windows: waves, 空調巴士, Air Conditioned Bus, waves
+        for face, d0, d1, parts in (('near', D(0.88), D(10.45), [(0.88, 1.68), (1.95, 4.32), (4.85, 9.60), (9.50, 10.45)]), ('off', D(10.50), D(0.75), [(10.50, 9.60), (9.45, 6.95), (6.42, 1.52), (1.68, 0.75)])):
+            at = [tuple((D(v) - d0) / (d1 - d0) for v in q) for q in parts]
+            lay('aircon_' + face, C.aircon_side(*px((d0, d1), z, 430), at[0], at[1], at[2], at[3], top, foot), face, (d0, d1), z)
+        dark = ((80, 48, 132), (128, 104, 170))
+        lay('aircon_front', C.aircon_words(*px((0, 1.24), (0, 0.17), 900), *dark), 'front', (-0.66, 0.60), H(3.115, 3.285))
+        for name, chs, y in (('left', '空調', -1.02), ('right', '巴士', 1.02)):
+            lay('aircon_' + name, C.characters(chs, 200, 640, *I['purple']), 'front', (y - 0.075, y + 0.075), H(2.63, 3.10))
+        lay('aircon_rear', C.aircon_words(*px((0, 1.96), (0, 0.24), 700), (150, 62, 128), (196, 140, 168)), 'rear', (1.00, -0.98), H(2.895, 3.075))
+        cmb_marks((D(2.03), D(3.08)), (D(3.02), D(1.95)), H(2.352), I['white'])
+        w = I['white']
+        label('fleet_near', fleet, 'near', (D(0.60), D(0.83)), H(2.40, 2.475), w); label('fleet_off', fleet, 'off', (D(1.05), D(0.82)), H(2.40, 2.475), w)
+        label('fleet_front', fleet, 'front', (-1.01, -0.80), H(1.338, 1.402), w); label('fleet_rear', fleet, 'rear', (1.09, 0.87), H(1.42, 1.51), w)
+        steps_marks(w)
+    if LIVERY == 'white':
+        t = I['teal']
+        zc = lambda f0, f1: (H(3.27) - 0.735 * f1, H(3.27) - 0.735 * f0)
+        for face, en, zh in (('off', (5.90, 3.67), (3.25, 1.75)), ('near', (1.75, 3.98), (4.40, 5.90))):      # the near side: no photograph, taken as the offside's mirrored
+            a = tuple(D(v) for v in en); lay('aircon_en_' + face, C.capitals(*px(a, zc(.46, .68), 700), t), face, a, zc(.46, .68))
+            a = tuple(D(v) for v in zh); lay('aircon_zh_' + face, C.spaced('空調巴士', *px(a, zc(.29, .69), 700), t, 5), face, a, zc(.29, .69))
+        lay('aircon_en_front', C.capitals(*px((0, 1.30), (0, .115), 900), t), 'front', (-0.65, 0.65), H(3.14, 3.255))
+        lay('aircon_en_rear', C.capitals(*px((0, 1.36), (0, .115), 900), t), 'rear', (0.62, -0.74), H(2.915, 3.03))
+        lay('aircon_zh_rear', C.spaced('空調巴士', *px((0, .62), (0, .135), 900), t, 5), 'rear', (0.90, 0.24), H(2.70, 2.835))
+        cmb_marks((D(1.85), D(2.75)), (D(2.72), D(1.82)), H(2.358), I['white'])
+        label('fleet_near', fleet, 'near', (D(1.16), D(1.42)), H(2.385, 2.465), I['white']); label('fleet_off', fleet, 'off', (D(0.94), D(0.68)), H(2.385, 2.465), I['white'])
+        label('fleet_front', fleet, 'front', (-1.04, -0.78), H(1.15, 1.23), I['blue']); label('fleet_rear', fleet, 'rear', (1.17, 0.91), H(1.42, 1.51), I['blue'])
+        steps_marks(I['blue'])
+    if LIVERY == 'w970':
+        strip = C.crossing_side(430); w = I['white']; off = lambda v: D((1976 - v) / 174.5); near = lambda v: D(1.33 + (v - 231) / 174.5); z1 = H((795 - 238) / 174.5); z0 = z1 - 0.52 * S.K
+        lay('crossing_near', strip, 'near', (near(187), near(1776)), (z0, z1)); lay('crossing_off', strip, 'off', (off(187), off(1776)), (z0, z1))
+        lay('crossing_front', C.crossing_front(900), 'front', (-1.13, 1.13), H(2.535, 3.255))
+        cmb_marks((D(5.08), D(6.10)), (D(6.06), D(5.08)), H(2.358), w)
+        label('fleet_near', fleet, 'near', (D(1.16), D(1.48)), H(2.385, 2.475), w); label('fleet_off', fleet, 'off', (D(1.03), D(0.72)), H(2.385, 2.475), w)
+        label('fleet_front', fleet, 'front', (-1.04, -0.78), H(1.15, 1.23), I['black']); label('fleet_rear', fleet, 'rear', (1.17, 0.91), H(1.42, 1.51), I['blue'])
+        steps_marks(I['blue'])
+    if LIVERY == 'nwfb':
+        k = 0.42 * S.K; mark = C.first_bus(520, True)      # its disc 0.42 m across
+        for face, disc in (('near', 5.78), ('off', 5.13)):
+            sg = 1 if face == 'near' else -1; d0 = D(disc) - sg * 3.0 * k
+            lay('first_bus_' + face, mark, face, (d0, d0 + sg * 4.45 * k), (H(1.235) - 0.80 * k, H(1.235) + 0.65 * k))
+            a = (d0 + sg * 0.35 * k, d0 + sg * 4.35 * k); lay('member_' + face, C.spaced('周大福企業及新創建集團成員', *px(a, (0, .075), 1100), I['brown'], 5), face, a, H(0.885, 0.960))
+        k = 0.165; d0 = 0.030 - 3.0 * k; lay('first_bus_front', C.first_bus(520, False), 'front', (d0, d0 + 4.45 * k), (H(3.195) - 0.80 * k, H(3.195) + 0.65 * k))
+        g = I['green']
+        label('fleet_near', fleet, 'near', (D(0.27), D(0.52)), H(2.555, 2.640), g); label('fleet_off', fleet, 'off', (D(0.58), D(0.30)), H(3.130, 3.215), g)
+        label('fleet_front', fleet, 'front', (-1.17, -0.89), H(1.15, 1.24), g); label('fleet_rear', fleet, 'rear', (0.115, -0.115), H(4.17, 4.245), I['white'])
+        label('entrance', '上', 'near', (D(1.13), D(1.30)), H(1.27, 1.43), I['white'], K.CHINESE, 9); label('exit', '落', 'near', (D(3.05), D(3.22)), H(1.27, 1.43), I['white'], K.CHINESE, 9)
+        lay('capacity', notice, 'near', (D(1.68), D(2.22)), H(1.38, 1.45))
+    return objs
+
+
 def finish_surfaces(objs):
     for o in objs:
         if o.type != 'MESH':
@@ -1205,7 +1372,10 @@ def assemble(M, coll, stage):
         for o in sides:
             for mod in list(o.modifiers):
                 o.modifiers.remove(mod)
-    det = [ends, join(sides, 'Condor sides', coll)] + ([join(interior(M, coll), 'Condor interior', coll)] if stage == 'final' else [])
+    sides = join(sides, 'Condor sides', coll)
+    if stage == 'final':
+        paint_regions([body, ends, sides])
+    det = [ends, sides] + ([join(interior(M, coll), 'Condor interior', coll)] if stage == 'final' else [])
     return [body], det, wheels
 
 
@@ -1234,14 +1404,16 @@ def main():
     stats = {}
     hero = camera('Cam hero', (FX + 7.5, 9.0, 3.4), (0.4, 0, 1.9), lens=36)
     rear34 = camera('Cam rear', (RX - 7.0, -8.0, 3.2), (-0.4, 0, 1.9), lens=36)
-    if not SHAPE_ONLY:
+    if not SHAPE_ONLY and LIVERY == 'grey':      # the steps are the same bus for every livery
         steps(M, hero)
     fc = collection('5 Condor')
     skins, det, wheels = assemble(M, fc, 'final')
     finish_surfaces(skins + det + wheels[:1])
-    bus = [*skins, *det, *wheels]
+    marks = lettering(fc)
+    bus = [*skins, *det, *wheels, *marks]
     stats['final'] = report(bus)
     if SHAPE_ONLY:
+        bpy.ops.file.pack_all()
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'condor.blend'))
         print('STATS', json.dumps(stats), flush=True)
         return
@@ -1254,6 +1426,7 @@ def main():
                                  ('detail_door_wheel.png', (S.FRONT_AXLE_X + 0.2, 4.4, 1.3), (S.FRONT_AXLE_X + 0.2, 0, 1.2), 38),
                                  ('detail_rear.png', (RX - 3.2, -2.0, 1.9), (RX, -0.2, 1.9), 38)]:
         render(camera('Cam ' + name, loc, tgt, lens=lens), os.path.join(OUT, name))
+    bpy.ops.file.pack_all()
     # files: the .blend keeps every step; the .glb the finished bus alone, at true scale
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'condor.blend'))
     bpy.ops.object.select_all(action='DESELECT')

@@ -86,3 +86,11 @@ Norton 嘅要求：「車頭有曲面設計，且往內微微傾斜成流線型�
 - 上下層窗各一條黑帶；右邊冇九巴斜窗。
 - 城巴 logo：兩邊紅帶上面、擋風玻璃下面、車尾窗下面。
 - 出圖：`build_e5.py out/ctb5 --livery ctb5`，再 `render_sprites.py --livery ctb5` 出 `ctbEnviro500Mmc*.png`。
+
+## 大嶼山巴士塗裝（`--livery nlb`）
+
+公司車款「大嶼山巴士雙層巴士」（`nlb_e500_double_decker`，皮 `bus_nlb_e500`），唔會喺街上隨機出現。
+
+- 車身前半青綠、後半薄荷綠，中間白色箭嘴：將 VU 4736 右邊相片平板化之後描出嚟（`nlb_side_trace.png`），
+  由佢 10.9 m 兩軸車身拉長到 12 m，車拱同左邊車門挖空；左邊係右邊嘅鏡像。
+- 上下層窗各一條黑帶。未做：NLB logo、AD01 白色車尾、改良版車頭。

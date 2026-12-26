@@ -30,7 +30,7 @@ test('every design is drawn with registered four-view buses, named in all three 
 const COMPANY_ONLY = traffic.TRAFFIC_MODEL_REGISTRY.filter((model) => model.category === 'bus' && !['bus_kmb', 'bus_ctb_e500'].includes(model.id));   // the street's two: KMB's and Citybus's Enviro500s
 
 test('the new designs are the company\'s only: never picked for ambient traffic', () => {
-  assert.equal(COMPANY_ONLY.length, 13);   // 城巴三叉戟 among them now
+  assert.equal(COMPANY_ONLY.length, 14);   // 城巴三叉戟 and 大嶼山巴士 among them now
   for (const model of COMPANY_ONLY) {
     assert.equal(model.weight, 0, model.id);
     assert.equal(model.scale, traffic.TRAFFIC_MODEL_BY_ID.get('bus_kmb').scale, model.id);
@@ -134,5 +134,23 @@ test('the buying list: thumbnails by design, the chosen one big, bought for a ro
   const translations = source('i18n.js');
   for (const key of ['transport.buy.rowStats', 'transport.buy.buyForRoute', 'transport.buy.sort.price', 'transport.buy.turn', 'transport.inspector.topSpeed']) {
     assert.equal(translations.split(`'${key}':`).length - 1, 3, key);
+  }
+});
+
+test('the buying list sorts by company or by era, a heading over each group (公司 / 年代)', () => {
+  const classes = transport.listTransportVehicleClasses();
+  for (const vc of classes) {
+    assert.ok(transport.TRANSPORT_BUS_COMPANIES.includes(vc.company), `${vc.id} has its company`);
+    assert.ok([1960, 1970, 1980, 1990, 2000, 2010].includes(vc.era), `${vc.id} has its era`);
+  }
+  assert.deepEqual([...new Set(classes.map((vc) => vc.company))].sort(),
+    ['cmb', 'ctb', 'kmb', 'lwb', 'nlb', 'nwfb']);
+  const ui = fs.readFileSync(path.join(__dirname, '..', 'transport-ui.js'), 'utf8');
+  assert.match(ui, /const TRANSPORT_BUY_SORTS = \['default', 'company', 'era', 'price', 'capacity', 'speed'\];/);
+  assert.match(ui, /class="transport-buy-group"/);
+  const i18n = fs.readFileSync(path.join(__dirname, '..', 'i18n.js'), 'utf8');
+  for (const key of ['transport.buy.sort.company', 'transport.buy.sort.era', 'transport.buy.eraValue',
+    ...transport.TRANSPORT_BUS_COMPANIES.map((c) => `transport.buy.company.${c}`)]) {
+    assert.equal(i18n.split(`'${key}':`).length - 1, 3, key);
   }
 });

@@ -19,6 +19,7 @@
 | `kmb_cream_red_double_decker` | 九巴紅白雙層巴士（熱狗） | kmbLeylandOlympian | leyland-olympian-ctb（`--livery kmb`） | 11 m，三軸 | 80 | 0.95 | $250 |
 | `standard_double_decker` | 九巴雙層巴士（Enviro500 MMC，城市脈搏），亦係街上背景車 | kmbEnviro500Mmc | enviro500-mmc | 12 m，三軸 | 70 | 1.0 | $280 |
 | `nwfb_modern_double_decker` | 新巴新款雙層巴士（Enviro500 MMC，光榮告別新巴） | nwfbEnviro500Mmc | enviro500-mmc（`--livery nwfb`） | 12 m，三軸 | 85 | 1.05 | $320 |
+| `nlb_e500_double_decker` | 大嶼山巴士雙層巴士（Enviro500 MMC，`bus_nlb_e500`） | nlbEnviro500Mmc | enviro500-mmc（`--livery nlb`） | 12 m，三軸 | | | |
 | （街上背景車，冇車款） | 城巴 Enviro500 MMC（`bus_ctb_e500`），取代 ALX500 做街上城巴 | ctbEnviro500Mmc | enviro500-mmc（`--livery ctb5`） | 12 m，三軸 | | | |
 
 ## 手繪
@@ -64,6 +65,7 @@ Norton（2026-12-26）：「所有呢啲巴士模型留下原比例的模型，�
 | `enviro500-mmc/out/e5_e5.glb` | 12.22 × 3.06 × 4.41 |
 | `enviro500-mmc/out/nwfb/e5_nwfb.glb` | 12.22 × 3.06 × 4.41 |
 | `enviro500-mmc/out/ctb5/e5_ctb5.glb` | 12.22 × 3.06 × 4.41 |
+| `enviro500-mmc/out/nlb/e5_nlb.glb` | 12.22 × 3.06 × 4.41 |
 | `guy-arab-lx/out/lx_cmb.glb` | 9.37 × 3.15 × 4.41 |
 | `leyland-olympian-ctb/out/ol_ctb.glb` | 12.22 × 3.01 × 4.43 |
 | `leyland-olympian-ctb/out/kmb/ol_kmb.glb` | 11.30 × 3.01 × 4.43 |

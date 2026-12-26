@@ -84,6 +84,8 @@ const TRANSPORT_BASE_SPEED_KMH = 70;
 const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
   standard_double_decker: Object.freeze({
     id: 'standard_double_decker',
+    company: 'kmb',
+    era: 2010,
     skin: 'bus_kmb',
     capacity: 70,
     speedFactor: 1.0,
@@ -100,6 +102,8 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
   // a low-floor bus of 1997 - 2002, more seats than the Olympian, dearer to buy and keep
   express_single_deck: Object.freeze({
     id: 'express_single_deck',
+    company: 'ctb',
+    era: 1990,
     skin: 'bus_citybus',
     capacity: 85,
     speedFactor: 1.0,
@@ -116,6 +120,8 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
   // bus as the CMB's, older now - a little cheaper, a little dearer to keep
   triaxle_double_decker: Object.freeze({
     id: 'triaxle_double_decker',
+    company: 'nwfb',
+    era: 1990,
     skin: 'bus_nwfb_dennis_condor',
     capacity: 75,
     speedFactor: 0.95,
@@ -130,6 +136,8 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
   // the older designs: cheap to buy, small, slow and dear to keep going
   kmb_classic_double_decker: Object.freeze({
     id: 'kmb_classic_double_decker',
+    company: 'kmb',
+    era: 1970,
     skin: 'bus_kmb_classic',
     capacity: 60,
     speedFactor: 0.85,
@@ -143,6 +151,8 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
   }),
   cmb_classic_double_decker: Object.freeze({
     id: 'cmb_classic_double_decker',
+    company: 'cmb',
+    era: 1970,
     skin: 'bus_cmb_classic_a',
     skins: Object.freeze(['bus_cmb_classic_a', 'bus_cmb_classic_b']),
     capacity: 60,
@@ -159,6 +169,8 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
   // double-decker going, but the oldest: slow and the dearest to keep running
   cmb_dms_double_decker: Object.freeze({
     id: 'cmb_dms_double_decker',
+    company: 'cmb',
+    era: 1980,
     skin: 'bus_cmb_dms',
     capacity: 65,
     speedFactor: 0.8,
@@ -174,6 +186,8 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
   // engine - more seats than the 倫敦寶, but the slowest double-decker on the road
   cmb_guy_arab_double_decker: Object.freeze({
     id: 'cmb_guy_arab_double_decker',
+    company: 'cmb',
+    era: 1960,
     skin: 'bus_cmb_guy_arab',
     capacity: 70,
     speedFactor: 0.75,
@@ -189,6 +203,8 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
   // model (bus-models-draft/leyland-olympian-ctb, --livery kmb) in place of the hand-drawn art
   kmb_cream_red_double_decker: Object.freeze({
     id: 'kmb_cream_red_double_decker',
+    company: 'kmb',
+    era: 1980,
     skin: 'bus_kmb_olympian',
     capacity: 80,
     speedFactor: 0.95,
@@ -203,6 +219,8 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
   // the same Dennis Condor in DA16's white, drawn from the 3D model in place of the out-of-proportion hand art
   cmb_aircon_white: Object.freeze({
     id: 'cmb_aircon_white',
+    company: 'cmb',
+    era: 1990,
     skin: 'bus_cmb_dennis_condor_white',
     capacity: 75,
     speedFactor: 1.0,
@@ -218,6 +236,8 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
   // (bus-models-draft/dennis-condor-da): it took the place of the two hand-drawn liveries, out of proportion
   cmb_aircon_cream: Object.freeze({
     id: 'cmb_aircon_cream',
+    company: 'cmb',
+    era: 1990,
     skin: 'bus_cmb_dennis_condor',
     capacity: 75,
     speedFactor: 1.0,
@@ -233,6 +253,8 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
   // a big, quick bus for a fair price
   ctb_olympian_double_decker: Object.freeze({
     id: 'ctb_olympian_double_decker',
+    company: 'ctb',
+    era: 1990,
     skin: 'bus_ctb_olympian',
     capacity: 80,
     speedFactor: 1.0,
@@ -247,6 +269,8 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
   // luggage racks for seats: fewer riders, the fastest double-decker
   airport_express: Object.freeze({
     id: 'airport_express',
+    company: 'lwb',
+    era: 1990,
     skin: 'bus_lwb_airbus',
     capacity: 50,
     speedFactor: 1.2,
@@ -261,6 +285,8 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
   // the newest: the most riders and quick, the dearest
   nwfb_modern_double_decker: Object.freeze({
     id: 'nwfb_modern_double_decker',
+    company: 'nwfb',
+    era: 2010,
     skin: 'bus_nwfb_modern',
     capacity: 85,
     speedFactor: 1.05,
@@ -272,7 +298,27 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
     decks: 2,
     axles: 3,
   }),
+  // 大嶼山巴士: New Lantao Bus's Enviro500 MMC in its lime and mint, the white chevrons (bus-models-draft/enviro500-mmc,
+  // --livery nlb, traced off VU 4736): the hills' bus - as many riders as the others of its age, a little slower
+  nlb_e500_double_decker: Object.freeze({
+    id: 'nlb_e500_double_decker',
+    company: 'nlb',
+    era: 2010,
+    skin: 'bus_nlb_e500',
+    capacity: 85,
+    speedFactor: 1.0,
+    purchasePrice: 310,
+    monthlyRidershipCap: 5100,
+    monthlyUpkeep: 3,
+    tileRunningCost: 0.0001,
+    lengthMetres: 12,
+    decks: 2,
+    axles: 3,
+  }),
 });
+
+// The buying list's groups (Norton 2026-12-26: 公司 / 年代): the companies in this order, an era its decade
+const TRANSPORT_BUS_COMPANIES = Object.freeze(['kmb', 'ctb', 'nwfb', 'cmb', 'nlb', 'lwb']);
 
 // A design's liveries: most have one; a design drawn in two (skins) runs both, each bus keeping its own.
 function getTransportVehicleClassSkins(vehicleClass) {
@@ -3586,6 +3632,7 @@ const transportExpansionTestApi = {
   getTransportFrequencyFactor,
   getTransportVehicleClass,
   listTransportVehicleClasses,
+  TRANSPORT_BUS_COMPANIES,
   getTransportVehicleClassTopSpeed,
   getTransportVehicleClassSkins,
   getTransportVehicleSkin,

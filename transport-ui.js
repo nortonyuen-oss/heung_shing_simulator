@@ -273,6 +273,7 @@ function ensureTransportPanelStyle() {
     .transport-panel-window .transport-buy-for-clear { border:0; border-radius:50%; width:20px; height:20px; background:rgba(255,255,255,.18); color:#fff; cursor:pointer; line-height:1; }
     .transport-panel-window .transport-buy-layout { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:8px; align-items:start; }
     .transport-panel-window .transport-buy-list { display:grid; gap:4px; max-height:384px; overflow:auto; padding:3px; border:1px solid #99917f; background:#ddd6c5; }
+    .transport-panel-window .transport-buy-group { padding:4px 4px 1px; font-weight:700; font-size:12px; color:#5b5240; border-bottom:1px solid #b2a993; }
     .transport-panel-window .transport-buy-row { display:grid; grid-template-columns:76px minmax(0,1fr) auto; align-items:center; gap:8px; width:100%; padding:3px 9px 3px 3px; border:1px solid #b2a993; border-radius:5px; background:#f8f4e8; color:inherit; font:inherit; text-align:left; cursor:pointer; }
     .transport-panel-window .transport-buy-row:hover { background:#fff; }
     .transport-panel-window .transport-buy-row.is-selected { border-color:#195446; background:#e1eee7; box-shadow:inset 3px 0 0 #277260; }
@@ -1378,7 +1379,9 @@ function renderTransportCompanyTab(state) {
 // chosen one shows big - click it to turn it round - with its figures and the buy button. Opened
 // from a route's "+ 巴士" it buys for that route and sends the bus straight out.
 const TRANSPORT_BUY_VIEWS = ['sw', 'se', 'ne', 'nw'];
-const TRANSPORT_BUY_SORTS = ['default', 'price', 'capacity', 'speed'];
+const TRANSPORT_BUY_SORTS = ['default', 'company', 'era', 'price', 'capacity', 'speed'];
+// by company or by era the list comes in groups, a heading over each (Norton 2026-12-26)
+const TRANSPORT_BUY_GROUPS = { company: (vc) => vc.company || '', era: (vc) => Number(vc.era) || 0 };
 
 // The design's picture as the game draws it (the traffic model's art, staged or source, and on the
 // web its hashed copy).
@@ -1393,12 +1396,22 @@ function getTransportVehicleClassPicture(vehicleClass, view = 'sw') {
 function getTransportBuyClasses() {
   const classes = listTransportVehicleClasses();
   const sort = TRANSPORT_BUY_SORTS.includes(transportUiState.buySort) ? transportUiState.buySort : 'default';
+  const companies = typeof TRANSPORT_BUS_COMPANIES !== 'undefined' ? TRANSPORT_BUS_COMPANIES : [];
   const key = {
+    company: (vc) => { const i = companies.indexOf(vc.company); return i < 0 ? companies.length : i; },
+    era: (vc) => Number(vc.era) || 0,
     price: (vc) => vc.purchasePrice,
     capacity: (vc) => -vc.capacity,
     speed: (vc) => -vc.speedFactor,
   }[sort];
-  return key ? [...classes].sort((a, b) => key(a) - key(b)) : classes;
+  return key ? [...classes].sort((a, b) => key(a) - key(b)) : classes;   // a stable sort: the design order in a group
+}
+
+function getTransportBuyGroupLabel(sort, vehicleClass) {
+  const value = TRANSPORT_BUY_GROUPS[sort]?.(vehicleClass);
+  if (sort === 'company') return t(`transport.buy.company.${value || 'other'}`);
+  if (sort === 'era') return value ? t('transport.buy.eraValue', { decade: value }) : '';
+  return '';
 }
 
 function renderTransportBuyChooser(state, depotId) {
@@ -1410,9 +1423,17 @@ function renderTransportBuyChooser(state, depotId) {
     ? state.routes.find((entry) => entry.id === transportUiState.buyForRouteId) : null;
   if (!route) transportUiState.buyForRouteId = '';
   const name = (vc) => t(`transport.vehicleClass.${vc.id}`);
+  const sort = transportUiState.buySort || 'default';
+  let group = null;
   const rows = classes.map((vc) => {
     const selected = vc.id === chosen?.id;
-    return `
+    let heading = '';
+    if (TRANSPORT_BUY_GROUPS[sort]) {
+      const label = getTransportBuyGroupLabel(sort, vc);
+      if (label !== group) heading = `<div class="transport-buy-group" role="presentation">${transportEscapeHtml(label)}</div>`;
+      group = label;
+    }
+    return `${heading}
       <button type="button" role="option" aria-selected="${selected}" class="transport-buy-row${selected ? ' is-selected' : ''}" data-transport-action="select-buy-class" data-class-id="${transportEscapeHtml(vc.id)}">
         <img class="transport-buy-thumb" src="${transportEscapeHtml(getTransportVehicleClassPicture(vc, 'sw'))}" alt="" loading="lazy" draggable="false">
         <span class="transport-buy-name"><strong>${transportEscapeHtml(name(vc))}</strong><small>${transportEscapeHtml(t('transport.buy.rowStats', {
@@ -1431,6 +1452,8 @@ function renderTransportBuyChooser(state, depotId) {
       <div class="transport-buy-title">${transportEscapeHtml(name(chosen))}</div>
       <p class="transport-buy-desc">${transportEscapeHtml(t(`transport.vehicleClass.${chosen.id}.desc`))}</p>
       <dl class="transport-buy-specs">
+        ${chosen.company ? spec(t('transport.buy.companyLabel'), getTransportBuyGroupLabel('company', chosen)) : ''}
+        ${chosen.era ? spec(t('transport.buy.eraLabel'), getTransportBuyGroupLabel('era', chosen)) : ''}
         ${spec(t('transport.buy.price'), transportFormatMoney(chosen.purchasePrice))}
         ${spec(t('transport.buy.capacity'), t('transport.buy.capacityValue', { count: chosen.capacity }))}
         ${spec(t('transport.buy.topSpeed'), `${getTransportVehicleClassTopSpeed(chosen)} km/h`)}

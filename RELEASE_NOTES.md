@@ -1,3 +1,33 @@
+# Heung Shing Simulator v6.9.0 — 【巴士大典】
+
+- 廣東話：【巴士大典】
+- 台灣中文：【公車大典】
+- English: 【Bus Encyclopedia】
+- 日本語：【バス大図鑑】
+
+## 巴士大典：二十款巴士，架架轉得
+
+- **官網新增「巴士大典」：遊戲入面 20 款巴士、21 款塗裝，每一架都係可以拖住轉嘅 3D 模型，車頭、側面、車尾同夜景都睇得，名稱、載客量、速度同價錢同遊戲買車清單一樣。**
+- 巴士由 10 款加到 20 款。新加：中巴倫敦寶同九巴倫敦寶（Daimler Fleetline）、中巴佳牌（Guy Arab V）、大嶼山巴士勝利二型、西隧巴士970號、城巴巨龍、城巴 Enviro500、城巴機場快線 Cityflyer、九巴金色 Enviro500、大嶼山巴士 Enviro500。
+- 所有巴士圖都由 3D 模型重畫：九巴同中巴勝利二型、九巴巨龍（熱狗）、中巴禿鷹、新巴禿鷹、城巴三叉戟、九巴同新巴 Enviro500 都換晒新樣，夜晚車頭燈同尾燈跟返每架車嘅位置。
+- 買巴士可以按「公司」或者「年代」分組，由 1960 年代嘅佳牌排到 2010 年代嘅 Enviro500；每款都用返真實車款名同重寫咗嘅介紹。
+- 龍運巴士換成 Enviro500：載客由 50 人加到 85 人，速度由 1.2 倍改為 1.05 倍，價錢照舊 $320。九巴 Enviro500 都係 85 人。城巴三叉戟改成普通雙層巴士：85 人、1.0 倍速度、$290。新巴禿鷹係 75 人、$230。舊存檔嘅巴士會跟住新樣同新數字。
+- 並排行嘅車，近鏡頭嗰條線而家會正確畫喺上面。
+
+巴士大典：https://nortonyuen-oss.github.io/heung_shing_simulator/buses.html
+
+**台灣中文：** 官網新增「公車大典」：遊戲中的 20 款公車、21 款塗裝，每一輛都是可以拖曳旋轉的 3D 模型，車頭、側面、車尾與夜景都看得到，名稱、載客量、速度與價格都和遊戲的購車清單一樣。公車從 10 款增加到 20 款。新增：中巴倫敦寶與九巴倫敦寶（Daimler Fleetline）、中巴佳牌（Guy Arab V）、大嶼山巴士勝利二型、西隧巴士970號、城巴巨龍、城巴 Enviro500、城巴機場快線 Cityflyer、九巴金色 Enviro500、大嶼山巴士 Enviro500。所有公車圖都由 3D 模型重新繪製：九巴與中巴勝利二型、九巴巨龍（熱狗）、中巴禿鷹、新巴禿鷹、城巴三叉戟、九巴與新巴 Enviro500 都換上新面貌，夜間頭燈與尾燈也對準每輛車的位置。購買公車可以按「公司」或「年代」分組，從 1960 年代的佳牌排到 2010 年代的 Enviro500；每款都改用真實車款名稱，並重寫了介紹。龍運巴士換成 Enviro500：載客從 50 人增加到 85 人，速度從 1.2 倍改為 1.05 倍，價格維持 $320。九巴 Enviro500 也是 85 人。城巴三叉戟改為一般雙層公車：85 人、1.0 倍速度、$290。新巴禿鷹是 75 人、$230。舊存檔的公車會跟著換成新外觀與新數值。並排行駛的車輛，靠近鏡頭的車道現在會正確畫在上層。
+
+**English:** The Bus Encyclopedia opens on the official site: the game's 20 bus designs in 21 liveries, each a 3D model you can drag round - front, side, rear and by night - with the name, riders, speed and price the game's buying list gives. Bus designs go from 10 to 20. New: the ex-London Daimler Fleetlines of China Motor Bus and KMB, China Motor Bus's Guy Arab V, Lantao Bus's Leyland Victory II, the Western Harbour Crossing's route 970, Citybus's Dennis Dragon, Citybus's Enviro500, the Cityflyer airport Enviro500, KMB's gold Enviro500 and New Lantao Bus's Enviro500. Every bus is redrawn from a 3D model: KMB's and China Motor Bus's Victory IIs, KMB's Dennis Dragon, the Dennis Condors of China Motor Bus and New World First Bus, Citybus's Trident, and KMB's and New World First Bus's Enviro500s - with head and tail lamps in each bus's own places at night. The buying list can be grouped by company or by era, from the Guy Arab of the 1960s to the Enviro500 of the 2010s. Each design carries its real chassis name and a rewritten description. Long Win's bus is now an Enviro500: 85 riders instead of 50, 1.05 times the speed instead of 1.2, still $320. KMB's Enviro500 carries 85 too. Citybus's Trident is an ordinary double-decker now: 85 riders, 1.0 times the speed, $290. New World First Bus's Condor takes 75 for $230. Buses in saved cities take the new art and figures. Where vehicles run side by side, the nearer lane is now drawn on top.
+
+**日本語:** 公式サイトに「バス大図鑑」を開設：ゲーム内の全20車種・21塗装を、ドラッグで回せる3Dモデルで紹介。前・横・後ろ・夜景を見られ、名前・定員・速度・価格はゲームの購入一覧と同じです。バスは10車種から20車種に。新登場：中巴と九巴の元ロンドンのデイムラー・フリートライン（倫敦寶）、中巴ガイ・アラブV、大嶼山巴士レイランド・ビクトリーII、西隧巴士970番、城巴デニス・ドラゴン、城巴 Enviro500、空港路線の城巴 Cityflyer、九巴の金色 Enviro500、新大嶼山巴士 Enviro500。すべてのバスを3Dモデルから描き直しました：九巴と中巴のビクトリーII、九巴デニス・ドラゴン、中巴と新巴のデニス・コンドル、城巴トライデント、九巴と新巴の Enviro500。夜のヘッドライトとテールランプも車種ごとの正しい位置に。購入一覧を「会社」または「年代」でまとめられます。1960年代のガイ・アラブから2010年代の Enviro500 まで、実在の車種名と書き直した説明付きです。龍運のバスは Enviro500 に：定員は50人から85人、速度は1.2倍から1.05倍、価格は $320 のまま。九巴 Enviro500 も定員85人。城巴トライデントは一般の二階建てに：定員85人、速度1.0倍、$290。新巴コンドルは定員75人、$230。保存済みの街のバスも新しい外観と数値になります。並走する車両は、手前の車線が正しく上に描かれるようになりました。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.8.1 — 【衝上雲霄 III】
 
 - 廣東話／台灣中文：【衝上雲霄 III】

@@ -310,6 +310,7 @@ const SITE_FEATURE_LIST = {
 // ── Changelog ─────────────────────────────────────────────────────────────────
 const SITE_CHANGELOG = {
   "zh-HK": [
+    {"version": "v6.9.0", "date": "2026-12-26", "dateLabel": "2026年12月26日", "title": "巴士大典", "items": ["官網新增「巴士大典」：遊戲入面 20 款巴士、21 款塗裝，每一架都係可以拖住轉嘅 3D 模型，車頭、側面、車尾同夜景都睇得，名稱、載客量、速度同價錢同遊戲買車清單一樣。", "巴士由 10 款加到 20 款。新加：中巴倫敦寶同九巴倫敦寶（Daimler Fleetline）、中巴佳牌（Guy Arab V）、大嶼山巴士勝利二型、西隧巴士970號、城巴巨龍、城巴 Enviro500、城巴機場快線 Cityflyer、九巴金色 Enviro500、大嶼山巴士 Enviro500。", "所有巴士圖都由 3D 模型重畫：九巴同中巴勝利二型、九巴巨龍（熱狗）、中巴禿鷹、新巴禿鷹、城巴三叉戟、九巴同新巴 Enviro500 都換晒新樣，夜晚車頭燈同尾燈跟返每架車嘅位置。", "買巴士可以按「公司」或者「年代」分組，由 1960 年代嘅佳牌排到 2010 年代嘅 Enviro500；每款都用返真實車款名同重寫咗嘅介紹。", "龍運巴士換成 Enviro500：載客由 50 人加到 85 人，速度由 1.2 倍改為 1.05 倍，價錢照舊 $320。九巴 Enviro500 都係 85 人。城巴三叉戟改成普通雙層巴士：85 人、1.0 倍速度、$290。新巴禿鷹係 75 人、$230。舊存檔嘅巴士會跟住新樣同新數字。", "並排行嘅車，近鏡頭嗰條線而家會正確畫喺上面。"]},
     {"version": "v6.8.1", "date": "2026-12-25", "dateLabel": "2026年12月25日", "title": "衝上雲霄 III", "items": ["地鐵都有得揀車：路綫卡撳「加列車…」打開車款清單，同買輕鐵一樣有縮圖；揀咗嗰款放大，撳圖轉方向睇，列出投入服務年份、價錢、載客量、保養同已有幾多列。", "十二款列車，由 1979 年到 2022 年，各有載客量、價錢同保養：M-Train、黃頭（東鐵綫）、M-Train（新版）、東涌綫列車、機場快綫、SP1900、K-Train、迪士尼綫列車、C-Train、S-Train、R-Train、Q-Train。機場快綫有座位同行李架，載客最少；R-Train 同 S-Train 載客最多；Q-Train 保養最平。", "每列車有自己嘅車款，一條綫可以混住唔同車款行；路綫卡同列車追蹤都顯示車款。舊存檔嘅列車跟返條綫原本嘅車款（M-Train 或者黃頭），數字同以前一樣。以前叫「K-Train（黃頭）」嘅車改叫「黃頭（東鐵綫）」，因為 K-Train 係 2002 年將軍澳綫嗰款。", "機場快綫係新做嘅 3D 模型。每款車都接得埋，車頭卡同中間卡排成一直綫，同路軌平行；夜晚車窗燈、頭燈同尾燈喺啱嘅位。城市用緊邊款先載入邊款嘅圖。"]},
     {"version": "v6.8.0", "date": "2026-12-25", "dateLabel": "2026年12月25日", "title": "衝上雲霄 III", "items": ["機場規劃：揀機場區工具（或者喺機場撳「擴建機場」）會先彈出規劃窗，揀幾多條跑道（1–3 條）同幾多座客運大樓，即刻睇到要幾大塊地、工程費同每條航線每日幾多班；之後先拖地，地唔夠會自動補足。", "擴建唔再限方向：新跑道加喺機場兩條長邊任何一邊，跑道尾兩頭都可以拖長加客運大樓；機場自己排位，逐個月起好。", "收地同填海：加建地有樓、路或者電線，政府會收地兼賠償，上新聞同討論區；畫落海就填海，每格 $500。鐵路、碼頭、隧道、橋、海濱長廊同避風塘收唔到，要揀第二個位。", "地拉得大，客運大樓起大型（3 個閘口）；地細就起細型（2 個閘口）；擺唔落會自動加長跑道，最長 36 格。", "舊存檔嘅機場原封不動轉過嚟，已經起好嘅跑道、客運大樓同航線照舊。"]},
     {"version": "v6.7.2", "date": "2026-12-23", "dateLabel": "2026年12月23日", "title": "市區重建", "items": ["向東北、西北行嘅的士（紅的、綠的、藍的）同 Odyssey 唔再細過其他車：發佈版打包唔再縮細車輛圖，每個方向都同原圖一樣大，夜晚車頭燈、車尾燈都返返去車身上。"]},
@@ -748,6 +749,7 @@ const SITE_CHANGELOG = {
 // title/items text.
 const SITE_CHANGELOG_TRANSLATIONS = {
   "zh-TW": {
+    "v6.9.0": {"title": "公車大典", "items": ["官網新增「公車大典」：遊戲中的 20 款公車、21 款塗裝，每一輛都是可以拖曳旋轉的 3D 模型，車頭、側面、車尾與夜景都看得到，名稱、載客量、速度與價格都和遊戲的購車清單一樣。", "公車從 10 款增加到 20 款。新增：中巴倫敦寶與九巴倫敦寶（Daimler Fleetline）、中巴佳牌（Guy Arab V）、大嶼山巴士勝利二型、西隧巴士970號、城巴巨龍、城巴 Enviro500、城巴機場快線 Cityflyer、九巴金色 Enviro500、大嶼山巴士 Enviro500。", "所有公車圖都由 3D 模型重新繪製：九巴與中巴勝利二型、九巴巨龍（熱狗）、中巴禿鷹、新巴禿鷹、城巴三叉戟、九巴與新巴 Enviro500 都換上新面貌，夜間頭燈與尾燈也對準每輛車的位置。", "購買公車可以按「公司」或「年代」分組，從 1960 年代的佳牌排到 2010 年代的 Enviro500；每款都改用真實車款名稱，並重寫了介紹。", "龍運巴士換成 Enviro500：載客從 50 人增加到 85 人，速度從 1.2 倍改為 1.05 倍，價格維持 $320。九巴 Enviro500 也是 85 人。城巴三叉戟改為一般雙層公車：85 人、1.0 倍速度、$290。新巴禿鷹是 75 人、$230。舊存檔的公車會跟著換成新外觀與新數值。", "並排行駛的車輛，靠近鏡頭的車道現在會正確畫在上層。"]},
     "v6.8.1": {"title": "衝上雲霄 III", "items": ["地鐵也能挑車了：路線卡點「加列車…」開啟車款清單，和買輕鐵一樣有縮圖；選中的放大顯示，點圖片轉方向看，列出啟用年份、價格、載客量、保養費與已有列數。", "十二款列車，從 1979 年到 2022 年，各有載客量、價格與保養費：M-Train、黃頭（東鐵線）、M-Train（新版）、東涌線列車、機場快線、SP1900、K-Train、迪士尼線列車、C-Train、S-Train、R-Train、Q-Train。機場快線有座位與行李架，載客最少；R-Train 與 S-Train 載客最多；Q-Train 保養費最低。", "每列車有自己的車款，一條路線可以混合不同車款行駛；路線卡與列車追蹤都會顯示車款。舊存檔的列車沿用路線原本的車款（M-Train 或黃頭），數值和以前一樣。以前叫「K-Train（黃頭）」的車改名「黃頭（東鐵線）」，因為 K-Train 是 2002 年將軍澳線的那款。", "機場快線是新做的 3D 模型。每款車都接得起來，車頭與中間車廂排成一直線，和軌道平行；夜間車窗燈、頭燈與尾燈位置正確。城市用到哪款才載入哪款的圖。"]},
     "v6.8.0": {"title": "衝上雲霄 III", "items": ["機場規劃：選擇機場區工具（或在機場點「擴建機場」）會先彈出規劃視窗，選擇幾條跑道（1–3 條）與幾座航廈，立即看到需要多大的土地、工程費與每條航線每天幾班；之後再拖曳土地，土地不夠會自動補足。", "擴建不再限制方向：新跑道可加在機場兩條長邊任何一邊，跑道尾端兩頭都能拉長以加建航廈；機場會自己安排位置，逐月完工。", "徵收土地與填海：擴建用地上有建築、道路或電線，政府會徵收並補償，登上新聞與討論區；劃到海上就填海，每格 $500。鐵路、碼頭、隧道、橋梁、海濱長廊與避風塘無法徵收，需要另選位置。", "土地拉得大，航廈蓋成大型（3 個登機門）；土地小就蓋小型（2 個登機門）；放不下會自動延長跑道，最長 36 格。", "舊存檔的機場原封不動轉換過來，已完工的跑道、航廈與航線照舊。"]},
     "v6.7.2": {"title": "都市更新", "items": ["往東北、西北行駛的計程車（紅色、綠色、藍色）與 Odyssey 不再比其他車小：發布版打包不再縮小車輛圖，每個方向都和原圖一樣大，夜間車頭燈、車尾燈也回到車身上。"]},
@@ -1179,6 +1181,7 @@ const SITE_CHANGELOG_TRANSLATIONS = {
     ] },
   },
   en: {
+    "v6.9.0": {"title": "Bus Encyclopedia", "items": ["The Bus Encyclopedia opens on the official site: the game's 20 bus designs in 21 liveries, each a 3D model you can drag round - front, side, rear and by night - with the name, riders, speed and price the game's buying list gives.", "Bus designs go from 10 to 20. New: the ex-London Daimler Fleetlines of China Motor Bus and KMB, China Motor Bus's Guy Arab V, Lantao Bus's Leyland Victory II, the Western Harbour Crossing's route 970, Citybus's Dennis Dragon, Citybus's Enviro500, the Cityflyer airport Enviro500, KMB's gold Enviro500 and New Lantao Bus's Enviro500.", "Every bus is redrawn from a 3D model: KMB's and China Motor Bus's Victory IIs, KMB's Dennis Dragon, the Dennis Condors of China Motor Bus and New World First Bus, Citybus's Trident, and KMB's and New World First Bus's Enviro500s - with head and tail lamps in each bus's own places at night.", "The buying list can be grouped by company or by era, from the Guy Arab of the 1960s to the Enviro500 of the 2010s. Each design carries its real chassis name and a rewritten description.", "Long Win's bus is now an Enviro500: 85 riders instead of 50, 1.05 times the speed instead of 1.2, still $320. KMB's Enviro500 carries 85 too. Citybus's Trident is an ordinary double-decker now: 85 riders, 1.0 times the speed, $290. New World First Bus's Condor takes 75 for $230. Buses in saved cities take the new art and figures.", "Where vehicles run side by side, the nearer lane is now drawn on top."]},
     "v6.8.1": {"title": "Triumph in the Skies III", "items": ["Metro trains by design: \"Add train…\" on a line's card opens a list with a picture of every design, as for the light rail; the one you pick shows large (click it to turn it round) with its year, price, capacity, upkeep and how many you run.", "Twelve designs from 1979 to 2022, each with its own capacity, price and upkeep: the M-Train, the Yellow-head (East Rail), the refurbished M-Train, the Tung Chung line train, the Airport Express, the SP1900, the K-Train, the Disneyland Resort line train, the C-Train, the S-Train, the R-Train and the Q-Train. The Airport Express, with its seats and luggage racks, carries fewest; the R-Train and S-Train carry most; the Q-Train is cheapest to keep.", "Each train keeps its own design, so one line can run several; the line card and the train tracker show it. A saved city's trains take the design their line had (M-Train or Yellow-head), with the same figures as before. The old \"K-Train (yellow head)\" is now the Yellow-head (East Rail): the K-Train is the 2002 Tseung Kwan O line train.", "The Airport Express is a new 3D model. Every design couples up, its cab cars in one straight line with the middle cars and parallel to the track, and its window, head and tail lights sit right at night. Only the designs a city runs are loaded."]},
     "v6.8.0": {"title": "Triumph in the Skies III", "items": ["Airport planning: the airport zone tool (or Expand airport on the airport itself) opens a planning window first. Pick 1 to 3 runways and the number of terminals and see the land, the cost and each route's daily flights at once; then drag the land, made up to size if it is too small.", "Expansion in any direction: a new runway goes on either long side of the airport, and the runways can be dragged longer at either end for more terminals. The airport lays itself out and builds a phase a month.", "Land resumption and reclamation: buildings, roads and power lines on the new land are resumed with compensation, in the news and on the forum; land drawn over the sea is reclaimed at $500 a tile. Railways, piers, tunnels, bridges, the promenade and typhoon shelters cannot be taken - pick another spot.", "Bigger land, bigger terminals: large terminals (3 gates) where the land is deep or wide enough, small ones (2 gates) elsewhere; the runways lengthen by themselves, up to 36 tiles, until the terminals fit.", "Airports in older saves carry over as they stand: their runways, terminals and routes are kept."]},
     "v6.7.2": {"title": "Urban Renewal", "items": ["Taxis heading north-east or north-west (red, green and blue) and the Odyssey are no longer smaller than the rest of the traffic: the release art no longer shrinks vehicle pictures, so every direction is drawn at its full size, and the head and tail lamps sit on the body again at night."]},
@@ -1610,6 +1613,7 @@ const SITE_CHANGELOG_TRANSLATIONS = {
     ] },
   },
   ja: {
+    "v6.9.0": {"title": "バス大図鑑", "items": ["公式サイトに「バス大図鑑」を開設：ゲーム内の全20車種・21塗装を、ドラッグで回せる3Dモデルで紹介。前・横・後ろ・夜景を見られ、名前・定員・速度・価格はゲームの購入一覧と同じです。", "バスは10車種から20車種に。新登場：中巴と九巴の元ロンドンのデイムラー・フリートライン（倫敦寶）、中巴ガイ・アラブV、大嶼山巴士レイランド・ビクトリーII、西隧巴士970番、城巴デニス・ドラゴン、城巴 Enviro500、空港路線の城巴 Cityflyer、九巴の金色 Enviro500、新大嶼山巴士 Enviro500。", "すべてのバスを3Dモデルから描き直しました：九巴と中巴のビクトリーII、九巴デニス・ドラゴン、中巴と新巴のデニス・コンドル、城巴トライデント、九巴と新巴の Enviro500。夜のヘッドライトとテールランプも車種ごとの正しい位置に。", "購入一覧を「会社」または「年代」でまとめられます。1960年代のガイ・アラブから2010年代の Enviro500 まで、実在の車種名と書き直した説明付きです。", "龍運のバスは Enviro500 に：定員は50人から85人、速度は1.2倍から1.05倍、価格は $320 のまま。九巴 Enviro500 も定員85人。城巴トライデントは一般の二階建てに：定員85人、速度1.0倍、$290。新巴コンドルは定員75人、$230。保存済みの街のバスも新しい外観と数値になります。", "並走する車両は、手前の車線が正しく上に描かれるようになりました。"]},
     "v6.8.1": {"title": "衝上雲霄 III", "items": ["地下鉄も車種を選べるように：路線カードの「列車を追加…」で各車種の縮小画像付き一覧が開きます。軽鉄と同じく、選んだ車種は大きく表示（クリックで向きを変更）、年式・価格・定員・保守費・保有編成数を表示します。", "1979年から2022年までの全12車種、定員・価格・保守費はそれぞれ異なります：M-Train、黄色い先頭（東鉄線）、M-Train（更新車）、東涌線の車両、エアポート・エクスプレス、SP1900、K-Train、ディズニーランド・リゾート線の車両、C-Train、S-Train、R-Train、Q-Train。座席と荷物棚のあるエアポート・エクスプレスは定員が最少、R-TrainとS-Trainが最多、Q-Trainは保守費が最安です。", "列車ごとに車種を持つので、1つの路線に複数の車種を走らせられます。路線カードと列車トラッカーにも車種を表示。保存済みの街の列車は路線の元の車種（M-Train または黄色い先頭）になり、性能は以前と同じです。旧「K-Train（黄色い先頭）」は「黄色い先頭（東鉄線）」に改名しました（K-Train は2002年の將軍澳線の車両です）。", "エアポート・エクスプレスは新しく作った3Dモデル。どの車種も連結でき、先頭車と中間車が線路と平行に一直線に並び、夜は窓明かり・ヘッドライト・テールランプが正しい位置に。街で使う車種の画像だけを読み込みます。"]},
     "v6.8.0": {"title": "衝上雲霄 III", "items": ["空港計画：空港エリアツール（または空港の「空港を拡張」）でまず計画ウィンドウが開きます。滑走路（1〜3本）とターミナルの数を選ぶと、必要な土地・工事費・各路線の1日の便数がすぐに分かり、そのあとで土地をドラッグします。土地が足りなければ自動で広げます。", "どの方向にも拡張：新しい滑走路は空港の長辺のどちら側にも追加でき、滑走路の両端を延ばしてターミナルを増やせます。空港は自分で配置を決め、1か月に1期ずつ完成します。", "土地収用と埋め立て：拡張用地の建物・道路・電線は政府が収用して補償し、ニュースと掲示板に載ります。海に描いた部分は1マス$500で埋め立て。鉄道・桟橋・トンネル・橋・海浜プロムナード・避風塘は収用できないので、別の場所を選びます。", "土地が大きければ大型ターミナル（ゲート3つ）、小さければ小型（ゲート2つ）。入りきらなければ滑走路が最長36マスまで自動で延びます。", "以前のセーブの空港はそのまま引き継がれ、完成済みの滑走路・ターミナル・路線も変わりません。"]},
     "v6.7.2": {"title": "市街地再開発", "items": ["北東・北西へ走るタクシー（赤・緑・青）とオデッセイが他の車より小さく表示されなくなりました：リリース版の画像処理で車両の画像を縮小しなくなり、どの向きも元の大きさで描かれ、夜のヘッドライトとテールランプも車体に戻りました。"]},
@@ -2066,8 +2070,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城模擬器",
       title: "香城模擬器",
-      versionBadge: "v6.8.1 — 【衝上雲霄 III】",
-      versionDesc: "6.8.0【衝上雲霄 III】：機場先規劃後擴建——揀好跑道同客運大樓數目，再喺機場邊劃加建地，兩條長邊都加得跑道，跑道尾兩頭都拖得長。加建地有樓有路就收地賠償，畫落海就填海；地大起大型客運大樓，位唔夠自動加長跑道，機場逐個月自己起好。 6.8.1 地鐵可以揀車款：十二款列車，包括新做嘅機場快綫。",
+      versionBadge: "v6.9.0 — 【巴士大典】",
+      versionDesc: "6.9.0【巴士大典】：巴士由 10 款加到 20 款，全部由 3D 模型重畫：倫敦寶、佳牌、勝利二型、禿鷹、巨龍、三叉戟，仲有七款塗裝嘅 Enviro500。買車可以按公司或者年代分組。官網同步開「巴士大典」，每一架都可以拖住轉嚟睇。",
       lede: "一款向 SimCity 2000 致敬、以香港城市生活為靈感嘅城市建設遊戲。起街道、規劃社區、經營自己嘅香城巴士公司、處理議會同天氣，再睇住一座有性格嘅香城慢慢成長。",
       freeLabel: "完全免費 · 瀏覽器 + macOS + Windows · 本機存檔",
       downloadBtn: "【免費下載】",
@@ -2181,8 +2185,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城模擬器",
       title: "香城模擬器",
-      versionBadge: "v6.8.1 — 【衝上雲霄 III】",
-      versionDesc: "6.8.0【衝上雲霄 III】：機場先規劃後擴建——選好跑道與航廈數量，再在機場旁劃出擴建用地，兩條長邊都能加跑道，跑道尾端兩頭都能拉長。擴建用地上有建築或道路就徵收並補償，劃到海上就填海；土地大就蓋大型航廈，空間不夠自動延長跑道，機場逐月自己完工。 6.8.1 地鐵可以挑車款：十二款列車，包括新做的機場快線。",
+      versionBadge: "v6.9.0 — 【公車大典】",
+      versionDesc: "6.9.0【公車大典】：公車從 10 款增加到 20 款，全部由 3D 模型重新繪製：倫敦寶、佳牌、勝利二型、禿鷹、巨龍、三叉戟，還有七款塗裝的 Enviro500。購車可以按公司或年代分組。官網同步推出「公車大典」，每一輛都可以拖曳旋轉來看。",
       lede: "一款向 SimCity 2000 致敬、以香港城市生活為靈感的城市建設遊戲。興建街道、規劃社區、經營自己的香城公車公司、處理議會與天氣，看著一座有個性的香城慢慢成長。",
       freeLabel: "完全免費 · 瀏覽器 + macOS + Windows · 本機存檔",
       downloadBtn: "【免費下載】",
@@ -2296,8 +2300,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "Heung Shing Simulator",
       title: "Heung Shing Simulator",
-      versionBadge: "v6.8.1 — 【Triumph in the Skies III】",
-      versionDesc: "6.8.0 【Triumph in the Skies III】: plan the airport, then let it grow - choose its runways and terminals, then mark new land beside it: a runway on either long side, longer runways at either end. Buildings and roads on the land are resumed with compensation and the sea is reclaimed; big land gets large terminals, the runways lengthen when they must, and the airport builds itself a phase a month. 6.8.1 lets the metro buy its trains by design: twelve of them, among them a new Airport Express.",
+      versionBadge: "v6.9.0 — 【Bus Encyclopedia】",
+      versionDesc: "6.9.0 【Bus Encyclopedia】: bus designs go from 10 to 20, every one redrawn from a 3D model: Fleetlines, the Guy Arab, Victory IIs, Condors, Dragons, the Trident, and the Enviro500 in seven liveries. The buying list groups them by company or by era. On this site, the Bus Encyclopedia lets you turn each one round.",
       lede: "A city-building game inspired by Hong Kong life and made in tribute to SimCity 2000. Build streets, shape neighbourhoods, run your own Heung Shing Bus Company, navigate council politics and weather, then watch a city with real personality grow.",
       freeLabel: "Completely free · Browser + macOS + Windows · Local saves",
       downloadBtn: "【Free Download】",
@@ -2412,8 +2416,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城シミュレーター",
       title: "香城シミュレーター",
-      versionBadge: "v6.8.1 — 【衝上雲霄 III】",
-      versionDesc: "6.8.0【衝上雲霄 III】：空港はまず計画、あとは自動で拡張——滑走路とターミナルの数を決め、空港の隣に拡張用地を描くだけ。長辺のどちら側にも滑走路を追加でき、滑走路の両端も延ばせます。用地の建物や道路は収用・補償、海は埋め立て。広い土地には大型ターミナル、足りなければ滑走路が自動で延び、空港は毎月1期ずつ完成します。6.8.1 では地下鉄の車種を選べるように：新しいエアポート・エクスプレスを含む全12車種。",
+      versionBadge: "v6.9.0 — 【バス大図鑑】",
+      versionDesc: "6.9.0【バス大図鑑】：バスは10車種から20車種に、すべて3Dモデルから描き直しました：フリートライン、ガイ・アラブ、ビクトリーII、コンドル、ドラゴン、トライデント、そして7塗装の Enviro500。購入一覧は会社別・年代別にまとめられます。公式サイトの「バス大図鑑」では1台ずつ回して見られます。",
       lede: "香港の都市生活から着想を得た、SimCity 2000へのオマージュとなる都市建設ゲーム。道路を築き、地区を計画し、自分だけの香城バス会社を経営し、議会や天候に向き合いながら、個性ある香城の成長を見守ります。",
       freeLabel: "完全無料 · ブラウザー + macOS + Windows · ローカルセーブ",
       downloadBtn: "【無料ダウンロード】",

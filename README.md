@@ -1,6 +1,6 @@
-# 香城模擬器 (Heung Shing Simulator) v6.8.1 — 【衝上雲霄 III】
+# 香城模擬器 (Heung Shing Simulator) v6.9.0 — 【巴士大典】
 
-香城模擬器 (Heung Shing Simulator) v6.8.1 — 【衝上雲霄 III】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
+香城模擬器 (Heung Shing Simulator) v6.9.0 — 【巴士大典】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
 
 Website and downloads: https://nortonyuen-oss.github.io/heung_shing_simulator/
 
@@ -9,6 +9,10 @@ Read public posts and replies on the website; sign in to GitHub to confirm a new
 post or reply. Website messages are tracked with the `website-feedback` issue label.
 
 ![The Heung Shing skyline at night, zoomed out: dense lights, the airport and the harbour](docs/assets/gameplay/nightSkyline.webp)
+
+## New in v6.9.0 — 【巴士大典】 / 【Bus Encyclopedia】
+
+The Bus Encyclopedia opens on the official site: the game's 20 bus designs in 21 liveries, each a 3D model you can drag round - front, side, rear and by night - with the name, riders, speed and price the game's buying list gives. Bus designs go from 10 to 20. New: the ex-London Daimler Fleetlines of China Motor Bus and KMB, China Motor Bus's Guy Arab V, Lantao Bus's Leyland Victory II, the Western Harbour Crossing's route 970, Citybus's Dennis Dragon, Citybus's Enviro500, the Cityflyer airport Enviro500, KMB's gold Enviro500 and New Lantao Bus's Enviro500. Every bus is redrawn from a 3D model: KMB's and China Motor Bus's Victory IIs, KMB's Dennis Dragon, the Dennis Condors of China Motor Bus and New World First Bus, Citybus's Trident, and KMB's and New World First Bus's Enviro500s - with head and tail lamps in each bus's own places at night. The buying list can be grouped by company or by era, from the Guy Arab of the 1960s to the Enviro500 of the 2010s. Each design carries its real chassis name and a rewritten description. Long Win's bus is now an Enviro500: 85 riders instead of 50, 1.05 times the speed instead of 1.2, still $320. KMB's Enviro500 carries 85 too. Citybus's Trident is an ordinary double-decker now: 85 riders, 1.0 times the speed, $290. New World First Bus's Condor takes 75 for $230. Buses in saved cities take the new art and figures. Where vehicles run side by side, the nearer lane is now drawn on top.
 
 ## New in v6.8.1 — 【衝上雲霄 III】 / 【Triumph in the Skies III】
 

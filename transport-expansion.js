@@ -95,16 +95,19 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
     decks: 2,
     axles: 3,
   }),
+  // 城巴三叉戟: Citybus's Dennis Trident, Alexander ALX500, 12 m (bus-models-draft/dennis-trident-alx500). The id is
+  // the old express design's, kept for saves; its figures now an ordinary double-decker's (Norton 2026-12-26):
+  // a low-floor bus of 1997 - 2002, more seats than the Olympian, dearer to buy and keep
   express_single_deck: Object.freeze({
     id: 'express_single_deck',
     skin: 'bus_citybus',
-    capacity: 45,
-    speedFactor: 1.25,
-    purchasePrice: 210,
-    monthlyRidershipCap: 2700,
-    monthlyUpkeep: 3,
-    tileRunningCost: 0.0001,
-    lengthMetres: 12,
+    capacity: 85,
+    speedFactor: 1.0,
+    purchasePrice: 290,
+    monthlyRidershipCap: 5100,
+    monthlyUpkeep: 3.8,
+    tileRunningCost: 0.00011,
+    lengthMetres: 11.98,
     decks: 2,
     axles: 3,
   }),

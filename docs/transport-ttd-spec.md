@@ -375,7 +375,7 @@ This requires two changes, not fare alone:
 | classId | skin | capacity | speedFactor | purchasePrice (萬) | monthlyRidershipCap | fare band (min/default/max) | monthlyUpkeep | tileRunningCost |
 |---|---|---|---|---|---|---|---|---|
 | `standard_double_decker` | bus_kmb | 70 | 1.0 | **280** | 4,200 | 15 / **35** / 60 | 900 | 12 |
-| `express_single_deck` (城巴 Trident ALX500) | bus_citybus | 45 | 1.25 | **210** | 2,700 | 15 / **35** / 60 | 1,100 | 16 |
+| `express_single_deck` (城巴三叉戟, Trident ALX500) | bus_citybus | 85 | 1.0 | **290** | 5,100 | 15 / **35** / 60 | 1,100 | 16 |
 
 Worked check (peak, i.e. `monthlyRidershipCap` fully served at the default
 fare, running cost on a ~40-tile round trip):

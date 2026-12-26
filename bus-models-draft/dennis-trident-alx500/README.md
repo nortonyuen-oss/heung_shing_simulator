@@ -60,7 +60,8 @@
 - 出 2D 圖：`python render_sprites.py`，寫入 `Models/traffic/bus/ctbTridentAlx500{NE,NW,SE,SW}.png`。
 - **遊戲**：取代咗手繪嘅「城巴特快巴士」圖（`bus_citybus`，舊圖 `cityBus*.png`）。
   - 街上嘅背景車都會用呢架。
-  - 車款 `express_single_deck` 嘅數字唔變：45 位、速度 1.25、$210。只係改咗說明。
+  - 車款 `express_single_deck` 改名做「城巴三叉戟」。Norton 2026-12-26 揀咗改做普通雙層車嘅數字：85 位、速度 1.0、$290、每月維修費 3.8。
+  - 車款 id 唔變，舊存檔照開，但舊存檔入面嘅城巴特快巴士會變咗呢款嘅數字。
 
 ## 修正
 

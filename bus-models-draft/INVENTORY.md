@@ -15,7 +15,7 @@
 | `cmb_aircon_white` | 中巴空調巴士（白），DA16 | cmbDennisCondorDaWhite | dennis-condor-da（`--livery white`） | 11.3 m，三軸 | 75 | 1.0 | $270 |
 | `triaxle_double_decker` | 新巴禿鷹 | nwfbDennisCondorDa | dennis-condor-da（`--livery nwfb`） | 11.3 m，三軸 | 75 | 0.95 | $230 |
 | `ctb_olympian_double_decker` | 城巴奧林比安 | ctbLeylandOlympian | leyland-olympian-ctb | 11.9 m，三軸 | 80 | 1.0 | $250 |
-| `express_single_deck` | 城巴特快巴士（Trident ALX500），亦係街上背景車 | ctbTridentAlx500 | dennis-trident-alx500 | 12 m，三軸 | 45 | 1.25 | $210 |
+| `express_single_deck` | 城巴三叉戟（Trident ALX500），亦係街上背景車 | ctbTridentAlx500 | dennis-trident-alx500 | 12 m，三軸 | 85 | 1.0 | $290 |
 | `kmb_cream_red_double_decker` | 九巴紅白雙層巴士（熱狗） | kmbLeylandOlympian | leyland-olympian-ctb（`--livery kmb`） | 11 m，三軸 | 80 | 0.95 | $250 |
 
 ## 手繪

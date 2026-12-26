@@ -358,7 +358,7 @@ test('route metrics use the planned frequency, fare, capacity and operating form
     weatherAvailability: 1,
   });
   assert.equal(cappedExpress.monthlyPassengers, 2 * expressCap);
-  assert.ok(expressCap < doubleDeckerCap);
+  assert.ok(expressCap > doubleDeckerCap);   // 城巴三叉戟 (its id the old express's) seats more than the KMB design
 
   assert.ok(transport.getTransportFareDemandFactor(15) > transport.getTransportFareDemandFactor(60));
 });
@@ -1382,7 +1382,7 @@ test('bus designs: each has its own figures, a route counts each bus by its own 
   ]);
   assert.equal(classes.triaxle_double_decker.skin, 'bus_nwfb_dennis_condor');
   assert.equal(transport.getTransportVehicleClassTopSpeed(classes.standard_double_decker), 70);
-  assert.equal(transport.getTransportVehicleClassTopSpeed(classes.express_single_deck), 88);
+  assert.equal(transport.getTransportVehicleClassTopSpeed(classes.express_single_deck), 70);
   assert.equal(transport.getTransportVehicleClassTopSpeed(classes.triaxle_double_decker), 67);
   for (const vehicleClass of Object.values(classes)) {
     // riders a month in step with the seats (60 a seat), as the planned economy has it

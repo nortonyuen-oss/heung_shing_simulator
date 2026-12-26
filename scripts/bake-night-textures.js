@@ -28,6 +28,10 @@
 // pixels are already bright, so a brightness multiplier saturates almost
 // immediately. DIM and WARM_MIX are the knobs that matter.
 //
+// A MODEL WITH PAINTED NIGHT ART (scripts/painted-night.js)
+// needs no profile: its night picture (in PAINTED_NIGHT_DIRS, named as the day art) gives the lights,
+// laid over the same night facade, in the same four variants. It wins over a profile of the same art.
+//
 // WORKFLOW FOR A MODEL THAT IS NOT CALIBRATED YET
 // Nothing here touches it: with no profile there is no baked art, and
 // building-lighting.js falls back to its live glow (one dim street lamp from
@@ -46,6 +50,7 @@ const sharp = require('sharp');
 const { normalizeChristmasWalls, compositeChristmasWall } = require('../christmas-wall.js');
 const { DatabaseSync } = require('node:sqlite');
 const vm = require('node:vm');
+const paintedNight = require('./painted-night.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const bl = require(path.join(ROOT, 'building-lighting.js'));
@@ -456,7 +461,14 @@ async function main() {
   }
   const staged = buildStagedIndex(manifest);
   const sampleOnly = (process.env.BAKE_SAMPLES || '').split(',').map((s) => s.trim()).filter(Boolean);
-  const slugs = Object.keys(profiles).filter((s) => staged.has(s));
+  // models with painted night art (scripts/painted-night.js): their lights come from the painting
+  const paintedSources = paintedNight.findPaintedNightSources(ROOT);
+  const unstagedPainted = [...paintedSources.keys()].filter((s) => !staged.has(s));
+  if (unstagedPainted.length) throw new Error(`Painted night art with no staged day art: ${unstagedPainted.join(', ')}`);
+  const paintedPaths = new Set([...paintedSources.keys()].map((s) => staged.get(s).logicalPath));
+  const paintedTargets = christmasOnly ? [] : [...paintedSources.keys()]
+    .filter((s) => !sampleOnly.length || sampleOnly.includes(s));
+  const slugs = Object.keys(profiles).filter((s) => staged.has(s) && !paintedPaths.has(staged.get(s).logicalPath));
   const selected = sampleOnly.length ? slugs.filter((s) => sampleOnly.includes(s)) : slugs;
   const targets = christmasOnly ? selected.filter(s => wallProfiles[s]?.length) : selected;
   if(christmasOnly) {
@@ -473,7 +485,65 @@ async function main() {
   if (missing.length) console.warn(`No staged art for ${missing.length} profile(s): ${missing.join(', ')}`);
   if (sampleOnly.length) fs.mkdirSync(SAMPLE_DIR, { recursive: true });
 
+  // A model drawn mirrored in the odd map turns (<slug>_m, zone-mirror-art.js) wears its own night
+  // art mirrored: the calibration is made on the model's art, and the mirror's staged texture is
+  // that texture's mirror image (the same trim, mirrored - to the pixel of pow2 padding).
+  const flopRaw = (raw, width, height) => {
+    const out = Buffer.alloc(raw.length);
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        raw.copy(out, (y * width + (width - 1 - x)) * 4, (y * width + x) * 4, (y * width + x) * 4 + 4);
+      }
+    }
+    return out;
+  };
+  const writeMirrored = async (slug, suffix, raw, width, height, hash) => {
+    const mirror = staged.get(`${slug}_m`);
+    if (!mirror || sampleOnly.length) return false;
+    const logical = mirror.logicalPath.replace(/\.[^.]+$/, `${suffix}.png`);
+    const packagedPath = mirror.entry.packagedPath.replace(/\.webp$/, `${suffix}.webp`);
+    const shipped = shippedNightImage(flopRaw(raw, width, height), width, height);
+    await shipped.img.webp({ lossless: true }).toFile(path.join(STAGE_ROOT, packagedPath));
+    manifest.entries[logical] = {
+      logicalPath: logical, packagedPath, hash: `${mirror.entry.hash}${hash}`,
+      outputWidth: shipped.width, outputHeight: shipped.height, nightScale: shipped.width / width,
+    };
+    return true;
+  };
+
   let written = 0;
+  for (const slug of paintedTargets) {
+    const { logicalPath, entry } = staged.get(slug);
+    const src = path.join(STAGE_ROOT, entry.packagedPath);
+    const day = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const { width, height } = day.info;
+    const night = await paintedNight.stagePaintedNight(sharp, paintedSources.get(slug), entry);
+    if (night.width !== width || night.height !== height) {
+      throw new Error(`${slug}: painted night staged at ${night.width}x${night.height}, its day texture ${width}x${height}`);
+    }
+    const { variants, stats, lights } = paintedNight.paintedNightVariants(day.data, night.data, width, height, slug);
+    // (the painting is part of what the variants are made from: its own hash in theirs)
+    const paintedHash = require('crypto').createHash('sha256').update(fs.readFileSync(paintedSources.get(slug))).digest('hex').slice(0, 12);
+    for (const variant of VARIANTS) {
+      const raw = variants[variant.suffix];
+      if (sampleOnly.length) {
+        await sharp(raw, { raw: { width, height, channels: 4, premultiplied: false } }).png()
+          .toFile(path.join(SAMPLE_DIR, `${slug}${variant.suffix}.png`));
+      } else {
+        const packagedPath = entry.packagedPath.replace(/\.webp$/, `${variant.suffix}.webp`);
+        const shipped = shippedNightImage(raw, width, height);
+        await shipped.img.webp({ lossless: true }).toFile(path.join(STAGE_ROOT, packagedPath));
+        const nightLogical = logicalPath.replace(/\.[^.]+$/, `${variant.suffix}.png`);
+        manifest.entries[nightLogical] = {
+          logicalPath: nightLogical, packagedPath, hash: `${entry.hash}${variant.suffix}${paintedHash}`,
+          outputWidth: shipped.width, outputHeight: shipped.height, nightScale: shipped.width / width,
+        };
+      }
+      if (await writeMirrored(slug, variant.suffix, raw, width, height, `${variant.suffix}${paintedHash}`)) written += 1;
+      written += 1;
+    }
+    console.log(`${slug}: painted night, ${lights} lights (${Object.entries(stats).map(([s, v]) => `${s.slice(7) || 'night'} ${v.lights}`).join(', ')})`);
+  }
   for (const slug of targets) {
     const { logicalPath, entry } = staged.get(slug);
     const src = path.join(STAGE_ROOT, entry.packagedPath);
@@ -514,6 +584,7 @@ async function main() {
           nightScale: shipped.width / width,
         };
       }
+      if (await writeMirrored(slug, variant.suffix, raw, width, height, variant.suffix)) written += 1;
       counts.push(`${variant.bucket} ${lit}w/${kept}L` + (dropped ? ` (${dropped} lamp(s) spill, dropped)` : ''));
       written += 1;
     }
@@ -538,6 +609,7 @@ async function main() {
         const shipped = shippedNightImage(base.data, width, height);
         await shipped.img.webp({ lossless:true }).toFile(path.join(STAGE_ROOT,packagedPath));
         manifest.entries[christmasLogical] = { logicalPath:christmasLogical,packagedPath,hash: require('crypto').createHash('sha256').update(base.data).digest('hex'),outputWidth:shipped.width,outputHeight:shipped.height,nightScale:shipped.width / width };
+        await writeMirrored(slug, '__nightchristmas', base.data, width, height, `__nightchristmas${manifest.entries[christmasLogical].hash.slice(0, 12)}`);
       }
       written++;
     }

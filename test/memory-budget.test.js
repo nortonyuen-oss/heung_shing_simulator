@@ -43,9 +43,9 @@ test('web graphics recovery selects Canvas for the current tab, with an explicit
   assert.equal(load({ ...globals, sessionStorage: { getItem() { throw Error('blocked'); } } })('getGameRendererPreference()'), 'auto');
 });
 
-test('the release check budget is the 500 MB Norton set, and the check is wired into the release steps', () => {
+test('the release check budget is the 600 MB Norton set (500 until 2026-12-20), and the check is wired into the release steps', () => {
   const { MEMORY_BUDGET_MB } = require('../memory-budget.js');
-  assert.equal(MEMORY_BUDGET_MB.check.total, 500);
+  assert.equal(MEMORY_BUDGET_MB.check.total, 600);
   assert.ok(MEMORY_BUDGET_MB.check.textures + MEMORY_BUDGET_MB.check.heap >= MEMORY_BUDGET_MB.check.total);
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   assert.equal(pkg.scripts['test:memory'], 'node scripts/check-memory-budget.js');

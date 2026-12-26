@@ -137,3 +137,56 @@ test('second runway: two lots on the runway side, +2 flights a section, art for 
   for (let i = 0; i < 4; i++) assert.ok(fs.existsSync(path.join(ROOT, `Models/airPort/runway/6x6/airportRunway6-rot${i}.png`)));
   assert.match(read('building-lighting.js'), /airport_runway_6x6_rot3: makeBuildingLightProfile/);
 });
+
+// Norton 2026-12-20 (a phone, the browser game): 航廈角度冇跟地圖變. The browser fetches building art on
+// demand, and a map turn whose picture was not yet in left the terminal in its old view for good, while
+// its planes parked at the new view's gates.
+test('rotation art in the browser: a turn whose picture is not loaded fetches it, then turns the building', () => {
+  const vm = require('node:vm');
+  const loaded = new Set(['airport_terminal_6x6_rot0']);
+  const requests = [];
+  const sprite = { active: true, textureKey: 'airport_terminal_6x6_rot0', setTexture(key) { this.textureKey = key; },
+    setOrigin() {}, setScale() {} };
+  const context = vm.createContext({
+    mapRotation: 3,
+    buildingData: { '40:40': { type: 'airport_terminal', spriteKey: 'airport_terminal_6x6_rot0' } },
+    SPECIAL_BUILDING_MODELS: { airport_terminal: { spriteKey: 'airport_terminal_6x6', path: 'plain.png' } },
+    SPECIAL_BUILDING_ROTATION_MODELS: { airport_terminal: {
+      3: { spriteKey: 'airport_terminal_6x6_rot0', path: 'rot0.png' },
+      0: { spriteKey: 'airport_terminal_6x6_rot1', path: 'rot1.png' },
+      1: { spriteKey: 'airport_terminal_6x6_rot2', path: 'rot2.png' },
+      2: { spriteKey: 'airport_terminal_6x6_rot3', path: 'rot3.png' },
+    } },
+    getSpecialBuildingRotationModel: (type, rotation) => context.SPECIAL_BUILDING_ROTATION_MODELS[type][((rotation % 4) + 4) % 4],
+    getFixedBuildingTextureKey: (model) => model.spriteKey,
+    getFixedBuildingModelLoadPath: (model) => model.path,
+    specialBuildingModelMetadata: {},
+    requestZoneModelTexture: (scene, model, callback, options) => { requests.push({ model, callback, options }); return false; },
+    positionBuilding: () => {},
+    markBuildingNightArtDirty: () => {},
+  });
+  vm.runInContext(read('building-rotation-art.js'), context);
+  const scene = { buildingSprites: new Map([['40:40', sprite]]), textures: { exists: (key) => loaded.has(key) } };
+
+  context.mapRotation = 0;
+  context.refreshBuildingRotationArtSprites(scene);
+  assert.equal(requests.length, 1, 'the new view\'s picture is fetched');
+  assert.equal(requests[0].model.key, 'airport_terminal_6x6_rot1');
+  assert.equal(requests[0].model.path, 'rot1.png');
+  assert.equal(requests[0].options.persistent, true, 'a standing building keeps asking until it comes');
+  assert.equal(sprite.textureKey, 'airport_terminal_6x6_rot0', 'not turned before its picture is in');
+  context.refreshBuildingRotationArtSprites(scene);
+  assert.equal(requests.length, 1, 'asked for once');
+
+  loaded.add('airport_terminal_6x6_rot1');
+  requests[0].callback(true);
+  assert.equal(sprite.textureKey, 'airport_terminal_6x6_rot1', 'turned once the picture arrives');
+  assert.equal(context.buildingData['40:40'].spriteKey, 'airport_terminal_6x6_rot1');
+});
+
+test('rotation art in the browser: a picture that arrives after the map has turned on stays unused', () => {
+  const src = read('building-rotation-art.js');
+  assert.match(src, /requestZoneModelTexture\(scene, \{ key: textureKey, path: getFixedBuildingModelLoadPath\(model\) \}/);
+  assert.match(src, /if \(loaded && sprite\.active\) refreshBuildingRotationArtSprites\(scene\)/,
+    'the arrival re-reads the current view rather than forcing the picture it asked for');
+});

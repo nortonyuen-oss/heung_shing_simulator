@@ -311,8 +311,19 @@ function getGovernmentPortfolio(market = city.stockMarket) {
   return market.governmentPortfolio;
 }
 
+// buying: the exchange and a treasury above STOCK_GOV_UNLOCK_BUDGET
 function isGovernmentStockTradingUnlocked() {
   return hasBuildingType('stock_exchange') && Number(city.budget) > STOCK_GOV_UNLOCK_BUDGET;
+}
+
+function hasGovernmentStockHoldings(market = city.stockMarket) {
+  return Object.values(market?.governmentPortfolio?.positions ?? {}).some((position) => Number(position?.shares) > 0);
+}
+
+// selling: the exchange and something to sell. A buy that took the treasury under the bar
+// used to lock the shares it bought too, until the budget came back over it.
+function isGovernmentStockSellingUnlocked(market = city.stockMarket) {
+  return hasBuildingType('stock_exchange') && hasGovernmentStockHoldings(market);
 }
 
 function getStockMarketCapValue(stock) {
@@ -415,7 +426,7 @@ function buyGovernmentStock(symbol, cashAmount) {
 }
 
 function sellGovernmentStock(symbol, shareCount) {
-  if (!isGovernmentStockTradingUnlocked()) return { success: false, reason: 'locked' };
+  if (!hasBuildingType('stock_exchange')) return { success: false, reason: 'locked' };
   const market = city.stockMarket;
   const stock = market?.stocks?.find((entry) => entry.symbol === symbol);
   if (!stock) return { success: false, reason: 'not-found' };

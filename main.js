@@ -402,6 +402,8 @@ function updateGameFrame(time, delta) {
     updateDragonBoatAudio(this);
     if (typeof updateFestivals === 'function') updateFestivals(this, time);
   }
+  // 霓虹招牌: the old walk-ups' signs, lit with the street lamps (building-signs.js)
+  if (typeof updateBuildingSigns === 'function') updateBuildingSigns(this, time);
   // 平日小食墟: event_ground venues a festival has not claimed right now (street-food-sprites.js)
   if (typeof updateStreetFoodMarkets === 'function') updateStreetFoodMarkets(this, time);
   // 行花市: people in the 年宵 markets' aisles (festival-visitors.js)
@@ -645,9 +647,12 @@ function getTerrainLabel(option) {
   return t(option.titleKey);
 }
 
-function getDensityLabel(density) {
-  const key = { 1: 'density.low', 2: 'density.medium', 3: 'density.high' }[density];
-  return key ? t(key) : '';
+// 住宅 and 商業 land read as 港式 甲／乙／丙類 (Norton 2026-12-22); 工業 keeps 低／中／高密度.
+function getDensityLabel(density, zoneType = null) {
+  const level = { 1: 'low', 2: 'medium', 3: 'high' }[density];
+  if (!level) return '';
+  const grouped = zoneType === 'res' || zoneType === 'com' || zoneType === ZONE_RES || zoneType === ZONE_COM;
+  return t(grouped ? `density.group.${level}` : `density.${level}`);
 }
 
 function getZoneLabel(type) {
@@ -1164,8 +1169,9 @@ function create() {
       lastKnownTile = startTile ? { row: startTile.row, col: startTile.col } : null;
       // Roads are committed on pointerup so a drag can become a SimCity-style bridge span;
       // so is a 海底隧道, dragged from shore to shore.
-      // (and 地鐵路軌, metro-surface.js)
-      if (selectedTool !== 'road' && selectedTool !== 'undersea-tunnel' && !METRO_DRAG_TOOLS.has(selectedTool)) applySelectedTool(this, pointer);
+      // (and 地鐵路軌, metro-surface.js; and the 機場區, dragged out as a zone: airport-estate.js)
+      if (selectedTool !== 'road' && selectedTool !== 'undersea-tunnel' && selectedTool !== 'airfield-estate'
+        && !METRO_DRAG_TOOLS.has(selectedTool)) applySelectedTool(this, pointer);
     } else if (pointer.button === 2) {
       this.isPanning = true;
       this.panPrevX = pointer.x;
@@ -1244,6 +1250,13 @@ function create() {
         if (cur) {
           lastKnownTile = { row: cur.row, col: cur.col };
           drawMetroTrackDragPreview(this, dragStartTile, cur);
+        }
+      } else if (selectedTool === 'airfield-estate' && dragStartTile) {
+        // 機場區: the airport the rectangle would make (or the airport grown); committed on pointerup (airport-estate.js)
+        const cur = pointerToTile(this, pointer);
+        if (cur && (!lastKnownTile || cur.row !== lastKnownTile.row || cur.col !== lastKnownTile.col)) {
+          lastKnownTile = { row: cur.row, col: cur.col };
+          if (typeof drawAirportEstateDragPreview === 'function') drawAirportEstateDragPreview(this, dragStartTile, cur);
         }
       } else if (selectedTool === 'typhoon-shelter') {
         // 避風塘 水域: preview the rectangle and the plan it would make; committed on pointerup.
@@ -2010,6 +2023,7 @@ function positionAllTiles(scene) {
   if (typeof refreshPromenadeProps === 'function') refreshPromenadeProps(scene);
   if (typeof refreshAirfieldSprites === 'function') refreshAirfieldSprites(scene);
   if (typeof refreshFestivalSprites === 'function') refreshFestivalSprites(scene);
+  if (typeof refreshBuildingSigns === 'function') refreshBuildingSigns(scene);
   // 避風塘 objects re-pick their texture for the new rotation as well as moving.
   if (typeof refreshAllTyphoonShelterSprites === 'function') refreshAllTyphoonShelterSprites(scene);
   if (typeof redrawTyphoonShelterPlanning === 'function') redrawTyphoonShelterPlanning(scene);
@@ -2124,7 +2138,7 @@ function getSelectedPlacementFootprint() {
   if (selectedTool === 'tree') return { footprintCols: 1, footprintRows: 1 };
   if (selectedTool === 'promenade') return { footprintCols: 1, footprintRows: 1 };
   if (typeof AIRFIELD !== 'undefined' && AIRFIELD.toolKinds[selectedTool]) return { footprintCols: 1, footprintRows: 1 };
-  if (selectedTool === 'airfield-estate') return { footprintCols: 12, footprintRows: 12 };
+  if (selectedTool === 'airfield-estate') return { footprintCols: 1, footprintRows: 1 };
   if (selectedTool === 'undersea-tunnel') return { footprintCols: 1, footprintRows: 1 };
   if (selectedTool === 'house') {
     const config = HOUSE_MODEL_SETS[selectedHouseSet] ?? HOUSE_MODEL_SETS.house;
@@ -3687,6 +3701,8 @@ function rotateMap(scene, steps = 1) {
   // 海事處 markets and restaurants keep their front to the sea (typhoon-shelter-market.js)
   if (typeof refreshTyphoonShelterBuildingSprites === 'function') refreshTyphoonShelterBuildingSprites(scene);
   if (typeof refreshBuildingRotationArtSprites === 'function') refreshBuildingRotationArtSprites(scene);
+  // the 3x4 offices: their mirror in the odd turns (zone-mirror-art.js)
+  if (typeof refreshZoneMirrorArtSprites === 'function') refreshZoneMirrorArtSprites(scene);
   // 渡輪泊位校正: which berth is left and right changes with the view (ferry-berth-calibrator.js)
   if (typeof refreshFerryBerthCalibrator === 'function') refreshFerryBerthCalibrator();
   // and the crate piles in their loading bays are laid out for the new view

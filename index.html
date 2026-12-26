@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <script src="ui-profile.js"></script>
-  <title>香城模擬器 | Heung Shing Simulator v6.5.0 — 【衝上雲霄II】</title>
+  <title>香城模擬器 | Heung Shing Simulator v6.8.1 — 【衝上雲霄 III】</title>
   <link rel="icon" type="image/png" href="build/icon.png" />
   <style>
     * { box-sizing: border-box; }
@@ -825,6 +825,21 @@
       font-family: Arial, sans-serif;
     }
     .dialog-cancel-btn:hover { background: #e7e1cf; }
+    /* 機場規劃 (airport-estate.js openAirportEstatePlanDialog): runways and terminals before the land is dragged */
+    #airport-plan-dialog .airport-plan-box { max-width: 460px; width: 92vw; }
+    #airport-plan-dialog .dialog-body { display: grid; gap: 10px; line-height: 1.5; font-family: inherit; white-space: normal; }
+    .airport-plan-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-weight: 700; }
+    .airport-plan-choices { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+    .airport-plan-choice, .airport-plan-stepper button {
+      min-width: 44px; min-height: 32px; padding: 3px 10px; font-size: 13px; font-weight: 700; color: #1e2427;
+      background: #ece7d4; border: 2px solid #6f6b60; border-radius: 4px; cursor: pointer;
+    }
+    .airport-plan-choice.is-active { color: #fff; background: #1a6f5a; border-color: #105746; }
+    .airport-plan-choice:disabled, .airport-plan-stepper button:disabled { opacity: 0.45; cursor: default; }
+    .airport-plan-stepper { display: inline-flex; align-items: center; gap: 10px; }
+    .airport-plan-stepper b { min-width: 7em; text-align: center; }
+    .airport-plan-summary { padding: 8px 10px; background: #f1f4f8; border: 1px solid #c3ccd7; border-radius: 4px; font-size: 13px; }
+    .airport-plan-notes { margin: 0; padding-left: 20px; font-size: 12px; color: #4a5058; }
     .dialog-text-input {
       width: 100%;
       box-sizing: border-box;
@@ -2653,8 +2668,9 @@
     #zone-density-menu {
       z-index: 14;
     }
-    #zone-density-menu[data-current-zone="ind"] { width: 246px; max-width: calc(100vw - 24px); }
-    #zone-density-menu[data-current-zone="ind"] .popup-button { width: 100%; }
+    /* (住宅／商業 read 甲／乙／丙類（高／中／低密度）: as wide as the industrial menu, one line a pick) */
+    #zone-density-menu { width: 246px; max-width: calc(100vw - 24px); }
+    #zone-density-menu .popup-button { width: 100%; }
 
     /* Shared popup button */
     .popup-button {
@@ -4230,6 +4246,14 @@
     }
 
     #stock-gov-panel.is-locked {
+      display: none;
+    }
+
+    #stock-gov-locked-hint {
+      padding: 5px 8px;
+    }
+
+    #stock-gov-locked-hint:empty {
       display: none;
     }
 
@@ -7166,7 +7190,7 @@ Airport           Council project: population 80,000, income $12,000, surplus $2
         <div class="about-text">
           <div class="about-name" data-i18n="app.name">Heung Shing Simulator</div>
           <div class="about-english" data-i18n="dialog.aboutEnglishName">Heung Shing Simulator</div>
-          <div class="about-version" data-i18n="dialog.version">Version 6.5.0 — 【衝上雲霄II】</div>
+          <div class="about-version" data-i18n="dialog.version">Version 6.8.1 — 【衝上雲霄 III】</div>
           <div id="visual-route-calibration-test-mode-label" hidden>【test mode】</div>
           <div class="about-inspired" data-i18n="dialog.aboutInspired">A Hong Kong-themed city simulation brand title</div>
           <div class="about-motto" data-i18n="dialog.aboutMotto">Plan · Build · Govern · Thrive</div>
@@ -7877,7 +7901,7 @@ Airport           Council project: population 80,000, income $12,000, surplus $2
         <button class="tool-row" type="button" data-tool="airport" hidden><span class="tool-row-icon">✈️</span><span class="tool-row-text" data-i18n="toolRow.airport">Airport</span><span class="tool-row-cost">$150000</span></button>
         <button class="tool-row" type="button" data-tool="airport-terminal" hidden><span class="tool-row-icon">🛄</span><span class="tool-row-main"><span class="tool-row-text" data-i18n="toolRow.airportTerminal">Airport Terminal B</span><span class="tool-row-desc" data-i18n="toolRow.airportTerminalDesc">Beside the airport: more gates, and each terminal lifts every route's daily flights by 2</span></span><span class="tool-row-cost">$60000</span></button>
         <button class="tool-row" type="button" data-tool="airport-runway" hidden><span class="tool-row-icon">🛫</span><span class="tool-row-main"><span class="tool-row-text" data-i18n="toolRow.airportRunway">Second Runway</span><span class="tool-row-desc" data-i18n="toolRow.airportRunwayDesc">Beside the airport runway: two sections end to end, each lifts every route's daily flights by 2</span></span><span class="tool-row-cost">$45000</span></button>
-        <button class="tool-row" type="button" data-tool="airfield-estate" hidden><span class="tool-row-icon">🛫</span><span class="tool-row-main"><span class="tool-row-text" data-i18n="toolRow.airfieldEstate">Airport (planned, 12x12)</span><span class="tool-row-desc" data-i18n="toolRow.airfieldEstateDesc">The whole airport planned and built in phases; the council's second and third runway projects widen it</span></span><span class="tool-row-cost">$150000</span></button>
+        <button class="tool-row" type="button" data-tool="airfield-estate" hidden><span class="tool-row-icon">🛫</span><span class="tool-row-main"><span class="tool-row-text" data-i18n="toolRow.airfieldEstate">Airport zone</span><span class="tool-row-desc" data-i18n="toolRow.airfieldEstateDesc">Say how many runways and terminals first, then drag the land: a new airport, or more land beside one (buildings resumed, the sea reclaimed)</span></span><span class="tool-row-cost">$150000+</span></button>
         <button class="tool-row" type="button" data-tool="airfield-runway" hidden><span class="tool-row-icon">🛬</span><span class="tool-row-main"><span class="tool-row-text" data-i18n="toolRow.airfieldRunway">Runway tile</span><span class="tool-row-desc" data-i18n="toolRow.airfieldRunwayDesc">Modular airfield: joins straight, turns, T and cross by itself</span></span><span class="tool-row-cost">$650 a tile</span></button>
         <button class="tool-row" type="button" data-tool="airfield-taxiway" hidden><span class="tool-row-icon">🟨</span><span class="tool-row-main"><span class="tool-row-text" data-i18n="toolRow.airfieldTaxiway">Taxiway tile</span><span class="tool-row-desc" data-i18n="toolRow.airfieldTaxiwayDesc">Modular airfield: links runway and apron</span></span><span class="tool-row-cost">$280 a tile</span></button>
         <button class="tool-row" type="button" data-tool="airfield-apron" hidden><span class="tool-row-icon">⬜</span><span class="tool-row-main"><span class="tool-row-text" data-i18n="toolRow.airfieldApron">Apron tile</span><span class="tool-row-desc" data-i18n="toolRow.airfieldApronDesc">Modular airfield: aircraft parking slab</span></span><span class="tool-row-cost">$380 a tile</span></button>
@@ -8814,6 +8838,7 @@ Airport           Council project: population 80,000, income $12,000, surplus $2
   <script src="typhoon-shelter-storm.js"></script>
   <script src="typhoon-shelter-market.js"></script>
   <script src="building-rotation-art.js"></script>
+  <script src="zone-mirror-art.js"></script>
   <script src="typhoon-shelter-fishery.js"></script>
   <script src="typhoon-shelter-planning.js"></script>
   <script src="typhoon-shelter-sprites.js"></script>
@@ -8825,6 +8850,8 @@ Airport           Council project: population 80,000, income $12,000, surplus $2
   <script src="metro.js"></script>
   <script src="metro-surface.js"></script>
   <script src="metro-train-art.js"></script>
+  <script src="metro-train-art-ael.js"></script>
+  <script src="metro-train-art-hybrid.js"></script>
   <script src="metro-station-art.js"></script>
   <script src="metro-ground-station-art.js"></script>
   <script src="metro-surface-lines.js"></script>
@@ -8852,6 +8879,8 @@ Airport           Council project: population 80,000, income $12,000, surplus $2
   <script src="festival-visitors.js"></script>
   <script src="festival-stall-geometry.js"></script>
   <script src="festival-sprites.js"></script>
+  <script src="building-sign-art.js"></script>
+  <script src="building-signs.js"></script>
   <script src="festival-ui.js"></script>
   <script src="festival-ufo.js"></script>
   <script src="festival-yulan.js"></script>

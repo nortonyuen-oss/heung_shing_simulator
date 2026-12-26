@@ -757,9 +757,13 @@ function updateGovernmentStockTradingPanel() {
   const panelEl = document.getElementById('stock-gov-panel');
   if (!lockedHintEl || !panelEl) return;
 
-  const unlocked = typeof isGovernmentStockTradingUnlocked === 'function' && isGovernmentStockTradingUnlocked();
+  // buying needs the treasury over the bar; shares already held can always be sold
+  const canBuy = canBuyGovernmentStockNow();
+  const unlocked = canBuy || (typeof isGovernmentStockSellingUnlocked === 'function' && isGovernmentStockSellingUnlocked());
   panelEl.classList.toggle('is-locked', !unlocked);
-  lockedHintEl.textContent = unlocked ? '' : t('stockExchange.govLockedHint', { amount: formatMoney(STOCK_GOV_UNLOCK_BUDGET) });
+  lockedHintEl.textContent = canBuy
+    ? ''
+    : t(unlocked ? 'stockExchange.govBuyLockedHint' : 'stockExchange.govLockedHint', { amount: formatMoney(STOCK_GOV_UNLOCK_BUDGET) });
   if (!unlocked) return;
 
   const market = city.stockMarket;
@@ -813,6 +817,10 @@ function updateGovernmentStockTradingPanel() {
   updateStockGovTradeHint();
 }
 
+function canBuyGovernmentStockNow() {
+  return typeof isGovernmentStockTradingUnlocked === 'function' && isGovernmentStockTradingUnlocked();
+}
+
 function getGovernmentOwnershipCapInfo(symbol) {
   const market = city.stockMarket;
   const stock = market?.stocks?.find((entry) => entry.symbol === symbol);
@@ -832,7 +840,7 @@ function updateStockGovTradeHint() {
   if (!symbol) {
     hintEl.textContent = '';
     hintEl.classList.remove('is-cap-reached');
-    if (buyBtn) buyBtn.disabled = false;
+    if (buyBtn) buyBtn.disabled = !canBuyGovernmentStockNow();
     return;
   }
 
@@ -841,7 +849,7 @@ function updateStockGovTradeHint() {
   hintEl.textContent = atCap
     ? t('stockExchange.govCapReached', { cap: cap.toLocaleString() })
     : t('stockExchange.govCapRemaining', { remaining: remaining.toLocaleString(), cap: cap.toLocaleString() });
-  if (buyBtn) buyBtn.disabled = atCap;
+  if (buyBtn) buyBtn.disabled = atCap || !canBuyGovernmentStockNow();
 }
 
 function setPnlText(elementId, value) {

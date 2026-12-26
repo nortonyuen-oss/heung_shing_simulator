@@ -12,7 +12,20 @@ function refreshBuildingRotationArtSprites(scene) {
     if (!model || model.spriteKey === record.spriteKey) return;
     const textureKey = getFixedBuildingTextureKey(model);
     const sprite = scene?.buildingSprites?.get(id);
-    if (sprite && !scene.textures.exists(textureKey)) return;
+    if (sprite && !scene.textures.exists(textureKey)) {
+      // the browser fetches building art on demand: turn this one once its art is in (Norton 2026-12-20:
+      // 航廈角度冇跟地圖變 - the terminal kept its old view while its planes parked at the new view's gates)
+      if (sprite.__rotationArtWanted !== textureKey && typeof requestZoneModelTexture === 'function'
+        && typeof getFixedBuildingModelLoadPath === 'function') {
+        sprite.__rotationArtWanted = textureKey;
+        requestZoneModelTexture(scene, { key: textureKey, path: getFixedBuildingModelLoadPath(model) }, (loaded) => {
+          if (sprite.__rotationArtWanted === textureKey) sprite.__rotationArtWanted = null;
+          if (loaded && sprite.active) refreshBuildingRotationArtSprites(scene);
+        }, { persistent: true, sprite });
+      }
+      return;
+    }
+    if (sprite) sprite.__rotationArtWanted = null;
     const opts = specialBuildingModelMetadata[model.spriteKey] ?? specialBuildingModelMetadata[plain.spriteKey];
     record.spriteKey = model.spriteKey;
     record.assetId = model.path;

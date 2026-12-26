@@ -1411,8 +1411,11 @@ function railTexturePath(key) {
     railTexturePaths = new Map();
     [METRO_VIADUCT_TEXTURES, typeof METRO_PLATFORM_TEXTURES !== 'undefined' ? METRO_PLATFORM_TEXTURES : [],
       typeof LIGHT_RAIL_VIADUCT_TEXTURES !== 'undefined' ? LIGHT_RAIL_VIADUCT_TEXTURES : [],
-      // (the cars' lights)
-      typeof METRO_TRAIN_ART !== 'undefined' ? Object.values(METRO_TRAIN_ART).map((a) => a.lit).filter(Boolean) : []]
+      // (the cars' lights; the other designs' cars and their lights, metro-surface-lines.js metroTrainCarArt)
+      typeof METRO_TRAIN_ART !== 'undefined' ? Object.values(METRO_TRAIN_ART).map((a) => a.lit).filter(Boolean) : [],
+      ...[typeof METRO_AEL_TRAIN_ART !== 'undefined' ? METRO_AEL_TRAIN_ART : {},
+        ...(typeof METRO_HYBRID_TRAIN_ART !== 'undefined' ? Object.values(METRO_HYBRID_TRAIN_ART) : [])]
+        .map((map) => Object.values(map).flatMap((a) => [a, a.lit]).filter(Boolean))]
       .forEach((list) => list.forEach((t) => railTexturePaths.set(t.key, t.path)));
   }
   return railTexturePaths.get(key) || null;

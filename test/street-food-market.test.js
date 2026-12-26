@@ -9,7 +9,7 @@ const {
   getStreetFoodPhase, getStreetFoodWeatherState, STREET_FOOD_WEATHER_DINER_SHARE,
   getStreetFoodVenues, getStreetFoodVenueEdgeRuns, streetFoodEdgeDistanceM, getStreetFoodVenueLayout,
   getStreetFoodVenueFixtures, STREET_FOOD_STALL_LAYOUT, STREET_FOOD_TABLE_LAYOUT, STREET_FOOD_FIXTURE_LAYOUT,
-  streetFoodWrapMinute, STREET_FOOD_SCHEDULE,
+  streetFoodWrapMinute, STREET_FOOD_SCHEDULE, STREET_FOOD_TILE_M, STREET_FOOD_DISPLAY_SCALE,
 } = require('../street-food-market.js');
 
 const CARTS = ['curryFishball', 'cartNoodles', 'friedSnacks', 'roastChestnut'];
@@ -20,9 +20,16 @@ const QUEUERS = ['dinerFather', 'dinerCoupleWoman'];
 const TABLES = ['roundTableCream', 'roundTableMint'];
 const STOOLS = ['foldingStoolRed', 'foldingStoolGreen'];
 const ROSTER = { carts: CARTS, hawkers: HAWKERS, queuers: QUEUERS, diners: DINERS, passersby: PASSERSBY, tableFurniture: TABLES, stools: STOOLS };
-const M = 1 / 20; // tiles per metre
+// the market's metres: at the street's scale, 12.25 to a 20 m tile (Norton 2026-12-23)
+const M = 1 / STREET_FOOD_TILE_M; // tiles per metre
 const near = (actual, expected, message) => assert.ok(Math.abs(actual - expected) < 1e-9, `${message || ''} ${actual} vs ${expected}`);
-const metres = (a, b) => Math.hypot(a.row - b.row, a.col - b.col) * 20;
+const metres = (a, b) => Math.hypot(a.row - b.row, a.col - b.col) * STREET_FOOD_TILE_M;
+
+test('攤販太細唔啱比例: the market is drawn at the street\'s 5 px a metre, 1.63 times the 20 m tile\'s true size', () => {
+  near(2.5 * STREET_FOOD_DISPLAY_SCALE * Math.cos(Math.PI / 6) / Math.cos(Math.PI / 4), 5, 'a metre up');
+  near(STREET_FOOD_TILE_M * STREET_FOOD_DISPLAY_SCALE, 20, 'a tile');
+  assert.ok(STREET_FOOD_TILE_M > 12.2 && STREET_FOOD_TILE_M < 12.3);
+});
 
 test('開日頭放學時候到夜晚宵夜: empty before 放學, open through the evening, thinner at 宵夜, gone by 02:00', () => {
   assert.equal(getStreetFoodPhase(10 * 60).phase, 'empty', 'midday: no lunch stalls, this is the 放學 crowd');
@@ -81,14 +88,14 @@ test('getStreetFoodVenueEdgeRuns: open edges merge into straight runs, an L keep
   assert.deepEqual(single.map((r) => r.side).sort(), ['E', 'N', 'S', 'W']);
   single.forEach((r) => assert.equal(r.to - r.from, 1));
   const square = getStreetFoodVenueEdgeRuns({ id: 'b', tiles: [[0, 0], [0, 1], [1, 0], [1, 1]] });
-  assert.equal(square.length, 4, '2x2: one 40 m run a side, not two 20 m ones');
+  assert.equal(square.length, 4, '2x2: one run of two tiles a side, not two of one');
   square.forEach((r) => assert.equal(r.to - r.from, 2));
   const north = square.find((r) => r.side === 'N');
   assert.deepEqual([north.axis, north.fixed, north.inward], ['col', -0.5, [1, 0]]);
   // L: (0,0) (1,0) (1,1) - the inside corner at (0,1) is not venue, so its edges are open runs too
   const ell = getStreetFoodVenueEdgeRuns({ id: 'c', tiles: [[0, 0], [1, 0], [1, 1]] });
   assert.equal(ell.reduce((sum, r) => sum + (r.to - r.from), 0), 8, 'an L of 3 tiles has 8 open unit edges');
-  near(streetFoodEdgeDistanceM(square, 0.5, 0.5), 20, 'the 2x2 centre is 20 m from every edge');
+  near(streetFoodEdgeDistanceM(square, 0.5, 0.5), STREET_FOOD_TILE_M, 'the 2x2 centre is a tile from every edge');
   near(streetFoodEdgeDistanceM(square, -0.5 + 3 * M, 0.5), 3);
 });
 
@@ -103,11 +110,11 @@ test('getStreetFoodVenueLayout: closed (weather or outside hours) draws nothing,
   assert.equal(noRoster.presence, 0);
 });
 
-test('按真實尺寸重新排位: one 20 m lot holds 8-12 carts along its edges, long side along the edge, none overlapping', () => {
+test('按真實尺寸重新排位: one tile holds 4-8 carts along its edges at the street scale, long side along the edge, none overlapping', () => {
   const venue = { id: 'eventGround:10:10', tiles: [[10, 10]] };
   const layout = getStreetFoodVenueLayout(venue, { minuteOfDay: 19 * 60, weather: { condition: 'clear' }, ...ROSTER });
   assert.equal(layout.phase, 'open');
-  assert.ok(layout.stalls.length >= 8 && layout.stalls.length <= 12, `${layout.stalls.length} carts`);
+  assert.ok(layout.stalls.length >= 4 && layout.stalls.length <= 8, `${layout.stalls.length} carts`);
   const runs = getStreetFoodVenueEdgeRuns(venue);
   const S = STREET_FOOD_STALL_LAYOUT;
   layout.stalls.forEach((stall, i) => {
@@ -144,14 +151,17 @@ test('tables sit on the interior grid clear of the queues, each with four stools
     assert.equal(table.occupied, seated > 0);
   });
   layout.walkers.forEach((walker) => assert.ok(PASSERSBY.includes(walker.personId)));
-  // 中間空就放多幾張檯: a single 20 m tile fills its middle, inside all four rows of carts - at any
-  // row/col, not just near 0 (5.5 m in from row 29.5 is 29.775, a hair short in floating point)
-  for (const tile of [[0, 0], [9, 9], [30, 30], [117, 83]]) {
-    const one = getStreetFoodVenueLayout({ id: 'eventGround:9:9', tiles: [tile] }, { minuteOfDay: 19 * 60, weather: {}, ...ROSTER });
-    assert.equal(one.tables.length, 13, `${tile}: ${one.tables.length} tables`);
+  // 中間空就放多幾張檯: inside all four rows of carts a 2x2 lot fills its middle - at any row/col,
+  // not just near 0 (an inset limit far from 0 can land a hair short in floating point)
+  for (const at of [[0, 0], [9, 9], [30, 30], [117, 83]]) {
+    const tiles = [[0, 0], [0, 1], [1, 0], [1, 1]].map(([a, b]) => [at[0] + a, at[1] + b]);
+    const four = getStreetFoodVenueLayout({ id: 'eventGround:9:9', tiles }, { minuteOfDay: 19 * 60, weather: {}, ...ROSTER });
+    assert.equal(four.tables.length, 13, `${at}: ${four.tables.length} tables`);
+    four.tables.forEach((table, i) => four.tables.slice(i + 1).forEach((other) => assert.ok(metres(table, other) >= 2 * STREET_FOOD_TABLE_LAYOUT.stoolOffsetM + 0.32 + 0.3, 'stools clear of the next table\'s')));
+    // a lone tile, too small for the grid at the street scale, keeps one table in its middle
+    const one = getStreetFoodVenueLayout({ id: 'eventGround:9:9', tiles: [at] }, { minuteOfDay: 19 * 60, weather: {}, ...ROSTER });
+    assert.deepEqual(one.tables.map((table) => [table.row, table.col]), [at]);
   }
-  const one = getStreetFoodVenueLayout({ id: 'eventGround:9:9', tiles: [[9, 9]] }, { minuteOfDay: 19 * 60, weather: {}, ...ROSTER });
-  one.tables.forEach((table, i) => one.tables.slice(i + 1).forEach((other) => assert.ok(metres(table, other) >= 2 * STREET_FOOD_TABLE_LAYOUT.stoolOffsetM + 0.32 + 0.3, 'stools clear of the next table\'s')));
 });
 
 test('the lot\'s own fixtures: a lamp post or an electric box on every outside corner, 1-2 boxes, string spans along each edge', () => {
@@ -160,12 +170,17 @@ test('the lot\'s own fixtures: a lamp post or an electric box on every outside c
   assert.equal(one.lamps.length + one.cabinets.length, 4, 'four corners, each a lamp or a box');
   assert.equal(one.cabinets.length, 1, 'a small lot: one 電箱');
   assert.ok(['n', 's', 'e', 'w'].includes(one.cabinets[0].side));
-  assert.equal(one.strings.filter((span) => !span.overhead).length, 8, 'two spans to each 20 m edge');
-  assert.deepEqual(one.strings.filter((span) => span.overhead).map((span) => span.axis), ['row', 'col'], '大排檔 overhead: one down each centre aisle');
-  one.strings.filter((span) => span.overhead).forEach((span) => [span.a, span.b].forEach((pole) => {
-    assert.ok(streetFoodEdgeDistanceM(getStreetFoodVenueEdgeRuns({ tiles: [[0, 0]] }), pole.row, pole.col) >= F.aisleStringMinInsetM - 1e-9, 'overhead poles clear of the queues');
+  assert.equal(one.strings.filter((span) => !span.overhead).length, 4, 'a span along each tile edge at the street scale');
+  assert.equal(one.strings.filter((span) => span.overhead).length, 0, 'a lone tile has no room for an overhead span clear of its queues');
+  // 大排檔 overhead: across each joint between two tiles, down the centre aisles
+  const square = { id: 'v4', tiles: [[0, 0], [0, 1], [1, 0], [1, 1]] };
+  const four = getStreetFoodVenueFixtures(square);
+  const overhead = four.strings.filter((span) => span.overhead);
+  assert.deepEqual(overhead.map((span) => span.axis).sort(), ['col', 'col', 'row', 'row']);
+  overhead.forEach((span) => [span.a, span.b].forEach((pole) => {
+    assert.ok(streetFoodEdgeDistanceM(getStreetFoodVenueEdgeRuns(square), pole.row, pole.col) >= F.aisleStringMinInsetM - 1e-9, 'overhead poles clear of the queues');
   }));
-  one.strings.forEach((span) => {
+  [...one.strings, ...four.strings].forEach((span) => {
     near(metres(span.a, span.b), F.stringSpanM, 'pole to pole');
     assert.ok(span.a[span.axis] < span.b[span.axis], 'a span runs along its edge');
   });
@@ -174,7 +189,7 @@ test('the lot\'s own fixtures: a lamp post or an electric box on every outside c
   assert.equal(big.lamps.length, 4 - 2 + 8, 'the corners left over plus a lamp at each of the 8 tile joints along the edges');
   // an L: its inside corner is not an outside corner, so it gets no lamp of its own
   const ell = getStreetFoodVenueFixtures({ id: 'vL', tiles: [[0, 0], [1, 0], [1, 1]] });
-  assert.equal(ell.lamps.length + ell.cabinets.length, 5 + 2, '5 outside corners, plus a joint lamp on each of its two 40 m edges');
+  assert.equal(ell.lamps.length + ell.cabinets.length, 5 + 2, '5 outside corners, plus a joint lamp on each of its two two-tile edges');
 });
 
 test('carts keep clear of the lamp posts, boxes and string poles; the fixtures stay when the market is shut', () => {

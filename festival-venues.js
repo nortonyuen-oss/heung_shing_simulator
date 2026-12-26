@@ -323,12 +323,26 @@ const LNY_WET_GOODS = Object.freeze(['lnyStallBlossoms', 'lnyStallPeach', 'lnySt
 const LNY_DRY_GOODS = Object.freeze(['lnyStallLaisee', 'lnyStallCouplets', 'lnyStallPinwheels', 'lnyStallToys', 'lnyStallGifts']);
 const LNY_FOOD = Object.freeze(['lnyStallSnacks']);
 
+// Norton 2026-12-23 (年宵啲攤檔都係太細唔啱比例): the fair is drawn at the street's scale - 5 px a metre
+// up, as its visitors, the lions and the street lamps - 1.63 times the 20 m tile's true size, where
+// its canopies stood no taller than the people browsing them. Each layout below works in the
+// fair's own metres (a field, court or event ground that much shorter) and hands every stall its
+// footprint and canopy in true metres, scaled (the calibrated mesh draws those at the true rate).
+const LNY_DISPLAY_SCALE = 5 / (2.5 * Math.cos(Math.PI / 6) / Math.cos(Math.PI / 4));
+const lnyTrueM = (metres) => metres * LNY_DISPLAY_SCALE;
+const lnyTrueFootprint = (width, depth) => ({ width: lnyTrueM(width), depth: lnyTrueM(depth) });
+// The stall auction (festivals.js getFestivalIncome) was set for stalls of the true size: one drawn at
+// the street scale stands on LNY_DISPLAY_SCALE squared of their ground, so it is let as that many and
+// a fair's income stays about what it was when its stalls were smaller and more.
+function countFestivalLetStalls(placements) {
+  return placements.filter((p) => p.stall && p.sold).length * LNY_DISPLAY_SCALE ** 2;
+}
+
 // FEHD 2027 Victoria Park plan: wet4x5, regular dry3x1.5, large dry4.5x2,
 // food5x4 metres. Keep the dimensions, reduce counts to fit the condensed park.
 // https://www.fehd.gov.hk/english/events/cnyf2027/layout/Victoria_Park.pdf
 const VICTORIA_LNY_STALL_SPECS = Object.freeze({
-  // canopy heights of the real stalls, drawn at the tile's true vertical rate (festival-sprites.js
-  // FESTIVAL_STALL_PX_PER_METRE_UP) since the 20 m tile (Norton 2026-10-31: 檔口大小需要再調整)
+  // canopy heights of the real stalls (Norton 2026-10-31: 檔口大小需要再調整), in the fair's metres
   wet: Object.freeze({ width: 4, depth: 5, maxHeightM: 3, goods: LNY_WET_GOODS }),
   dry: Object.freeze({ width: 3, depth: 1.5, maxHeightM: 2.6, goods: LNY_DRY_GOODS }),
   dryLarge: Object.freeze({ width: 4.5, depth: 2, maxHeightM: 2.6, goods: LNY_DRY_GOODS }),
@@ -377,10 +391,11 @@ function getVictoriaParkLnyVenues(parks = []) {
   })).sort((a, b) => b.markets.length - a.markets.length || a.row - b.row || a.col - b.col);
 }
 
+// a field's sides in the fair's metres (LNY_DISPLAY_SCALE): the park art's true metres, that much fewer
 function getVictoriaLnyFieldSize(area) {
   return {
-    u: Math.hypot(area.top[0] - area.left[0], area.top[1] - area.left[1]) / VICTORIA_LNY_PX_PER_M,
-    v: Math.hypot(area.right[0] - area.top[0], area.right[1] - area.top[1]) / VICTORIA_LNY_PX_PER_M,
+    u: Math.hypot(area.top[0] - area.left[0], area.top[1] - area.left[1]) / VICTORIA_LNY_PX_PER_M / LNY_DISPLAY_SCALE,
+    v: Math.hypot(area.right[0] - area.top[0], area.right[1] - area.top[1]) / VICTORIA_LNY_PX_PER_M / LNY_DISPLAY_SCALE,
   };
 }
 
@@ -458,14 +473,14 @@ function layoutVictoriaParkLny(out, ctx) {
               stall: true, sold, marketZone: slot.kind === 'dryLarge' ? 'dry' : slot.kind,
               stallType: slot.kind, marketRow: `${field}:${slot.row}`,
               marketSlot: { field, u: slot.u, v: slot.v },
-              footprintM: { width: spec.width, depth: spec.depth }, maxHeightM: spec.maxHeightM,
+              footprintM: lnyTrueFootprint(spec.width, spec.depth), maxHeightM: lnyTrueM(spec.maxHeightM),
               anchorMode: 'ground-center', mirrored: slot.kind === 'wet' && Number(slot.row.slice(3)) % 2 === 0,
             });
         });
         if (foodBay && isMain) {
           const serviceV = config.side === 'west' ? 7 : size.v - 7;
           add(park, 'information', 'lnyInfoBooth', getFestivalAreaPoint(area, 5.5 / size.u, serviceV / size.v),
-            { footprintM: { width: 1.5, depth: 1.5 }, maxHeightM: 2.8, anchorMode: 'ground-center' });
+            { footprintM: lnyTrueFootprint(1.5, 1.5), maxHeightM: lnyTrueM(2.8), anchorMode: 'ground-center' });
           add(park, 'map', 'lnySiteMap', getFestivalAreaPoint(area, 5.5 / size.u, (config.side === 'west' ? 0.8 : size.v - 0.8) / size.v), { heightM: 2 });
           if (ctx.phase === 'setup') {
             add(park, 'trolley', config.side === 'west' ? 'lnyTrolleyFlowers' : 'lnyTrolleyBoxes',
@@ -474,7 +489,7 @@ function layoutVictoriaParkLny(out, ctx) {
         }
       });
       if (isMain) add(park, 'gate', 'lnyGate', config.gate, {
-        footprintM: { width: 6, depth: 1 }, maxHeightM: 4, anchorMode: 'ground-center', mirrored: config.side === 'west',
+        footprintM: lnyTrueFootprint(6, 1), maxHeightM: lnyTrueM(4), anchorMode: 'ground-center', mirrored: config.side === 'west',
       });
     });
   });
@@ -483,10 +498,12 @@ function layoutVictoriaParkLny(out, ctx) {
 // Compact neighbourhood courts retain 2m booths; Victoria Park uses the official
 // dimensions and dedicated field layout above. Rows run across an area's v side.
 const LNY_STALL_M = 2;
-// The compact booths' size since the 20 m tile: their 2 x 2 m footprint and a 2.6 m canopy, drawn as the
+// The compact booths: a 2 x 2 m footprint and a 2.6 m canopy in the fair's metres, drawn as the
 // calibrated stall mesh (as Victoria Park's) - sized by the footprint alone, the squared renders' low
 // angle made them some 5.5 m tall at the tile's true scale.
-const LNY_COMPACT_STALL = Object.freeze({ footprintM: Object.freeze({ width: 2, depth: 2 }), maxHeightM: 2.6, anchorMode: 'ground-center' });
+const LNY_COMPACT_STALL = Object.freeze({
+  footprintM: Object.freeze(lnyTrueFootprint(LNY_STALL_M, LNY_STALL_M)), maxHeightM: lnyTrueM(2.6), anchorMode: 'ground-center',
+});
 const LNY_AISLE_M = Object.freeze({ basic: 5, standard: 2.5, grand: 2 });
 const LNY_EDGE_M = 1;
 // Which goods each area sells, and caps on its rows and stalls a row. The great lawn is the show
@@ -510,7 +527,8 @@ function lnyHash(text) {
 
 /** An area's rows: [{ u, v: [..] }] as fractions of its sides, for a tier. */
 function getLnyRows(area, pxPerM, tier, zone = {}) {
-  const len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]) / pxPerM;
+  // in the fair's metres (LNY_DISPLAY_SCALE)
+  const len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]) / pxPerM / LNY_DISPLAY_SCALE;
   const uM = len(area.left, area.top);
   const vM = len(area.top, area.right);
   const aisle = LNY_AISLE_M[tier] ?? LNY_AISLE_M.standard;
@@ -568,22 +586,25 @@ function layoutLnyStalls(out, building, area, pxPerM, zone, ctx, prefix) {
 // tile. The existing artwork is a calibrated 2x2m booth (compact game version).
 // Rows share their backs; a 4m main aisle, 4m row aisles and 2m cross passages
 // divide the wet/dry blocks. Food and visitor services occupy the entrance apron.
+// The ground's metres are the fair's (LNY_DISPLAY_SCALE): a tile holds 12.25 of them.
+const LNY_EVENT_TILE_M = 20 / LNY_DISPLAY_SCALE;
 function layoutEventGroundFair(out, venue, ctx) {
+  const T = LNY_EVENT_TILE_M;
   const cells = new Set(venue.tiles.map(([r,c]) => `${r}:${c}`));
   const r0 = Math.min(...venue.tiles.map(p=>p[0]))-.5;
   const c0 = Math.min(...venue.tiles.map(p=>p[1]))-.5;
-  const width = (Math.max(...venue.tiles.map(p=>p[1]))+.5-c0)*20;
-  const depth = (Math.max(...venue.tiles.map(p=>p[0]))+.5-r0)*20;
+  const width = (Math.max(...venue.tiles.map(p=>p[1]))+.5-c0)*T;
+  const depth = (Math.max(...venue.tiles.map(p=>p[0]))+.5-r0)*T;
   const centre = width/2;
   const fits = (y,x,h=2,w=2) => {
-    for (let r=Math.floor(r0+(y-h/2)/20+.5+1e-7);r<=Math.floor(r0+(y+h/2)/20+.5-1e-7);r++)
-      for (let c=Math.floor(c0+(x-w/2)/20+.5+1e-7);c<=Math.floor(c0+(x+w/2)/20+.5-1e-7);c++)
+    for (let r=Math.floor(r0+(y-h/2)/T+.5+1e-7);r<=Math.floor(r0+(y+h/2)/T+.5-1e-7);r++)
+      for (let c=Math.floor(c0+(x-w/2)/T+.5+1e-7);c<=Math.floor(c0+(x+w/2)/T+.5-1e-7);c++)
         if (!cells.has(`${r}:${c}`)) return false;
     return true;
   };
   const add = (key,partId,y,x,extra={},h=2,w=2) => {
     if (!fits(y,x,h,w)) return;
-    const row=r0+y/20,col=c0+x/20;
+    const row=r0+y/T,col=c0+x/T;
     out.push({id:`lunarNewYear:${venue.id}:${key}`,festival:'lunarNewYear',partId,
       mode:'tile',row,col,groundBuildingId:`${Math.round(row)}:${Math.round(col)}`,
       alongDir:'e',align:'along',...extra});
@@ -614,9 +635,11 @@ function layoutEventGroundFair(out, venue, ctx) {
     add(key,ctx.phase==='setup'||!sold?'lnyStallEmpty':'lnyStallSnacks',depth-3,width-3-i*2,
       {stall:true,sold,marketZone:'food',marketRow:'food',...LNY_COMPACT_STALL});
   }
-  add('gate','lnyGate',depth-2,centre,{},2,6);
+  // the gate and the booth drawn by their length, as true metres; the map by its height, already
+  // at the street's 5 px a metre
+  add('gate','lnyGate',depth-2,centre,{lengthM:lnyTrueM(6)},2,6);
   add('map','lnySiteMap',depth-3,centre-5);
-  add('information','lnyInfoBooth',depth-3,centre-7);
+  add('information','lnyInfoBooth',depth-3,centre-7,{lengthM:lnyTrueM(4)});
 }
 
 function layoutLunarNewYear(ctx) {
@@ -1219,6 +1242,7 @@ if (typeof module !== 'undefined' && module.exports) {
     VICTORIA_LNY_STALL_SPECS,
     getVictoriaParkLnyVenues,
     getVictoriaLnyFieldSize,
+    LNY_DISPLAY_SCALE, LNY_EVENT_TILE_M, countFestivalLetStalls,
     getFestivalAreaPoint,
     LNY_AREAS,
     getLnyRows,

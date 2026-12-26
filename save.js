@@ -1637,6 +1637,7 @@ function applySaveData(scene, save) {
   // 公屋／居屋屋邨 (housing-estates.js): older saves have none
   if (typeof normalizeHousingEstates === 'function') city.housingEstates = normalizeHousingEstates(city.housingEstates, MAP_WIDTH, MAP_HEIGHT);
   if (!city.housingGapMonths || typeof city.housingGapMonths !== 'object' || Array.isArray(city.housingGapMonths)) city.housingGapMonths = {};
+  if (!city.commercialGapMonths || typeof city.commercialGapMonths !== 'object' || Array.isArray(city.commercialGapMonths)) city.commercialGapMonths = {};
   if (typeof invalidateHousingEstateIndex === 'function') invalidateHousingEstateIndex();
 
   // Restore zone density map (falls back to DENSITY_LOW for older saves)

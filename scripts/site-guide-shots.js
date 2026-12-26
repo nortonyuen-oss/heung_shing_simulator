@@ -6,7 +6,8 @@
 //
 //   node scripts/site-guide-shots.js                 every language, every shot
 //   node scripts/site-guide-shots.js zh-HK en        those languages
-//   ONLY=road,plant node scripts/site-guide-shots.js  those shots (the steps before them still run)
+//   ONLY=road,plant node scripts/site-guide-shots.js  those shots (the steps before them still run, the
+//                                                     ones after the last of them do not)
 //   GAME_URL=http://127.0.0.1:4173/ ...               a preview server already running
 //
 // Needs Chrome with a GPU (--use-angle=metal): SwiftShader draws the map too slowly to be useful.
@@ -21,6 +22,10 @@ const SITE_LANGUAGES = { 'zh-HK': 'zhHant', 'zh-TW': 'zhTW', en: 'en', ja: 'ja' 
 const CITY_NAMES = { 'zh-HK': '香城', 'zh-TW': '香城', en: 'Heung Shing', ja: '香城' };
 const OUT = path.join(ROOT, 'docs/assets/guide');
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
+// ONLY's tutorial shots not yet taken in this language: once none are left the tutorial stops, so a
+// later step that has broken cannot keep the shots asked for from every language
+let pendingShots = null;
+class AllShotsTaken extends Error {}
 const languages = process.argv.slice(2).filter((a) => SITE_LANGUAGES[a]);
 
 // ── in the page: rings and numbers, tiles to screen pixels, fast-forward ─────────────────────────
@@ -216,6 +221,10 @@ async function shoot(page, lang, name, annotations = [], { flyout = null, group 
   fs.mkdirSync(path.dirname(file), { recursive: true });
   await sharp(png).resize(1280, 720).webp({ quality: 80, effort: 5 }).toFile(file);
   console.log(`  ${lang}/${name}.webp ${(fs.statSync(file).size / 1024).toFixed(0)} KB`);
+  if (pendingShots) {
+    pendingShots.delete(name);
+    if (![...pendingShots].some((n) => !n.startsWith('phone-'))) throw new AllShotsTaken();
+  }
 }
 
 // ── the tutorial, step by step ──────────────────────────────────────────────────────────────────
@@ -579,7 +588,14 @@ async function phone(browser, url, lang) {
       await page.waitForFunction(() => typeof gameReady !== 'undefined' && gameReady, null, { timeout: 120000 });
       await page.evaluate(PAGE_HELPERS);
       await page.evaluate((code) => { setLanguage(code); if (typeof setUiProfilePreference === 'function') setUiProfilePreference('desktop'); }, SITE_LANGUAGES[lang]);
-      if (!ONLY || [...ONLY].some((n) => !n.startsWith('phone-'))) await tutorial(page, lang);
+      pendingShots = ONLY ? new Set(ONLY) : null;
+      if (!ONLY || [...ONLY].some((n) => !n.startsWith('phone-'))) {
+        try {
+          await tutorial(page, lang);
+        } catch (error) {
+          if (!(error instanceof AllShotsTaken)) throw error;
+        }
+      }
       await context.close();
       await phone(browser, url, lang);
     }

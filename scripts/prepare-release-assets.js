@@ -30,7 +30,15 @@ const SMALL_PROP_PREFIXES = ['trafficLight/', 'traffic/lightPost/', 'roadAssesso
 // the tallest piers), so the staged copy is the source.
 // (and the 電車 and their stops: power-of-two canvases with clear margins, anchors set on them -
 // scripts/prepare-tram-assets.py)
-const FIXED_GROUND_TILE_PREFIXES = ['metroTrack/', 'metroViaduct/', 'metroPlatform/', 'tramways/', 'lightRail/', 'lightRailViaduct/'];
+// (and the 霓虹招牌's two 1024-px sheets: their frames are set on the canvas -
+// scripts/source-art/neonSigns/prep.py)
+const FIXED_GROUND_TILE_PREFIXES = ['metroTrack/', 'metroViaduct/', 'metroPlatform/', 'tramways/', 'lightRail/', 'lightRailViaduct/', 'neonSigns/'];
+
+// Road vehicles: drawn at one fixed scale against their source canvas (traffic-visuals.js
+// setScale(model.scale), lamps at calibrated offsets), so they are never shrunk to fit a power of two -
+// that left a taxi heading NE/NW a fifth smaller than the same taxi heading SE, its headlamps off the
+// bonnet (Norton 2026-12-23: 點解呢架的士比其他車細架咁多). Trim + pad alone keep the canvas as drawn.
+const KEEP_CANVAS_SCALE_PREFIXES = ['traffic/'];
 
 // Zone folders whose one model is shown landmark-sized (中銀, the tallest tower: some 500 px wide at zoom 1 on 5x5).
 const LANDMARK_PREFIXES = ['commercial/9x9/'];
@@ -53,7 +61,7 @@ const SETTINGS_VERSION = 7;
 
 // Padding to a power of two doubles a side that is even one pixel over; up to this much over, the
 // texture is shrunk to fit instead (at most ~20% smaller, a quarter or half the memory). Not for the
-// small props, whose anchors are calibrated against their exact canvas.
+// small props or the road vehicles (KEEP_CANVAS_SCALE_PREFIXES), whose anchors are calibrated against their exact canvas.
 const POW2_FIT_SLACK = Number(process.env.ASSET_POW2_FIT_SLACK || 1.25);
 
 // Every raw RGBA buffer in this pipeline holds straight (non-premultiplied) alpha; say so, or
@@ -190,7 +198,8 @@ async function prepareFile(sourcePath) {
   const shouldTrim = !relativeFromModels.startsWith('trees/')
     && !FIXED_GROUND_TILE_PREFIXES.some((prefix) => relativeFromModels.startsWith(prefix));
   const fileMaxDimension = maxDimensionFor(relativeFromModels);
-  const fitsPowerOfTwo = shouldTrim && !SMALL_PROP_PREFIXES.some((prefix) => relativeFromModels.startsWith(prefix));
+  const fitsPowerOfTwo = shouldTrim
+    && ![...SMALL_PROP_PREFIXES, ...KEEP_CANVAS_SCALE_PREFIXES].some((prefix) => relativeFromModels.startsWith(prefix));
   const cacheKey = sha256(Buffer.concat([
     sourceBuffer,
     Buffer.from(JSON.stringify({

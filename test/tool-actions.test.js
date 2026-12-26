@@ -175,15 +175,19 @@ test('replacing a demolition target with an identical model still invalidates th
   assert.notEqual(first.signature, next.signature, 'a different building is a different demolition approval');
 });
 
-test('公屋／居屋 on touch: the residential tool keeps the housing type picked, quoted at medium density at least', () => {
+// Norton 2026-12-22: 公屋居屋再不分密度 - always 甲類 (high), the district cap where lower
+test('公屋／居屋 on touch: the residential tool keeps the housing type picked, quoted at 甲類 with no choice', () => {
   const c = setup();
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'housing-types.js'), 'utf8'), c);
   c.selectedHousingType = 'private';
   assert.deepEqual(plain(c.getTouchToolOptions('zone-res')), { density: 1, housingType: 'private', range: true, model: null });
   c.selectedHousingType = 'public';
-  assert.equal(c.getTouchToolOptions('zone-res').density, 2, '公屋 starts at medium density');
+  assert.equal(c.getTouchToolOptions('zone-res').density, 3, '公屋 zones at 甲類');
   const low = preview(c, 'zone-res', { row: 4, col: 4 }, { row: 4, col: 4 }, { density: 1, housingType: 'public' });
-  assert.equal(low.cost, 98, '50 × 1.5 medium × 1.3 district: low density is not offered');
+  assert.equal(low.cost, 163, '50 × 2.5 甲類 × 1.3 district, whatever density was asked');
+  // an estate zoned 乙類 before the change keeps it: repainting 公屋 over it changes nothing
+  c.zoneMap[5][5] = 1; c.zoneDensityMap[5][5] = 2; c.setHousingZoneType(5, 5, 'public');
+  assert.equal(preview(c, 'zone-res', { row: 5, col: 5 }, { row: 5, col: 5 }, { density: 3, housingType: 'public' }).ok, false, 'kept as it is');
   // the same land zoned private already is a change of type, not a no-op
   c.zoneMap[6][6] = 1; c.zoneDensityMap[6][6] = 2;
   assert.equal(preview(c, 'zone-res', { row: 6, col: 6 }, { row: 6, col: 6 }, { density: 2, housingType: 'private' }).ok, false, 'unchanged');

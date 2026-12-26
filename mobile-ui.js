@@ -74,7 +74,7 @@ function mobileInvalidateWorld() {
   mobileWorldMap = typeof mapData === 'undefined' ? null : mapData;
   mobileCancelBuild();
 }
-function mobileSelectTool(tool) {
+function mobileSelectTool(tool, options = {}) {
   if (!TOUCH_SUPPORTED_TOOLS.includes(tool) && !MOBILE_DIRECT_TAP_TOOLS.includes(tool)) return;
   // another tool puts a typhoon shelter's panel away (it would cover half the map)
   if (tool !== 'typhoon-shelter' && typeof closeTyphoonShelterPanel === 'function' && typeof typhoonShelterSelectedId !== 'undefined' && typhoonShelterSelectedId) closeTyphoonShelterPanel();
@@ -92,6 +92,8 @@ function mobileSelectTool(tool) {
   if (tool === 'inspect') return;
   if (MOBILE_DIRECT_TAP_TOOLS.includes(tool)) { mobileSyncRoutePicker(); return; }
   mobileBuildSession.begin(tool, getTouchToolOptions(tool), mobileOwner);
+  // 機場區: what the airport is to have is said first, then its land dragged (airport-estate.js 機場規劃)
+  if (tool === 'airfield-estate' && !options.quiet && typeof openAirportEstatePlanDialog === 'function') openAirportEstatePlanDialog();
 }
 
 // 地鐵綫／電車綫／渡輪航線: each tap commits straight to the desktop writer (metro.js/tram-
@@ -204,6 +206,8 @@ function mobileRenderDraft(draft) {
   if (draft.tool === 'metro-track' && plan?.ok) status.textContent = mobileText('metroTrackPreview', { parts: metroTrackSummary(plan.kinds) });
   if (draft.tool === 'light-rail-track' && plan?.ok) status.textContent = mobileText('metroTrackPreview', { parts: lightRailTrackSummary(plan.kinds) });
   if (draft.tool === 'promenade' && plan?.pierToggle) status.textContent = mobileText('pierToggleHint');
+  // 機場區: the airport the rectangle makes - runways, terminals, flights - or what stops it (airport-estate.js)
+  if (draft.tool === 'airfield-estate' && plan?.airportSummary) status.textContent = plan.airportSummary;
   if (plan?.option) document.getElementById('mobile-build-name').textContent = t(plan.option.titleKey);
   status.style.color = plan && !plan.ok ? '#8d1f1e' : '#374451';
   document.getElementById('mobile-build-cost').textContent = plan ? formatMoney(plan.cost) : '—';
@@ -271,7 +275,9 @@ function mobileRenderDraft(draft) {
   confirm.disabled = !building || !draft.ready || !plan?.ok;
   document.getElementById('mobile-build-step').textContent = mobileText(!draft.start ? 'tapStart' : !draft.ready ? 'tapEnd' : 'ready');
   const isZone = draft.tool.startsWith('zone-');
-  document.getElementById('mobile-density').hidden = !isZone;
+  // 公屋／居屋 are not zoned by group (always 甲類), so they show no density buttons
+  const unclassedHousing = draft.tool === 'zone-res' && ['public', 'hos'].includes(draft.options.housingType);
+  document.getElementById('mobile-density').hidden = !isZone || unclassedHousing;
   document.getElementById('mobile-bulldoze-options').hidden = draft.tool !== 'bulldoze';
   // 地底: the bulldozer digs for 地鐵 tunnels, the ground dimmed and the tunnels drawn while it does
   // (the desktop's 地底 button sits in the top bar the phone hides)
@@ -298,12 +304,16 @@ function mobileRenderDraft(draft) {
     }).join('');
   }
   const maxDensity = getDistrictMaxZoneDensity();
-  const minDensity = housingType === 'private' || maxDensity < DENSITY_MED ? DENSITY_LOW : DENSITY_MED;
   const density = isZone && typeof getHousingZoneDensity === 'function' ? getHousingZoneDensity(draft.options.density, housingType) : draft.options.density;
+  // 住宅／商業 read 甲／乙／丙類, 工業 keeps 低／中／高密度
+  const grouped = draft.tool === 'zone-res' || draft.tool === 'zone-com';
   document.querySelectorAll('[data-mobile-density]').forEach((button) => {
     const value = Number(button.dataset.mobileDensity);
     button.setAttribute('aria-pressed', String(value === density));
-    button.disabled = value > maxDensity || value < minDensity;
+    button.disabled = value > maxDensity;
+    const level = { [DENSITY_LOW]: 'low', [DENSITY_MED]: 'medium', [DENSITY_HIGH]: 'high' }[value];
+    button.dataset.mobileText = grouped ? `group${level[0].toUpperCase()}${level.slice(1)}` : level;
+    button.textContent = mobileText(button.dataset.mobileText);
   });
   document.querySelectorAll('[data-mobile-range]').forEach((button) => {
     button.setAttribute('aria-pressed', String((button.dataset.mobileRange === 'true') === draft.options.range));
@@ -534,7 +544,9 @@ function mobileRenderPage() {
     if (!mobileCategory) {
       body.innerHTML = intro + `<div class="m-categories">${categories.map((button) => `<button type="button" class="m-category" data-mobile-category="${button.dataset.toolCategory}"><span aria-hidden="true">${button.querySelector('.tool-category-icon').textContent}</span><strong>${mobileEscape(button.querySelector('.tool-category-title').textContent)}</strong></button>`).join('')}</div><p>${mobileText('toolInfo')}</p>`;
     } else {
-      const tools = TOUCH_SUPPORTED_TOOLS.filter((tool) => tool !== 'inspect' && tool !== 'bulldoze' && (document.querySelector(`#tool-menu [data-tool="${tool}"]`)?.closest('[data-tool-panel]')?.dataset.toolPanel || getToolCategoryForTool(tool)) === mobileCategory);
+      const tools = TOUCH_SUPPORTED_TOOLS.filter((tool) => tool !== 'inspect' && tool !== 'bulldoze' && (document.querySelector(`#tool-menu [data-tool="${tool}"]`)?.closest('[data-tool-panel]')?.dataset.toolPanel || getToolCategoryForTool(tool)) === mobileCategory)
+        // (the old airport's tools, and the airport's own parts outside the sandbox, the 機場區 until it is unlocked: tool-menu.js)
+        .filter((tool) => !(typeof isAirportToolHiddenNow === 'function' && isAirportToolHiddenNow(tool)));
       body.innerHTML = intro + `<div class="m-list">${tools.map((tool) => {
         const type = TOUCH_BUILDING_TYPES[tool];
         const lock = type ? getInfraPlacementLock(type) : { unlocked: true };
@@ -543,6 +555,7 @@ function mobileRenderPage() {
           : tool === 'bus-stop' ? formatMoney(COST_BUS_STOP) : tool === 'bus-depot' ? formatMoney(COST_BUS_DEPOT)
             : tool === 'dezone' ? t('toolRow.free') : tool === 'tree' ? formatMoney(COST_TREE)
               : tool === 'power-line' ? formatMoney(COST_POWER_LINE) : tool === 'district-sign' ? formatMoney(DISTRICT_SIGN_COST)
+                : tool === 'airfield-estate' && typeof AIRPORT_ESTATE_LEVELS !== 'undefined' ? `${formatMoney(AIRPORT_ESTATE_LEVELS[0].cost)}+`
                 : getTouchRecreationOptions(tool).length ? mobileText('chooseStyle') : '';
         return mobileRow(`data-mobile-tool="${tool}" ${!lock.unlocked ? 'aria-disabled="true"' : ''}`, mobileToolLabel(tool), detail, mobileToolIcon(tool), lock.unlocked ? cost : '🔒');
       }).join('')}</div><p>${mobileText('futureTools')}</p>`;

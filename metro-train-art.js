@@ -4,9 +4,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "fall_cabFar": {
     "path": "Models/metroTrain/car_fall_cabFar.png",
     "key": "metro_car_fall_cabFar",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      163.5,
-      143.4
+      255.5,
+      163.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_fall_cabFar_lit.png",
@@ -16,9 +20,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "fall_cabFar_dn1": {
     "path": "Models/metroTrain/car_fall_cabFar_dn1.png",
     "key": "metro_car_fall_cabFar_dn1",
+    "size": [
+      512,
+      512
+    ],
     "anchor": [
-      163.5,
-      165.4
+      255.5,
+      291.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_fall_cabFar_dn1_lit.png",
@@ -28,9 +36,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "fall_cabFar_dn2": {
     "path": "Models/metroTrain/car_fall_cabFar_dn2.png",
     "key": "metro_car_fall_cabFar_dn2",
+    "size": [
+      512,
+      512
+    ],
     "anchor": [
-      163.5,
-      179.4
+      255.5,
+      291.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_fall_cabFar_dn2_lit.png",
@@ -40,9 +52,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "fall_cabFar_up1": {
     "path": "Models/metroTrain/car_fall_cabFar_up1.png",
     "key": "metro_car_fall_cabFar_up1",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      163.5,
-      125.4
+      255.5,
+      164.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_fall_cabFar_up1_lit.png",
@@ -52,9 +68,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "fall_cabFar_up2": {
     "path": "Models/metroTrain/car_fall_cabFar_up2.png",
     "key": "metro_car_fall_cabFar_up2",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      163.5,
-      113.4
+      255.5,
+      163.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_fall_cabFar_up2_lit.png",
@@ -64,9 +84,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "fall_cabFar_yf": {
     "path": "Models/metroTrain/car_fall_cabFar_yf.png",
     "key": "metro_car_fall_cabFar_yf",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      184.7,
-      134.4
+      255.7,
+      163.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_fall_cabFar_yf_lit.png",
@@ -76,9 +100,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "fall_cabFar_ys": {
     "path": "Models/metroTrain/car_fall_cabFar_ys.png",
     "key": "metro_car_fall_cabFar_ys",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      139.2,
-      152.4
+      256.2,
+      163.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_fall_cabFar_ys_lit.png",
@@ -88,9 +116,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "fall_cabNear": {
     "path": "Models/metroTrain/car_fall_cabNear.png",
     "key": "metro_car_fall_cabNear",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      164.0,
-      155.4
+      256.0,
+      172.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_fall_cabNear_lit.png",
@@ -98,21 +130,25 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        291.0,
-        205.2
+        383.0,
+        222.2
       ],
       [
-        320.0,
-        195.8
+        412.0,
+        212.8
       ]
     ]
   },
   "fall_cabNear_dn1": {
     "path": "Models/metroTrain/car_fall_cabNear_dn1.png",
     "key": "metro_car_fall_cabNear_dn1",
+    "size": [
+      512,
+      512
+    ],
     "anchor": [
-      164.0,
-      177.4
+      256.0,
+      299.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_fall_cabNear_dn1_lit.png",
@@ -120,21 +156,25 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        290.4,
-        247.2
+        382.4,
+        369.2
       ],
       [
-        319.3,
-        242.7
+        411.3,
+        364.7
       ]
     ]
   },
   "fall_cabNear_dn2": {
     "path": "Models/metroTrain/car_fall_cabNear_dn2.png",
     "key": "metro_car_fall_cabNear_dn2",
+    "size": [
+      512,
+      512
+    ],
     "anchor": [
-      164.0,
-      192.4
+      256.0,
+      299.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_fall_cabNear_dn2_lit.png",
@@ -142,21 +182,25 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        290.7,
-        275.4
+        382.7,
+        382.4
       ],
       [
-        320.0,
-        273.6
+        412.0,
+        380.6
       ]
     ]
   },
   "fall_cabNear_up1": {
     "path": "Models/metroTrain/car_fall_cabNear_up1.png",
     "key": "metro_car_fall_cabNear_up1",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      164.0,
-      136.4
+      256.0,
+      170.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_fall_cabNear_up1_lit.png",
@@ -164,21 +208,25 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        291.2,
-        166.0
+        383.2,
+        200.0
       ],
       [
-        320.0,
-        152.5
+        412.0,
+        186.5
       ]
     ]
   },
   "fall_cabNear_up2": {
     "path": "Models/metroTrain/car_fall_cabNear_up2.png",
     "key": "metro_car_fall_cabNear_up2",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      164.0,
-      123.4
+      256.0,
+      169.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_fall_cabNear_up2_lit.png",
@@ -186,21 +234,25 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        320.0,
-        123.2
+        412.0,
+        169.2
       ],
       [
-        290.7,
-        140.2
+        382.7,
+        186.2
       ]
     ]
   },
   "fall_cabNear_yf": {
     "path": "Models/metroTrain/car_fall_cabNear_yf.png",
     "key": "metro_car_fall_cabNear_yf",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      185.2,
-      146.4
+      256.2,
+      171.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_fall_cabNear_yf_lit.png",
@@ -208,21 +260,25 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        361.8,
-        175.3
+        432.8,
+        200.3
       ],
       [
-        329.5,
-        186.5
+        400.5,
+        211.5
       ]
     ]
   },
   "fall_cabNear_ys": {
     "path": "Models/metroTrain/car_fall_cabNear_ys.png",
     "key": "metro_car_fall_cabNear_ys",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      139.6,
-      164.4
+      255.6,
+      172.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_fall_cabNear_ys_lit.png",
@@ -230,21 +286,25 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        272.0,
-        215.2
+        388.0,
+        223.2
       ],
       [
-        247.7,
-        222.3
+        363.7,
+        230.3
       ]
     ]
   },
   "fall_mid": {
     "path": "Models/metroTrain/car_fall_mid.png",
     "key": "metro_car_fall_mid",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      163.5,
-      153.4
+      255.5,
+      168.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_fall_mid_lit.png",
@@ -254,9 +314,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "fall_mid_dn1": {
     "path": "Models/metroTrain/car_fall_mid_dn1.png",
     "key": "metro_car_fall_mid_dn1",
+    "size": [
+      512,
+      512
+    ],
     "anchor": [
-      163.5,
-      175.4
+      255.5,
+      296.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_fall_mid_dn1_lit.png",
@@ -266,9 +330,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "fall_mid_dn2": {
     "path": "Models/metroTrain/car_fall_mid_dn2.png",
     "key": "metro_car_fall_mid_dn2",
+    "size": [
+      512,
+      512
+    ],
     "anchor": [
-      163.5,
-      189.4
+      255.5,
+      296.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_fall_mid_dn2_lit.png",
@@ -278,9 +346,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "fall_mid_up1": {
     "path": "Models/metroTrain/car_fall_mid_up1.png",
     "key": "metro_car_fall_mid_up1",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      163.5,
-      134.4
+      255.5,
+      168.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_fall_mid_up1_lit.png",
@@ -290,9 +362,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "fall_mid_up2": {
     "path": "Models/metroTrain/car_fall_mid_up2.png",
     "key": "metro_car_fall_mid_up2",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      163.5,
-      121.4
+      255.5,
+      167.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_fall_mid_up2_lit.png",
@@ -302,9 +378,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "fall_mid_yf": {
     "path": "Models/metroTrain/car_fall_mid_yf.png",
     "key": "metro_car_fall_mid_yf",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      184.7,
-      144.4
+      255.7,
+      168.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_fall_mid_yf_lit.png",
@@ -314,9 +394,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "fall_mid_ys": {
     "path": "Models/metroTrain/car_fall_mid_ys.png",
     "key": "metro_car_fall_mid_ys",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      139.2,
-      162.4
+      256.2,
+      168.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_fall_mid_ys_lit.png",
@@ -326,9 +410,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "horiz_cabL": {
     "path": "Models/metroTrain/car_horiz_cabL.png",
     "key": "metro_car_horiz_cabL",
+    "size": [
+      512,
+      128
+    ],
     "anchor": [
-      203.5,
-      83.2
+      255.5,
+      97.2
     ],
     "lit": {
       "path": "Models/metroTrain/car_horiz_cabL_lit.png",
@@ -336,17 +424,21 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        10.3,
-        69.7
+        62.3,
+        83.7
       ]
     ]
   },
   "horiz_cabR": {
     "path": "Models/metroTrain/car_horiz_cabR.png",
     "key": "metro_car_horiz_cabR",
+    "size": [
+      512,
+      128
+    ],
     "anchor": [
-      202.5,
-      82.2
+      255.5,
+      97.2
     ],
     "lit": {
       "path": "Models/metroTrain/car_horiz_cabR_lit.png",
@@ -354,17 +446,21 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        392.7,
-        68.7
+        445.7,
+        83.7
       ]
     ]
   },
   "horiz_mid": {
     "path": "Models/metroTrain/car_horiz_mid.png",
     "key": "metro_car_horiz_mid",
+    "size": [
+      512,
+      128
+    ],
     "anchor": [
-      203.5,
-      82.2
+      255.5,
+      97.2
     ],
     "lit": {
       "path": "Models/metroTrain/car_horiz_mid_lit.png",
@@ -374,9 +470,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_fall_cabFar": {
     "path": "Models/metroTrain/car_k_fall_cabFar.png",
     "key": "metro_car_k_fall_cabFar",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      163.5,
-      143.4
+      255.5,
+      163.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_fall_cabFar_lit.png",
@@ -386,9 +486,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_fall_cabFar_dn1": {
     "path": "Models/metroTrain/car_k_fall_cabFar_dn1.png",
     "key": "metro_car_k_fall_cabFar_dn1",
+    "size": [
+      512,
+      512
+    ],
     "anchor": [
-      163.5,
-      165.4
+      255.5,
+      291.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_fall_cabFar_dn1_lit.png",
@@ -398,9 +502,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_fall_cabFar_dn2": {
     "path": "Models/metroTrain/car_k_fall_cabFar_dn2.png",
     "key": "metro_car_k_fall_cabFar_dn2",
+    "size": [
+      512,
+      512
+    ],
     "anchor": [
-      163.5,
-      179.4
+      255.5,
+      291.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_fall_cabFar_dn2_lit.png",
@@ -410,9 +518,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_fall_cabFar_up1": {
     "path": "Models/metroTrain/car_k_fall_cabFar_up1.png",
     "key": "metro_car_k_fall_cabFar_up1",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      163.5,
-      125.4
+      255.5,
+      164.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_fall_cabFar_up1_lit.png",
@@ -422,9 +534,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_fall_cabFar_up2": {
     "path": "Models/metroTrain/car_k_fall_cabFar_up2.png",
     "key": "metro_car_k_fall_cabFar_up2",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      163.5,
-      113.4
+      255.5,
+      163.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_fall_cabFar_up2_lit.png",
@@ -434,9 +550,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_fall_cabFar_yf": {
     "path": "Models/metroTrain/car_k_fall_cabFar_yf.png",
     "key": "metro_car_k_fall_cabFar_yf",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      184.7,
-      134.4
+      255.7,
+      163.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_fall_cabFar_yf_lit.png",
@@ -446,9 +566,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_fall_cabFar_ys": {
     "path": "Models/metroTrain/car_k_fall_cabFar_ys.png",
     "key": "metro_car_k_fall_cabFar_ys",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      139.2,
-      152.4
+      256.2,
+      163.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_fall_cabFar_ys_lit.png",
@@ -458,9 +582,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_fall_cabNear": {
     "path": "Models/metroTrain/car_k_fall_cabNear.png",
     "key": "metro_car_k_fall_cabNear",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      164.0,
-      155.4
+      256.0,
+      172.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_fall_cabNear_lit.png",
@@ -468,21 +596,25 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        290.7,
-        205.3
+        382.7,
+        222.3
       ],
       [
-        320.0,
-        195.8
+        412.0,
+        212.8
       ]
     ]
   },
   "k_fall_cabNear_dn1": {
     "path": "Models/metroTrain/car_k_fall_cabNear_dn1.png",
     "key": "metro_car_k_fall_cabNear_dn1",
+    "size": [
+      512,
+      512
+    ],
     "anchor": [
-      164.0,
-      177.4
+      256.0,
+      299.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_fall_cabNear_dn1_lit.png",
@@ -490,21 +622,25 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        319.3,
-        242.7
+        411.3,
+        364.7
       ],
       [
-        321.5,
-        242.0
+        413.5,
+        364.0
       ]
     ]
   },
   "k_fall_cabNear_dn2": {
     "path": "Models/metroTrain/car_k_fall_cabNear_dn2.png",
     "key": "metro_car_k_fall_cabNear_dn2",
+    "size": [
+      512,
+      512
+    ],
     "anchor": [
-      164.0,
-      192.4
+      256.0,
+      299.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_fall_cabNear_dn2_lit.png",
@@ -512,21 +648,25 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        291.0,
-        275.5
+        383.0,
+        382.5
       ],
       [
-        320.0,
-        273.6
+        412.0,
+        380.6
       ]
     ]
   },
   "k_fall_cabNear_up1": {
     "path": "Models/metroTrain/car_k_fall_cabNear_up1.png",
     "key": "metro_car_k_fall_cabNear_up1",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      164.0,
-      136.4
+      256.0,
+      170.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_fall_cabNear_up1_lit.png",
@@ -534,21 +674,25 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        291.2,
-        166.0
+        383.2,
+        200.0
       ],
       [
-        320.0,
-        152.5
+        412.0,
+        186.5
       ]
     ]
   },
   "k_fall_cabNear_up2": {
     "path": "Models/metroTrain/car_k_fall_cabNear_up2.png",
     "key": "metro_car_k_fall_cabNear_up2",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      164.0,
-      123.4
+      256.0,
+      169.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_fall_cabNear_up2_lit.png",
@@ -556,21 +700,25 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        320.0,
-        123.2
+        412.0,
+        169.2
       ],
       [
-        291.2,
-        139.8
+        383.2,
+        185.8
       ]
     ]
   },
   "k_fall_cabNear_yf": {
     "path": "Models/metroTrain/car_k_fall_cabNear_yf.png",
     "key": "metro_car_k_fall_cabNear_yf",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      185.2,
-      146.4
+      256.2,
+      171.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_fall_cabNear_yf_lit.png",
@@ -578,21 +726,25 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        360.7,
-        175.7
+        431.7,
+        200.7
       ],
       [
-        329.7,
-        186.7
+        400.7,
+        211.7
       ]
     ]
   },
   "k_fall_cabNear_ys": {
     "path": "Models/metroTrain/car_k_fall_cabNear_ys.png",
     "key": "metro_car_k_fall_cabNear_ys",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      139.6,
-      164.4
+      255.6,
+      172.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_fall_cabNear_ys_lit.png",
@@ -600,17 +752,21 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        272.0,
-        215.2
+        388.0,
+        223.2
       ]
     ]
   },
   "k_fall_mid": {
     "path": "Models/metroTrain/car_k_fall_mid.png",
     "key": "metro_car_k_fall_mid",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      163.5,
-      153.4
+      255.5,
+      168.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_fall_mid_lit.png",
@@ -620,9 +776,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_fall_mid_dn1": {
     "path": "Models/metroTrain/car_k_fall_mid_dn1.png",
     "key": "metro_car_k_fall_mid_dn1",
+    "size": [
+      512,
+      512
+    ],
     "anchor": [
-      163.5,
-      175.4
+      255.5,
+      296.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_fall_mid_dn1_lit.png",
@@ -632,9 +792,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_fall_mid_dn2": {
     "path": "Models/metroTrain/car_k_fall_mid_dn2.png",
     "key": "metro_car_k_fall_mid_dn2",
+    "size": [
+      512,
+      512
+    ],
     "anchor": [
-      163.5,
-      189.4
+      255.5,
+      296.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_fall_mid_dn2_lit.png",
@@ -644,9 +808,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_fall_mid_up1": {
     "path": "Models/metroTrain/car_k_fall_mid_up1.png",
     "key": "metro_car_k_fall_mid_up1",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      163.5,
-      134.4
+      255.5,
+      168.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_fall_mid_up1_lit.png",
@@ -656,9 +824,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_fall_mid_up2": {
     "path": "Models/metroTrain/car_k_fall_mid_up2.png",
     "key": "metro_car_k_fall_mid_up2",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      163.5,
-      121.4
+      255.5,
+      167.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_fall_mid_up2_lit.png",
@@ -668,9 +840,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_fall_mid_yf": {
     "path": "Models/metroTrain/car_k_fall_mid_yf.png",
     "key": "metro_car_k_fall_mid_yf",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      184.7,
-      144.4
+      255.7,
+      168.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_fall_mid_yf_lit.png",
@@ -680,9 +856,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_fall_mid_ys": {
     "path": "Models/metroTrain/car_k_fall_mid_ys.png",
     "key": "metro_car_k_fall_mid_ys",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      139.2,
-      162.4
+      256.2,
+      168.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_fall_mid_ys_lit.png",
@@ -692,9 +872,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_horiz_cabL": {
     "path": "Models/metroTrain/car_k_horiz_cabL.png",
     "key": "metro_car_k_horiz_cabL",
+    "size": [
+      512,
+      128
+    ],
     "anchor": [
-      203.5,
-      83.2
+      255.5,
+      97.2
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_horiz_cabL_lit.png",
@@ -702,17 +886,21 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        10.3,
-        69.7
+        62.3,
+        83.7
       ]
     ]
   },
   "k_horiz_cabR": {
     "path": "Models/metroTrain/car_k_horiz_cabR.png",
     "key": "metro_car_k_horiz_cabR",
+    "size": [
+      512,
+      128
+    ],
     "anchor": [
-      202.5,
-      82.2
+      255.5,
+      97.2
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_horiz_cabR_lit.png",
@@ -720,17 +908,21 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        392.7,
-        68.7
+        445.7,
+        83.7
       ]
     ]
   },
   "k_horiz_mid": {
     "path": "Models/metroTrain/car_k_horiz_mid.png",
     "key": "metro_car_k_horiz_mid",
+    "size": [
+      512,
+      128
+    ],
     "anchor": [
-      203.5,
-      82.2
+      255.5,
+      97.2
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_horiz_mid_lit.png",
@@ -740,9 +932,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_rise_cabFar": {
     "path": "Models/metroTrain/car_k_rise_cabFar.png",
     "key": "metro_car_k_rise_cabFar",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      163.5,
-      143.4
+      255.5,
+      163.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_rise_cabFar_lit.png",
@@ -752,9 +948,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_rise_cabFar_dn1": {
     "path": "Models/metroTrain/car_k_rise_cabFar_dn1.png",
     "key": "metro_car_k_rise_cabFar_dn1",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      163.5,
-      125.4
+      255.5,
+      164.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_rise_cabFar_dn1_lit.png",
@@ -764,9 +964,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_rise_cabFar_dn2": {
     "path": "Models/metroTrain/car_k_rise_cabFar_dn2.png",
     "key": "metro_car_k_rise_cabFar_dn2",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      163.5,
-      113.4
+      255.5,
+      163.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_rise_cabFar_dn2_lit.png",
@@ -776,9 +980,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_rise_cabFar_up1": {
     "path": "Models/metroTrain/car_k_rise_cabFar_up1.png",
     "key": "metro_car_k_rise_cabFar_up1",
+    "size": [
+      512,
+      512
+    ],
     "anchor": [
-      163.5,
-      165.4
+      255.5,
+      291.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_rise_cabFar_up1_lit.png",
@@ -788,9 +996,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_rise_cabFar_up2": {
     "path": "Models/metroTrain/car_k_rise_cabFar_up2.png",
     "key": "metro_car_k_rise_cabFar_up2",
+    "size": [
+      512,
+      512
+    ],
     "anchor": [
-      163.5,
-      179.4
+      255.5,
+      291.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_rise_cabFar_up2_lit.png",
@@ -800,9 +1012,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_rise_cabFar_yf": {
     "path": "Models/metroTrain/car_k_rise_cabFar_yf.png",
     "key": "metro_car_k_rise_cabFar_yf",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      184.7,
-      135.4
+      255.7,
+      164.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_rise_cabFar_yf_lit.png",
@@ -812,9 +1028,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_rise_cabFar_ys": {
     "path": "Models/metroTrain/car_k_rise_cabFar_ys.png",
     "key": "metro_car_k_rise_cabFar_ys",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      139.2,
-      152.4
+      256.2,
+      163.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_rise_cabFar_ys_lit.png",
@@ -824,9 +1044,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_rise_cabNear": {
     "path": "Models/metroTrain/car_k_rise_cabNear.png",
     "key": "metro_car_k_rise_cabNear",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      164.0,
-      155.4
+      256.0,
+      172.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_rise_cabNear_lit.png",
@@ -834,21 +1058,25 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        36.3,
-        205.3
+        128.3,
+        222.3
       ],
       [
-        7.0,
-        195.8
+        99.0,
+        212.8
       ]
     ]
   },
   "k_rise_cabNear_dn1": {
     "path": "Models/metroTrain/car_k_rise_cabNear_dn1.png",
     "key": "metro_car_k_rise_cabNear_dn1",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      164.0,
-      136.4
+      256.0,
+      170.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_rise_cabNear_dn1_lit.png",
@@ -856,21 +1084,25 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        35.8,
-        166.0
+        127.8,
+        200.0
       ],
       [
-        7.0,
-        152.5
+        99.0,
+        186.5
       ]
     ]
   },
   "k_rise_cabNear_dn2": {
     "path": "Models/metroTrain/car_k_rise_cabNear_dn2.png",
     "key": "metro_car_k_rise_cabNear_dn2",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      164.0,
-      123.4
+      256.0,
+      169.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_rise_cabNear_dn2_lit.png",
@@ -878,21 +1110,25 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        7.0,
-        123.2
+        99.0,
+        169.2
       ],
       [
-        35.8,
-        139.8
+        127.8,
+        185.8
       ]
     ]
   },
   "k_rise_cabNear_up1": {
     "path": "Models/metroTrain/car_k_rise_cabNear_up1.png",
     "key": "metro_car_k_rise_cabNear_up1",
+    "size": [
+      512,
+      512
+    ],
     "anchor": [
-      164.0,
-      177.4
+      256.0,
+      299.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_rise_cabNear_up1_lit.png",
@@ -900,21 +1136,25 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        7.7,
-        242.7
+        99.7,
+        364.7
       ],
       [
-        35.5,
-        247.0
+        127.5,
+        369.0
       ]
     ]
   },
   "k_rise_cabNear_up2": {
     "path": "Models/metroTrain/car_k_rise_cabNear_up2.png",
     "key": "metro_car_k_rise_cabNear_up2",
+    "size": [
+      512,
+      512
+    ],
     "anchor": [
-      164.0,
-      192.4
+      256.0,
+      299.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_rise_cabNear_up2_lit.png",
@@ -922,21 +1162,25 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        36.0,
-        275.5
+        128.0,
+        382.5
       ],
       [
-        7.0,
-        273.6
+        99.0,
+        380.6
       ]
     ]
   },
   "k_rise_cabNear_yf": {
     "path": "Models/metroTrain/car_k_rise_cabNear_yf.png",
     "key": "metro_car_k_rise_cabNear_yf",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      185.2,
-      146.4
+      256.2,
+      171.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_rise_cabNear_yf_lit.png",
@@ -944,17 +1188,21 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        8.0,
-        175.2
+        79.0,
+        200.2
       ]
     ]
   },
   "k_rise_cabNear_ys": {
     "path": "Models/metroTrain/car_k_rise_cabNear_ys.png",
     "key": "metro_car_k_rise_cabNear_ys",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      139.6,
-      164.4
+      255.6,
+      172.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_rise_cabNear_ys_lit.png",
@@ -962,17 +1210,21 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        6.0,
-        215.2
+        122.0,
+        223.2
       ]
     ]
   },
   "k_rise_mid": {
     "path": "Models/metroTrain/car_k_rise_mid.png",
     "key": "metro_car_k_rise_mid",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      163.5,
-      153.4
+      255.5,
+      168.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_rise_mid_lit.png",
@@ -982,9 +1234,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_rise_mid_dn1": {
     "path": "Models/metroTrain/car_k_rise_mid_dn1.png",
     "key": "metro_car_k_rise_mid_dn1",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      163.5,
-      134.4
+      255.5,
+      168.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_rise_mid_dn1_lit.png",
@@ -994,9 +1250,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_rise_mid_dn2": {
     "path": "Models/metroTrain/car_k_rise_mid_dn2.png",
     "key": "metro_car_k_rise_mid_dn2",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      163.5,
-      121.4
+      255.5,
+      167.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_rise_mid_dn2_lit.png",
@@ -1006,9 +1266,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_rise_mid_up1": {
     "path": "Models/metroTrain/car_k_rise_mid_up1.png",
     "key": "metro_car_k_rise_mid_up1",
+    "size": [
+      512,
+      512
+    ],
     "anchor": [
-      163.5,
-      175.4
+      255.5,
+      296.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_rise_mid_up1_lit.png",
@@ -1018,9 +1282,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_rise_mid_up2": {
     "path": "Models/metroTrain/car_k_rise_mid_up2.png",
     "key": "metro_car_k_rise_mid_up2",
+    "size": [
+      512,
+      512
+    ],
     "anchor": [
-      163.5,
-      189.4
+      255.5,
+      296.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_rise_mid_up2_lit.png",
@@ -1030,9 +1298,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_rise_mid_yf": {
     "path": "Models/metroTrain/car_k_rise_mid_yf.png",
     "key": "metro_car_k_rise_mid_yf",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      184.7,
-      144.4
+      255.7,
+      168.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_rise_mid_yf_lit.png",
@@ -1042,9 +1314,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_rise_mid_ys": {
     "path": "Models/metroTrain/car_k_rise_mid_ys.png",
     "key": "metro_car_k_rise_mid_ys",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      139.2,
-      162.4
+      256.2,
+      168.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_rise_mid_ys_lit.png",
@@ -1054,9 +1330,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_vert_cabFar": {
     "path": "Models/metroTrain/car_k_vert_cabFar.png",
     "key": "metro_car_k_vert_cabFar",
+    "size": [
+      128,
+      512
+    ],
     "anchor": [
-      32.5,
-      176.2
+      63.5,
+      291.2
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_vert_cabFar_lit.png",
@@ -1066,9 +1346,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "k_vert_cabNear": {
     "path": "Models/metroTrain/car_k_vert_cabNear.png",
     "key": "metro_car_k_vert_cabNear",
+    "size": [
+      128,
+      512
+    ],
     "anchor": [
-      32.5,
-      178.2
+      63.5,
+      293.2
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_vert_cabNear_lit.png",
@@ -1076,21 +1360,25 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        49.8,
-        261.6
+        80.8,
+        376.6
       ],
       [
-        15.5,
-        261.5
+        46.5,
+        376.5
       ]
     ]
   },
   "k_vert_mid": {
     "path": "Models/metroTrain/car_k_vert_mid.png",
     "key": "metro_car_k_vert_mid",
+    "size": [
+      128,
+      512
+    ],
     "anchor": [
-      32.5,
-      178.2
+      63.5,
+      292.2
     ],
     "lit": {
       "path": "Models/metroTrain/car_k_vert_mid_lit.png",
@@ -1100,9 +1388,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "rise_cabFar": {
     "path": "Models/metroTrain/car_rise_cabFar.png",
     "key": "metro_car_rise_cabFar",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      163.5,
-      143.4
+      255.5,
+      163.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_rise_cabFar_lit.png",
@@ -1112,9 +1404,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "rise_cabFar_dn1": {
     "path": "Models/metroTrain/car_rise_cabFar_dn1.png",
     "key": "metro_car_rise_cabFar_dn1",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      163.5,
-      125.4
+      255.5,
+      164.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_rise_cabFar_dn1_lit.png",
@@ -1124,9 +1420,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "rise_cabFar_dn2": {
     "path": "Models/metroTrain/car_rise_cabFar_dn2.png",
     "key": "metro_car_rise_cabFar_dn2",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      163.5,
-      113.4
+      255.5,
+      163.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_rise_cabFar_dn2_lit.png",
@@ -1136,9 +1436,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "rise_cabFar_up1": {
     "path": "Models/metroTrain/car_rise_cabFar_up1.png",
     "key": "metro_car_rise_cabFar_up1",
+    "size": [
+      512,
+      512
+    ],
     "anchor": [
-      163.5,
-      165.4
+      255.5,
+      291.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_rise_cabFar_up1_lit.png",
@@ -1148,9 +1452,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "rise_cabFar_up2": {
     "path": "Models/metroTrain/car_rise_cabFar_up2.png",
     "key": "metro_car_rise_cabFar_up2",
+    "size": [
+      512,
+      512
+    ],
     "anchor": [
-      163.5,
-      179.4
+      255.5,
+      291.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_rise_cabFar_up2_lit.png",
@@ -1160,9 +1468,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "rise_cabFar_yf": {
     "path": "Models/metroTrain/car_rise_cabFar_yf.png",
     "key": "metro_car_rise_cabFar_yf",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      184.7,
-      135.4
+      255.7,
+      164.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_rise_cabFar_yf_lit.png",
@@ -1172,9 +1484,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "rise_cabFar_ys": {
     "path": "Models/metroTrain/car_rise_cabFar_ys.png",
     "key": "metro_car_rise_cabFar_ys",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      139.2,
-      152.4
+      256.2,
+      163.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_rise_cabFar_ys_lit.png",
@@ -1184,9 +1500,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "rise_cabNear": {
     "path": "Models/metroTrain/car_rise_cabNear.png",
     "key": "metro_car_rise_cabNear",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      164.0,
-      155.4
+      256.0,
+      172.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_rise_cabNear_lit.png",
@@ -1194,21 +1514,25 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        36.0,
-        205.2
+        128.0,
+        222.2
       ],
       [
-        7.0,
-        195.8
+        99.0,
+        212.8
       ]
     ]
   },
   "rise_cabNear_dn1": {
     "path": "Models/metroTrain/car_rise_cabNear_dn1.png",
     "key": "metro_car_rise_cabNear_dn1",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      164.0,
-      136.4
+      256.0,
+      170.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_rise_cabNear_dn1_lit.png",
@@ -1216,21 +1540,25 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        35.8,
-        166.0
+        127.8,
+        200.0
       ],
       [
-        7.0,
-        152.5
+        99.0,
+        186.5
       ]
     ]
   },
   "rise_cabNear_dn2": {
     "path": "Models/metroTrain/car_rise_cabNear_dn2.png",
     "key": "metro_car_rise_cabNear_dn2",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      164.0,
-      123.4
+      256.0,
+      169.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_rise_cabNear_dn2_lit.png",
@@ -1238,21 +1566,25 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        36.3,
-        140.2
+        128.3,
+        186.2
       ],
       [
-        7.0,
-        123.2
+        99.0,
+        169.2
       ]
     ]
   },
   "rise_cabNear_up1": {
     "path": "Models/metroTrain/car_rise_cabNear_up1.png",
     "key": "metro_car_rise_cabNear_up1",
+    "size": [
+      512,
+      512
+    ],
     "anchor": [
-      164.0,
-      177.4
+      256.0,
+      299.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_rise_cabNear_up1_lit.png",
@@ -1260,21 +1592,25 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        36.6,
-        247.2
+        128.6,
+        369.2
       ],
       [
-        7.7,
-        242.7
+        99.7,
+        364.7
       ]
     ]
   },
   "rise_cabNear_up2": {
     "path": "Models/metroTrain/car_rise_cabNear_up2.png",
     "key": "metro_car_rise_cabNear_up2",
+    "size": [
+      512,
+      512
+    ],
     "anchor": [
-      164.0,
-      192.4
+      256.0,
+      299.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_rise_cabNear_up2_lit.png",
@@ -1282,21 +1618,25 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        36.3,
-        275.4
+        128.3,
+        382.4
       ],
       [
-        7.0,
-        273.6
+        99.0,
+        380.6
       ]
     ]
   },
   "rise_cabNear_yf": {
     "path": "Models/metroTrain/car_rise_cabNear_yf.png",
     "key": "metro_car_rise_cabNear_yf",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      185.2,
-      146.4
+      256.2,
+      171.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_rise_cabNear_yf_lit.png",
@@ -1304,21 +1644,25 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        8.0,
-        175.2
+        79.0,
+        200.2
       ],
       [
-        40.0,
-        186.5
+        111.0,
+        211.5
       ]
     ]
   },
   "rise_cabNear_ys": {
     "path": "Models/metroTrain/car_rise_cabNear_ys.png",
     "key": "metro_car_rise_cabNear_ys",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      139.6,
-      164.4
+      255.6,
+      172.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_rise_cabNear_ys_lit.png",
@@ -1326,21 +1670,25 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        6.0,
-        215.2
+        122.0,
+        223.2
       ],
       [
-        31.0,
-        222.4
+        147.0,
+        230.4
       ]
     ]
   },
   "rise_mid": {
     "path": "Models/metroTrain/car_rise_mid.png",
     "key": "metro_car_rise_mid",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      163.5,
-      153.4
+      255.5,
+      168.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_rise_mid_lit.png",
@@ -1350,9 +1698,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "rise_mid_dn1": {
     "path": "Models/metroTrain/car_rise_mid_dn1.png",
     "key": "metro_car_rise_mid_dn1",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      163.5,
-      134.4
+      255.5,
+      168.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_rise_mid_dn1_lit.png",
@@ -1362,9 +1714,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "rise_mid_dn2": {
     "path": "Models/metroTrain/car_rise_mid_dn2.png",
     "key": "metro_car_rise_mid_dn2",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      163.5,
-      121.4
+      255.5,
+      167.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_rise_mid_dn2_lit.png",
@@ -1374,9 +1730,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "rise_mid_up1": {
     "path": "Models/metroTrain/car_rise_mid_up1.png",
     "key": "metro_car_rise_mid_up1",
+    "size": [
+      512,
+      512
+    ],
     "anchor": [
-      163.5,
-      175.4
+      255.5,
+      296.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_rise_mid_up1_lit.png",
@@ -1386,9 +1746,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "rise_mid_up2": {
     "path": "Models/metroTrain/car_rise_mid_up2.png",
     "key": "metro_car_rise_mid_up2",
+    "size": [
+      512,
+      512
+    ],
     "anchor": [
-      163.5,
-      189.4
+      255.5,
+      296.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_rise_mid_up2_lit.png",
@@ -1398,9 +1762,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "rise_mid_yf": {
     "path": "Models/metroTrain/car_rise_mid_yf.png",
     "key": "metro_car_rise_mid_yf",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      184.7,
-      144.4
+      255.7,
+      168.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_rise_mid_yf_lit.png",
@@ -1410,9 +1778,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "rise_mid_ys": {
     "path": "Models/metroTrain/car_rise_mid_ys.png",
     "key": "metro_car_rise_mid_ys",
+    "size": [
+      512,
+      256
+    ],
     "anchor": [
-      139.2,
-      162.4
+      256.2,
+      168.4
     ],
     "lit": {
       "path": "Models/metroTrain/car_rise_mid_ys_lit.png",
@@ -1422,9 +1794,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "vert_cabFar": {
     "path": "Models/metroTrain/car_vert_cabFar.png",
     "key": "metro_car_vert_cabFar",
+    "size": [
+      128,
+      512
+    ],
     "anchor": [
-      32.5,
-      176.2
+      63.5,
+      291.2
     ],
     "lit": {
       "path": "Models/metroTrain/car_vert_cabFar_lit.png",
@@ -1434,9 +1810,13 @@ const METRO_TRAIN_ART = Object.freeze({
   "vert_cabNear": {
     "path": "Models/metroTrain/car_vert_cabNear.png",
     "key": "metro_car_vert_cabNear",
+    "size": [
+      128,
+      512
+    ],
     "anchor": [
-      32.5,
-      178.2
+      63.5,
+      293.2
     ],
     "lit": {
       "path": "Models/metroTrain/car_vert_cabNear_lit.png",
@@ -1444,21 +1824,25 @@ const METRO_TRAIN_ART = Object.freeze({
     },
     "lamps": [
       [
-        49.4,
-        261.8
+        80.4,
+        376.8
       ],
       [
-        15.2,
-        261.4
+        46.2,
+        376.4
       ]
     ]
   },
   "vert_mid": {
     "path": "Models/metroTrain/car_vert_mid.png",
     "key": "metro_car_vert_mid",
+    "size": [
+      128,
+      512
+    ],
     "anchor": [
-      32.5,
-      178.2
+      63.5,
+      292.2
     ],
     "lit": {
       "path": "Models/metroTrain/car_vert_mid_lit.png",

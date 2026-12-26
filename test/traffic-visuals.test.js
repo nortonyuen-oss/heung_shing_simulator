@@ -1130,3 +1130,23 @@ test('all traffic textures resolve through the model asset pipeline without lega
   assert.match(trafficSource, /getWorldDepth\('object',\s*position\.depthY \+ TILE_HEIGHT \/ 2\)/);
   assert.doesNotMatch(main, /traffic:\s*250000/);
 });
+
+// Norton 2026-12-23 (點解呢架的士比其他車細架咁多): the release copy of a vehicle is drawn at the
+// model's one scale, so it must keep its source canvas size - the power-of-two fit had shrunk the
+// NE/NW taxis and Odysseys by up to a fifth, their lamps left off the body.
+test('every vehicle picture keeps its source size in the release art, every direction alike', (t) => {
+  const prepare = fs.readFileSync(path.join(ROOT, 'scripts', 'prepare-release-assets.js'), 'utf8');
+  assert.match(prepare, /const KEEP_CANVAS_SCALE_PREFIXES = \[[^\]]*'traffic\/'/);
+  assert.match(prepare, /const fitsPowerOfTwo = shouldTrim\s*&& !\[\.\.\.SMALL_PROP_PREFIXES, \.\.\.KEEP_CANVAS_SCALE_PREFIXES\]/);
+  const manifestFile = path.join(ROOT, '.data', 'package-assets', 'Models', 'model-assets.json');
+  if (!fs.existsSync(manifestFile)) { t.skip('no staged tree'); return; }
+  const { entries } = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
+  const shrunk = [];
+  TRAFFIC_MODEL_REGISTRY.forEach((model) => TRAFFIC_DIRECTIONS.forEach((direction) => {
+    const entry = entries[model.directions[direction].path];
+    assert.ok(entry, `${model.id} ${direction} is staged`);
+    const longest = Math.max(entry.sourceWidth, entry.sourceHeight);
+    if (Number(entry.maxDimension) < longest) shrunk.push(`${model.id} ${direction}: ${entry.maxDimension}/${longest}`);
+  }));
+  assert.deepEqual(shrunk, []);
+});

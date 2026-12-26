@@ -1,0 +1,10 @@
+{
+ "pitch_px": [
+  393.6,
+  -196.8
+ ],
+ "alpha_mean_abs_diff_on_cars": 0.0013,
+ "alpha_pixels_off_by_more_than_0.5": 0,
+ "colour_mean_abs_diff_on_bodies": 0.0102,
+ "colour_pixels_off_by_more_than_0.1": 236
+}

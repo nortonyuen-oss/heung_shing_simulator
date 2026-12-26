@@ -206,10 +206,11 @@ test('新春 layout: a main fair across the football modules, smaller fairs else
   };
   const count = (ps, f) => ps.filter(f).length;
   const peak = layoutLunarNewYear({ ...base, phase: 'peak' });
+  // the stalls drawn at the street scale (Norton 2026-12-23: 年宵啲攤檔都係太細唔啱比例): bigger and fewer
   const mainCount = count(peak, (p) => p.stall && p.buildingId === '1:1');
-  assert.ok(mainCount >= 40, `the main fair is big (${mainCount})`);
-  assert.ok(count(peak, (p) => p.stall && p.buildingId === '9:9') < mainCount / 2, 'a smaller one in the other park');
-  assert.ok(count(peak, (p) => p.stall && p.buildingId === '5:5') >= 16, 'a court has a proper market');
+  assert.ok(mainCount >= 16, `the main fair is big (${mainCount})`);
+  assert.ok(count(peak, (p) => p.stall && p.buildingId === '9:9') < mainCount, 'a smaller one in the other park');
+  assert.ok(count(peak, (p) => p.stall && p.buildingId === '5:5') >= 12, 'a court has a proper market');
   // All three pitches host the market, without a stage.
   const main = peak.filter((p) => p.stall && p.buildingId === '1:1');
   assert.equal(new Set(main.map((p) => p.marketSlot.field)).size, 3);
@@ -219,7 +220,11 @@ test('新春 layout: a main fair across the football modules, smaller fairs else
   assert.ok(!peak.some((p) => p.stall && p.buildingId === '1:5'), 'module06 holds no fair');
   const row = main.filter(p => p.marketRow === '1:wet0');
   assert.equal(row[1].marketSlot.v - row[0].marketSlot.v, 4, 'flower booths are 4m wide');
-  assert.deepEqual(row[0].footprintM, { width: 4, depth: 5 });
+  const { LNY_DISPLAY_SCALE: K, countFestivalLetStalls } = require('../festival-venues.js');
+  assert.deepEqual(row[0].footprintM, { width: 4 * K, depth: 5 * K }, 'true metres, at the street scale');
+  // the auction lets each one as the true-size stalls on its ground
+  const let_ = peak.filter((p) => p.stall && p.sold).length;
+  assert.ok(Math.abs(countFestivalLetStalls(peak) - let_ * K * K) < 1e-9);
   const stalls = tier => layoutLunarNewYear({ ...base, tier, phase: 'peak' }).filter(p => p.stall).length;
   assert.ok(stalls('basic') < stalls('standard') && stalls('standard') <= stalls('grand'));
   assert.equal(count(peak, (p) => p.partId === 'lnyGate'), 1, 'the main fair\'s entrance');

@@ -77,10 +77,11 @@ function getAirfieldPartTerminalGates(entries, rotation = typeof mapRotation ===
   (entries || []).forEach((entry) => {
     const terminal = AIRFIELD_PART_TERMINALS[entry.type];
     if (!terminal) return;
-    // a terminal turned a half turn on its lot (apron to -row): read as the view turned with it, then
-    // turned back into the map's frame
-    const flip = ((Number(entry.record?.artTurn) || 0) % 4) === 2;
-    const artView = (turn + (flip ? 2 : 0)) % 4;
+    // a terminal turned on its lot (a half turn: apron to -row; a quarter turn, in an airport laid along the
+    // rows: apron to a column side) shows the picture of the view turned with it; its tips are still where
+    // they are on screen, so they read back into the map's frame by the map's own turn
+    const artTurn = (((Number(entry.record?.artTurn) || 0) % 4) + 4) % 4;
+    const artView = (turn + artTurn) % 4;
     const n = terminal.size;
     const picture = terminal.pictures[getAirfieldPartPicture(artView)];
     const half = terminal.width / 2;
@@ -89,18 +90,18 @@ function getAirfieldPartTerminalGates(entries, rotation = typeof mapRotation ===
     const top = picture.height - 1 - half;                // the lot's top corner (the bottom corner is the picture's last row)
     const [hr, hc] = AIRFIELD_VIEW_STEPS[picture.facing];
     const [rr, rc] = [hc, -hr];                           // the plane's right, on screen
-    const ownHeading = airfieldViewToLot(hr, hc, terminal.size, artView, true);
-    const heading = flip ? { dRow: -ownHeading.dRow, dCol: -ownHeading.dCol } : ownHeading;
+    const heading = airfieldViewToLot(hr, hc, terminal.size, turn, true);
     const [back, aside] = picture.stand || [tuning.standBack, tuning.standAside];
-    // (numbered along the lot, the same way in every view, so a gate keeps its place when the map turns)
+    // (numbered along the lot's gate side, the same way in every view, so a gate keeps its place when the
+    // map turns)
+    const along = heading.dRow !== 0 ? 'dCol' : 'dRow';
     picture.tips.map(([x, y]) => {
       const u = (x - half) / tileW;
       const v = (y - top) / tileH;
       const vr = (v - u) / 2 - hr * back + rr * aside;
       const vc = (u + v) / 2 - hc * back + rc * aside;
-      const own = airfieldViewToLot(vr, vc, terminal.size, artView);
-      return flip ? { dRow: n - own.dRow, dCol: n - own.dCol } : own;
-    }).sort((a, b) => a.dCol - b.dCol).forEach((lot, index) => {
+      return airfieldViewToLot(vr, vc, terminal.size, turn);
+    }).sort((a, b) => a[along] - b[along]).forEach((lot, index) => {
       out.push({
         key: `mod:${entry.id}:${index}`,
         terminalId: entry.id,

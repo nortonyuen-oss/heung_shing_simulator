@@ -13,6 +13,14 @@ const STREET_FOOD_FURNITURE_IDS = Object.freeze([
 let streetFoodAssets = null;
 let streetFoodAssetsPromise = null;
 
+// The manifests' display scales are the art at the 20 m tile's true size (2.5 px a metre along);
+// the market is drawn larger, at the street's scale (street-food-market.js STREET_FOOD_DISPLAY_SCALE).
+function getStreetFoodArtScale(trueScale) {
+  const k = typeof STREET_FOOD_DISPLAY_SCALE !== 'undefined' ? STREET_FOOD_DISPLAY_SCALE
+    : require('./street-food-market.js').STREET_FOOD_DISPLAY_SCALE;
+  return Number.isFinite(trueScale) ? trueScale * k : trueScale;
+}
+
 async function fetchStreetFoodJson(path) {
   const response = await fetch(path);
   if (!response.ok) throw new Error(`${path}: ${response.status}`);
@@ -36,7 +44,7 @@ function loadStreetFoodAssets() {
         path: asset.outputPath,
         size: asset.outputSize,
         groundAnchor: asset.groundAnchor,
-        scale: asset.display.scale,
+        scale: getStreetFoodArtScale(asset.display.scale),
         longLine: asset.display.longLine ?? null,
         mirrorPath: asset.mirror?.outputPath ?? null,
         mirrorGroundAnchor: asset.mirror?.groundAnchor ?? null,
@@ -63,7 +71,8 @@ function loadStreetFoodAssets() {
         size: asset.outputSize,
         groundAnchors: asset.groundAnchors,
         poleTops: asset.poleTops,
-        scale: asset.display?.scale ?? null,
+        scale: getStreetFoodArtScale(asset.display?.scale ?? null),
+        // pole to pole in the market's metres: the layout's metres, scaled with the art
         spanM: asset.display?.spanM ?? null,
       };
     }

@@ -19,7 +19,9 @@ const TOUCH_RAIL_TOOLS = Object.freeze(['metro-track', 'metro-station', 'metro-s
 // 海底隧道 (city budget, like road), 避風塘/地形/海濱步道 (rectangle paint) and 海鮮舫 (point placement
 // with a pre-placement rotate option, same shape as the bus depot's rotate-entrance button).
 const TOUCH_TERRAIN_MARINE_TOOLS = Object.freeze(['undersea-tunnel', 'typhoon-shelter', 'terrain', 'promenade', 'floating-restaurant']);
-const TOUCH_SUPPORTED_TOOLS = Object.freeze([...TOUCH_PHASE_B_TOOLS, ...TOUCH_BUS_TOOLS, ...TOUCH_DAILY_TOOLS, ...TOUCH_RAIL_TOOLS, ...TOUCH_TERRAIN_MARINE_TOOLS]);
+// 機場區: A to B, a rectangle, as a zone (airport-estate.js)
+const TOUCH_AIRPORT_TOOLS = Object.freeze(['airfield-estate']);
+const TOUCH_SUPPORTED_TOOLS = Object.freeze([...TOUCH_PHASE_B_TOOLS, ...TOUCH_BUS_TOOLS, ...TOUCH_DAILY_TOOLS, ...TOUCH_RAIL_TOOLS, ...TOUCH_TERRAIN_MARINE_TOOLS, ...TOUCH_AIRPORT_TOOLS]);
 // 地鐵綫／電車綫／渡輪航線 (S: tap station after station) commit per tap on the existing desktop
 // writer, like a toast-driven click - they never go through build-session (mobile-ui.js).
 const MOBILE_DIRECT_TAP_TOOLS = Object.freeze(['metro-line', 'tram-line', 'light-rail-line', 'ferry-route']);
@@ -340,6 +342,14 @@ function previewTouchToolAction(scene, draft) {
     plan.cost = 0;
     plan.terrainType = draft.options.terrainType;
     identity = tiles.map((tile) => touchTileIdentity(scene, tile.row, tile.col));
+  } else if (draft.tool === 'airfield-estate') {
+    const drag = getAirportEstateDrag(draft.start, draft.end);
+    plan.ok = !!drag.site && !drag.reason;
+    plan.reason = plan.ok ? '' : drag.reason;
+    plan.cost = drag.cost || 0;
+    plan.tiles = drag.site ? drag.newTiles.map(({ row: r, col: c }) => ({ row: r, col: c })) : [];
+    plan.airportSummary = describeAirportEstateDrag(drag);
+    identity = drag.site ? [drag.site, (drag.blocked || []).length, getAirportEstate()?.revision || 0, JSON.stringify(getAirportEstateRequest())] : [];
   } else if (draft.tool === 'promenade') {
     const tiles = touchRectTiles(draft.start, draft.end);
     const singleExisting = draft.start.row === draft.end.row && draft.start.col === draft.end.col && isPromenadeTile(row, col);
@@ -494,6 +504,8 @@ function commitTouchToolAction(scene, draft, plan) {
     ok = placeFerryPier(scene, draft.start.row, draft.start.col);
   } else if (draft.tool === 'undersea-tunnel') {
     ok = placeUnderseaTunnel(scene, draft.start, draft.end);
+  } else if (draft.tool === 'airfield-estate') {
+    ok = commitAirportEstateDrag(scene, draft.start, draft.end);
   } else if (draft.tool === 'typhoon-shelter') {
     ok = commitTyphoonShelterPlan(scene, plan.shelterPlan, plan.shelterAnalysis);
     // a basin only plans the shelter: its panel (開展工程, 擴建, 刪除) follows, as it does on the desktop -

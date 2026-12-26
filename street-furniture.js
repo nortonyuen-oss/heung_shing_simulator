@@ -791,6 +791,8 @@ function rebuildStreetFurnitureSprites(scene, { recomputeTraffic = true } = {}) 
 // (and keep the traffic read).
 function scheduleStreetFurnitureRefresh(scene, { delayMs = 0, recomputeTraffic = true } = {}) {
   if (!scene) return;
+  // the same edits (a building up or down, a road laid or lifted) re-pick the walk-ups' signs (building-signs.js)
+  if (typeof markBuildingSignsDirty === 'function') markBuildingSignsDirty(scene);
   if (recomputeTraffic) scene.streetFurnitureRecomputeTraffic = true;
   const due = Date.now() + delayMs;
   // A pending rebuild due no later than this one already covers it.

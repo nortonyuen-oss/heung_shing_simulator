@@ -1,0 +1,20 @@
+{
+ "px_per_m_axis_across": 16.0,
+ "px_per_m": 22.62741699796952,
+ "res": 640,
+ "engine": "cycles",
+ "samples": 96,
+ "shadow": false,
+ "cars": {},
+ "coupled": {
+  "size": [
+   1400,
+   900
+  ],
+  "pitch_m": 24.6,
+  "pitch_px": [
+   393.6,
+   -196.8
+  ]
+ }
+}

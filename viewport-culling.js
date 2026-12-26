@@ -532,6 +532,7 @@ function updateSpriteViewportCulling(scene, bounds) {
   collect(cullSpriteMapEntries(scene.typhoonShelterObjects, bounds, seen, mainCamera, mainBounds));
   // 節慶 decorations (festival-sprites.js), for the same reason
   collect(cullSpriteMapEntries(scene.festivalSprites, bounds, seen, mainCamera, mainBounds));
+  collect(cullSpriteMapEntries(scene.buildingSignSprites, bounds, seen, mainCamera, mainBounds));   // 霓虹招牌 (building-signs.js)
   collect(cullSpriteMapEntries(scene.dragonBoatSprites, bounds, seen, mainCamera, mainBounds));
   collect(cullSpriteMapEntries(scene.bunHillSprites, bounds, seen, mainCamera, mainBounds));
   // 平日小食墟 and the 年宵 visitors (street-food-sprites.js, festival-visitors.js): a few hundred

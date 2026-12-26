@@ -99,7 +99,7 @@ test('C3 adds exactly eleven tools to the touch catalog (and the light rail\'s t
   const c = setup();
   assert.equal(vm.runInContext('TOUCH_RAIL_TOOLS.length', c), 8);
   assert.equal(vm.runInContext('TOUCH_TERRAIN_MARINE_TOOLS.length', c), 5);
-  assert.equal(vm.runInContext('new Set(TOUCH_SUPPORTED_TOOLS).size', c), 75, 'with the nine 機場配套 (AIRPORT_PART_TYPES), the 機場跑道 (airport_runway), the 機場客運大樓 (airport-routes.js), the 社區中心 (welfare.js), the 郵輪碼頭 (cruise-terminal.js), the 城寨園區 (walled-city.js), the 濕地公園, the 沙田馬場 (racecourse.js) and the 輕鐵 track and station');
+  assert.equal(vm.runInContext('new Set(TOUCH_SUPPORTED_TOOLS).size', c), 76, 'with the nine 機場配套 (AIRPORT_PART_TYPES), the 機場跑道 (airport_runway), the 機場客運大樓 (airport-routes.js), the 社區中心 (welfare.js), the 郵輪碼頭 (cruise-terminal.js), the 城寨園區 (walled-city.js), the 濕地公園, the 沙田馬場 (racecourse.js), the 輕鐵 track and station and the 機場區 (airport-estate.js)');
 });
 
 test('undersea tunnel: a drag across open sea prices both bores and the two portals, built once', () => {
@@ -234,4 +234,65 @@ test('floating restaurant: refused with the real reason until its shelter is ope
   const before = vm.runInContext('typhoonShelterFloatingRestaurantTurn', c);
   s.setOptions({ turn: c.turnTyphoonShelterFloatingRestaurant() });
   assert.notEqual(vm.runInContext('typhoonShelterFloatingRestaurantTurn', c), before);
+});
+
+// 機場區 (airport-estate.js): the 機場規劃 says what the airport is to have, A to B its land; the preview never
+// spends, the commit pays the first works once
+test('airport zone: a drag prices the planned airport\'s first works and marks it once; too small a drag is refused', () => {
+  const c = setup();
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'airport-estate.js'), 'utf8'), c, { filename: 'airport-estate.js' });
+  const field = { tiles: {} };
+  const placed = [];
+  Object.assign(c, {
+    isAirfieldUnlocked: () => true, airfieldTileIsFree: (r, col) => c.mapData[r][col] === c.GROUND,
+    getAirfieldKind: (r, col) => field.tiles[`${r}:${col}`] || null, getAirfieldState: () => field, onAirfieldChanged() {},
+    placeInfraBuilding: (scene, row, col, type) => { placed.push(type); return true; }, getCityMonthIndex: () => 0,
+  });
+  const small = session(c, 'airfield-estate', { row: 20, col: 5 }, { row: 30, col: 28 });
+  assert.equal(small.getState().plan.ok, false);
+  assert.match(small.getState().plan.reason, /12/);
+  const s = session(c, 'airfield-estate', { row: 20, col: 5 }, { row: 39, col: 28 });
+  const plan = s.getState().plan;
+  assert.equal(plan.ok, true);
+  assert.equal(plan.cost, 180000, 'one runway (the plan to start from), 24 long');
+  assert.equal(plan.tiles.length, 12 * 24, 'the land cut to what one runway needs');
+  assert.match(plan.airportSummary, /1 條跑道（長 24 格）/);
+  assert.equal(c.city.budget, 1000000, 'the preview spends nothing');
+  assert.equal(c.city.airportEstate ?? null, null);
+  assert.equal(confirm(s).ok, true);
+  assert.equal(c.city.budget, 1000000 - 180000);
+  assert.equal(Object.values(field.tiles).filter((k) => k === 'R').length, 12, 'its first phase at once: the plan\'s own 12 tiles of runway');
+  assert.equal(s.confirm(s.getState()?.id, 1).ok, false, 'the consumed draft cannot commit twice');
+  // two runways in the plan: the North Runway on a row dragged along T1's back, its 8 rows taken
+  c.setAirportEstateRequest({ runways: 2, terminals: 4 });
+  const north = session(c, 'airfield-estate', { row: 27, col: 5 }, { row: 27, col: 28 });
+  assert.equal(north.getState().plan.ok, true, north.getState().plan.reason);
+  assert.equal(north.getState().plan.tiles.length, 8 * 24);
+  assert.equal(north.getState().plan.cost, 60000 + 12 * 2500 + 3 * 10000);
+  assert.equal(confirm(north).ok, true);
+  assert.equal(c.city.budget, 1000000 - 180000 - 120000);
+  // land away from the airport: refused, nothing spent
+  const apart = session(c, 'airfield-estate', { row: 45, col: 40 }, { row: 59, col: 59 });
+  assert.equal(apart.getState().plan.ok, false);
+  assert.equal(confirm(apart).ok, false);
+  assert.equal(c.city.budget, 1000000 - 300000);
+});
+
+test('airport zone: a road across the land is resumed, its tiles paid for and taken up', () => {
+  const c = setup();
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'airport-estate.js'), 'utf8'), c, { filename: 'airport-estate.js' });
+  const field = { tiles: {} };
+  Object.assign(c, {
+    isAirfieldUnlocked: () => true, airfieldTileIsFree: (r, col) => c.mapData[r][col] === c.GROUND,
+    getAirfieldKind: (r, col) => field.tiles[`${r}:${col}`] || null, getAirfieldState: () => field, onAirfieldChanged() {},
+    placeInfraBuilding: () => true, getCityMonthIndex: () => 0, invalidateBuildingCountCache() {}, markPowerGridDirty() {}, markServiceCoverageDirty() {},
+  });
+  const s = session(c, 'airfield-estate', { row: 5, col: 0 }, { row: 16, col: 13 });
+  assert.equal(s.getState().plan.ok, true, s.getState().plan.reason);
+  assert.equal(s.getState().plan.cost, 150000 + 2 * 2500 + 14 * 30, 'the 14 road tiles of row 10 inside');
+  assert.match(s.getState().plan.airportSummary, /14 格路/);
+  assert.equal(confirm(s).ok, true);
+  assert.equal(c.city.budget, 1000000 - 155420);
+  assert.ok(c.mapData[10].slice(0, 14).every((kind) => kind === c.GROUND), 'the road taken up');
+  assert.equal(c.mapData[10][14], c.ROAD, 'the road past the land kept');
 });

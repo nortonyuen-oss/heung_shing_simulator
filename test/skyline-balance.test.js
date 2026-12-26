@@ -51,35 +51,22 @@ const premiumFactors = `({
   skylineStats: { total: 8, highRiseCount: 0, highRiseRatio: 0, modelCounts: {} },
 })`;
 
-test('top-quality commercial baseline keeps most buildings L/M and keeps UH a small minority', () => {
+test('a UH tower levels up and down in place, keeping its lot and art', () => {
+  const growth = source('sim-growth.js');
+  const upgrade = growth.slice(growth.indexOf('function upgradeZoneBuilding'), growth.indexOf('function getHousingEstateLotOverride'));
+  const shrink = growth.slice(growth.indexOf('function shrinkOrRemoveZoneBuilding'), growth.indexOf('// ── Tree growth'));
+  assert.match(upgrade, /isCommercialUhRecord\(record\)\) \{\s*record\.level\+\+;/);
+  assert.match(shrink, /isCommercialUhRecord\(record\)\) \{\s*record\.level--;/);
   const context = createGrowthContext();
-  const result = vm.runInContext(`getCommercialTierWeights(${premiumFactors}, DENSITY_HIGH,
-    ['L', 'M', 'H', 'UH'].map((commercialTier) => ({ commercialTier })))`, context);
-
-  assert.ok(Math.abs(result.L + result.M - 0.77) < 1e-12);
-  assert.equal(result.H, 0.17);
-  assert.equal(result.UH, 0.06);
-});
-
-test('a saturated six-tile neighbourhood blocks additional commercial towers', () => {
-  const context = createGrowthContext();
-  const result = vm.runInContext(`(() => {
-    const factors = {
-      ...${premiumFactors},
-      skylineStats: { total: 7, highRiseCount: 3, highRiseRatio: 3 / 7, modelCounts: {} },
-    };
-    return getCommercialTierWeights(factors, DENSITY_HIGH,
-      ['L', 'M', 'H', 'UH'].map((commercialTier) => ({ commercialTier })));
-  })()`, context);
-
-  assert.equal(result.H, 0);
-  assert.equal(result.UH, 0);
+  assert.equal(vm.runInContext(`isCommercialUhRecord({ type: 'commercial', commercialTier: 'UH' })`, context), true);
+  assert.equal(vm.runInContext(`isCommercialUhRecord({ type: 'commercial', commercialTier: 'H' })`, context), false);
+  assert.equal(vm.runInContext(`isCommercialUhRecord({ type: 'residential', wealthTier: 'UH' })`, context), false);
 });
 
 // Residential deliberately dropped skyline-saturation throttling: a wealth
 // district's whole point is that it stays consistently full of its tier, so
 // getResidentialWealthDistrictWeights doesn't even take skyline stats as
-// input (unlike getCommercialTierWeights above, which still does).
+// input (nor, since 2026-12-22, does commercial: its land grade alone sets its odds).
 test('residential wealth-tier odds are not throttled by nearby skyline saturation', () => {
   const context = createGrowthContext();
   const result = vm.runInContext(`getResidentialWealthDistrictWeights('ultraRich',
@@ -87,22 +74,6 @@ test('residential wealth-tier odds are not throttled by nearby skyline saturatio
 
   assert.equal(result.UH, 0.70);
   assert.equal(result.H, 0.30);
-});
-
-test('CBD and transport conditions concentrate commercial towers', () => {
-  const context = createGrowthContext();
-  const result = vm.runInContext(`(() => {
-    const models = ['L', 'M', 'H', 'UH'].map((commercialTier) => ({ commercialTier }));
-    const quiet = { ...${premiumFactors}, urbanCore: 0.20 };
-    const cbd = { ...${premiumFactors}, urbanCore: 1.00 };
-    return {
-      quiet: getCommercialTierWeights(quiet, DENSITY_HIGH, models),
-      cbd: getCommercialTierWeights(cbd, DENSITY_HIGH, models),
-    };
-  })()`, context);
-
-  assert.ok(result.quiet.H < result.cbd.H * 0.2);
-  assert.ok(result.quiet.UH < result.cbd.UH * 0.05);
 });
 
 test('nearby duplicate models receive an exponential six-tile penalty', () => {

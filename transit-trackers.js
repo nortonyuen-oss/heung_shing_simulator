@@ -295,7 +295,9 @@ function resolveMetroTrackerTarget(scene, id) {
         : p.state === 'atStation' ? transitTrackerT('transit.status.atStation', '停站：{station}', { station: name(p.station) })
           : transitTrackerT('transit.status.running', '行駛中');
   const leg = p?.leg ? `${name(p.leg.fromIndex)} → ${name(p.leg.toIndex)}` : '—';
-  const passengers = `${Math.round(v.aboard || 0)} / ${METRO.trainCapacity}`;
+  // (its design's room, metro.js METRO_TRAIN_DESIGNS)
+  const design = typeof metroTrainDesignOf === 'function' ? metroTrainDesignOf(v) : null;
+  const passengers = `${Math.round(v.aboard || 0)} / ${design ? design.capacity : METRO.trainCapacity}`;
   const resale = typeof metroTrainResaleValue === 'function' ? metroTrainResaleValue(v) : 0;
   return transitTrackerBase({
     available: !!world && running && line?.status !== 'suspended',
@@ -315,6 +317,7 @@ function resolveMetroTrackerTarget(scene, id) {
         [transitTrackerT('transport.inspector.passengers', '乘客'), `👤 ${passengers}`],
         [transitTrackerT('transport.inspector.currentLeg', '現時路段'), leg],
         [transitTrackerT('transit.tracker.cars', '車卡'), String(typeof METRO_SURFACE !== 'undefined' ? METRO_SURFACE.cars : '—')],
+        ...(design && typeof metroTrainDesignName === 'function' ? [[transitTrackerT('transit.tracker.trainDesign', '車款'), metroTrainDesignName(design)]] : []),
       ],
       condition: [
         [transitTrackerT('transport.inspector.status', '狀態'), status],

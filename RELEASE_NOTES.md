@@ -1,3 +1,265 @@
+# Heung Shing Simulator v6.8.1 — 【衝上雲霄 III】
+
+- 廣東話／台灣中文：【衝上雲霄 III】
+- English: 【Triumph in the Skies III】
+- 日本語：【衝上雲霄 III】
+
+## 地鐵車款：好似輕鐵咁揀車
+
+- **地鐵都有得揀車：路綫卡撳「加列車…」打開車款清單，同買輕鐵一樣有縮圖；揀咗嗰款放大，撳圖轉方向睇，列出投入服務年份、價錢、載客量、保養同已有幾多列。**
+- 十二款列車，由 1979 年到 2022 年，各有載客量、價錢同保養：M-Train、黃頭（東鐵綫）、M-Train（新版）、東涌綫列車、機場快綫、SP1900、K-Train、迪士尼綫列車、C-Train、S-Train、R-Train、Q-Train。機場快綫有座位同行李架，載客最少；R-Train 同 S-Train 載客最多；Q-Train 保養最平。
+- 每列車有自己嘅車款，一條綫可以混住唔同車款行；路綫卡同列車追蹤都顯示車款。舊存檔嘅列車跟返條綫原本嘅車款（M-Train 或者黃頭），數字同以前一樣。以前叫「K-Train（黃頭）」嘅車改叫「黃頭（東鐵綫）」，因為 K-Train 係 2002 年將軍澳綫嗰款。
+- 機場快綫係新做嘅 3D 模型。每款車都接得埋，車頭卡同中間卡排成一直綫，同路軌平行；夜晚車窗燈、頭燈同尾燈喺啱嘅位。城市用緊邊款先載入邊款嘅圖。
+
+**台灣中文：** 地鐵也能挑車了：路線卡點「加列車…」開啟車款清單，和買輕鐵一樣有縮圖；選中的放大顯示，點圖片轉方向看，列出啟用年份、價格、載客量、保養費與已有列數。十二款列車，從 1979 年到 2022 年，各有載客量、價格與保養費：M-Train、黃頭（東鐵線）、M-Train（新版）、東涌線列車、機場快線、SP1900、K-Train、迪士尼線列車、C-Train、S-Train、R-Train、Q-Train。機場快線有座位與行李架，載客最少；R-Train 與 S-Train 載客最多；Q-Train 保養費最低。每列車有自己的車款，一條路線可以混合不同車款行駛；路線卡與列車追蹤都會顯示車款。舊存檔的列車沿用路線原本的車款（M-Train 或黃頭），數值和以前一樣。以前叫「K-Train（黃頭）」的車改名「黃頭（東鐵線）」，因為 K-Train 是 2002 年將軍澳線的那款。機場快線是新做的 3D 模型。每款車都接得起來，車頭與中間車廂排成一直線，和軌道平行；夜間車窗燈、頭燈與尾燈位置正確。城市用到哪款才載入哪款的圖。
+
+**English:** Metro trains by design: "Add train…" on a line's card opens a list with a picture of every design, as for the light rail; the one you pick shows large (click it to turn it round) with its year, price, capacity, upkeep and how many you run. Twelve designs from 1979 to 2022, each with its own capacity, price and upkeep: the M-Train, the Yellow-head (East Rail), the refurbished M-Train, the Tung Chung line train, the Airport Express, the SP1900, the K-Train, the Disneyland Resort line train, the C-Train, the S-Train, the R-Train and the Q-Train. The Airport Express, with its seats and luggage racks, carries fewest; the R-Train and S-Train carry most; the Q-Train is cheapest to keep. Each train keeps its own design, so one line can run several; the line card and the train tracker show it. A saved city's trains take the design their line had (M-Train or Yellow-head), with the same figures as before. The old "K-Train (yellow head)" is now the Yellow-head (East Rail): the K-Train is the 2002 Tseung Kwan O line train. The Airport Express is a new 3D model. Every design couples up, its cab cars in one straight line with the middle cars and parallel to the track, and its window, head and tail lights sit right at night. Only the designs a city runs are loaded.
+
+**日本語:** 地下鉄も車種を選べるように：路線カードの「列車を追加…」で各車種の縮小画像付き一覧が開きます。軽鉄と同じく、選んだ車種は大きく表示（クリックで向きを変更）、年式・価格・定員・保守費・保有編成数を表示します。1979年から2022年までの全12車種、定員・価格・保守費はそれぞれ異なります：M-Train、黄色い先頭（東鉄線）、M-Train（更新車）、東涌線の車両、エアポート・エクスプレス、SP1900、K-Train、ディズニーランド・リゾート線の車両、C-Train、S-Train、R-Train、Q-Train。座席と荷物棚のあるエアポート・エクスプレスは定員が最少、R-TrainとS-Trainが最多、Q-Trainは保守費が最安です。列車ごとに車種を持つので、1つの路線に複数の車種を走らせられます。路線カードと列車トラッカーにも車種を表示。保存済みの街の列車は路線の元の車種（M-Train または黄色い先頭）になり、性能は以前と同じです。旧「K-Train（黄色い先頭）」は「黄色い先頭（東鉄線）」に改名しました（K-Train は2002年の將軍澳線の車両です）。エアポート・エクスプレスは新しく作った3Dモデル。どの車種も連結でき、先頭車と中間車が線路と平行に一直線に並び、夜は窓明かり・ヘッドライト・テールランプが正しい位置に。街で使う車種の画像だけを読み込みます。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
+# Heung Shing Simulator v6.8.0 — 【衝上雲霄 III】
+
+- 廣東話／台灣中文：【衝上雲霄 III】
+- English: 【Triumph in the Skies III】
+- 日本語：【衝上雲霄 III】
+
+## 衝上雲霄 III
+
+- **機場規劃：揀機場區工具（或者喺機場撳「擴建機場」）會先彈出規劃窗，揀幾多條跑道（1–3 條）同幾多座客運大樓，即刻睇到要幾大塊地、工程費同每條航線每日幾多班；之後先拖地，地唔夠會自動補足。**
+- 擴建唔再限方向：新跑道加喺機場兩條長邊任何一邊，跑道尾兩頭都可以拖長加客運大樓；機場自己排位，逐個月起好。
+- 收地同填海：加建地有樓、路或者電線，政府會收地兼賠償，上新聞同討論區；畫落海就填海，每格 $500。鐵路、碼頭、隧道、橋、海濱長廊同避風塘收唔到，要揀第二個位。
+- 地拉得大，客運大樓起大型（3 個閘口）；地細就起細型（2 個閘口）；擺唔落會自動加長跑道，最長 36 格。
+- 舊存檔嘅機場原封不動轉過嚟，已經起好嘅跑道、客運大樓同航線照舊。
+
+**台灣中文：** 機場規劃：選擇機場區工具（或在機場點「擴建機場」）會先彈出規劃視窗，選擇幾條跑道（1–3 條）與幾座航廈，立即看到需要多大的土地、工程費與每條航線每天幾班；之後再拖曳土地，土地不夠會自動補足。擴建不再限制方向：新跑道可加在機場兩條長邊任何一邊，跑道尾端兩頭都能拉長以加建航廈；機場會自己安排位置，逐月完工。徵收土地與填海：擴建用地上有建築、道路或電線，政府會徵收並補償，登上新聞與討論區；劃到海上就填海，每格 $500。鐵路、碼頭、隧道、橋梁、海濱長廊與避風塘無法徵收，需要另選位置。土地拉得大，航廈蓋成大型（3 個登機門）；土地小就蓋小型（2 個登機門）；放不下會自動延長跑道，最長 36 格。舊存檔的機場原封不動轉換過來，已完工的跑道、航廈與航線照舊。
+
+**English:** Airport planning: the airport zone tool (or Expand airport on the airport itself) opens a planning window first. Pick 1 to 3 runways and the number of terminals and see the land, the cost and each route's daily flights at once; then drag the land, made up to size if it is too small. Expansion in any direction: a new runway goes on either long side of the airport, and the runways can be dragged longer at either end for more terminals. The airport lays itself out and builds a phase a month. Land resumption and reclamation: buildings, roads and power lines on the new land are resumed with compensation, in the news and on the forum; land drawn over the sea is reclaimed at $500 a tile. Railways, piers, tunnels, bridges, the promenade and typhoon shelters cannot be taken - pick another spot. Bigger land, bigger terminals: large terminals (3 gates) where the land is deep or wide enough, small ones (2 gates) elsewhere; the runways lengthen by themselves, up to 36 tiles, until the terminals fit. Airports in older saves carry over as they stand: their runways, terminals and routes are kept.
+
+**日本語:** 空港計画：空港エリアツール（または空港の「空港を拡張」）でまず計画ウィンドウが開きます。滑走路（1〜3本）とターミナルの数を選ぶと、必要な土地・工事費・各路線の1日の便数がすぐに分かり、そのあとで土地をドラッグします。土地が足りなければ自動で広げます。どの方向にも拡張：新しい滑走路は空港の長辺のどちら側にも追加でき、滑走路の両端を延ばしてターミナルを増やせます。空港は自分で配置を決め、1か月に1期ずつ完成します。土地収用と埋め立て：拡張用地の建物・道路・電線は政府が収用して補償し、ニュースと掲示板に載ります。海に描いた部分は1マス$500で埋め立て。鉄道・桟橋・トンネル・橋・海浜プロムナード・避風塘は収用できないので、別の場所を選びます。土地が大きければ大型ターミナル（ゲート3つ）、小さければ小型（ゲート2つ）。入りきらなければ滑走路が最長36マスまで自動で延びます。以前のセーブの空港はそのまま引き継がれ、完成済みの滑走路・ターミナル・路線も変わりません。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
+# Heung Shing Simulator v6.7.2 — 【市區重建】
+
+- 廣東話：【市區重建】
+- 台灣中文：【都市更新】
+- English: 【Urban Renewal】
+- 日本語：【市街地再開発】
+
+## 市區重建
+
+- **向東北、西北行嘅的士（紅的、綠的、藍的）同 Odyssey 唔再細過其他車：發佈版打包唔再縮細車輛圖，每個方向都同原圖一樣大，夜晚車頭燈、車尾燈都返返去車身上。**
+
+**台灣中文：** 往東北、西北行駛的計程車（紅色、綠色、藍色）與 Odyssey 不再比其他車小：發布版打包不再縮小車輛圖，每個方向都和原圖一樣大，夜間車頭燈、車尾燈也回到車身上。
+
+**English:** Taxis heading north-east or north-west (red, green and blue) and the Odyssey are no longer smaller than the rest of the traffic: the release art no longer shrinks vehicle pictures, so every direction is drawn at its full size, and the head and tail lamps sit on the body again at night.
+
+**日本語:** 北東・北西へ走るタクシー（赤・緑・青）とオデッセイが他の車より小さく表示されなくなりました：リリース版の画像処理で車両の画像を縮小しなくなり、どの向きも元の大きさで描かれ、夜のヘッドライトとテールランプも車体に戻りました。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
+# Heung Shing Simulator v6.7.1 — 【市區重建】
+
+- 廣東話：【市區重建】
+- 台灣中文：【都市更新】
+- English: 【Urban Renewal】
+- 日本語：【市街地再開発】
+
+## 市區重建
+
+- **夜繽週同年宵放大到街道比例：車仔、小販、排隊客、檯凳、燈串、年宵帳篷同行花市嘅市民，同街上嘅人、街燈、交通燈一樣大小（大約大 1.63 倍）；間距跟住放大，所以檔口大咗、少咗，唔會疊埋。**
+- 1×1 嘅夜繽週中間擺一張檯；頭頂燈串跨過兩格之間嘅接縫掛（2×2 或以上先有）。
+- 年宵收入照舊：每個大咗嘅檔當返佢佔地嘅細檔計，花市收入同之前差唔多。
+- 股市：庫房超過 $500,000（原本 $10,000,000）就可以投資；買入令庫房跌穿門檻，手上嘅股票照樣可以沽出，面板會顯示持倉，等庫房回升先可以再買。
+
+**台灣中文：** 夜繽週與年宵放大到街道比例：攤車、小販、排隊顧客、桌椅、燈串、年宵帳篷與逛花市的市民，和街上的行人、路燈、紅綠燈一樣大小（約放大 1.63 倍）；間距跟著放大，所以攤位變大、變少，不會重疊。1×1 的夜繽週中間擺一張桌子；頭頂燈串跨過兩格之間的接縫掛（2×2 以上才有）。年宵收入不變：每個變大的攤位按它占地的小攤位數計算，花市收入和之前差不多。股市：市庫超過 $500,000（原本 $10,000,000）就能投資；買進後市庫跌破門檻，手上的股票照樣可以賣出，面板會顯示持股，等市庫回升才能再買。
+
+**English:** The Night Bloom Weekends market and the Lunar New Year fair stand at the street's scale: carts, hawkers, queues, tables, string lights, fair booths and the people browsing them are the size of the people, lamps and traffic lights beside them (about 1.63 times larger), the gaps between them scaled too, so a lot holds fewer, bigger stalls and none overlap. A 1x1 night market keeps one table in its middle; the overhead string lights hang across the joints between tiles (2x2 lots and up). The fair's income stays about the same: each bigger booth is let as the smaller stalls its ground used to hold. Stock trading: the city can invest once the treasury passes $500,000 (was $10,000,000). A buy that takes the treasury under that no longer locks the shares: the holdings stay on the panel to sell, and buying opens again when the treasury is back over it.
+
+**日本語:** 香城夜繽週の屋台と年宵の花市を街並みの縮尺に：屋台車、売り子、行列、テーブルと椅子、ストリングライト、年宵のテントと花市の人々が、通りの人・街灯・信号機と同じ大きさ（約1.63倍）になりました。間隔も一緒に広がるので、屋台は大きく数は少なくなり、重なりません。1×1の夜繽週は中央にテーブル1卓。頭上のストリングライトはマスの継ぎ目をまたいで張られます（2×2以上）。年宵の収入はほぼ従来どおり：大きくなった屋台は、その敷地に並んでいた小さな屋台の数として貸し出されます。株式：庫房が$500,000（従来$10,000,000）を超えると投資できます。買い付けで庫房が基準を下回っても保有株は売却でき、パネルに保有株が表示され、庫房が戻れば再び買い付けできます。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
+# Heung Shing Simulator v6.7.0 — 【市區重建】
+
+- 廣東話：【市區重建】
+- 台灣中文：【都市更新】
+- English: 【Urban Renewal】
+- 日本語：【市街地再開発】
+
+## 市區重建
+
+- **商業區地段評級：每個地段評一級（L／M／H／UH），取過到門檻嘅最高一級，再按呢級嘅機會起樓——L 級 L 100%；M 級 L、M 各半；H 級 M 30%、H 70%；UH 級 H 40%、UH 60%。取消「附近高樓太多」同「6 格內只起一幢 UH」。**
+- UH 地終於起 UH 樓：H／UH 級地段嘅新樓先抽級再揀地盤，抽中 UH 就起 3×3 或以上；UH 樓喺原址升降級，唔會被合併拆走；地段升做 UH 級，現有 H 樓都有機會轉做 UH。
+- 丙類用地最高 M 級，H 級要乙類或甲類，UH 級只限甲類。樓宇唔啱地段等級，每月有 5% 機會按地段重揀。
+- H／UH 級地段唔再起 1×1 細舖：新樓盡量貼住路同隔籬樓起，舊細舖慢慢合併；起唔到樓嘅卡位空置 6 個月，自動變免費小公園。
+- 高中低密度改做港式叫法：住宅同商業分甲類（高密度）、乙類（中密度）、丙類（低密度），工業照舊。公屋、居屋唔再分密度，一律甲類（地區限高較低就跟限高）；之前劃好嘅屋邨保留原有密度。
+- 地塊查詢面板顯示地段評級、呢個地盤嘅起樓機會，同埋點解封頂；說明入面 H 甲級寫字樓嘅質素門檻改正做 0.60。
+
+**台灣中文：** 商業區地段評級：每個地段評一級（L／M／H／UH），取符合門檻的最高一級，再依這級的機率蓋樓——L 級 L 100%；M 級 L、M 各半；H 級 M 30%、H 70%；UH 級 H 40%、UH 60%。取消「附近高樓太多」與「6 格內只蓋一棟 UH」。UH 地終於蓋 UH 大樓：H／UH 級地段的新樓先抽等級再選地段，抽中 UH 就蓋 3×3 以上；UH 大樓在原地升降級，不會被合併拆掉；地段升為 UH 級，現有 H 大樓也有機會轉為 UH。丙類用地最高 M 級，H 級要乙類或甲類，UH 級只限甲類。建築與地段等級不符，每月有 5% 機率依地段重選。H／UH 級地段不再蓋 1×1 小店：新樓盡量貼著道路與隔壁大樓蓋，舊小店慢慢合併；蓋不了樓的空格空置 6 個月，自動變成免費小公園。高中低密度改為港式叫法：住宅與商業分甲類（高密度）、乙類（中密度）、丙類（低密度），工業不變。公屋、居屋不再分密度，一律甲類（地區限高較低就依限高）；之前劃好的屋邨保留原有密度。地塊查詢面板顯示地段評級、這個地段的蓋樓機率，以及為何封頂；說明中 H 甲級辦公大樓的品質門檻更正為 0.60。
+
+**English:** Commercial land grades: each site gets one grade - L, M, H or UH, the highest whose thresholds it passes - and builds by that grade's odds: grade L builds L 100%; grade M L and M half each; grade H M 30%, H 70%; grade UH H 40%, UH 60%. The "too many towers nearby" rule and the one-UH-within-6-tiles rule are gone. UH land grows UH towers at last: a new lot on grade H or UH land rolls its tier first and then its size, so a UH roll builds on 3x3 or more. UH towers level up and down where they stand and are never merged away; when land rises to grade UH, its H towers can turn UH. Group C land stops at grade M, grade H needs Group B or A, grade UH Group A only. A building that no longer fits its land's grade re-picks by the land's odds at 5% a month. Grade H and UH land grows no 1x1 shops: new lots pack against the road and their neighbours, old shops merge over time, and a stuck tile left empty 6 months becomes a free small park. Densities take Hong Kong's planning names: residential and commercial land is Group A (high), Group B (medium) or Group C (low density); industrial is unchanged. Public and HOS housing no longer take a density - always Group A, or the district's height limit where lower; estates zoned before keep theirs. The tile inspector shows the land grade, this lot's building odds and why a grade is capped; the help's Grade A office quality threshold is corrected to 0.60.
+
+**日本語:** 商業地の土地ランク：各敷地にL・M・H・UHのランクが1つ付き（条件を満たす最高ランク）、そのランクの確率で建ちます。LランクはL 100%、MランクはLとMが半々、HランクはM 30%・H 70%、UHランクはH 40%・UH 60%。「周辺に高層ビルが多すぎる」判定と「6マス以内にUHは1棟」の制限は廃止。UHの土地にようやくUHタワーが建つように：H・UHランクの土地の新しい区画は先にランクを抽選してから大きさを選び、UHが出れば3×3以上に建ちます。UHタワーはその場でレベルが上下し、統合で取り壊されることはありません。土地がUHランクに上がると、既存のHタワーもUHに変わることがあります。丙類の土地はMランクまで、Hランクは乙類か甲類、UHランクは甲類のみ。土地のランクに合わない建物は毎月5%の確率で建て替えられます。H・UHランクの土地には1×1の店舗は建ちません。新しい区画は道路や隣の建物に寄せて建ち、古い店舗は徐々に統合され、建物が建たない隙間は6か月空くと無料の小公園になります。密度は香港式の呼び方に：住宅と商業は甲類（高密度）・乙類（中密度）・丙類（低密度）、工業はそのまま。公営住宅と居屋は密度を選ばず常に甲類（地区の高さ制限が低ければそれに従う）。以前に指定した団地は元の密度のままです。マス調査パネルに土地ランク、この区画の建物の確率、上限の理由を表示。ヘルプのAクラスオフィスの品質条件を0.60に訂正しました。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
+# Heung Shing Simulator v6.6.2 — 【光輝歲月】
+
+- 廣東話／台灣中文：【光輝歲月】
+- English: 【Glorious Years】
+- 日本語：【光輝歳月】
+
+## 新舊統一
+
+- **新舊樓宇睇落一致：後加嘅甲級寫字樓同彌敦道舊樓，光暗、暖度、細節同老化程度向第一批建築看齊；舊唐樓外牆有窗台流落嚟嘅水漬同污跡，寫字樓色調暖返啲。冇重畫任何一棟樓。**
+- 天橋舊咗：混凝土變灰，橋邊有雨水流落嚟嘅水漬，多咗伸縮縫、預製件接縫同修補過嘅斑塊；路面有補過嘅瀝青，標線磨蝕；橋墩腳污咗，天橋底地面有影，夜晚淡啲。懸索橋保持新淨。
+- 霓虹招牌更貼合唐樓：太高或太長嘅招牌會縮細掛上去（最細六成），鐘錶、夜總會、海鮮酒家同高身直招牌終於會出現；同一座樓嘅招牌唔會遮住另一個多過三成；金行、茶餐廳、電器音響唔會再成條街都係。
+
+**台灣中文：** 新舊建築看起來一致：後來加入的甲級辦公大樓與彌敦道舊樓，在光影、色溫、細節與老化程度上向第一批建築看齊；舊唐樓外牆有從窗台流下的水漬與污痕，辦公大樓色調暖一點。沒有重畫任何一棟樓。天橋變舊了：混凝土轉灰，橋邊有雨水流下的水漬，多了伸縮縫、預鑄構件接縫與修補過的斑塊；路面有補過的柏油，標線磨損；橋墩底部變髒，天橋下的地面有陰影，晚上淡一些。懸索橋維持新穎。霓虹招牌更貼合唐樓：太高或太長的招牌會縮小掛上去（最小六成），鐘錶、夜總會、海鮮酒家與高直招牌終於會出現；同一棟樓的招牌不會遮住另一塊超過三成；金行、茶餐廳、電器音響不會再整條街都是。
+
+**English:** New and old buildings share one look: the later Grade A offices and Nathan Road blocks take the first buildings' shadows, warm light, detail and wear. The old walk-ups' walls carry rain streaks and grime run down from every sill, and the offices stand in a warmer light. No building was redrawn. The flyover has aged: grey weathered concrete, water stains along the deck edge, joints and patched repairs, tar patches and worn paint on its road, grime at the piers' feet, and its shade on the ground below, fainter at night. The suspension bridge stays clean. Neon signs fit the walk-ups: a sign too tall or too long for its wall hangs smaller (down to 60%), so the clock shop, nightclub, seafood restaurant and tall blades finally appear. No sign hides more than 30% of another on the same block, and no goldsmith, cha chaan teng or electrical shop fills a whole street.
+
+**日本語:** 新旧の建物に統一感：後から加わったAクラスオフィスと彌敦道の旧ビルが、陰影・暖かい光・細部・経年感を最初の建物群に合わせました。古い唐樓の外壁には窓台から流れた雨染みと汚れ、オフィスは暖かみのある色調に。描き直した建物はありません。高架道路が古びた姿に：灰色に風化したコンクリート、橋の縁の雨染み、目地と補修跡、路面の補修アスファルトとかすれた区画線、橋脚の足元の汚れ。高架下の地面には影が落ち、夜は薄くなります。吊り橋はきれいなまま。ネオン看板が唐樓に合うように：壁に対して高すぎ・長すぎる看板は縮小して掲げ（最小60%）、時計店・ナイトクラブ・海鮮酒家・縦長の看板もようやく登場。同じ建物の看板が別の看板を3割以上隠すことはなく、金行・茶餐廳・電器店が通りを埋め尽くすこともなくなりました。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
+# Heung Shing Simulator v6.6.1 — 【光輝歲月】
+
+- 廣東話／台灣中文：【光輝歲月】
+- English: 【Glorious Years】
+- 日本語：【光輝歳月】
+
+## 機場區
+
+- **機場改做機場區：好似劃公屋區咁拖出機場，佢自己排位。長嗰邊係跑道；最少 12×12 格一條跑道，深 20 格兩條，深 32 格三條。**
+- 跑道最長 36 格：12 格之後每長 4 格，每一期就多一座細客運大樓，每條航線每日多 1 班，最多 24 班。
+- 由機場拖出去就可以擴大：拖深加跑道、拖長加客運大樓；已經起好嘅唔會郁。
+- 唔使再等立法會：上一期起好、庫房夠錢，下一期就自己動工；三跑照樣可能超支。
+- 換個方向劃，機場區會成個轉 90°，客運大樓同空橋跟住轉。手機同平板都可以拖機場區。
+- 跑道、滑行道、停機坪同機場部件嘅逐格工具，而家只喺沙盒模式出現。舊存檔嘅機場原封不動，變成機場區。
+
+**台灣中文：** 機場改為機場區：像劃國宅區一樣拖出機場，它會自己排好位置。長的那一邊是跑道；至少 12×12 格一條跑道，深 20 格兩條，深 32 格三條。跑道最長 36 格：超過 12 格後每長 4 格，每一期就多一座小航廈，每條航線每天多 1 班，最多 24 班。從機場往外拖就能擴大：拖深加跑道、拉長加航廈；已經蓋好的不會移動。不用再等立法會：上一期完工、國庫夠錢，下一期就自動動工；三跑一樣可能超支。換個方向劃，機場區會整個轉 90°，航廈與空橋跟著轉。手機與平板也能拖出機場區。跑道、滑行道、停機坪與機場元件的逐格工具，現在只在沙盒模式出現。舊存檔的機場原封不動，變成機場區。
+
+**English:** The airport is a zone now: drag it out like a housing estate and it lays itself out. Its long side is the runways: at least 12x12 for one runway, 20 deep for two, 32 deep for three. Runways run up to 36 tiles long; past 12, every 4 tiles more add a small terminal to each level and one more flight a day on each route, up to 24. Drag again from the airport to grow it, deeper for another runway or longer for more terminals; nothing already built moves. No more waiting on the council: once a level is built and the treasury can pay, the next one starts by itself; the Third Runway can still overrun. A zone drawn the other way turns the whole plan a quarter, terminals and jet bridges with it. Phones and tablets can drag out the airport zone too. The tile tools for runway, taxiway and apron and the airport parts are in sandbox mode only now. Airports in saved cities stay where they are and become airport zones.
+
+**日本語:** 空港が「空港区域」に。公営団地のようにドラッグすると、空港が自動で配置されます。長辺が滑走路で、最低12×12で1本、奥行20マスで2本、32マスで3本。滑走路は最長36マス。12マスを超えて4マス延ばすごとに各期に小さなターミナルが1棟増え、各路線の1日の便数が1便増えます（最大24便）。空港からもう一度ドラッグすると拡張：奥行を広げて滑走路、長さを延ばしてターミナルを追加。建設済みの施設は動きません。議会の可決は不要に：前の期が完成し庫房に資金があれば、次の期が自動で着工。第3滑走路の予算超過はそのまま。向きを変えて引くと、空港区域の計画全体が90°回り、ターミナルとボーディングブリッジも一緒に回ります。スマートフォンとタブレットでもドラッグできます。滑走路・誘導路・エプロンのマス単位ツールと空港の部品はサンドボックス専用に。保存した都市の空港はそのまま空港区域になります。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
+# Heung Shing Simulator v6.6.0 — 【光輝歲月】
+
+- 廣東話／台灣中文：【光輝歲月】
+- English: 【Glorious Years】
+- 日本語：【光輝歳月】
+
+## 霓虹招牌：八十年代彌敦道
+
+- **舊式唐樓掛滿霓虹招牌：參考八十年代彌敦道舊相，招牌由地舖頂一路掛到三樓，有伸出街、有貼住牆，轉角樓最熱鬧；18 款招牌，押、金行、酒樓、賓館、卡拉OK、夜總會、茶餐廳、麻雀館等等。**
+- 招牌跟街燈一齊着；夜深 11 點至凌晨 1 點半舖頭招牌陸續熄，酒店、賓館、卡拉OK、夜總會、桑拿、麻雀館着到天光。
+- 招牌跟住每座樓嘅地段揀，同一座樓唔會變；轉地圖方向，後面街嘅招牌會喺樓後角伸出嚟。
+
+## 商業區：UH 同景觀
+
+- **商業區高級（UH）門檻降低：品質 0.75 就夠（原本 0.78）。**
+- 商業區景觀計埋城市景觀：附近公園（維多利亞公園每多一部分再加）、樹木同地標（海洋公園、濕地公園、馬場最高）；查詢面板會話你附近有維多利亞公園。
+
+**台灣中文：** 舊式唐樓掛滿霓虹招牌：參考八〇年代彌敦道老照片，招牌從店面上方一路掛到四樓，有伸出街道的、有貼著牆的，轉角樓最熱鬧；18 款招牌，當鋪、銀樓、酒樓、賓館、卡拉OK、夜總會、茶餐廳、麻將館等等。招牌與路燈一起亮；深夜 11 點到凌晨 1 點半店家招牌陸續熄滅，飯店、賓館、卡拉OK、夜總會、三溫暖、麻將館亮到天亮。商業區高級（UH）門檻調低：品質 0.75 即可（原為 0.78）。商業區景觀加入城市景觀：附近公園（維多利亞公園每多一部分再加分）、樹木與地標（海洋公園、濕地公園、馬場最高）；查詢面板會顯示附近有維多利亞公園。
+
+**English:** Old tong lau hung with neon signs, after photos of 1980s Nathan Road: from above the shop front up to the third floor, sticking out over the street or flat on the wall, the corner blocks the busiest - 18 signs, among them a pawnshop, a goldsmith, a Chinese restaurant, a guesthouse, karaoke, a nightclub, a cha chaan teng and a mahjong school. They light with the street lamps; the shops' signs go dark between 11 pm and 1:30 am, while the hotels, guesthouses, karaoke, nightclub, sauna and mahjong school burn till dawn. Commercial UH towers now need quality 0.75 (was 0.78). A commercial lot's scenery counts its city view too: parks nearby (more for each part of Victoria Park), trees, and landmarks (Ocean Park, the wetland park and the racecourse the most); the inspector says when Victoria Park is near.
+
+**日本語:** 古い唐樓にネオン看板がずらり。1980年代の彌敦道の写真を参考に、店の上から4階（香港式の3階）まで、通りに突き出す看板と壁に沿う看板が並び、角の建物ほどにぎやか。質屋、金行、酒楼、ゲストハウス、カラオケ、ナイトクラブ、茶餐廳、麻雀館など18種類。看板は街灯と一緒に点灯。深夜23時〜1時半に店の看板が順に消え、ホテル、ゲストハウス、カラオケ、ナイトクラブ、サウナ、麻雀館は夜明けまで灯ります。商業区のUH（最上級）の条件を品質0.75に引き下げ（従来0.78）。商業区の景観に街の眺めも加算：近くの公園（ビクトリア・パークは区画が増えるほど加算）、樹木、ランドマーク（オーシャンパーク、湿地公園、競馬場が最大）。調査パネルに「近くにビクトリア・パーク」と表示。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
+# Heung Shing Simulator v6.5.2 — 【衝上雲霄II】
+
+- 廣東話／台灣中文：【衝上雲霄II】
+- English: 【Triumph in the Skies II】
+- 日本語：【衝上雲霄II】
+
+## 商業區：彌敦道
+
+- **商業區新增 15 座彌敦道街景大廈**：1×1 八座、2×2 六座、3×3 一座，有唐樓茶餐廳、押、金行、酒樓、賓館、卡拉OK、戲院、百貨公司、酒店同商場平台大廈。
+- 夜晚用返原畫夜景：霓虹招牌、酒樓同酒店嘅窗、地舖都會着燈；夜深高層燈慢慢熄，街舖燈着成晚。
+- 舊存檔嘅樓唔變；新樓喺商業區發展同重建時出現。
+
+**台灣中文：** 商業區新增 15 棟彌敦道街景建築：1×1 八棟、2×2 六棟、3×3 一棟，有唐樓茶餐廳、當鋪、銀樓、酒樓、賓館、卡拉OK、戲院、百貨公司、飯店與商場平台大樓。夜晚使用原畫夜景：霓虹招牌、酒樓與飯店的窗戶、一樓店面都會亮燈；夜深後高樓層的燈慢慢熄滅，街邊店面的燈整夜亮著。舊存檔的建築不變；新建築會在商業區發展與重建時出現。
+
+**English:** 15 Nathan Road buildings for commercial zones: eight 1x1, six 2x2 and one 3x3 - tong lau with a cha chaan teng, a pawnshop, a goldsmith, a Chinese restaurant, a guesthouse and a karaoke, a cinema, a department store, a hotel, and towers on a shopping podium. At night they show their own painted night views: neon signs, lit restaurant and hotel windows and shop fronts; late at night the upper floors go dark while the street-level shops stay lit. Buildings in saved cities stay as they are; the new ones come up as commercial zones grow and rebuild.
+
+**日本語:** 商業区に彌敦道（ネイザン・ロード）の建物15棟を追加：1×1 が8棟、2×2 が6棟、3×3 が1棟。茶餐廳の入った唐樓、質屋、金行、酒楼、ゲストハウス、カラオケ、映画館、百貨店、ホテル、商業施設の上に建つタワーなど。夜は描き下ろしの夜景で、ネオン看板、酒楼やホテルの窓、1階の店が灯ります。夜が更けると上の階の灯りが消え、通りの店は一晩中明るいまま。保存した都市の建物はそのまま。新しい建物は商業区の発展や建て替えで現れます。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
+# Heung Shing Simulator v6.5.1 — 【衝上雲霄II】
+
+- 廣東話／台灣中文：【衝上雲霄II】
+- English: 【Triumph in the Skies II】
+- 日本語：【衝上雲霄II】
+
+## 商業區：甲級寫字樓
+
+- **商業區新增 23 棟甲級寫字樓**：2×2 十二棟、3×3 六棟、4×4 五棟，其中四棟係最高級（UH），有玻璃幕牆、尖頂、裙樓同平台花園。
+- 地盤地磚一律灰色，唔再係紅磚。
+- 兩棟 3×4 嘅寫字樓擺喺 4×4 地盤，長邊貼後，前面留淡色地盤；地圖轉 90° 或者 270° 會換鏡像圖，角度企得正。
+- 舊存檔嘅樓唔變；新樓喺商業區發展同重建時出現。
+- 新寫字樓嘅夜景燈光之後再逐棟校正。
+
+## 修正：網頁版機場轉地圖
+
+- 網頁版（手機）轉地圖之後，機場客運大樓同配套建築仲係舊角度，飛機泊咗上航廈屋頂；而家新角度嘅圖一載入就會換。
+
+**台灣中文：** 商業區新增 23 棟甲級辦公大樓：2×2 十二棟、3×3 六棟、4×4 五棟，其中四棟為最高級（UH），有玻璃帷幕、尖頂、裙樓與平台花園。基地地磚一律為灰色，不再是紅磚。兩棟 3×4 的辦公大樓蓋在 4×4 基地上，長邊靠後，前方留淡色基地；地圖旋轉 90° 或 270° 時改用鏡像圖，角度保持正確。舊存檔的建築不變；新大樓會在商業區發展與重建時出現。新辦公大樓的夜景燈光之後再逐棟校正。修正網頁版（手機）旋轉地圖後，機場航廈與配套建築仍維持舊角度、飛機停到航廈屋頂上的問題：新角度的圖一載入就會更換。
+
+**English:** 23 Grade A office towers for commercial zones: twelve 2x2, six 3x3 and five 4x4, four of them in the top grade (UH), with glass curtain walls, spires, podiums and podium gardens. Their paving is grey rather than red brick. Two are 3x4 towers on 4x4 lots, the long side at the back and a faint lot in front; turn the map 90 or 270 degrees and they are drawn mirrored, so they keep facing the right way. Buildings in saved cities stay as they are; the new towers come up as commercial zones grow and rebuild. Their night lights will be set tower by tower in a later update. Fixed in the browser version (phones): after a map turn the airport's terminal and its other buildings kept their old view, so planes parked on the terminal's roof; they now turn as soon as the new view's picture has loaded.
+
+**日本語:** 商業区にAグレードのオフィスタワー23棟を追加：2×2 が12棟、3×3 が6棟、4×4 が5棟、うち4棟は最上級（UH）。カーテンウォール、尖塔、低層部、屋上庭園があります。敷地の舗装は赤レンガからグレーに。2棟は 4×4 の敷地に建つ 3×4 のタワーで、長い辺が奥、手前は薄い敷地。マップを90°・270°回すと鏡像の画像に切り替わり、向きが正しく保たれます。保存した都市の建物はそのまま。新しいタワーは商業区の発展や建て替えで現れます。夜の灯りは今後1棟ずつ調整します。ブラウザー版（スマートフォン）でマップを回すと、空港のターミナルや付帯施設が元の向きのままで、飛行機がターミナルの屋根に駐機していた問題を修正。新しい向きの画像が読み込まれ次第切り替わります。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.5.0 — 【衝上雲霄II】
 
 - 廣東話／台灣中文：【衝上雲霄II】

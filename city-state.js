@@ -132,7 +132,7 @@ const city = {
   cruiseHistory: [],
   airportRoutes: null,
   airportRoutesSeeded: false,
-  // 機場規劃區 (airport-estate.js): null, or { row, col, level, slot, lastBuildMonth, blocked }
+  // 機場區 (airport-estate.js): null, or { row, col, rows, cols, axis, level, built, lastBuildMonth, blocked }
   airportEstate: null,
   airportHistory: [],
   // 九龍城寨文化園區 (walled-city.js): the film shooting, the films made
@@ -143,6 +143,8 @@ const city = {
   // 公屋／居屋屋邨 (housing-estates.js): { id: estate }, and 空格綠化's months a stuck tile has stood empty
   housingEstates: {},
   housingGapMonths: {},
+  // 商業區卡位小公園 (sim-growth.js): the months a stuck H/UH commercial tile has stood empty
+  commercialGapMonths: {},
   // 舊樓 (welfare.js): homes repaired and blocks redeveloped, all time
   buildingRepairs: 0,
   buildingRebuilds: 0,
@@ -531,6 +533,7 @@ function resetGameState() {
   city.industrialZones = {};
   city.housingEstates = {};
   city.housingGapMonths = {};
+  city.commercialGapMonths = {};
   city.buildingRepairs = 0;
   city.buildingRebuilds = 0;
   city.regionDestinations = null;

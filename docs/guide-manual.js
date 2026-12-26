@@ -76,11 +76,11 @@ const SITE_MANUAL = (() => {
           },
           {
             type: "h3",
-            text: T("密度：低／中／高", "密度：低／中／高", "Density: Low / Medium / High", "密度：低・中・高"),
+            text: T("密度：丙類／乙類／甲類", "密度：丙類／乙類／甲類", "Density: Group C / B / A", "密度：丙類・乙類・甲類"),
           },
           {
             type: "p",
-            text: T("每種分區劃地嗰陣都要揀密度，密度會影響三樣嘢——起樓成本、發展速度，同每座樓最終容納幾多人／幾多間舖：", "每種分區劃地時都要選擇密度，密度會影響三件事——劃地成本、發展速度，以及每棟建築最終容納多少人口／規模：", "Every zone is painted at a chosen density, which affects three things: the cost to zone, how fast it develops, and how many people/how much scale each finished building eventually holds:", "区画指定の際には密度を選びます。密度は3つの要素に影響します——区画コスト、発展速度、そして最終的に各建物が収容する人口・規模です。"),
+            text: T("每種分區劃地嗰陣都要揀密度。住宅同商業用港式叫法：甲類＝高密度、乙類＝中密度、丙類＝低密度；工業照叫低／中／高密度；公屋、居屋唔使揀，一律甲類。密度會影響三樣嘢——起樓成本、發展速度，同每座樓最終容納幾多人／幾多間舖：", "每種分區劃地時都要選擇密度。住宅和商業用港式叫法：甲類＝高密度、乙類＝中密度、丙類＝低密度；工業仍叫低／中／高密度；公屋、居屋不用選，一律甲類。密度會影響三件事——劃地成本、發展速度，以及每棟建築最終容納多少人口／規模：", "Every zone is painted at a chosen density. Residential and commercial land use Hong Kong's planning names: Group A = high, Group B = medium, Group C = low density; industrial keeps low/medium/high; public and HOS housing have no choice - always Group A. Density affects three things: the cost to zone, how fast it develops, and how many people/how much scale each finished building eventually holds:", "区画指定の際には密度を選びます。住宅と商業は香港式に甲類＝高密度、乙類＝中密度、丙類＝低密度と呼び、工業は低・中・高密度のまま。公営住宅と居屋は選べず常に甲類です。密度は3つの要素に影響します——区画コスト、発展速度、そして最終的に各建物が収容する人口・規模です。"),
           },
           {
             type: "table",
@@ -92,19 +92,19 @@ const SITE_MANUAL = (() => {
             ],
             rows: [
               [
-                T("低密度", "低密度", "Low", "低密度"),
+                T("丙類（低密度）", "丙類（低密度）", "Group C (low)", "丙類（低密度）"),
                 T("×1.0", "×1.0", "×1.0", "×1.0"),
                 T("×1.0（最快起）", "×1.0（最快發展）", "×1.0 (fastest to grow)", "×1.0（最も速く発展）"),
                 T("×1.0", "×1.0", "×1.0", "×1.0"),
               ],
               [
-                T("中密度", "中密度", "Medium", "中密度"),
+                T("乙類（中密度）", "乙類（中密度）", "Group B (medium)", "乙類（中密度）"),
                 T("×1.5", "×1.5", "×1.5", "×1.5"),
                 T("×0.65", "×0.65", "×0.65", "×0.65"),
                 T("×2.5", "×2.5", "×2.5", "×2.5"),
               ],
               [
-                T("高密度", "高密度", "High", "高密度"),
+                T("甲類（高密度）", "甲類（高密度）", "Group A (high)", "甲類（高密度）"),
                 T("×2.5", "×2.5", "×2.5", "×2.5"),
                 T("×0.40（最慢起）", "×0.40（最慢發展）", "×0.40 (slowest to grow)", "×0.40（最も遅く発展）"),
                 T("×6.0", "×6.0", "×6.0", "×6.0"),
@@ -121,7 +121,7 @@ const SITE_MANUAL = (() => {
           },
           {
             type: "p",
-            text: T("呢個係 v3.9.0 新增嘅規則：一幅地一經玩家劃為低密度住宅，就會被永久記錄低密度身份——之後無論你點樣剷平重劃、轉做其他用途，呢幅地都唔可以再改劃做中／高密度住宅。呢個限制淨係單向生效（低密度唔可以升，但中密度同高密度之間冇呢個限制），亦唔影響商業或工業分區。", "這是 v3.9.0 新增的規則：一塊地一旦被玩家劃為低密度住宅，就會被永久記錄低密度身分——之後無論你怎麼剷平重劃、改為其他用途，這塊地都不能再改劃為中／高密度住宅。這個限制只單向生效（低密度不能升級，但中密度和高密度之間沒有這個限制），也不影響商業或工業分區。", "This is a new rule as of v3.9.0: the first time a tile is zoned low-density residential, it's permanently recorded as low-density land - no matter how you later bulldoze, re-zone or repurpose it, that tile can never be rezoned medium/high-density residential again. The restriction is one-directional (low density can never be raised, but there's no such restriction between medium and high), and it doesn't affect commercial or industrial zoning.", "v3.9.0で追加された新ルールです：一度低密度住宅として区画指定された土地は、永久に「低密度」として記録されます——その後どのように取り壊し・再区画・用途変更をしても、その土地を中密度・高密度住宅に変更することは二度とできません。この制限は一方向のみ有効（低密度から引き上げることはできないが、中密度と高密度の間にはこの制限はない）で、商業区画・工業区画には影響しません。"),
+            text: T("呢個係 v3.9.0 新增嘅規則：一幅地一經玩家劃為丙類（低密度）住宅，就會被永久記錄低密度身份——之後無論你點樣剷平重劃、轉做其他用途，呢幅地都唔可以再改劃做乙類／甲類住宅。呢個限制淨係單向生效（低密度唔可以升，但中密度同高密度之間冇呢個限制），亦唔影響商業或工業分區。", "這是 v3.9.0 新增的規則：一塊地一旦被玩家劃為丙類（低密度）住宅，就會被永久記錄低密度身分——之後無論你怎麼剷平重劃、改為其他用途，這塊地都不能再改劃為乙類／甲類住宅。這個限制只單向生效（低密度不能升級，但中密度和高密度之間沒有這個限制），也不影響商業或工業分區。", "This is a new rule as of v3.9.0: the first time a tile is zoned Group C (low-density) residential, it's permanently recorded as low-density land - no matter how you later bulldoze, re-zone or repurpose it, that tile can never be rezoned Group B or A residential again. The restriction is one-directional (low density can never be raised, but there's no such restriction between medium and high), and it doesn't affect commercial or industrial zoning.", "v3.9.0で追加された新ルールです：一度丙類（低密度）住宅として区画指定された土地は、永久に「低密度」として記録されます——その後どのように取り壊し・再区画・用途変更をしても、その土地を乙類・甲類住宅に変更することは二度とできません。この制限は一方向のみ有効（低密度から引き上げることはできないが、中密度と高密度の間にはこの制限はない）で、商業区画・工業区画には影響しません。"),
           },
           {
             type: "p",
@@ -141,7 +141,7 @@ const SITE_MANUAL = (() => {
           },
           {
             type: "p",
-            text: T("撳「住宅區」彈出嘅選單仲可以揀屋宇類型。私人住宅起乜樓跟地價同貧富區；公屋區同居屋區最少要中密度，拖一塊地就係一個屋邨，遊戲會規劃好樓宇、公園、街市同社區中心等設施。公屋一座要 2×2 或以上空地，住戶當低收入；居屋一座要 3×3 或以上，住戶當中等收入。拖地時會顯示可以起幾多座、大約幾多人，同每人有幾多休憩用地（香港標準係每人 1 平方米）。", "點「住宅區」彈出的選單還可以選屋宇類型。私人住宅蓋什麼樓依地價和貧富區而定；公屋區和居屋區至少要中密度，拖一塊地就是一個屋邨，遊戲會規劃好樓宇、公園、街市和社區中心等設施。公屋一棟要 2×2 以上空地，住戶算低收入；居屋一棟要 3×3 以上，住戶算中等收入。拖地時會顯示可蓋幾棟、大約多少人，以及每人有多少休憩用地（香港標準是每人 1 平方公尺）。", "The menu that opens from Residential also sets the housing type. Private housing builds whatever the land value and neighbourhood call for. Public and HOS housing need at least medium density, and one dragged lot becomes a whole estate, planned by the game with its blocks, parks, market and community centre. A public block needs a lot of 2×2 or more and its tenants count as low income; an HOS block needs 3×3 or more and middle-income owners. While you drag, the game shows how many blocks fit, roughly how many people, and the open space per person (Hong Kong's standard is 1 m² each).", "「住宅区」から開くメニューでは住宅の種類も選べます。民間住宅は地価と地域の豊かさで建物が決まります。公営住宅区と居屋区は中密度以上で、ドラッグした土地がひとつの団地になり、住棟・公園・市場・コミュニティセンターをゲームが配置します。公営住宅は1棟に2×2以上、住民は低所得層。居屋は3×3以上、住民は中所得層です。ドラッグ中に棟数・おおよその人口・1人あたりの休憩用地（香港の基準は1人1㎡）が表示されます。"),
+            text: T("撳「住宅區」彈出嘅選單仲可以揀屋宇類型。私人住宅起乜樓跟地價同貧富區；公屋區同居屋區唔分類別，一律甲類（高密度），拖一塊地就係一個屋邨，遊戲會規劃好樓宇、公園、街市同社區中心等設施。公屋一座要 2×2 或以上空地，住戶當低收入；居屋一座要 3×3 或以上，住戶當中等收入。拖地時會顯示可以起幾多座、大約幾多人，同每人有幾多休憩用地（香港標準係每人 1 平方米）。", "點「住宅區」彈出的選單還可以選屋宇類型。私人住宅蓋什麼樓依地價和貧富區而定；公屋區和居屋區不分類別，一律甲類（高密度），拖一塊地就是一個屋邨，遊戲會規劃好樓宇、公園、街市和社區中心等設施。公屋一棟要 2×2 以上空地，住戶算低收入；居屋一棟要 3×3 以上，住戶算中等收入。拖地時會顯示可蓋幾棟、大約多少人，以及每人有多少休憩用地（香港標準是每人 1 平方公尺）。", "The menu that opens from Residential also sets the housing type. Private housing builds whatever the land value and neighbourhood call for. Public and HOS housing are not zoned by group - always Group A (high density) - and one dragged lot becomes a whole estate, planned by the game with its blocks, parks, market and community centre. A public block needs a lot of 2×2 or more and its tenants count as low income; an HOS block needs 3×3 or more and middle-income owners. While you drag, the game shows how many blocks fit, roughly how many people, and the open space per person (Hong Kong's standard is 1 m² each).", "「住宅区」から開くメニューでは住宅の種類も選べます。民間住宅は地価と地域の豊かさで建物が決まります。公営住宅区と居屋区は類別なしで常に甲類（高密度）、ドラッグした土地がひとつの団地になり、住棟・公園・市場・コミュニティセンターをゲームが配置します。公営住宅は1棟に2×2以上、住民は低所得層。居屋は3×3以上、住民は中所得層です。ドラッグ中に棟数・おおよその人口・1人あたりの休憩用地（香港の基準は1人1㎡）が表示されます。"),
           },
           {
             type: "figure",
@@ -205,11 +205,33 @@ const SITE_MANUAL = (() => {
           },
           {
             type: "p",
-            text: T("住宅同商業建築各自有四級「財富」外觀：L（大眾／公共）、M（一般私人）、H（高級）、UH（頂級地標）。邊格地起邊個等級，睇嗰格地嘅「綜合質素」（地價、景觀、環境、經濟、健康等加權），質素愈高，抽中 M／H 嘅機會愈大，但 L 喺任何質素區間都維持大宗——即使地皮質素滿分，都仲有一半機會出 L，向香港以公共／大眾房屋為主嘅真實房屋分佈睇齊。", "住宅和商業建築各自有四級「財富」外觀：L（大眾／公共）、M（一般私人）、H（高級）、UH（頂級地標）。哪塊地蓋哪個等級，取決於那塊地的「綜合品質」（地價、景觀、環境、經濟、健康等加權），品質越高，抽中 M／H 的機會越大，但 L 在任何品質區間都維持多數——即使地皮品質滿分，仍有一半機會出現 L，向香港以公共／大眾住宅為主的真實住宅分佈看齊。", "Residential and commercial buildings each come in four “wealth” tiers: L (mass/public), M (ordinary private), H (premium), and UH (top-tier landmark). Which tier spawns on a given plot depends on that plot's overall “quality” score (a weighted mix of land value, scenery, environment, economy, health, etc.) - the higher the quality, the better the odds of M/H, but L stays the majority across every quality band. Even on a plot with maximum quality, there's still roughly a 50% chance of L, matching Hong Kong's real housing mix, which is dominated by public/mass housing.", "住宅・商業建築にはそれぞれ4段階の「富裕度」グレードがあります：L（大衆・公共）、M（一般民間）、H（高級）、UH（最上級ランドマーク）。どの区画にどのグレードが建つかは、その土地の「総合品質」スコア（地価・景観・環境・経済・健康などの加重平均）によって決まります。品質が高いほどM／Hが出やすくなりますが、Lはどの品質帯でも多数派を維持します——土地品質が満点であっても、Lが出る確率はなお約5割あり、公共・大衆住宅が主流である香港の実際の住宅事情に合わせています。"),
+            text: T("住宅同商業建築各自有四級「財富」外觀：L（大眾／公共）、M（一般私人）、H（高級）、UH（頂級地標）。住宅邊格地起邊個等級，睇嗰格地嘅「綜合質素」（地價、景觀、環境、經濟、健康等加權），質素愈高，抽中 M／H 嘅機會愈大，但 L 喺任何質素區間都維持大宗——即使地皮質素滿分，都仲有一半機會出 L，向香港以公共／大眾房屋為主嘅真實房屋分佈睇齊。商業區就按「地段評級」起樓（見下面）。", "住宅和商業建築各自有四級「財富」外觀：L（大眾／公共）、M（一般私人）、H（高級）、UH（頂級地標）。住宅哪塊地蓋哪個等級，取決於那塊地的「綜合品質」（地價、景觀、環境、經濟、健康等加權），品質越高，抽中 M／H 的機會越大，但 L 在任何品質區間都維持多數——即使地皮品質滿分，仍有一半機會出現 L，向香港以公共／大眾住宅為主的真實住宅分佈看齊。商業區則按「地段評級」蓋樓（見下方）。", "Residential and commercial buildings each come in four “wealth” tiers: L (mass/public), M (ordinary private), H (premium), and UH (top-tier landmark). For homes, which tier spawns on a given plot depends on that plot's overall “quality” score (a weighted mix of land value, scenery, environment, economy, health, etc.) - the higher the quality, the better the odds of M/H, but L stays the majority across every quality band. Even on a plot with maximum quality, there's still roughly a 50% chance of L, matching Hong Kong's real housing mix, which is dominated by public/mass housing. Commercial land grows by its land grade instead (see below).", "住宅・商業建築にはそれぞれ4段階の「富裕度」グレードがあります：L（大衆・公共）、M（一般民間）、H（高級）、UH（最上級ランドマーク）。住宅では、どの区画にどのグレードが建つかは、その土地の「総合品質」スコア（地価・景観・環境・経済・健康などの加重平均）によって決まります。品質が高いほどM／Hが出やすくなりますが、Lはどの品質帯でも多数派を維持します——土地品質が満点であっても、Lが出る確率はなお約5割あり、公共・大衆住宅が主流である香港の実際の住宅事情に合わせています。商業地は「土地ランク」で決まります（下記）。"),
           },
           {
             type: "p",
-            text: T("UH 級極度罕見：住宅 UH 淨係喺低密度嘅特殊 3×3 莊園地皮先有機會出現（代表歐式大宅），商業 UH 就淨係高密度、同時附近有股票交易所同機場先解鎖（代表匯豐總行、中銀大廈呢類全城獨一無二嘅地標，冇數量上限，但條件極難齊集）。", "UH 級極度罕見：住宅 UH 只在低密度的特殊 3×3 莊園地皮才有機會出現（代表歐式大宅），商業 UH 則只有高密度、同時附近有證券交易所和機場才會解鎖（代表匯豐總行、中銀大廈這類全城獨一無二的地標，沒有數量上限，但條件極難齊全）。", "UH is extremely rare: residential UH can only appear on a special low-density 3×3 estate-lot site (representing a European-style mansion); commercial UH is only unlocked in high-density zones with both a stock exchange and an airport nearby (representing one-of-a-kind city landmarks like HSBC HQ or the Bank of China Tower - uncapped in count, but its conditions are extremely hard to meet all at once).", "UHグレードは極めてまれです。住宅UHは低密度の特殊な3×3邸宅区画（ヨーロッパ風の大邸宅を表現）でのみ出現可能。商業UHは高密度で、かつ証券取引所と空港の両方が近くにある場合のみ解禁されます（匯豐（HSBC）本店ビルや中銀大廈のような、都市に一つしかないランドマークを表しており、棟数に上限はありませんが、条件を同時に満たすのは極めて困難です）。"),
+            text: T("UH 級極度罕見：住宅 UH 淨係喺低密度嘅特殊 3×3 莊園地皮先有機會出現（代表歐式大宅），商業 UH 要 UH 級地段：甲類用地，城市同時有股票交易所同機場，再加上高質素、地價、景觀同環境（代表匯豐總行、中銀大廈呢類地標，冇數量上限）。", "UH 級極度罕見：住宅 UH 只在低密度的特殊 3×3 莊園地皮才有機會出現（代表歐式大宅），商業 UH 要 UH 級地段：甲類用地，城市同時擁有證券交易所和機場，再加上高品質、地價、景觀和環境（代表匯豐總行、中銀大廈這類地標，沒有數量上限）。", "UH is extremely rare: residential UH can only appear on a special low-density 3×3 estate-lot site (representing a European-style mansion); commercial UH needs grade UH land: Group A, a city with both a stock exchange and an airport, and high quality, land value, scenery and environment (landmarks like HSBC HQ or the Bank of China Tower, uncapped in count).", "UHグレードは極めてまれです。住宅UHは低密度の特殊な3×3邸宅区画（ヨーロッパ風の大邸宅を表現）でのみ出現可能。商業UHにはUHランクの土地が必要です：甲類で、都市に証券取引所と空港の両方があり、品質・地価・景観・環境も高いこと（匯豐（HSBC）本店ビルや中銀大廈のようなランドマークで、棟数に上限はありません）。"),
+          },
+          {
+            type: "h3",
+            text: T("商業區地段評級", "商業區地段評級", "Commercial land grades", "商業地の土地ランク"),
+          },
+          {
+            type: "p",
+            text: T("商業區每個地段先評一個級：L、M、H 或 UH，取過到門檻嘅最高一級；之後就按呢級嘅機會起樓，附近有幾多高樓都唔影響。丙類用地最高 M 級，H 級要乙類或甲類，UH 級只限甲類。H 樓要 2×2 或以上地盤、UH 樓要 3×3 或以上；H／UH 級地段唔再起 1×1 細舖，舊細舖會慢慢合併，起唔到樓嘅卡位空置 6 個月就變小公園。樓宇唔啱地段等級（例如地段升咗級），每月有 5% 機會按地段重揀。撳地塊可以睇到佢嘅評級同機會。", "商業區每個地段先評一個級：L、M、H 或 UH，取符合門檻的最高一級；之後就按這級的機率蓋樓，附近有多少高樓都不影響。丙類用地最高 M 級，H 級要乙類或甲類，UH 級只限甲類。H 大樓要 2×2 以上地段、UH 大樓要 3×3 以上；H／UH 級地段不再蓋 1×1 小店，舊小店會慢慢合併，蓋不了樓的空格空置 6 個月就變成小公園。建築與地段等級不符（例如地段升級了），每月有 5% 機率依地段重選。點選地塊可以看到它的評級和機率。", "Each commercial site gets one grade - L, M, H or UH, the highest whose thresholds it passes - and then builds by that grade's odds, however many towers stand nearby. Group C land stops at grade M, grade H needs Group B or A, grade UH Group A only. H towers need a 2×2 or larger lot and UH towers 3×3; grade H/UH land grows no 1×1 shops - old shops merge over time, and a stuck tile that stays empty 6 months becomes a small park. A building that no longer fits its land's grade re-picks by the land's odds at 5% a month. Click a tile to see its grade and odds.", "商業地の各敷地にはまずL・M・H・UHのランクが付きます（条件を満たす最高ランク）。その後はそのランクの確率で建ち、周辺の高層ビルの数は影響しません。丙類の土地はMランクまで、Hランクは乙類か甲類、UHランクは甲類のみ。Hタワーは2×2以上、UHタワーは3×3以上の区画が必要です。H／UHランクの土地には1×1の店舗は建たず、古い店舗は徐々に統合され、建物が建たない隙間は6か月空くと小公園になります。土地のランクに合わない建物は毎月5%の確率で建て替えられます。マスをクリックするとランクと確率が見られます。"),
+          },
+          {
+            type: "table",
+            head: [
+              T("地段級別", "地段級別", "Land grade", "土地ランク"),
+              T("門檻", "門檻", "Thresholds", "条件"),
+              T("起樓機會", "蓋樓機率", "Building odds", "建物の確率"),
+            ],
+            rows: [
+              [T("UH 級", "UH 級", "Grade UH", "UHランク"), T("甲類；質素 ≥0.75、地價 ≥0.70、景觀 ≥0.35、環境 ≥0.55、經濟 ≥0.72、污染 ≤0.25；有股票交易所及機場", "甲類；品質 ≥0.75、地價 ≥0.70、景觀 ≥0.35、環境 ≥0.55、經濟 ≥0.72、汙染 ≤0.25；有證券交易所及機場", "Group A; quality ≥0.75, land ≥0.70, scenery ≥0.35, environment ≥0.55, economy ≥0.72, pollution ≤0.25; stock exchange and airport", "甲類。品質0.75以上、地価0.70以上、景観0.35以上、環境0.55以上、経済0.72以上、汚染0.25以下。証券取引所と空港"), T("H 40%、UH 60%", "H 40%、UH 60%", "H 40%, UH 60%", "H 40%・UH 60%")],
+              [T("H 級", "H 級", "Grade H", "Hランク"), T("乙類或甲類；質素 ≥0.60、地價 ≥0.50、環境 ≥0.40、經濟 ≥0.52", "乙類或甲類；品質 ≥0.60、地價 ≥0.50、環境 ≥0.40、經濟 ≥0.52", "Group B or A; quality ≥0.60, land ≥0.50, environment ≥0.40, economy ≥0.52", "乙類か甲類。品質0.60以上、地価0.50以上、環境0.40以上、経済0.52以上"), T("M 30%、H 70%", "M 30%、H 70%", "M 30%, H 70%", "M 30%・H 70%")],
+              [T("M 級", "M 級", "Grade M", "Mランク"), T("質素 ≥0.40、地價 ≥0.30", "品質 ≥0.40、地價 ≥0.30", "quality ≥0.40, land ≥0.30", "品質0.40以上、地価0.30以上"), T("L 50%、M 50%", "L 50%、M 50%", "L 50%, M 50%", "L 50%・M 50%")],
+              [T("L 級", "L 級", "Grade L", "Lランク"), T("其餘", "其餘", "the rest", "その他"), T("L 100%", "L 100%", "L 100%", "L 100%")],
+            ],
           },
           {
             type: "figure",
@@ -589,6 +611,10 @@ const SITE_MANUAL = (() => {
           {
             type: "p",
             text: T("「公共設施」→「交通門戶」有貨櫃碼頭（人口 15,000，$12,000）、郵輪碼頭（人口 40,000，$40,000，要起喺海邊、附近要有交通）同機場（$150,000，要立法會先通過「我愛玫瑰園計劃」）。飛機沿航線升降、貨船同郵輪入港靠泊，帶嚟貨運同旅客；八號風球或以上全部暫停。", "「公共設施」→「交通門戶」有貨櫃碼頭（人口 15,000，$12,000）、郵輪碼頭（人口 40,000，$40,000，要蓋在海邊、附近要有交通）和機場（$150,000，須先由立法會通過「我愛玫瑰園計劃」）。飛機沿航線起降、貨船和郵輪進港靠泊，帶來貨運和旅客；八號風球以上全部暫停。", "Public Services, then Transport Gateways, has the container port (15,000 people, $12,000), the cruise terminal (40,000 people, $40,000, on the shore with transport nearby) and the airport ($150,000, once the council has passed the I Love Rose Garden Project). Planes fly their routes in and out and ships berth, bringing freight and visitors; everything stops at Signal No. 8 or above.", "「公共施設」→「交通拠点」にコンテナ港（人口15,000、$12,000）、クルーズターミナル（人口40,000、$40,000、海沿いで近くに交通が必要）、空港（$150,000、議会で「ローズガーデン計画」の可決が必要）があります。飛行機は航路を発着し、貨物船やクルーズ船が入港して貨物と観光客をもたらします。シグナル8以上ではすべて停止します。"),
+          },
+          {
+            type: "p",
+            text: T("起機場同擴建都係先規劃：揀機場區工具會彈出規劃窗，揀幾多條跑道（1–3 條）同幾多座客運大樓，再拖地。要擴建就喺機場邊劃加建地：兩條長邊任何一邊加跑道，跑道尾兩頭拖長加客運大樓。地上嘅樓、路同電線會收地賠償，畫落海就填海；地大起大型客運大樓，位唔夠會自動加長跑道（最長 36 格），機場逐個月自己起好。", "蓋機場和擴建都是先規劃：選擇機場區工具會彈出規劃視窗，選擇幾條跑道（1–3 條）與幾座航廈，再拖曳土地。要擴建就在機場旁劃出擴建用地：兩條長邊任何一邊加跑道，跑道尾端兩頭拉長加航廈。地上的建築、道路和電線會徵收並補償，劃到海上就填海；土地大就蓋大型航廈，空間不夠會自動延長跑道（最長 36 格），機場逐月自己完工。", "Building or growing the airport starts with a plan: the airport zone tool opens a planning window where you pick 1 to 3 runways and the number of terminals, then drag the land. To grow it, mark new land beside it: a runway on either long side, longer runways at either end for more terminals. Buildings, roads and power lines on the land are resumed with compensation and land over the sea is reclaimed; big land gets large terminals, the runways lengthen by themselves (up to 36 tiles) when the terminals need room, and the airport builds itself a phase a month.", "空港の建設も拡張もまず計画から：空港エリアツールで計画ウィンドウが開き、滑走路（1〜3本）とターミナルの数を選んでから土地をドラッグします。拡張するときは空港の隣に拡張用地を描きます。長辺のどちら側にも滑走路を追加でき、滑走路の両端を延ばしてターミナルを増やせます。用地の建物・道路・電線は収用・補償され、海は埋め立てられます。広い土地には大型ターミナル、足りなければ滑走路が自動で延び（最長36マス）、空港は毎月1期ずつ完成します。"),
           },
           {
             type: "figure",

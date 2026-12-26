@@ -3,19 +3,22 @@
 // Phaser, scene state and the festival-claim check; street-food-market.js stays pure.
 
 const STREET_FOOD_UPDATE_MS = 400; // a market's layout does not need redoing every frame
-// People are sized on the same tile-true basis as the carts (人既比例也一樣 - Norton 2026-10-18):
-// their real height at the TRUE vertical rate of a 20 m tile, ALONG 2.5 px/m x cos30/cos45 =
-// 3.06 px/m (BUILDING_SCALE_TRUE_UP_RATIO), not festival-sprites.js's exaggerated 5 px/m.
-const STREET_FOOD_PEOPLE_PX_PER_METRE_UP = 2.5 * (Math.cos(Math.PI / 6) / Math.cos(Math.PI / 4));
+// People are sized on the same basis as the carts (人既比例也一樣 - Norton 2026-10-18): their real
+// height at the true vertical rate for the market's along rate, x cos30/cos45. A market metre
+// spans 2.5 px x STREET_FOOD_DISPLAY_SCALE along a map axis (a tile's 50 px edge holds
+// STREET_FOOD_TILE_M of them), so a metre up is 5 px - the street lamps', signals' and festival
+// people's own rate (Norton 2026-12-23: 攤販太細唔啱比例), where the 20 m tile's true 3.06 px
+// left them shorter than the people on the street.
+const STREET_FOOD_PEOPLE_PX_PER_METRE_UP = 2.5 * STREET_FOOD_DISPLAY_SCALE * (Math.cos(Math.PI / 6) / Math.cos(Math.PI / 4));
 // A seated diner's head sits at about 0.75 of standing stature (a ~0.45 m stool, then a hunched
 // sitting height). heightM in street-food-people.json is the standing figure's.
 const STREET_FOOD_SEATED_HEIGHT_RATIO = 0.75;
-// a cart's ground footprint, in tiles (20 m): its 2.3 m counter long side along the lot's edge,
-// ~1 m across it (street-food-market.js's STREET_FOOD_STALL_LAYOUT places its centre)
-const STREET_FOOD_CART_LONG_TILES = 2.3 / 20;
-const STREET_FOOD_CART_DEPTH_TILES = 1.0 / 20;
+// a cart's ground footprint, in tiles: its 2.3 m counter long side along the lot's edge, ~1 m
+// across it (street-food-market.js's STREET_FOOD_STALL_LAYOUT places its centre)
+const STREET_FOOD_CART_LONG_TILES = 2.3 / STREET_FOOD_TILE_M;
+const STREET_FOOD_CART_DEPTH_TILES = 1.0 / STREET_FOOD_TILE_M;
 // 公園燈柱: the 海濱步道's black heritage lamp (typhoon-shelter-assets.js promenadeLamp, 4.2 m), at
-// the same true vertical rate as everything else here. Its art: 128 x 256, foot (64, 214), lamp top
+// the same vertical rate as everything else here. Its art: 128 x 256, foot (64, 214), lamp top
 // at row 52; the glow canvas typhoon-shelter-sprites.js draws for it is laid on that same grid.
 const STREET_FOOD_PARK_LAMP = Object.freeze({
   path: 'Models/typhoonShelter/ts_promenadeLamp_a.png',

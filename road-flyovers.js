@@ -383,8 +383,8 @@ const HB_COLOUR = Object.freeze({
   yellow: '#a68b44', white: '#e4e4df',
   slabLit: '#dbd8ce', slabShade: '#b8b5aa', slabLine: 'rgba(60,58,52,0.35)',
   girderLit: '#b7b4a9', girderShade: '#97958c',
-  wallLit: '#cdcabe', wallShade: '#adaa9f', wallJoint: 'rgba(40,38,32,0.16)', coping: '#e3e0d6',
-  pierLit: '#c6c3b8', pierShade: '#a19f95', waterline: 'rgba(30,45,55,0.45)',
+  wallLit: '#b5b1a4', wallShade: '#96938a', wallJoint: 'rgba(40,38,32,0.2)', coping: '#d2cec2',
+  pierLit: '#a7a397', pierShade: '#86837b', waterline: 'rgba(30,45,55,0.45)',
   trussLit: '#c9cdcb', trussShade: '#a7acaa', trussBar: '#6d7471',
   towerLit: '#dad7cc', towerShade: '#b0ada2', towerTrim: 'rgba(70,66,58,0.25)',
   cable: '#dcddd8', cableShadow: 'rgba(60,62,62,0.55)', hanger: 'rgba(205,207,203,0.95)',
@@ -395,7 +395,39 @@ const HB_COLOUR = Object.freeze({
   cableLamp: [236, 244, 255], deckLamp: [255, 184, 88], underlight: 'rgba(255,176,86,0.26)',
   flood: [150, 232, 246], floodShadeK: 0.65, towerTop: [255, 255, 246], warning: [255, 52, 40],
   reflectDeck: 0xff9a34, reflectTower: 0xc6f0ff,
+  // a 天橋's wear (Norton 2026-12-21, 執執啲細節位: the flyover read plain beside the old city): rain
+  // streaks down its faces, the joints across the road, the grime at a pier's foot, its shade on the ground
+  stain: 'rgb(56,52,44)', joint: 'rgba(24,24,22,0.5)', jointFace: 'rgba(40,38,32,0.3)',
+  pierFoot: 'rgba(62,58,48,0.28)', shadow: 'rgba(12,16,14,0.1)',
+  // and older (Norton 2026-12-21, 條橋做得舊少少, with the buildings given the first art set's wear):
+  // grey weathered concrete, not the 懸索橋's fresh cream; the dirt of the water run off the deck's
+  // edge darkening the parapet's foot; patched repairs; tar-patched asphalt and worn lines
+  oldSlabLit: '#bab6a9', oldSlabShade: '#9a978c', oldGirderLit: '#9a978b', oldGirderShade: '#7e7c73',
+  drip: 'rgb(44,40,34)', patchLight: 'rgb(222,218,206)', patchDark: 'rgb(78,74,64)',
+  tar: 'rgba(22,22,21,0.3)', tyre: 'rgba(150,148,140,0.1)', lineWorn: 'rgba(62,63,61,0.4)',
 });
+
+// Where the rain has run down a 天橋's girder and parapet faces: three sets, so the tiles of a run do
+// not repeat - [along, width, how far down the face (of its height), how dark].
+const HB_STAINS = Object.freeze([
+  Object.freeze([[-0.38, 0.03, 0.8, 0.26], [-0.2, 0.015, 0.45, 0.18], [-0.05, 0.02, 0.55, 0.2], [0.14, 0.025, 0.7, 0.16], [0.27, 0.04, 0.9, 0.24]]),
+  Object.freeze([[-0.42, 0.02, 0.5, 0.16], [-0.22, 0.04, 0.7, 0.24], [0.02, 0.015, 0.6, 0.17], [0.12, 0.025, 0.95, 0.27], [0.36, 0.03, 0.55, 0.18]]),
+  Object.freeze([[-0.44, 0.02, 0.6, 0.2], [-0.27, 0.03, 0.8, 0.18], [-0.1, 0.035, 0.85, 0.25], [0.18, 0.02, 0.5, 0.15], [0.33, 0.03, 0.65, 0.22]]),
+]);
+// Patched repairs on the parapet, a set to HB_STAINS' set: [along from, to, light (or dark)].
+const HB_PATCHES = Object.freeze([
+  Object.freeze([[-0.31, -0.12, true], [0.06, 0.15, false]]),
+  Object.freeze([[-0.47, -0.36, false], [0.18, 0.4, true]]),
+  Object.freeze([[-0.16, 0.04, true], [0.26, 0.31, false]]),
+]);
+// Tar patches on the road, a set to HB_STAINS' set: [along from, to, across from, to].
+const HB_TAR = Object.freeze([
+  Object.freeze([[-0.2, -0.04, 0.06, 0.22]]),
+  Object.freeze([[0.08, 0.3, -0.24, -0.1], [-0.4, -0.33, 0.1, 0.18]]),
+  Object.freeze([[-0.36, -0.18, -0.2, -0.04]]),
+]);
+// the shade's weight under the deck by day; at night (no sun) a quarter of it
+const HB_SHADOW_NIGHT = 0.25;
 
 // A lamp's glow: bright in the middle, fading out over `r` px (drawn added at night).
 function hbGlow(ctx, x, y, r, [red, green, blue], k = 1) {
@@ -451,15 +483,28 @@ function hbBox(ctx, frame, visAxis, a0, a1, b0, b1, z0, z1, lit, shade, top = nu
 }
 
 // The road on top: asphalt, the kerbs, the lines - at z(a).
-function hbDrawRoad(ctx, frame, visAxis, z, a0, a1) {
+function hbDrawRoad(ctx, frame, visAxis, z, a0, a1, worn = -1) {
   const lit = visAxis === 'u';        // the faces toward +across face south-west when along is u
   hbSurface(ctx, frame, -HB.half, HB.half, z, 0, HB_COLOUR.asphalt, a0, a1);
+  if (worn >= 0) {
+    // the wheel paths polished paler, and the tar patches of its repairs (HB_TAR set `worn`)
+    [-0.2, -0.1, 0.1, 0.2].forEach((b) => hbSurface(ctx, frame, b - 0.025, b + 0.025, z, 0, HB_COLOUR.tyre, a0, a1));
+    HB_TAR[worn % HB_TAR.length].forEach(([p0, p1, q0, q1]) => hbSurface(ctx, frame, q0, q1, z, 0, HB_COLOUR.tar, p0, p1));
+  }
   hbFace(ctx, frame, -HB.half + HB.kerb, (a) => z(a), (a) => z(a) + HB.kerbUp, lit ? HB_COLOUR.kerbLit : HB_COLOUR.kerbShade, a0, a1);
   hbSurface(ctx, frame, -HB.half, -HB.half + HB.kerb, z, HB.kerbUp, HB_COLOUR.kerbTop, a0, a1);
   hbSurface(ctx, frame, HB.half - HB.kerb, HB.half, z, HB.kerbUp, HB_COLOUR.kerbTop, a0, a1);
   hbSurface(ctx, frame, -HB.lineIn - HB.lineW, -HB.lineIn, z, 0, HB_COLOUR.yellow, a0, a1);
   hbSurface(ctx, frame, HB.lineIn, HB.lineIn + HB.lineW, z, 0, HB_COLOUR.yellow, a0, a1);
   hbSurface(ctx, frame, -HB.centreW / 2, HB.centreW / 2, z, 0, HB_COLOUR.white, a0, a1);
+  if (worn >= 0) {
+    // the paint worn through in places
+    const gaps = [[-0.42, -0.3], [-0.02, 0.07], [0.28, 0.41]];
+    [gaps[worn % 3], gaps[(worn + 1) % 3]].forEach(([p0, p1]) => {
+      hbSurface(ctx, frame, -HB.lineIn - HB.lineW, -HB.lineIn, z, 0, HB_COLOUR.lineWorn, p0, p1);
+      hbSurface(ctx, frame, -HB.centreW / 2, HB.centreW / 2, z, 0, HB_COLOUR.lineWorn, p0 + 0.04, p1 + 0.04);
+    });
+  }
 }
 
 // A steel truss face (懸索橋's deck): its chords and diagonals, at across b, zLo..zHi.
@@ -506,9 +551,40 @@ function hbTexture(scene, key, w, h, ax, ay, draw) {
   return key;
 }
 
-// The deck tile, its surface at the anchor's height.
-function hbDeckTexture(scene, visAxis, suspension) {
-  const key = `hb_deck_${visAxis}_${suspension ? 's' : 'f'}`;
+// Rain streaks down a face at across b, from zTop down over `height` px (HB_STAINS set `variant`).
+function hbStains(ctx, frame, b, zTop, height, variant) {
+  HB_STAINS[variant % HB_STAINS.length].forEach(([a, w, down, dark]) => {
+    ctx.globalAlpha = dark * 0.9;
+    hbFace(ctx, frame, b, () => zTop - height * down, () => zTop, HB_COLOUR.stain, a, a + w);
+    ctx.globalAlpha = dark * 0.7;
+    hbFace(ctx, frame, b, () => zTop - height * down * 0.45, () => zTop, HB_COLOUR.stain, a - w * 0.3, a + w * 1.3);
+  });
+  ctx.globalAlpha = 1;
+}
+
+// A 天橋's parapet face at across b, zLo..zTop, aged: the patched repairs of HB_PATCHES set
+// `variant`, the dirt of the water off the deck darkening its lower part, then the streaks.
+function hbAgedFace(ctx, frame, b, zLo, zTop, variant) {
+  HB_PATCHES[variant % HB_PATCHES.length].forEach(([p0, p1, light]) => {
+    ctx.globalAlpha = light ? 0.3 : 0.16;
+    hbFace(ctx, frame, b, () => zLo + 0.8, () => zTop - 0.6, light ? HB_COLOUR.patchLight : HB_COLOUR.patchDark, p0, p1);
+  });
+  const h = zTop - zLo;
+  ctx.globalAlpha = 0.22;
+  hbFace(ctx, frame, b, () => zLo, () => zLo + h * 0.45, HB_COLOUR.drip, -0.505, 0.505);
+  ctx.globalAlpha = 0.18;
+  hbFace(ctx, frame, b, () => zLo, () => zLo + h * 0.2, HB_COLOUR.drip, -0.505, 0.505);
+  // the precast segments' joints, a darker line down the face twice a tile
+  ctx.globalAlpha = 0.35;
+  [-0.25, 0.25].forEach((a) => hbFace(ctx, frame, b, () => zLo, () => zTop, HB_COLOUR.drip, a, a + 0.008));
+  ctx.globalAlpha = 1;
+  hbStains(ctx, frame, b, zTop, h, variant);
+}
+
+// The deck tile, its surface at the anchor's height. A 天橋's in one of HB_STAINS' sets of streaks,
+// a joint across its road at its own start.
+function hbDeckTexture(scene, visAxis, suspension, variant = 0) {
+  const key = suspension ? `hb_deck_${visAxis}_s` : `hb_deck_${visAxis}_f${variant}`;
   const frame = hbFrame(visAxis);
   const lit = visAxis === 'u';
   return hbTexture(scene, key, 128, 128, 64, 40, (ctx) => {
@@ -517,11 +593,30 @@ function hbDeckTexture(scene, visAxis, suspension) {
     if (suspension) {
       hbTrussFace(ctx, frame, HB.trussHalf, -HB.slab - HB.truss, -HB.slab + 0.5, lit, A0, A1);
     } else {
-      hbFace(ctx, frame, HB.girderHalf, () => -HB.slab - HB.girder, () => -HB.slab + 0.5, lit ? HB_COLOUR.girderLit : HB_COLOUR.girderShade, A0, A1);
+      hbFace(ctx, frame, HB.girderHalf, () => -HB.slab - HB.girder, () => -HB.slab + 0.5, lit ? HB_COLOUR.oldGirderLit : HB_COLOUR.oldGirderShade, A0, A1);
+      hbAgedFace(ctx, frame, HB.girderHalf, -HB.slab - HB.girder, -HB.slab, variant + 1);
     }
-    hbFace(ctx, frame, HB.half, () => -HB.slab, () => HB.kerbUp, lit ? HB_COLOUR.slabLit : HB_COLOUR.slabShade, A0, A1);
+    const [slabLit, slabShade] = suspension ? [HB_COLOUR.slabLit, HB_COLOUR.slabShade] : [HB_COLOUR.oldSlabLit, HB_COLOUR.oldSlabShade];
+    hbFace(ctx, frame, HB.half, () => -HB.slab, () => HB.kerbUp, lit ? slabLit : slabShade, A0, A1);
+    if (!suspension) hbAgedFace(ctx, frame, HB.half, -HB.slab, HB.kerbUp, variant);
     hbFace(ctx, frame, HB.half, () => -HB.slab, () => -HB.slab + 0.8, HB_COLOUR.slabLine, A0, A1);
-    hbDrawRoad(ctx, frame, visAxis, zero, A0, A1);
+    hbDrawRoad(ctx, frame, visAxis, zero, A0, A1, suspension ? -1 : variant);
+    if (!suspension) {
+      hbSurface(ctx, frame, -HB.half + HB.kerb, HB.half - HB.kerb, zero, 0.01, HB_COLOUR.joint, -0.5, -0.488);
+      hbFace(ctx, frame, HB.half, () => -HB.slab, () => HB.kerbUp, HB_COLOUR.jointFace, -0.5, -0.494);
+    }
+  });
+}
+
+// A 天橋 deck tile's shade on the ground under it (the anchor), soft at its edges. Its ends meet the
+// next tile's exactly (overlapping, the shade doubled in a line across at every tile).
+function hbShadowTexture(scene, visAxis) {
+  const frame = hbFrame(visAxis);
+  return hbTexture(scene, `hb_shadow_${visAxis}`, 128, 64, 64, 32, (ctx) => {
+    for (let i = 0; i < 4; i++) {
+      const b = 0.28 + 0.05 * i;
+      hbSurface(ctx, frame, -b, b, () => 0, 0, HB_COLOUR.shadow, -0.5, 0.5);
+    }
   });
 }
 
@@ -549,6 +644,16 @@ function hbRampTexture(scene, visDir, z0) {
       ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
     });
     ctx.stroke();
+    // streaks run down from under the coping, the dirt splashed up its foot
+    [[-0.41, 0.03, 0.7, 0.2], [-0.16, 0.02, 0.5, 0.16], [0.07, 0.035, 0.85, 0.22], [0.31, 0.02, 0.6, 0.17]].forEach(([a, w, down, dark]) => {
+      const top = (x) => Math.max(0, z(x) - 1.4);
+      if (top(a) < 3) return;
+      ctx.globalAlpha = dark;
+      hbFace(ctx, frame, HB.half, (x) => Math.max(0, top(x) * (1 - down)), top, HB_COLOUR.stain, a, a + w);
+    });
+    ctx.globalAlpha = 0.2;
+    hbFace(ctx, frame, HB.half, () => 0, (a) => Math.min(z(a), 3), HB_COLOUR.drip, A0, A1);
+    ctx.globalAlpha = 1;
     hbFace(ctx, frame, HB.half, (a) => Math.max(0, z(a) - 1.4), (a) => z(a) + HB.kerbUp, HB_COLOUR.coping, A0, A1);
     // the top ramp's end, toward the viewer where the deck goes on over open ground: an abutment wall
     if (toPlus && z(0.5) >= FLYOVER.deckLevels * step - 0.01) {
@@ -583,7 +688,25 @@ function hbPierTexture(scene, visAxis, height, water) {
   const frame = hbFrame(visAxis);
   return hbTexture(scene, key, 64, h + 40, 32, h + 24, (ctx) => {
     hbBox(ctx, frame, visAxis, -0.06, 0.06, -0.085, 0.085, 0, h - 5, HB_COLOUR.pierLit, HB_COLOUR.pierShade);
+    // the grime splashed up its foot, and streaks down both faces from the crosshead
+    if (!water) {
+      hbBox(ctx, frame, visAxis, -0.06, 0.06, -0.085, 0.085, 0, Math.min(5, h - 5), HB_COLOUR.pierFoot, HB_COLOUR.pierFoot);
+      hbBox(ctx, frame, visAxis, -0.06, 0.06, -0.085, 0.085, 0, Math.min(2, h - 5), HB_COLOUR.pierFoot, HB_COLOUR.pierFoot);
+    }
+    const top = h - 5;
+    [[-0.045, 0.012, 0.55, 0.3], [-0.015, 0.01, 0.8, 0.24], [0.02, 0.015, 0.4, 0.32], [0.045, 0.008, 0.65, 0.22]].forEach(([a, w, down, dark]) => {
+      ctx.globalAlpha = dark;
+      hbFace(ctx, frame, 0.085, () => Math.max(0, top - h * down), () => top, HB_COLOUR.stain, a, a + w);
+      const P = (b, z) => { const [u, v] = frame(0.06, b); return hbProject(u, v, z); };
+      hbPoly(ctx, [P(a * 1.6, top), P(a * 1.6 + w * 1.6, top), P(a * 1.6 + w * 1.6, Math.max(0, top - h * down * 0.8)), P(a * 1.6, Math.max(0, top - h * down * 0.8))], HB_COLOUR.stain);
+    });
+    ctx.globalAlpha = 0.22;
+    hbBox(ctx, frame, visAxis, -0.06, 0.06, -0.085, 0.085, Math.max(0, top - 2.5), top, HB_COLOUR.drip, HB_COLOUR.drip);
+    ctx.globalAlpha = 1;
     hbBox(ctx, frame, visAxis, -0.07, 0.07, -0.26, 0.26, h - 5, h, HB_COLOUR.pierLit, HB_COLOUR.pierShade);
+    ctx.globalAlpha = 0.2;
+    hbBox(ctx, frame, visAxis, -0.07, 0.07, -0.26, 0.26, h - 5, h - 3.5, HB_COLOUR.drip, HB_COLOUR.drip);
+    ctx.globalAlpha = 1;
     if (water) hbBox(ctx, frame, visAxis, -0.075, 0.075, -0.1, 0.1, 0, 1.6, HB_COLOUR.waterline, HB_COLOUR.waterline);
   });
 }
@@ -898,6 +1021,7 @@ function updateHighBridgeLights(scene) {
     (entry.extra || []).forEach((sprite) => {
       if (sprite.__hbReflection) sprite.setAlpha(sprite.__hbAlpha * reflect);
       else if (sprite.__hbLit) sprite.setAlpha(strength);
+      else if (sprite.__hbShadow) sprite.setAlpha(1 - (1 - HB_SHADOW_NIGHT) * strength);
     });
   });
 }
@@ -987,7 +1111,8 @@ function upsertHighBridgeEntry(scene, row, col, entry) {
   const depth = highBridgeTileDepth(row, col);
   const visAxis = hbVisualAxis(info.axis, rotation);
   if (info.kind === 'deck') {
-    out.body = hbPlace(scene, out.body, hbDeckTexture(scene, visAxis, info.suspension), flat.x, flat.y - info.level * step, depth);
+    const variant = (row * 7 + col * 3) % HB_STAINS.length;
+    out.body = hbPlace(scene, out.body, hbDeckTexture(scene, visAxis, info.suspension, variant), flat.x, flat.y - info.level * step, depth);
   } else {
     const visDir = typeof rotateDirection === 'function' ? rotateDirection(info.dir, rotation) : info.dir;
     out.body = hbPlace(scene, out.body, hbRampTexture(scene, visDir, (info.level - ground) * step), flat.x, flat.y - ground * step, depth);
@@ -1101,6 +1226,16 @@ function upsertHighBridgeEntry(scene, row, col, entry) {
     old.delete(r.part);
     if (sprite) { sprite.__hbPart = r.part; extra.push(sprite); }
   });
+  // a 天橋 deck's shade on the ground (or the road, the track) under it: under every object there, as the
+  // sea's streaks are; faint at night
+  if (info.kind === 'deck' && !info.suspension && !water) {
+    const sprite = hbPlace(scene, old.get('shadow'), hbShadowTexture(scene, visAxis), flat.x, flat.y - ground * step, getWorldDepth('object') - 0.23);
+    old.delete('shadow');
+    sprite.__hbPart = 'shadow';
+    sprite.__hbShadow = true;
+    sprite.setAlpha(1 - (1 - HB_SHADOW_NIGHT) * highBridgeLightStrength(scene));
+    extra.push(sprite);
+  }
   old.forEach((sprite) => sprite.destroy());
   out.extra = extra;
   out.top = near;

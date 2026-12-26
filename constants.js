@@ -174,7 +174,9 @@ const STOCK_MARKET_REGIME_DURATION_MONTHS = {
 // lifting it), and a single stock can't be cornered outright. That market
 // impact is what makes buying beaten-down HSI names during a crash function
 // as an actual rescue rather than a quiet side investment.
-const STOCK_GOV_UNLOCK_BUDGET = 10000000;
+// Norton 2026-12-22 (城市資金過50萬就可以投資): buying needs a treasury above $500,000, down from
+// $10M; selling a holding needs only the exchange (isGovernmentStockSellingUnlocked).
+const STOCK_GOV_UNLOCK_BUDGET = 500000;
 const STOCK_GOV_TRANSACTION_FEE_RATE = 0.0025;
 const STOCK_GOV_MAX_OWNERSHIP_FRACTION = 0.15;
 const STOCK_GOV_PRICE_IMPACT_COEFFICIENT = 0.6;
@@ -364,32 +366,37 @@ const WEALTH_DISTRICT_NOXIOUS_FACILITY_TYPES = Object.freeze([
   'industrial', 'power_plant_coal', 'power_plant_solar', 'power_plant_nuclear',
   'container_port', 'airport',
 ]);
-// Mirrors the residential rebalance: mainstream Hong Kong retail (L - street
-// shops, markets, walk-up commercial buildings) stays the plurality even at
-// high land quality, M (ordinary malls/offices) is the solid second tier, and
-// H (prestige office towers/malls) is a genuine minority rather than roughly
-// one in five. UH is untouched here - it's gated by COMMERCIAL_UH_MINIMUMS
-// (stock exchange + airport + high density) far more than by this weight, and
-// represents named one-off landmarks (HSBC HQ, Bank of China Tower) rather
-// than a repeatable building class, so it's deliberately left uncapped.
-const COMMERCIAL_TIER_PROBABILITIES = [
-  { maxQuality: 0.29, weights: { L: 0.84, M: 0.15, H: 0.01, UH: 0.00 } },
-  { maxQuality: 0.44, weights: { L: 0.74, M: 0.24, H: 0.02, UH: 0.00 } },
-  { maxQuality: 0.59, weights: { L: 0.63, M: 0.32, H: 0.05, UH: 0.00 } },
-  { maxQuality: 0.74, weights: { L: 0.55, M: 0.35, H: 0.10, UH: 0.00 } },
-  { maxQuality: 0.84, weights: { L: 0.49, M: 0.36, H: 0.13, UH: 0.02 } },
-  { maxQuality: 0.90, weights: { L: 0.45, M: 0.37, H: 0.15, UH: 0.03 } },
-  { maxQuality: 0.96, weights: { L: 0.41, M: 0.36, H: 0.17, UH: 0.06 } },
-  { maxQuality: 1.00, weights: { L: 0.37, M: 0.35, H: 0.19, UH: 0.09 } },
-];
+// 商業區地級 (Norton 2026-12-22: 有UH地都唔起UH樓, then the grades themselves): every commercial lot
+// is L, M, H or UH land - the highest of UH / H / M whose checklist below it passes, else L - and
+// its land fixes the odds of what grows there. UH land is 商業(甲類) (high density) only, H land
+// 甲類 or 乙類; 丙類 (low density) land stops at M. The old quality bands, the CBD-core weighting,
+// the crowded-skyline rule and the one-UH-in-six-tiles spacing are all gone.
+const COMMERCIAL_LAND_TIER_ODDS = Object.freeze({
+  L: Object.freeze({ L: 1.00, M: 0.00, H: 0.00, UH: 0.00 }),
+  M: Object.freeze({ L: 0.50, M: 0.50, H: 0.00, UH: 0.00 }),
+  H: Object.freeze({ L: 0.00, M: 0.30, H: 0.70, UH: 0.00 }),
+  UH: Object.freeze({ L: 0.00, M: 0.00, H: 0.40, UH: 0.60 }),
+});
+const COMMERCIAL_TIERS = Object.freeze(['L', 'M', 'H', 'UH']);
+const COMMERCIAL_M_MINIMUMS = Object.freeze({
+  quality: 0.40,
+  landValue: 0.30,
+});
+// A standing commercial building whose tier its land no longer takes (an L shop on H land, an H
+// tower on M land) re-picks by its land's odds at this chance a month - about half within a year.
+const COMMERCIAL_LAND_REPICK_CHANCE_PER_MONTH = 0.05;
+// H and UH land grow no 1x1 lot (there is no H or UH art that small): a tile there that no 2x2
+// lot can ever cover, empty this many months, becomes a small park (as 空格綠化 does for estates).
+const COMMERCIAL_GAP_PARK_MONTHS = 6;
 const COMMERCIAL_H_MINIMUMS = Object.freeze({
   quality: 0.60,
   landValue: 0.50,
   environment: 0.40,
   economy: 0.52,
 });
+// quality 0.78 -> 0.75: Norton 2026-12-21 (將UH調到75%)
 const COMMERCIAL_UH_MINIMUMS = Object.freeze({
-  quality: 0.78,
+  quality: 0.75,
   landValue: 0.70,
   scenic: 0.35,
   environment: 0.55,
@@ -717,6 +724,39 @@ const TREE_FIRE_RISK_MATURE = 0.045;
 const SCENIC_VIEW_RADIUS = 6;
 const SCENIC_HAPPINESS_BONUS_MAX = 0.08;
 const SCENIC_LAND_VALUE_BONUS_MAX = 0.16;
+// The view a commercial lot's H/UH checklist reads (景觀) also counts what the city builds in
+// sight - Norton 2026-12-21: 城市景觀一直好差好難升上UH. The natural view (getScenicValue: the
+// sea within 6 tiles, or a hill) left an inland centre near 0, so UH's 0.35 was out of reach
+// whatever the player built. A park by its kind (small/promenade, large), 維多利亞公園 by how
+// many of its six parts are within reach, the tree canopy and the landmarks in sight add up to
+// CITY_VIEW_BUILT_MAX on top. Land value and happiness still read the natural view alone.
+const CITY_VIEW_PARK = Object.freeze({ 1: 0.10, 2: 0.18, 3: 0.30 });
+// 維多利亞公園 (park_flagship, six 4x4 parts): the first part within FLAGSHIP_PARK_RADIUS gives
+// CITY_VIEW_PARK[3], every further part more (Norton: 維多利亞公園疊加既景觀可以再上升多啲)
+const CITY_VIEW_FLAGSHIP_EXTRA_PART = 0.08;
+const CITY_VIEW_FLAGSHIP_PARTS_MAX = 6;
+const CITY_VIEW_CANOPY = 0.15;
+// Landmarks by their size and draw (Norton: 海洋公園，濕地公園，馬場 higher): view at the landmark,
+// fading out over its radius. The strongest counts in full, the next at half, the third at a quarter.
+const CITY_VIEW_LANDMARKS = Object.freeze({
+  ocean_park: Object.freeze({ view: 0.40, radius: 18 }),
+  wetland_park: Object.freeze({ view: 0.36, radius: 18 }),
+  racecourse: Object.freeze({ view: 0.36, radius: 18 }),
+  buddha_statue: Object.freeze({ view: 0.32, radius: 16 }),
+  yacht_club: Object.freeze({ view: 0.30, radius: 16 }),
+  walled_city_park: Object.freeze({ view: 0.28, radius: 14 }),
+  cultural_center: Object.freeze({ view: 0.28, radius: 14 }),
+  exhibition_center: Object.freeze({ view: 0.28, radius: 14 }),
+  indoor_coliseum: Object.freeze({ view: 0.24, radius: 14 }),
+  football_stadium: Object.freeze({ view: 0.24, radius: 14 }),
+  grand_temple: Object.freeze({ view: 0.24, radius: 14 }),
+  space_museum: Object.freeze({ view: 0.24, radius: 12 }),
+  murray_house: Object.freeze({ view: 0.22, radius: 12 }),
+  heritage_church: Object.freeze({ view: 0.20, radius: 10 }),
+  heritage_temple: Object.freeze({ view: 0.18, radius: 10 }),
+});
+const CITY_VIEW_LANDMARK_STACK = Object.freeze([1, 0.5, 0.25]);
+const CITY_VIEW_BUILT_MAX = 0.80;
 
 // Bare land: dirt patches scattered across large flat grass regions, and
 // derelict debris (dumped vehicles/containers) scattered across those dirt

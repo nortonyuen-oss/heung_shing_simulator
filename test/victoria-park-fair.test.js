@@ -6,10 +6,13 @@ const {
   getVictoriaParkLnyVenues,
   getVictoriaLnyFieldSize,
   layoutLunarNewYear,
+  LNY_DISPLAY_SCALE,
 } = require('../festival-venues.js');
 
 const EPSILON = 1e-7;
-// canopy heights at the 20 m tile's true vertical rate (Norton 2026-10-31: 檔口大小需要再調整)
+const K = LNY_DISPLAY_SCALE;
+// the booths in the fair's metres (Norton 2026-10-31: 檔口大小需要再調整); drawn at the street scale, so
+// their footprints and canopies come out K times these in true metres (Norton 2026-12-23)
 const EXPECTED_SPECS = {
   wet: { width: 4, depth: 5, maxHeightM: 3 },
   dry: { width: 3, depth: 1.5, maxHeightM: 2.6 },
@@ -35,11 +38,13 @@ const stallGeometry = (placements) => stalls(placements).map((p) => ({
   footprintM: p.footprintM, stallType: p.stallType, maxHeightM: p.maxHeightM,
 }));
 
+// in the fair's metres, as the slot is
 function bounds(stall) {
-  return { u0: stall.marketSlot.u - stall.footprintM.depth / 2,
-    u1: stall.marketSlot.u + stall.footprintM.depth / 2,
-    v0: stall.marketSlot.v - stall.footprintM.width / 2,
-    v1: stall.marketSlot.v + stall.footprintM.width / 2 };
+  const depth = stall.footprintM.depth / K, width = stall.footprintM.width / K;
+  return { u0: stall.marketSlot.u - depth / 2,
+    u1: stall.marketSlot.u + depth / 2,
+    v0: stall.marketSlot.v - width / 2,
+    v1: stall.marketSlot.v + width / 2 };
 }
 
 function overlaps(a, b) {
@@ -63,8 +68,8 @@ function verifyGeometry(parks, placements) {
     if (!p.stall) continue;
     const spec = EXPECTED_SPECS[p.stallType];
     assert.ok(spec, `${p.id}: known physical stall type`);
-    assert.deepEqual(p.footprintM, { width: spec.width, depth: spec.depth });
-    assert.equal(p.maxHeightM, spec.maxHeightM);
+    assert.deepEqual(p.footprintM, { width: spec.width * K, depth: spec.depth * K });
+    assert.equal(p.maxHeightM, spec.maxHeightM * K);
     assert.equal(p.anchorMode, 'ground-center');
     const field = VICTORIA_LNY_MODULES[park.textureKey].fields[p.marketSlot.field];
     assert.ok(field, `${p.id}: valid pitch`);

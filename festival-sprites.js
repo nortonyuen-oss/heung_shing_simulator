@@ -602,7 +602,7 @@ function updateFestivals(scene, time) {
         const hasVenue = trial.length > 0 || id === 'lnyFireworks' || (id === 'lunarNewYear' && trialContext.lionVenueAvailable === true);
         if (prior && !hasVenue) return;
         const economy = typeof getCityEconomyIndex === 'function' ? getCityEconomyIndex() : 50;
-        const income = getFestivalIncome(id, trial.filter((p) => p.stall && p.sold).length, economy);
+        const income = getFestivalIncome(id, countFestivalLetStalls(trial), economy);
         const entry = settleFestivalMonth(id, city.year, { hasVenue, income });
         if (entry && typeof onFestivalSettled === 'function') onFestivalSettled(id, entry);
       });

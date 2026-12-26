@@ -95,6 +95,10 @@ function setupToolMenu() {
     if (isPainting && dragStartTile && selectedTool === 'undersea-tunnel' && activeScene) {
       placeUnderseaTunnel(activeScene, dragStartTile, lastKnownTile ?? dragStartTile);
     }
+    // 機場區: the rectangle dragged out marks the airport, or grows it (a click only says how: airport-estate.js)
+    if (isPainting && dragStartTile && selectedTool === 'airfield-estate' && activeScene && typeof commitAirportEstateDrag === 'function') {
+      commitAirportEstateDrag(activeScene, dragStartTile, lastKnownTile ?? dragStartTile);
+    }
     // 避風塘 水域: a drag adds (or with Shift cuts) a rectangle; a click without a drag does nothing.
     if (isPainting && dragStartTile && activeScene && typeof isTyphoonShelterBasinDrag === 'function' && isTyphoonShelterBasinDrag()) {
       const endTile = lastKnownTile ?? dragStartTile;
@@ -390,6 +394,9 @@ function setupToolMenu() {
     updateToolCategoryState(menu, selectedTool);
     updateHouseToolUi();
     closeToolPopups();
+    // 機場區: what the airport is to have is said first, then its land dragged (airport-estate.js 機場規劃)
+    if (selectedTool === 'airfield-estate' && typeof openAirportEstatePlanDialog === 'function'
+      && !(typeof airportEstateDialogQuiet !== 'undefined' && airportEstateDialogQuiet)) openAirportEstatePlanDialog();
 
     // When switching away from inspect: clear the highlight and hide the tooltip.
     // When switching TO inspect: nothing to do — hover will show them naturally.
@@ -874,8 +881,8 @@ function openZoneDensityMenu(toolKey, triggerButton) {
   const science = zoneType === 'ind' && getSelectedIndustrialType() === 'science';
   const letter   = zoneType === 'res' ? getHousingZoneLetter(housingType) : zoneType === 'com' ? 'C' : science ? 'S' : 'I';
   const colorKey = zoneType === 'res' ? getHousingZoneColorKey(housingType) : science ? 'sci' : zoneType;
-  // 公屋／居屋 zone at medium density at least (tools.js getHousingZoneDensity)
-  const minDensity = housingType === 'private' ? 1 : 2;
+  // 公屋／居屋 are not zoned by group: always 甲類 (tools.js getHousingZoneDensity)
+  const unclassedHousing = housingType === 'public' || housingType === 'hos';
   const baseCost = zoneType === 'res' ? 50 : zoneType === 'com' ? 60 : 50;
   const currentDensity = zoneType === 'res' && typeof getHousingZoneDensity === 'function'
     ? getHousingZoneDensity(selectedZoneDensity.res ?? 1, housingType)
@@ -886,7 +893,14 @@ function openZoneDensityMenu(toolKey, triggerButton) {
   densityMenu.dataset.currentZone = zoneType;
   densityMenu.innerHTML = '';
 
-  ZONE_DENSITY_OPTIONS.forEach((opt) => {
+  if (unclassedHousing) {
+    const note = document.createElement('div');
+    note.className = 'popup-section-label';
+    note.textContent = t('zone.housingMinDensityTip');
+    densityMenu.append(note);
+  }
+
+  (unclassedHousing ? [] : ZONE_DENSITY_OPTIONS).forEach((opt) => {
     const btn = document.createElement('button');
     btn.className = 'popup-button';
     btn.type = 'button';
@@ -896,9 +910,6 @@ function openZoneDensityMenu(toolKey, triggerButton) {
     if (opt.density > maxDensity) {
       btn.disabled = true;
       btn.title = t('district.heightCapTip');
-    } else if (opt.density < minDensity && maxDensity >= minDensity) {
-      btn.disabled = true;
-      btn.title = t('zone.housingMinDensityTip');
     }
 
     const block = document.createElement('span');
@@ -907,7 +918,7 @@ function openZoneDensityMenu(toolKey, triggerButton) {
 
     const label = document.createElement('span');
     label.className = 'popup-label';
-    label.textContent = t(opt.labelKey);
+    label.textContent = getDensityLabel(opt.density, zoneType);
 
     const cost = document.createElement('span');
     cost.className = 'popup-cost';
@@ -1024,7 +1035,7 @@ function updateZoneDensityBadges() {
       const cost = typeof getDistrictZoningCost === 'function' ? getDistrictZoningCost(baseCost) : Math.round(baseCost);
       const zone = type === 'res' && housingType !== 'private' ? t(`zone.housing.${housingType}`)
         : science ? t('zone.industry.science') : getZoneLabel(type);
-      const densityName = getDensityLabel(density);
+      const densityName = getDensityLabel(density, type);
       const title = t('tool.zone', { zone, density: densityName, cost });
       btn.title = title;
       btn.setAttribute('aria-label', t('tool.zoneAria', { zone, density: densityName }));
@@ -1257,6 +1268,21 @@ function toCamelToolKey(buildingType) {
 }
 
 const RETIRED_AIRPORT_TOOLS = new Set(['airport', 'airport-terminal', 'airport-runway']);
+// 機場區 (Norton 2026-12-21: 「收埋，只留沙盒」): the airport lays its own paving and parts, so the airfield's tiles
+// and the parts pack's buildings are tools of the sandbox only
+const SANDBOX_AIRPORT_TOOLS = new Set(['airfield-runway', 'airfield-taxiway', 'airfield-apron', 'airport-tower-small', 'airport-tower-large',
+  'airport-radar', 'airport-light-mast', 'airport-fire-station', 'airport-fuel-farm', 'airport-car-park', 'airport-terminal-small',
+  'airport-terminal-medium']);
+
+// Whether an airport tool is off the menus now: the old airport's always, the sandbox's outside the sandbox, the
+// 機場區 until the council passes the Rose Garden (airfield.js isAirfieldUnlocked).
+function isAirportToolHiddenNow(tool) {
+  if (RETIRED_AIRPORT_TOOLS.has(tool)) return true;
+  const sandbox = typeof city !== 'undefined' && !!city.sandbox;
+  if (SANDBOX_AIRPORT_TOOLS.has(tool)) return !sandbox;
+  if (tool === 'airfield-estate') return !(typeof isAirfieldUnlocked === 'function' && isAirfieldUnlocked());
+  return false;
+}
 
 function updateLandmarkToolUi() {
   if (typeof getSpecialBuildingUnlockState !== 'function') return;
@@ -1266,8 +1292,8 @@ function updateLandmarkToolUi() {
     const state = getSpecialBuildingUnlockState(buildingType);
     const rule = SPECIAL_BUILDING_UNLOCKS[buildingType];
     row.hidden = Boolean(rule?.hideUntilApproved && !state.unlocked);
-    // the old one-building airport and its add-ons: the planned airport (機場規劃區) has taken their place
-    if (RETIRED_AIRPORT_TOOLS.has(tool)) row.hidden = true;
+    // the old one-building airport and its add-ons: the 機場區 has taken their place; its parts, the sandbox's
+    if (isAirportToolHiddenNow(tool)) row.hidden = true;
     row.classList.toggle('is-locked', !state.unlocked);
     row.title = state.unlocked ? '' : describeSpecialBuildingLockReason(state);
   });

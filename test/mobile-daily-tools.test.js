@@ -61,7 +61,7 @@ function snapshot(c) { return JSON.stringify([c.city, c.mapData, c.zoneMap, c.zo
 test('C2 adds exactly six tools; quotes and option changes never write to the city', () => {
   const c = setup();
   assert.equal(vm.runInContext('TOUCH_DAILY_TOOLS.length', c), 6);
-  assert.equal(vm.runInContext('new Set(TOUCH_SUPPORTED_TOOLS).size', c), 75, 'with the nine 機場配套 (AIRPORT_PART_TYPES), the 機場跑道 (airport_runway), the 機場客運大樓 (airport-routes.js), the 社區中心 (welfare.js), the 郵輪碼頭 (cruise-terminal.js), the 城寨園區 (walled-city.js), the 濕地公園, the 沙田馬場 (racecourse.js) and the 輕鐵 track and station');
+  assert.equal(vm.runInContext('new Set(TOUCH_SUPPORTED_TOOLS).size', c), 76, 'with the nine 機場配套 (AIRPORT_PART_TYPES), the 機場跑道 (airport_runway), the 機場客運大樓 (airport-routes.js), the 社區中心 (welfare.js), the 郵輪碼頭 (cruise-terminal.js), the 城寨園區 (walled-city.js), the 濕地公園, the 沙田馬場 (racecourse.js), the 輕鐵 track and station and the 機場區 (airport-estate.js)');
   const before = snapshot(c);
   for (const tool of ['power-line', 'tree', 'dezone', 'park', 'sports-ground', 'district-sign']) {
     const s = session(c, tool, { row: 5, col: 5 }, { row: 6, col: 6 }); s.cancel();

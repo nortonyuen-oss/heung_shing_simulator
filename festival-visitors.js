@@ -1,15 +1,19 @@
 // 行花市: people browsing the 年宵 flower markets (Norton 2026-10-31: 花市現在沒有市民，應該要加返啲人
 // 行花市). They stand in the aisles between the stalls - wherever the stalls of one market leave room -
-// at the 20 m tile's true size: the street-food market's people (street-food-assets.js), drawn with its
-// sprite helper (street-food-sprites.js drawStreetFoodSprite). Nothing is stored or saved: each market's
+// as the street-food market's people (street-food-assets.js), drawn with its sprite helper
+// (street-food-sprites.js drawStreetFoodSprite), at its street scale as the stalls are at theirs
+// (Norton 2026-12-23: festival-venues.js LNY_DISPLAY_SCALE). Nothing is stored or saved: each market's
 // crowd is a seeded pick of its free aisle points, shuffled every few game minutes, so a reload or a
 // rotated map shows the same people. No visitors while the stalls are going up (bare tents).
 
 const FESTIVAL_VISITOR_UPDATE_MS = 600;
-const FESTIVAL_VISITOR_GRID_M = 1.5;        // candidate spots, across the market's ground
-const FESTIVAL_VISITOR_STALL_CLEAR_M = 0.5; // beyond a stall's own half-diagonal
-const FESTIVAL_VISITOR_AISLE_REACH_M = 4;   // no further than this from a stall: the aisles, not the open field
-const FESTIVAL_VISITOR_EDGE_M = 1;          // beyond the outermost stalls' centres, no further: the market, not the lawn
+// the spacing below in the fair's metres, as true metres (the stalls' footprints are true metres)
+const FESTIVAL_VISITOR_SCALE = typeof STREET_FOOD_DISPLAY_SCALE !== 'undefined' ? STREET_FOOD_DISPLAY_SCALE
+  : require('./street-food-market.js').STREET_FOOD_DISPLAY_SCALE;
+const FESTIVAL_VISITOR_GRID_M = 1.5 * FESTIVAL_VISITOR_SCALE;        // candidate spots, across the market's ground
+const FESTIVAL_VISITOR_STALL_CLEAR_M = 0.5 * FESTIVAL_VISITOR_SCALE; // beyond a stall's own half-diagonal
+const FESTIVAL_VISITOR_AISLE_REACH_M = 4 * FESTIVAL_VISITOR_SCALE;   // no further than this from a stall: the aisles, not the open field
+const FESTIVAL_VISITOR_EDGE_M = 1 * FESTIVAL_VISITOR_SCALE;          // beyond the outermost stalls' centres, no further: the market, not the lawn
 const FESTIVAL_VISITOR_SHARE = 0.35;        // of the free spots
 const FESTIVAL_VISITOR_PER_STALL = 1.3;     // a market's cap, by its stalls
 const FESTIVAL_VISITOR_MAX = 320;           // all markets together

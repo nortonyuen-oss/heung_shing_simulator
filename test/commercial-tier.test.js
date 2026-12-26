@@ -49,9 +49,11 @@ test('every renamed commercial model is catalogued with its grade', () => {
     };
   })()`, context);
 
-  // 27: the 中銀 garden cut (commercial/9x9, grown at 5x5) is the 5x5 art with its garden ring cut off
-  assert.equal(result.files.length, 27);
-  assert.deepEqual({ ...result.tiers }, { L: 7, M: 9, H: 8, UH: 3 });
+  // 27: the 中銀 garden cut (commercial/9x9, grown at 5x5) is the 5x5 art with its garden ring cut off;
+  // +23 Grade A offices (scripts/source-art/gradeAOffices): 19 H and 4 UH;
+  // +15 彌敦道 buildings (scripts/source-art/nathanRoad): 3 L, 6 M and 6 H
+  assert.equal(result.files.length, 65);
+  assert.deepEqual({ ...result.tiers }, { L: 10, M: 15, H: 33, UH: 7 });
   result.files.forEach((fileName) => {
     const set = Object.values(vm.runInContext('COMMERCIAL_BUILDING_MODEL_SETS', context))
       .find((config) => config.fallbackSourceFiles.includes(fileName));
@@ -83,12 +85,78 @@ test('commercial quality combines land, scenery, environment, economy and cataly
   })`, context);
 
   assert.equal(factors.landValue, 0.8);
-  assert.equal(factors.scenic, 0.4);
+  // the natural view 0.4, plus a large park (0.18) and the canopy 0.8 x 0.15 (CITY_VIEW_*)
+  assert.ok(Math.abs(factors.scenic - 0.70) < 1e-9);
   assert.equal(factors.pollution, 0.1);
   assert.ok(Math.abs(factors.environment - 0.9) < 1e-9);
   assert.equal(factors.stockExchange, 1);
   assert.equal(factors.airport, 1);
-  assert.ok(Math.abs(factors.quality - 0.78) < 1e-9);
+  assert.ok(Math.abs(factors.quality - 0.81) < 1e-9);
+});
+
+// Norton 2026-12-21: 城市景觀一直好差好難升上UH - an inland centre's view was the land alone; then
+// 維多利亞公園疊加既景觀可以再上升多啲, and the big landmarks (海洋公園, 濕地公園, 馬場) higher.
+test('a commercial lot\'s view counts the parks, trees and landmarks the city builds in sight', () => {
+  const view = (overrides, landmarks = [], flagshipParks = []) => {
+    const context = makeGrowthContext(overrides);
+    return vm.runInContext(`getCommercialSiteFactors(0, 0, 1, {
+      landValueMap: [[0.8]], pollutionSources: [], economy: 0.6, stockExchanges: [], airports: [],
+      viewLandmarks: ${JSON.stringify(landmarks)}, viewFlagshipParks: ${JSON.stringify(flagshipParks)},
+      tileFactors: new Map(),
+    }).scenic`, context);
+  };
+  const inland = { getScenicValue: () => 0, getTreeInfluenceValue: () => 0, serviceMap: new Map() };
+  const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} vs ${expected}`);
+  const parkAt = (level) => ({ ...inland, serviceMap: new Map([['0:0', { park: level }]]) });
+  close(view(inland), 0);
+  close(view(parkAt(1)), 0.10);
+  close(view(parkAt(2)), 0.18);
+  close(view(parkAt(3)), 0.30);
+  close(view({ ...inland, getTreeInfluenceValue: () => 1 }), 0.15);
+  // 維多利亞公園: every part within 16 tiles adds 0.08 after the first; six parts at most
+  const part = (row) => ({ row, col: 0 });
+  close(view(parkAt(3), [], [part(2)]), 0.30);
+  close(view(parkAt(3), [], [part(2), part(6), part(10)]), 0.46);
+  close(view(parkAt(3), [], [part(2), part(6), part(10), part(14), part(2), part(6), part(10)]), 0.70);
+  close(view(parkAt(3), [], [part(2), part(17)]), 0.30);
+  // landmarks by their size, fading over their radius; the strongest in full, then a half, a quarter
+  close(view(inland, [{ row: 0, col: 0, type: 'ocean_park' }]), 0.40);
+  close(view(inland, [{ row: 0, col: 0, type: 'heritage_temple' }]), 0.18);
+  close(view(inland, [{ row: 19, col: 0, type: 'ocean_park' }]), 0);
+  close(view(inland, [{ row: 0, col: 9.5, type: 'ocean_park' }]), 0.20);
+  close(view(inland, [
+    { row: 0, col: 0, type: 'heritage_temple' }, { row: 0, col: 0, type: 'wetland_park' },
+    { row: 0, col: 0, type: 'racecourse' }, { row: 0, col: 0, type: 'ocean_park' },
+  ]), 0.40 + 0.36 * 0.5 + 0.36 * 0.25);
+  close(view(inland, [{ row: 0, col: 0, type: 'airport' }]), 0);
+  // all of it together stops at 0.80 over the natural view
+  close(view({ ...parkAt(3), getTreeInfluenceValue: () => 1 }, [{ row: 0, col: 0, type: 'ocean_park' }],
+    [part(1), part(2), part(3)]), 0.80);
+  // the tile Norton showed: 24% by the land alone, a large park nearby - past UH's 0.35 now
+  const shown = view({ getScenicValue: () => 0.24, getTreeInfluenceValue: () => 0, serviceMap: new Map([['0:0', { park: 2 }]]) });
+  close(shown, 0.42);
+  const minimums = vm.runInContext('COMMERCIAL_UH_MINIMUMS', makeGrowthContext());
+  assert.ok(shown >= minimums.scenic);
+});
+
+test('UH towers need quality 0.75 (Norton 2026-12-21: 將UH調到75%), and the help says so', () => {
+  const minimums = vm.runInContext('COMMERCIAL_UH_MINIMUMS', makeGrowthContext());
+  assert.equal(minimums.quality, 0.75);
+  assert.match(source('i18n.js'), /Grade UH: Commercial \(Group A\) only; quality ≥0\.75,/);
+  assert.match(source('i18n.js'), /UH 級：只限商業（甲類）；質素 ≥0\.75、/);
+  assert.match(source('zh-tw-text.js'), /UH 級：只限商業（甲類）；品質 ≥0\.75、/);
+});
+
+test('the built view feeds only the commercial checklist: land value and happiness keep the natural view', () => {
+  const overlay = source('overlay-controls.js');
+  const simulation = source('simulation.js');
+  assert.doesNotMatch(overlay, /getBuiltCityViewValue/);
+  assert.doesNotMatch(simulation, /getBuiltCityViewValue/);
+  const growth = source('sim-growth.js');
+  const residential = growth.slice(growth.indexOf('function getResidentialTileFactors('), growth.indexOf('function getResidentialSiteFactors('));
+  assert.doesNotMatch(residential, /getBuiltCityViewValue/);
+  assert.match(growth, /viewLandmarks: getCityViewLandmarkLocations\(\)/);
+  assert.match(growth, /viewFlagshipParks: getCityViewFlagshipParkLocations\(\)/);
 });
 
 test('stock exchange and airport provide presence plus proximity bonuses', () => {
@@ -102,6 +170,35 @@ test('stock exchange and airport provide presence plus proximity bonuses', () =>
   assert.equal(factors.absent, 0);
   assert.equal(factors.nearby, 1);
   assert.equal(factors.distant, 0.6);
+});
+
+// Norton 2026-12-22: 有UH地都唔起UH樓 - the panel said UH ✓ while growth had more gates it never
+// showed. Now each site has one land grade, and the help and the panel give that grade's odds.
+test('the help and the tile panel give the commercial land grade and its odds', () => {
+  const i18n = source('i18n.js');
+  const growth = makeGrowthContext();
+  const h = vm.runInContext('COMMERCIAL_H_MINIMUMS', growth);
+  const m = vm.runInContext('COMMERCIAL_M_MINIMUMS', growth);
+  // the help's H line matches the code's H checklist (it said 0.56 while the code read 0.60)
+  assert.match(i18n, new RegExp(`Grade H: Commercial \\(Group A or B\\); quality ≥${h.quality.toFixed(2)}, land ≥${h.landValue.toFixed(2)}, environment ≥${h.environment.toFixed(2)}, economy ≥${h.economy.toFixed(2)} → M 30%, H 70%`));
+  assert.match(i18n, new RegExp(`H 級：商業（甲類）或（乙類）；質素 ≥${h.quality.toFixed(2)}、地價 ≥${h.landValue.toFixed(2)}、環境 ≥${h.environment.toFixed(2)}、經濟 ≥${h.economy.toFixed(2)} → M 30%、H 70%`));
+  assert.match(i18n, new RegExp(`M 級：質素 ≥${m.quality.toFixed(2)}、地價 ≥${m.landValue.toFixed(2)} → L 50%、M 50%`));
+  assert.match(i18n, /UH 級：只限商業（甲類）；[^\n]*→ H 40%、UH 60%/);
+  assert.match(i18n, /UHランク：商業（甲類）のみ。[^\n]*→ H 40%・UH 60%/);
+  assert.match(source('zh-tw-text.js'), /H 級：商業（甲類）或（乙類）；品質 ≥0\.60、/);
+  // the old 60%-and-spacing round is gone from the help, the panel and the code
+  assert.doesNotMatch(i18n, /≥0\.56|6 格內只起一幢|uhNeedsBigLot|uhNearbyTower|uhChance/);
+  assert.doesNotMatch(source('zh-tw-text.js'), /≥0\.56|6 格內只蓋一棟|六成機會起 UH/);
+  const panel = source('inspect-panel.js');
+  assert.doesNotMatch(panel, /hasNearbyCommercialUhTower|COMMERCIAL_UH_MIN_LOT/);
+  ['inspect.landGrade', 'inspect.landGradeOdds', 'inspect.landGradeOddsEmpty', 'inspect.landGradeCapLow',
+    'inspect.landGradeCapMedium', 'inspect.landGradeSmallLot', 'inspect.landGradeGapPark'].forEach((key) => {
+    assert.equal(i18n.split(`'${key}':`).length - 1, 3, key);
+    assert.match(panel, new RegExp(`'${key.replace('.', '\\.')}'`));
+  });
+  assert.match(panel, /getCommercialLandTier\(factors, density\)/);
+  assert.match(panel, /getCommercialTierWeights\(factors, density, getSelectableCommercialModels\(footprintCols, footprintRows\)\)/);
+  assert.match(panel, /COMMERCIAL_LAND_TIER_ODDS\[grade\]/);
 });
 
 test('UH requires high density, a stock exchange and an airport', () => {
@@ -132,7 +229,9 @@ test('UH requires high density, a stock exchange and an airport', () => {
   assert.ok(weights.high.UH > 0);
   assert.equal(weights.noExchange.UH, 0);
   assert.equal(weights.noAirport.UH, 0);
-  [weights.low, weights.medium, weights.high].forEach((entry) => assert.ok(entry.H > 0));
+  // 商業(丙類) (low density) land stops at M; 乙類 and 甲類 take H
+  assert.equal(weights.low.H, 0);
+  [weights.medium, weights.high].forEach((entry) => assert.ok(entry.H > 0));
 });
 
 test('an UH-only footprint is unavailable before all UH conditions pass', () => {
@@ -270,4 +369,11 @@ test('deleted or resized commercial assets fall back to same-footprint models', 
       assert.equal(context.record.footprintRows, 2);
     }
   }
+});
+
+test('the inspector names 維多利亞公園 in reach rather than "no park nearby"', () => {
+  const panel = source('inspect-panel.js');
+  assert.match(panel, /svc\?\.park >= 3 \? t\('inspect\.flagshipParkNearby'\)/);
+  const i18n = source('i18n.js');
+  assert.equal((i18n.match(/'inspect\.flagshipParkNearby':/g) || []).length, 3);
 });

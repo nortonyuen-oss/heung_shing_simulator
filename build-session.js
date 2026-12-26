@@ -2,7 +2,7 @@
 // No pointer event is a transaction, and a consumed id can never be submitted twice.
 function isTouchRangeDraft(draft) {
   return !!draft && (['road', 'power-line', 'tree', 'dezone', 'metro-track', 'tram-track', 'light-rail-track', 'undersea-tunnel',
-    'typhoon-shelter', 'terrain', 'promenade'].includes(draft.tool)
+    'typhoon-shelter', 'terrain', 'promenade', 'airfield-estate'].includes(draft.tool)
     || draft.tool.startsWith('zone-') || (draft.tool === 'bulldoze' && draft.options.range));
 }
 

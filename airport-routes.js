@@ -215,16 +215,6 @@ function getAirportMaxDailyNow() {
   return Math.max(old, field?.maxDaily || 0, estate);
 }
 
-// What the airport flies now, for the council's 二跑 / 三跑 marks: the day's flights (every route's) and the
-// day's passengers (the month's over its days).
-function getAirportGrowthNow() {
-  const state = getAirportState();
-  return {
-    dailyFlights: Math.round(Number(state.dailyFlights) || 0),
-    dailyPassengers: Math.round((Number(state.passengers) || 0) / AIRPORT_TUNING.daysPerMonth),
-  };
-}
-
 // The player's own airfield (airfield-traffic.js) when it has a runway and a gate, else null.
 function getAirfieldAirportNow() {
   return typeof getAirfieldAirport === 'function' ? getAirfieldAirport() : null;
@@ -338,9 +328,12 @@ function whyNotAirfieldPartTerminal(row, col, type, kindAt, artTurn = 0) {
     return airportUiT('airport.terminal.needsAirport', '機場客運大樓要起喺機場隔籬：先起機場。');
   }
   let touches = false;
+  // (its apron side is +row; its art turned once, -col (the 機場區 on the 'row' axis); twice, -row; three times, +col)
+  const turn = (((Math.round(Number(artTurn)) || 0) % 4) + 4) % 4;
   for (let i = 0; i < size; i++) {
-    // (its apron side is +row, or -row on a lot turned round)
-    const kind = (Number(artTurn) || 0) % 4 === 2 ? kindAt(row - 1, col + size - 1 - i) : kindAt(row + size, col + i);
+    const kind = turn === 1 ? kindAt(row + i, col - 1)
+      : turn === 2 ? kindAt(row - 1, col + i)
+        : turn === 3 ? kindAt(row + i, col + size) : kindAt(row + size, col + i);
     if (kind === 'A' || kind === 'T') touches = true;
   }
   if (!touches) return airportUiT('airport.partTerminal.apronSide', '客運大樓自帶停機坪嗰一邊要貼住停機坪或者滑行道格（飛機由嗰邊出入）。');

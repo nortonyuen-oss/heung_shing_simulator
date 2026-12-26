@@ -1,6 +1,6 @@
-# 香城模擬器 (Heung Shing Simulator) v6.5.0 — 【衝上雲霄II】
+# 香城模擬器 (Heung Shing Simulator) v6.8.1 — 【衝上雲霄 III】
 
-香城模擬器 (Heung Shing Simulator) v6.5.0 — 【衝上雲霄II】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
+香城模擬器 (Heung Shing Simulator) v6.8.1 — 【衝上雲霄 III】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
 
 Website and downloads: https://nortonyuen-oss.github.io/heung_shing_simulator/
 
@@ -10,9 +10,45 @@ post or reply. Website messages are tracked with the `website-feedback` issue la
 
 ![The Heung Shing skyline at night, zoomed out: dense lights, the airport and the harbour](docs/assets/gameplay/nightSkyline.webp)
 
-## New in v6.5.0 — 【衝上雲霄II】 / 【Triumph in the Skies II】
+## New in v6.8.1 — 【衝上雲霄 III】 / 【Triumph in the Skies III】
+
+Metro trains are bought by design, from a list with a picture of each, as for the light rail: twelve designs from 1979 to 2022 - the M-Train, the Yellow-head (East Rail), the refurbished M-Train, the Tung Chung line train, a new 3D Airport Express, the SP1900, the K-Train, the Disneyland Resort line train, the C-Train, the S-Train, the R-Train and the Q-Train - each with its own price, capacity and upkeep. Each train keeps its own design, so a line can run several, and a saved city's trains keep the design their line had.
+
+## New in v6.8.0 — 【衝上雲霄 III】 / 【Triumph in the Skies III】
+
+The airport is planned first and then grows by itself. The airport zone tool opens a planning window: pick 1 to 3 runways and the number of terminals, then drag the land - a new airport, or new land beside one, with a runway on either long side or longer runways at either end. Buildings, roads and power lines on that land are resumed with compensation and the sea is reclaimed; large terminals go in where the land allows, the runways lengthen up to 36 tiles when the terminals need it, and the airport builds a phase a month. Airports in older saves carry over as they stand.
+
+## New in v6.7.2 — 【市區重建】 / 【Urban Renewal】
+
+Taxis heading north-east or north-west, and the Odyssey, are drawn as big as the rest of the traffic again: the release art packaging had shrunk six vehicle pictures by up to a fifth, their night head and tail lamps left hanging off the body. Vehicle pictures now keep their full size in every direction.
+
+## New in v6.7.1 — 【市區重建】 / 【Urban Renewal】
+
+The Night Bloom Weekends market and the Lunar New Year fair stand at the street's scale: carts, hawkers, tables, string lights, fair booths and the people browsing them are the size of the people, lamps and traffic lights beside them (about 1.63 times larger), the gaps scaled too, so a lot holds fewer, bigger stalls; the fair's income stays about the same. The city can invest in stocks once its treasury passes $500,000 (was $10,000,000), and shares already held can always be sold.
+
+## New in v6.7.0 — 【市區重建】 / 【Urban Renewal】
+
+Commercial land grades: each site gets one grade - L, M, H or UH, the highest whose thresholds it passes - and builds by that grade's odds: grade L builds L 100%; grade M L and M half each; grade H M 30%, H 70%; grade UH H 40%, UH 60%. The "too many towers nearby" rule and the one-UH-within-6-tiles rule are gone. UH land grows UH towers at last: a new lot on grade H or UH land rolls its tier first and then its size, so a UH roll builds on 3x3 or more. UH towers level up and down where they stand and are never merged away; when land rises to grade UH, its H towers can turn UH. Group C land stops at grade M, grade H needs Group B or A, grade UH Group A only. A building that no longer fits its land's grade re-picks by the land's odds at 5% a month. Grade H and UH land grows no 1x1 shops: new lots pack against the road and their neighbours, old shops merge over time, and a stuck tile left empty 6 months becomes a free small park.
+
+Densities take Hong Kong's planning names: residential and commercial land is Group A (high), Group B (medium) or Group C (low density); industrial is unchanged. Public and HOS housing no longer take a density - always Group A, or the district's height limit where lower; estates zoned before keep theirs. The tile inspector shows the land grade, this lot's building odds and why a grade is capped; the help's Grade A office quality threshold is corrected to 0.60.
+
+## New in v6.6.2 — 【光輝歲月】 / 【Glorious Years】
+
+The old tong lau of the commercial zones are hung with neon signs, after photos of Nathan Road in the 1980s: from above the shop fronts up to the third floor, sticking out over the street or flat on the wall, the corner blocks the busiest, and past a back corner over the road behind, so a block shows them whichever way the map is turned. There are 18 signs - a pawnshop, a goldsmith, a Chinese restaurant, a guesthouse, karaoke, a nightclub, a cha chaan teng, a mahjong school and more - each block's own, seeded by its lot. They light with the street lamps; the shops' signs go dark between 11 pm and 1:30 am, while the hotels, guesthouses, karaoke, nightclub, sauna and mahjong school burn till dawn.
+
+Commercial UH towers need quality 0.75 now (was 0.78), and a commercial lot's scenery counts its city view as well as sea and hill views: parks nearby (more for each part of Victoria Park in reach), the trees around it, and the landmarks in sight, graded by how much of a sight each is - Ocean Park, the wetland park and the racecourse the most. The inspector says when Victoria Park is near.
+
+6.6.1 makes the airport a zone. Drag it out like a housing estate and it lays itself out: runways along its long side, one runway for a 12x12 zone, two at 20 tiles deep, three at 32. Runways run up to 36 tiles long; past 12, every 4 tiles more add a small terminal to each level and one more flight a day on each route, up to 24. Drag again from the airport to grow it, deeper for another runway or longer for more terminals, and nothing already built moves. The council no longer votes on the North and Third Runways: once a level is built and the treasury can pay, the next one starts by itself, and the Third Runway can still overrun. A zone drawn the other way turns the whole plan a quarter, terminals and jet bridges with it; phones and tablets can drag it out too. The tile tools for runway, taxiway and apron and the airport parts are in sandbox mode only now, and airports in saved cities stay where they are and become airport zones.
+
+6.6.2 gives the new and old buildings one look. The later Grade A offices and Nathan Road blocks take the first buildings' shadows, warm light, small detail and wear - rain streaks and grime run down from every sill on the old walk-ups, a warmer light on the offices - by a finish on their art, none of it redrawn. The flyover has aged to match: grey weathered concrete, water stains along the deck edge, joints and patched repairs, tar patches and worn paint on its road, grime at the piers' feet and its shade on the ground below; the suspension bridge stays clean. Neon signs too tall or too long for a walk-up's wall hang smaller, so every one of the 18 now shows, none hides much of another, and no one board fills a street.
+
+## New in v6.5.2 — 【衝上雲霄II】 / 【Triumph in the Skies II】
 
 The old airport carries straight on: a saved city's airport becomes the planned airport's first level where it stands (the South Runway, Terminal 1 and its parts, built in full and free), with its routes, draw, running costs and medals as before; the North and Third Runways follow through the council. The one-building airport is no longer built. A modular airport, SimCity 2000 style: lay runway, taxiway and apron tile by tile and they join up straight, crossing and in a T; terminals, control towers, radar, a light mast, a fire station, a fuel farm and a car park, drawn for all four views. The planned airport: mark a 12x12 site and it builds in phases like a housing estate, laid out after Chek Lap Kok. The South Runway first, up to 10 flights a day on each route; the council passes the North Runway for 14 and the Third Runway for 18. The second and third runways each wait on the airport's daily flights and passengers, the population and the commercial buildings; the airport panel ticks each one off. The Third Runway overruns 7 times in 10 without the ICAC, 3 in 10 with it: the treasury pays, the city forum has its say and the city is laughed at. The airport at night: runway edge, centre, threshold and approach strobe lights, taxiway lights, red beacons on the towers, and terminal glass lit a steady cool white. Planes land, taxi, park at the jet bridges and take off on the runways you lay; several gates on one apron taxi at once, one plane a runway, following in line, never head on, departures first come first served. Metro track: no ground or elevated track over a tile with tunnel under it, and only tunnel while the underground view is on; a new 地底模式 (underground mode) tick box, on by default.
+
+6.5.1 adds 23 Grade A office towers to commercial zones: twelve 2x2, six 3x3 and five 4x4, four of them in the top grade, with glass curtain walls, spires, podiums and podium gardens, on grey paving. Two are 3x4 towers on 4x4 lots, the long side at the back, drawn mirrored when the map is turned 90 or 270 degrees so they keep facing the right way. Buildings in saved cities stay as they are; the new towers come up as commercial zones grow and rebuild. In the browser version, the airport's terminal and other buildings turn with the map again; they kept their old view after a map turn, so planes parked on the terminal's roof.
+
+6.5.2 adds 15 Nathan Road buildings to commercial zones: eight 1x1, six 2x2 and one 3x3 - tong lau with a cha chaan teng, a pawnshop, a goldsmith, a Chinese restaurant, a guesthouse and a karaoke, a cinema, a department store, a hotel, and towers on a shopping podium. At night they show their own painted night views - neon signs, lit restaurant and hotel windows and shop fronts - and late at night the upper floors go dark while the street-level shops stay lit. Buildings in saved cities stay as they are; the new ones come up as commercial zones grow and rebuild.
 
 ## New in v6.4.12 — 【上車】 / 【All Aboard】
 

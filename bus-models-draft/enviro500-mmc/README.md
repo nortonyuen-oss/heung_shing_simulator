@@ -76,3 +76,13 @@ Norton 嘅要求：「車頭有曲面設計，且往內微微傾斜成流線型�
 - 車頭：中間白板加新巴 logo，兩邊橙色燈座各三粒圓燈，深綠色泵把，左邊停喺前門前面。
 - 車尾兩邊：11 m 之後白板、加高咗嘅冷氣格柵，底部綠色斜三角加白斜線，唔蓋住尾轆。
 - 出圖：`build_e5.py out/nwfb --livery nwfb`，再 `render_sprites.py --livery nwfb` 出 `nwfbEnviro500Mmc*.png`。
+
+## 城巴塗裝（`--livery ctb5`）
+
+街上嘅城巴背景車（`bus_ctb_e500`），取代 ALX500；ALX500 淨係留返做公司車款「城巴三叉戟」。
+
+- 黃色車身（跟 6300 相片調過，偏橘黃），車頂白；藍色裙腳到 0.47 m，紅帶到 0.74 m，上下各一條白線，
+  之後黃色到 1.27 m 下層黑窗帶。高度係將 6300 相片平板化之後量出嚟。
+- 上下層窗各一條黑帶；右邊冇九巴斜窗。
+- 城巴 logo：兩邊紅帶上面、擋風玻璃下面、車尾窗下面。
+- 出圖：`build_e5.py out/ctb5 --livery ctb5`，再 `render_sprites.py --livery ctb5` 出 `ctbEnviro500Mmc*.png`。

@@ -156,6 +156,13 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
     se: { headL: [16.35, 4.45], headR: [16.35, 4.45], tailL: [-12.41, -16.07, 0], tailR: [-21.03, -11.76], deckUpL: [13.55, -8.89, 0], deckUpR: [-13.92, -22.62, 0], deckLoL: [13.55, -1.58, 0], deckLoR: [-13.92, -15.32, 0] },
     sw: { headL: [-16.35, 4.45], headR: [-16.35, 4.45], tailL: [21.03, -11.76], tailR: [12.41, -16.07, 0], deckUpL: [-13.55, -8.89, 0], deckUpR: [13.92, -22.62, 0], deckLoL: [-13.55, -1.58, 0], deckLoR: [13.92, -15.32, 0] },
   },
+  // 城巴 ADL Enviro500 MMC: projected from the model (bus-models-draft/enviro500-mmc/out/ctb5)
+  bus_ctb_e500: {
+    ne: { headL: [16.35, -12.28, 0], headR: [16.35, -12.28], tailL: [-21.03, 0.28], tailR: [-12.41, 4.59], deckUpL: [13.55, -22.81, 0], deckUpR: [-13.92, -9.08, 0], deckLoL: [13.55, -15.5, 0], deckLoR: [-13.92, -1.77, 0] },
+    nw: { headL: [-16.35, -12.28], headR: [-16.35, -12.28, 0], tailL: [12.41, 4.59], tailR: [21.03, 0.28], deckUpL: [-13.55, -22.81, 0], deckUpR: [13.92, -9.08, 0], deckLoL: [-13.55, -15.5, 0], deckLoR: [13.92, -1.77, 0] },
+    se: { headL: [16.35, 4.45], headR: [16.35, 4.45], tailL: [-12.41, -16.07, 0], tailR: [-21.03, -11.76], deckUpL: [13.55, -8.89, 0], deckUpR: [-13.92, -22.62, 0], deckLoL: [13.55, -1.58, 0], deckLoR: [-13.92, -15.32, 0] },
+    sw: { headL: [-16.35, 4.45], headR: [-16.35, 4.45], tailL: [21.03, -11.76], tailR: [12.41, -16.07, 0], deckUpL: [-13.55, -8.89, 0], deckUpR: [13.92, -22.62, 0], deckLoL: [-13.55, -1.58, 0], deckLoR: [13.92, -15.32, 0] },
+  },
   // 城巴 Trident ALX500: projected from the model (bus-models-draft/dennis-trident-alx500/out/sprites)
   bus_citybus: {
     ne: { headL: [13.94, -13.17, 0], headR: [17.57, -11.36], tailL: [-21.3, 0.92], tailR: [-13.22, 4.97], deckUpL: [12.95, -22.8, 0], deckUpR: [-14.46, -9.09, 0], deckLoL: [12.95, -15.49, 0], deckLoR: [-14.46, -1.78, 0] },
@@ -745,8 +752,14 @@ const TRAFFIC_MODEL_REGISTRY = Object.freeze([
   }),
   createTrafficModel({
     // 城巴 Dennis Trident, Alexander ALX500, 12 m (bus-models-draft/dennis-trident-alx500), in place of the hand art
+    // (the company's 城巴三叉戟 alone now: the street's Citybus is the Enviro500, below; Norton: 取代ALX500做街上城巴)
     id: 'bus_citybus', category: 'bus', folder: 'bus', baseName: 'ctbTridentAlx500',
-    scale: 0.18816, weight: 4, speedFactor: 1, headwayFactor: 1.38, lengthTiles: 0.75, originY: 0.82,
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.38, lengthTiles: 0.75, originY: 0.82,
+  }),
+  createTrafficModel({
+    // 城巴 ADL Enviro500 MMC, 12 m (bus-models-draft/enviro500-mmc, --livery ctb5): the street's Citybus
+    id: 'bus_ctb_e500', category: 'bus', folder: 'bus', baseName: 'ctbEnviro500Mmc',
+    scale: 0.18816, weight: 4, speedFactor: 1, headwayFactor: 1.4, lengthTiles: 0.76, originY: 0.82,
   }),
   // the rest of the company's designs (skew-bus.py): 10 m two-axle buses drawn 0.63 tiles long, set a
   // little lower on their sprite (originY) so their footprint sits on the lane as the 12 m ones do

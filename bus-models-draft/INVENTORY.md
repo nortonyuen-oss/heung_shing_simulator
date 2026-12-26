@@ -15,10 +15,11 @@
 | `cmb_aircon_white` | 中巴空調巴士（白），DA16 | cmbDennisCondorDaWhite | dennis-condor-da（`--livery white`） | 11.3 m，三軸 | 75 | 1.0 | $270 |
 | `triaxle_double_decker` | 新巴禿鷹 | nwfbDennisCondorDa | dennis-condor-da（`--livery nwfb`） | 11.3 m，三軸 | 75 | 0.95 | $230 |
 | `ctb_olympian_double_decker` | 城巴奧林比安 | ctbLeylandOlympian | leyland-olympian-ctb | 11.9 m，三軸 | 80 | 1.0 | $250 |
-| `express_single_deck` | 城巴三叉戟（Trident ALX500），亦係街上背景車 | ctbTridentAlx500 | dennis-trident-alx500 | 12 m，三軸 | 85 | 1.0 | $290 |
+| `express_single_deck` | 城巴三叉戟（Trident ALX500） | ctbTridentAlx500 | dennis-trident-alx500 | 12 m，三軸 | 85 | 1.0 | $290 |
 | `kmb_cream_red_double_decker` | 九巴紅白雙層巴士（熱狗） | kmbLeylandOlympian | leyland-olympian-ctb（`--livery kmb`） | 11 m，三軸 | 80 | 0.95 | $250 |
 | `standard_double_decker` | 九巴雙層巴士（Enviro500 MMC，城市脈搏），亦係街上背景車 | kmbEnviro500Mmc | enviro500-mmc | 12 m，三軸 | 70 | 1.0 | $280 |
 | `nwfb_modern_double_decker` | 新巴新款雙層巴士（Enviro500 MMC，光榮告別新巴） | nwfbEnviro500Mmc | enviro500-mmc（`--livery nwfb`） | 12 m，三軸 | 85 | 1.05 | $320 |
+| （街上背景車，冇車款） | 城巴 Enviro500 MMC（`bus_ctb_e500`），取代 ALX500 做街上城巴 | ctbEnviro500Mmc | enviro500-mmc（`--livery ctb5`） | 12 m，三軸 | | | |
 
 ## 手繪
 
@@ -62,6 +63,7 @@ Norton（2026-12-26）：「所有呢啲巴士模型留下原比例的模型，�
 | `dms-fleetline/out/dms_cmb.glb` | 9.64 × 3.31 × 4.43 |
 | `enviro500-mmc/out/e5_e5.glb` | 12.22 × 3.06 × 4.41 |
 | `enviro500-mmc/out/nwfb/e5_nwfb.glb` | 12.22 × 3.06 × 4.41 |
+| `enviro500-mmc/out/ctb5/e5_ctb5.glb` | 12.22 × 3.06 × 4.41 |
 | `guy-arab-lx/out/lx_cmb.glb` | 9.37 × 3.15 × 4.41 |
 | `leyland-olympian-ctb/out/ol_ctb.glb` | 12.22 × 3.01 × 4.43 |
 | `leyland-olympian-ctb/out/kmb/ol_kmb.glb` | 11.30 × 3.01 × 4.43 |

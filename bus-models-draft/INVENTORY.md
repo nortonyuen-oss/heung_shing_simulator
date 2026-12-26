@@ -45,3 +45,25 @@
 手繪巴士嘅闊度係長度嘅 0.25–0.30。所以每個 `render_sprites.py` 出圖時都會
 將模型長度乘 0.90、闊度乘 1.25（`LENGTH_K`, `WIDTH_K`）。
 12 m 車出圖之後係 184 × 50 px（長 × 闊），手繪九巴係 182 × 53 px。
+
+## 原比例模型（留低畀日後 3D 化遊戲用）
+
+Norton（2026-12-26）：「所有呢啲巴士模型留下原比例的模型，方便日後轉 3D 化遊戲不用重做」。
+
+- 每個模型資料夾 `out/` 入面嘅 `.blend` 同 `.glb` 都係真車尺寸，單位係米，冇乘 `LENGTH_K`、`WIDTH_K`。
+- 加長、加闊只係喺 `render_sprites.py` 出 2D 圖嗰陣先做（`pivot.scale`），而且唔會儲返落個檔。**唔好喺 `render_sprites.py` 加儲存檔案。**
+- 量度（2026-12-26，連倒後鏡同保險槓）：
+
+| 檔案 | 長 × 闊 × 高（m） |
+|---|---|
+| `dennis-condor-da/out/da_cmb.glb`（`white/`、`nwfb/` 一樣） | 11.61 × 3.01 × 4.39 |
+| `dennis-trident-alx500/out/alx_ctb.glb` | 12.30 × 3.01 × 4.42 |
+| `dms-fleetline/out/dms_cmb.glb` | 9.64 × 3.31 × 4.43 |
+| `enviro500-mmc/out/e5_e5.glb` | 12.22 × 3.06 × 4.41 |
+| `guy-arab-lx/out/lx_cmb.glb` | 9.37 × 3.15 × 4.41 |
+| `leyland-olympian-ctb/out/ol_ctb.glb` | 12.22 × 3.01 × 4.43 |
+| `leyland-olympian-ctb/out/kmb/ol_kmb.glb` | 11.30 × 3.01 × 4.43 |
+| `metrobus/out/metrobus.glb` | 9.74 × 3.28 × 4.39 |
+
+- 闊度計埋兩邊倒後鏡，所以大過車身（2.5 至 2.55 m）。
+- 要重新出圖，就用嗰個資料夾嘅 `build_*.py` 起返個模型，再用 `render_sprites.py` 出圖。

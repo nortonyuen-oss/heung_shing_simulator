@@ -84,7 +84,7 @@ for ob in keep.all_objects:
         ob.parent = pivot
 # drawn as the game's hand-drawn buses are: a little shorter and much wider than the real bus
 # (theirs are 0.25-0.30 as wide as long, a real 12 m bus 0.21; Norton, 2026-12-26)
-LENGTH_K, WIDTH_K = 0.90, 1.25
+LENGTH_K, WIDTH_K = 0.90, 1.25   # for the 2D sprites only: never saved; the .blend and .glb stay true to scale (INVENTORY.md)
 pivot.scale = (LENGTH_K, WIDTH_K, Z_STRETCH)
 
 # camera: from the south-east, looking down at 30 degrees

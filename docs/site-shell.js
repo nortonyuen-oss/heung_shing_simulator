@@ -27,7 +27,7 @@
   const NAV = [
     { key: 'shell.home', tab: 'shell.tabs.home', href: onHome ? '#top' : 'index.html', icon: '⌂', section: 'top', pages: ['home'] },
     { key: 'shell.campaign', tab: 'shell.tabs.campaign', href: home('#campaign'), icon: '⚓', section: 'campaign' },
-    { key: 'shell.features', tab: 'shell.tabs.features', href: home('#features'), icon: '★', section: 'features', pages: ['gallery'] },
+    { key: 'shell.features', tab: 'shell.tabs.features', href: home('#features'), icon: '★', section: 'features', pages: ['gallery', 'buses'] },
     { key: 'shell.downloads', tab: 'shell.tabs.downloads', href: home('#downloads'), icon: '⬇', section: 'downloads' },
     // 遊戲攻略: the 新手教學 (tutorial.html) and the 進階遊玩手冊 (guide.html) under it
     { key: 'shell.guide', tab: 'shell.tabs.guide', href: 'tutorial.html', icon: '✎', pages: ['tutorial', 'guide'],
@@ -35,7 +35,7 @@
     { key: 'shell.community', tab: 'shell.tabs.community', href: home('#community'), icon: '✉', section: 'community', pages: ['news', 'feedback', 'member', 'ads'],
       children: [['news', 'nav.news'], ['feedback', 'nav.feedback'], ['member', 'nav.member'], ['ads', 'nav.ads']] },
   ];
-  const MORE = [['changelog', 'shell.releases'], ['gallery', 'shell.gallery'], ['copyright', 'nav.copyright']];
+  const MORE = [['changelog', 'shell.releases'], ['gallery', 'shell.gallery'], ['buses', 'shell.buses'], ['copyright', 'nav.copyright']];
 
   const element = (tag, attributes = {}, children = []) => {
     const node = document.createElement(tag);

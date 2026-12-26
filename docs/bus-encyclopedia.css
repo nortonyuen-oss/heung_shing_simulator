@@ -1,0 +1,65 @@
+/* 巴士大典 (buses.html, bus-encyclopedia.js): the 3D stage and the chosen bus beside it, the companies' buses below. */
+.busdex-show { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.busdex-viewer { min-width: 0; }
+.busdex-stage { position: relative; aspect-ratio: 16 / 10; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  border: 4px solid var(--hs-ink); box-shadow: 0 0 0 3px var(--hs-gold), 0 8px 18px rgba(0,0,0,.35);
+  background: radial-gradient(ellipse 58% 26% at 50% 74%, rgba(246,215,122,.2), transparent 72%),
+    linear-gradient(180deg, #4a3522 0%, #2a1c12 55%, #3b2a1b 100%);
+  transition: background .4s; }
+.busdex-stage.is-night { background: radial-gradient(ellipse 58% 26% at 50% 74%, rgba(120,150,220,.18), transparent 72%),
+    linear-gradient(180deg, #0d1426 0%, #111a30 55%, #1a2236 100%); }
+.busdex-stage.is-dragging { cursor: grabbing; }
+.busdex-stage:focus-visible { outline: 3px solid var(--hs-gold-3); outline-offset: 3px; }
+.busdex-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.busdex-poster { position: absolute; left: 50%; top: 50%; width: auto; height: auto; max-width: min(64%, 420px); max-height: 74%;
+  transform: translate(-50%, -50%); transition: opacity .35s; pointer-events: none; }
+.busdex-poster[hidden] { display: none; }
+.busdex-stage.is-live .busdex-poster { opacity: 0; }
+.busdex-status { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); max-width: 92%; margin: 0; padding: 3px 12px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 13px/1.5 var(--hs-body); color: var(--hs-ink);
+  background: var(--hs-gold-2); border: 2px solid var(--hs-ink); }
+.busdex-status[hidden] { display: none; }
+.busdex-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
+.busdex-controls[hidden] { display: none; }
+.busdex-controls button, .busdex-liveries button { min-height: 32px; padding: 4px 12px; cursor: pointer; font: 700 13px var(--hs-body);
+  color: var(--hs-gold-2); background: var(--hs-maroon-2); border: 1px solid var(--hs-gold); }
+.busdex-controls button:hover, .busdex-liveries button:hover { filter: brightness(1.18); }
+.busdex-controls button[aria-pressed="true"], .busdex-liveries button[aria-pressed="true"] { color: var(--hs-ink); background: var(--hs-gold-2); border-color: var(--hs-ink); }
+.busdex-hint { margin: 6px 0 0; text-align: center; font-size: 12.5px; color: var(--hs-text-soft); }
+.busdex-hint[hidden] { display: none; }
+
+.busdex-info { min-width: 0; }
+.busdex-operator { display: inline-block; padding: 1px 10px; font: 700 12px var(--hs-body); letter-spacing: 2px; color: var(--hs-gold-2);
+  background: var(--hs-maroon); border: 1px solid var(--hs-gold); border-radius: 3px; }
+.busdex-info h2 { margin: 6px 0 8px; font: 900 clamp(21px, 2.2vw, 27px)/1.3 var(--hs-display); color: var(--hs-maroon); }
+.busdex-liveries { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; }
+.busdex-liveries > span { font-size: 13px; font-weight: 700; color: var(--hs-text-soft); margin-right: 2px; }
+.busdex-desc { margin: 0 0 12px; font-size: 15px; line-height: 1.7; }
+.busdex-specs { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0; margin: 0; border: 2px solid var(--hs-ink); background: #fffaf0; font-size: 14px; }
+.busdex-specs dt, .busdex-specs dd { margin: 0; padding: 6px 10px; border-bottom: 1px solid rgba(160,118,30,.35); }
+.busdex-specs dt { font-weight: 700; color: var(--hs-text-soft); background: rgba(230,211,163,.45); white-space: nowrap; }
+.busdex-specs dt:last-of-type, .busdex-specs dd:last-of-type { border-bottom: 0; }
+
+.busdex-scale { margin: 18px 0 4px; font-size: 13px; color: var(--hs-text-soft); }
+.busdex-group { margin-top: 18px; }
+.busdex-group-title { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; padding-bottom: 4px; border-bottom: 2px solid var(--hs-gold);
+  font: 900 20px var(--hs-display); letter-spacing: 2px; color: var(--hs-maroon); }
+.busdex-group-title small { font: 700 12px var(--hs-body); letter-spacing: 0; color: #8a6a3a; }
+.busdex-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; }
+.busdex-card { position: relative; display: grid; align-content: start; gap: 2px; padding: 8px 8px 10px; cursor: pointer; text-align: left;
+  color: var(--hs-text); background: #fffaf0; border: 3px solid var(--hs-ink); font: inherit; transition: transform .12s; }
+.busdex-card:hover { transform: translateY(-2px); }
+.busdex-card.is-on { background: linear-gradient(180deg, #fff6d6, var(--hs-paper-2)); outline: 3px solid var(--hs-maroon); outline-offset: 0; }
+.busdex-card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; margin-bottom: 4px; }
+.busdex-card b { font: 900 14.5px/1.35 var(--hs-display); color: var(--hs-maroon); }
+.busdex-card span { font-size: 12px; color: var(--hs-text-soft); }
+.busdex-badge { position: absolute; top: 6px; right: 6px; padding: 0 6px; font: 700 11px/1.6 var(--hs-body); font-style: normal;
+  color: var(--hs-ink); background: var(--hs-gold-2); border: 1px solid var(--hs-ink); }
+
+@media (max-width: 999px) { .busdex-show { grid-template-columns: 1fr; } }
+@media (max-width: 560px) {
+  .busdex-stage { aspect-ratio: 4 / 3; }
+  .busdex-cards { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .busdex-controls button { padding: 4px 9px; }
+}
+@media (prefers-reduced-motion: reduce) { .busdex-card, .busdex-poster, .busdex-stage { transition: none; } }

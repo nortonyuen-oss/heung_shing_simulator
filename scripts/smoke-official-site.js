@@ -92,8 +92,24 @@ let browser, server;
   assert.match(await page.locator('.hs-release.is-latest .v').textContent(), new RegExp(`^v${version.replace(/\./g, '\\.')}$`));
   assert.ok(await page.locator('.hs-group').count() >= 6, 'one group per major version');
   assert.equal(await page.locator('.hs-group[open]').count(), 1, 'only the newest group starts open');
+  // 巴士大典: every bus listed, the chosen one turnable in 3D (or, without WebGL, its picture and a note)
+  await page.goto(`http://127.0.0.1:${server.address().port}/buses.html#cmb_classic_double_decker`);
+  const busCount = await page.evaluate(() => SITE_BUSES.length);
+  await page.waitForFunction(count => document.querySelectorAll('.busdex-card').length === count, busCount);
+  await page.waitForFunction(() => document.querySelector('.busdex-stage.is-live')
+    || /3D/.test(document.querySelector('[data-busdex-status]').textContent), null, { timeout: 60000 });
+  assert.equal(await page.locator('.busdex-card.is-on').getAttribute('data-bus'), 'cmb_classic_double_decker', 'the link picks its bus');
+  assert.equal(await page.locator('.busdex-liveries button').count(), 2, 'a design in two liveries offers both');
+  await page.locator('.busdex-card[data-bus="airport_express"]').click();
+  await page.waitForFunction(() => location.hash === '#airport_express');
+  assert.equal(await page.locator('.busdex-liveries').count(), 0);
+  assert.ok(await page.locator('[data-busdex-poster]').isVisible(), 'a bus with no model shows its picture');
+  await page.evaluate(() => setSiteLanguage('en'));
+  assert.equal(await page.locator('.busdex-group-title').first().evaluate(node => node.firstChild.textContent), 'KMB');
+  assert.equal(await page.locator('.busdex-info h2').textContent(), 'Long Win Volvo Olympian');
+  await page.evaluate(() => setSiteLanguage('zh-HK'));
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const file of ['index.html', 'changelog.html', 'gallery.html', 'tutorial.html', 'guide.html', 'news.html']) {
+  for (const file of ['index.html', 'changelog.html', 'gallery.html', 'buses.html', 'tutorial.html', 'guide.html', 'news.html']) {
     await page.goto(`http://127.0.0.1:${server.address().port}/${file}`);
     await page.waitForSelector('.hs-bottom-nav');
     assert.ok(await page.locator('.hs-bottom-nav').isVisible(), `${file}: the phone has the bottom bar`);
@@ -118,6 +134,6 @@ let browser, server;
   await page.reload();
   await page.waitForFunction('document.querySelector("[data-web-play-total]").textContent === "現在利用できません"');
   assert.equal(playPosts, 0, 'viewing the website cannot add play sessions');
-  console.log('Official website: four languages, published links, the 1999 shell, chart, lightbox, release history, phone layout, cached counts and unavailable fallback passed.');
+  console.log('Official website: four languages, published links, the 1999 shell, chart, lightbox, release history, 巴士大典, phone layout, cached counts and unavailable fallback passed.');
   await browser.close(); await new Promise(resolve => server.close(resolve));
 })().catch(async error => { console.error(error); await browser?.close(); server?.close(); process.exitCode = 1; });

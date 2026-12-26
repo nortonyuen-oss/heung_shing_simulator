@@ -1111,6 +1111,8 @@ def lettering(coll, skin):
 
         def put(i, j):
             t, h = a[0] + (a[1] - a[0]) * i / nu, z[0] + (z[1] - z[0]) * j / nv
+            if face == 'top':
+                return S.X(t), h, S.roof_z(h) + off
             if face in ('near', 'off'):
                 side = 1 if face == 'near' else -1; return S.X(t), side * (S.side_half_width(h) + off), h
             x, out = (S.shape(RX, t, h)[0], -1) if face == 'rear' else (S.shape(FX, t, h)[0], 1)

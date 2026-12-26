@@ -216,7 +216,7 @@ const SITE_BUSES = [
      0,
      -0.03
     ],
-    "bytes": 1581464
+    "bytes": 1640940
    }
   ],
   "capacity": 85,

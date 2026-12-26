@@ -146,7 +146,7 @@ LIVERIES = {
     'greykmb': dict(body=(0.36, 0.36, 0.36), off='kmb'),
     'kmbred': dict(
         body=(0.72, 0.020, 0.015), off='kmb', seat=(0.055, 0.045, 0.040), grab=(0.55, 0.55, 0.55), colours=dict(silver=(0.42, 0.43, 0.44), white=(0.80, 0.80, 0.79)),
-        regions=[('silver', 'off', KMB_BAND, {}), ('silver', 'off', KMB_STRIPE, {}), ('white', 'top', [(1.15, -0.93), (11.05, -0.93), (11.05, 0.93), (1.15, 0.93)], {}), ('body', 'top', S.box(1.660, 2.922, -0.882, -0.078), {}),
+        regions=[('silver', 'off', KMB_BAND, {}), ('silver', 'off', KMB_STRIPE, {}), ('white', 'top', [(1.15, -0.93), (11.05, -0.93), (11.05, 0.93), (1.15, 0.93)], {}),
                  ('body', 'rear', S.box(-1.2, 1.2, S.REAR_DOME, 4.60), dict(over=('Black glazing',), d=(11.0, FAR)))]),
     'kmbgold': dict(
         body=(0.46, 0.335, 0.205), off='plain', seat=(0.30, 0.020, 0.060), grab=(0.70, 0.52, 0.04), louvre=(0.02, 0.02, 0.02), colours=dict(brown=(0.150, 0.092, 0.048)),

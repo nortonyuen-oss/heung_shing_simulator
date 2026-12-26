@@ -118,6 +118,18 @@ def heartbeat(k, ink=WHITE):
     return s.ink(ink)
 
 
+def roof_heartbeat(k, ink):
+    """the roof's 城市脈搏, read from the offside: the line from the back with Heartbeat of the City over it, the skyline turned about, up to
+    九巴's letters at the front; 7.93 by 1.06, its line 0.20 up. Set out as on the 1/110 model's roof"""
+    s = Sheet(7.93, 1.06, k); base = 0.86; w = 0.024      # metres; the skyline's steps: how far along, how far up
+    sky = [(0.0, 0.0), (4.14, 0.0), (4.14, 0.13), (4.26, 0.13), (4.26, 0.07), (4.38, 0.07), (4.38, 0.13), (4.52, 0.13), (4.52, 0.05), (4.72, 0.05), (4.72, 0.11), (4.90, 0.11), (4.90, 0.0), (5.00, 0.0), (5.03, -0.02),
+           (5.05, 0.72), (5.16, 0.76), (5.26, 0.80), (5.36, 0.76), (5.45, 0.72), (5.47, 0.0), (5.65, 0.0), (5.68, 0.68), (5.75, 0.78), (5.82, 0.78), (5.90, 0.68), (5.93, -0.10), (6.02, -0.10), (6.02, 0.06), (6.18, 0.06), (6.18, 0.34), (6.30, 0.42), (6.33, 0.55), (6.52, 0.55), (6.57, -0.04),
+           (6.72, -0.04), (6.80, 0.08), (7.02, 0.08), (7.02, 0.15), (7.16, 0.15), (7.16, 0.03), (7.32, 0.03), (7.32, 0.11), (7.50, 0.11), (7.50, 0.0), (7.93, 0.0)]
+    s.d.line([s.at((x, base - y)) for x, y in sky], fill=255, width=int(w * s.q), joint='curve')
+    s.text('Heartbeat of the City', SANS, 0.22, 0.50, 3.03, 0.80, 5); s.spaced('城市脈搏', C.ZH, 2.94, 0.90, 4.08, 1.05, 0.18, 5)
+    return s.ink(ink)
+
+
 def first_bus(k, farewell=True):
     """新巴's mark over 光榮告別新巴 · Farewell to NWFB, set out as on 5839's side: 16.95 by 4.38 (or 3.20 without the line under it)"""
     size = (16.95, 4.38 if farewell else 3.24); at = lambda x, y: ((x - 55) / 100, (y - 672) / 100)
@@ -165,7 +177,7 @@ def blind(w, h, b, ink, at=(0.10, 0.76)):
 
 
 def pieces(livery):
-    """(name, picture, face, its two ends as read, (foot, head), how far off the skin, lit, fixed). Ends: d on the sides, y at the ends"""
+    """(name, picture, face, its two ends as read, (foot, head), how far off the skin, lit, fixed). Ends: d on the sides, y at the ends; on top d, and y for the height"""
     b = BUSES[livery]; out = []; px = lambda a, z, k: (max(8, int(abs(a[1] - a[0]) * k)), max(8, int(abs(z[1] - z[0]) * k)))
     put = lambda name, im, face, a, z, off=0.003, lit=False, fixed=False: out.append((name, im, face, a, z, off, lit, fixed))
     def fit(name, im, face, a, z0, **o):
@@ -181,6 +193,7 @@ def pieces(livery):
     if livery == 'kmbred':
         im = kmb(320, WHITE); put('kmb_near', im, 'near', (0.725, 1.590), (2.625, 2.960)); put('kmb_off', im, 'off', (1.360, 0.630), (2.605, 2.905)); put('kmb_front', im, 'front', (-0.205, 0.165), (0.700, 0.842)); put('kmb_rear', im, 'rear', (0.310, -0.330), (0.795, 1.045))
         put('kmb_band', kmb(700, RED), 'off', (5.860, 4.340), (0.262, 0.875)); fit('heartbeat', heartbeat(420), 'near', (4.250, 9.130), 2.492)
+        put('roof_line', roof_heartbeat(200, RED), 'top', (11.050, 3.120), (-0.180, 0.880), 0.005); put('roof_kmb', kmb(400, RED), 'top', (3.120, 1.480), (0.020, 0.676), 0.005)
     elif livery == 'kmbgold':
         im = kmb_whole(320, RED, (28, 24, 20)); put('kmb_off', im, 'off', (6.200, 4.650), (2.470, 3.100)); put('kmb_near', im, 'near', (5.300, 6.850), (2.470, 3.100)); put('kmb_rear', im, 'rear', (0.780, 0.000), (0.790, 1.110)); put('kmb_front', kmb_whole(320, RED), 'front', (-0.225, 0.165), (0.712, 0.838))
         put('kmb_window', kmb_whole(320, RED), 'off', (2.270, 1.850), (1.320, 1.445), -0.007 + 0.006)

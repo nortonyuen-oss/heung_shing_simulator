@@ -1,0 +1,76 @@
+{
+ "nearside": {
+  "file": "lines_nearside.png",
+  "w": 1300,
+  "h": 540,
+  "width_m": 13.0,
+  "height_m": 5.4,
+  "center": [
+   0.0,
+   0,
+   2.2
+  ]
+ },
+ "offside": {
+  "file": "lines_offside.png",
+  "w": 1300,
+  "h": 540,
+  "width_m": 13.0,
+  "height_m": 5.4,
+  "center": [
+   0.0,
+   0,
+   2.2
+  ]
+ },
+ "nearside_kmb": {
+  "file": "lines_nearside_kmb.png",
+  "w": 1300,
+  "h": 540,
+  "width_m": 13.0,
+  "height_m": 5.4,
+  "center": [
+   0.0,
+   0,
+   2.2
+  ]
+ },
+ "offside_kmb": {
+  "file": "lines_offside_kmb.png",
+  "w": 1300,
+  "h": 540,
+  "width_m": 13.0,
+  "height_m": 5.4,
+  "center": [
+   0.0,
+   0,
+   2.2
+  ]
+ },
+ "front": {
+  "file": "lines_front.png",
+  "w": 355,
+  "h": 540,
+  "width_m": 3.55,
+  "height_m": 5.4,
+  "center": [
+   0,
+   0,
+   2.2
+  ]
+ },
+ "rear": {
+  "file": "lines_rear.png",
+  "w": 355,
+  "h": 540,
+  "width_m": 3.55,
+  "height_m": 5.4,
+  "center": [
+   0,
+   0,
+   2.2
+  ]
+ },
+ "px_per_m": 100,
+ "margin_m": 0.5
+}

@@ -18,6 +18,7 @@ import sys
 
 import bpy  # first: bmesh and mathutils come with it
 import bmesh
+from mathutils.bvhtree import BVHTree
 from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -94,7 +95,7 @@ def materials():
         'wheelwell': material('Wheel well', (0.03, 0.03, 0.03), rough=0.8),
         'tyre': material('Tyre', (0.016, 0.016, 0.016), rough=0.85),
         'rim': material('Rim', LV['rim'], rough=0.35, coat=0.3) if 'rim' in LV else material('Rim', (0.62, 0.63, 0.65), rough=0.3, metal=1.0),
-        'hub': material('Wheel dish', tuple(c * 0.7 for c in LV['rim']), rough=0.45) if 'rim' in LV else material('Wheel dish', (0.30, 0.31, 0.32), rough=0.45, metal=0.3),
+        'hub': material('Wheel dish', LV.get('hub', tuple(c * 0.7 for c in LV['rim'])), rough=0.45) if 'rim' in LV else material('Wheel dish', (0.30, 0.31, 0.32), rough=0.45, metal=0.3),
         'door_frame': material('Door frame', LV['body'], rough=0.3, coat=0.6) if LIVERY == 'grey' else material('Door frame', LV['door'], rough=0.3, coat=0.6) if 'door' in LV else material('Door frame', (0.72, 0.73, 0.75), rough=0.35, metal=0.8),
         'head': material('Headlamp', (0.9, 0.9, 0.85), rough=0.1, emit=(1.0, 0.95, 0.82), emit_strength=1.5),
         'amber': material('Indicator', (0.85, 0.22, 0.02), rough=0.2, emit=(1.0, 0.25, 0.02), emit_strength=0.25),
@@ -107,6 +108,7 @@ def materials():
         'line': material('Black line', (0.012, 0.012, 0.014), rough=0.5),
         'seam': material('Panel joint', (0.01, 0.01, 0.012), rough=0.7) if LIVERY == 'grey' else material('Panel joint', (0.05, 0.03, 0.02), rough=0.7, alpha=0.32),     # painted over: a shade, no black line
         'bead': material('Mouldings', LV.get('bead', LV['body']), rough=0.3, coat=0.6),
+        'hub_cap': material('Hub cover', LV.get('hub', LV.get('rim', (0.62, 0.63, 0.65))), rough=0.4),
         'door_foot': material('Door foot', LV.get('door_foot', (0.36, 0.36, 0.36)), rough=0.35),
         'surround': material('Screen surround', LV.get('surround', LV['body']), rough=0.3, coat=0.6),
         'grille_paint': material('Grille paint', LV.get('grille', LV['body']), rough=0.3, coat=0.6),
@@ -612,7 +614,7 @@ def make_wheel(M, coll, stage, deep=False):
         q = f - 0.018
         parts.append(lathe('Rim', lip + [(0.262, f - 0.036), (0.252, f - 0.066), (0.244, f - 0.074)], use('rim'), coll))
         parts.append(lathe('Disc', [(0.246, f - 0.074), (0.222, f - 0.066), (0.198, f - 0.040), (0.180, f - 0.022), (0.172, f - 0.018), (0.122, f - 0.018), (0.116, f - 0.022)], use('hub'), coll))
-        parts.append(lathe('Hub', [(0.118, f - 0.024), (0.112, f + 0.012), (0.104, f + 0.020), (0.072, f + 0.022), (0.068, f + 0.034), (0.060, f + 0.040), (0.0, f + 0.041)], use('rim'), coll, 48))
+        parts.append(lathe('Hub', [(0.118, f - 0.024), (0.112, f + 0.012), (0.104, f + 0.020), (0.072, f + 0.022), (0.068, f + 0.034), (0.060, f + 0.040), (0.0, f + 0.041)], use('hub_cap'), coll, 48))
     parts.append(lathe('Back', [(0.300, -f), (0.0, -f)], use('wheelwell'), coll))
     for i in range(8):      # hand holes, lying in the disc's slope
         a = 2 * math.pi * (i + 0.5) / 8; r = 0.2125
@@ -809,7 +811,7 @@ def details(M, coll, stage):
     for side in (1, -1):
         P.append(box_part('Side lamp', (i['w'], 0.026, i['h']), (S.X(i['d']), side * HW, i['z']), use('alu'), coll, 0.010))
         P.append(box_part('Side lamp', (i['w'] - 0.030, 0.034, i['h'] - 0.030), (S.X(i['d']), side * HW, i['z']), use('chassis'), coll, 0.010))
-        P.append(box_part('Side lamp', (i['w'] - 0.060, 0.046, i['h'] - 0.060), (S.X(i['d']), side * HW, i['z']), use('amber'), coll, 0.010))
+        P.append(box_part('Side lamp', (i['w'] - 0.060, 0.046, i['h'] - 0.060), (S.X(i['d']), side * HW, i['z']), use('side_lamp'), coll, 0.010))
     # the arches' turned lips
     for ax in S.AXLES:
         for side in (1, -1):
@@ -833,7 +835,7 @@ def details(M, coll, stage):
             at = max(d0, 0.40)
             for a, b in sorted(gaps) + [(d1, d1)]:
                 if min(a, d1) - at > 0.03:
-                    P.append(strap('Moulding', [seen(side, d, z) for d in (at, min(a, d1))], [(0, side, 0)] * 2, w, 0.005, use('bead'), coll))
+                    P.append(strap('Moulding', [seen(side, d, z) for d in (at, min(a, d1))], [(0, side, 0)] * 2, w, 0.005, use('bead' if z > 0.55 else 'paint'), coll))
                 at = max(at, b)
     return P
 
@@ -918,9 +920,14 @@ def front(M, coll, stage):
     whole(S.Z_LIP, 0.014); whole(S.Z_DASH, 0.011); whole(S.Z_BUMPER, 0.013)      # and round the corners to the sides' panels
     for z in S.FRONT_BEADS:      # the mouldings that run on from the sides
         for a, b in ((-HW + 0.004, HW - 0.004),) if not S.DEST_RIM[2] < z < S.DEST_RIM[3] else ((-HW + 0.004, S.DEST_RIM[0] - 0.01), (S.DEST_RIM[1] + 0.01, HW - 0.004)):
-            pts = across(z, a, b); add(strap('Front moulding', [(FX, *p) for p in pts], [(1, 0, 0)] * len(pts), 0.028, 0.005, use('bead'), coll))
+            pts = across(z, a, b); add(strap('Front moulding', [(FX, *p) for p in pts], [(1, 0, 0)] * len(pts), 0.030, 0.005, use('bead'), coll))
         for sg in (-1, 1):
-            pts = [(x, sg * HW, z) for x in steps_of(FX - 0.002, S.X(S.unshape(0.42, z)), 24)]; add(strap('Front moulding', pts, [(0, sg, 0)] * len(pts), 0.028, 0.005, use('bead'), coll))
+            pts = [(x, sg * HW, z) for x in steps_of(FX - 0.002, S.X(S.unshape(0.42, z)), 24)]; add(strap('Front moulding', pts, [(0, sg, 0)] * len(pts), 0.030, 0.005, use('bead'), coll))
+    if 'colours' in LV:      # the thin white line over the red, broken by the grille
+        for a, b in ((-HW + 0.004, HW - 0.004),):
+            pts = across(0.922, a, b); add(strap('Front line', [(FX, *p) for p in pts], [(1, 0, 0)] * len(pts), 0.012, 0.002, use('bead'), coll))
+        for sg in (-1, 1):
+            pts = [(x, sg * HW, 0.922) for x in steps_of(FX - 0.002, S.X(S.unshape(0.42 if sg < 0 else S.LENGTH / 2 - S.NEAR_DOORS[0][1] - 0.012, 0.922)), 24)]; add(strap('Front line', pts, [(0, sg, 0)] * len(pts), 0.012, 0.002, use('bead'), coll))
     for y in [-1.1 + 0.2 * k for k in range(12)]:
         add(rod('Lip bolt', 0.007, (FX - 0.01, y, S.LIP_BOLTS), (FX + 0.004, y, S.LIP_BOLTS), use('chassis'), coll, 10))
     h = S.HOOD
@@ -995,6 +1002,8 @@ def back(M, coll, stage):
     add(rr_ring('Number rubber', *n['y'], *n['z'], 0.07, 0.022, RX - 0.010, RX + 0.022, use('rubber'), coll))
     for k, z in enumerate(S.REAR_LEDGES):      # drip ledges right across
         pts = [(RX, y, z) for y in steps_of(-HW + 0.01, HW - 0.01, 50)]; add(strap('Rear ledge', pts, [(-1, 0, 0)] * len(pts), 0.026, 0.012, use('bead' if k == 0 else 'paint'), coll))
+    if 'colours' in LV:      # the white line where the yellow meets the red
+        pts = [(RX, y, 0.930) for y in steps_of(-HW + 0.01, HW - 0.01, 50)]; add(strap('Rear line', pts, [(-1, 0, 0)] * len(pts), 0.014, 0.004, use('bead'), coll))
     p = S.REAR_PANEL; (z0, z1), y = p['z'], p['y']
     for z in (z0, z1):
         line(across(z, -y, y))
@@ -1200,9 +1209,70 @@ def decal_material(name, path, solid):
     return m
 
 
-def lettering(coll):
-    """the marks, when a livery has them"""
-    return []
+def lettering(coll, skin):
+    """the marks as flat pieces just off the finished skin, each with its own picture. d and z on the finished bus, y at its ends"""
+    if LIVERY not in S.BUSES:
+        return []
+    import ctbdragon_marks as G
+    C, K, I, B, m = G.C, G.K, S.INK, S.BUSES[LIVERY], S.MARKS
+    tex = os.path.join(OUT, 'textures'); os.makedirs(tex, exist_ok=True); objs = []
+    bpy.context.view_layer.update(); tree = BVHTree.FromObject(skin, bpy.context.evaluated_depsgraph_get())
+
+    def lay(name, image, face, a, z, off=0.004, solid=False, fixed=False):
+        """face: near, off, front, rear. a: the piece's two ends as read, left then right: d on the sides, y at the ends"""
+        path = os.path.join(tex, name + '.png'); image.save(path)
+        bm = bmesh.new(); uv = bm.loops.layers.uv.new(); nu, nv = max(1, round(abs(a[1] - a[0]) / 0.05)), max(1, round(abs(z[1] - z[0]) / 0.04))
+        def put(i, j):
+            t, h = a[0] + (a[1] - a[0]) * i / nu, z[0] + (z[1] - z[0]) * j / nv
+            if face in ('near', 'off'):
+                side = 1 if face == 'near' else -1; return S.X(t), side * (S.side_half_width(h) + off), h
+            x, out = (S.shape(RX, t, h)[0], -1) if face == 'rear' else (S.shape(FX, t, h)[0], 1)
+            if not fixed:      # onto the skin itself, down in the boxes and over the domes
+                u, v = (0.9 * t + 0.1 * (a[0] + a[1]) / 2, 0.8 * h + 0.2 * (z[0] + z[1]) / 2) if solid else (t, h)      # a box's floor, not the skin at its rounded corners
+                hit, nrm = tree.ray_cast(Vector((x + out * 0.5, u, v)), Vector((-out, 0, 0)), 0.8)[:2]
+                if hit and solid:
+                    x = hit.x
+                elif hit:
+                    return tuple(hit + (nrm if nrm.x * out > 0 else -nrm) * off)
+            return x + out * off, t, h
+        vs = [[bm.verts.new(put(i, j)) for j in range(nv + 1)] for i in range(nu + 1)]
+        for i in range(nu):
+            for j in range(nv):
+                f = bm.faces.new((vs[i][j], vs[i + 1][j], vs[i + 1][j + 1], vs[i][j + 1]))
+                for loop, (p, q) in zip(f.loops, ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))):
+                    loop[uv].uv = (p / nu, q / nv)
+        objs.append(mesh_object('Lettering ' + name, bm, decal_material('Lettering ' + name, path, solid), coll))
+    px = lambda a, z, k: (max(8, int(abs(a[1] - a[0]) * k)), max(8, int(abs(z[1] - z[0]) * k)))
+    red, navy, orange, green = I['red'], I['navy'], I['orange'], I['dots']
+
+    # the blinds and the plates
+    y0, y1, z0, z1 = S.DEST; a, z = (y0 + 0.016, y1 - 0.016), (z0 + 0.016, z1 - 0.016)
+    lay('blind_front', G.blind_front(*px(a, z, 1300), B['zh'], B['en'], B['number'], green, red, navy), 'front', a, z, 0.003, True)
+    n = S.SIDE_NUMBER; a, z = (n['d'][0] + 0.016, n['d'][1] - 0.016), (n['z'][0] + 0.016, n['z'][1] - 0.016)
+    lay('number_near', G.number_box(*px(a, z, 1300), B['number'], green), 'near', a, z, -0.014, True)
+    n = S.REAR_NUMBER; a, z = (n['y'][1] - 0.016, n['y'][0] + 0.016), (n['z'][0] + 0.016, n['z'][1] - 0.016)
+    lay('number_rear', G.number_box(*px(a, z, 1300), B['number'], green), 'rear', a, z, 0.003, True)
+    y0, y1, z0, z1 = S.PLATE; a, z = (y0 + 0.004, y1 - 0.004), (z0 + 0.004, z1 - 0.004)
+    lay('plate_front', C.plate(*px(a, z, 1600), B['plate'], (226, 226, 220), False), 'front', a, z, 0.011, fixed=True)
+    y, (z0, z1) = S.REAR_PLATE['y'], S.REAR_PLATE['z']; a, z = (y - 0.004, 0.004 - y), (z0 + 0.004, z1 - 0.004)
+    lay('plate_rear', C.plate(*px(a, z, 1600), B['plate'], (222, 170, 30), False), 'rear', a, z, -0.010, fixed=True)
+
+    # Citybus's mark on the sides and the back, the C alone either side of the box
+    whole, arrow = G.mark(200, red, navy), G.mark(200, red, navy, False); long = G.BOX[2] - G.BOX[0]; short = G.ARROW[2] - G.ARROW[0]
+    for face, sg in (('near', 1), ('off', -1), ('rear', -1)):
+        at, h, r = m[face]; lay('citybus_' + face, whole, face, (at, at + sg * long * r), (h - r, h + r))
+    p, q, h, r = m['front']
+    for name, at in (('arrow_left', p), ('arrow_right', q)):
+        lay(name, arrow, 'front', (at, at + short * r), (h - r, h + r))
+
+    # its number in the fleet: on both domes, under the first window each side
+    f = B['fleet']
+    for name, face, a, z, ink in (('fleet_front', 'front', (-0.210, 0.010), (4.240, 4.330), navy), ('fleet_rear', 'rear', (0.100, -0.130), (4.105, 4.195), navy), ('fleet_near', 'near', (0.352, 0.585), (3.070, 3.158), navy),
+                                  ('fleet_off', 'off', (0.565, 0.355), (3.070, 3.158), navy), ('fleet_small', 'rear', (0.710, 0.540), (3.405, 3.450), orange)):
+        lay(name, G.words(f, *px(a, z, 2000), ink), face, a, z)
+    a, z = (1.905, 2.410), (1.255, 1.385); lay('capacity', G.lines(['UPPER DECK SEATING CAPACITY', 'LOWER DECK SEATING CAPACITY', 'STANDING CAPACITY'], *px(a, z, 1500), orange), 'near', a, z)
+    d0, d1 = S.EMERGENCY['d']; a, z = ((d0 + d1) / 2 + 0.110, (d0 + d1) / 2 - 0.110), (1.330, 1.375); lay('exit_side', G.lines(['緊急出口'], *px(a, z, 2000), orange, 0.5), 'off', a, z)
+    return objs
 
 
 def finish_surfaces(objs):
@@ -1320,6 +1390,8 @@ def steps(M, hero):
 def main():
     reset_scene()
     M = materials()
+    if LIVERY in S.BUSES:      # the doors take the bands' colours with the panels beside them
+        M['door_frame'] = M['door_foot'] = M['paint']
     # by day, unlit, as photographed: glass over a reflector
     M['head_lens'] = material('Lamp glass', (0.50, 0.52, 0.52), rough=0.08, coat=1.0)
     M['tail'] = material('Tail glass', (0.42, 0.012, 0.012), rough=0.12, coat=1.0)
@@ -1334,7 +1406,7 @@ def main():
     fc = collection('5 Dragon')
     skins, det, wheels = assemble(M, fc, 'final')
     finish_surfaces(skins + det + wheels[:2])
-    marks = lettering(fc)
+    marks = lettering(fc, skins[0])
     bus = [*skins, *det, *wheels, *marks]
     stats['final'] = report(bus)
     if SHAPE_ONLY:

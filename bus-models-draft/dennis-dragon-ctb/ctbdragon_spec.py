@@ -96,7 +96,7 @@ SEAMS_V = [(0, D(d), 2.30, 3.20) for d in PILLARS]
 SEAMS_V += [(1, D(d), 0.24, 1.425) for d in (1.38, 3.31, 4.44, 5.525, 7.115, 8.735, 10.330)] + [(1, D(10.95), 0.30, 0.82), (1, D(11.24), 0.93, 2.30)]
 SEAMS_V += [(-1, D(d), 0.24, 1.420) for d in (1.310, 3.140, 4.745, 5.555, 7.140, 8.735, 10.330)] + [(-1, D(11.180), 0.66, 2.30), (-1, D(3.105), 1.47, 2.30), (-1, D(4.785), 1.47, 2.30)]
 SEAMS_H = [(0, 0.922, D(0.16), D(11.93)), (0, 0.575, D(0.16), D(11.86)), (0, 2.330, D(0.24), D(11.20)), (1, 0.820, D(10.95), D(11.10)), (-1, 0.840, D(10.95), D(11.18))]
-BEADS = [(2.475, D(0.24), D(11.24), 0.030), (3.045, D(0.24), D(11.84), 0.030), (0.922, D(0.30), D(11.80), 0.014), (0.575, D(0.30), D(11.80), 0.014), (0.520, D(0.30), D(11.80), 0.018)]      # the raised mouldings
+BEADS = [(2.482, D(0.24), D(11.24), 0.030), (3.038, D(0.24), D(11.84), 0.030), (0.922, D(0.30), D(11.80), 0.014), (0.575, D(0.30), D(11.80), 0.014), (0.520, D(0.30), D(11.80), 0.018)]      # the raised mouldings
 HATCHES = [(-1, D(0.985), D(1.270), 0.905, 1.165)]
 EQUIPMENT = dict(d=(D(3.708), D(4.000)), z=(0.250, 1.130), hub=(D(3.84), 0.905))      # the dark column in the offside
 INTAKE = dict(d=(D(11.265), D(11.810)), z=(1.750, 2.670), lip=(2.735, 2.765))         # the air conditioning's, both sides
@@ -127,7 +127,7 @@ FOG_SLOTS = dict(y=(0.765, 1.030), z=(0.360, 0.500))
 PLATE = (-0.258, 0.258, 0.352, 0.458)
 Z_BUMPER = 0.583
 BUMPER_VENT = (-0.420, 0.100, 0.532, 0.562)            # the slot under the hood, off the middle (810)
-FRONT_BEADS = (2.490, 3.030)                          # the sides' two upper mouldings, run round the front
+FRONT_BEADS = (2.482, 3.038)                          # the sides' two upper mouldings, run round the front
 BUMPER = dict(z=(0.320, 0.583))
 WIPERS = [((-0.57, 2.425), (-0.27, 1.92)), ((0.55, 2.425), (0.05, 1.86))]
 
@@ -259,7 +259,22 @@ def skirt_z(d):
 
 
 # ── the liveries ─────────────────────────────────────────────────────────────────────────────────────────────────────
+_RED, _BLUE, _WHITE = (0.440, 0.014, 0.009), (0.004, 0.052, 0.158), (0.80, 0.82, 0.83)
+
+
+def _box(d0, d1, z0, z1):
+    return [(d0, z0), (d1, z0), (d1, z1), (d0, z1)]
+
+
 LIVERIES = {
     'grey': dict(body=(0.36, 0.36, 0.36), rim=(0.34, 0.34, 0.34)),
+    # 城巴 yellow, the roof white from the gutter up, a red band and a blue skirt right round (the doors too), white lines between; red rims, grey hub covers
+    'ctb': dict(body=(0.76, 0.485, 0.012), roof=_WHITE, bead=_WHITE, surround=_WHITE, rim=(0.27, 0.010, 0.010), hub=(0.33, 0.31, 0.27), grille=_RED, grab=(0.72, 0.42, 0.02), side_lamp=(0.45, 0.05, 0.01),
+                louvre=(0.035, 0.035, 0.035), seat=(0.10, 0.06, 0.15), colours=dict(red=_RED, blue=_BLUE),
+                regions=[('roof', _box(-1.0, LENGTH + 1.0, 3.995, 9.0), None), ('red', _box(-1.0, 0.33, 0.583, 0.922), None), ('red', _box(0.33, 11.76, 0.575, 0.922), None), ('red', _box(11.76, LENGTH + 1.0, 0.600, 0.930), None),
+                         ('blue', _box(-1.0, 0.33, -1.0, 0.583), None), ('blue', _box(0.33, 11.76, -1.0, 0.575), None), ('blue', _box(11.76, LENGTH + 1.0, -1.0, 0.600), None)]),
 }
-BUSES = {}
+BUSES = dict(ctb=dict(plate='GG 9926', zh='美孚', en='Mei Foo', number='102', fleet='802'))
+INK = dict(red=(186, 30, 26), navy=(28, 36, 84), orange=(206, 92, 24), dots=(176, 206, 84))
+# the marks: the C's left edge (as read) and centre height, its radius. d on the sides, y at the ends
+MARKS = dict(near=(5.820, 1.240, 0.150), off=(6.893, 1.209, 0.153), rear=(0.490, 1.335, 0.147), front=(-1.160, 0.795, 2.740, 0.134))

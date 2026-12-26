@@ -66,7 +66,7 @@ Norton（2026-12-26）：「所有呢啲巴士模型留下原比例的模型，�
 |---|---|
 | `dennis-condor-da/out/da_cmb.glb`（`white/`、`nwfb/` 一樣） | 11.61 × 3.01 × 4.39 |
 | `dennis-trident-alx500/out/alx_ctb.glb` | 12.30 × 3.01 × 4.42 |
-| `dms-fleetline/out/dms_cmb.glb` | 9.64 × 3.31 × 4.43 |
+| `dms-fleetline/out/dms_cmb.glb`（`out/kmb/dms_kmb.glb` 九巴一樣） | 9.45 × 2.93 × 4.39（車身 9.38 × 2.50，其餘係倒後鏡同車尾防撞桿） |
 | `leyland-victory2/out/kmb/victory_kmb.glb`（`out/victory_grey.glb` 灰稿、`out/cmb/victory_cmb.glb`、`out/cmb_lv18/victory_cmb_lv18.glb` 中巴、`out/nlb/victory_nlb.glb` 嶼巴一樣） | 9.72 × 2.68 × 4.35（車身 9.70 × 2.38 × 4.34，其餘係倒後鏡） |
 | `enviro500-mmc/out/e5_e5.glb` | 12.22 × 3.06 × 4.41 |
 | `enviro500-mmc/out/nwfb/e5_nwfb.glb` | 12.22 × 3.06 × 4.41 |

@@ -54,7 +54,7 @@
 
 加 `--livery kmb` 就出九巴版（`kmbDms`）。
 
-2026-12-26 Norton 確認之後，中巴版換咗新圖，九巴版做咗新車款（`kmb_dms_double_decker`，數值同中巴版一樣）。`out/game/` 係舊版模型喺遊戲入面嘅截圖。
+2026-12-26 Norton 確認之後，中巴版換咗新圖，九巴版做咗新車款（`kmb_dms_double_decker`，數值同中巴版一樣）。`out/game/v2_*.png` 係新圖喺遊戲入面嘅截圖，同一個資料夾其他圖係舊版。
 
 ## 檔案
 

@@ -1,0 +1,222 @@
+"""Alexander Dennis Enviro500 MMC, KMB (九巴), three axles, 12 m: the low-floor double-decker most of KMB's
+fleet is now, 2015 on, in the 城市脈搏 (Heartbeat of the City) red: red all over, the roof white, the front's
+windscreen surround and upper deck black; the front curved in plan and raked back as it rises (Norton: 車頭有
+曲面設計，且往內微微傾斜成流線型 - not a box: see warp_front in build_e5.py).
+
+Sizes from Norton's notes (E500MMC-DESIGN.md, the maker's sheet for the 12.1 m: 12,117 long, 5,700 wheelbase and
+a tag axle, front overhang 2,489, rear 2,428, 4,398 high; 2.55 m wide in Hong Kong), here at 12.0 m. The side's
+layout off the TINY 1:110 model's nearside (KMB2020110) and the photos Norton sent (2026-12-26): the front door
+ahead of the front axle, one two-pane window to the centre exit, four windows behind it; eight bays upstairs;
+the back's upper window wide and shallow, the KMB display under it, the engine's grille right across the lower
+deck, the lamps in tall stacks on the corners.
+
+Units: metres. Axes: X along the bus, front at +X; Y across, the nearside (kerb side, the doors) at +Y;
+Z up from the road.
+"""
+LIVERY_ARG = 'e5'
+KMB = False
+ALX = True          # the shared front/back machinery of the Trident's ALX500 (black panels painted on)
+E5 = True
+
+LENGTH = 12.00
+WIDTH = 2.55
+HEIGHT = 4.40
+
+FRONT_X = LENGTH / 2
+REAR_X = -LENGTH / 2
+
+
+def X(d):
+    """distance back from the front (as measured off the side view) to the model's X"""
+    return FRONT_X - d
+
+
+def bay(d0, d1):
+    return (X(d1), X(d0))
+
+
+AXLES = [X(2.46), X(8.16), X(9.66)]          # the front; 5.70 to the driven axle; the tag axle 1.50 behind
+FRONT_AXLE_X, REAR_AXLE_X = AXLES[0], AXLES[-1]
+DRIVEN_AXLE_X = AXLES[1]
+
+WHEEL_RADIUS = 0.49
+TYRE_WIDTH = 0.28
+ARCH_RADIUS = 0.57
+
+BODY_BOTTOM = 0.28
+ROOF_CORNER = 0.16           # the MMC's roof edge well rounded
+ROOF_CORNER_Y = 0.30
+FRONT_ROUND = 0.30           # the front's corners: round, the glass wrapping them
+REAR_ROUND = 0.22
+FRONT_DOME = 0.34            # the roof curving down into the upper screen
+FRONT_DOME_X = 0.46
+REAR_DOME = 0.24
+REAR_DOME_X = 0.32
+
+# the front's curve (warp_front in build_e5.py): over its last WARP_DEPTH the body is drawn back, by
+# PLAN_BACK at the corners (the front a bow in plan) and by the rake, more the higher up (the face leaning
+# back: the lower screen a little, the upper deck more, into the dome)
+WARP_DEPTH = 1.30
+PLAN_BACK = 0.26
+RAKE = [(0.0, 0.0), (2.34, 0.0), (3.05, 0.10), (4.40, 0.48)]   # (z, back): the lower deck upright, the upper deck leaning back (Norton: 下層車頭不用斜內，上層要斜內)
+
+# side heights (the horizontal loop cuts)
+Z_SKIRT = 0.34
+Z_BLUE = 0.36                # (one red from the skirt up: the shared build's bands kept, all red)
+Z_RED = 0.40
+Z_LOWER_BAND = (1.20, 2.30)  # the black band the lower windows sit in
+Z_LOWER_SILL = 1.24
+Z_LOWER_HEAD = 2.26
+Z_DOOR_HEAD = 2.30
+Z_LIVERY = Z_RED
+Z_UPPER_BAND = (3.20, 4.27)  # the upper windows' band, up to the roof's edge; the roof white above it
+Z_UPPER_SILL = 3.25
+Z_UPPER_HEAD = 4.22
+Z_CANTRAIL = 4.28
+SIDE_LEVELS = [BODY_BOTTOM, Z_SKIRT, Z_BLUE, Z_RED, Z_LOWER_BAND[0], Z_LOWER_SILL, Z_LOWER_HEAD, Z_LOWER_BAND[1],
+               Z_UPPER_BAND[0], Z_UPPER_SILL, Z_UPPER_HEAD, Z_UPPER_BAND[1], Z_CANTRAIL]
+PINSTRIPE = None
+STRIPE = (1.10, 1.16)        # (not painted: where the panel joints stop)
+STRIPE_RISE = dict(d=(10.28, 10.48), z=(1.64, 1.72))
+
+# upper deck: eight bays, the first round the front corner, the same both sides (TINY model)
+UPPER_BAYS = [bay(0.10, 1.53), bay(1.61, 3.00), bay(3.08, 4.54), bay(4.62, 6.04), bay(6.12, 7.33), bay(7.41, 8.73),
+              bay(8.81, 10.17), bay(10.25, 11.70)]
+OFF_UPPER_BAYS = [bay(0.10, 3.55), bay(3.67, 4.54), *UPPER_BAYS[3:]]
+# lower deck, nearside: the front door, two panes to the centre exit, then four windows
+NEAR_DOORS = [bay(0.28, 1.49), bay(4.70, 5.98)]
+NEAR_LOWER = [bay(1.62, 3.04), bay(3.12, 4.56), bay(6.12, 7.29), bay(7.37, 8.77), bay(8.85, 10.13), bay(10.21, 10.99)]
+NEAR_NUMBER = None
+# offside: the cab window, then the run (the stairs behind the cab, glazed up to the upper deck)
+OFF_CAB = [bay(0.10, 1.40)]
+OFF_LOWER = [bay(1.52, 3.07), bay(3.15, 4.56), bay(4.64, 6.04), bay(6.12, 7.29), bay(7.37, 8.77), bay(8.85, 10.13),
+             bay(10.21, 10.99)]
+STAIRS = bay(1.40, 3.20)
+# the offside's front (Norton's photo, the bus he ringed): one slanting line from the upper deck down to the
+# lower deck. Upstairs the front window's back edge slants (OFF_UPPER_SLANT, (d, z) of its foot and head); between
+# the decks the stairs' glass, a parallelogram leaning forward as it rises, its back edge carrying that slant on
+# down, its front edge parallel to it; the lower deck's window behind the cab reaches the glass's front foot.
+# KMB on the red panel in front of the glass. (d, z) round the pane:
+STAIR_GLASS = [(3.07, 2.30), (4.62, 2.30), (3.55, 3.20), (1.98, 3.20)]
+OFF_UPPER_SLANT = [(3.55, 3.20), (2.95, 4.27)]
+STAIR_RAILS = [((3.20, 2.40), (2.20, 3.12)), ((4.40, 2.40), (3.45, 3.12))]   # the handrails seen through it
+# the engine's grilles on the back corners: high, upright; and low by the tag axle (TINY model)
+REAR_INTAKE = dict(x=bay(11.22, 11.62), z=(2.05, 2.70))
+REAR_LOW_INTAKE = dict(x=bay(11.18, 11.63), z=(0.95, 1.35))
+
+SNAP = 0.08
+
+
+def snap_bays(groups):
+    placed = []
+    out = []
+    for bays in groups:
+        new = []
+        for a, b in bays:
+            pair = []
+            for v in (a, b):
+                near = [p for p in placed if abs(p - v) < SNAP]
+                v = min(near, key=lambda p: abs(p - v)) if near else v
+                placed.append(v); pair.append(v)
+            new.append(tuple(pair))
+        out.append(new)
+    return out
+
+
+UPPER_BAYS, NEAR_DOORS, OFF_CAB, NEAR_LOWER, OFF_LOWER, OFF_UPPER_BAYS = snap_bays([UPPER_BAYS, NEAR_DOORS, OFF_CAB, NEAR_LOWER, OFF_LOWER, OFF_UPPER_BAYS])
+# the black bands: nearside the two panes between the doors, then the run behind the centre exit; offside
+# the whole run behind the cab
+NEAR_BANDS = [(NEAR_LOWER[1][0], NEAR_LOWER[0][1]), (NEAR_LOWER[-1][0], NEAR_LOWER[2][1])]
+OFF_BANDS = [(OFF_LOWER[-1][0], OFF_LOWER[0][1])]
+UPPER_BAND = (UPPER_BAYS[-1][0], UPPER_BAYS[0][1])
+edges = set()
+for a, b in UPPER_BAYS + OFF_UPPER_BAYS + NEAR_DOORS + NEAR_LOWER + OFF_CAB + OFF_LOWER + NEAR_BANDS + OFF_BANDS + [REAR_INTAKE['x'], REAR_LOW_INTAKE['x']]:
+    edges.add(round(a, 3)); edges.add(round(b, 3))
+STATIONS = sorted(edges | {REAR_X, FRONT_X})
+
+# the front (y across, + nearside), from the photos Norton sent (YA 6700, WU 3637, the 960 and 42A)
+FRONT = dict(
+    screen_panes=[(-1.17, 1.17)],                    # the windscreen, one deep pane round the corners
+    screen_z=(1.02, 2.28),
+    screen_bar=None,
+    upper_panes=[(-1.15, 1.15)],                     # the upper screen, one pane
+    upper_z=(3.10, 4.20),
+    black=(-1.28, 1.28, 2.34, 4.30),                 # black from the display up, round the corners
+    screen_black=(0.96, 2.34),                       # the windscreen's black surround
+    dest_box=(-1.12, 1.12, 2.44, 3.02),              # the display right across
+    grille=None,
+    headlamps=[],
+    headlamp=dict(z=0.76, r=0.07),
+    indicator=dict(y=1.10, z=0.92, w=0.06, h=0.05),
+    cluster=dict(y=(0.86, 1.16), z=(0.50, 0.96), lean=0.10),    # the lamps: a dark pod each side, leaning in at the foot
+    bumper=(0.28, 0.48),
+    vent=(-0.40, 0.40, 1.00, 1.02),
+    plate=(-0.98, -0.50, 0.32, 0.44),                # low on the offside corner
+    logo=(-0.26, 0.26, 0.56, 0.72),                  # KMB in white, under the windscreen
+    arrows=[],
+    arrow_z=(2.58, 3.02),
+)
+FRONT['dest_blind'] = (-1.06, 0.28, 2.48, 2.98)
+FRONT['dest_number'] = (0.32, 1.06, 2.48, 2.98)
+ROUTE = dict(en='Sheung Wan, Central', zh='經上環,中環', number='960')   # as on YA 6700
+PLATE = 'YA 6700'
+FLEET = 'ATENU1'
+
+# the back: flat, round-cornered; the upper window wide and shallow, the display under it (KMB, amber); the
+# engine's grille right across the lower deck; the lamps in tall stacks on the corners; KMB under the grille
+REAR_UPPER_WINDOW = dict(y=0.92, z=(3.56, 4.16))
+REAR_NUMBER = dict(y=0.40, z=(3.12, 3.38))
+REAR_LOWER_WINDOWS = []
+REAR_LOWER_Z = (1.98, 2.36)
+REAR_PLATE = dict(y=0.26, z=(0.34, 0.48))
+ENGINE_DOOR = dict(y=1.02, z=(1.12, 2.12))
+REAR_GRILLE = dict(y=1.00, z=(1.16, 2.08))
+TAIL_LIGHTS = dict(y=1.13, z=(0.72, 1.70), w=0.12, r=0.055)
+REAR_BUMPER = (0.28, 0.58)
+REAR_BADGE = 'ENVIRO500'
+REAR_LOGO = dict(y=0.34, z=(0.70, 0.94))
+
+LIVERIES = {
+    # 城市脈搏: a bright red; the roof white; the display amber
+    'e5': dict(lower=(0.72, 0.02, 0.015), upper=(0.72, 0.02, 0.015), roof=(0.80, 0.80, 0.79),
+               red=(0.72, 0.02, 0.015), band=(0.72, 0.02, 0.015), lettering=(0.95, 0.95, 0.95),
+               route=ROUTE, plate=PLATE, fleet=FLEET, blind=(255, 176, 40), number=(255, 176, 40)),
+}
+# the side: KMB in white high on the panel between the decks behind the front door; the heartbeat line and
+# Heartbeat of the City / 城市脈搏 along it
+E5_LOGO = dict(d=(1.80, 3.05), z=(2.52, 2.98))
+E5_HEART = dict(d=(3.50, 7.60), z=(2.42, 3.12))
+# the offside: KMB in front of the stairs' glass, by the front corner; the heartbeat behind it
+E5_LOGO_OFF = dict(d=(0.36, 1.46), z=(2.56, 2.94))
+E5_HEART_OFF = dict(d=(3.60, 7.70), z=(2.42, 3.12))
+CTB_LOGO = E5_LOGO
+CTB_REAR_LOGO = REAR_LOGO
+KMB_LOGO = E5_LOGO
+NWFB_LIVERY = Z_RED
+NWFB_LOGO = E5_LOGO
+WHITE_BAND = (2.34, 2.54)
+WHITE_SKIRT = (0.28, 0.44)
+WHITE_LETTERING = E5_LOGO
+SIDE_LETTERING = E5_LOGO
+FLEETNAME = dict(d=(1.30, 2.45), z=(2.40, 2.50))
+SIDE_FLEET = dict(d=(0.14, 0.44), z=(3.06, 3.14))
+
+
+def side_half_width(z):
+    """upright sides with a slight tumblehome on the upper deck"""
+    if z <= Z_UPPER_SILL:
+        return WIDTH / 2
+    t = (z - Z_UPPER_SILL) / (Z_CANTRAIL - Z_UPPER_SILL)
+    return WIDTH / 2 - 0.02 * min(1.0, max(0.0, t))
+
+
+def cross_section(roof_segments=8):
+    import math
+    right = [(side_half_width(z), z) for z in SIDE_LEVELS]
+    y0 = side_half_width(Z_CANTRAIL)
+    cy, cz = y0 - ROOF_CORNER_Y, Z_CANTRAIL
+    arc = [(cy + ROOF_CORNER_Y * math.cos(math.pi / 2 * i / roof_segments), cz + ROOF_CORNER * math.sin(math.pi / 2 * i / roof_segments))
+           for i in range(1, roof_segments + 1)]
+    half = right + arc
+    left = [(-y, z) for (y, z) in reversed(half)]
+    return half + left

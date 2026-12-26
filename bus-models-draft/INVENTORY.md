@@ -3,7 +3,7 @@
 總覽圖：`inventory_sheet.png`。
 
 - 遊戲有 13 款巴士車款，用 14 套圖（中巴舊款有 A、B 兩套）。
-- 其中 8 套係 3D 模型出圖，6 套係手繪。
+- 其中 9 套係 3D 模型出圖，5 套係手繪。
 
 ## 3D 模型（`bus-models-draft/`）
 
@@ -17,12 +17,12 @@
 | `ctb_olympian_double_decker` | 城巴奧林比安 | ctbLeylandOlympian | leyland-olympian-ctb | 11.9 m，三軸 | 80 | 1.0 | $250 |
 | `express_single_deck` | 城巴三叉戟（Trident ALX500），亦係街上背景車 | ctbTridentAlx500 | dennis-trident-alx500 | 12 m，三軸 | 85 | 1.0 | $290 |
 | `kmb_cream_red_double_decker` | 九巴紅白雙層巴士（熱狗） | kmbLeylandOlympian | leyland-olympian-ctb（`--livery kmb`） | 11 m，三軸 | 80 | 0.95 | $250 |
+| `standard_double_decker` | 九巴雙層巴士（Enviro500 MMC，城市脈搏），亦係街上背景車 | kmbEnviro500Mmc | enviro500-mmc | 12 m，三軸 | 70 | 1.0 | $280 |
 
 ## 手繪
 
 | 車款 id | 名稱 | 圖 | 長度 | 座位 | 速度 | 售價 | 備註 |
 |---|---|---|---|---|---|---|---|
-| `standard_double_decker` | 九巴雙層巴士 | kmb | 12 m，三軸 | 70 | 1.0 | $280 | 新款紅色九巴；街上背景車（比重 6） |
 | `kmb_classic_double_decker` | 九巴舊款雙層巴士 | kmbClassic | 10 m，兩軸 | 60 | 0.85 | $150 | 七十年代 |
 | `cmb_classic_double_decker` | 中巴舊款雙層巴士 | cmbClassicA、cmbClassicB | 10 m，兩軸 | 60 | 0.85 | $150 | 兩套塗裝 |
 | `airport_express` | 龍運機場巴士 | lwbAirbus | 12 m，三軸 | 50 | 1.2 | $320 | |
@@ -36,6 +36,7 @@
 | `cmbAircon106`（其實係 VA41） | DA16 |
 | `kmbTriaxle` | 九巴 Olympian |
 | `cityBus`（城巴特快） | 城巴 Trident ALX500 |
+| `kmb`（九巴雙層巴士） | 九巴 Enviro500 MMC |
 | `nwfb`（新巴波浪紋） | 新巴禿鷹；原本另外有「新巴禿鷹」車款，已經合併入新巴雙層巴士（`triaxle_double_decker`） |
 
 ## 3D 出圖比例（2026-12-26）

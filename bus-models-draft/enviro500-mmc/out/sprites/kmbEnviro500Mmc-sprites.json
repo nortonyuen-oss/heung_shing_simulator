@@ -1,0 +1,62 @@
+{
+ "base": "kmbEnviro500Mmc",
+ "originY": 0.82,
+ "scale": 0.18816,
+ "zStretch": 1.0859,
+ "orthoScale": 11.1603,
+ "views": {
+  "ne": {
+   "bbox": [
+    12,
+    61,
+    244,
+    256
+   ],
+   "widthPx": 232,
+   "shift": [
+    -1,
+    5
+   ]
+  },
+  "nw": {
+   "bbox": [
+    12,
+    61,
+    244,
+    256
+   ],
+   "widthPx": 232,
+   "shift": [
+    1,
+    5
+   ]
+  },
+  "se": {
+   "bbox": [
+    12,
+    57,
+    244,
+    256
+   ],
+   "widthPx": 232,
+   "shift": [
+    -1,
+    6
+   ]
+  },
+  "sw": {
+   "bbox": [
+    12,
+    57,
+    244,
+    256
+   ],
+   "widthPx": 232,
+   "shift": [
+    1,
+    6
+   ]
+  }
+ },
+ "lengthTiles": 0.706
+}

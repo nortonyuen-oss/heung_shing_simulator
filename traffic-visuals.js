@@ -149,11 +149,12 @@ const TRAFFIC_LIGHT_PROFILES = Object.freeze({
 const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
   // No bus lights its deck tubes (Norton 2026-12-06: 巴士唔要光管 - the KMB's were off already):
   // their endpoints stay for the calibrator, every one switched off.
+  // 九巴 ADL Enviro500 MMC: projected from the model (bus-models-draft/enviro500-mmc/out/sprites)
   bus_kmb: {
-    ne: { headL: [-17.05, -9.05, 0], headR: [21.99, -11.62], tailL: [-21.32, 1.04], tailR: [-12.21, 5.41], deckUpL: [17.09, -14.96, 0], deckUpR: [-8.95, -1.33, 0], deckLoL: [-10.66, -7.97, 0], deckLoR: [18.53, -23.03, 0] },
-    nw: { headL: [-23.08, -12.03], headR: [-11.24, 12.57, 0], tailL: [14.11, 5.12], tailR: [21.72, 0.36], deckUpL: [11.88, -8.02, 0], deckUpR: [-20.43, -24.44, 0], deckLoL: [8.89, -0.48, 0], deckLoR: [-16.08, -13.23, 0] },
-    se: { headL: [21.04, 1.38], headR: [13.15, 5.74], tailL: [-5.81, -19.73, 0], tailR: [-22.14, -11.97], deckUpL: [-19.5, -24.52, 0], deckUpR: [5.74, -11.91, 0], deckLoL: [-17.73, -21.2, 0], deckLoR: [7.1, -6.95, 0] },
-    sw: { headL: [-13.15, 4.51], headR: [-21.17, 0.97], tailL: [21.86, -11.02], tailR: [33.96, -1.78, 0], deckUpL: [18.68, -23.16, 0], deckUpR: [-5.87, -11.09, 0], deckLoL: [18.14, -23.38, 0], deckLoR: [-7.51, -10.75, 0] },
+    ne: { headL: [16.35, -12.28, 0], headR: [16.35, -12.28], tailL: [-21.03, 0.28], tailR: [-12.41, 4.59], deckUpL: [13.55, -22.81, 0], deckUpR: [-13.92, -9.08, 0], deckLoL: [13.55, -15.5, 0], deckLoR: [-13.92, -1.77, 0] },
+    nw: { headL: [-16.35, -12.28], headR: [-16.35, -12.28, 0], tailL: [12.41, 4.59], tailR: [21.03, 0.28], deckUpL: [-13.55, -22.81, 0], deckUpR: [13.92, -9.08, 0], deckLoL: [-13.55, -15.5, 0], deckLoR: [13.92, -1.77, 0] },
+    se: { headL: [16.35, 4.45], headR: [16.35, 4.45], tailL: [-12.41, -16.07, 0], tailR: [-21.03, -11.76], deckUpL: [13.55, -8.89, 0], deckUpR: [-13.92, -22.62, 0], deckLoL: [13.55, -1.58, 0], deckLoR: [-13.92, -15.32, 0] },
+    sw: { headL: [-16.35, 4.45], headR: [-16.35, 4.45], tailL: [21.03, -11.76], tailR: [12.41, -16.07, 0], deckUpL: [-13.55, -8.89, 0], deckUpR: [13.92, -22.62, 0], deckLoL: [-13.55, -1.58, 0], deckLoR: [13.92, -15.32, 0] },
   },
   // 城巴 Trident ALX500: projected from the model (bus-models-draft/dennis-trident-alx500/out/sprites)
   bus_citybus: {
@@ -737,8 +738,9 @@ function createTrafficModel({
 const TRAFFIC_FOLLOW_GAP_TILES = 0.15;
 const TRAFFIC_MODEL_REGISTRY = Object.freeze([
   createTrafficModel({
-    id: 'bus_kmb', category: 'bus', folder: 'bus', baseName: 'kmb',
-    scale: 0.18816, weight: 6, speedFactor: 1, headwayFactor: 1.4, lengthTiles: 0.76, originY: 0.79,
+    // 九巴 ADL Enviro500 MMC, 12 m (bus-models-draft/enviro500-mmc), in place of the hand art
+    id: 'bus_kmb', category: 'bus', folder: 'bus', baseName: 'kmbEnviro500Mmc',
+    scale: 0.18816, weight: 6, speedFactor: 1, headwayFactor: 1.4, lengthTiles: 0.76, originY: 0.82,
   }),
   createTrafficModel({
     // 城巴 Dennis Trident, Alexander ALX500, 12 m (bus-models-draft/dennis-trident-alx500), in place of the hand art

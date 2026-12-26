@@ -192,7 +192,7 @@ lamps, report = {}, {}
 for view in ('ne', 'nw', 'se', 'sw'):
     pivot.rotation_euler = (0, 0, heading_for(view))
     bpy.context.view_layer.update()
-    hi = os.path.join(OUT, f'_{view}_hi.png')
+    hi = os.path.join(OUT, f'_{BASE}_{view}_hi.png')
     scene.render.filepath = hi
     bpy.ops.render.render(write_still=True)
     final = os.path.join(OUT, f'{BASE}{view.upper()}.png')

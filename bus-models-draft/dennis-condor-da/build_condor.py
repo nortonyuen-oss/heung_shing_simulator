@@ -29,6 +29,7 @@ ARGS = sys.argv[1:]
 OUT = os.path.abspath(ARGS[0] if ARGS else os.path.join(HERE, 'out', 'grey'))
 SAMPLES = int(ARGS[ARGS.index('--samples') + 1]) if '--samples' in ARGS else 64
 QUICK = '--quick' in ARGS
+NO_RENDER = '--no-render' in ARGS   # the files alone (.blend, .glb), no pictures
 SHAPE_ONLY = '--shape' in ARGS      # the finished bus alone, saved and not rendered: for overlaying on the drawing
 LIVERY = ARGS[ARGS.index('--livery') + 1] if '--livery' in ARGS else 'grey'
 LV = S.LIVERIES[LIVERY]
@@ -1338,6 +1339,8 @@ def camera(name, loc, target, ortho=None, lens=40):
 def render(cam, path, res=None):
     scene = bpy.context.scene
     scene.camera = cam
+    if NO_RENDER:
+        return
     keep = (scene.render.resolution_x, scene.render.resolution_y, scene.render.resolution_percentage)
     if res:
         scene.render.resolution_x, scene.render.resolution_y = res

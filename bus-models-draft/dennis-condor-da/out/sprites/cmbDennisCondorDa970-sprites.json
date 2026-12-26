@@ -1,0 +1,62 @@
+{
+ "base": "cmbDennisCondorDa970",
+ "originY": 0.82,
+ "scale": 0.18816,
+ "zStretch": 1.0859,
+ "orthoScale": 11.1603,
+ "views": {
+  "ne": {
+   "bbox": [
+    19,
+    70,
+    237,
+    256
+   ],
+   "widthPx": 218,
+   "shift": [
+    -2,
+    12
+   ]
+  },
+  "nw": {
+   "bbox": [
+    19,
+    70,
+    237,
+    256
+   ],
+   "widthPx": 218,
+   "shift": [
+    2,
+    12
+   ]
+  },
+  "se": {
+   "bbox": [
+    19,
+    68,
+    237,
+    256
+   ],
+   "widthPx": 218,
+   "shift": [
+    -2,
+    10
+   ]
+  },
+  "sw": {
+   "bbox": [
+    19,
+    68,
+    237,
+    256
+   ],
+   "widthPx": 218,
+   "shift": [
+    2,
+    10
+   ]
+  }
+ },
+ "lengthTiles": 0.663
+}

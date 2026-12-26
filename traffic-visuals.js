@@ -230,22 +230,28 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
     sw: { headL: [-8.26, 5.46], headR: [-16.09, 1.55], tailL: [16.62, -7.43], tailR: [9.23, -11.12, 0], deckUpL: [-9.37, -9, 0], deckUpR: [10.13, -18.75, 0], deckLoL: [-9.37, -1.69, 0], deckLoR: [10.13, -11.44, 0] },
   },
   bus_cmb_dennis_condor: {
-    ne: { headL: [11.43, -13.47, 0], headR: [18.22, -10.07], tailL: [-20.37, 2.25], tailR: [-12.28, 6.29], deckUpL: [12.02, -22.14, 0], deckUpR: [-13.53, -9.37, 0], deckLoL: [12.02, -14.84, 0], deckLoR: [-13.53, -2.06, 0] },
-    nw: { headL: [-18.4, -10.07], headR: [-11.61, -13.47, 0], tailL: [12.09, 6.29], tailR: [20.18, 2.25], deckUpL: [-12.21, -22.14, 0], deckUpR: [13.34, -9.37, 0], deckLoL: [-12.21, -14.84, 0], deckLoR: [13.34, -2.06, 0] },
-    se: { headL: [18.22, 2.29], headR: [11.43, 5.69], tailL: [-12.28, -13.14, 0], tailR: [-20.37, -9.1], deckUpL: [12.02, -9.18, 0], deckUpR: [-13.53, -21.95, 0], deckLoL: [12.02, -1.88, 0], deckLoR: [-13.53, -14.65, 0] },
-    sw: { headL: [-11.61, 5.69], headR: [-18.4, 2.29], tailL: [20.18, -9.1], tailR: [12.09, -13.14, 0], deckUpL: [-12.21, -9.18, 0], deckUpR: [13.34, -21.95, 0], deckLoL: [-12.21, -1.88, 0], deckLoR: [13.34, -14.65, 0] },
+    ne: { headL: [11.65, -12.35, 0], headR: [18.45, -8.94], tailL: [-19.66, 2.23], tailR: [-11.95, 6.08], deckUpL: [12.25, -20.94, 0], deckUpR: [-13, -8.32, 0], deckLoL: [12.25, -13.63, 0], deckLoR: [-13, -1.01, 0] },
+    nw: { headL: [-18.45, -8.94], headR: [-11.65, -12.35, 0], tailL: [11.95, 6.08], tailR: [19.66, 2.23], deckUpL: [-12.25, -20.94, 0], deckUpR: [13, -8.32, 0], deckLoL: [-12.25, -13.63, 0], deckLoR: [13, -1.01, 0] },
+    se: { headL: [18.45, 2.7], headR: [11.65, 6.1], tailL: [-11.95, -13.57, 0], tailR: [-19.66, -9.72], deckUpL: [12.25, -8.69, 0], deckUpR: [-13, -21.32, 0], deckLoL: [12.25, -1.39, 0], deckLoR: [-13, -14.01, 0] },
+    sw: { headL: [-11.65, 6.1], headR: [-18.45, 2.7], tailL: [19.66, -9.72], tailR: [11.95, -13.57, 0], deckUpL: [-12.25, -8.69, 0], deckUpR: [13, -21.32, 0], deckLoL: [-12.25, -1.39, 0], deckLoR: [13, -14.01, 0] },
   },
   bus_cmb_dennis_condor_white: {
-    ne: { headL: [11.43, -13.47, 0], headR: [18.22, -10.07], tailL: [-20.37, 2.25], tailR: [-12.28, 6.29], deckUpL: [12.02, -22.14, 0], deckUpR: [-13.53, -9.37, 0], deckLoL: [12.02, -14.84, 0], deckLoR: [-13.53, -2.06, 0] },
-    nw: { headL: [-18.4, -10.07], headR: [-11.61, -13.47, 0], tailL: [12.09, 6.29], tailR: [20.18, 2.25], deckUpL: [-12.21, -22.14, 0], deckUpR: [13.34, -9.37, 0], deckLoL: [-12.21, -14.84, 0], deckLoR: [13.34, -2.06, 0] },
-    se: { headL: [18.22, 2.29], headR: [11.43, 5.69], tailL: [-12.28, -13.14, 0], tailR: [-20.37, -9.1], deckUpL: [12.02, -9.18, 0], deckUpR: [-13.53, -21.95, 0], deckLoL: [12.02, -1.88, 0], deckLoR: [-13.53, -14.65, 0] },
-    sw: { headL: [-11.61, 5.69], headR: [-18.4, 2.29], tailL: [20.18, -9.1], tailR: [12.09, -13.14, 0], deckUpL: [-12.21, -9.18, 0], deckUpR: [13.34, -21.95, 0], deckLoL: [-12.21, -1.88, 0], deckLoR: [13.34, -14.65, 0] },
+    ne: { headL: [11.65, -12.35, 0], headR: [18.45, -8.94], tailL: [-19.66, 2.23], tailR: [-11.95, 6.08], deckUpL: [12.25, -20.94, 0], deckUpR: [-13, -8.32, 0], deckLoL: [12.25, -13.63, 0], deckLoR: [-13, -1.01, 0] },
+    nw: { headL: [-18.45, -8.94], headR: [-11.65, -12.35, 0], tailL: [11.95, 6.08], tailR: [19.66, 2.23], deckUpL: [-12.25, -20.94, 0], deckUpR: [13, -8.32, 0], deckLoL: [-12.25, -13.63, 0], deckLoR: [13, -1.01, 0] },
+    se: { headL: [18.45, 2.7], headR: [11.65, 6.1], tailL: [-11.95, -13.57, 0], tailR: [-19.66, -9.72], deckUpL: [12.25, -8.69, 0], deckUpR: [-13, -21.32, 0], deckLoL: [12.25, -1.39, 0], deckLoR: [-13, -14.01, 0] },
+    sw: { headL: [-11.65, 6.1], headR: [-18.45, 2.7], tailL: [19.66, -9.72], tailR: [11.95, -13.57, 0], deckUpL: [-12.25, -8.69, 0], deckUpR: [13, -21.32, 0], deckLoL: [-12.25, -1.39, 0], deckLoR: [13, -14.01, 0] },
+  },
+  bus_cmb_dennis_condor_970: {
+    ne: { headL: [11.65, -12.35, 0], headR: [18.45, -8.94], tailL: [-19.66, 2.23], tailR: [-11.95, 6.08], deckUpL: [12.25, -20.94, 0], deckUpR: [-13, -8.32, 0], deckLoL: [12.25, -13.63, 0], deckLoR: [-13, -1.01, 0] },
+    nw: { headL: [-18.45, -8.94], headR: [-11.65, -12.35, 0], tailL: [11.95, 6.08], tailR: [19.66, 2.23], deckUpL: [-12.25, -20.94, 0], deckUpR: [13, -8.32, 0], deckLoL: [-12.25, -13.63, 0], deckLoR: [13, -1.01, 0] },
+    se: { headL: [18.45, 2.7], headR: [11.65, 6.1], tailL: [-11.95, -13.57, 0], tailR: [-19.66, -9.72], deckUpL: [12.25, -8.69, 0], deckUpR: [-13, -21.32, 0], deckLoL: [12.25, -1.39, 0], deckLoR: [-13, -14.01, 0] },
+    sw: { headL: [-11.65, 6.1], headR: [-18.45, 2.7], tailL: [19.66, -9.72], tailR: [11.95, -13.57, 0], deckUpL: [-12.25, -8.69, 0], deckUpR: [13, -21.32, 0], deckLoL: [-12.25, -1.39, 0], deckLoR: [13, -14.01, 0] },
   },
   bus_nwfb_dennis_condor: {
-    ne: { headL: [11.43, -13.47, 0], headR: [18.22, -10.07], tailL: [-20.37, 2.25], tailR: [-12.28, 6.29], deckUpL: [12.02, -22.14, 0], deckUpR: [-13.53, -9.37, 0], deckLoL: [12.02, -14.84, 0], deckLoR: [-13.53, -2.06, 0] },
-    nw: { headL: [-18.4, -10.07], headR: [-11.61, -13.47, 0], tailL: [12.09, 6.29], tailR: [20.18, 2.25], deckUpL: [-12.21, -22.14, 0], deckUpR: [13.34, -9.37, 0], deckLoL: [-12.21, -14.84, 0], deckLoR: [13.34, -2.06, 0] },
-    se: { headL: [18.22, 2.29], headR: [11.43, 5.69], tailL: [-12.28, -13.14, 0], tailR: [-20.37, -9.1], deckUpL: [12.02, -9.18, 0], deckUpR: [-13.53, -21.95, 0], deckLoL: [12.02, -1.88, 0], deckLoR: [-13.53, -14.65, 0] },
-    sw: { headL: [-11.61, 5.69], headR: [-18.4, 2.29], tailL: [20.18, -9.1], tailR: [12.09, -13.14, 0], deckUpL: [-12.21, -9.18, 0], deckUpR: [13.34, -21.95, 0], deckLoL: [-12.21, -1.88, 0], deckLoR: [13.34, -14.65, 0] },
+    ne: { headL: [11.65, -12.35, 0], headR: [18.45, -8.94], tailL: [-19.66, 2.23], tailR: [-11.95, 6.08], deckUpL: [12.25, -20.94, 0], deckUpR: [-13, -8.32, 0], deckLoL: [12.25, -13.63, 0], deckLoR: [-13, -1.01, 0] },
+    nw: { headL: [-18.45, -8.94], headR: [-11.65, -12.35, 0], tailL: [11.95, 6.08], tailR: [19.66, 2.23], deckUpL: [-12.25, -20.94, 0], deckUpR: [13, -8.32, 0], deckLoL: [-12.25, -13.63, 0], deckLoR: [13, -1.01, 0] },
+    se: { headL: [18.45, 2.7], headR: [11.65, 6.1], tailL: [-11.95, -13.57, 0], tailR: [-19.66, -9.72], deckUpL: [12.25, -8.69, 0], deckUpR: [-13, -21.32, 0], deckLoL: [12.25, -1.39, 0], deckLoR: [-13, -14.01, 0] },
+    sw: { headL: [-11.65, 6.1], headR: [-18.45, 2.7], tailL: [19.66, -9.72], tailR: [11.95, -13.57, 0], deckUpL: [-12.25, -8.69, 0], deckUpR: [13, -21.32, 0], deckLoL: [-12.25, -1.39, 0], deckLoR: [13, -14.01, 0] },
   },
   // 城巴奧林比安: projected from the model (bus-models-draft/leyland-olympian-ctb/out/sprites)
   bus_ctb_olympian: {
@@ -830,15 +836,20 @@ const TRAFFIC_MODEL_REGISTRY = Object.freeze([
   }),
   createTrafficModel({
     id: 'bus_cmb_dennis_condor', category: 'bus', folder: 'bus', baseName: 'cmbDennisCondorDa',
-    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.34, lengthTiles: 0.71, originY: 0.82,
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.34, lengthTiles: 0.69, originY: 0.82,
   }),
   createTrafficModel({
     id: 'bus_cmb_dennis_condor_white', category: 'bus', folder: 'bus', baseName: 'cmbDennisCondorDaWhite',
-    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.34, lengthTiles: 0.71, originY: 0.82,
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.34, lengthTiles: 0.69, originY: 0.82,
+  }),
+  createTrafficModel({
+    // 西隧巴士970號: the same model, --livery w970 (DA37)
+    id: 'bus_cmb_dennis_condor_970', category: 'bus', folder: 'bus', baseName: 'cmbDennisCondorDa970',
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.34, lengthTiles: 0.69, originY: 0.82,
   }),
   createTrafficModel({
     id: 'bus_nwfb_dennis_condor', category: 'bus', folder: 'bus', baseName: 'nwfbDennisCondorDa',
-    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.34, lengthTiles: 0.71, originY: 0.82,
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.34, lengthTiles: 0.69, originY: 0.82,
   }),
   createTrafficModel({
     // 城巴奧林比安, the company's only (bus-models-draft/leyland-olympian-ctb): 11.9 m

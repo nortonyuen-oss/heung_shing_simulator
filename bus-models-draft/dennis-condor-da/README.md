@@ -2,7 +2,7 @@
 
 ## 新版灰模（Norton 2026-12-26 確認）
 
-冇設計圖，所以照 Norton 講，**先將相片攤平，再出線稿，然後起灰模**。下一步上塗裝，再換入遊戲；下面「舊版」嗰套模型同遊戲圖暫時唔郁。
+冇設計圖，所以照 Norton 講，**先將相片攤平，再出線稿，然後起灰模**。塗裝同遊戲圖都已經換咗新版；下面「舊版」嗰套模型留低做記錄，遊戲冇再用。
 
 - **攤平**：用側窗窗柱同車輪定鏡頭位置，將真車 DA43（遠側、車頭）、DA20（近側、車頭）、DA42（車尾、遠側）嘅相逐面還原做正面圖。DA38 模型車嘅正側面相，用嚟量車頭車尾嘅側面輪廓。相片同攤平圖係人哋嘅作品，冇放入 repo。
 - **尺寸**：長 11.19 m、闊 2.50 m、高 4.42 m（車頂正中），三條軸離車頭 2.40、7.31、8.90 m。三張相嘅高度差 1 至 3 cm，估計整體誤差 2 至 5 cm。
@@ -19,9 +19,9 @@
   - `out/grey/condor.blend`、`condor_grey.glb`：真實比例模型。
 - **估嘅位**：車底、車廂內部、輪圈細節，同車門扶手，相片睇唔清。
 
-## 新版塗裝（等 Norton 確認）
+## 新版塗裝（Norton 2026-12-26 確認，已換入遊戲）
 
-起法：`python build_condor.py out/condor-<塗裝> --livery <塗裝>`。色塊位置喺 `condor_spec.py` 嘅 `LIVERIES`，牌箱同車牌喺 `BUSES`，字樣由 `condor_marks.py` 畫出嚟（唔係貼相）。每款嘅 6 面圖同 4 個角度喺 `out/condor-<塗裝>/`；資料夾名有 `condor-`，因為 `out/white`、`out/nwfb` 係遊戲用緊嗰套舊模型。
+起法：`python build_condor.py out/condor-<塗裝> --livery <塗裝>`。色塊位置喺 `condor_spec.py` 嘅 `LIVERIES`，牌箱同車牌喺 `BUSES`，字樣由 `condor_marks.py` 畫出嚟（唔係貼相）。每款嘅 6 面圖同 4 個角度喺 `out/condor-<塗裝>/`；資料夾名有 `condor-`，因為 `out/white`、`out/nwfb` 係舊模型。加 `--no-render` 就只儲存真實比例嘅 `condor.blend` 同 `condor_<塗裝>.glb`，唔出圖。
 
 | `--livery` | 塗裝 | 車 | 牌箱 | 參考相 |
 |---|---|---|---|---|
@@ -38,7 +38,26 @@
 
 ---
 
-# 舊版（遊戲而家用緊嗰套），DA1
+## 遊戲用圖
+
+`python render_sprites.py --livery <塗裝>` 由 `out/condor-<塗裝>/condor.blend` 截四個方向嘅圖，寫入 `Models/traffic/bus/`；車燈位置寫入 `out/sprites/`，再抄入 `traffic-visuals.js`。
+
+| 塗裝 | 車款 id | 圖 |
+|---|---|---|
+| `cmb` | `cmb_aircon_cream` | `cmbDennisCondorDa` |
+| `white` | `cmb_aircon_white` | `cmbDennisCondorDaWhite` |
+| `nwfb` | `triaxle_double_decker` | `nwfbDennisCondorDa` |
+| `w970` | `cmb_aircon_970`（新車款，數值同白色版一樣） | `cmbDennisCondorDa970` |
+
+細圖同模型嘅顏色有少少唔同，淨係喺出圖時改，唔會儲返落 `.blend`：
+
+- 中巴米色同藍色跟倫敦寶；
+- 新巴綠色同橙色光少少；
+- DA1 嘅紫色字改做一隻深紫，筆畫粗少少，縮細先睇得清。
+
+---
+
+# 舊版（遊戲已經冇用），DA1
 
 中巴第一代空調雙層巴士，三條車軸，引擎喺車尾，車身由 Duple Metsec 起。跟倫敦寶（`../dms-fleetline/`）同佳牌（`../guy-arab-lx/`）同一套方法起：先量尺寸、畫藍圖，再起車身截面，然後開窗同切位，最後加細節。
 

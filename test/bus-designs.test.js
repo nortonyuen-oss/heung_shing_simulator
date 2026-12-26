@@ -30,7 +30,7 @@ test('every design is drawn with registered four-view buses, named in all three 
 const COMPANY_ONLY = traffic.TRAFFIC_MODEL_REGISTRY.filter((model) => model.category === 'bus' && !['bus_kmb', 'bus_ctb_e500'].includes(model.id));   // the street's two: KMB's and Citybus's Enviro500s
 
 test('the new designs are the company\'s only: never picked for ambient traffic', () => {
-  assert.equal(COMPANY_ONLY.length, 16);   // 城巴三叉戟 and 大嶼山巴士's two among them now
+  assert.equal(COMPANY_ONLY.length, 17);   // 城巴三叉戟 and 大嶼山巴士's two among them now
   for (const model of COMPANY_ONLY) {
     assert.equal(model.weight, 0, model.id);
     assert.equal(model.scale, traffic.TRAFFIC_MODEL_BY_ID.get('bus_kmb').scale, model.id);

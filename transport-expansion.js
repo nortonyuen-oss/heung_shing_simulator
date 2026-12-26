@@ -366,6 +366,23 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
     decks: 2,
     axles: 2,
   }),
+  // 西隧巴士970號: the white Dennis Condor in the green strip of the Western Harbour Crossing's route 970, DA37
+  // (bus-models-draft/dennis-condor-da, --livery w970) - the same bus as the other two, the same figures
+  cmb_aircon_970: Object.freeze({
+    id: 'cmb_aircon_970',
+    company: 'cmb',
+    era: 1990,
+    skin: 'bus_cmb_dennis_condor_970',
+    capacity: 75,
+    speedFactor: 1.0,
+    purchasePrice: 270,
+    monthlyRidershipCap: 4500,
+    monthlyUpkeep: 3.5,
+    tileRunningCost: 0.00011,
+    lengthMetres: 11.3,
+    decks: 2,
+    axles: 3,
+  }),
 });
 
 // The buying list's groups (Norton 2026-12-26: 公司 / 年代): the companies in this order, an era its decade

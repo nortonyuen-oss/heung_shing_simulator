@@ -1,7 +1,7 @@
-"""render_sprites.py [--samples N] [--out DIR] : the Dennis Condor DA1 model -> the game's four 256 px traffic views.
+"""render_sprites.py [--livery cmb|white|nwfb|w970] [--samples N] [--out DIR] : the Dennis Condor DA model -> the game's four 256 px traffic views.
 The same script as the DMS's and the LX's (../guy-arab-lx/render_sprites.py), the same camera, light and colours.
 
-Opens out/da.blend and renders the finished bus (collection '5 DA') from a fixed orthographic camera
+Opens out/condor-<livery>/condor.blend and renders the finished bus (collection '5 Condor') from a fixed orthographic camera
 at the game's 2:1 isometric angle, the bus turned to each of the four headings:
   NE / NW drive away from the viewer (the rear in view), SE / SW come towards it (the front in view);
   NE and SE show the offside, NW and SW the nearside with the doors - as the game's other buses do.
@@ -21,19 +21,17 @@ from bpy_extras.object_utils import world_to_camera_view
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import da_spec as S
+import condor_spec as S
 
 ARGS = sys.argv[1:]
 def arg(name, default):
     return type(default)(ARGS[ARGS.index(name) + 1]) if name in ARGS else default
 SAMPLES = arg('--samples', 64)
 OUT = arg('--out', os.path.join(HERE, '..', '..', 'Models', 'traffic', 'bus'))
-INFO = os.path.join(HERE, 'out', 'sprites')
+INFO = OUT if '--out' in sys.argv else os.path.join(HERE, 'out', 'sprites')
 LIVERY = arg('--livery', 'cmb')
-# the white (DA16) is built into out/white: python build_da.py out/white --livery white
-# the NWFB one into out/nwfb: python build_da.py out/nwfb --livery nwfb
-BASE = {'cmb': 'cmbDennisCondorDa', 'white': 'cmbDennisCondorDaWhite', 'nwfb': 'nwfbDennisCondorDa'}[LIVERY]
-BLEND = os.path.join(HERE, 'out', *([] if LIVERY == 'cmb' else [LIVERY]), 'da.blend')
+BASE = {'cmb': 'cmbDennisCondorDa', 'white': 'cmbDennisCondorDaWhite', 'nwfb': 'nwfbDennisCondorDa', 'w970': 'cmbDennisCondorDa970'}[LIVERY]
+BLEND = arg('--blend', os.path.join(HERE, 'out', 'condor-' + LIVERY, 'condor.blend'))
 
 CANVAS, SS = 256, 4                         # the sprite, and the supersampling
 PX_PER_M = 236 / (12 + 2.55)                # across: the KMB double-decker's 16.22 px a metre
@@ -49,7 +47,7 @@ Z_STRETCH = HEIGHT_PX_PER_M / (math.cos(ELEV) * ORTHO_PX_PER_M)
 
 bpy.ops.wm.open_mainfile(filepath=BLEND)
 scene = bpy.context.scene
-keep = bpy.data.collections['5 DA']
+keep = bpy.data.collections['5 Condor']
 for coll in bpy.data.collections:
     coll.hide_render = coll != keep
 for ob in scene.objects:
@@ -63,22 +61,34 @@ for mat in bpy.data.materials:
             if node.type == 'BSDF_PRINCIPLED':
                 node.inputs['Alpha'].default_value = max(node.inputs['Alpha'].default_value, 0.8)
 
-# the lower blue: deeper and less glossy than the model's, to match the game's other CMB buses
-# (Norton 2026-12-25: 個藍色係咪可以深啲match返原本啲模型) - measured on cmbClassicA/B's lit sides
-SPRITE_BLUE = tuple(float(v) for v in arg('--blue', '0.008,0.17,0.58').split(','))
-paint = bpy.data.materials.get('Paint lower')
-for node in (paint.node_tree.nodes if LIVERY == 'cmb' else []):
-    if node.type == 'BSDF_PRINCIPLED':
-        node.inputs['Base Color'].default_value = (*SPRITE_BLUE, 1)
-        node.inputs['Coat Weight'].default_value = 0.0
-        node.inputs['Specular IOR Level'].default_value = 0.15
-        node.inputs['Roughness'].default_value = 0.55
-# the cream: brighter than the DMS's, to match cmbClassicA's (Norton: 顏色 align 返之前啲模型);
-# the blue is the DMS's sprite blue, whose shaded and lit sides fall between cmbClassicA's and B's
-SPRITE_CREAM = tuple(float(v) for v in arg('--cream', '0.94,0.70,0.45').split(','))
-for node in (bpy.data.materials.get('Paint upper').node_tree.nodes if LIVERY == 'cmb' else []):
-    if node.type == 'BSDF_PRINCIPLED':
-        node.inputs['Base Color'].default_value = (*SPRITE_CREAM, 1)
+# the paints: no gloss (it greyed the roof); China Motor Bus's blue and cream as its other sprites have them
+# (Norton 2026-12-25: 個藍色係咪可以深啲match返原本啲模型 / 顏色 align 返之前啲模型)
+CREAM, BLUE = (0.87, 0.73, 0.46), (0.008, 0.17, 0.58)
+GREEN, ORANGE = (0.010, 0.27, 0.125), (0.86, 0.165, 0.022)       # First Bus's, as bright as its Enviro500's
+SPRITE_PAINT = {'cmb': {'Paint body': BLUE, 'Paint roof': CREAM, 'Paint cream': CREAM, 'Mirror': BLUE},
+                'nwfb': {'Paint roof': GREEN, 'Paint green': GREEN, 'Paint orange': ORANGE}}.get(LIVERY, {})
+for mat in bpy.data.materials:
+    if mat.use_nodes and (mat.name.startswith('Paint') or mat.name in ('Bumper', 'Rim', 'Hood ribs', 'Mirror')):
+        for node in mat.node_tree.nodes:
+            if node.type == 'BSDF_PRINCIPLED':
+                if mat.name in SPRITE_PAINT:
+                    node.inputs['Base Color'].default_value = (*SPRITE_PAINT[mat.name], 1)
+                node.inputs['Coat Weight'].default_value = 0.0
+                node.inputs['Specular IOR Level'].default_value = 0.15
+                node.inputs['Roughness'].default_value = 0.55
+
+# DA1's words fade from violet to lilac: at this size the thin strokes wash out, so one deep violet, a little bolder
+if LIVERY == 'cmb':
+    from PIL import ImageFilter
+    from PIL import Image as Im
+    for image in bpy.data.images:
+        if image.name.startswith('aircon_'):
+            w, h = image.size
+            px = np.array(image.pixels[:], dtype=np.float32).reshape(h, w, 4)
+            a = Im.fromarray((px[..., 3] * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(max(3, h // 45 | 1)))
+            px[..., 3] = np.asarray(a, dtype=np.float32) / 255
+            px[..., :3] = (0.27, 0.13, 0.50)
+            image.pixels = px.ravel().tolist(); image.update()
 
 # one pivot for the whole bus: turned for each heading, stretched up as the game's art is drawn
 pivot = bpy.data.objects.new('Sprite pivot', None)
@@ -159,11 +169,11 @@ def facing_viewer(normal_local):
 
 # lamps in the model's own coordinates: front at +X, nearside (the vehicle's left) at +Y
 FX, RX = S.FRONT_X, -S.FRONT_X
-HL, TL = S.FRONT['headlamp'], S.TAIL_LIGHTS
+HL, TL = S.HEADLIGHTS, S.TAIL_LIGHTS
 tail_z = sum(TL['z']) / 2
 LAMPS = {
-    'headL': ((FX + 0.02, sum(S.FRONT['headlamps']) / 2, HL['z']), (1, 0, 0), (0, 1, 0)),
-    'headR': ((FX + 0.02, -sum(S.FRONT['headlamps']) / 2, HL['z']), (1, 0, 0), (0, -1, 0)),
+    'headL': ((FX + 0.02, HL['y'], HL['z']), (1, 0, 0), (0, 1, 0)),
+    'headR': ((FX + 0.02, -HL['y'], HL['z']), (1, 0, 0), (0, -1, 0)),
     'tailL': ((RX - 0.02, TL['y'], tail_z), (-1, 0, 0), (0, 1, 0)),
     'tailR': ((RX - 0.02, -TL['y'], tail_z), (-1, 0, 0), (0, -1, 0)),
     # the game wants the deck tubes placed, never lit (巴士唔要光管)
@@ -210,7 +220,7 @@ lamps, report = {}, {}
 for view in ('ne', 'nw', 'se', 'sw'):
     pivot.rotation_euler = (0, 0, heading_for(view))
     bpy.context.view_layer.update()
-    hi = os.path.join(OUT, f'_{view}_hi.png')
+    hi = os.path.join(OUT, f'_{BASE}_{view}_hi.png')
     scene.render.filepath = hi
     bpy.ops.render.render(write_still=True)
     final = os.path.join(OUT, f'{BASE}{view.upper()}.png')

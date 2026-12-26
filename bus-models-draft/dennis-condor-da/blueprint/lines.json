@@ -1,0 +1,52 @@
+{
+ "nearside": {
+  "file": "lines_nearside.png",
+  "w": 1219,
+  "h": 542,
+  "width_m": 12.19,
+  "height_m": 5.42,
+  "center": [
+   0.001000000000000334,
+   0,
+   2.21
+  ]
+ },
+ "offside": {
+  "file": "lines_offside.png",
+  "w": 1219,
+  "h": 542,
+  "width_m": 12.19,
+  "height_m": 5.42,
+  "center": [
+   -0.001000000000000334,
+   0,
+   2.21
+  ]
+ },
+ "front": {
+  "file": "lines_front.png",
+  "w": 350,
+  "h": 542,
+  "width_m": 3.5,
+  "height_m": 5.42,
+  "center": [
+   0,
+   0,
+   2.21
+  ]
+ },
+ "rear": {
+  "file": "lines_rear.png",
+  "w": 350,
+  "h": 542,
+  "width_m": 3.5,
+  "height_m": 5.42,
+  "center": [
+   0,
+   0,
+   2.21
+  ]
+ },
+ "px_per_m": 100,
+ "margin_m": 0.5
+}

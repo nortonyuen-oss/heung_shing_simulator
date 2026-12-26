@@ -216,11 +216,16 @@ LIVERIES = {
     # 九巴: cream (米白); red down to a line at the upper windows' heads, a red skirt, red bumpers and wheels
     'kmb': dict(body=(0.76, 0.595, 0.33), roof=(0.33, 0.003, 0.006), skirt=(0.33, 0.003, 0.006), bumper=(0.33, 0.003, 0.006), rim=(0.30, 0.004, 0.007),
                 z_roof=3.925, z_skirt=0.565),
-    'cmb': dict(body=(0.80, 0.67, 0.43), skirt=(0.035, 0.21, 0.50), z_skirt=2.42),      # not worked out yet
+# 中巴 (LV127): blue up to a black line over the windscreen, cream above it to the roof, a second black line under the
+    # upper windows; black bumpers, blue wheels and doors, light blue seats, red blinds in two boxes
+    'cmb': dict(body=(0.014, 0.145, 0.42), roof=(0.74, 0.605, 0.36), rim=(0.02, 0.17, 0.47), door=(0.014, 0.145, 0.42), seat=(0.22, 0.42, 0.47),
+                z_roof=2.55, lines=(2.55, 3.19), blind=(168, 16, 28)),
 }
+# CMB's two boxes over the windscreen (y0, y1, z0, z1): the place, the number
+CMB_BOXES = [(-0.45, 0.17, 2.60, 2.88), (0.29, 0.75, 2.60, 2.88)]
 # KMB's lettering, off the same photographs: (what, where). side: (d of its front end, d of its back end), z
 KMB_MARK = dict(d=(4.10, 6.22), z=(2.32, 3.10))
-INK = dict(red=(158, 14, 20), green=(24, 104, 62), black=(18, 18, 20), blind=(240, 240, 232))
+INK = dict(red=(158, 14, 20), green=(24, 104, 62), black=(18, 18, 20), blind=(240, 240, 232), white=(236, 238, 236))
 
 
 def cross_section(roof_segments=8):

@@ -74,6 +74,39 @@ def ringed(letter, ink, n=256):
     return tinted(m.resize((n, n), Image.LANCZOS), ink)
 
 
+def china_motor_bus(ink):
+    """China Motor Bus: bold and leaning, the three capitals half as big again, all on one foot line"""
+    big, small = ImageFont.truetype(LATIN, 300), ImageFont.truetype(LATIN, 200)
+    m = Image.new('L', (2400, 330)); d = ImageDraw.Draw(m)
+    x = 20
+    for cap, rest in (('C', 'hina'), ('M', 'otor'), ('B', 'us')):
+        d.text((x, 270), cap, font=big, fill=255, anchor='ls'); x += d.textlength(cap, font=big) - 4
+        for ch in rest:
+            d.text((x, 270), ch, font=small, fill=255, anchor='ls'); x += d.textlength(ch, font=small) - 9
+        x += 26
+    lean = 0.24
+    m = m.transform(m.size, Image.AFFINE, (1, lean, -lean * 270, 0, 1, 0), Image.BICUBIC)
+    return tinted(m.crop(m.getbbox()), ink)
+
+
+def crest(n=256):
+    """CMB's round crest: a gold ring lettered round, its white flag on black"""
+    import math
+    k = n * 4; c = k / 2
+    im = Image.new('RGBA', (k, k)); d = ImageDraw.Draw(im)
+    disc = lambda r, fill: d.ellipse((c - r * c, c - r * c, c + r * c, c + r * c), fill=fill)
+    disc(0.99, (20, 18, 16, 255)); disc(0.94, (244, 226, 170, 255)); disc(0.86, (226, 168, 52, 255)); disc(0.62, (244, 226, 170, 255)); disc(0.57, (20, 18, 22, 255))
+    d.polygon([(c + x * c, c + y * c) for x, y in ((-0.42, -0.10), (0.42, -0.36), (0.36, 0.20), (-0.36, 0.36))], fill=(248, 246, 240, 255))
+    d.polygon([(c + x * c, c + y * c) for x, y in ((-0.22, 0.02), (0.24, -0.14), (0.16, 0.10), (-0.24, 0.22))], fill=(172, 30, 34, 255))
+    font = ImageFont.truetype(LATIN, int(k * 0.10)); words = 'CHINA MOTOR BUS CO LTD'
+    for i, ch in enumerate(words):
+        a = math.radians(-125 + 250 * i / (len(words) - 1))
+        g = Image.new('L', (k // 6, k // 6)); ImageDraw.Draw(g).text((k // 12, k // 12), ch, font=font, fill=255, anchor='mm')
+        g = g.rotate(-math.degrees(a), Image.BICUBIC)
+        im.paste((30, 22, 14, 255), (int(c + 0.74 * c * math.sin(a) - k / 12), int(c - 0.74 * c * math.cos(a) - k / 12)), g)
+    return im.resize((n, n), Image.LANCZOS)
+
+
 if __name__ == '__main__':
     import sys
-    a = kmb_mark((178, 20, 28)); b = Image.new('RGBA', a.size, (248, 236, 205, 255)); b.alpha_composite(a); b.save(sys.argv[1])
+    a = {'kmb': lambda: kmb_mark((178, 20, 28)), 'cmb': lambda: china_motor_bus((240, 240, 236)), 'crest': crest}[sys.argv[2]](); b = Image.new('RGBA', a.size, (90, 130, 190, 255)); b.alpha_composite(a); b.save(sys.argv[1])

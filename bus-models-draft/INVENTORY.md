@@ -67,6 +67,7 @@ Norton（2026-12-26）：「所有呢啲巴士模型留下原比例的模型，�
 |---|---|
 | `dennis-condor-da/out/da_cmb.glb`（`white/`、`nwfb/` 一樣，舊版，遊戲已經冇用） | 11.61 × 3.01 × 4.39 |
 | `dennis-condor-da/out/condor-cmb/condor_cmb.glb`（`condor-white/`、`condor-nwfb/`、`condor-w970/` 同灰模 `grey/condor_grey.glb` 一樣；由相片攤平量度） | 11.20 × 2.91 × 4.43（車身 11.19 × 2.50，其餘係倒後鏡） |
+| `dennis-dragon-kmb/out/grey/dragon_grey.glb`（九巴巨龍灰模，**等確認，未入遊戲**；由三張真車相量度） | 11.16 × 2.72 × 4.29（車身 11.15 × 2.50 × 4.28，其餘係倒後鏡） |
 | `dennis-trident-alx500/out/alx_ctb.glb` | 12.30 × 3.01 × 4.42 |
 | `dms-fleetline/out/dms_cmb.glb`（`out/kmb/dms_kmb.glb` 九巴一樣） | 9.45 × 2.93 × 4.39（車身 9.38 × 2.50，其餘係倒後鏡同車尾防撞桿） |
 | `leyland-victory2/out/kmb/victory_kmb.glb`（`out/victory_grey.glb` 灰稿、`out/cmb/victory_cmb.glb`、`out/cmb_lv18/victory_cmb_lv18.glb` 中巴、`out/nlb/victory_nlb.glb` 嶼巴一樣） | 9.72 × 2.68 × 4.35（車身 9.70 × 2.38 × 4.34，其餘係倒後鏡） |

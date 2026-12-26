@@ -1153,6 +1153,13 @@ def paint_regions(objs):
                 if f.material_index in wet and all((f.calc_center_median() - c).dot(m) < 0 for c, m in planes):
                     f.material_index = to
             bm.to_mesh(o.data); bm.free()
+    if LV.get('regions'):      # no paint underneath
+        for o in objs:
+            if o.name.startswith('Condor body'):
+                black = MAT_ORDER.index('wheelwell')
+                for f in o.data.polygons:
+                    if f.normal.z < -0.9 and f.center.z < 0.60 and abs(f.center.y) < HW - 0.02 and f.material_index in [0, 1, 2] + [MAT_ORDER.index(k) for k in INKS]:
+                        f.material_index = black
 
 
 # ── the lettering ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1244,7 +1251,7 @@ def lettering(coll):
         cmb_marks((D(2.03), D(3.08)), (D(3.02), D(1.95)), H(2.352), I['white'])
         w = I['white']
         label('fleet_near', fleet, 'near', (D(0.60), D(0.83)), H(2.40, 2.475), w); label('fleet_off', fleet, 'off', (D(1.05), D(0.82)), H(2.40, 2.475), w)
-        label('fleet_front', fleet, 'front', (-1.01, -0.80), H(1.338, 1.402), w); label('fleet_rear', fleet, 'rear', (1.09, 0.87), H(1.42, 1.51), w)
+        label('fleet_front', fleet, 'front', (-1.01, -0.80), H(1.352, 1.412), w); label('fleet_rear', fleet, 'rear', (1.09, 0.87), H(1.42, 1.51), w)
         steps_marks(w)
     if LIVERY == 'white':
         t = I['teal']

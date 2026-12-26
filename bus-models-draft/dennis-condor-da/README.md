@@ -21,7 +21,7 @@
 
 ## 新版塗裝（等 Norton 確認）
 
-起法：`python build_condor.py out/<塗裝> --livery <塗裝>`。色塊位置喺 `condor_spec.py` 嘅 `LIVERIES`，牌箱同車牌喺 `BUSES`，字樣由 `condor_marks.py` 畫出嚟（唔係貼相）。
+起法：`python build_condor.py out/condor-<塗裝> --livery <塗裝>`。色塊位置喺 `condor_spec.py` 嘅 `LIVERIES`，牌箱同車牌喺 `BUSES`，字樣由 `condor_marks.py` 畫出嚟（唔係貼相）。每款嘅 6 面圖同 4 個角度喺 `out/condor-<塗裝>/`；資料夾名有 `condor-`，因為 `out/white`、`out/nwfb` 係遊戲用緊嗰套舊模型。
 
 | `--livery` | 塗裝 | 車 | 牌箱 | 參考相 |
 |---|---|---|---|---|

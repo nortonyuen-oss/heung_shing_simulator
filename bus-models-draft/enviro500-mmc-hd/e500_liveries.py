@@ -107,6 +107,13 @@ def _fly(face, k):
     return out + [('dark', face, foot + [(S.CORNER_JOINT, 0.0), (foot[0][0], 0.0)], {}), ('gold', face, beside(foot, 0.035), {})]
 
 
+def _fly_top():
+    """over the roof: each slant straight across from where it leaves the offside to where it leaves the nearside"""
+    y = S.side_half_width(S.Z_CANTRAIL) - S.ROOF_CORNER_Y + S.ROOF_CORNER_Y * math.sqrt(1 - ((FLY_A[0][1] - S.Z_CANTRAIL) / S.ROOF_CORNER_Z) ** 2)
+    a, b = ([(line[0][0], -y), (line[0][0] - FLY_NEAR, y)] for line in (FLY_A, FLY_B)); f, r = [(a[1][0] - 0.4, y), (a[0][0] - 0.6, -y)], [(b[0][0] + 0.4, y), (b[0][0] + 0.4, -y)]
+    return [('body', 'top', a + f, {}), ('red', 'top', a + b[::-1], {}), ('dark', 'top', b + r, {}), ('gold', 'top', beside(a, 0.035), {}), ('gold', 'top', beside(b, 0.030), {})]
+
+
 # ── 嶼巴 (VU 4736, VR 1903): lime ahead, mint behind, white bands leaning across ─────────────────────────────────────────────────────────────
 _a0, _a1 = lean(8.336, 3.114, 10.09, 0.320), lean(6.510, 3.140, 4.536, 0.320)       # the A's outer edges
 _n0, _n1 = lean(7.150, 2.290, 8.320, 0.320), lean(6.427, 2.290, 5.000, 0.320)       # and its inner ones
@@ -139,7 +146,7 @@ LIVERIES = {
     'greykmb': dict(body=(0.36, 0.36, 0.36), off='kmb'),
     'kmbred': dict(
         body=(0.72, 0.020, 0.015), off='kmb', seat=(0.055, 0.045, 0.040), grab=(0.55, 0.55, 0.55), colours=dict(silver=(0.42, 0.43, 0.44), white=(0.80, 0.80, 0.79)),
-        regions=[('silver', 'off', KMB_BAND, {}), ('silver', 'off', KMB_STRIPE, {}), ('white', 'top', [(1.15, -0.93), (11.05, -0.93), (11.05, 0.93), (1.15, 0.93)], {}), ('body', 'top', S.box(1.660, 2.940, -0.900, -0.060), {}),
+        regions=[('silver', 'off', KMB_BAND, {}), ('silver', 'off', KMB_STRIPE, {}), ('white', 'top', [(1.15, -0.93), (11.05, -0.93), (11.05, 0.93), (1.15, 0.93)], {}), ('body', 'top', S.box(1.660, 2.922, -0.882, -0.078), {}),
                  ('body', 'rear', S.box(-1.2, 1.2, S.REAR_DOME, 4.60), dict(over=('Black glazing',), d=(11.0, FAR)))]),
     'kmbgold': dict(
         body=(0.46, 0.335, 0.205), off='plain', seat=(0.30, 0.020, 0.060), grab=(0.70, 0.52, 0.04), louvre=(0.02, 0.02, 0.02), colours=dict(brown=(0.150, 0.092, 0.048)),
@@ -166,13 +173,13 @@ LIVERIES = {
     'cityflyer': dict(
         body=(0.80, 0.53, 0.014), off='plain', seat=(0.16, 0.015, 0.03), grab=(0.45, 0.02, 0.05), louvre=(0.02, 0.02, 0.02), pod=(0.55, 0.012, 0.012),
         colours=dict(red=(0.60, 0.012, 0.012), dark=(0.200, 0.006, 0.010), gold=(0.50, 0.30, 0.10)),
-        regions=[*_fly('off', 0.0), *_fly('near', FLY_NEAR),
+        regions=[*_fly('off', 0.0), *_fly('near', FLY_NEAR), *_fly_top(),
                  ('gold', 'front', under([(0.0, 0.612), (0.490, 0.632), (0.855, 0.705), (1.010, 0.780), (1.170, 0.980), (1.300, 1.180)]), FRONT),
                  ('dark', 'front', under([(0.0, 0.584), (0.490, 0.604), (0.855, 0.677), (1.030, 0.755), (1.195, 0.950), (1.300, 1.130)]), FRONT)]),
     'nwfb': dict(
         body=(0.88, 0.88, 0.87), off='plain', seat=(0.20, 0.07, 0.36), grab=(0.75, 0.42, 0.03), louvre=(0.02, 0.02, 0.02), pod=(0.80, 0.135, 0.002), colours=dict(orange=(0.80, 0.135, 0.002), green=(0.0, 0.20, 0.075)), regions=NWFB),
     'nlb': dict(
-        body=(0.16, 0.65, 0.115), off='plain', seat=(0.45, 0.55, 0.05), grab=(0.75, 0.50, 0.03), louvre=(0.02, 0.02, 0.02), colours=dict(mint=(0.003, 0.51, 0.30), white=(0.82, 0.82, 0.80)), regions=NLB),
+        body=(0.16, 0.65, 0.115), off='plain', seat=(0.45, 0.55, 0.05), grab=(0.75, 0.50, 0.03), louvre=(0.02, 0.02, 0.02), colours=dict(mint=(0.003, 0.51, 0.30), white=(0.82, 0.82, 0.80)), regions=[*NLB, ('white', 'top', S.box(1.660, 2.922, -0.882, -0.078), {})]),
 }
 
 # what each bus shows: its blind, its plate, its number in the fleet; the lettering itself is e500_marks.py's

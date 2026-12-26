@@ -1,10 +1,10 @@
 {
  "final": {
-  "triangles": 195868,
-  "vertices": 105246
+  "triangles": 195864,
+  "vertices": 105244
  },
  "files": {
-  "e500.blend": 2988828,
-  "e500_kmbred.glb": 5693496
+  "e500.blend": 2987984,
+  "e500_kmbred.glb": 5693344
  }
 }

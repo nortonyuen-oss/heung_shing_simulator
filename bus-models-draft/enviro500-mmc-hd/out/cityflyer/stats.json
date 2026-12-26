@@ -1,10 +1,10 @@
 {
  "final": {
-  "triangles": 199592,
-  "vertices": 107196
+  "triangles": 200548,
+  "vertices": 107674
  },
  "files": {
-  "e500.blend": 3325822,
-  "e500_cityflyer.glb": 6376092
+  "e500.blend": 3349032,
+  "e500_cityflyer.glb": 6400228
  }
 }

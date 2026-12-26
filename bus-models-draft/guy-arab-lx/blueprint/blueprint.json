@@ -2,40 +2,40 @@
  "nearside": {
   "file": "blueprint_nearside.png",
   "w": 1014,
-  "h": 540,
+  "h": 536,
   "width_m": 10.14,
-  "height_m": 5.4,
+  "height_m": 5.36,
   "center": [
-   0.0,
+   -0.019999999999999574,
    0,
-   2.2
+   2.18
   ]
  },
  "offside": {
   "file": "blueprint_offside.png",
   "w": 1014,
-  "h": 540,
+  "h": 536,
   "width_m": 10.14,
-  "height_m": 5.4,
+  "height_m": 5.36,
   "center": [
-   0.0,
+   0.015000000000000568,
    0,
-   2.2
+   2.18
   ]
  },
  "front": {
   "file": "blueprint_front.png",
-  "w": 344,
-  "h": 540,
-  "width_m": 3.44,
-  "height_m": 5.4
+  "w": 340,
+  "h": 536,
+  "width_m": 3.4,
+  "height_m": 5.36
  },
  "rear": {
   "file": "blueprint_rear.png",
-  "w": 344,
-  "h": 540,
-  "width_m": 3.44,
-  "height_m": 5.4
+  "w": 340,
+  "h": 536,
+  "width_m": 3.4,
+  "height_m": 5.36
  },
  "px_per_m": 100,
  "margin_m": 0.5

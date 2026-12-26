@@ -1,17 +1,8 @@
 """render_sprites.py [--samples N] [--out DIR] : the Guy Arab LX model -> the game's four 256 px traffic views.
-The same script as the DMS's (../dms-fleetline/render_sprites.py), the same camera, light and colours.
 
-Opens out/lx.blend and renders the finished bus (collection '5 LX') from a fixed orthographic camera
-at the game's 2:1 isometric angle, the bus turned to each of the four headings:
-  NE / NW drive away from the viewer (the rear in view), SE / SW come towards it (the front in view);
-  NE and SE show the offside, NW and SW the nearside with the doors - as the game's other buses do.
-Scale and placing follow the game's other 10 m buses (scripts/source-art/buses/skew-bus.py):
-  across the picture, (length + width) at 16.22 px a metre; up, 1.33 times that;
-  the footprint's centre rendered at (128, 200), as cmbClassicA has it, then the picture set
-  bottom-centre on its canvas as the game's bus art is; the sprite's origin at (0.5, 0.82).
-Rendered at 4x, the alpha made solid inside the body (the windows are glass), then scaled down.
-The lamps (headlamps, tail stacks) are projected with the same camera and written as the game's
-TRAFFIC_LIGHT_ANCHOR_OVERRIDES entry: [dx, dy] from the origin at the sprite's scale, ', 0' when hidden.
+Opens out/lx.blend and renders the finished bus (collection '5 LX'): the same script as the DMS's
+(../dms-fleetline/render_sprites.py, where the camera, the scale and the placing are explained), the same light.
+The lamps are projected with the same camera and written as the game's TRAFFIC_LIGHT_ANCHOR_OVERRIDES entry.
 """
 import bpy
 import json, math, os, sys
@@ -28,8 +19,8 @@ def arg(name, default):
     return type(default)(ARGS[ARGS.index(name) + 1]) if name in ARGS else default
 SAMPLES = arg('--samples', 64)
 OUT = arg('--out', os.path.join(HERE, '..', '..', 'Models', 'traffic', 'bus'))
-INFO = os.path.join(HERE, 'out', 'sprites')
 BASE = 'cmbGuyArabLx'
+INFO = os.path.join(HERE, 'out', 'sprites')
 
 CANVAS, SS = 256, 4                         # the sprite, and the supersampling
 PX_PER_M = 236 / (12 + 2.55)                # across: the KMB double-decker's 16.22 px a metre
@@ -54,27 +45,22 @@ for ob in scene.objects:
 
 # the glass: darker and more solid at this size, as the game's other buses' windows are
 for mat in bpy.data.materials:
-    if mat.use_nodes and getattr(mat, 'surface_render_method', '') == 'BLENDED':
+    if mat.name == 'Glass' and getattr(mat, 'surface_render_method', '') == 'BLENDED':
         for node in mat.node_tree.nodes:
             if node.type == 'BSDF_PRINCIPLED':
                 node.inputs['Alpha'].default_value = max(node.inputs['Alpha'].default_value, 0.8)
 
-# the lower blue: deeper and less glossy than the model's, to match the game's other CMB buses
-# (Norton 2026-12-25: 個藍色係咪可以深啲match返原本啲模型) - measured on cmbClassicA/B's lit sides
-SPRITE_BLUE = tuple(float(v) for v in arg('--blue', '0.008,0.17,0.58').split(','))
-paint = bpy.data.materials.get('Paint lower')
-for node in paint.node_tree.nodes:
-    if node.type == 'BSDF_PRINCIPLED':
-        node.inputs['Base Color'].default_value = (*SPRITE_BLUE, 1)
-        node.inputs['Coat Weight'].default_value = 0.0
-        node.inputs['Specular IOR Level'].default_value = 0.15
-        node.inputs['Roughness'].default_value = 0.55
-# the cream: brighter than the DMS's, to match cmbClassicA's (Norton: 顏色 align 返之前啲模型);
-# the blue is the DMS's sprite blue, whose shaded and lit sides fall between cmbClassicA's and B's
-SPRITE_CREAM = tuple(float(v) for v in arg('--cream', '0.94,0.70,0.45').split(','))
-for node in bpy.data.materials.get('Paint upper').node_tree.nodes:
-    if node.type == 'BSDF_PRINCIPLED':
-        node.inputs['Base Color'].default_value = (*SPRITE_CREAM, 1)
+# the paints: no gloss (it greyed the roof), and the cream lifted, as the light here is softer than the model's renders
+CREAM, BLUE = (0.87, 0.73, 0.46), (0.008, 0.17, 0.58)       # as the China Motor Bus Victory II's sprites
+SPRITE_PAINT = {'Paint body': BLUE, 'Paint roof': CREAM, 'Door frame': BLUE}
+for name in ('Paint body', 'Paint roof', 'Paint skirt', 'Bumper', 'Rim') + (('Door frame',) if 'Door frame' in SPRITE_PAINT else ()):
+    for node in bpy.data.materials[name].node_tree.nodes:
+        if node.type == 'BSDF_PRINCIPLED':
+            if name in SPRITE_PAINT:
+                node.inputs['Base Color'].default_value = (*SPRITE_PAINT[name], 1)
+            node.inputs['Coat Weight'].default_value = 0.0
+            node.inputs['Specular IOR Level'].default_value = 0.15
+            node.inputs['Roughness'].default_value = 0.55
 
 # one pivot for the whole bus: turned for each heading, stretched up as the game's art is drawn
 pivot = bpy.data.objects.new('Sprite pivot', None)
@@ -83,8 +69,8 @@ for ob in keep.all_objects:
     if ob.parent is None:
         ob.parent = pivot
 # drawn as the game's hand-drawn buses are: a little shorter and much wider than the real bus
-# (theirs are 0.25-0.30 as wide as long, a real 12 m bus 0.21; Norton, 2026-12-26)
-LENGTH_K, WIDTH_K = 0.90, 1.25   # for the 2D sprites only: never saved; the .blend and .glb stay true to scale (INVENTORY.md)
+# (the drawing's 2.38 m counted as the others' 2.5; theirs are 0.25-0.30 as wide as long, a real 12 m bus 0.21; Norton, 2026-12-26)
+LENGTH_K, WIDTH_K = 0.90, 1.25 * 2.5 / S.WIDTH   # for the 2D sprites only: never saved; the .blend and .glb stay true to scale (INVENTORY.md)
 pivot.scale = (LENGTH_K, WIDTH_K, Z_STRETCH)
 
 # camera: from the south-east, looking down at 30 degrees
@@ -155,7 +141,7 @@ def facing_viewer(normal_local):
 
 # lamps in the model's own coordinates: front at +X, nearside (the vehicle's left) at +Y
 FX, RX = S.FRONT_X, -S.FRONT_X
-HL, TL = S.FRONT['headlamp'], S.TAIL_LIGHTS
+HL, TL = S.HEADLIGHTS, S.TAIL_LIGHTS
 tail_z = sum(TL['z']) / 2
 LAMPS = {
     'headL': ((FX + 0.02, HL['y'], HL['z']), (1, 0, 0), (0, 1, 0)),

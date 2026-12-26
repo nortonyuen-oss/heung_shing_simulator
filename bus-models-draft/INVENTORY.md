@@ -70,7 +70,7 @@ Norton（2026-12-26）：「所有呢啲巴士模型留下原比例的模型，�
 | `enviro500-mmc/out/nwfb/e5_nwfb.glb` | 12.22 × 3.06 × 4.41 |
 | `enviro500-mmc/out/ctb5/e5_ctb5.glb` | 12.22 × 3.06 × 4.41 |
 | `enviro500-mmc/out/nlb/e5_nlb.glb` | 12.22 × 3.06 × 4.41 |
-| `guy-arab-lx/out/lx_cmb.glb` | 9.37 × 3.15 × 4.41 |
+| `guy-arab-lx/out/lx_cmb.glb` | 9.17 × 2.82 × 4.37 |
 | `leyland-olympian-ctb/out/ol_ctb.glb` | 12.22 × 3.01 × 4.43 |
 | `leyland-olympian-ctb/out/kmb/ol_kmb.glb` | 11.30 × 3.01 × 4.43 |
 | `metrobus/out/metrobus.glb` | 9.74 × 3.28 × 4.39 |

@@ -1,10 +1,10 @@
 {
  "final": {
-  "triangles": 92043,
-  "vertices": 47605
+  "triangles": 124600,
+  "vertices": 66309
  },
  "files": {
-  "lx.blend": 1202122,
-  "lx_cmb.glb": 2622308
+  "lx.blend": 2712103,
+  "lx_cmb.glb": 3884924
  }
 }

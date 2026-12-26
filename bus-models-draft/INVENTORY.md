@@ -27,9 +27,9 @@
 
 | 車款 id | 名稱 | 圖 | 長度 | 座位 | 速度 | 售價 | 備註 |
 |---|---|---|---|---|---|---|---|
-| `kmb_classic_double_decker` | 九巴舊款雙層巴士 | kmbClassic | 10 m，兩軸 | 60 | 0.85 | $150 | 七十年代 |
-| `cmb_classic_double_decker` | 中巴舊款雙層巴士 | cmbClassicA、cmbClassicB | 10 m，兩軸 | 60 | 0.85 | $150 | 兩套塗裝 |
-| `airport_express` | 龍運機場巴士 | lwbAirbus | 12 m，三軸 | 50 | 1.2 | $320 | |
+| `kmb_classic_double_decker` | 九巴 Leyland Victory II | kmbClassic | 10 m，兩軸 | 60 | 0.85 | $150 | 七十年代 |
+| `cmb_classic_double_decker` | 中巴 Guy Victory II | cmbClassicA、cmbClassicB | 10 m，兩軸 | 60 | 0.85 | $150 | 兩套塗裝 |
+| `airport_express` | 龍運 Volvo Olympian | lwbAirbus | 12 m，三軸 | 50 | 1.2 | $320 | |
 
 ## 取代咗嘅舊手繪圖
 

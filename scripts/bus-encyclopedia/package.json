@@ -1,0 +1,13 @@
+{
+  "name": "bus-encyclopedia-tools",
+  "private": true,
+  "description": "Tools for the official site's 巴士大典 (docs/buses.html): compresses the bus models and bundles the 3D viewer. Install with `npm ci --prefix scripts/bus-encyclopedia`.",
+  "type": "module",
+  "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "three": "0.188.0"
+  }
+}

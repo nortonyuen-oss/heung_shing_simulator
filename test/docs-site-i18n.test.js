@@ -28,7 +28,7 @@ test('every data-i18n key used in the public site resolves to a real string in a
   const SITE_LANGUAGES = vm.runInContext('SITE_LANGUAGES', context);
 
   const usedKeys = new Set();
-  ['index.html', 'changelog.html', 'gallery.html', 'guide.html', 'tutorial.html', 'copyright.html', 'feedback.html', 'news.html', 'ads.html', 'moderate.html', 'member.html'].forEach((file) => {
+  ['index.html', 'changelog.html', 'gallery.html', 'buses.html', 'guide.html', 'tutorial.html', 'copyright.html', 'feedback.html', 'news.html', 'ads.html', 'moderate.html', 'member.html'].forEach((file) => {
     const html = fs.readFileSync(path.join(DOCS, file), 'utf8');
     const regex = /data-i18n="([^"]+)"/g;
     let match;
@@ -205,7 +205,7 @@ test('every gallery image source referenced by the site exists on disk', () => {
 });
 
 test('the 1999 site: every page has the shell, and every picture it shows is on disk', () => {
-  const pages = ['index.html', 'changelog.html', 'gallery.html', 'guide.html', 'tutorial.html', 'copyright.html', 'feedback.html', 'news.html', 'ads.html', 'moderate.html', 'member.html'];
+  const pages = ['index.html', 'changelog.html', 'gallery.html', 'buses.html', 'guide.html', 'tutorial.html', 'copyright.html', 'feedback.html', 'news.html', 'ads.html', 'moderate.html', 'member.html'];
   const missing = [];
   pages.forEach((file) => {
     const html = fs.readFileSync(path.join(DOCS, file), 'utf8');

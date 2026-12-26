@@ -1,0 +1,487 @@
+// 巴士大典 (buses.html): the game's bus designs, each turnable in 3D. The list and the figures come from
+// bus-encyclopedia-data.js (scripts/bus-encyclopedia/build.mjs); three.js loads only when the browser has WebGL,
+// and the bus's picture from the game stands in until its model is in - and for good if it never is.
+// Like the homepage's box: a desktop drag turns the bus any way, on a phone a drag turns it sideways only (an
+// up/down swipe still scrolls the page). Every bus is drawn at one scale, so a 9 m bus looks shorter than a 12 m one.
+(() => {
+  'use strict';
+  const show = document.querySelector('[data-busdex]');
+  const list = document.querySelector('[data-busdex-list]');
+  if (!show || !list || typeof SITE_BUSES === 'undefined' || !SITE_BUSES.length) return;
+  const stage = show.querySelector('[data-busdex-stage]');
+  const poster = show.querySelector('[data-busdex-poster]');
+  const status = show.querySelector('[data-busdex-status]');
+  const controls = show.querySelector('[data-busdex-controls]');
+  const hint = show.querySelector('[data-busdex-hint]');
+  const info = show.querySelector('[data-busdex-info]');
+  const nightButton = show.querySelector('[data-busdex-night]');
+  const touch = !!(window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches);
+  const reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  // the views, the camera's bearing round the bus (0 = facing its front, -90 = its kerb side, with the doors)
+  // and its height above the road (degrees)
+  const VIEWS = { front: [0, 6], side: [-90, 4], rear: [180, 6], reset: [-36, 14] };
+  const PITCH = [1, 62];
+  // one scale for every bus: the camera's distance fits the longest bus side on, whichever bus is shown
+  const FIT = { length: 12.4, width: 3.1, height: 4.45 };
+  const CACHE = 5;
+
+  const lang = () => (typeof siteCurrentLanguage === 'string' ? siteCurrentLanguage : 'zh-HK');
+  const tr = (key, values) => {
+    const text = typeof siteT === 'function' ? siteT(`busesPage.${key}`) : key;
+    return String(text).replace(/\{(\w+)\}/g, (_, name) => values?.[name] ?? '');
+  };
+  const pick = (text) => {
+    const l = lang();
+    return (l === 'en' ? text?.en : l === 'ja' ? text?.ja : l === 'zh-TW' ? text?.zhTW || text?.zhHant : text?.zhHant) || text?.zhHant || '';
+  };
+  const element = (tag, className, content) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (content != null) node.textContent = content;
+    return node;
+  };
+
+  let chosen = { bus: SITE_BUSES[0], livery: 0 };
+  let night = false;
+
+  // ── the list: the companies, and their buses oldest first ────────────────────
+  function renderList() {
+    list.innerHTML = '';
+    const groups = [];
+    SITE_BUSES.forEach((bus) => {
+      let group = groups.find((entry) => entry.operator === bus.operator);
+      if (!group) groups.push(group = { operator: bus.operator, buses: [] });
+      group.buses.push(bus);
+    });
+    groups.forEach((group) => {
+      const section = element('section', 'busdex-group');
+      const title = element('h2', 'busdex-group-title', tr(`operators.${group.operator}`));
+      title.append(element('small', null, tr('count', { n: group.buses.length })));
+      const cards = element('div', 'busdex-cards');
+      group.buses.forEach((bus) => {
+        const card = element('button', 'busdex-card');
+        card.type = 'button';
+        card.dataset.bus = bus.id;
+        const picture = bus.liveries[0].picture;
+        if (picture) {
+          const image = element('img');
+          image.src = picture;
+          image.alt = '';
+          image.loading = 'lazy';
+          image.decoding = 'async';
+          card.append(image);
+        }
+        card.append(element('b', null, pick(bus.name)), element('span', null, tr('cardStats', { capacity: bus.capacity, speed: bus.topSpeed })));
+        if (!bus.liveries.some((livery) => livery.model)) card.append(element('i', 'busdex-badge', tr('handDrawn')));
+        card.addEventListener('click', () => {
+          choose(bus, 0);
+          if (stage.getBoundingClientRect().top < 0) show.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+        });
+        cards.append(card);
+      });
+      section.append(title, cards);
+      list.append(section);
+    });
+    markChosen();
+  }
+
+  function markChosen() {
+    list.querySelectorAll('.busdex-card').forEach((card) => {
+      const on = card.dataset.bus === chosen.bus.id;
+      card.classList.toggle('is-on', on);
+      card.setAttribute('aria-pressed', String(on));
+    });
+  }
+
+  // ── the chosen bus: its name, blurb and figures ───────────────────────────────
+  function renderInfo() {
+    const { bus } = chosen;
+    const livery = bus.liveries[chosen.livery];
+    info.innerHTML = '';
+    info.append(element('span', 'busdex-operator', tr(`operators.${bus.operator}`)), element('h2', null, pick(bus.name)));
+    if (bus.liveries.length > 1) {
+      const row = element('div', 'busdex-liveries');
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', tr('livery'));
+      row.append(element('span', null, tr('livery')));
+      bus.liveries.forEach((entry, index) => {
+        const button = element('button', null, entry.name || String(index + 1));
+        button.type = 'button';
+        button.setAttribute('aria-pressed', String(index === chosen.livery));
+        button.addEventListener('click', () => choose(bus, index));
+        row.append(button);
+      });
+      info.append(row);
+    }
+    info.append(element('p', 'busdex-desc', pick(bus.desc)));
+    const specs = element('dl', 'busdex-specs');
+    const row = (label, value) => specs.append(element('dt', null, label), element('dd', null, value));
+    row(tr('capacity'), tr('capacityValue', { n: bus.capacity }));
+    row(tr('topSpeed'), tr('topSpeedValue', { n: bus.topSpeed }));
+    row(tr('price'), `$${Number(bus.price).toLocaleString()}`);
+    row(tr('body'), tr('bodyValue', { length: bus.lengthMetres, axles: bus.axles, decks: bus.decks }));
+    if (livery.size) row(tr('size'), tr('sizeValue', { l: livery.size.length.toFixed(2), w: livery.size.width.toFixed(2), h: livery.size.height.toFixed(2) }));
+    info.append(specs);
+    stage.setAttribute('aria-label', tr('stageLabel', { name: pick(bus.name) }));
+    hint.textContent = tr(touch ? 'hintTouch' : 'hint');
+  }
+
+  function choose(bus, liveryIndex) {
+    chosen = { bus, livery: Math.max(0, Math.min(bus.liveries.length - 1, liveryIndex)) };
+    const hash = `#${bus.id}${chosen.livery ? `:${chosen.livery}` : ''}`;
+    if (location.hash !== hash) history.replaceState(null, '', hash);
+    markChosen();
+    renderInfo();
+    showLivery();
+  }
+
+  function fromHash() {
+    const [id, index] = decodeURIComponent(location.hash.slice(1)).split(':');
+    const bus = SITE_BUSES.find((entry) => entry.id === id);
+    return bus ? [bus, Number(index) || 0] : [SITE_BUSES[0], 0];
+  }
+
+  // ── the stage: the game's picture until the model is in ───────────────────────
+  let three = null;
+  let threeLoading = null;
+  let viewer = null;
+  let wanted = null;
+  const say = (message) => {
+    status.textContent = message || '';
+    status.hidden = !message;
+  };
+
+  function showLivery() {
+    const livery = chosen.bus.liveries[chosen.livery];
+    wanted = livery;
+    poster.src = livery.picture || '';
+    poster.hidden = !livery.picture;
+    if (!livery.model) {
+      stage.classList.remove('is-live');
+      controls.hidden = true;
+      hint.hidden = true;
+      if (viewer) viewer.clear();
+      say(tr('noModel'));
+      return;
+    }
+    if (!webgl()) {
+      say(tr('noWebgl'));
+      return;
+    }
+    say(tr('loadingPlain'));
+    loadThree().then(() => {
+      if (wanted !== livery) return;
+      viewer = viewer || createViewer();
+      viewer.show(livery);
+    }, () => say(tr('failed')));
+  }
+
+  let webglState = null;
+  function webgl() {
+    if (webglState === null) {
+      try {
+        const canvas = document.createElement('canvas');
+        webglState = !!(window.WebGLRenderingContext && (canvas.getContext('webgl2') || canvas.getContext('webgl')));
+      } catch {
+        webglState = false;
+      }
+    }
+    return webglState;
+  }
+
+  function loadThree() {
+    if (three) return Promise.resolve(three);
+    if (!threeLoading) threeLoading = import(new URL(SITE_BUS_VIEWER.file, document.baseURI).href).then((module) => (three = module));
+    return threeLoading;
+  }
+
+  // ── the 3D viewer ─────────────────────────────────────────────────────────────
+  function createViewer() {
+    const T = three;
+    const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = T.SRGBColorSpace;
+    renderer.toneMapping = T.NeutralToneMapping;
+    renderer.toneMappingExposure = 1;
+    const canvas = renderer.domElement;
+    canvas.className = 'busdex-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    stage.append(canvas);
+
+    const scene = new T.Scene();
+    const pmrem = new T.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new T.RoomEnvironment(), 0.04).texture;
+    const sun = new T.DirectionalLight(0xfff4e0, 1.6);
+    sun.position.set(6, 12, 8);
+    const sky = new T.AmbientLight(0xbfd3ff, 0.15);
+    scene.add(sun, sky);
+    // the saloon lights at night: warm lamps along each deck, seen through the windows
+    const saloon = [-3.2, 0, 3.2].flatMap((x) => [1.75, 3.6].map((y) => {
+      const lamp = new T.PointLight(0xffe2b0, 0, 4.2, 1.2);
+      lamp.position.set(x, y, 0);
+      scene.add(lamp);
+      return lamp;
+    }));
+    const camera = new T.PerspectiveCamera(26, 1.6, 0.5, 200);
+    const target = new T.Vector3(0, FIT.height * 0.42, 0);
+
+    // a soft shadow under the bus
+    const blobCanvas = document.createElement('canvas');
+    blobCanvas.width = blobCanvas.height = 128;
+    const g = blobCanvas.getContext('2d');
+    const gradient = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+    gradient.addColorStop(0, 'rgba(0,0,0,0.62)');
+    gradient.addColorStop(0.55, 'rgba(0,0,0,0.38)');
+    gradient.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gradient;
+    g.fillRect(0, 0, 128, 128);
+    const blob = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: new T.CanvasTexture(blobCanvas), transparent: true, depthWrite: false }));
+    blob.rotation.x = -Math.PI / 2;
+    blob.position.y = 0.01;
+    blob.visible = false;
+    scene.add(blob);
+
+    const loader = new T.GLTFLoader();
+    loader.setMeshoptDecoder(T.MeshoptDecoder);
+    const cache = new Map();
+    let current = null;
+    let shown = null;
+
+    // the camera: bearing and height in degrees, eased towards a target, with a little glide after a drag
+    let yaw = VIEWS.reset[0] - 48, pitch = VIEWS.reset[1] + 6;
+    let goal = { yaw: VIEWS.reset[0], pitch: VIEWS.reset[1] };
+    let spin = 0, dragging = null, lastX = 0, lastY = 0, lastT = 0, frame = 0, previous = 0;
+    let distance = 30;
+
+    function fit() {
+      const width = stage.clientWidth || 1, height = stage.clientHeight || 1;
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      const vertical = (camera.fov * Math.PI) / 360;
+      const horizontal = Math.atan(Math.tan(vertical) * camera.aspect);
+      distance = Math.max((FIT.length / 2) / Math.tan(horizontal), (FIT.height * 0.62) / Math.tan(vertical)) * 1.06 + FIT.width / 2;
+      camera.updateProjectionMatrix();
+      request();
+    }
+
+    function place() {
+      const y = (yaw * Math.PI) / 180, p = (pitch * Math.PI) / 180;
+      camera.position.set(Math.cos(p) * Math.cos(y), Math.sin(p), Math.cos(p) * Math.sin(y)).multiplyScalar(distance).add(target);
+      camera.lookAt(target);
+    }
+
+    function step(now) {
+      frame = 0;
+      const dt = Math.min(0.05, previous ? (now - previous) / 1000 : 0.016);
+      previous = now;
+      let moving = false;
+      if (dragging === null) {
+        if (Math.abs(spin) > 0.5) {
+          goal.yaw += spin * dt;
+          spin *= Math.exp(-dt * 5);
+          moving = true;
+        } else spin = 0;
+        const k = reduced ? 1 : 1 - Math.exp(-dt * 7);
+        const dy = goal.yaw - yaw, dp = goal.pitch - pitch;
+        if (Math.abs(dy) > 0.05 || Math.abs(dp) > 0.05) {
+          yaw += dy * k;
+          pitch += dp * k;
+          moving = true;
+        } else {
+          yaw = goal.yaw;
+          pitch = goal.pitch;
+        }
+      }
+      place();
+      renderer.render(scene, camera);
+      if (moving) request();
+      else previous = 0;
+    }
+    function request() {
+      if (!frame) frame = requestAnimationFrame(step);
+    }
+
+    function turnTo(name) {
+      const [y, p] = VIEWS[name];
+      spin = 0;
+      goal = { yaw: y + Math.round((yaw - y) / 360) * 360, pitch: p };
+      request();
+    }
+
+    canvas.style.touchAction = 'pan-y';
+    stage.addEventListener('pointerdown', (event) => {
+      if (!current || dragging !== null || (event.pointerType === 'mouse' && event.button !== 0)) return;
+      dragging = event.pointerId;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      lastT = performance.now();
+      spin = 0;
+      goal = { yaw, pitch };
+      stage.classList.add('is-dragging');
+      stage.setPointerCapture(event.pointerId);
+    });
+    stage.addEventListener('pointermove', (event) => {
+      if (event.pointerId !== dragging) return;
+      const now = performance.now();
+      const turn = (event.clientX - lastX) * 0.45;
+      yaw += turn;
+      spin = (turn / Math.max(1, now - lastT)) * 1000 * 0.35;
+      if (event.pointerType !== 'touch') pitch = Math.max(PITCH[0], Math.min(PITCH[1], pitch + (event.clientY - lastY) * 0.35));
+      goal = { yaw, pitch };
+      lastX = event.clientX;
+      lastY = event.clientY;
+      lastT = now;
+      request();
+    });
+    const release = (event) => {
+      if (event.pointerId !== dragging) return;
+      dragging = null;
+      if (performance.now() - lastT > 80 || reduced) spin = 0;
+      stage.classList.remove('is-dragging');
+      request();
+    };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((name) => stage.addEventListener(name, release));
+    stage.addEventListener('keydown', (event) => {
+      if (!current) return;
+      const keys = { ArrowLeft: [-15, 0], ArrowRight: [15, 0], ArrowUp: [0, 8], ArrowDown: [0, -8] };
+      if (event.key === 'Home') turnTo('reset');
+      else if (keys[event.key]) {
+        spin = 0;
+        goal = { yaw: goal.yaw + keys[event.key][0], pitch: Math.max(PITCH[0], Math.min(PITCH[1], goal.pitch + keys[event.key][1])) };
+        request();
+      } else return;
+      event.preventDefault();
+    });
+    controls.querySelectorAll('[data-busdex-view]').forEach((button) => button.addEventListener('click', () => turnTo(button.dataset.busdexView)));
+
+    // night: the room's light down, the bus's own lamps and saloon lights up
+    function light() {
+      scene.environmentIntensity = night ? 0.12 : 1;
+      sun.intensity = night ? 0.12 : 1.6;
+      sky.intensity = night ? 0.35 : 0.15;
+      sky.color.set(night ? 0x6f86c8 : 0xbfd3ff);
+      const deck = current?.userData.length || 12;
+      saloon.forEach((lamp) => {
+        lamp.intensity = night ? 3.2 : 0;
+        lamp.position.x = Math.sign(lamp.position.x) * deck * 0.27;
+      });
+      if (current) current.traverse((node) => {
+        (Array.isArray(node.material) ? node.material : node.material ? [node.material] : []).forEach((material) => {
+          if (!material.emissive || material.emissive.getHex() === 0) return;
+          material.userData.dayGlow ??= material.emissiveIntensity;
+          material.emissiveIntensity = material.userData.dayGlow * (night ? 4 : 1);
+        });
+      });
+      stage.classList.toggle('is-night', night);
+      request();
+    }
+    nightButton.addEventListener('click', () => {
+      night = !night;
+      nightButton.setAttribute('aria-pressed', String(night));
+      light();
+    });
+
+    function dispose(model) {
+      model.traverse((node) => {
+        node.geometry?.dispose();
+        (Array.isArray(node.material) ? node.material : node.material ? [node.material] : []).forEach((material) => {
+          Object.values(material).forEach((value) => value?.isTexture && value.dispose());
+          material.dispose();
+        });
+      });
+    }
+
+    function load(livery) {
+      if (cache.has(livery.model)) {
+        const entry = cache.get(livery.model);
+        cache.delete(livery.model);
+        cache.set(livery.model, entry);
+        return entry;
+      }
+      const entry = new Promise((resolve, reject) => {
+        loader.load(new URL(livery.model, document.baseURI).href, (gltf) => {
+          const model = gltf.scene;
+          const box = new T.Box3().setFromObject(model);
+          const centre = box.getCenter(new T.Vector3());
+          model.position.set(-centre.x, -box.min.y, -centre.z);
+          const pivot = new T.Group();
+          pivot.add(model);
+          const [fx, fz] = livery.front || [1, 0];
+          pivot.rotation.y = Math.atan2(fz, fx);
+          pivot.userData.length = livery.size?.length || 12;
+          resolve(pivot);
+        }, (event) => {
+          const total = event.total || livery.bytes;
+          if (wanted === livery && total) say(tr('loading', { p: Math.min(99, Math.round((event.loaded / total) * 100)) }));
+        }, reject);
+      });
+      cache.set(livery.model, entry);
+      while (cache.size > CACHE) {
+        const [key, old] = cache.entries().next().value;
+        cache.delete(key);
+        old.then((model) => { if (model !== current) dispose(model); }, () => {});
+      }
+      entry.catch(() => cache.delete(livery.model));
+      return entry;
+    }
+
+    const resize = () => fit();
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
+    else window.addEventListener('resize', resize);
+    fit();
+
+    return {
+      show(livery) {
+        shown = livery;
+        load(livery).then((model) => {
+          if (shown !== livery) return;
+          if (current) scene.remove(current);
+          current = model;
+          scene.add(model);
+          const size = livery.size || { length: 12, width: 2.5 };
+          blob.scale.set(size.length * 1.18, Math.min(size.width, 2.6) * 2.1, 1);
+          blob.visible = true;
+          light();
+          stage.classList.add('is-live');
+          controls.hidden = false;
+          hint.hidden = false;
+          say('');
+          request();
+        }, () => { if (shown === livery) say(tr('failed')); });
+      },
+      clear() {
+        shown = null;
+        if (current) scene.remove(current);
+        current = null;
+        blob.visible = false;
+        request();
+      },
+    };
+  }
+
+  function renderAll() {
+    renderList();
+    renderInfo();
+    if (!status.hidden) {
+      const livery = chosen.bus.liveries[chosen.livery];
+      if (!livery.model) say(tr('noModel'));
+      else if (!webgl()) say(tr('noWebgl'));
+    }
+  }
+
+  const [bus, index] = fromHash();
+  chosen = { bus, livery: Math.max(0, Math.min(bus.liveries.length - 1, index)) };
+  const start = () => {
+    renderAll();
+    showLivery();
+  };
+  document.addEventListener('sitelanguagechange', renderAll);
+  window.addEventListener('hashchange', () => {
+    const [next, nextIndex] = fromHash();
+    if (next !== chosen.bus || nextIndex !== chosen.livery) choose(next, nextIndex);
+  });
+  // after i18n.js's own DOMContentLoaded handler, which picks the language
+  if (document.readyState === 'complete') start();
+  else document.addEventListener('DOMContentLoaded', start);
+})();

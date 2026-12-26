@@ -33,7 +33,7 @@ test('every literal t() call site in the codebase resolves to a defined key', ()
   const I18N = loadI18N();
   const enKeys = new Set(Object.keys(I18N.en));
 
-  const SKIP_DIRS = new Set(['node_modules', '.git', 'test', 'release', '.data', 'Models']);
+  const SKIP_DIRS = new Set(['node_modules', '.git', 'test', 'release', '.data', 'Models', 'vendor']); // vendor: docs/vendor, minified third-party code
   const files = [];
   (function walk(dir) {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

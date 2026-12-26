@@ -349,6 +349,23 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
     decks: 2,
     axles: 2,
   }),
+  // 九巴倫敦寶: the ex-London Fleetlines Kowloon Motor Bus bought too, its 2D class (bus-models-draft/dms-fleetline,
+  // --livery kmb) - the same bus as China Motor Bus's, the same figures
+  kmb_dms_double_decker: Object.freeze({
+    id: 'kmb_dms_double_decker',
+    company: 'kmb',
+    era: 1980,
+    skin: 'bus_kmb_dms',
+    capacity: 65,
+    speedFactor: 0.8,
+    purchasePrice: 120,
+    monthlyRidershipCap: 3900,
+    monthlyUpkeep: 4.5,
+    tileRunningCost: 0.00015,
+    lengthMetres: 9.4,
+    decks: 2,
+    axles: 2,
+  }),
 });
 
 // The buying list's groups (Norton 2026-12-26: 公司 / 年代): the companies in this order, an era its decade

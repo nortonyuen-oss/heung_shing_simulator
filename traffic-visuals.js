@@ -210,10 +210,17 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
   },
   // 倫敦寶: projected from the 3D model by render_sprites.py, not calibrator-trimmed
   bus_cmb_dms: {
-    ne: { headL: [9.66, -10.28, 0], headR: [14.39, -7.92], tailL: [-18.1, 1.4], tailR: [-9.71, 5.6], deckUpL: [9.22, -19.14, 0], deckUpR: [-11.1, -8.98, 0], deckLoL: [9.22, -11.84, 0], deckLoR: [-11.1, -1.67, 0] },
-    nw: { headL: [-14.39, -7.92], headR: [-9.66, -10.28, 0], tailL: [9.71, 5.6], tailR: [18.1, 1.4], deckUpL: [-9.22, -19.14, 0], deckUpR: [11.1, -8.98, 0], deckLoL: [-9.22, -11.84, 0], deckLoR: [11.1, -1.67, 0] },
-    se: { headL: [14.39, 2.87], headR: [9.66, 5.24], tailL: [-9.71, -11.37, 0], tailR: [-18.1, -7.18], deckUpL: [9.22, -8.79, 0], deckUpR: [-11.1, -18.96, 0], deckLoL: [9.22, -1.49, 0], deckLoR: [-11.1, -11.65, 0] },
-    sw: { headL: [-9.66, 5.24], headR: [-14.39, 2.87], tailL: [18.1, -7.18], tailR: [9.71, -11.37, 0], deckUpL: [-9.22, -8.79, 0], deckUpR: [11.1, -18.96, 0], deckLoL: [-9.22, -1.49, 0], deckLoR: [11.1, -11.65, 0] },
+    ne: { headL: [9.17, -10.63, 0], headR: [16.38, -7.03], tailL: [-17.25, 1.49], tailR: [-9.05, 5.59], deckUpL: [9.97, -18.96, 0], deckUpR: [-10.35, -8.79, 0], deckLoL: [9.97, -11.65, 0], deckLoR: [-10.35, -1.49, 0] },
+    nw: { headL: [-16.57, -7.03], headR: [-9.36, -10.63, 0], tailL: [8.86, 5.59], tailR: [17.07, 1.49], deckUpL: [-10.16, -18.96, 0], deckUpR: [10.16, -8.79, 0], deckLoL: [-10.16, -11.65, 0], deckLoR: [10.16, -1.49, 0] },
+    se: { headL: [16.38, 2.52], headR: [9.17, 6.13], tailL: [-9.05, -11.29, 0], tailR: [-17.25, -7.19], deckUpL: [9.97, -8.6, 0], deckUpR: [-10.35, -18.77, 0], deckLoL: [9.97, -1.3, 0], deckLoR: [-10.35, -11.46, 0] },
+    sw: { headL: [-9.36, 6.13], headR: [-16.57, 2.52], tailL: [17.07, -7.19], tailR: [8.86, -11.29, 0], deckUpL: [-10.16, -8.6, 0], deckUpR: [10.16, -18.77, 0], deckLoL: [-10.16, -1.3, 0], deckLoR: [10.16, -11.46, 0] },
+  },
+  // 九巴倫敦寶: the same, out/kmb (2D8)
+  bus_kmb_dms: {
+    ne: { headL: [9.17, -10.63, 0], headR: [16.38, -7.03], tailL: [-17.25, 1.49], tailR: [-9.05, 5.59], deckUpL: [9.97, -18.96, 0], deckUpR: [-10.35, -8.79, 0], deckLoL: [9.97, -11.65, 0], deckLoR: [-10.35, -1.49, 0] },
+    nw: { headL: [-16.57, -7.03], headR: [-9.36, -10.63, 0], tailL: [8.86, 5.59], tailR: [17.07, 1.49], deckUpL: [-10.16, -18.96, 0], deckUpR: [10.16, -8.79, 0], deckLoL: [-10.16, -11.65, 0], deckLoR: [10.16, -1.49, 0] },
+    se: { headL: [16.38, 2.52], headR: [9.17, 6.13], tailL: [-9.05, -11.29, 0], tailR: [-17.25, -7.19], deckUpL: [9.97, -8.6, 0], deckUpR: [-10.35, -18.77, 0], deckLoL: [9.97, -1.3, 0], deckLoR: [-10.35, -11.46, 0] },
+    sw: { headL: [-9.36, 6.13], headR: [-16.57, 2.52], tailL: [17.07, -7.19], tailR: [8.86, -11.29, 0], deckUpL: [-10.16, -8.6, 0], deckUpR: [10.16, -18.77, 0], deckLoL: [-10.16, -1.3, 0], deckLoR: [10.16, -11.46, 0] },
   },
   // 中巴佳牌: projected from the 3D model by render_sprites.py, not calibrator-trimmed
   bus_cmb_guy_arab: {
@@ -808,6 +815,11 @@ const TRAFFIC_MODEL_REGISTRY = Object.freeze([
   // model in bus-models-draft/dms-fleetline (render_sprites.py) - 9.4 m long, its lamps projected
   createTrafficModel({
     id: 'bus_cmb_dms', category: 'bus', folder: 'bus', baseName: 'cmbDms',
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.18, lengthTiles: 0.62, originY: 0.82,
+  }),
+  createTrafficModel({
+    // 九巴倫敦寶: the same model, --livery kmb (2D8)
+    id: 'bus_kmb_dms', category: 'bus', folder: 'bus', baseName: 'kmbDms',
     scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.18, lengthTiles: 0.62, originY: 0.82,
   }),
   // 中巴佳牌 (2026-12-25): the front-engined Guy Arab V, China Motor Bus's LX class, rendered from the 3D

@@ -48,11 +48,13 @@
 - 藍同米色為 2D 圖另外調過，同中巴勝利二型、佳牌嘅 2D 圖一樣（模型本身唔變）；
 - 車頭燈同車尾燈嘅位置由 3D 位置投影計出，寫入 `out/sprites/cmbDms-lamps.json`，再抄入 `traffic-visuals.js`。
 
-遊戲入面係新款「中巴倫敦寶」（`cmb_dms_double_decker`）：全場最平嘅雙層巴士（$120），65 位，但最慢（56 km/h），維修費最貴。
+遊戲入面係新款「中巴倫敦寶」（`cmb_dms_double_decker`）：全場最平嘅雙層巴士（$120），65 位，但行得慢（56 km/h，淨係快過佳牌），維修費最貴。
 
 用法：`python render_sprites.py [--samples 64] [--out DIR]`
 
-**留意：** 新模型未換入遊戲，等 Norton 確認。遊戲依家仲係用舊模型截嘅圖，`out/sprites/` 同 `out/game/` 都係舊版。
+加 `--livery kmb` 就出九巴版（`kmbDms`）。
+
+2026-12-26 Norton 確認之後，中巴版換咗新圖，九巴版做咗新車款（`kmb_dms_double_decker`，數值同中巴版一樣）。`out/game/` 係舊版模型喺遊戲入面嘅截圖。
 
 ## 檔案
 

@@ -2,14 +2,15 @@
 
 總覽圖：`inventory_sheet.png`。
 
-- 遊戲有 16 款巴士車款，用 17 套圖（中巴 Leyland Victory II 有 A、B 兩套）。
-- 其中 16 套係 3D 模型出圖，1 套係手繪。
+- 遊戲有 17 款巴士車款，用 18 套圖（中巴 Leyland Victory II 有 A、B 兩套）。
+- 其中 17 套係 3D 模型出圖，1 套係手繪。
 
 ## 3D 模型（`bus-models-draft/`）
 
 | 車款 id | 名稱 | 圖 | 模型資料夾 | 長度 | 座位 | 速度 | 售價 |
 |---|---|---|---|---|---|---|---|
-| `cmb_dms_double_decker` | 中巴倫敦寶 | cmbDms | dms-fleetline | 9.4 m，兩軸 | 65 | 0.8 | $120 |
+| `cmb_dms_double_decker` | 中巴倫敦寶，XF135 | cmbDms | dms-fleetline | 9.4 m，兩軸 | 65 | 0.8 | $120 |
+| `kmb_dms_double_decker` | 九巴倫敦寶，2D8（`bus_kmb_dms`） | kmbDms | dms-fleetline（`--livery kmb`） | 9.4 m，兩軸 | 65 | 0.8 | $120 |
 | `kmb_classic_double_decker` | 九巴 Leyland Victory II（勝利二型） | kmbVictory2 | leyland-victory2（`--livery kmb`） | 9.7 m，兩軸 | 60 | 0.85 | $150 |
 | `cmb_classic_double_decker` | 中巴 Leyland Victory II（勝利二型），兩套塗裝：A＝LV127、B＝LV18（熱線電話廣告） | cmbVictory2A、cmbVictory2B | leyland-victory2（`--livery cmb`、`--livery cmb_lv18`） | 9.7 m，兩軸 | 60 | 0.85 | $150 |
 | `nlb_classic_double_decker` | 大嶼山巴士 Leyland Victory II（勝利二型），LD7（`bus_nlb_classic`） | nlbVictory2 | leyland-victory2（`--livery nlb`） | 9.7 m，兩軸 | 60 | 0.85 | $150 |

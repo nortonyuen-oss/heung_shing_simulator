@@ -1255,11 +1255,12 @@ def n5_images(tex, out):
     Z = lambda zz: (z1 - zz) / (z1 - z0) * h
     Q = lambda pts: [(X(dd), Z(zz)) for dd, zz in pts]
     wt = (219, 219, 216, 255); ws = S.N5_REAR_WHITE + 0.17
-    im = Image.new('RGBA', (w, h), orange); d = ImageDraw.Draw(im)
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)   # clear: the body's orange round the wheel
     d.polygon(Q([(b, z1), (ws, z1), (ws, 0.40), (b, 0.31)]), fill=wt)                      # the white panel
-    d.polygon(Q([(ws, z1), (10.02, z1), (ws, 0.38)]), fill=wt)                              # the white stripe
-    d.polygon(Q([(ws, z1 - 0.02), (10.20, z1 - 0.02), (ws, 0.60)]), fill=green)            # the green wedge
-    d.polygon(Q([(b, 1.00), (11.82, 1.00), (11.82, z0), (b, z0)]), fill=green)              # the corner's green
+    d.polygon(Q([(ws, z1), (10.48, z1), (ws, 0.40)]), fill=wt)                              # the white stripe
+    d.polygon(Q([(ws, z1 - 0.02), (10.62, z1 - 0.02), (ws, 0.62)]), fill=green)            # the green wedge
+    d.polygon(Q([(b, 1.00), (11.82, 1.00), (11.82, z0), (b, z0)]), fill=green)
+    d.polygon(Q([(ws, 0.40), (b, 0.31), (b, z0), (ws, z0)]), fill=orange)   # orange under the white, at the foot              # the corner's green
     out['n5_rear_off'] = save(im, 'nwfb_rear_corner_off.png'); out['n5_rear_near'] = save(im.transpose(Image.FLIP_LEFT_RIGHT), 'nwfb_rear_corner_near.png')
     # the front corners, from the offside (the front on the right): the green skirt rising to the corner
     (a, b), (z0, z1) = S.N5_FRONT_CORNER['d'], S.N5_FRONT_CORNER['z']; w = 600; h = int(w * (z1 - z0) / (b - a))
@@ -1573,8 +1574,9 @@ def front_detail(M, coll, stage):
     z0, z1 = FRONT['bumper']
     if N5:   # 新巴's: deep, round the corners and back along the sides (Norton: wider and curved front bumper)
         P.append(part('Front bumper', (0.16, S.WIDTH + 0.05, z1 - z0), (fx + 0.03, 0, (z0 + z1) / 2), use('bumper'), coll, 0.07))
-        for sg in (1, -1):
-            P.append(part('Front bumper wrap', (0.75, 0.05, z1 - z0), (fx - 0.40, sg * (S.WIDTH / 2 + 0.005), (z0 + z1) / 2), use('bumper'), coll, 0.02))
+        for sg in (1, -1):   # the nearside's stops short of the front door (Norton: bumper唔好擋住門)
+            back = fx - (0.75 if sg < 0 else min(0.75, fx - S.NEAR_DOORS[0][1] - 0.03))
+            P.append(part('Front bumper wrap', (fx - back, 0.05, z1 - z0), ((fx + back) / 2 - 0.02, sg * (S.WIDTH / 2 + 0.005), (z0 + z1) / 2), use('bumper'), coll, 0.02))
     else:
         P.append(part('Front bumper', (0.12, S.WIDTH + 0.02, z1 - z0), (fx + 0.04, 0, (z0 + z1) / 2), use('bumper'), coll, 0.025))
     y0, y1, pz0, pz1 = FRONT['plate']

@@ -205,7 +205,7 @@ LIVERIES = {
 # the windows at the back corners, the green skirt at the front corners
 N5_LOGO = dict(near=(0.30, 2.80), off=(8.92, 11.18), z=(2.34, 3.20))   # off: as on 5839, clear of the grille
 N5_WAVE = dict(near=(2.88, 11.22), off=(0.05, 8.98), z=(2.26, 3.25))   # nwfb_wave_trace.png, traced off 5839's offside flattened
-N5_REAR_CORNER = dict(d=(10.00, 11.97), z=(0.30, 1.26))
+N5_REAR_CORNER = dict(d=(10.30, 11.97), z=(0.30, 1.26))   # behind the tag axle's arch (Norton: 唔好蓋住個轆)
 # 新巴's back corners (5839, flattened): no window behind 11.0, the panel white from the upper windows down, the
 # a/c grille tall in it and the radiator's under it; a green wedge and a white stripe sloping to the foot
 N5_REAR_WHITE = 11.05

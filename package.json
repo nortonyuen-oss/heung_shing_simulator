@@ -96,6 +96,7 @@
       "!test/**",
       "!test-results/**",
       "!scripts/**",
+      "!bus-models-draft/**",
       "!services/**",
       "!Models/**",
       "!.data/**",

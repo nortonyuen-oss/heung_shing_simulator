@@ -160,4 +160,5 @@ test('the showcase city ships inside the packaged app and nothing else drags the
   assert.deepEqual(excludedBy, [], 'no exclusion may drop the bundled showcase city');
   assert.ok(fs.existsSync(path.join(ROOT, 'UI', 'attract-city.json')));
   assert.ok(files.includes('!services/**'), 'the Cloudflare worker (and its node_modules) stay out of the installer');
+  assert.ok(files.includes('!bus-models-draft/**'), 'the 3D bus models (hundreds of MB) stay out of the installer');
 });

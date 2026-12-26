@@ -14,6 +14,8 @@
 | Phaser | 3.60.0 | MIT；由 CDN 載入的遊戲框架 |
 | electron-builder | 26.8.1 | MIT；安裝包建置工具 |
 | sharp | 0.34.5 | Apache-2.0；素材建置工具，原生依賴另有 LGPL 等條款 |
+| three.js | 0.188.0 | MIT；官網「巴士大典」的 3D 檢視器（`docs/vendor/`），內含 meshoptimizer 解碼器（MIT，Copyright (c) 2016-2026 Arseny Kapoulkine） |
+| glTF Transform | 4.5.1 | MIT；壓縮官網巴士模型的建置工具（`scripts/bus-encyclopedia/`） |
 
 套件與傳遞依賴詳見 [套件清單](docs/licensing/dependencies.json) 及 [npm 授權原文盤點](docs/licensing/npm-runtime-notices.txt)。其中 lazy-val 1.0.5 的 metadata 宣告 MIT，但本機套件未附完整原文，已列為待補項目。這份 npm 盤點不包含 Electron 執行環境內部、Phaser bundle 內嵌元件或安裝器全部通知。
 

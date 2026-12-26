@@ -1,7 +1,7 @@
 const I18N_STORAGE_KEY = 'citybuilder.language';
-let appVersion = '6.8.1';
-let appReleaseTheme = '【衝上雲霄 III】';
-const APP_RELEASE_THEMES = {"en":"【Triumph in the Skies III】","zhHant":"【衝上雲霄 III】","zhTW":"【衝上雲霄 III】","ja":"【衝上雲霄 III】"};
+let appVersion = '6.9.0';
+let appReleaseTheme = '【巴士大典】';
+const APP_RELEASE_THEMES = {"en":"【Bus Encyclopedia】","zhHant":"【巴士大典】","zhTW":"【公車大典】","ja":"【バス大図鑑】"};
 function localizedReleaseTheme() {
   if (currentLanguage === 'zhHant' && /^zh-(hk|mo)\b/i.test(navigator.language || '')) return appReleaseTheme;
   return APP_RELEASE_THEMES[currentLanguage] || appReleaseTheme;
@@ -1349,8 +1349,8 @@ const I18N = {
     'transport.vehicleClass.cmb_aircon_cream.desc': 'China Motor Bus\'s Dennis Condor (DA), its first air-conditioned double-decker, 11.3 m, three axles, the engine at the back, in cream and blue with the purple "Air Conditioned Bus". Good all round.',
     'transport.vehicleClass.ctb_olympian_double_decker': 'Citybus Dennis Dragon',
     'transport.vehicleClass.ctb_olympian_double_decker.desc': 'Citybus\'s Dennis Dragon, 12 m, three axles, Duple Metsec body, the engine at the back, air-conditioned, in yellow with the red band and the blue skirt. Roomy and quick, for a fair price.',
-    'transport.vehicleClass.airport_express': 'Long Win Volvo Olympian',
-    'transport.vehicleClass.airport_express.desc': 'Long Win\'s Volvo Olympian, 12 m, three axles, Alexander Royale body, in the white and orange Airbus livery, from 1997. Luggage racks take seats: fewer riders, but the fastest double-decker, made for long express routes.',
+    'transport.vehicleClass.airport_express': 'Long Win Enviro500 MMC',
+    'transport.vehicleClass.airport_express.desc': 'Long Win\'s Alexander Dennis Enviro500 MMC, 12 m, three axles, low-floor and air-conditioned, in orange, white and grey, for the airport and Tung Chung. The most riders and quick, but the dearest.',
     'transport.vehicleClass.nwfb_modern_double_decker': 'NWFB Enviro500 MMC',
     'transport.vehicleClass.nwfb_modern_double_decker.desc': 'NWFB\'s Alexander Dennis Enviro500 MMC, 12 m, three axles, low-floor and air-conditioned, in the orange and green "Farewell to NWFB" livery. The most riders and quick, but the dearest.',
     'transport.buy.rowStats': '{capacity} riders · {speed} km/h',
@@ -1398,6 +1398,10 @@ const I18N = {
     'transport.vehicleClass.kmb_dms_double_decker.desc': 'Daimler Fleetlines (DMS) Kowloon Motor Bus bought second-hand from London Transport, its 2D class, 9.4 m, two axles, the engine at the back, repainted red and cream. As cheap as China Motor Bus\'s, and as old: slow, and dear to keep going.',
     'transport.vehicleClass.cmb_aircon_970': 'CMB Dennis Condor (Route 970)',
     'transport.vehicleClass.cmb_aircon_970.desc': 'China Motor Bus\'s Dennis Condor (DA), 11.3 m, three axles, the engine at the back, air-conditioned, as DA37 advertised the Western Harbour Crossing: white, with a green strip naming route 970\'s stops from Aberdeen to So Uk. Good all round.',
+    'transport.vehicleClass.kmb_gold_e500_double_decker': 'KMB Enviro500 MMC (Gold)',
+    'transport.vehicleClass.kmb_gold_e500_double_decker.desc': 'KMB\'s Alexander Dennis Enviro500 MMC, 12 m, three axles, low-floor and air-conditioned, in the champagne gold with a brown skirt and red KMB marks. The same bus as the red one: the cheapest new bus, and cheap to keep.',
+    'transport.vehicleClass.ctb_cityflyer_double_decker': 'Citybus Cityflyer Enviro500 MMC',
+    'transport.vehicleClass.ctb_cityflyer_double_decker.desc': 'Citybus\'s Alexander Dennis Enviro500 MMC on the Cityflyer airport routes, 12 m, three axles, low-floor and air-conditioned, in yellow sweeping into red and dark red. The most riders and quick, but the dearest.',
     'transport.vehicleStatus.active': 'In service',
     'transport.vehicleStatus.depot': 'Parked',
     'transport.vehicleStatus.servicing': 'Servicing',
@@ -4339,8 +4343,8 @@ const I18N = {
     'transport.vehicleClass.cmb_aircon_cream.desc': '中巴 Dennis Condor（DA），中巴第一代冷氣雙層，三軸 11.3 米，後置引擎，米色配藍色，加紫色「空調巴士」字。各方面都均衡。',
     'transport.vehicleClass.ctb_olympian_double_decker': '城巴 Dennis Dragon（巨龍）',
     'transport.vehicleClass.ctb_olympian_double_decker.desc': '城巴 Dennis Dragon（巨龍），三軸 12 米，Duple Metsec 車身，後置引擎，有冷氣，黃色車身、紅色腰帶、藍色裙腳。載客多又快，價錢公道。',
-    'transport.vehicleClass.airport_express': '龍運 Volvo Olympian',
-    'transport.vehicleClass.airport_express.desc': '龍運 Volvo Olympian，三軸 12 米，Alexander Royale 車身，白橙色機場巴士塗裝，1997 年起行。行李架佔咗位，載客較少，但係最快嘅雙層，啱行長途快線。',
+    'transport.vehicleClass.airport_express': '龍運 Enviro500 MMC',
+    'transport.vehicleClass.airport_express.desc': '龍運 ADL Enviro500 MMC，三軸 12 米低地台冷氣雙層，橙白灰塗裝，行機場同東涌。載客最多又快，但最貴。',
     'transport.vehicleClass.nwfb_modern_double_decker': '新巴 Enviro500 MMC',
     'transport.vehicleClass.nwfb_modern_double_decker.desc': '新巴 ADL Enviro500 MMC，三軸 12 米低地台冷氣雙層，橙綠「光榮告別新巴」塗裝。載客最多又快，但最貴。',
     'transport.buy.rowStats': '載客 {capacity} · {speed} km/h',
@@ -4388,6 +4392,10 @@ const I18N = {
     'transport.vehicleClass.kmb_dms_double_decker.desc': '九巴由倫敦運輸買返嚟嘅二手 Daimler Fleetline（DMS），編做 2D 級，兩軸 9.4 米，後置引擎，髹返紅色同忌廉色。同中巴嗰款一樣平，亦一樣舊：行得慢，維修費貴。',
     'transport.vehicleClass.cmb_aircon_970': '中巴 Dennis Condor（西隧 970）',
     'transport.vehicleClass.cmb_aircon_970.desc': '中巴 Dennis Condor（DA），三軸 11.3 米，後置引擎，有冷氣，DA37 嘅「西隧巴士970號」塗裝：白色車身，綠色廣告帶寫住由香港仔去到蘇屋嘅站名。各方面都均衡。',
+    'transport.vehicleClass.kmb_gold_e500_double_decker': '九巴 Enviro500 MMC（金色）',
+    'transport.vehicleClass.kmb_gold_e500_double_decker.desc': '九巴 ADL Enviro500 MMC，三軸 12 米低地台冷氣雙層，香檳金色車身配啡色裙腳、紅色九巴標誌。同紅色嗰款一樣：新一代巴士入面最平，維修都平。',
+    'transport.vehicleClass.ctb_cityflyer_double_decker': '城巴機場快線 Enviro500 MMC',
+    'transport.vehicleClass.ctb_cityflyer_double_decker.desc': '城巴機場快線 Cityflyer 嘅 ADL Enviro500 MMC，三軸 12 米低地台冷氣雙層，黃色弧線過渡到紅色同深紅色。載客最多又快，但最貴。',
     'transport.vehicleStatus.active': '服務中',
     'transport.vehicleStatus.depot': '停泊中',
     'transport.vehicleStatus.servicing': '保養中',
@@ -7023,8 +7031,8 @@ const I18N = {
     'transport.vehicleClass.cmb_aircon_cream.desc': '中巴のデニス・コンドル（DA）、中巴初の冷房二階建て、3軸11.3m、リアエンジン、クリームと青に紫の「空調巴士」。万能型。',
     'transport.vehicleClass.ctb_olympian_double_decker': '城巴 デニス・ドラゴン（巨龍）',
     'transport.vehicleClass.ctb_olympian_double_decker.desc': '城巴のデニス・ドラゴン、3軸12m、デュープル・メトセック車体、リアエンジン、冷房付き、黄色に赤帯と青いスカート。定員が多く速く、値段も手頃。',
-    'transport.vehicleClass.airport_express': '龍運 ボルボ・オリンピアン',
-    'transport.vehicleClass.airport_express.desc': '龍運のボルボ・オリンピアン、3軸12m、アレクサンダー・ロイヤル車体、白とオレンジの空港バス塗装、1997年から。荷物棚で座席が減り定員は少なめだが、最も速い二階建て。長距離急行向け。',
+    'transport.vehicleClass.airport_express': '龍運 エンバイロ500 MMC',
+    'transport.vehicleClass.airport_express.desc': '龍運のADLエンバイロ500 MMC、3軸12mの低床冷房二階建て、オレンジ・白・グレーの塗装で空港と東涌を結ぶ。定員最多で速いが、最も高価。',
     'transport.vehicleClass.nwfb_modern_double_decker': '新巴 エンバイロ500 MMC',
     'transport.vehicleClass.nwfb_modern_double_decker.desc': '新巴のADLエンバイロ500 MMC、3軸12mの低床冷房二階建て、オレンジと緑の「光榮告別新巴」塗装。定員最多で速いが、最も高価。',
     'transport.buy.rowStats': '定員{capacity} · {speed} km/h',
@@ -7072,6 +7080,10 @@ const I18N = {
     'transport.vehicleClass.kmb_dms_double_decker.desc': '九巴がロンドン交通局から中古で買ったデイムラー・フリートライン（DMS）、2D級、2軸9.4m、リアエンジン、赤とクリームに塗り替え。中巴のものと同じく安いが古い：遅く、維持費がかさむ。',
     'transport.vehicleClass.cmb_aircon_970': '中巴 デニス・コンドル（西隧970）',
     'transport.vehicleClass.cmb_aircon_970.desc': '中巴のデニス・コンドル（DA）、3軸11.3m、リアエンジン、冷房付き、DA37の「西隧巴士970號」塗装：白い車体に、香港仔から蘇屋までの停留所名を並べた緑の広告帯。万能型。',
+    'transport.vehicleClass.kmb_gold_e500_double_decker': '九巴 エンバイロ500 MMC（ゴールド）',
+    'transport.vehicleClass.kmb_gold_e500_double_decker.desc': '九巴のADLエンバイロ500 MMC、3軸12mの低床冷房二階建て、シャンパンゴールドの車体に茶色の裾、赤いKMBロゴ。赤い車両と同じ性能：新世代で最も安く、維持費も安い。',
+    'transport.vehicleClass.ctb_cityflyer_double_decker': '城巴機場快線 エンバイロ500 MMC',
+    'transport.vehicleClass.ctb_cityflyer_double_decker.desc': '城巴の空港路線「Cityflyer」のADLエンバイロ500 MMC、3軸12mの低床冷房二階建て、黄色から赤、濃い赤へ流れる塗装。定員最多で速いが、最も高価。',
     'transport.vehicleStatus.active': '運行中',
     'transport.vehicleStatus.depot': '駐車中',
     'transport.vehicleStatus.servicing': '整備中',

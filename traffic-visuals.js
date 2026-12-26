@@ -149,26 +149,26 @@ const TRAFFIC_LIGHT_PROFILES = Object.freeze({
 const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
   // No bus lights its deck tubes (Norton 2026-12-06: 巴士唔要光管 - the KMB's were off already):
   // their endpoints stay for the calibrator, every one switched off.
-  // 九巴 ADL Enviro500 MMC: projected from the model (bus-models-draft/enviro500-mmc/out/sprites)
+  // 九巴 ADL Enviro500 MMC (城市脈搏): projected from the model (bus-models-draft/enviro500-mmc-hd, --livery kmbred)
   bus_kmb: {
-    ne: { headL: [16.35, -12.28, 0], headR: [16.35, -12.28], tailL: [-21.03, 0.28], tailR: [-12.41, 4.59], deckUpL: [13.55, -22.81, 0], deckUpR: [-13.92, -9.08, 0], deckLoL: [13.55, -15.5, 0], deckLoR: [-13.92, -1.77, 0] },
-    nw: { headL: [-16.35, -12.28], headR: [-16.35, -12.28, 0], tailL: [12.41, 4.59], tailR: [21.03, 0.28], deckUpL: [-13.55, -22.81, 0], deckUpR: [13.92, -9.08, 0], deckLoL: [-13.55, -15.5, 0], deckLoR: [13.92, -1.77, 0] },
-    se: { headL: [16.35, 4.45], headR: [16.35, 4.45], tailL: [-12.41, -16.07, 0], tailR: [-21.03, -11.76], deckUpL: [13.55, -8.89, 0], deckUpR: [-13.92, -22.62, 0], deckLoL: [13.55, -1.58, 0], deckLoR: [-13.92, -15.32, 0] },
-    sw: { headL: [-16.35, 4.45], headR: [-16.35, 4.45], tailL: [21.03, -11.76], tailR: [12.41, -16.07, 0], deckUpL: [-13.55, -8.89, 0], deckUpR: [13.92, -22.62, 0], deckLoL: [-13.55, -1.58, 0], deckLoR: [13.92, -15.32, 0] },
+    ne: { headL: [12.5, -15.23, 0], headR: [20.95, -11], tailL: [-20.68, 1.09], tailR: [-12.01, 5.43], deckUpL: [13.92, -22.25, 0], deckUpR: [-13.55, -8.51, 0], deckLoL: [13.92, -14.94, 0], deckLoR: [-13.55, -1.21, 0] },
+    nw: { headL: [-19.63, -11], headR: [-11.18, -15.23, 0], tailL: [13.33, 5.43], tailR: [22, 1.09], deckUpL: [-12.6, -22.25, 0], deckUpR: [14.86, -8.51, 0], deckLoL: [-12.6, -14.94, 0], deckLoR: [14.86, -1.21, 0] },
+    se: { headL: [19.63, 1.31], headR: [11.18, 5.53], tailL: [-13.33, -15.45, 0], tailR: [-22, -11.11], deckUpL: [12.6, -8.51, 0], deckUpR: [-14.86, -22.25, 0], deckLoL: [12.6, -1.21, 0], deckLoR: [-14.86, -14.94, 0] },
+    sw: { headL: [-12.5, 5.53], headR: [-20.95, 1.31], tailL: [20.68, -11.11], tailR: [12.01, -15.45, 0], deckUpL: [-13.92, -8.51, 0], deckUpR: [13.55, -22.25, 0], deckLoL: [-13.92, -1.21, 0], deckLoR: [13.55, -14.94, 0] },
   },
-  // 大嶼山巴士 ADL Enviro500 MMC: projected from the model (bus-models-draft/enviro500-mmc/out/nlb)
+  // 大嶼山巴士 ADL Enviro500 MMC: projected from the model (bus-models-draft/enviro500-mmc-hd, --livery nlb)
   bus_nlb_e500: {
-    ne: { headL: [16.35, -12.28, 0], headR: [16.35, -12.28], tailL: [-21.03, 0.28], tailR: [-12.41, 4.59], deckUpL: [13.55, -22.81, 0], deckUpR: [-13.92, -9.08, 0], deckLoL: [13.55, -15.5, 0], deckLoR: [-13.92, -1.77, 0] },
-    nw: { headL: [-16.35, -12.28], headR: [-16.35, -12.28, 0], tailL: [12.41, 4.59], tailR: [21.03, 0.28], deckUpL: [-13.55, -22.81, 0], deckUpR: [13.92, -9.08, 0], deckLoL: [-13.55, -15.5, 0], deckLoR: [13.92, -1.77, 0] },
-    se: { headL: [16.35, 4.45], headR: [16.35, 4.45], tailL: [-12.41, -16.07, 0], tailR: [-21.03, -11.76], deckUpL: [13.55, -8.89, 0], deckUpR: [-13.92, -22.62, 0], deckLoL: [13.55, -1.58, 0], deckLoR: [-13.92, -15.32, 0] },
-    sw: { headL: [-16.35, 4.45], headR: [-16.35, 4.45], tailL: [21.03, -11.76], tailR: [12.41, -16.07, 0], deckUpL: [-13.55, -8.89, 0], deckUpR: [13.92, -22.62, 0], deckLoL: [-13.55, -1.58, 0], deckLoR: [13.92, -15.32, 0] },
+    ne: { headL: [12.5, -15.23, 0], headR: [20.95, -11], tailL: [-20.68, 1.09], tailR: [-12.01, 5.43], deckUpL: [13.92, -22.25, 0], deckUpR: [-13.55, -8.51, 0], deckLoL: [13.92, -14.94, 0], deckLoR: [-13.55, -1.21, 0] },
+    nw: { headL: [-19.63, -11], headR: [-11.18, -15.23, 0], tailL: [13.33, 5.43], tailR: [22, 1.09], deckUpL: [-12.6, -22.25, 0], deckUpR: [14.86, -8.51, 0], deckLoL: [-12.6, -14.94, 0], deckLoR: [14.86, -1.21, 0] },
+    se: { headL: [19.63, 1.31], headR: [11.18, 5.53], tailL: [-13.33, -15.45, 0], tailR: [-22, -11.11], deckUpL: [12.6, -8.51, 0], deckUpR: [-14.86, -22.25, 0], deckLoL: [12.6, -1.21, 0], deckLoR: [-14.86, -14.94, 0] },
+    sw: { headL: [-12.5, 5.53], headR: [-20.95, 1.31], tailL: [20.68, -11.11], tailR: [12.01, -15.45, 0], deckUpL: [-13.92, -8.51, 0], deckUpR: [13.55, -22.25, 0], deckLoL: [-13.92, -1.21, 0], deckLoR: [13.55, -14.94, 0] },
   },
-  // 城巴 ADL Enviro500 MMC: projected from the model (bus-models-draft/enviro500-mmc/out/ctb5)
+  // 城巴 ADL Enviro500 MMC: projected from the model (bus-models-draft/enviro500-mmc-hd, --livery ctb)
   bus_ctb_e500: {
-    ne: { headL: [16.35, -12.28, 0], headR: [16.35, -12.28], tailL: [-21.03, 0.28], tailR: [-12.41, 4.59], deckUpL: [13.55, -22.81, 0], deckUpR: [-13.92, -9.08, 0], deckLoL: [13.55, -15.5, 0], deckLoR: [-13.92, -1.77, 0] },
-    nw: { headL: [-16.35, -12.28], headR: [-16.35, -12.28, 0], tailL: [12.41, 4.59], tailR: [21.03, 0.28], deckUpL: [-13.55, -22.81, 0], deckUpR: [13.92, -9.08, 0], deckLoL: [-13.55, -15.5, 0], deckLoR: [13.92, -1.77, 0] },
-    se: { headL: [16.35, 4.45], headR: [16.35, 4.45], tailL: [-12.41, -16.07, 0], tailR: [-21.03, -11.76], deckUpL: [13.55, -8.89, 0], deckUpR: [-13.92, -22.62, 0], deckLoL: [13.55, -1.58, 0], deckLoR: [-13.92, -15.32, 0] },
-    sw: { headL: [-16.35, 4.45], headR: [-16.35, 4.45], tailL: [21.03, -11.76], tailR: [12.41, -16.07, 0], deckUpL: [-13.55, -8.89, 0], deckUpR: [13.92, -22.62, 0], deckLoL: [-13.55, -1.58, 0], deckLoR: [13.92, -15.32, 0] },
+    ne: { headL: [12.5, -15.23, 0], headR: [20.95, -11], tailL: [-20.68, 1.09], tailR: [-12.01, 5.43], deckUpL: [13.92, -22.25, 0], deckUpR: [-13.55, -8.51, 0], deckLoL: [13.92, -14.94, 0], deckLoR: [-13.55, -1.21, 0] },
+    nw: { headL: [-19.63, -11], headR: [-11.18, -15.23, 0], tailL: [13.33, 5.43], tailR: [22, 1.09], deckUpL: [-12.6, -22.25, 0], deckUpR: [14.86, -8.51, 0], deckLoL: [-12.6, -14.94, 0], deckLoR: [14.86, -1.21, 0] },
+    se: { headL: [19.63, 1.31], headR: [11.18, 5.53], tailL: [-13.33, -15.45, 0], tailR: [-22, -11.11], deckUpL: [12.6, -8.51, 0], deckUpR: [-14.86, -22.25, 0], deckLoL: [12.6, -1.21, 0], deckLoR: [-14.86, -14.94, 0] },
+    sw: { headL: [-12.5, 5.53], headR: [-20.95, 1.31], tailL: [20.68, -11.11], tailR: [12.01, -15.45, 0], deckUpL: [-13.92, -8.51, 0], deckUpR: [13.55, -22.25, 0], deckLoL: [-13.92, -1.21, 0], deckLoR: [13.55, -14.94, 0] },
   },
   // 城巴 Trident ALX500: projected from the model (bus-models-draft/dennis-trident-alx500/out/sprites)
   bus_citybus: {
@@ -267,18 +267,33 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
     se: { headL: [18.16, 3.14], headR: [12.2, 6.11], tailL: [-11.79, -13.12, 0], tailR: [-19.32, -9.36], deckUpL: [12.38, -8.72, 0], deckUpR: [-12.75, -21.29, 0], deckLoL: [12.38, -1.41, 0], deckLoR: [-12.75, -13.98, 0] },
     sw: { headL: [-12.2, 6.11], headR: [-18.16, 3.14], tailL: [19.32, -9.36], tailR: [11.79, -13.12, 0], deckUpL: [-12.38, -8.72, 0], deckUpR: [12.75, -21.29, 0], deckLoL: [-12.38, -1.41, 0], deckLoR: [12.75, -13.98, 0] },
   },
-  bus_lwb_airbus: {
-    ne: { headL: [12.47, -13.71, 0], headR: [21.48, -9.2], tailL: [-20.46, 1.99], tailR: [-12.74, 5.85], deckUpL: [17.74, -18.25, 0], deckUpR: [-7.28, -5.74, 0], deckLoL: [17.74, -12.11, 0], deckLoR: [-7.28, 0.4, 0] },
-    nw: { headL: [-21.21, -8.89], headR: [-12.2, -13.39, 0], tailL: [13.01, 6.17], tailR: [20.73, 2.31], deckUpL: [-17.47, -17.93, 0], deckUpR: [7.56, -5.42, 0], deckLoL: [-17.47, -11.79, 0], deckLoR: [7.56, 0.72, 0] },
-    se: { headL: [19.51, 2.73], headR: [11.79, 6.59], tailL: [-13.42, -14.5, 0], tailR: [-22.42, -9.99], deckUpL: [-18.69, -18.27, 0], deckUpR: [6.34, -5.76, 0], deckLoL: [-18.69, -12.13, 0], deckLoR: [6.34, 0.38, 0] },
-    sw: { headL: [-12.35, 6.58], headR: [-20.07, 2.72], tailL: [21.86, -10.01], tailR: [12.85, -14.51, 0], deckUpL: [18.13, -18.29, 0], deckUpR: [-6.9, -5.78, 0], deckLoL: [18.13, -12.15, 0], deckLoR: [-6.9, 0.36, 0] },
-  },
-  // 新巴 ADL Enviro500 MMC (光榮告別新巴): projected from the model (bus-models-draft/enviro500-mmc/out/nwfb)
+  // 新巴 ADL Enviro500 MMC (光榮告別新巴): projected from the model (bus-models-draft/enviro500-mmc-hd, --livery nwfb)
   bus_nwfb_modern: {
-    ne: { headL: [16.35, -12.28, 0], headR: [16.35, -12.28], tailL: [-21.03, 0.28], tailR: [-12.41, 4.59], deckUpL: [13.55, -22.81, 0], deckUpR: [-13.92, -9.08, 0], deckLoL: [13.55, -15.5, 0], deckLoR: [-13.92, -1.77, 0] },
-    nw: { headL: [-16.35, -12.28], headR: [-16.35, -12.28, 0], tailL: [12.41, 4.59], tailR: [21.03, 0.28], deckUpL: [-13.55, -22.81, 0], deckUpR: [13.92, -9.08, 0], deckLoL: [-13.55, -15.5, 0], deckLoR: [13.92, -1.77, 0] },
-    se: { headL: [16.35, 4.63], headR: [16.35, 4.63], tailL: [-12.41, -15.88, 0], tailR: [-21.03, -11.57], deckUpL: [13.55, -8.7, 0], deckUpR: [-13.92, -22.43, 0], deckLoL: [13.55, -1.39, 0], deckLoR: [-13.92, -15.13, 0] },
-    sw: { headL: [-16.35, 4.63], headR: [-16.35, 4.63], tailL: [21.03, -11.57], tailR: [12.41, -15.88, 0], deckUpL: [-13.55, -8.7, 0], deckUpR: [13.92, -22.43, 0], deckLoL: [-13.55, -1.39, 0], deckLoR: [13.92, -15.13, 0] },
+    ne: { headL: [12.5, -15.23, 0], headR: [20.95, -11], tailL: [-20.68, 1.09], tailR: [-12.01, 5.43], deckUpL: [13.92, -22.25, 0], deckUpR: [-13.55, -8.51, 0], deckLoL: [13.92, -14.94, 0], deckLoR: [-13.55, -1.21, 0] },
+    nw: { headL: [-19.63, -11], headR: [-11.18, -15.23, 0], tailL: [13.33, 5.43], tailR: [22, 1.09], deckUpL: [-12.6, -22.25, 0], deckUpR: [14.86, -8.51, 0], deckLoL: [-12.6, -14.94, 0], deckLoR: [14.86, -1.21, 0] },
+    se: { headL: [19.63, 1.31], headR: [11.18, 5.53], tailL: [-13.33, -15.45, 0], tailR: [-22, -11.11], deckUpL: [12.6, -8.51, 0], deckUpR: [-14.86, -22.25, 0], deckLoL: [12.6, -1.21, 0], deckLoR: [-14.86, -14.94, 0] },
+    sw: { headL: [-12.5, 5.53], headR: [-20.95, 1.31], tailL: [20.68, -11.11], tailR: [12.01, -15.45, 0], deckUpL: [-13.92, -8.51, 0], deckUpR: [13.55, -22.25, 0], deckLoL: [-13.92, -1.21, 0], deckLoR: [13.55, -14.94, 0] },
+  },
+  // 九巴金色 ADL Enviro500 MMC (TV 1089): projected from the model (bus-models-draft/enviro500-mmc-hd, --livery kmbgold)
+  bus_kmb_gold_e500: {
+    ne: { headL: [12.5, -15.23, 0], headR: [20.95, -11], tailL: [-20.68, 1.09], tailR: [-12.01, 5.43], deckUpL: [13.92, -22.25, 0], deckUpR: [-13.55, -8.51, 0], deckLoL: [13.92, -14.94, 0], deckLoR: [-13.55, -1.21, 0] },
+    nw: { headL: [-19.63, -11], headR: [-11.18, -15.23, 0], tailL: [13.33, 5.43], tailR: [22, 1.09], deckUpL: [-12.6, -22.25, 0], deckUpR: [14.86, -8.51, 0], deckLoL: [-12.6, -14.94, 0], deckLoR: [14.86, -1.21, 0] },
+    se: { headL: [19.63, 1.31], headR: [11.18, 5.53], tailL: [-13.33, -15.45, 0], tailR: [-22, -11.11], deckUpL: [12.6, -8.51, 0], deckUpR: [-14.86, -22.25, 0], deckLoL: [12.6, -1.21, 0], deckLoR: [-14.86, -14.94, 0] },
+    sw: { headL: [-12.5, 5.53], headR: [-20.95, 1.31], tailL: [20.68, -11.11], tailR: [12.01, -15.45, 0], deckUpL: [-13.92, -8.51, 0], deckUpR: [13.55, -22.25, 0], deckLoL: [-13.92, -1.21, 0], deckLoR: [13.55, -14.94, 0] },
+  },
+  // 龍運 ADL Enviro500 MMC (UD 3393): projected from the model (bus-models-draft/enviro500-mmc-hd, --livery lwb)
+  bus_lwb_e500: {
+    ne: { headL: [12.5, -15.23, 0], headR: [20.95, -11], tailL: [-20.68, 1.09], tailR: [-12.01, 5.43], deckUpL: [13.92, -22.25, 0], deckUpR: [-13.55, -8.51, 0], deckLoL: [13.92, -14.94, 0], deckLoR: [-13.55, -1.21, 0] },
+    nw: { headL: [-19.63, -11], headR: [-11.18, -15.23, 0], tailL: [13.33, 5.43], tailR: [22, 1.09], deckUpL: [-12.6, -22.25, 0], deckUpR: [14.86, -8.51, 0], deckLoL: [-12.6, -14.94, 0], deckLoR: [14.86, -1.21, 0] },
+    se: { headL: [19.63, 1.31], headR: [11.18, 5.53], tailL: [-13.33, -15.45, 0], tailR: [-22, -11.11], deckUpL: [12.6, -8.51, 0], deckUpR: [-14.86, -22.25, 0], deckLoL: [12.6, -1.21, 0], deckLoR: [-14.86, -14.94, 0] },
+    sw: { headL: [-12.5, 5.53], headR: [-20.95, 1.31], tailL: [20.68, -11.11], tailR: [12.01, -15.45, 0], deckUpL: [-13.92, -8.51, 0], deckUpR: [13.55, -22.25, 0], deckLoL: [-13.92, -1.21, 0], deckLoR: [13.55, -14.94, 0] },
+  },
+  // 城巴機場快線 Cityflyer ADL Enviro500 MMC: projected from the model (bus-models-draft/enviro500-mmc-hd, --livery cityflyer)
+  bus_ctb_cityflyer: {
+    ne: { headL: [12.5, -15.23, 0], headR: [20.95, -11], tailL: [-20.68, 1.09], tailR: [-12.01, 5.43], deckUpL: [13.92, -22.25, 0], deckUpR: [-13.55, -8.51, 0], deckLoL: [13.92, -14.94, 0], deckLoR: [-13.55, -1.21, 0] },
+    nw: { headL: [-19.63, -11], headR: [-11.18, -15.23, 0], tailL: [13.33, 5.43], tailR: [22, 1.09], deckUpL: [-12.6, -22.25, 0], deckUpR: [14.86, -8.51, 0], deckLoL: [-12.6, -14.94, 0], deckLoR: [14.86, -1.21, 0] },
+    se: { headL: [19.63, 1.31], headR: [11.18, 5.53], tailL: [-13.33, -15.45, 0], tailR: [-22, -11.11], deckUpL: [12.6, -8.51, 0], deckUpR: [-14.86, -22.25, 0], deckLoL: [12.6, -1.21, 0], deckLoR: [-14.86, -14.94, 0] },
+    sw: { headL: [-12.5, 5.53], headR: [-20.95, 1.31], tailL: [20.68, -11.11], tailR: [12.01, -15.45, 0], deckUpL: [-13.92, -8.51, 0], deckUpR: [13.55, -22.25, 0], deckLoL: [-13.92, -1.21, 0], deckLoR: [13.55, -14.94, 0] },
   },
   car_hrv: {
     ne: { headL: [4.74, -11.17, 0], headR: [8.44, -5.45], tailL: [-7.62, -3.26], tailR: [-3.25, -2.32] },
@@ -775,9 +790,9 @@ function createTrafficModel({
 const TRAFFIC_FOLLOW_GAP_TILES = 0.15;
 const TRAFFIC_MODEL_REGISTRY = Object.freeze([
   createTrafficModel({
-    // 九巴 ADL Enviro500 MMC, 12 m (bus-models-draft/enviro500-mmc), in place of the hand art
+    // 九巴 ADL Enviro500 MMC, 12 m (bus-models-draft/enviro500-mmc-hd, --livery kmbred), in place of the hand art
     id: 'bus_kmb', category: 'bus', folder: 'bus', baseName: 'kmbEnviro500Mmc',
-    scale: 0.18816, weight: 6, speedFactor: 1, headwayFactor: 1.4, lengthTiles: 0.76, originY: 0.82,
+    scale: 0.18816, weight: 6, speedFactor: 1, headwayFactor: 1.38, lengthTiles: 0.68, originY: 0.82,
   }),
   createTrafficModel({
     // 城巴 Dennis Trident, Alexander ALX500, 12 m (bus-models-draft/dennis-trident-alx500), in place of the hand art
@@ -786,14 +801,14 @@ const TRAFFIC_MODEL_REGISTRY = Object.freeze([
     scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.38, lengthTiles: 0.75, originY: 0.82,
   }),
   createTrafficModel({
-    // 大嶼山巴士 ADL Enviro500 MMC, 12 m (bus-models-draft/enviro500-mmc, --livery nlb): the company's only
+    // 大嶼山巴士 ADL Enviro500 MMC, 12 m (bus-models-draft/enviro500-mmc-hd, --livery nlb): the company's only
     id: 'bus_nlb_e500', category: 'bus', folder: 'bus', baseName: 'nlbEnviro500Mmc',
-    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.4, lengthTiles: 0.76, originY: 0.82,
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.38, lengthTiles: 0.68, originY: 0.82,
   }),
   createTrafficModel({
-    // 城巴 ADL Enviro500 MMC, 12 m (bus-models-draft/enviro500-mmc, --livery ctb5): the street's Citybus
+    // 城巴 ADL Enviro500 MMC, 12 m (bus-models-draft/enviro500-mmc-hd, --livery ctb): the street's Citybus
     id: 'bus_ctb_e500', category: 'bus', folder: 'bus', baseName: 'ctbEnviro500Mmc',
-    scale: 0.18816, weight: 4, speedFactor: 1, headwayFactor: 1.4, lengthTiles: 0.76, originY: 0.82,
+    scale: 0.18816, weight: 4, speedFactor: 1, headwayFactor: 1.38, lengthTiles: 0.68, originY: 0.82,
   }),
   // the rest of the company's designs (skew-bus.py): 10 m two-axle buses drawn 0.63 tiles long, set a
   // little lower on their sprite (originY) so their footprint sits on the lane as the 12 m ones do
@@ -862,12 +877,23 @@ const TRAFFIC_MODEL_REGISTRY = Object.freeze([
     scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.32, lengthTiles: 0.67, originY: 0.82,
   }),
   createTrafficModel({
-    id: 'bus_lwb_airbus', category: 'bus', folder: 'bus', baseName: 'lwbAirbus',
-    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.4, lengthTiles: 0.76, originY: 0.79,
+    id: 'bus_nwfb_modern', category: 'bus', folder: 'bus', baseName: 'nwfbEnviro500Mmc',   // 新巴 Enviro500 MMC, 光榮告別新巴
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.38, lengthTiles: 0.68, originY: 0.82,
   }),
   createTrafficModel({
-    id: 'bus_nwfb_modern', category: 'bus', folder: 'bus', baseName: 'nwfbEnviro500Mmc',   // 新巴 Enviro500 MMC, 光榮告別新巴
-    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.4, lengthTiles: 0.76, originY: 0.82,
+    // 九巴金色 ADL Enviro500 MMC (TV 1089), 12 m (bus-models-draft/enviro500-mmc-hd, --livery kmbgold)
+    id: 'bus_kmb_gold_e500', category: 'bus', folder: 'bus', baseName: 'kmbGoldEnviro500Mmc',
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.38, lengthTiles: 0.68, originY: 0.82,
+  }),
+  createTrafficModel({
+    // 龍運 ADL Enviro500 MMC (UD 3393), 12 m (bus-models-draft/enviro500-mmc-hd, --livery lwb)
+    id: 'bus_lwb_e500', category: 'bus', folder: 'bus', baseName: 'lwbEnviro500Mmc',
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.38, lengthTiles: 0.68, originY: 0.82,
+  }),
+  createTrafficModel({
+    // 城巴機場快線 Cityflyer ADL Enviro500 MMC, 12 m (bus-models-draft/enviro500-mmc-hd, --livery cityflyer)
+    id: 'bus_ctb_cityflyer', category: 'bus', folder: 'bus', baseName: 'cityflyerEnviro500Mmc',
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.38, lengthTiles: 0.68, originY: 0.82,
   }),
   createTrafficModel({
     id: 'car_hrv', category: 'car', folder: 'car', baseName: 'hrv',

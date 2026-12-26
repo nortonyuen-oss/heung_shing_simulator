@@ -81,7 +81,7 @@ const SITE_BUSES = [
      -0.01,
      0
     ],
-    "bytes": 947460
+    "bytes": 947464
    }
   ],
   "capacity": 65,
@@ -95,44 +95,89 @@ const SITE_BUSES = [
   "id": "kmb_cream_red_double_decker",
   "operator": "kmb",
   "name": {
-   "en": "KMB Leyland Olympian",
-   "zhHant": "九巴 Leyland Olympian（熱狗）",
-   "ja": "九巴 レイランド・オリンピアン",
-   "zhTW": "九巴 Leyland Olympian（熱狗）"
+   "en": "KMB Dennis Dragon",
+   "zhHant": "九巴 Dennis Dragon（巨龍，熱狗）",
+   "ja": "九巴 デニス・ドラゴン（巨龍）",
+   "zhTW": "九巴 Dennis Dragon（巨龍，熱狗）"
   },
   "desc": {
-   "en": "KMB's Leyland Olympian, 11 m, three axles, Alexander RH body, cream with the red roof and skirt, no air-con (a \"hot dog\"). Plenty of seats for a fair price, a touch slow.",
-   "zhHant": "九巴 Leyland Olympian，三軸 11 米，Alexander RH 車身，忌廉色車身、紅色車頂同裙腳，冇冷氣（熱狗）。載客多、價錢合理，略慢。",
-   "ja": "九巴のレイランド・オリンピアン、3軸11m、アレクサンダーRH車体、クリーム色に赤い屋根とスカート、冷房なし（通称「熱狗」）。定員が多く手頃、やや遅い。",
-   "zhTW": "九巴 Leyland Olympian，三軸 11 公尺，Alexander RH 車身，奶油色車身、紅色車頂和裙邊，沒有冷氣（俗稱熱狗）。載客量多、價格合理，稍慢。"
+   "en": "KMB's Dennis Dragon, 11 m, three axles, Duple Metsec body, the engine at the back, cream with the red roof and skirt, no air-con (a \"hot dog\"). Plenty of seats for a fair price, a touch slow.",
+   "zhHant": "九巴 Dennis Dragon（巨龍），三軸 11 米，Duple Metsec 車身，後置引擎，忌廉色車身、紅色車頂同裙腳，冇冷氣（熱狗）。載客多、價錢合理，略慢。",
+   "ja": "九巴のデニス・ドラゴン、3軸11m、デュープル・メトセック車体、リアエンジン、クリーム色に赤い屋根とスカート、冷房なし（通称「熱狗」）。定員が多く手頃、やや遅い。",
+   "zhTW": "九巴 Dennis Dragon（巨龍），三軸 11 公尺，Duple Metsec 車身，後置引擎，奶油色車身、紅色車頂和裙邊，沒有冷氣（俗稱熱狗）。載客量多、價格合理，稍慢。"
   },
   "liveries": [
    {
-    "skin": "bus_kmb_olympian",
+    "skin": "bus_kmb_dragon",
     "name": null,
-    "picture": "assets/buses/kmbLeylandOlympian.webp",
-    "model": "assets/buses/kmbLeylandOlympian.glb",
+    "picture": "assets/buses/kmbDennisDragon.webp",
+    "model": "assets/buses/kmbDennisDragon.glb",
     "size": {
-     "length": 11.3,
-     "width": 3.01,
-     "height": 4.43
+     "length": 11.16,
+     "width": 2.72,
+     "height": 4.29
     },
     "front": [
      1,
      0
     ],
     "centre": [
-     0.05,
-     -0.01,
+     0,
+     0,
      0
     ],
-    "bytes": 784676
+    "bytes": 1690380
    }
   ],
   "capacity": 80,
   "topSpeed": 67,
   "price": 250,
-  "lengthMetres": 11,
+  "lengthMetres": 11.2,
+  "decks": 2,
+  "axles": 3
+ },
+ {
+  "id": "kmb_gold_e500_double_decker",
+  "operator": "kmb",
+  "name": {
+   "en": "KMB Enviro500 MMC (Gold)",
+   "zhHant": "九巴 Enviro500 MMC（金色）",
+   "ja": "九巴 エンバイロ500 MMC（ゴールド）",
+   "zhTW": "九巴 Enviro500 MMC（金色）"
+  },
+  "desc": {
+   "en": "KMB's Alexander Dennis Enviro500 MMC, 12 m, three axles, low-floor and air-conditioned, in the champagne gold with a brown skirt and red KMB marks. The same bus as the red one: the cheapest new bus, and cheap to keep.",
+   "zhHant": "九巴 ADL Enviro500 MMC，三軸 12 米低地台冷氣雙層，香檳金色車身配啡色裙腳、紅色九巴標誌。同紅色嗰款一樣：新一代巴士入面最平，維修都平。",
+   "ja": "九巴のADLエンバイロ500 MMC、3軸12mの低床冷房二階建て、シャンパンゴールドの車体に茶色の裾、赤いKMBロゴ。赤い車両と同じ性能：新世代で最も安く、維持費も安い。",
+   "zhTW": "九巴 ADL Enviro500 MMC，三軸 12 公尺低底盤冷氣雙層巴士，香檳金色車身配棕色裙邊、紅色九巴標誌。和紅色那款一樣：新一代巴士中最便宜，維修也便宜。"
+  },
+  "liveries": [
+   {
+    "skin": "bus_kmb_gold_e500",
+    "name": null,
+    "picture": "assets/buses/kmbGoldEnviro500Mmc.webp",
+    "model": "assets/buses/kmbGoldEnviro500Mmc.glb",
+    "size": {
+     "length": 12.33,
+     "width": 3.03,
+     "height": 4.51
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     0.15,
+     0,
+     -0.03
+    ],
+    "bytes": 1622828
+   }
+  ],
+  "capacity": 85,
+  "topSpeed": 70,
+  "price": 280,
+  "lengthMetres": 12,
   "decks": 2,
   "axles": 3
  },
@@ -158,20 +203,20 @@ const SITE_BUSES = [
     "picture": "assets/buses/kmbEnviro500Mmc.webp",
     "model": "assets/buses/kmbEnviro500Mmc.glb",
     "size": {
-     "length": 12.22,
-     "width": 3.06,
-     "height": 4.41
+     "length": 12.33,
+     "width": 3.03,
+     "height": 4.51
     },
     "front": [
      1,
      0
     ],
     "centre": [
-     0.01,
-     -0.01,
-     0
+     0.15,
+     0,
+     -0.03
     ],
-    "bytes": 982100
+    "bytes": 1581464
    }
   ],
   "capacity": 85,
@@ -372,7 +417,7 @@ const SITE_BUSES = [
      0,
      0
     ],
-    "bytes": 1373632
+    "bytes": 1729320
    }
   ],
   "capacity": 75,
@@ -417,7 +462,7 @@ const SITE_BUSES = [
      0,
      0
     ],
-    "bytes": 1359140
+    "bytes": 1714940
    }
   ],
   "capacity": 75,
@@ -462,7 +507,7 @@ const SITE_BUSES = [
      0,
      0
     ],
-    "bytes": 1293712
+    "bytes": 1649212
    }
   ],
   "capacity": 75,
@@ -476,44 +521,44 @@ const SITE_BUSES = [
   "id": "ctb_olympian_double_decker",
   "operator": "ctb",
   "name": {
-   "en": "Citybus Leyland Olympian",
-   "zhHant": "城巴 Leyland Olympian",
-   "ja": "城巴 レイランド・オリンピアン",
-   "zhTW": "城巴 Leyland Olympian"
+   "en": "Citybus Dennis Dragon",
+   "zhHant": "城巴 Dennis Dragon（巨龍）",
+   "ja": "城巴 デニス・ドラゴン（巨龍）",
+   "zhTW": "城巴 Dennis Dragon（巨龍）"
   },
   "desc": {
-   "en": "Citybus's Leyland Olympian, 12 m, three axles, Alexander RH body, air-conditioned, in yellow with the red band and the blue skirt. Roomy and quick, for a fair price.",
-   "zhHant": "城巴 Leyland Olympian，三軸 12 米，Alexander RH 車身，有冷氣，黃色車身、紅色腰帶、藍色裙腳。載客多又快，價錢公道。",
-   "ja": "城巴のレイランド・オリンピアン、3軸12m、アレクサンダーRH車体、冷房付き、黄色に赤帯と青いスカート。定員が多く速く、値段も手頃。",
-   "zhTW": "城巴 Leyland Olympian，三軸 12 公尺，Alexander RH 車身，有冷氣，黃色車身、紅色腰帶、藍色裙邊。載客量多又快，價格公道。"
+   "en": "Citybus's Dennis Dragon, 12 m, three axles, Duple Metsec body, the engine at the back, air-conditioned, in yellow with the red band and the blue skirt. Roomy and quick, for a fair price.",
+   "zhHant": "城巴 Dennis Dragon（巨龍），三軸 12 米，Duple Metsec 車身，後置引擎，有冷氣，黃色車身、紅色腰帶、藍色裙腳。載客多又快，價錢公道。",
+   "ja": "城巴のデニス・ドラゴン、3軸12m、デュープル・メトセック車体、リアエンジン、冷房付き、黄色に赤帯と青いスカート。定員が多く速く、値段も手頃。",
+   "zhTW": "城巴 Dennis Dragon（巨龍），三軸 12 公尺，Duple Metsec 車身，後置引擎，有冷氣，黃色車身、紅色腰帶、藍色裙邊。載客量多又快，價格公道。"
   },
   "liveries": [
    {
-    "skin": "bus_ctb_olympian",
+    "skin": "bus_ctb_dragon",
     "name": null,
-    "picture": "assets/buses/ctbLeylandOlympian.webp",
-    "model": "assets/buses/ctbLeylandOlympian.glb",
+    "picture": "assets/buses/ctbDennisDragon.webp",
+    "model": "assets/buses/ctbDennisDragon.glb",
     "size": {
-     "length": 12.22,
-     "width": 3.01,
-     "height": 4.43
+     "length": 12,
+     "width": 2.94,
+     "height": 4.41
     },
     "front": [
      1,
      0
     ],
     "centre": [
-     0.04,
-     -0.01,
-     0
+     0,
+     0,
+     0.02
     ],
-    "bytes": 750980
+    "bytes": 1706508
    }
   ],
   "capacity": 80,
   "topSpeed": 70,
   "price": 250,
-  "lengthMetres": 11.9,
+  "lengthMetres": 12,
   "decks": 2,
   "axles": 3
  },
@@ -584,20 +629,65 @@ const SITE_BUSES = [
     "picture": "assets/buses/ctbEnviro500Mmc.webp",
     "model": "assets/buses/ctbEnviro500Mmc.glb",
     "size": {
-     "length": 12.22,
-     "width": 3.06,
-     "height": 4.41
+     "length": 12.33,
+     "width": 3.03,
+     "height": 4.51
     },
     "front": [
      1,
      0
     ],
     "centre": [
-     0.01,
-     -0.01,
+     0.15,
+     0,
+     -0.03
+    ],
+    "bytes": 1621108
+   }
+  ],
+  "capacity": 85,
+  "topSpeed": 74,
+  "price": 320,
+  "lengthMetres": 12,
+  "decks": 2,
+  "axles": 3
+ },
+ {
+  "id": "ctb_cityflyer_double_decker",
+  "operator": "ctb",
+  "name": {
+   "en": "Citybus Cityflyer Enviro500 MMC",
+   "zhHant": "城巴機場快線 Enviro500 MMC",
+   "ja": "城巴機場快線 エンバイロ500 MMC",
+   "zhTW": "城巴機場快線 Enviro500 MMC"
+  },
+  "desc": {
+   "en": "Citybus's Alexander Dennis Enviro500 MMC on the Cityflyer airport routes, 12 m, three axles, low-floor and air-conditioned, in yellow sweeping into red and dark red. The most riders and quick, but the dearest.",
+   "zhHant": "城巴機場快線 Cityflyer 嘅 ADL Enviro500 MMC，三軸 12 米低地台冷氣雙層，黃色弧線過渡到紅色同深紅色。載客最多又快，但最貴。",
+   "ja": "城巴の空港路線「Cityflyer」のADLエンバイロ500 MMC、3軸12mの低床冷房二階建て、黄色から赤、濃い赤へ流れる塗装。定員最多で速いが、最も高価。",
+   "zhTW": "城巴機場快線 Cityflyer 的 ADL Enviro500 MMC，三軸 12 公尺低底盤冷氣雙層巴士，黃色弧線過渡到紅色和深紅色。載客量最多又快，但最貴。"
+  },
+  "liveries": [
+   {
+    "skin": "bus_ctb_cityflyer",
+    "name": null,
+    "picture": "assets/buses/cityflyerEnviro500Mmc.webp",
+    "model": "assets/buses/cityflyerEnviro500Mmc.glb",
+    "size": {
+     "length": 12.33,
+     "width": 3.03,
+     "height": 4.51
+    },
+    "front": [
+     1,
      0
     ],
-    "bytes": 1054736
+    "centre": [
+     0.15,
+     0,
+     -0.03
+    ],
+    "bytes": 1795736
    }
   ],
   "capacity": 85,
@@ -642,7 +732,7 @@ const SITE_BUSES = [
      0,
      0
     ],
-    "bytes": 1175940
+    "bytes": 1531704
    }
   ],
   "capacity": 75,
@@ -674,20 +764,20 @@ const SITE_BUSES = [
     "picture": "assets/buses/nwfbEnviro500Mmc.webp",
     "model": "assets/buses/nwfbEnviro500Mmc.glb",
     "size": {
-     "length": 12.22,
-     "width": 3.06,
-     "height": 4.41
+     "length": 12.33,
+     "width": 3.03,
+     "height": 4.51
     },
     "front": [
      1,
      0
     ],
     "centre": [
-     0.01,
-     -0.01,
-     0
+     0.15,
+     0,
+     -0.03
     ],
-    "bytes": 1136880
+    "bytes": 1717920
    }
   ],
   "capacity": 85,
@@ -764,20 +854,20 @@ const SITE_BUSES = [
     "picture": "assets/buses/nlbEnviro500Mmc.webp",
     "model": "assets/buses/nlbEnviro500Mmc.glb",
     "size": {
-     "length": 12.22,
-     "width": 3.06,
-     "height": 4.41
+     "length": 12.33,
+     "width": 3.03,
+     "height": 4.51
     },
     "front": [
      1,
      0
     ],
     "centre": [
-     0.01,
-     -0.01,
-     0
+     0.15,
+     0,
+     -0.03
     ],
-    "bytes": 970088
+    "bytes": 1567044
    }
   ],
   "capacity": 85,
@@ -791,26 +881,42 @@ const SITE_BUSES = [
   "id": "airport_express",
   "operator": "lwb",
   "name": {
-   "en": "Long Win Volvo Olympian",
-   "zhHant": "龍運 Volvo Olympian",
-   "ja": "龍運 ボルボ・オリンピアン",
-   "zhTW": "龍運 Volvo Olympian"
+   "en": "Long Win Enviro500 MMC",
+   "zhHant": "龍運 Enviro500 MMC",
+   "ja": "龍運 エンバイロ500 MMC",
+   "zhTW": "龍運 Enviro500 MMC"
   },
   "desc": {
-   "en": "Long Win's Volvo Olympian, 12 m, three axles, Alexander Royale body, in the white and orange Airbus livery, from 1997. Luggage racks take seats: fewer riders, but the fastest double-decker, made for long express routes.",
-   "zhHant": "龍運 Volvo Olympian，三軸 12 米，Alexander Royale 車身，白橙色機場巴士塗裝，1997 年起行。行李架佔咗位，載客較少，但係最快嘅雙層，啱行長途快線。",
-   "ja": "龍運のボルボ・オリンピアン、3軸12m、アレクサンダー・ロイヤル車体、白とオレンジの空港バス塗装、1997年から。荷物棚で座席が減り定員は少なめだが、最も速い二階建て。長距離急行向け。",
-   "zhTW": "龍運 Volvo Olympian，三軸 12 公尺，Alexander Royale 車身，白橙色機場巴士塗裝，1997 年起營運。行李架佔用空間，載客量較少，但是最快的雙層巴士，適合長途快線。"
+   "en": "Long Win's Alexander Dennis Enviro500 MMC, 12 m, three axles, low-floor and air-conditioned, in orange, white and grey, for the airport and Tung Chung. The most riders and quick, but the dearest.",
+   "zhHant": "龍運 ADL Enviro500 MMC，三軸 12 米低地台冷氣雙層，橙白灰塗裝，行機場同東涌。載客最多又快，但最貴。",
+   "ja": "龍運のADLエンバイロ500 MMC、3軸12mの低床冷房二階建て、オレンジ・白・グレーの塗装で空港と東涌を結ぶ。定員最多で速いが、最も高価。",
+   "zhTW": "龍運 ADL Enviro500 MMC，三軸 12 公尺低底盤冷氣雙層巴士，橙白灰塗裝，行駛機場和東涌。載客量最多又快，但最貴。"
   },
   "liveries": [
    {
-    "skin": "bus_lwb_airbus",
+    "skin": "bus_lwb_e500",
     "name": null,
-    "picture": "assets/buses/lwbAirbus.webp"
+    "picture": "assets/buses/lwbEnviro500Mmc.webp",
+    "model": "assets/buses/lwbEnviro500Mmc.glb",
+    "size": {
+     "length": 12.33,
+     "width": 3.03,
+     "height": 4.51
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     0.15,
+     0,
+     -0.03
+    ],
+    "bytes": 1621712
    }
   ],
-  "capacity": 50,
-  "topSpeed": 84,
+  "capacity": 85,
+  "topSpeed": 74,
   "price": 320,
   "lengthMetres": 12,
   "decks": 2,

@@ -103,10 +103,11 @@ let browser, server;
   await page.locator('.busdex-card[data-bus="airport_express"]').click();
   await page.waitForFunction(() => location.hash === '#airport_express');
   assert.equal(await page.locator('.busdex-liveries').count(), 0);
-  assert.ok(await page.locator('[data-busdex-poster]').isVisible(), 'a bus with no model shows its picture');
+  await page.waitForFunction(() => document.querySelector('.busdex-stage.is-live')
+    || /3D/.test(document.querySelector('[data-busdex-status]').textContent), null, { timeout: 60000 });
   await page.evaluate(() => setSiteLanguage('en'));
   assert.equal(await page.locator('.busdex-group-title').first().evaluate(node => node.firstChild.textContent), 'KMB');
-  assert.equal(await page.locator('.busdex-info h2').textContent(), 'Long Win Volvo Olympian');
+  assert.equal(await page.locator('.busdex-info h2').textContent(), 'Long Win Enviro500 MMC');
   await page.evaluate(() => setSiteLanguage('zh-HK'));
   await page.setViewportSize({ width: 390, height: 844 });
   for (const file of ['index.html', 'changelog.html', 'gallery.html', 'buses.html', 'tutorial.html', 'guide.html', 'news.html']) {

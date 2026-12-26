@@ -256,10 +256,10 @@ const SITE_TUTORIAL = (() => {
             T('第二個站（再撳一次已揀嘅站就移除）。', '第二個站（再點一次已選的站就移除）。', 'The second stop (click a chosen stop again to drop it).', '2つ目のバス停（選んだ停留所をもう一度クリックすると外れます）。'),
             T('**儲存路線**。', '**儲存路線**。', '**Save route**.', '**路線を保存**。')),
           h3(T('買巴士', '買公車', 'Buying a bus', 'バスを買う')),
-          p(T('路線卡撳「＋加車…」打開買巴士清單：十款巴士載客、速度、價錢同營運成本都唔同，撳大圖轉方向睇。', '在路線卡點「＋加車…」開啟購車清單：十款公車的載客量、速度、價格和營運成本都不同，點大圖可旋轉觀看。', 'Press + Bus… on the route\'s card for the buying list: ten designs, each with its own capacity, speed, price and running cost. Click the big picture to turn the bus round.', '路線カードの「＋増車…」で購入リストが開きます。全10車種で定員・速度・価格・運行費が異なり、大きな画像をクリックすると向きが変わります。')),
+          p(T('路線卡撳「＋加車…」打開買巴士清單：二十款巴士載客、速度、價錢同營運成本都唔同，撳大圖轉方向睇。', '在路線卡點「＋加車…」開啟購車清單：二十款公車的載客量、速度、價格和營運成本都不同，點大圖可旋轉觀看。', 'Press + Bus… on the route\'s card for the buying list: twenty designs, each with its own capacity, speed, price and running cost. Click the big picture to turn the bus round.', '路線カードの「＋増車…」で購入リストが開きます。全20車種で定員・速度・価格・運行費が異なり、大きな画像をクリックすると向きが変わります。')),
           shot('bus-buy', T('買巴士清單', '購車清單', 'The bus list', 'バスの購入リスト')),
           steps(
-            T('**巴士款式**：九巴雙層巴士、城巴三叉戟等十多款，$120 至 $320。', '**公車款式**：九巴雙層公車、城巴三叉戟等十多款，$120 至 $320。', '**Designs**: the KMB double-decker, the Citybus Dennis Trident and more, $120 to $320.', '**車種**：九巴二階建て、城巴「デニス・トライデント」など十数車種、$120〜$320。'),
+            T('**巴士款式**：九巴 Enviro500、城巴三叉戟等二十款，$120 至 $320。', '**公車款式**：九巴 Enviro500、城巴三叉戟等二十款，$120 至 $320。', '**Designs**: twenty, the KMB Enviro500 and the Citybus Dennis Trident among them, $120 to $320.', '**車種**：九巴 エンバイロ500、城巴「デニス・トライデント」など20車種、$120〜$320。'),
             T('**購買並派往**：買咗即刻出車。', '**購買並派往**：買了立即出車。', '**Buy for** the route: it goes straight into service.', '**購入して「…」へ**：買うとすぐ運行します。')),
           tip(T('巴士站放喺人多嘅住宅同商業區之間。路線愈多人搭，附近塞車愈少，地價同快樂指數都會升。', '公車站放在人多的住宅和商業區之間。路線搭的人越多，附近塞車越少，地價和快樂指數都會上升。', 'Link busy housing and shopping areas. The more people ride, the less traffic nearby, and land value and happiness go up.', 'バス停は人の多い住宅地と商業地を結ぶように。利用者が多いほど周辺の渋滞が減り、地価と幸福度が上がります。')),
         ],

@@ -374,7 +374,7 @@ This requires two changes, not fare alone:
 
 | classId | skin | capacity | speedFactor | purchasePrice (萬) | monthlyRidershipCap | fare band (min/default/max) | monthlyUpkeep | tileRunningCost |
 |---|---|---|---|---|---|---|---|---|
-| `standard_double_decker` (九巴 Enviro500 MMC) | bus_kmb | 70 | 1.0 | **280** | 4,200 | 15 / **35** / 60 | 900 | 12 |
+| `standard_double_decker` (九巴 Enviro500 MMC) | bus_kmb | 85 | 1.0 | **280** | 5,100 | 15 / **35** / 60 | 3 | 0.0001 |
 | `express_single_deck` (城巴三叉戟, Trident ALX500) | bus_citybus | 85 | 1.0 | **290** | 5,100 | 15 / **35** / 60 | 1,100 | 16 |
 
 Worked check (peak, i.e. `monthlyRidershipCap` fully served at the default
@@ -430,8 +430,12 @@ own design (`getTransportRouteRidershipCapPerBus`). Labels now name the design (
 | `cmb_aircon_white` (中巴空調白) | bus_cmb_dennis_condor_white (DA16, 3D model) | 75 | 1.0 | 270 | 4,500 | 3.5 | 0.00011 |
 | `cmb_aircon_cream` (中巴空調米藍) | bus_cmb_dennis_condor (DA, 3D model) | 75 | 1.0 | 270 | 4,500 | 3.5 | 0.00011 |
 | `cmb_aircon_970` (中巴西隧巴士 970 號) | bus_cmb_dennis_condor_970 (DA37, 3D model) | 75 | 1.0 | 270 | 4,500 | 3.5 | 0.00011 |
-| `airport_express` (龍運機場巴士) | bus_lwb_airbus | 50 | 1.2 | 320 | 3,000 | 4 | 0.00013 |
+| `airport_express` (龍運 Enviro500 MMC, 3D model: UD 3393) | bus_lwb_e500 | 85 | 1.05 | 320 | 5,100 | 3 | 0.0001 |
 | `nwfb_modern_double_decker` (新巴 Enviro500 MMC) | bus_nwfb_modern | 85 | 1.05 | 320 | 5,100 | 3 | 0.0001 |
+| `ctb_e500_double_decker` (城巴 Enviro500 MMC) | bus_ctb_e500 | 85 | 1.05 | 320 | 5,100 | 3 | 0.0001 |
+| `nlb_e500_double_decker` (大嶼山巴士 Enviro500 MMC) | bus_nlb_e500 | 85 | 1.0 | 310 | 5,100 | 3 | 0.0001 |
+| `kmb_gold_e500_double_decker` (九巴金色 Enviro500 MMC, 3D model: TV 1089) | bus_kmb_gold_e500 | 85 | 1.0 | 280 | 5,100 | 3 | 0.0001 |
+| `ctb_cityflyer_double_decker` (城巴機場快線 Cityflyer Enviro500 MMC, 3D model) | bus_ctb_cityflyer | 85 | 1.05 | 320 | 5,100 | 3 | 0.0001 |
 
 A design drawn in two liveries lists both in `skins`; each bus keeps one (`getTransportVehicleSkin`,
 by its id). No bus lights its deck tubes (Norton: 巴士唔要光管).

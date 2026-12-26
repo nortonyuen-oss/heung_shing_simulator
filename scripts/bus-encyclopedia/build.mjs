@@ -36,9 +36,9 @@ const REF = flag('--ref');
 
 // the companies, in the page's order, and their designs oldest first
 const GROUPS = [
-  ['kmb', ['kmb_classic_double_decker', 'kmb_dms_double_decker', 'kmb_cream_red_double_decker', 'standard_double_decker']],
+  ['kmb', ['kmb_classic_double_decker', 'kmb_dms_double_decker', 'kmb_cream_red_double_decker', 'kmb_gold_e500_double_decker', 'standard_double_decker']],
   ['cmb', ['cmb_guy_arab_double_decker', 'cmb_classic_double_decker', 'cmb_dms_double_decker', 'cmb_aircon_cream', 'cmb_aircon_white', 'cmb_aircon_970']],
-  ['ctb', ['ctb_olympian_double_decker', 'express_single_deck', 'ctb_e500_double_decker']],
+  ['ctb', ['ctb_olympian_double_decker', 'express_single_deck', 'ctb_e500_double_decker', 'ctb_cityflyer_double_decker']],
   ['nwfb', ['triaxle_double_decker', 'nwfb_modern_double_decker']],
   ['nlb', ['nlb_classic_double_decker', 'nlb_e500_double_decker']],
   ['lwb', ['airport_express']],
@@ -56,13 +56,16 @@ const MODELS = {
   bus_cmb_dennis_condor_white: 'dennis-condor-da/out/condor-white/condor_white.glb',
   bus_cmb_dennis_condor_970: 'dennis-condor-da/out/condor-w970/condor_w970.glb',
   bus_nwfb_dennis_condor: 'dennis-condor-da/out/condor-nwfb/condor_nwfb.glb',
-  bus_ctb_olympian: 'leyland-olympian-ctb/out/ol_ctb.glb',
-  bus_kmb_olympian: 'leyland-olympian-ctb/out/kmb/ol_kmb.glb',
+  bus_ctb_dragon: 'dennis-dragon-ctb/out/ctb/ctbdragon_ctb.glb',
+  bus_kmb_dragon: 'dennis-dragon-kmb/out/kmb/dragon_kmb.glb',
   bus_citybus: 'dennis-trident-alx500/out/alx_ctb.glb',
-  bus_kmb: 'enviro500-mmc/out/e5_e5.glb',
-  bus_nwfb_modern: 'enviro500-mmc/out/nwfb/e5_nwfb.glb',
-  bus_ctb_e500: 'enviro500-mmc/out/ctb5/e5_ctb5.glb',
-  bus_nlb_e500: 'enviro500-mmc/out/nlb/e5_nlb.glb',
+  bus_kmb: 'enviro500-mmc-hd/out/kmbred/e500_kmbred.glb',
+  bus_kmb_gold_e500: 'enviro500-mmc-hd/out/kmbgold/e500_kmbgold.glb',
+  bus_nwfb_modern: 'enviro500-mmc-hd/out/nwfb/e500_nwfb.glb',
+  bus_ctb_e500: 'enviro500-mmc-hd/out/ctb/e500_ctb.glb',
+  bus_ctb_cityflyer: 'enviro500-mmc-hd/out/cityflyer/e500_cityflyer.glb',
+  bus_nlb_e500: 'enviro500-mmc-hd/out/nlb/e500_nlb.glb',
+  bus_lwb_e500: 'enviro500-mmc-hd/out/lwb/e500_lwb.glb',
 };
 // a design drawn in two liveries: each one's fleet number, for the livery buttons
 const LIVERY_NAMES = { bus_cmb_classic_a: 'LV127', bus_cmb_classic_b: 'LV18' };

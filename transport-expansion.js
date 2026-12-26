@@ -266,18 +266,19 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
     decks: 2,
     axles: 3,
   }),
-  // luggage racks for seats: fewer riders, the fastest double-decker
+  // 龍運 Enviro500 MMC: Long Win's in orange, white and grey, UD 3393 (bus-models-draft/enviro500-mmc-hd, --livery lwb). It took the
+  // hand-drawn Volvo Olympian's place (Norton 2026-12-26), with the figures of the Enviro500s; the id stays for the saves
   airport_express: Object.freeze({
     id: 'airport_express',
     company: 'lwb',
-    era: 1990,
-    skin: 'bus_lwb_airbus',
-    capacity: 50,
-    speedFactor: 1.2,
+    era: 2010,
+    skin: 'bus_lwb_e500',
+    capacity: 85,
+    speedFactor: 1.05,
     purchasePrice: 320,
-    monthlyRidershipCap: 3000,
-    monthlyUpkeep: 4,
-    tileRunningCost: 0.00013,
+    monthlyRidershipCap: 5100,
+    monthlyUpkeep: 3,
+    tileRunningCost: 0.0001,
     lengthMetres: 12,
     decks: 2,
     axles: 3,
@@ -298,7 +299,7 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
     decks: 2,
     axles: 3,
   }),
-  // 城巴 Enviro500 MMC: Citybus's, in its yellow, red and blue (bus-models-draft/enviro500-mmc, --livery ctb5), the
+  // 城巴 Enviro500 MMC: Citybus's, in its yellow, red and blue (bus-models-draft/enviro500-mmc-hd, --livery ctb), the
   // street's Citybus too (bus_ctb_e500); as the NWFB's of its age
   ctb_e500_double_decker: Object.freeze({
     id: 'ctb_e500_double_decker',
@@ -315,7 +316,7 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
     decks: 2,
     axles: 3,
   }),
-  // 大嶼山巴士: New Lantao Bus's Enviro500 MMC in its lime and mint, the white chevrons (bus-models-draft/enviro500-mmc,
+  // 大嶼山巴士: New Lantao Bus's Enviro500 MMC in its lime and mint, the white chevrons (bus-models-draft/enviro500-mmc-hd,
   // --livery nlb, traced off VU 4736): the hills' bus - as many riders as the others of its age, a little slower
   nlb_e500_double_decker: Object.freeze({
     id: 'nlb_e500_double_decker',
@@ -380,6 +381,39 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
     monthlyUpkeep: 3.5,
     tileRunningCost: 0.00011,
     lengthMetres: 11.3,
+    decks: 2,
+    axles: 3,
+  }),
+  // the Enviro500 MMC's other two liveries (Norton 2026-12-26: 所以有7個塗裝; bus-models-draft/enviro500-mmc-hd): each has the
+  // figures of the Enviro500s already here. 九巴金色: KMB's gold over brown, TV 1089
+  kmb_gold_e500_double_decker: Object.freeze({
+    id: 'kmb_gold_e500_double_decker',
+    company: 'kmb',
+    era: 2010,
+    skin: 'bus_kmb_gold_e500',
+    capacity: 85,
+    speedFactor: 1.0,
+    purchasePrice: 280,
+    monthlyRidershipCap: 5100,
+    monthlyUpkeep: 3,
+    tileRunningCost: 0.0001,
+    lengthMetres: 12,
+    decks: 2,
+    axles: 3,
+  }),
+  // 城巴機場快線: Citybus's Cityflyer in yellow and reds
+  ctb_cityflyer_double_decker: Object.freeze({
+    id: 'ctb_cityflyer_double_decker',
+    company: 'ctb',
+    era: 2010,
+    skin: 'bus_ctb_cityflyer',
+    capacity: 85,
+    speedFactor: 1.05,
+    purchasePrice: 320,
+    monthlyRidershipCap: 5100,
+    monthlyUpkeep: 3,
+    tileRunningCost: 0.0001,
+    lengthMetres: 12,
     decks: 2,
     axles: 3,
   }),

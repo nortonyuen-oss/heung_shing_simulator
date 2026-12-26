@@ -201,6 +201,13 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
     se: { headL: [16.94, 1.99], headR: [8.95, 5.99], tailL: [-10.09, -12.45, 0], tailR: [-17.3, -8.84], deckUpL: [10.14, -8.99, 0], deckUpR: [-10.9, -19.51, 0], deckLoL: [10.14, -1.68, 0], deckLoR: [-10.9, -12.2, 0] },
     sw: { headL: [-9.14, 5.99], headR: [-17.12, 1.99], tailL: [17.12, -8.84], tailR: [9.9, -12.45, 0], deckUpL: [-10.33, -8.99, 0], deckUpR: [10.71, -19.51, 0], deckLoL: [-10.33, -1.68, 0], deckLoR: [10.71, -12.2, 0] },
   },
+  // 大嶼山巴士勝利二型: the same, out/nlb (LD7)
+  bus_nlb_classic: {
+    ne: { headL: [8.95, -10.95, 0], headR: [16.94, -6.96], tailL: [-17.3, 1.25], tailR: [-10.09, 4.86], deckUpL: [10.14, -19.13, 0], deckUpR: [-10.9, -8.61, 0], deckLoL: [10.14, -11.83, 0], deckLoR: [-10.9, -1.31, 0] },
+    nw: { headL: [-17.12, -6.96], headR: [-9.14, -10.95, 0], tailL: [9.9, 4.86], tailR: [17.12, 1.25], deckUpL: [-10.33, -19.13, 0], deckUpR: [10.71, -8.61, 0], deckLoL: [-10.33, -11.83, 0], deckLoR: [10.71, -1.31, 0] },
+    se: { headL: [16.94, 1.99], headR: [8.95, 5.99], tailL: [-10.09, -12.45, 0], tailR: [-17.3, -8.84], deckUpL: [10.14, -8.99, 0], deckUpR: [-10.9, -19.51, 0], deckLoL: [10.14, -1.68, 0], deckLoR: [-10.9, -12.2, 0] },
+    sw: { headL: [-9.14, 5.99], headR: [-17.12, 1.99], tailL: [17.12, -8.84], tailR: [9.9, -12.45, 0], deckUpL: [-10.33, -8.99, 0], deckUpR: [10.71, -19.51, 0], deckLoL: [-10.33, -1.68, 0], deckLoR: [10.71, -12.2, 0] },
+  },
   // 倫敦寶: projected from the 3D model by render_sprites.py, not calibrator-trimmed
   bus_cmb_dms: {
     ne: { headL: [9.66, -10.28, 0], headR: [14.39, -7.92], tailL: [-18.1, 1.4], tailR: [-9.71, 5.6], deckUpL: [9.22, -19.14, 0], deckUpR: [-11.1, -8.98, 0], deckLoL: [9.22, -11.84, 0], deckLoR: [-11.1, -1.67, 0] },
@@ -210,10 +217,10 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
   },
   // 中巴佳牌: projected from the 3D model by render_sprites.py, not calibrator-trimmed
   bus_cmb_guy_arab: {
-    ne: { headL: [8.08, -11.04, 0], headR: [15.63, -7.26], tailL: [-17.18, 1.26], tailR: [-9.55, 5.08], deckUpL: [9.05, -18.59, 0], deckUpR: [-10.56, -8.78, 0], deckLoL: [9.05, -11.28, 0], deckLoR: [-10.56, -1.48, 0] },
-    nw: { headL: [-15.82, -7.26], headR: [-8.27, -11.04, 0], tailL: [9.36, 5.08], tailR: [16.99, 1.26], deckUpL: [-9.24, -18.59, 0], deckUpR: [10.37, -8.78, 0], deckLoL: [-9.24, -11.28, 0], deckLoR: [10.37, -1.48, 0] },
-    se: { headL: [15.63, 1.38], headR: [8.08, 5.16], tailL: [-9.55, -11.53, 0], tailR: [-17.18, -7.72], deckUpL: [9.05, -8.97, 0], deckUpR: [-10.56, -18.78, 0], deckLoL: [9.05, -1.67, 0], deckLoR: [-10.56, -11.47, 0] },
-    sw: { headL: [-8.27, 5.16], headR: [-15.82, 1.38], tailL: [16.99, -7.72], tailR: [9.36, -11.53, 0], deckUpL: [-9.24, -8.97, 0], deckUpR: [10.37, -18.78, 0], deckLoL: [-9.24, -1.67, 0], deckLoR: [10.37, -11.47, 0] },
+    ne: { headL: [8.26, -10.63, 0], headR: [16.09, -6.72], tailL: [-16.62, 1.8], tailR: [-9.23, 5.5], deckUpL: [9.37, -18.37, 0], deckUpR: [-10.13, -8.62, 0], deckLoL: [9.37, -11.07, 0], deckLoR: [-10.13, -1.32, 0] },
+    nw: { headL: [-16.09, -6.72], headR: [-8.26, -10.63, 0], tailL: [9.23, 5.5], tailR: [16.62, 1.8], deckUpL: [-9.37, -18.37, 0], deckUpR: [10.13, -8.62, 0], deckLoL: [-9.37, -11.07, 0], deckLoR: [10.13, -1.32, 0] },
+    se: { headL: [15.9, 1.55], headR: [8.07, 5.46], tailL: [-9.42, -11.12, 0], tailR: [-16.81, -7.43], deckUpL: [9.19, -9, 0], deckUpR: [-10.32, -18.75, 0], deckLoL: [9.19, -1.69, 0], deckLoR: [-10.32, -11.44, 0] },
+    sw: { headL: [-8.26, 5.46], headR: [-16.09, 1.55], tailL: [16.62, -7.43], tailR: [9.23, -11.12, 0], deckUpL: [-9.37, -9, 0], deckUpR: [10.13, -18.75, 0], deckLoL: [-9.37, -1.69, 0], deckLoR: [10.13, -11.44, 0] },
   },
   bus_cmb_dennis_condor: {
     ne: { headL: [11.43, -13.47, 0], headR: [18.22, -10.07], tailL: [-20.37, 2.25], tailR: [-12.28, 6.29], deckUpL: [12.02, -22.14, 0], deckUpR: [-13.53, -9.37, 0], deckLoL: [12.02, -14.84, 0], deckLoR: [-13.53, -2.06, 0] },
@@ -790,6 +797,11 @@ const TRAFFIC_MODEL_REGISTRY = Object.freeze([
   createTrafficModel({
     // 中巴 Leyland Victory II (勝利二型): the same model, --livery cmb_lv18 (LV18, the hot line advert)
     id: 'bus_cmb_classic_b', category: 'bus', folder: 'bus', baseName: 'cmbVictory2B',
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.18, lengthTiles: 0.6, originY: 0.82,
+  }),
+  createTrafficModel({
+    // 大嶼山巴士 Leyland Victory II (勝利二型): the same model, --livery nlb (LD7)
+    id: 'bus_nlb_classic', category: 'bus', folder: 'bus', baseName: 'nlbVictory2',
     scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.18, lengthTiles: 0.6, originY: 0.82,
   }),
   // 倫敦寶 (2026-12-25): the ex-London Daimler Fleetline in China Motor Bus colours, rendered from the 3D

@@ -332,6 +332,23 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
     decks: 2,
     axles: 3,
   }),
+  // 大嶼山巴士勝利二型: Lantao Bus's Leyland Victory II in red and yellow, LD7 (bus-models-draft/leyland-victory2,
+  // --livery nlb) - the same bus as KMB's and CMB's, the same figures
+  nlb_classic_double_decker: Object.freeze({
+    id: 'nlb_classic_double_decker',
+    company: 'nlb',
+    era: 1970,
+    skin: 'bus_nlb_classic',
+    capacity: 60,
+    speedFactor: 0.85,
+    purchasePrice: 150,
+    monthlyRidershipCap: 3600,
+    monthlyUpkeep: 4,
+    tileRunningCost: 0.00014,
+    lengthMetres: 9.7,
+    decks: 2,
+    axles: 2,
+  }),
 });
 
 // The buying list's groups (Norton 2026-12-26: 公司 / 年代): the companies in this order, an era its decade

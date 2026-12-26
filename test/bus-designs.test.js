@@ -30,7 +30,7 @@ test('every design is drawn with registered four-view buses, named in all three 
 const COMPANY_ONLY = traffic.TRAFFIC_MODEL_REGISTRY.filter((model) => model.category === 'bus' && !['bus_kmb', 'bus_ctb_e500'].includes(model.id));   // the street's two: KMB's and Citybus's Enviro500s
 
 test('the new designs are the company\'s only: never picked for ambient traffic', () => {
-  assert.equal(COMPANY_ONLY.length, 14);   // 城巴三叉戟 and 大嶼山巴士 among them now
+  assert.equal(COMPANY_ONLY.length, 15);   // 城巴三叉戟 and 大嶼山巴士's two among them now
   for (const model of COMPANY_ONLY) {
     assert.equal(model.weight, 0, model.id);
     assert.equal(model.scale, traffic.TRAFFIC_MODEL_BY_ID.get('bus_kmb').scale, model.id);
@@ -106,8 +106,8 @@ test('the new designs\' art: four 256 px views each, set bottom-centre as the re
     // drawn tall is shrunk a little so no view stands over 248 px (skew-bus.py)
     const width = maxX - minX + 1, height = maxY - minY + 1;
     assert.ok(width <= across + 14 && width >= across * 0.9 - 4, `${name} width ${width} for ${Math.round(across)}`);
-    // a picture's height takes in its footprint too, so a shorter bus stands lower (the 9.1 m Guy Arab: 178 px)
-    assert.ok(height >= 175 && height <= 248, `${name} height ${height}`);
+    // a picture's height takes in its footprint too, so a shorter bus stands lower (the 9.1 m Guy Arab, 4.37 m high: 172 px)
+    assert.ok(height >= 170 && height <= 248, `${name} height ${height}`);
   }
 });
 

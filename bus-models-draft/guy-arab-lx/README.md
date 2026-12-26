@@ -38,20 +38,18 @@
 
 `render_sprites.py` 同倫敦寶嗰份係同一個做法：同一個鏡頭、燈光同比例。佢由 `out/lx.blend` 截四個方向嘅圖，寫入 `Models/traffic/bus/cmbGuyArabLx{NE,NW,SE,SW}.png`。
 
-- **藍色**：用倫敦寶 2D 圖嗰個藍色。背光同受光兩面嘅色，啱啱喺中巴舊款 A、B 兩款之間。
-- **cream**：比倫敦寶鮮色，對準中巴舊款 A（`cmbClassicA`）。
+- **顏色**：藍同 cream 都同中巴勝利二型 2D 圖一樣。
 - **車燈**：車頭燈同車尾燈位置由 3D 位置投影計出，寫入 `out/sprites/cmbGuyArabLx-lamps.json`，再抄入 `traffic-visuals.js`。
-- **對比圖**：`out/sprites/sprite_sheet.png` 由上至下係中巴舊款 A、倫敦寶、佳牌。
 
-遊戲入面加咗新款「中巴佳牌」（`cmb_guy_arab_double_decker`）：
+2026-12-26 Norton 確認之後，已經換咗新圖。遊戲車款「中巴佳牌」（`cmb_guy_arab_double_decker`）：
 
 - $130，70 位；
 - 全場最慢嘅雙層巴士（約 52 km/h）；
 - 每月維修費 4.4。
 
-用法：`python render_sprites.py [--samples 64] [--blue r,g,b] [--cream r,g,b]`
+用法：`python render_sprites.py [--samples 64]`
 
-`out/game/` 入面係喺遊戲入面行緊嘅截圖。
+`out/game/` 入面係舊版模型喺遊戲入面嘅截圖。
 
 ## 檔案
 
@@ -61,9 +59,7 @@
 - `out/*.png`：每步嘅渲染圖、特寫同正交視圖。
 - 重新起過：`python build_lx.py out`，要用裝咗 bpy 嘅 Python。可以加 `--samples N` 調渲染質素，或者加 `--quick` 出細圖。
 
-**2026-12-26**：模型已經重做，遊戲入面嘅 2D 圖仲係舊版，等 Norton 確認先換。
-
 ## 未做 / 未準
 
 - **未加**：車尾上層窗邊嗰個紅色走火標誌。
-- **測試改動**：遊戲測試本身要求巴士圖最少高 180 px。張圖嘅高度包埋車喺地下嘅投影，9.1 m 嘅佳牌出嚟係 178 px，所以下限改咗做 175 px。
+- **測試改動**：遊戲測試本身要求巴士圖最少高 180 px。張圖嘅高度包埋車喺地下嘅投影，9.1 m 嘅佳牌出嚟係 172 px，所以下限改咗做 170 px。

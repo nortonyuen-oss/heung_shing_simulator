@@ -2,8 +2,8 @@
 
 總覽圖：`inventory_sheet.png`。
 
-- 遊戲有 15 款巴士車款，用 16 套圖（中巴 Leyland Victory II 有 A、B 兩套）。
-- 其中 15 套係 3D 模型出圖，1 套係手繪。
+- 遊戲有 16 款巴士車款，用 17 套圖（中巴 Leyland Victory II 有 A、B 兩套）。
+- 其中 16 套係 3D 模型出圖，1 套係手繪。
 
 ## 3D 模型（`bus-models-draft/`）
 
@@ -12,6 +12,7 @@
 | `cmb_dms_double_decker` | 中巴倫敦寶 | cmbDms | dms-fleetline | 9.4 m，兩軸 | 65 | 0.8 | $120 |
 | `kmb_classic_double_decker` | 九巴 Leyland Victory II（勝利二型） | kmbVictory2 | leyland-victory2（`--livery kmb`） | 9.7 m，兩軸 | 60 | 0.85 | $150 |
 | `cmb_classic_double_decker` | 中巴 Leyland Victory II（勝利二型），兩套塗裝：A＝LV127、B＝LV18（熱線電話廣告） | cmbVictory2A、cmbVictory2B | leyland-victory2（`--livery cmb`、`--livery cmb_lv18`） | 9.7 m，兩軸 | 60 | 0.85 | $150 |
+| `nlb_classic_double_decker` | 大嶼山巴士 Leyland Victory II（勝利二型），LD7（`bus_nlb_classic`） | nlbVictory2 | leyland-victory2（`--livery nlb`） | 9.7 m，兩軸 | 60 | 0.85 | $150 |
 | `cmb_guy_arab_double_decker` | 中巴佳牌 | cmbGuyArabLx | guy-arab-lx | 9.1 m，兩軸 | 70 | 0.75 | $130 |
 | `cmb_aircon_cream` | 中巴空調巴士（米藍），DA1 | cmbDennisCondorDa | dennis-condor-da | 11.3 m，三軸 | 75 | 1.0 | $270 |
 | `cmb_aircon_white` | 中巴空調巴士（白），DA16 | cmbDennisCondorDaWhite | dennis-condor-da（`--livery white`） | 11.3 m，三軸 | 75 | 1.0 | $270 |
@@ -65,7 +66,7 @@ Norton（2026-12-26）：「所有呢啲巴士模型留下原比例的模型，�
 | `dennis-condor-da/out/da_cmb.glb`（`white/`、`nwfb/` 一樣） | 11.61 × 3.01 × 4.39 |
 | `dennis-trident-alx500/out/alx_ctb.glb` | 12.30 × 3.01 × 4.42 |
 | `dms-fleetline/out/dms_cmb.glb` | 9.64 × 3.31 × 4.43 |
-| `leyland-victory2/out/kmb/victory_kmb.glb`（`out/victory_grey.glb` 灰稿、`out/cmb/victory_cmb.glb`、`out/cmb_lv18/victory_cmb_lv18.glb` 中巴、`out/nlb/victory_nlb.glb` 嶼巴一樣；嶼巴未入遊戲） | 9.72 × 2.68 × 4.35（車身 9.70 × 2.38 × 4.34，其餘係倒後鏡） |
+| `leyland-victory2/out/kmb/victory_kmb.glb`（`out/victory_grey.glb` 灰稿、`out/cmb/victory_cmb.glb`、`out/cmb_lv18/victory_cmb_lv18.glb` 中巴、`out/nlb/victory_nlb.glb` 嶼巴一樣） | 9.72 × 2.68 × 4.35（車身 9.70 × 2.38 × 4.34，其餘係倒後鏡） |
 | `enviro500-mmc/out/e5_e5.glb` | 12.22 × 3.06 × 4.41 |
 | `enviro500-mmc/out/nwfb/e5_nwfb.glb` | 12.22 × 3.06 × 4.41 |
 | `enviro500-mmc/out/ctb5/e5_ctb5.glb` | 12.22 × 3.06 × 4.41 |

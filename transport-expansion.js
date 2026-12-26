@@ -145,7 +145,7 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
     monthlyRidershipCap: 3600,
     monthlyUpkeep: 4,
     tileRunningCost: 0.00014,
-    lengthMetres: 10,
+    lengthMetres: 9.7,
     decks: 2,
     axles: 2,
   }),

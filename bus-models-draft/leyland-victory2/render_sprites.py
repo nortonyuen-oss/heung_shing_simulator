@@ -1,16 +1,8 @@
-"""render_sprites.py [--samples N] [--out DIR] : the DMS model -> the game's four 256 px traffic views.
+"""render_sprites.py [--livery kmb] [--samples N] [--out DIR] : the Victory II model -> the game's four 256 px traffic views.
 
-Opens out/dms.blend and renders the finished bus (collection '5 DMS') from a fixed orthographic camera
-at the game's 2:1 isometric angle, the bus turned to each of the four headings:
-  NE / NW drive away from the viewer (the rear in view), SE / SW come towards it (the front in view);
-  NE and SE show the offside, NW and SW the nearside with the doors - as the game's other buses do.
-Scale and placing follow the game's other 10 m buses (scripts/source-art/buses/skew-bus.py):
-  across the picture, (length + width) at 16.22 px a metre; up, 1.33 times that;
-  the footprint's centre rendered at (128, 200), as cmbClassicA has it, then the picture set
-  bottom-centre on its canvas as the game's bus art is; the sprite's origin at (0.5, 0.82).
-Rendered at 4x, the alpha made solid inside the body (the windows are glass), then scaled down.
-The lamps (headlamps, tail stacks) are projected with the same camera and written as the game's
-TRAFFIC_LIGHT_ANCHOR_OVERRIDES entry: [dx, dy] from the origin at the sprite's scale, ', 0' when hidden.
+Opens out/<livery>/victory.blend and renders the finished bus (collection '5 Victory'): the same script as the DMS's
+(../dms-fleetline/render_sprites.py, where the camera, the scale and the placing are explained), the same light.
+The lamps are projected with the same camera and written as the game's TRAFFIC_LIGHT_ANCHOR_OVERRIDES entry.
 """
 import bpy
 import json, math, os, sys
@@ -20,15 +12,16 @@ from bpy_extras.object_utils import world_to_camera_view
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import dms_spec as S
+import victory_spec as S
 
 ARGS = sys.argv[1:]
 def arg(name, default):
     return type(default)(ARGS[ARGS.index(name) + 1]) if name in ARGS else default
 SAMPLES = arg('--samples', 64)
 OUT = arg('--out', os.path.join(HERE, '..', '..', 'Models', 'traffic', 'bus'))
-INFO = os.path.join(HERE, 'out', 'sprites')
-BASE = 'cmbDms'
+LIVERY = arg('--livery', 'kmb')
+BASE = {'kmb': 'kmbVictory2'}[LIVERY]
+INFO = os.path.join(HERE, 'out', LIVERY, 'sprites')
 
 CANVAS, SS = 256, 4                         # the sprite, and the supersampling
 PX_PER_M = 236 / (12 + 2.55)                # across: the KMB double-decker's 16.22 px a metre
@@ -42,9 +35,9 @@ ORTHO_PX_PER_M = PX_PER_M / math.cos(math.radians(45))
 ORTHO_SCALE = CANVAS / ORTHO_PX_PER_M
 Z_STRETCH = HEIGHT_PX_PER_M / (math.cos(ELEV) * ORTHO_PX_PER_M)
 
-bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, 'out', 'dms.blend'))
+bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, 'out', LIVERY, 'victory.blend'))
 scene = bpy.context.scene
-keep = bpy.data.collections['5 DMS']
+keep = bpy.data.collections['5 Victory']
 for coll in bpy.data.collections:
     coll.hide_render = coll != keep
 for ob in scene.objects:
@@ -53,21 +46,21 @@ for ob in scene.objects:
 
 # the glass: darker and more solid at this size, as the game's other buses' windows are
 for mat in bpy.data.materials:
-    if mat.use_nodes and getattr(mat, 'surface_render_method', '') == 'BLENDED':
+    if mat.name == 'Glass' and getattr(mat, 'surface_render_method', '') == 'BLENDED':
         for node in mat.node_tree.nodes:
             if node.type == 'BSDF_PRINCIPLED':
                 node.inputs['Alpha'].default_value = max(node.inputs['Alpha'].default_value, 0.8)
 
-# the lower blue: deeper and less glossy than the model's, to match the game's other CMB buses
-# (Norton 2026-12-25: 個藍色係咪可以深啲match返原本啲模型) - measured on cmbClassicA/B's lit sides
-SPRITE_BLUE = tuple(float(v) for v in arg('--blue', '0.008,0.17,0.58').split(','))
-paint = bpy.data.materials.get('Paint lower')
-for node in paint.node_tree.nodes:
-    if node.type == 'BSDF_PRINCIPLED':
-        node.inputs['Base Color'].default_value = (*SPRITE_BLUE, 1)
-        node.inputs['Coat Weight'].default_value = 0.0
-        node.inputs['Specular IOR Level'].default_value = 0.15
-        node.inputs['Roughness'].default_value = 0.55
+# the paints: no gloss (it greyed the roof), and the cream lifted, as the light here is softer than the model's renders
+SPRITE_PAINT = {'kmb': {'Paint body': tuple(float(v) for v in arg('--cream', '1.0,0.80,0.50').split(','))}}[LIVERY]
+for name in ('Paint body', 'Paint roof', 'Paint skirt', 'Bumper', 'Rim'):
+    for node in bpy.data.materials[name].node_tree.nodes:
+        if node.type == 'BSDF_PRINCIPLED':
+            if name in SPRITE_PAINT:
+                node.inputs['Base Color'].default_value = (*SPRITE_PAINT[name], 1)
+            node.inputs['Coat Weight'].default_value = 0.0
+            node.inputs['Specular IOR Level'].default_value = 0.15
+            node.inputs['Roughness'].default_value = 0.55
 
 # one pivot for the whole bus: turned for each heading, stretched up as the game's art is drawn
 pivot = bpy.data.objects.new('Sprite pivot', None)
@@ -76,8 +69,8 @@ for ob in keep.all_objects:
     if ob.parent is None:
         ob.parent = pivot
 # drawn as the game's hand-drawn buses are: a little shorter and much wider than the real bus
-# (theirs are 0.25-0.30 as wide as long, a real 12 m bus 0.21; Norton, 2026-12-26)
-LENGTH_K, WIDTH_K = 0.90, 1.25   # for the 2D sprites only: never saved; the .blend and .glb stay true to scale (INVENTORY.md)
+# (the drawing's 2.38 m counted as the others' 2.5; theirs are 0.25-0.30 as wide as long, a real 12 m bus 0.21; Norton, 2026-12-26)
+LENGTH_K, WIDTH_K = 0.90, 1.25 * 2.5 / S.WIDTH   # for the 2D sprites only: never saved; the .blend and .glb stay true to scale (INVENTORY.md)
 pivot.scale = (LENGTH_K, WIDTH_K, Z_STRETCH)
 
 # camera: from the south-east, looking down at 30 degrees

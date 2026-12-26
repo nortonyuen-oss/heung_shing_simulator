@@ -181,11 +181,12 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
   // the 新巴新款 skewed, the other 12 m ones boxed (bus-box.py) to the KMB double-decker's shape on the road;
   // lamps set on the end faces at a share of the body's height, carried through the same transform; not yet
   // calibrator-trimmed.
+  // 九巴勝利二型: projected from the 3D model (bus-models-draft/leyland-victory2/out/kmb/sprites)
   bus_kmb_classic: {
-    ne: { headL: [12.08, -12.8, 0], headR: [18.86, -9.58], tailL: [-18.0, 1.31], tailR: [-12.19, 4.07], deckUpL: [15.41, -19.04, 0], deckUpR: [-7.45, -7.72, 0], deckLoL: [15.41, -12.79, 0], deckLoR: [-7.45, -1.48, 0] },
-    nw: { headL: [-19.05, -9.36], headR: [-12.79, -12.65, 0], tailL: [12.54, 4.7], tailR: [17.91, 1.87], deckUpL: [-15.52, -18.98, 0], deckUpR: [7.81, -7.34, 0], deckLoL: [-15.52, -12.61, 0], deckLoR: [7.81, -0.97, 0] },
-    se: { headL: [17.82, 2.18], headR: [11.99, 5.07], tailL: [-12.25, -14.21, 0], tailR: [-19.04, -10.84], deckUpL: [-15.59, -19.13, 0], deckUpR: [7.25, -7.25, 0], deckLoL: [-15.59, -13.06, 0], deckLoR: [7.25, -1.18, 0] },
-    sw: { headL: [-12.33, 5.48], headR: [-17.96, 2.76], tailL: [18.94, -10.89], tailR: [12.37, -14.07, 0], deckUpL: [15.45, -18.52, 0], deckUpR: [-7.6, -6.27, 0], deckLoL: [15.45, -12.81, 0], deckLoR: [-7.6, -0.56, 0] },
+    ne: { headL: [8.95, -10.95, 0], headR: [16.94, -6.96], tailL: [-17.3, 1.25], tailR: [-10.09, 4.86], deckUpL: [10.14, -19.13, 0], deckUpR: [-10.9, -8.61, 0], deckLoL: [10.14, -11.83, 0], deckLoR: [-10.9, -1.31, 0] },
+    nw: { headL: [-17.12, -6.96], headR: [-9.14, -10.95, 0], tailL: [9.9, 4.86], tailR: [17.12, 1.25], deckUpL: [-10.33, -19.13, 0], deckUpR: [10.71, -8.61, 0], deckLoL: [-10.33, -11.83, 0], deckLoR: [10.71, -1.31, 0] },
+    se: { headL: [16.94, 1.99], headR: [8.95, 5.99], tailL: [-10.09, -12.45, 0], tailR: [-17.3, -8.84], deckUpL: [10.14, -8.99, 0], deckUpR: [-10.9, -19.51, 0], deckLoL: [10.14, -1.68, 0], deckLoR: [-10.9, -12.2, 0] },
+    sw: { headL: [-9.14, 5.99], headR: [-17.12, 1.99], tailL: [17.12, -8.84], tailR: [9.9, -12.45, 0], deckUpL: [-10.33, -8.99, 0], deckUpR: [10.71, -19.51, 0], deckLoL: [-10.33, -1.68, 0], deckLoR: [10.71, -12.2, 0] },
   },
   bus_cmb_classic_a: {
     ne: { headL: [11.71, -11.51, 0], headR: [18.77, -8.05], tailL: [-18.03, 1.68], tailR: [-11.98, 4.65], deckUpL: [15.37, -16.96, 0], deckUpR: [-7.23, -6.37, 0], deckLoL: [15.37, -11.07, 0], deckLoR: [-7.23, -0.49, 0] },
@@ -776,8 +777,9 @@ const TRAFFIC_MODEL_REGISTRY = Object.freeze([
   // the rest of the company's designs (skew-bus.py): 10 m two-axle buses drawn 0.63 tiles long, set a
   // little lower on their sprite (originY) so their footprint sits on the lane as the 12 m ones do
   createTrafficModel({
-    id: 'bus_kmb_classic', category: 'bus', folder: 'bus', baseName: 'kmbClassic',
-    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.2, lengthTiles: 0.63, originY: 0.82,
+    // 九巴 Leyland Victory II (勝利二型), 9.7 m: rendered from the 3D model (bus-models-draft/leyland-victory2, --livery kmb)
+    id: 'bus_kmb_classic', category: 'bus', folder: 'bus', baseName: 'kmbVictory2',
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.18, lengthTiles: 0.6, originY: 0.82,
   }),
   createTrafficModel({
     id: 'bus_cmb_classic_a', category: 'bus', folder: 'bus', baseName: 'cmbClassicA',

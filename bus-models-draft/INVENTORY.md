@@ -2,14 +2,15 @@
 
 總覽圖：`inventory_sheet.png`。
 
-- 遊戲有 13 款巴士車款，用 14 套圖（中巴舊款有 A、B 兩套）。
-- 其中 10 套係 3D 模型出圖，4 套係手繪。
+- 遊戲有 15 款巴士車款，用 16 套圖（中巴 Guy Victory II 有 A、B 兩套）。
+- 其中 13 套係 3D 模型出圖，3 套係手繪。
 
 ## 3D 模型（`bus-models-draft/`）
 
 | 車款 id | 名稱 | 圖 | 模型資料夾 | 長度 | 座位 | 速度 | 售價 |
 |---|---|---|---|---|---|---|---|
 | `cmb_dms_double_decker` | 中巴倫敦寶 | cmbDms | dms-fleetline | 9.4 m，兩軸 | 65 | 0.8 | $120 |
+| `kmb_classic_double_decker` | 九巴 Leyland Victory II（勝利二型） | kmbVictory2 | leyland-victory2（`--livery kmb`） | 9.7 m，兩軸 | 60 | 0.85 | $150 |
 | `cmb_guy_arab_double_decker` | 中巴佳牌 | cmbGuyArabLx | guy-arab-lx | 9.1 m，兩軸 | 70 | 0.75 | $130 |
 | `cmb_aircon_cream` | 中巴空調巴士（米藍），DA1 | cmbDennisCondorDa | dennis-condor-da | 11.3 m，三軸 | 75 | 1.0 | $270 |
 | `cmb_aircon_white` | 中巴空調巴士（白），DA16 | cmbDennisCondorDaWhite | dennis-condor-da（`--livery white`） | 11.3 m，三軸 | 75 | 1.0 | $270 |
@@ -27,7 +28,6 @@
 
 | 車款 id | 名稱 | 圖 | 長度 | 座位 | 速度 | 售價 | 備註 |
 |---|---|---|---|---|---|---|---|
-| `kmb_classic_double_decker` | 九巴 Leyland Victory II | kmbClassic | 10 m，兩軸 | 60 | 0.85 | $150 | 七十年代 |
 | `cmb_classic_double_decker` | 中巴 Guy Victory II | cmbClassicA、cmbClassicB | 10 m，兩軸 | 60 | 0.85 | $150 | 兩套塗裝 |
 | `airport_express` | 龍運 Volvo Olympian | lwbAirbus | 12 m，三軸 | 50 | 1.2 | $320 | |
 
@@ -40,6 +40,7 @@
 | `kmbTriaxle` | 九巴 Olympian |
 | `cityBus`（城巴特快） | 城巴 Trident ALX500 |
 | `kmb`（九巴雙層巴士） | 九巴 Enviro500 MMC |
+| `kmbClassic`（九巴舊款） | 九巴 Leyland Victory II |
 | `nwfbModern`（新巴新款） | 新巴 Enviro500 MMC（光榮告別新巴） |
 | `nwfb`（新巴波浪紋） | 新巴禿鷹；原本另外有「新巴禿鷹」車款，已經合併入新巴雙層巴士（`triaxle_double_decker`） |
 
@@ -63,7 +64,7 @@ Norton（2026-12-26）：「所有呢啲巴士模型留下原比例的模型，�
 | `dennis-condor-da/out/da_cmb.glb`（`white/`、`nwfb/` 一樣） | 11.61 × 3.01 × 4.39 |
 | `dennis-trident-alx500/out/alx_ctb.glb` | 12.30 × 3.01 × 4.42 |
 | `dms-fleetline/out/dms_cmb.glb` | 9.64 × 3.31 × 4.43 |
-| `leyland-victory2/out/victory_grey.glb`（灰稿）、`out/kmb/victory_kmb.glb`（九巴），未入遊戲 | 9.72 × 2.68 × 4.35（車身 9.70 × 2.38 × 4.34，其餘係倒後鏡） |
+| `leyland-victory2/out/kmb/victory_kmb.glb`（`out/victory_grey.glb` 灰稿一樣） | 9.72 × 2.68 × 4.35（車身 9.70 × 2.38 × 4.34，其餘係倒後鏡） |
 | `enviro500-mmc/out/e5_e5.glb` | 12.22 × 3.06 × 4.41 |
 | `enviro500-mmc/out/nwfb/e5_nwfb.glb` | 12.22 × 3.06 × 4.41 |
 | `enviro500-mmc/out/ctb5/e5_ctb5.glb` | 12.22 × 3.06 × 4.41 |

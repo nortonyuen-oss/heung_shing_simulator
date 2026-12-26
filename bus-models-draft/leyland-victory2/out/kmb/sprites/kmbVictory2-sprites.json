@@ -1,0 +1,62 @@
+{
+ "base": "kmbVictory2",
+ "originY": 0.82,
+ "scale": 0.18816,
+ "zStretch": 1.0859,
+ "orthoScale": 11.1603,
+ "views": {
+  "ne": {
+   "bbox": [
+    31,
+    81,
+    224,
+    256
+   ],
+   "widthPx": 193,
+   "shift": [
+    -2,
+    16
+   ]
+  },
+  "nw": {
+   "bbox": [
+    31,
+    81,
+    224,
+    256
+   ],
+   "widthPx": 193,
+   "shift": [
+    1,
+    16
+   ]
+  },
+  "se": {
+   "bbox": [
+    31,
+    78,
+    224,
+    256
+   ],
+   "widthPx": 193,
+   "shift": [
+    -2,
+    14
+   ]
+  },
+  "sw": {
+   "bbox": [
+    31,
+    78,
+    224,
+    256
+   ],
+   "widthPx": 193,
+   "shift": [
+    1,
+    14
+   ]
+  }
+ },
+ "lengthTiles": 0.587
+}

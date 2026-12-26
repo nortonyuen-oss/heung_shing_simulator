@@ -421,7 +421,7 @@ own design (`getTransportRouteRidershipCapPerBus`). Labels now name the design (
 | classId | skin | capacity | speedFactor | purchasePrice | monthlyRidershipCap | monthlyUpkeep | tileRunningCost |
 |---|---|---|---|---|---|---|---|
 | `triaxle_double_decker` (新巴禿鷹，Dennis Condor DA) | bus_nwfb_dennis_condor | 75 | 0.95 | 230 | 4,500 | 3.9 | 0.00012 |
-| `kmb_classic_double_decker` (九巴舊款, 10 m) | bus_kmb_classic | 60 | 0.85 | 150 | 3,600 | 4 | 0.00014 |
+| `kmb_classic_double_decker` (九巴 Leyland Victory II, 9.7 m, 3D model) | bus_kmb_classic | 60 | 0.85 | 150 | 3,600 | 4 | 0.00014 |
 | `cmb_classic_double_decker` (中巴舊款, 10 m) | bus_cmb_classic_a / _b | 60 | 0.85 | 150 | 3,600 | 4 | 0.00014 |
 | `kmb_cream_red_double_decker` (九巴紅白，Leyland Olympian 11 m) | bus_kmb_olympian | 80 | 0.95 | 250 | 4,800 | 4 | 0.00012 |
 | `cmb_aircon_white` (中巴空調白) | bus_cmb_dennis_condor_white (DA16, 3D model) | 75 | 1.0 | 270 | 4,500 | 3.5 | 0.00011 |

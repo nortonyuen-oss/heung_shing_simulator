@@ -1,7 +1,7 @@
 # 勝利二型：Leyland Victory II（Alexander CB 車身）3D 模型
 
 九巴、中巴同嶼巴喺 1978 至 81 年買入嘅前置引擎雙層巴士：九巴 540 部、中巴 167 部、嶼巴 15 部。引擎係 Gardner 6LXB，裝喺司機隔籬；上落客門喺前轆前面，中間另有一道落車門。
-流程同倫敦寶（`../dms-fleetline/`）一樣，用 Blender（bpy）分五步起。已經有**灰稿**（`--livery grey`）同**九巴塗裝**（`--livery kmb`），中巴未做，全部未入遊戲。
+流程同倫敦寶（`../dms-fleetline/`）一樣，用 Blender（bpy）分五步起。已經有**灰稿**（`--livery grey`）同**九巴塗裝**（`--livery kmb`），中巴未做。九巴嗰套已經換入遊戲（`kmb_classic_double_decker`）。
 
 ## 參考資料
 
@@ -53,6 +53,7 @@
 - **分界：** 紅頂落到上層窗頂（離地 3.925 m），紅裙腳到 0.565 m，前後泵把同輪圈都係紅，其餘米白。分界線係車身成形之後先水平切，所以前後都係一條直線。
 - **顏色：** `LIVERIES['kmb']`。米白用渲染結果反推，令受光嘅車頭接近相入面嘅顏色，再按 Norton 要求 cream 少少。
 - **標誌同字：** `markings.py` 用多邊形同筆劃描出嚟，冇用到相片。
+- **遊戲圖：** `render_sprites.py --livery kmb` 出 `kmbVictory2*.png` 同燈位。出圖時先拉闊、收短同調亮米色，`.blend` 同 `.glb` 冇改。
 
 ## 其餘細節
 

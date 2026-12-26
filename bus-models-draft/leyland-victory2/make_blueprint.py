@@ -29,7 +29,14 @@ def side_view(out, near=True):
     Z = lambda z: h - (z + MARGIN) * PX
     box = lambda a, b, z0, z1, width=2: d.rectangle([min(X(a), X(b)), Z(z1), max(X(a), X(b)), Z(z0)], outline=INK, width=width)
     d.line([(0, Z(0)), (w, Z(0))], fill=FAINT, width=2)
-    d.rounded_rectangle([min(X(S.FRONT_X), X(S.REAR_X)), Z(S.HEIGHT), max(X(S.FRONT_X), X(S.REAR_X)), Z(S.BODY_BOTTOM)], radius=int(S.ROOF_CORNER * PX), outline=INK, width=3)
+    zs = [S.BODY_BOTTOM + (S.HEIGHT - S.BODY_BOTTOM) * i / 200 for i in range(201)]
+    outline = [(S.X(S.interp(S.FRONT_PROFILE, z)), z) for z in zs] + [(S.X(S.interp(S.REAR_PROFILE, z)), z) for z in reversed(zs)]
+    outline = [(x, S.shape(x, 0.0, z)[2] if z < 0.75 else z) for x, z in outline] + [(S.X(S.TAIL_LIFT['d0']), S.BODY_BOTTOM)]
+    d.polygon([(X(x), Z(z)) for x, z in outline], outline=INK, width=3)
+    for (z0, d0), (z1, d1) in zip(S.WING_EDGE, S.WING_EDGE[1:]):
+        d.line([(X(S.X(d0)), Z(z0)), (X(S.X(d1)), Z(z1))], fill=INK, width=1)
+    box(S.X(S.FRONT_BUMPER['d']), S.X(0), *S.FRONT_BUMPER['z'])
+    box(S.X(S.LENGTH), S.X(S.REAR_APRON['d']), S.REAR_APRON['z'][0] + S.TAIL_LIFT['up'], S.REAR_APRON['z'][1])
     for z in S.SIDE_LEVELS[1:]:
         d.line([(X(S.FRONT_X), Z(z)), (X(S.REAR_X), Z(z))], fill=FAINT, width=1)
     for x in S.STATIONS:
@@ -52,7 +59,6 @@ def side_view(out, near=True):
     ww = S.WING_WINDOW
     pts = [(S.X(ww['d0']), S.Z_UPPER_SILL), (S.X(ww['d1_sill']), S.Z_UPPER_SILL), (S.X(ww['d1_head']), S.Z_UPPER_HEAD), (S.X(ww['d0']), S.Z_UPPER_HEAD)]
     d.polygon([(X(x), Z(z)) for x, z in pts], outline=INK, width=2)
-    d.line([(X(S.LOWER_REAR_X), Z(S.BODY_BOTTOM)), (X(S.LOWER_REAR_X), Z(S.Z_WAIST)), (X(S.REAR_X), Z(S.HEIGHT))], fill=INK, width=2)
     for ax in (S.FRONT_AXLE_X, S.REAR_AXLE_X):
         r = S.WHEEL_RADIUS * PX
         d.ellipse([X(ax) - r, Z(S.WHEEL_RADIUS) - r, X(ax) + r, Z(S.WHEEL_RADIUS) + r], outline=INK, width=3)
@@ -85,8 +91,9 @@ def end_view(out, front=True):
             circ(sg * S.HEADLIGHTS['y'], S.HEADLIGHTS['z'], S.HEADLIGHTS['r'])
         d.text((10, 10), 'front', fill=INK)
     else:
-        for s in (S.REAR_UPPER_WINDOW, S.REAR_NUMBER, S.REAR_UPPER_PANEL):
+        for s in (S.REAR_UPPER_WINDOW, S.REAR_UPPER_PANEL):
             rect(-s['y'], s['y'], *s['z'])
+        rect(*S.REAR_NUMBER['y'], *S.REAR_NUMBER['z'])
         for y0, y1 in S.REAR_LOWER_WINDOWS:
             rect(y0, y1, *S.REAR_LOWER_Z)
         rect(-S.WIDTH / 2, S.WIDTH / 2, *S.REAR_APRON['z'], 1)

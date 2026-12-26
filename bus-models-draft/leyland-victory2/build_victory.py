@@ -29,6 +29,7 @@ ARGS = sys.argv[1:]
 OUT = os.path.abspath(ARGS[0] if ARGS else os.path.join(HERE, 'out'))
 SAMPLES = int(ARGS[ARGS.index('--samples') + 1]) if '--samples' in ARGS else 64
 QUICK = '--quick' in ARGS
+SHAPE_ONLY = '--shape' in ARGS      # the finished bus alone, saved and not rendered: for overlaying on the drawing
 LIVERY = ARGS[ARGS.index('--livery') + 1] if '--livery' in ARGS else 'grey'
 os.makedirs(OUT, exist_ok=True)
 
@@ -205,107 +206,53 @@ MAT_ORDER = ['paint', 'paint_upper', 'alu', 'rubber', 'glass', 'door', 'skirt', 
 
 
 def body_mesh(M, stage):
-    """The section swept along every station (the loop cuts), the ends capped and rounded, the windows
-    and doors inset and pushed in. stage 'cuts' stops before the bevels and the materials."""
-    section = S.cross_section(roof_segments=8)
-    n = len(section)
+    """The body's skin on one regular grid: its outline (floor, sides, roof) swept along the bus, both ends closed by
+    a grid of the same rows and columns. The rows near the top follow the roof's curve across, so that when shape()
+    pushes the ends to their profiles the brow and the rear tip come out as clean curved lines. Windows are cut later."""
+    H, B = S.HEIGHT, S.BODY_BOTTOM
+    rows = [B, 0.40, 0.52, 0.60, 0.75, 1.0, 1.20, 1.32, S.Z_LOWER_SILL, 1.60, 1.8, 2.0, 2.10, 2.20, 2.27, 2.31, S.Z_LIVERY, 2.60, 2.77, 2.94, 3.07, S.Z_WAIST]
+    rows += [3.23 + 0.045 * i for i in range(20)] + [4.12 + 0.0125 * i for i in range(17)] + [4.33, H]
+    half = [i / 10 for i in range(8)] + [0.76, 0.80, 0.84, 0.86, 0.88, 0.90, 0.92, 0.94, 0.955, 0.97, 0.98, 0.99, 0.997, 1.0]
+    cols = [-c for c in reversed(half[1:])] + half
+    xs = [S.REAR_X + e for e in (0, .008, .02, .035, .055, .08)] + [S.X(d) for d in (9.555, 9.525, 9.50, 9.48, 9.4665, 9.4575, 9.4485, 9.4395, 9.43, 9.41, 9.385, 9.355, 9.32, 9.28, 9.235, 9.19)]
+    xs += [S.X(9.0), S.X(8.0), S.X(7.70), S.X(6), S.X(4), S.X(2.5), S.X(1.2)]
+    xs += [S.FRONT_X - e for e in (.43, .36, .29, .23, .19, .16, .13, .10, .075, .05, .03, .015, .006, 0)]
+
+    def height(c, row):
+        """the z of a grid row on column c: rows above 3.55 are heights measured under the roof's curve"""
+        if row <= 3.55:
+            return row
+        top = S.roof_z(c * S.side_half_width(S.Z_CANTRAIL))
+        lo, hi = 3.55, top
+        for _ in range(40):
+            z = (lo + hi) / 2
+            t = (z - 3.55) / (top - 3.55); t = t * t * (3 - 2 * t)
+            lo, hi = (z, hi) if z + (H - top) * t < row else (lo, z)
+        return (lo + hi) / 2
+    grid = [[(c * S.side_half_width(height(c, r)), height(c, r)) for c in cols] for r in rows]
+    nr, nc = len(rows), len(cols)
+    ring = [(0, j) for j in range(nc)] + [(i, nc - 1) for i in range(1, nr)] + [(nr - 1, j) for j in range(nc - 2, -1, -1)] + [(i, 0) for i in range(nr - 2, 0, -1)]
     bm = bmesh.new()
-    rings = []
-    for x in S.STATIONS:
-        rings.append([bm.verts.new((x, y, z)) for (y, z) in section])
-    for a, b in zip(rings, rings[1:]):
+    sweep = [[bm.verts.new((S.X(S.wing_station(S.LENGTH / 2 - x, grid[i][j][1])), *grid[i][j])) for i, j in ring] for x in xs]
+    n = len(ring)
+    for a, b in zip(sweep, sweep[1:]):
         for i in range(n):
             j = (i + 1) % n
             bm.faces.new((a[i], a[j], b[j], b[i]))
-    rear_cap = bm.faces.new(list(reversed(rings[0])))
-    front_cap = bm.faces.new(rings[-1])
+    for x, edge in ((xs[0], sweep[0]), (xs[-1], sweep[-1])):
+        at = dict(zip(ring, edge))
+        for i in range(nr):
+            for j in range(nc):
+                if (i, j) not in at:
+                    at[(i, j)] = bm.verts.new((x, *grid[i][j]))
+        for i in range(nr - 1):
+            for j in range(nc - 1):
+                bm.faces.new((at[(i, j)], at[(i, j + 1)], at[(i + 1, j + 1)], at[(i + 1, j)]))
     bm.normal_update()
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-
-    # rounded ends: the caps' edges (not the bottom one) bevelled into the plan corners and the dome
-    def cap_edges(cap):
-        return [e for e in cap.edges if not all(abs(v.co.z - S.BODY_BOTTOM) < 1e-6 for v in e.verts)]
-    bmesh.ops.bevel(bm, geom=cap_edges(front_cap), offset=S.FRONT_ROUND, segments=6, profile=0.5, affect='EDGES', clamp_overlap=True)
-    bmesh.ops.bevel(bm, geom=cap_edges(rear_cap), offset=S.REAR_ROUND, segments=6, profile=0.5, affect='EDGES', clamp_overlap=True)
-    bm.normal_update()
-    # a cut round the whole body at the livery line, so the ends take the two colours too
-    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-4, plane_co=(0, 0, S.Z_LIVERY), plane_no=(0, 0, 1))
-    bm.normal_update()
-
     mi = {k: i for i, k in enumerate(MAT_ORDER)}
-
-    def side_faces(x0, x1, z0, z1, side):
-        out = []
-        for f in bm.faces:
-            c = f.calc_center_median()
-            if abs(f.normal.y) < 0.9 or (f.normal.y > 0) != (side > 0):
-                continue
-            if x0 < c.x < x1 and z0 < c.z < z1:
-                out.append(f)
-        return out
-
-    def window(faces, inner_mat, corner=0.07, depth=0.035):
-        """one face for the opening, its corners rounded, then a black rubber ring, a bright frame,
-        and the glass pushed in"""
-        faces = [f for f in faces if f.is_valid]
-        if not faces:
-            return
-        f = faces[0] if len(faces) == 1 else bmesh.ops.dissolve_faces(bm, faces=faces)['region'][0]
-        # the rubber ring first: the face inside it has clean corners, joined only to the ring, so
-        # rounding them cannot pull at the body round the opening
-        r = bmesh.ops.inset_individual(bm, faces=[f], thickness=0.012, depth=0.0, use_even_offset=True)
-        for g in r['faces']:
-            g.material_index = mi['rubber']
-        # the in-line points other cuts left on the opening's edge go: nothing then sits between a
-        # corner and its rounding
-        flat = []
-        for loop in f.loops:
-            a = (loop.link_loop_prev.vert.co - loop.vert.co); b = (loop.link_loop_next.vert.co - loop.vert.co)
-            if a.length > 1e-6 and b.length > 1e-6 and a.normalized().dot(b.normalized()) < -0.999:
-                flat.append(loop.vert)
-        if flat:
-            c0, n0 = f.calc_center_median().copy(), f.normal.copy()
-            bmesh.ops.dissolve_verts(bm, verts=flat)
-            bm.normal_update()
-            f = min((g for g in bm.faces if g.normal.dot(n0) > 0.99), key=lambda g: (g.calc_center_median() - c0).length)
-        corners = []
-        for loop in f.loops:
-            a = (loop.link_loop_prev.vert.co - loop.vert.co); b = (loop.link_loop_next.vert.co - loop.vert.co)
-            if a.length > 1e-6 and b.length > 1e-6 and abs(a.normalized().dot(b.normalized())) < 0.5:
-                corners.append(loop.vert)
-        if corners:
-            c0, area0, n0 = f.calc_center_median().copy(), f.calc_area(), f.normal.copy()
-            bmesh.ops.bevel(bm, geom=corners, offset=corner, segments=5, profile=0.5, affect='VERTICES', clamp_overlap=True)
-            bm.normal_update()
-            f = min((g for g in bm.faces if g.normal.dot(n0) > 0.99 and g.calc_area() > 0.8 * area0),
-                    key=lambda g: (g.calc_center_median() - c0).length)
-        for thickness, mat, d in ((0.022, 'alu', 0.006), (0.006, 'rubber', -depth)):
-            r = bmesh.ops.inset_individual(bm, faces=[f], thickness=thickness, depth=d, use_even_offset=True)
-            for g in r['faces']:
-                g.material_index = mi[mat]
-        f.material_index = mi[inner_mat]
-
-    for side in (1, -1):
-        for a, b in S.UPPER_BAYS:
-            window(side_faces(a, b, S.Z_UPPER_SILL, S.Z_UPPER_HEAD, side), 'glass')
-    for a, b in S.NEAR_LOWER:
-        window(side_faces(a, b, S.Z_LOWER_SILL, S.Z_LOWER_HEAD, 1), 'glass')
-    for a, b in S.NEAR_DOORS:
-        window(side_faces(a, b, S.BODY_BOTTOM - 0.01, S.Z_DOOR_HEAD, 1), 'glass', corner=0.03, depth=0.07)
-    for a, b in S.OFF_CAB:
-        window(side_faces(a, b, S.Z_LOWER_SILL, S.Z_DOOR_HEAD, -1), 'glass')
-    for a, b in S.OFF_LOWER:
-        window(side_faces(a, b, S.Z_LOWER_SILL, S.Z_LOWER_HEAD, -1), 'glass')
-    # livery: the upper colour above the line, a black rubbing strip round the bottom
     for f in bm.faces:
-        c = f.calc_center_median()
-        if f.material_index != 0:
-            continue
-        if c.z > S.Z_LIVERY:
-            f.material_index = mi['paint_upper']
-        elif c.z < S.Z_SKIRT and abs(f.normal.z) < 0.5:
-            f.material_index = mi['skirt']
-
+        f.material_index = mi['paint_upper'] if f.calc_center_median().z > S.Z_LIVERY else mi['paint']
     mesh = bpy.data.meshes.new('Victory body')
     bm.to_mesh(mesh)
     bm.free()
@@ -337,56 +284,118 @@ def cut(target, cutter_dims, location, mat, name, rotation=(0, 0, 0), shape='box
     bpy.data.objects.remove(c, do_unlink=True)
 
 
-def side_prism(name, pts, mat, side):
-    """a prism through one side, its outline pts (x, z): the wing's raked window"""
-    bm = bmesh.new()
-    y0, y1 = side * (S.WIDTH / 2 - 0.05), side * (S.WIDTH / 2 + 0.2)
-    a = [bm.verts.new((x, y0, z)) for x, z in pts]
-    b = [bm.verts.new((x, y1, z)) for x, z in pts]
-    bm.faces.new(a); bm.faces.new(list(reversed(b)))
+def round_poly(pts, r, seg=5):
+    """a convex polygon's corners rounded to about r"""
+    out = []
+    n = len(pts)
+    for i in range(n):
+        p, a, b = Vector(pts[i]), Vector(pts[i - 1]), Vector(pts[(i + 1) % n])
+        u, v = (a - p).normalized(), (b - p).normalized()
+        p0, p1 = p + u * r, p + v * r
+        for k in range(seg + 1):
+            t = k / seg
+            # a conic close to a circle's arc
+            w = 0.7071
+            den = (1 - t) ** 2 + 2 * w * t * (1 - t) + t * t
+            out.append(tuple((p0 * (1 - t) ** 2 + p * 2 * w * t * (1 - t) + p1 * t * t) / den))
+    return out
+
+
+def inset_poly(pts, d):
+    """a convex polygon moved in by d all round"""
+    c = sum((Vector(p) for p in pts), Vector((0, 0))) / len(pts)
+    lines = []
     for i in range(len(pts)):
-        j = (i + 1) % len(pts)
+        a, b = Vector(pts[i]), Vector(pts[(i + 1) % len(pts)])
+        nrm = Vector((-(b - a).y, (b - a).x)).normalized()
+        if nrm.dot(c - a) < 0:
+            nrm = -nrm
+        lines.append((a + nrm * d, (b - a).normalized()))
+    out = []
+    for i in range(len(pts)):
+        (p, u), (q, v) = lines[i - 1], lines[i]
+        t = ((q - p).x * v.y - (q - p).y * v.x) / (u.x * v.y - u.y * v.x)
+        out.append(tuple(p + u * t))
+    return out
+
+
+def side_plane(pts):
+    """the flat plane a side window lies in: the side's half width between the opening's foot and head"""
+    z0, z1 = min(z for _, z in pts), max(z for _, z in pts)
+    w0, w1 = S.side_half_width(z0), S.side_half_width(z1)
+    return lambda z: w0 + (w1 - w0) * (z - z0) / (z1 - z0)
+
+
+def side_prism(name, pts, r, depth, mat, side):
+    """a cutter through one side: the outline pts (x, z), corners rounded, its floor `depth` in, parallel to the side"""
+    hw = side_plane(pts)
+    line = round_poly(pts, r)
+    bm = bmesh.new()
+    a = [bm.verts.new((x, side * (hw(z) - depth), z)) for x, z in line]
+    b = [bm.verts.new((x, side * (S.WIDTH / 2 + 0.2), z)) for x, z in line]
+    bm.faces.new(a); bm.faces.new(list(reversed(b)))
+    for i in range(len(line)):
+        j = (i + 1) % len(line)
         bm.faces.new((a[i], a[j], b[j], b[i]))
     return mesh_object(name, bm, mat, bpy.context.scene.collection)
 
 
-def body_cuts(body, M, stage):
-    """The wings at the upper deck's back, the ends' windows and boxes, the grille, the arches."""
-    use = (lambda k: M['clay']) if stage == 'cuts' else (lambda k: M[k])
-    fx, rx, lx = S.FRONT_X, S.REAR_X, S.LOWER_REAR_X
-    tmp = bpy.context.scene.collection
-    round_top_edge(body, fx, S.CAP_DOME, 1, use('paint_upper'))   # the cap's crown
-    # the back: the lower deck square at lx; above the waist the sides sweep back to the roof's end (the wings)
+def side_ring(name, pts, r, band, y_in, y_out, mat, side, coll):
+    """a flat frame lying in a side opening: from pts in by band, between y_in behind the side and y_out proud of it"""
+    hw = side_plane(pts)
+    out, inn = round_poly(pts, r), round_poly(inset_poly(pts, band), max(0.01, r - band * 0.6))
+    n = len(out)
     bm = bmesh.new()
-    prof = [(rx - 0.5, -0.5), (lx, -0.5), (lx, S.Z_WAIST), (rx, S.HEIGHT + 0.02), (rx, S.HEIGHT + 0.5), (rx - 0.5, S.HEIGHT + 0.5)]
-    a = [bm.verts.new((x, -S.WIDTH, z)) for x, z in prof]; b = [bm.verts.new((x, S.WIDTH, z)) for x, z in prof]
-    bm.faces.new(a); bm.faces.new(list(reversed(b)))
-    for i in range(len(prof)):
-        j = (i + 1) % len(prof); bm.faces.new((a[i], a[j], b[j], b[i]))
-    cut_with(body, mesh_object('Wing profile', bm, use('paint_upper'), tmp))
-    round_top_edge(body, rx, 0.14, -1, use('paint_upper'))
-    # between the wings the back is set in, the window in it; the roof runs on over it
+    V = lambda line, o: [bm.verts.new((x, side * (hw(z) + o), z)) for x, z in line]
+    O0, O1, I0, I1 = V(out, y_in), V(out, y_out), V(inn, y_in), V(inn, y_out)
+    for i in range(n):
+        j = (i + 1) % n
+        for q in ((O1[i], O1[j], I1[j], I1[i]), (O0[j], O0[i], I0[i], I0[j]), (O0[i], O0[j], O1[j], O1[i]), (I0[j], I0[i], I1[i], I1[j])):
+            bm.faces.new(q)
+    return mesh_object(name, bm, mat, coll)
+
+
+def rect(a, b, z0, z1):
+    return [(a, z0), (b, z0), (b, z1), (a, z1)]
+
+
+def side_windows():
+    """every side window: (side, outline, kind)"""
+    out = []
+    for side in (1, -1):
+        out += [(side, rect(a, b, S.Z_UPPER_SILL, S.Z_UPPER_HEAD), 'cross') for a, b in S.UPPER_BAYS]
+        w = S.WING_WINDOW
+        out.append((side, [(S.X(w['d1_sill']), S.Z_UPPER_SILL), (S.X(w['d0']), S.Z_UPPER_SILL), (S.X(w['d0']), S.Z_UPPER_HEAD), (S.X(w['d1_head']), S.Z_UPPER_HEAD)], 'bar'))
+    out += [(1, rect(a, b, S.Z_LOWER_SILL, S.Z_LOWER_HEAD), 'cross' if b - a > 0.7 else 'bar') for a, b in S.NEAR_LOWER]
+    out += [(-1, rect(a, b, S.Z_LOWER_SILL, S.Z_LOWER_HEAD), 'cross' if b - a > 0.7 else 'bar') for a, b in S.OFF_LOWER]
+    out += [(-1, rect(a, b, S.Z_LOWER_SILL, S.Z_DOOR_HEAD - 0.02), 'bar') for a, b in S.OFF_CAB]
+    return out
+
+
+def body_cuts(body, M, stage):
+    """Every opening pressed into the plain body, before shape() gives the ends their form."""
+    use = (lambda k: M['clay']) if stage == 'cuts' else (lambda k: M[k])
+    lx = S.LOWER_REAR_X
+    tmp = bpy.context.scene.collection
+    for side, pts, _ in side_windows():
+        cut_with(body, side_prism('Side window', pts, S.WINDOW_CORNER, 0.03, use('glass'), side))
+    for a, b in S.NEAR_DOORS:
+        cut_with(body, side_prism('Door', rect(a, b, S.BODY_BOTTOM + 0.05, S.Z_DOOR_HEAD), 0.02, 0.07, use('glass'), 1))
+    g, x = S.OFF_VENT, sum(S.OFF_VENT['x']) / 2
+    for a, b in ((g['x'][0], x - 0.02), (x + 0.02, g['x'][1])):
+        cut_with(body, side_prism('Engine vent', rect(a, b, *g['z']), 0.01, 0.03, use('grille'), -1))
+    n = S.SIDE_NUMBER
+    cut_with(body, side_prism('Side number', rect(S.X(n['d'][1]), S.X(n['d'][0]), *n['z']), 0.05, 0.04, use('dest'), 1))
+    # the back
     r = S.REAR_UPPER_PANEL
-    cut(body, (0.8, 2 * r['y'], r['z'][1] - r['z'][0]), (lx + r['depth'] - 0.4, 0, sum(r['z']) / 2), use('paint_upper'), 'Wing recess')
-    back = lx + r['depth']
+    cut_with(body, rr_prism('Rear panel', -r['y'], r['y'], *r['z'], r['corner'], lx - 0.3, lx + r['depth'], use('paint_upper'), tmp))
     w = S.REAR_UPPER_WINDOW
-    cut_with(body, rr_prism('Rear upper window', -w['y'], w['y'], *w['z'], 0.06, back - 0.3, back + 0.035, use('glass'), tmp))
+    cut_with(body, rr_prism('Rear upper window', -w['y'], w['y'], *w['z'], 0.09, lx - 0.3, lx + r['depth'] + 0.03, use('glass'), tmp))
     w = S.REAR_NUMBER
-    cut(body, (0.12, 2 * w['y'], w['z'][1] - w['z'][0]), (lx, 0, sum(w['z']) / 2), use('dest'), 'Rear number')
+    cut_with(body, rr_prism('Rear number', *w['y'], *w['z'], 0.05, lx - 0.3, lx + 0.05, use('dest'), tmp))
     for y0, y1 in S.REAR_LOWER_WINDOWS:
-        cut_with(body, rr_prism('Rear lower window', y0, y1, *S.REAR_LOWER_Z, 0.07, lx - 0.3, lx + 0.035, use('glass'), tmp))
-    # the wing's last side window, its back edge raked
-    ww = S.WING_WINDOW
-    for side in (1, -1):
-        cut_with(body, side_prism('Wing window', [(S.X(ww['d0']), S.Z_UPPER_SILL), (S.X(ww['d1_sill']), S.Z_UPPER_SILL),
-                                                  (S.X(ww['d1_head']), S.Z_UPPER_HEAD), (S.X(ww['d0']), S.Z_UPPER_HEAD)], use('rubber'), side))
+        cut_with(body, rr_prism('Rear lower window', y0, y1, *S.REAR_LOWER_Z, 0.07, lx - 0.3, lx + 0.03, use('glass'), tmp))
     front_cuts(body, use)
-    # round the front corners, beside the windscreen: the quarter lights
-    q = S.QUARTER_LIGHTS
-    for side in (1, -1):
-        cut(body, (q['d'][1] - q['d'][0], 0.30, q['z'][1] - q['z'][0]), (S.X(sum(q['d']) / 2), side * S.WIDTH / 2, sum(q['z']) / 2), use('glass'), 'Quarter light')
-    g = S.OFF_VENT
-    cut(body, (g['x'][1] - g['x'][0], 0.06, g['z'][1] - g['z'][0]), (sum(g['x']) / 2, -S.WIDTH / 2, sum(g['z']) / 2), use('grille'), 'Engine vent')
     for ax in (S.FRONT_AXLE_X, S.REAR_AXLE_X):
         cut(body, (S.ARCH_RADIUS, S.WIDTH + 0.4), (ax, 0, S.WHEEL_RADIUS), use('wheelwell'), 'Wheel arch', rotation=(math.radians(90), 0, 0), shape='cyl')
 
@@ -472,38 +481,56 @@ def box_part(name, dims, loc, mat, coll, bevel=0.01):
 
 
 def details(M, coll, stage):
+    """the side windows' black rubber and bright bars, the lamps at the back, the vent's slats"""
     use = (lambda k: M['clay']) if stage == 'cuts' else (lambda k: M[k])
     lx = S.LOWER_REAR_X
-    parts = []
-    a = S.REAR_APRON
-    parts.append(box_part('Rear apron', (0.10, S.WIDTH - 0.02, a['z'][1] - a['z'][0]), (lx - 0.03, 0, sum(a['z']) / 2), use('bumper'), coll, 0.03))
+    P = []
+
+    def bar(pts, a, b, side, w=0.022):
+        """a bright glazing bar on the glass from a to b, (x, z) each"""
+        hw = side_plane(pts)
+        a, b = Vector(a), Vector(b)
+        u = (b - a).normalized(); v = Vector((-u.y, u.x)) * w / 2
+        bm = bmesh.new()
+        q = [a - v, b - v, b + v, a + v]
+        lo = [bm.verts.new((p.x, side * (hw(p.y) - 0.031), p.y)) for p in q]; hi = [bm.verts.new((p.x, side * (hw(p.y) - 0.012), p.y)) for p in q]
+        bm.faces.new(lo); bm.faces.new(list(reversed(hi)))
+        for i in range(4):
+            j = (i + 1) % 4; bm.faces.new((lo[i], lo[j], hi[j], hi[i]))
+        P.append(mesh_object('Window bar', bm, use('alu'), coll))
+    for side, pts, kind in side_windows():
+        P.append(side_ring('Window rubber', pts, S.WINDOW_CORNER, S.GASKET, -0.03, 0.010, use('rubber'), side, coll))
+        inner = inset_poly(pts, S.GASKET - 0.004)
+        P.append(side_ring('Window frame', inner, S.WINDOW_CORNER * 0.7, 0.014, -0.031, -0.008, use('alu'), side, coll))
+        z0, z1 = inner[0][1], inner[2][1]; zm = z0 + (0.55 if len({x for x, _ in pts}) > 2 else 0.47) * (z1 - z0)
+        t = (zm - z0) / (z1 - z0)
+        xa, xb = inner[0][0] + (inner[3][0] - inner[0][0]) * t, inner[1][0] + (inner[2][0] - inner[1][0]) * t
+        bar(pts, (xa, zm), (xb, zm), side, 0.018)
+        if kind == 'cross':
+            xm = (xa + xb) / 2
+            bar(pts, (xm, z0), (xm, z1), side, 0.030)
     tl = S.TAIL_LIGHTS
-    for sgn in (-1, 1):   # each corner: an amber lamp over two red, in a black surround
+    for sgn in (-1, 1):   # each side: an amber lamp over two red, in a black surround
         h = (tl['z'][1] - tl['z'][0]) / 3
-        parts.append(box_part('Tail surround', (0.03, tl['w'] + 0.03, tl['z'][1] - tl['z'][0] + 0.03), (lx - 0.008, sgn * tl['y'], sum(tl['z']) / 2), use('chassis'), coll, 0.008))
+        P.append(box_part('Tail surround', (0.03, tl['w'] + 0.02, tl['z'][1] - tl['z'][0] + 0.02), (lx - 0.004, sgn * tl['y'], sum(tl['z']) / 2), use('chassis'), coll, 0.008))
         for k, mat in enumerate(('tail', 'tail', 'amber')):
-            parts.append(box_part('Tail lamp', (0.03, tl['w'], h - 0.012), (lx - 0.02, sgn * tl['y'], tl['z'][0] + (k + 0.5) * h), use(mat), coll, 0.006))
-    # window sliders: a top-light bar across the wider side windows
-    def slider(a, b, z, side):
-        parts.append(box_part('Slider bar', (b - a - 0.06, 0.03, 0.022), ((a + b) / 2, side * (S.side_half_width(z) - 0.035), z), use('alu'), coll, 0))
-        parts.append(box_part('Slider mullion', (0.022, 0.03, 0.18), ((a + b) / 2, side * (S.side_half_width(z) - 0.035), z + 0.09), use('alu'), coll, 0))
-    for side in (1, -1):
-        for a, b in S.UPPER_BAYS:
-            slider(a, b, S.Z_UPPER_HEAD - 0.20, side)
-    for side, bays in ((1, S.NEAR_LOWER), (-1, S.OFF_LOWER)):
-        for a, b in bays:
-            if b - a > 0.8:
-                slider(a, b, S.Z_LOWER_HEAD - 0.20, side)
-    # the engine vent's slats on the offside
+            P.append(box_part('Tail lamp', (0.03, tl['w'] - 0.02, h - 0.012), (lx - 0.016, sgn * tl['y'], tl['z'][0] + (k + 0.5) * h), use(mat), coll, 0.006))
     g = S.OFF_VENT
-    for i in range(5):
-        parts.append(box_part('Vent slat', (g['x'][1] - g['x'][0] - 0.04, 0.03, 0.014), (sum(g['x']) / 2, -S.WIDTH / 2 + 0.02, g['z'][0] + 0.03 + i * (g['z'][1] - g['z'][0] - 0.06) / 4), use('bumper'), coll, 0))
-    # the glass behind the wing windows and the quarter lights
-    ww = S.WING_WINDOW
+    for i in range(6):
+        P.append(box_part('Vent slat', (g['x'][1] - g['x'][0] - 0.04, 0.03, 0.014), (sum(g['x']) / 2, -S.WIDTH / 2 + 0.016, g['z'][0] + 0.03 + i * (g['z'][1] - g['z'][0] - 0.06) / 5), use('paint'), coll, 0))
+    n = S.SIDE_NUMBER
+    pts = rect(S.X(n['d'][1]), S.X(n['d'][0]), *n['z'])
+    P.append(side_ring('Side number rubber', pts, 0.05, 0.03, -0.03, 0.008, use('rubber'), 1, coll))
+    for side, d, z, w, h in S.FLAPS:
+        P.append(side_ring('Flap', rect(S.X(d) - w / 2, S.X(d) + w / 2, z - h / 2, z + h / 2), min(w, h) * 0.42, 0.016, -0.004, 0.005, use('chassis'), side, coll))
+    line = ribbon('Cab step', [(S.X(d), -S.WIDTH / 2, 0.83) for d in (0.95, 1.2, 1.48)], (0, -1, 0), 0.02, use('seam'), coll); P.append(line)
+    for d, z in S.FILLERS:
+        P.append(rod('Filler', 0.065, (S.X(d), S.WIDTH / 2 - 0.01, z), (S.X(d), S.WIDTH / 2 + 0.008, z), use('chassis'), coll, 24))
     for side in (1, -1):
-        x0, x1 = S.X(ww['d1_head']), S.X(ww['d0'])
-        parts.append(box_part('Wing glass', (x1 - x0, 0.01, S.Z_UPPER_HEAD - S.Z_UPPER_SILL), ((x0 + x1) / 2, side * (S.WIDTH / 2 - 0.06), (S.Z_UPPER_SILL + S.Z_UPPER_HEAD) / 2), use('glass'), coll, 0))
-    return parts
+        P.append(box_part('Side lamp', (0.10, 0.03, 0.10), (S.X(0.53), side * (S.side_half_width(2.46) + 0.008), 2.46), use('amber'), coll, 0.015))
+        for d in (1.29, 4.25, 8.76):
+            P.append(rod('Side marker', 0.022, (S.X(d), side * (S.side_half_width(2.37) - 0.01), 2.37), (S.X(d), side * (S.side_half_width(2.37) + 0.012), 2.37), use('amber'), coll, 12))
+    return P
 
 
 # ── the detail pass: trims, doors, front and back fittings, chassis ───────────────────────────────────
@@ -533,73 +560,83 @@ def rod(name, r, p0, p1, mat, coll, verts=12):
     return o
 
 
+def ribbon(name, pts, nrm, width, mat, coll):
+    """a thin dark line laid on the skin through pts, `nrm` the skin's outward direction: the joints between panels"""
+    bm = bmesh.new()
+    rows = []
+    for i, p in enumerate(pts):
+        a, b = Vector(pts[max(0, i - 1)]), Vector(pts[min(len(pts) - 1, i + 1)])
+        v = (b - a).normalized().cross(Vector(nrm)) * width / 2
+        rows.append([bm.verts.new(Vector(p) + k * v + Vector(nrm) * 0.0018) for k in (-1, 1)])
+    for (a, b), (c, e) in zip(rows, rows[1:]):
+        bm.faces.new((a, b, e, c))
+    return mesh_object(name, bm, mat, coll)
+
+
 def trims(M, coll, stage):
+    """the joints between the body's panels, along the sides and round the ends; the mudflaps"""
     use = (lambda k: M['clay']) if stage == 'cuts' else (lambda k: M[k])
-    fx, rx, W2 = S.FRONT_X, S.REAR_X, S.WIDTH / 2
     P = []
-    L = S.LENGTH - 0.24
+    line = lambda pts, nrm, w=0.010: P.append(ribbon('Panel joint', pts, nrm, w, use('seam'), coll))
+    steps = lambda a, b, n: [a + (b - a) * i / n for i in range(n + 1)]
+    arch = lambda x, ax: abs(x - ax) < S.ARCH_RADIUS + 0.01
     for side in (1, -1):
-        # the bright moulding along the livery line, the rain gutter at the cantrail
-        m0 = S.LOWER_REAR_X + 0.02; m1 = fx - 0.12
-        P.append(part('Moulding', (m1 - m0, 0.014, 0.028), ((m0 + m1) / 2, side * (W2 + 0.006), S.Z_LIVERY), use('alu'), coll, 0.004))
-        P.append(part('Gutter', (L, 0.02, 0.022), (0, side * (S.side_half_width(S.Z_CANTRAIL) + 0.008), S.Z_CANTRAIL + 0.03), use('alu'), coll, 0.004))
-        # the rubbing strip, broken at the doors on the nearside
-        spans = [(S.LOWER_REAR_X + 0.12, fx - 0.12)]
-        if side > 0:
-            spans = []
-            edge = S.LOWER_REAR_X + 0.12
-            for a, b in sorted(S.NEAR_DOORS):
-                spans.append((edge, a - 0.02)); edge = b + 0.02
-            spans.append((edge, fx - 0.12))
-        arches = [(ax - S.ARCH_RADIUS - 0.03, ax + S.ARCH_RADIUS + 0.03) for ax in (S.FRONT_AXLE_X, S.REAR_AXLE_X)]
-        def broken(spans, gaps):
-            out = []
-            for a, b in spans:
-                pieces = [(a, b)]
-                for g0, g1 in gaps:
-                    nxt = []
-                    for p0, p1 in pieces:
-                        if g1 <= p0 or g0 >= p1:
-                            nxt.append((p0, p1))
-                        else:
-                            if g0 > p0: nxt.append((p0, g0))
-                            if g1 < p1: nxt.append((g1, p1))
-                    pieces = nxt
-                out += pieces
-            return out
-        spans = broken(spans, arches)
-        for a, b in spans:
-            if b - a > 0.05:
-                P.append(part('Rubbing strip', (b - a, 0.025, 0.06), ((a + b) / 2, side * (W2 + 0.01), 0.62), use('bumper'), coll, 0.008))
-        # panel joints: a dark line at every pillar, between the decks and below the lower windows
-        bays = sorted(S.UPPER_BAYS)
-        for (a0, a1), (b0, b1) in zip(bays, bays[1:]):
-            x = (a1 + b0) / 2
-            P.append(part('Panel joint', (0.007, 0.004, S.Z_UPPER_SILL - S.Z_LIVERY - 0.06), (x, side * (W2 + 0.001), (S.Z_UPPER_SILL + S.Z_LIVERY) / 2), use('seam'), coll))
-        lower = sorted(S.NEAR_LOWER + S.NEAR_DOORS) if side > 0 else sorted(S.OFF_LOWER + S.OFF_CAB)
-        for (a0, a1), (b0, b1) in zip(lower, lower[1:]):
-            x = (a1 + b0) / 2
-            z0 = 0.66
-            if any(abs(x - ax) < S.ARCH_RADIUS + 0.05 for ax in (S.FRONT_AXLE_X, S.REAR_AXLE_X)):
-                z0 = S.WHEEL_RADIUS + S.ARCH_RADIUS + 0.04     # above the arch, not across it
-            P.append(part('Panel joint', (0.007, 0.004, S.Z_LOWER_SILL - z0 - 0.04), (x, side * (W2 + 0.001), (S.Z_LOWER_SILL + z0) / 2), use('seam'), coll))
-            P.append(part('Panel joint', (0.007, 0.004, S.Z_LIVERY - S.Z_LOWER_HEAD - 0.04), (x, side * (W2 + 0.001), (S.Z_LIVERY + S.Z_LOWER_HEAD) / 2), use('seam'), coll))
-        gaps = arches + ([(a - 0.03, b + 0.03) for a, b in S.NEAR_DOORS] if side > 0 else [])
-        for a, b in broken([(S.LOWER_REAR_X + 0.15, fx - 0.15)], gaps):
-            P.append(part('Panel joint', (b - a, 0.004, 0.007), ((a + b) / 2, side * (W2 + 0.001), 1.18), use('seam'), coll))
-        # mudflaps behind the wheels
+        on = lambda x, z: (x, side * S.side_half_width(z), z)
+        doors = S.NEAR_DOORS if side > 0 else []
+        for d in S.PILLARS:
+            x = S.X(d); foot = S.BODY_BOTTOM + (S.TAIL_LIFT['up'] * min(1, max(0, (d - 7.7) / 1.6)))
+            for ax in (S.FRONT_AXLE_X, S.REAR_AXLE_X):
+                if arch(x, ax):
+                    foot = S.WHEEL_RADIUS + math.sqrt(max(0.0, (S.ARCH_RADIUS + 0.01) ** 2 - (x - ax) ** 2)) + 0.01
+            for z0, z1, n in ((foot, S.Z_LOWER_SILL - 0.01, 3), (S.Z_LOWER_HEAD + 0.02, S.Z_WAIST, 6), (S.Z_UPPER_HEAD + 0.015, S.Z_CANTRAIL, 2)):
+                line([on(x, z) for z in steps(z0, z1, n)], (0, side, 0))
+        for z in S.JOINTS:
+            edges = [S.X(9.62)]
+            for a, b in sorted(doors):
+                if z < S.Z_DOOR_HEAD:
+                    edges += [a - 0.01, b + 0.01]
+            if side < 0 and S.Z_LOWER_HEAD < z < S.Z_DOOR_HEAD:
+                edges += [S.OFF_CAB[-1][0] - 0.01]
+            else:
+                edges += [S.X(0.05)]
+            for a, b in zip(edges[::2], edges[1::2]):
+                line([on(x, z) for x in steps(a, b, max(2, int((b - a) / 0.06)))], (0, side, 0))
         for ax in (S.FRONT_AXLE_X, S.REAR_AXLE_X):
-            P.append(part('Mudflap', (0.012, 0.34, 0.30), (ax - S.ARCH_RADIUS - 0.02, side * (W2 - 0.2), 0.30), use('tyre'), coll))
-    # across the ends
-    P.append(part('Moulding', (0.014, S.WIDTH - 0.24, 0.028), (fx + 0.006, 0, S.Z_LIVERY), use('alu'), coll, 0.004))
-    # roof vents
-    # the wings' crease: a line down each wing, from the roof's end curving in to the waist
-    for side in (1, -1):
-        pts = [(S.REAR_X + 0.05 + 0.10 * t * t, S.HEIGHT - 0.25 - (S.HEIGHT - 0.25 - S.Z_WAIST - 0.05) * t) for t in (0, 0.25, 0.5, 0.75, 1.0)]
-        for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
-            P.append(rod('Wing crease', 0.006, (x0, side * (W2 + 0.001), z0), (x1, side * (W2 + 0.001), z1), use('seam'), coll, 6))
-    for x in (2.0, -1.6):
-        P.append(part('Roof vent', (0.50, 0.50, 0.06), (x, 0, S.HEIGHT + 0.01), use('paint_upper'), coll, 0.02))
+            P.append(part('Mudflap', (0.012, 0.34, 0.22), (ax - S.ARCH_RADIUS - 0.02, side * (S.WIDTH / 2 - 0.2), 0.35), use('tyre'), coll))
+    # round the ends
+    for z in (S.Z_WAIST, 2.43):
+        w = S.side_half_width(z)
+        line([(S.FRONT_X, y, z) for y in steps(-w, w, 60)], (1, 0, 0))
+    for z in (S.Z_WAIST, 2.22, 1.44):
+        w = S.side_half_width(z)
+        line([(S.LOWER_REAR_X, y, z) for y in steps(-w, w, 60)], (-1, 0, 0))
+    for y in (-S.REAR_JOINT_Y, S.REAR_JOINT_Y):
+        line([(S.LOWER_REAR_X, y, z) for z in steps(S.REAR_APRON['z'][1], S.Z_WAIST, 20)], (-1, 0, 0))
+    return P
+
+
+def bumpers(M, coll, stage):
+    """the black bumper and the deep black apron at the back, each wrapped round its corners: rounded in plan"""
+    use = (lambda k: M['clay']) if stage == 'cuts' else (lambda k: M[k])
+    w = S.WIDTH / 2 + 0.008
+    P = []
+    for name, d0, d1, (z0, z1) in (('Bumper', 0.0, S.FRONT_BUMPER['d'], S.FRONT_BUMPER['z']), ('Rear apron', S.REAR_APRON['d'], S.LENGTH, S.REAR_APRON['z'])):
+        xo, xi = (S.X(d0), S.X(d1)) if name == 'Bumper' else (S.X(d1), S.X(d0))
+        sg = 1 if xo > xi else -1
+        r = 0.13
+        pts = [(xi, -w)] + [(xo - sg * r + sg * r * math.sin(a), -w + r - r * math.cos(a)) for a in (math.pi / 2 * k / 6 for k in range(7))]
+        pts += [(x, -y) for x, y in reversed(pts)]
+        bm = bmesh.new()
+        lo = [bm.verts.new((x, y, z0)) for x, y in pts]; hi = [bm.verts.new((x, y, z1)) for x, y in pts]
+        bm.faces.new(lo); bm.faces.new(list(reversed(hi)))
+        for i in range(len(pts)):
+            j = (i + 1) % len(pts); bm.faces.new((lo[i], lo[j], hi[j], hi[i]))
+        o = mesh_object(name, bm, use('bumper'), coll)
+        if stage != 'cuts':
+            b = o.modifiers.new('Bevel', 'BEVEL'); b.width = 0.012; b.segments = 3; b.limit_method = 'ANGLE'; b.angle_limit = math.radians(50)
+        P.append(o)
+    P.append(part('Front plate', (0.012, 0.52, 0.12), (S.X(-0.004), 0.20, 0.50), use('plate_front'), coll, 0.003))
+    P.append(part('Towing eye', (0.02, 0.10, 0.06), (S.X(-0.003), -0.55, 0.40), use('chassis'), coll, 0.01))
     return P
 
 
@@ -607,20 +644,23 @@ def front_and_back(M, coll, stage):
     use = (lambda k: M['clay']) if stage == 'cuts' else (lambda k: M[k])
     fx, lx = S.FRONT_X, S.LOWER_REAR_X
     P = []
-    P.append(part('Rear plate', (0.02, 0.52, 0.11), (lx - 0.085, -0.40, 0.50), use('plate_rear'), coll, 0.004))
     r = S.REAR_UPPER_PANEL; back = lx + r['depth']
     w = S.REAR_UPPER_WINDOW
-    P.append(rr_ring('Rear upper gasket', -w['y'] - 0.02, w['y'] + 0.02, w['z'][0] - 0.02, w['z'][1] + 0.02, 0.07, 0.035, back - 0.012, back + 0.002, use('rubber'), coll))
+    P.append(rr_ring('Rear upper gasket', -w['y'], w['y'], *w['z'], 0.09, 0.035, back - 0.010, back + 0.03, use('rubber'), coll))
     for y in w['mullions']:
-        P.append(part('Rear upper mullion', (0.02, 0.03, w['z'][1] - w['z'][0]), (back + 0.02, y, sum(w['z']) / 2), use('rubber'), coll))
-    # the recess's frame: a bright edge round the set-in panel
-    P.append(rr_ring('Wing recess edge', -r['y'] - 0.01, r['y'] + 0.01, r['z'][0] - 0.01, r['z'][1] + 0.01, 0.06, 0.02, back - 0.005, back + 0.004, use('alu'), coll))
+        P.append(part('Rear upper mullion', (0.02, 0.035, w['z'][1] - w['z'][0] - 0.05), (back + 0.02, y, sum(w['z']) / 2), use('alu'), coll))
+    P.append(rr_ring('Rear panel edge', -r['y'], r['y'], *r['z'], r['corner'], 0.010, back - 0.003, back + 0.006, use('seam'), coll))
     for y0, y1 in S.REAR_LOWER_WINDOWS:
         z0, z1 = S.REAR_LOWER_Z
-        P.append(rr_ring('Rear lower gasket', y0 - 0.02, y1 + 0.02, z0 - 0.02, z1 + 0.02, 0.09, 0.035, lx - 0.012, lx + 0.002, use('rubber'), coll))
+        P.append(rr_ring('Rear lower gasket', y0, y1, z0, z1, 0.07, 0.035, lx - 0.010, lx + 0.03, use('rubber'), coll))
+        P.append(part('Rear lower bar', (0.02, 0.03, z1 - z0 - 0.05), (lx + 0.02, (y0 + y1) / 2, (z0 + z1) / 2), use('alu'), coll))
     rn = S.REAR_NUMBER
-    P.append(part('Rear route number', (0.01, 2 * rn['y'] - 0.06, rn['z'][1] - rn['z'][0] - 0.06), (lx + 0.046, 0, sum(rn['z']) / 2), use('blind'), coll))
-    P.append(part('Rear step handle', (0.04, 0.55, 0.05), (lx - 0.02, 0, 0.95), use('alu'), coll, 0.01))
+    P.append(rr_ring('Rear number rubber', *rn['y'], *rn['z'], 0.05, 0.03, lx - 0.008, lx + 0.05, use('rubber'), coll))
+    P.append(part('Rear route number', (0.01, rn['y'][1] - rn['y'][0] - 0.06, rn['z'][1] - rn['z'][0] - 0.06), (lx + 0.047, 0, sum(rn['z']) / 2), use('dest'), coll))
+    # the plate in its pressed panel under the windows
+    h = S.REAR_HANDLE
+    P.append(rr_ring('Plate panel', -h['y'], h['y'], *h['z'], 0.08, 0.010, lx - 0.003, lx + 0.004, use('seam'), coll))
+    P.append(part('Rear plate', (0.012, 0.50, 0.11), (lx - 0.004, 0, sum(h['z']) / 2), use('plate_rear'), coll, 0.003))
     # door gear housings above the doors, the doors' leaves: frames, mid rail, kick panels, rubber seals
     y = S.WIDTH / 2 - 0.045
     for a, b in S.NEAR_DOORS:
@@ -632,7 +672,6 @@ def front_and_back(M, coll, stage):
         for z in (S.BODY_BOTTOM + 0.04, S.BODY_BOTTOM + 0.36, S.Z_DOOR_HEAD - 0.04):
             P.append(part('Door rail', (wdt - 0.04, 0.035, 0.05), ((a + b) / 2, y, z), use('paint'), coll, 0.006))
         P.append(part('Door kick panel', (wdt - 0.06, 0.03, 0.30), ((a + b) / 2, y - 0.004, S.BODY_BOTTOM + 0.20), use('paint'), coll))
-        P.append(part('Door gear', (wdt, 0.06, 0.07), ((a + b) / 2, S.WIDTH / 2 + 0.02, S.Z_DOOR_HEAD + 0.06), use('bumper'), coll, 0.01))
         for xr in (a + 0.08, b - 0.08):
             P.append(rod('Door handrail', 0.016, (xr, S.WIDTH / 2 - 0.25, 0.62), (xr, S.WIDTH / 2 - 0.25, 2.30), use('alu'), coll))
         # the steps up: the Victory's floor is high
@@ -664,11 +703,11 @@ def interior(M, coll):
     # floors and ceilings
     P.append(part('Lower floor', (fx - back - 0.1, 2 * iw, 0.06), ((fx + back) / 2 - 0.05, 0, ZL - 0.03), M['floor'], coll))
     P.append(part('Lower ceiling', (fx - back - 0.1, 2 * iw, 0.10), ((fx + back) / 2 - 0.05, 0, ZU - 0.07), M['ceiling'], coll))
-    P.append(part('Upper floor', (S.LENGTH - 0.25, 2 * iw, 0.02), (0, 0, ZU - 0.01), M['floor'], coll))
-    P.append(part('Upper ceiling', (S.LENGTH - 0.3, 2.2, 0.04), (0, 0, 4.17), M['ceiling'], coll))
+    P.append(part('Upper floor', (9.20, 2.26, 0.02), (0, 0, ZU - 0.01), M['floor'], coll))
+    P.append(part('Upper ceiling', (8.60, 1.80, 0.04), (0.05, 0, 4.10), M['ceiling'], coll))
     # cream lining under the windows, inside
     for side in (1, -1):
-        y = side * (S.WIDTH / 2 - 0.035)
+        y = side * (S.WIDTH / 2 - 0.055)
         # below the lower windows: above the wheel arches only, and not behind the doors
         gaps = sorted(S.NEAR_DOORS) if side > 0 else []
         edge = back
@@ -678,11 +717,11 @@ def interior(M, coll):
             edge = b
         # the wheel wells' inner walls
         for ax in (S.FRONT_AXLE_X, S.REAR_AXLE_X):
-            P.append(part('Wheel well', (1.30, 0.02, 1.15), (ax, side * (S.WIDTH / 2 - 0.50), 0.58), M['wheelwell'], coll))
-        P.append(part('Lining', (S.LENGTH - 0.3, 0.01, S.Z_UPPER_SILL - ZU), (0, y, (S.Z_UPPER_SILL + ZU) / 2), M['ceiling'], coll))
+            P.append(part('Wheel well', (1.12, 0.02, 0.80), (ax, side * (S.WIDTH / 2 - 0.50), 0.64), M['wheelwell'], coll))
+        P.append(part('Lining', (8.90, 0.01, S.Z_UPPER_SILL - ZU), (0, side * (S.WIDTH / 2 - 0.09), (S.Z_UPPER_SILL + ZU) / 2), M['ceiling'], coll))
         P.append(part('Lining', (fx - back - 0.15, 0.01, ZU - S.Z_DOOR_HEAD), ((fx + back) / 2 - 0.05, y, (ZU + S.Z_DOOR_HEAD) / 2), M['ceiling'], coll))
         # light strips
-        for zc in (ZU - 0.125, 4.145):
+        for zc in (ZU - 0.125, 4.075):
             P.append(part('Ceiling light', (S.LENGTH - 1.2, 0.08, 0.01), (0, side * 0.55, zc), M['lamp'], coll))
         # wheel boxes inside
         for ax in (S.FRONT_AXLE_X, S.REAR_AXLE_X):
@@ -701,10 +740,10 @@ def interior(M, coll):
         if not (stair[0] - 0.2 < x < stair[1] + 0.3):
             seat(x, -0.66, ZU)
         x -= 0.74
-    seat(S.LOWER_REAR_X + S.REAR_UPPER_PANEL['depth'] + 0.55, 0.0, ZU, wdt=2.0)   # clear of the wings' recess
+    seat(S.LOWER_REAR_X + S.REAR_UPPER_PANEL['depth'] + 0.55, 0.0, ZU, wdt=1.9)
     # lower deck: the cab, the seats between the doors, the stairs, then the back
-    P.append(part('Cab partition', (0.03, 1.05, 1.0), (S.X(1.42), -0.68, ZL + 0.5), M['ceiling'], coll))
-    P.append(part('Dashboard', (0.35, 1.05, 0.30), (fx - 0.30, -0.65, 1.15), M['chassis'], coll, 0.03))
+    P.append(part('Cab partition', (0.03, 0.94, 1.0), (S.X(1.50), -0.66, ZL + 0.5), M['ceiling'], coll))
+    P.append(part('Dashboard', (0.35, 0.95, 0.30), (fx - 0.34, -0.62, 1.15), M['chassis'], coll, 0.03))
     P.append(part('Driver seat', (0.45, 0.50, 0.10), (fx - 1.05, -0.68, ZL + 0.45), M['seat'], coll, 0.03))
     P.append(part('Driver seat back', (0.08, 0.50, 0.60), (fx - 1.30, -0.68, ZL + 0.80), M['seat'], coll, 0.03, rot=(0, math.radians(-12), 0)))
     bpy.ops.mesh.primitive_torus_add(major_radius=0.23, minor_radius=0.02, location=(fx - 0.62, -0.68, 1.35), rotation=(0, math.radians(-55), 0))
@@ -733,10 +772,10 @@ def interior(M, coll):
     for xs in (S.X(1.6), S.X(3.6), S.X(5.3), S.X(6.9), S.X(8.3)):
         P.append(rod('Pole', 0.018, (xs, 0.22, ZL), (xs, 0.22, ZU - 0.12), M['alu'], coll))
     for xs in (S.X(1.0), S.X(3.0), S.X(5.6), S.X(7.6)):
-        P.append(rod('Pole', 0.018, (xs, 0.22, ZU), (xs, 0.22, 4.15), M['alu'], coll))
+        P.append(rod('Pole', 0.018, (xs, 0.22, ZU), (xs, 0.22, 4.09), M['alu'], coll))
     for side in (1, -1):
         P.append(rod('Ceiling rail', 0.014, (rx + 0.6, side * 0.28, ZU - 0.20), (fx - 1.6, side * 0.28, ZU - 0.20), M['alu'], coll))
-        P.append(rod('Ceiling rail', 0.014, (rx + 0.6, side * 0.28, 4.08), (fx - 0.4, side * 0.28, 4.08), M['alu'], coll))
+        P.append(rod('Ceiling rail', 0.014, (rx + 0.6, side * 0.28, 4.02), (fx - 0.5, side * 0.28, 4.02), M['alu'], coll))
     return P
 
 
@@ -760,49 +799,32 @@ def join(parts, name, coll):
     return o
 
 
-def round_top_edge(body, x_end, r, sgn, mat):
-    """the front (or back) dome: the roof's end edge cut round to radius r. The cutter is the corner
-    quadrant beyond the radius' centre, less the cylinder."""
-    cx, cz = x_end - sgn * r, S.HEIGHT - r
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(cx + sgn * 0.6, 0, cz + 0.6))
-    box = bpy.context.object
-    box.scale = (1.2, S.WIDTH + 0.6, 1.2)
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    box.data.materials.append(mat)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=128, radius=r, depth=S.WIDTH + 1.0, location=(cx, 0, cz), rotation=(math.radians(90), 0, 0))
-    cyl = bpy.context.object
-    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
-    mod = box.modifiers.new('cut', 'BOOLEAN'); mod.operation = 'DIFFERENCE'; mod.solver = 'EXACT'; mod.object = cyl
-    bpy.context.view_layer.objects.active = box
-    bpy.ops.object.modifier_apply(modifier=mod.name)
-    bpy.data.objects.remove(cyl, do_unlink=True)
-    mod = body.modifiers.new('Dome', 'BOOLEAN'); mod.operation = 'DIFFERENCE'; mod.solver = 'EXACT'; mod.object = box
-    mod.material_mode = 'TRANSFER'
-    bpy.context.view_layer.objects.active = body
-    bpy.ops.object.modifier_apply(modifier=mod.name)
-    bpy.data.objects.remove(box, do_unlink=True)
-
-
 # ── the front, in detail (as on the CMB XF: one destination box, the route number beside it) ─────────
+_w, _u, _d = S.WINDSCREEN, S.UPPER_SCREEN, S.DESTINATION
 FRONT = dict(
-    panes=[(-1.13, -0.02), (0.02, 1.13)],           # the two halves of the windscreen
-    upper_panes=[(-1.10, -0.03), (0.03, 1.10)],
-    screen_z=S.WINDSCREEN['z'], upper_z=S.UPPER_SCREEN['z'],
-    dest_surround=(-0.71, 0.71, 2.56, 3.00), dest_box=(-0.63, 0.63, 2.62, 2.94),
-    dest_blind=(-0.58, 0.22, 2.66, 2.90), dest_number=(0.27, 0.58, 2.66, 2.90),
+    panes=[(-_w['y'], -0.004), (0.004, _w['y'])],           # the two halves of the windscreen, their rubbers meeting
+    upper_panes=[(-_u['y'], -_u['mullion'] / 2), (_u['mullion'] / 2, _u['y'])],
+    screen_z=_w['z'], upper_z=_u['z'],
+    dest_box=(-_d['y'], _d['y'], *_d['z']),
+    dest_blind=(-0.55, 0.20, 2.61, 2.87), dest_number=(0.25, 0.55, 2.61, 2.87),
 )
 ROUTE = dict(en='SHEUNG SHUI', zh='上水', number='70X')
 
 
-def rr_points(y0, y1, z0, z1, r, seg=6):
-    """a rounded rectangle in the Y-Z plane, anticlockwise seen from +X"""
+def rr_points(y0, y1, z0, z1, r, seg=6, step=0.09):
+    """a rounded rectangle in the Y-Z plane, anticlockwise seen from +X, points along its straights every `step` so
+    shape() can bend it with the skin"""
     r = max(0.002, min(r, (y1 - y0) / 2 - 1e-4, (z1 - z0) / 2 - 1e-4))
     pts = []
     for (cy, cz, a0) in ((y1 - r, z0 + r, -90), (y1 - r, z1 - r, 0), (y0 + r, z1 - r, 90), (y0 + r, z0 + r, 180)):
         for i in range(seg + 1):
             a = math.radians(a0 + 90 * i / seg)
             pts.append((cy + r * math.cos(a), cz + r * math.sin(a)))
-    return pts
+    out = []
+    for (ya, za), (yb, zb) in zip(pts, pts[1:] + pts[:1]):
+        k = max(1, int(math.hypot(yb - ya, zb - za) / step))
+        out += [(ya + (yb - ya) * i / k, za + (zb - za) * i / k) for i in range(k)]
+    return out
 
 
 def mesh_object(name, bm, mat, coll):
@@ -833,7 +855,16 @@ def rr_ring(name, y0, y1, z0, z1, r, band, x0, x1, mat, coll):
     """a rounded-rectangle frame: gaskets, bezels, the destination box's surround"""
     bm = bmesh.new()
     out = rr_points(y0, y1, z0, z1, r)
-    inn = rr_points(y0 + band, y1 - band, z0 + band, z1 - band, max(0.004, r - band))
+    cy, cz, hy, hz = (y0 + y1) / 2, (z0 + z1) / 2, (y1 - y0) / 2, (z1 - z0) / 2
+    ry, rz = max(0.004, r - band), max(0.004, r - band)
+
+    def inward(y, z):
+        """the point `band` in along the frame's own normal"""
+        dy, dz = y - cy, z - cz
+        ey, ez = max(0.0, abs(dy) - (hy - r)), max(0.0, abs(dz) - (hz - r))
+        L = math.hypot(ey, ez) or 1.0
+        return (y - math.copysign(band * ey / L, dy), z - math.copysign(band * ez / L, dz))
+    inn = [inward(y, z) for y, z in out]
     n = len(out)
     O0 = [bm.verts.new((x0, y, z)) for y, z in out]; O1 = [bm.verts.new((x1, y, z)) for y, z in out]
     I0 = [bm.verts.new((x0, y, z)) for y, z in inn]; I1 = [bm.verts.new((x1, y, z)) for y, z in inn]
@@ -859,31 +890,32 @@ def front_cuts(body, use):
     fx = S.FRONT_X
     tmp = bpy.context.scene.collection
     for y0, y1 in FRONT['panes']:
-        cut_with(body, rr_prism('Windscreen cut', y0, y1, *FRONT['screen_z'], 0.06, fx - 0.035, fx + 0.2, use('glass'), tmp))
+        cut_with(body, rr_prism('Windscreen cut', y0, y1, *FRONT['screen_z'], 0.09, fx - 0.035, fx + 0.2, use('glass'), tmp))
     for y0, y1 in FRONT['upper_panes']:
-        cut_with(body, rr_prism('Upper screen cut', y0, y1, *FRONT['upper_z'], 0.06, fx - 0.035, fx + 0.2, use('glass'), tmp))
-    cut_with(body, rr_prism('Destination cut', *FRONT['dest_box'], 0.03, fx - 0.05, fx + 0.2, use('dest'), tmp))
+        cut_with(body, rr_prism('Upper screen cut', y0, y1, *FRONT['upper_z'], 0.09, fx - 0.035, fx + 0.2, use('glass'), tmp))
+    cut_with(body, rr_prism('Destination cut', *FRONT['dest_box'], 0.06, fx - 0.06, fx + 0.2, use('dest'), tmp))
     g = S.GRILLE
-    cut_with(body, rr_prism('Grille cut', -g['y'], g['y'], *g['z'], 0.04, fx - 0.06, fx + 0.2, use('grille'), tmp))
+    cut_with(body, rr_prism('Grille cut', -g['y'], g['y'], *g['z'], 0.07, fx - 0.06, fx + 0.2, use('grille'), tmp))
 
 
 def blind_images():
     """the route blinds, white on black: written as images the blind faces carry"""
     from PIL import Image, ImageDraw, ImageFont
     tex = os.path.join(OUT, 'textures'); os.makedirs(tex, exist_ok=True)
-    en_font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf' if os.path.exists('/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf') else '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 98)
-    zh_font = ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc', 150)
+    en_font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf' if os.path.exists('/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf') else '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 84)
+    zh_font = ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc', 140)
     num_font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 300)
     y0, y1, z0, z1 = FRONT['dest_blind']
     w, h = 860, int(860 * (z1 - z0) / (y1 - y0))
     im = Image.new('RGB', (w, h), (12, 12, 12)); d = ImageDraw.Draw(im)
-    for text, font, cy in ((ROUTE['en'], en_font, h * 0.30), (ROUTE['zh'], zh_font, h * 0.72)):
+    for text, font, cy in ((ROUTE['en'], en_font, h * 0.22), (ROUTE['zh'], zh_font, h * 0.66)):
         bw = d.textlength(text, font=font)
         d.text(((w - bw) / 2, cy), text, font=font, fill=(240, 240, 232), anchor='lm')
     blind = os.path.join(tex, 'blind_destination.png'); im.save(blind)
     y0, y1, z0, z1 = FRONT['dest_number']
     w, h = 330, int(330 * (z1 - z0) / (y1 - y0))
     im = Image.new('RGB', (w, h), (12, 12, 12)); d = ImageDraw.Draw(im)
+    num_font = num_font.font_variant(size=int(300 * min(1.0, 0.9 * w / d.textlength(ROUTE['number'], font=num_font))))
     bw = d.textlength(ROUTE['number'], font=num_font)
     d.text(((w - bw) / 2, h / 2), ROUTE['number'], font=num_font, fill=(240, 240, 232), anchor='lm')
     number = os.path.join(tex, 'blind_number.png'); im.save(number)
@@ -909,7 +941,7 @@ def blinds(coll):
     fx = S.FRONT_X
     bm = bmesh.new(); uv = bm.loops.layers.uv.new()
     for k, (y0, y1, z0, z1) in enumerate((FRONT['dest_blind'], FRONT['dest_number'])):
-        vs = [bm.verts.new((fx - 0.045, y, z)) for y, z in ((y0, z0), (y1, z0), (y1, z1), (y0, z1))]
+        vs = [bm.verts.new((fx - 0.052, y, z)) for y, z in ((y0, z0), (y1, z0), (y1, z1), (y0, z1))]
         f = bm.faces.new(vs); f.material_index = k
         for loop in f.loops:
             loop[uv].uv = ((loop.vert.co.y - y0) / (y1 - y0), (loop.vert.co.z - z0) / (z1 - z0))
@@ -924,17 +956,25 @@ def front_detail(M, coll, stage):
     use = (lambda k: M['clay']) if stage == 'cuts' else (lambda k: M[k])
     fx = S.FRONT_X
     P = []
+    z0, z1 = FRONT['screen_z']
     for y0, y1 in FRONT['panes']:
-        P.append(rr_ring('Screen gasket', y0 - 0.02, y1 + 0.02, FRONT['screen_z'][0] - 0.02, FRONT['screen_z'][1] + 0.02, 0.08, 0.035, fx - 0.002, fx + 0.012, use('rubber'), coll))
+        P.append(rr_ring('Screen gasket', y0, y1, z0, z1, 0.09, 0.028, fx - 0.036, fx + 0.010, use('rubber'), coll))
+        P.append(rr_ring('Screen frame', y0 + 0.024, y1 - 0.024, z0 + 0.024, z1 - 0.024, 0.07, 0.016, fx - 0.036, fx - 0.006, use('alu'), coll))
+    # the driver's half has a low bar, the nearside half a top light
+    for (y0, y1), z in ((FRONT['panes'][0], _w['split']), (FRONT['panes'][1], _w['visor'])):
+        P.append(part('Screen bar', (0.02, y1 - y0 - 0.06, 0.026), (fx - 0.024, (y0 + y1) / 2, z), use('alu'), coll))
+    z0, z1 = FRONT['upper_z']
     for y0, y1 in FRONT['upper_panes']:
-        P.append(rr_ring('Upper gasket', y0 - 0.02, y1 + 0.02, FRONT['upper_z'][0] - 0.02, FRONT['upper_z'][1] + 0.02, 0.08, 0.033, fx - 0.002, fx + 0.012, use('rubber'), coll))
-        P.append(part('Top light bar', (0.02, y1 - y0 - 0.02, 0.02), (fx - 0.03, (y0 + y1) / 2, FRONT['upper_z'][1] - 0.14), use('alu'), coll))
-    # the nearside half of the windscreen split low down (the lower pane opens)
-    y0, y1 = FRONT['panes'][1]
-    P.append(part('Screen split', (0.03, y1 - y0, 0.03), (fx - 0.01, (y0 + y1) / 2, S.WINDSCREEN['split']), use('rubber'), coll))
-    P.append(rr_ring('Destination surround', *FRONT['dest_surround'], 0.05, 0.075, fx - 0.002, fx + 0.025, use('paint_upper'), coll))
-    P.append(rr_ring('Destination trim', *FRONT['dest_box'], 0.03, 0.018, fx - 0.002, fx + 0.008, use('rubber'), coll))
-    P.append(part('Blind divider', (0.04, 0.04, FRONT['dest_box'][3] - FRONT['dest_box'][2] - 0.02), (fx - 0.03, 0.245, sum(FRONT['dest_box'][2:]) / 2), use('dest'), coll))
+        P.append(rr_ring('Upper gasket', y0, y1, z0, z1, 0.09, 0.034, fx - 0.036, fx + 0.010, use('rubber'), coll))
+        P.append(rr_ring('Upper frame', y0 + 0.030, y1 - 0.030, z0 + 0.030, z1 - 0.030, 0.07, 0.014, fx - 0.036, fx - 0.006, use('alu'), coll))
+        for k in range(6):   # in short lengths: the screen bends into the cove
+            ya, yb = (y0 + 0.04 + (y1 - y0 - 0.08) * i / 6 for i in (k, k + 1))
+            P.append(part('Upper bar', (0.02, yb - ya + 0.002, 0.018), (fx - 0.024, (ya + yb) / 2, z0 + 0.45 * (z1 - z0)), use('alu'), coll))
+            za, zb = (z0 + 0.04 + (z1 - z0 - 0.08) * i / 6 for i in (k, k + 1))
+            P.append(part('Upper bar', (0.02, 0.028, zb - za + 0.002), (fx - 0.024, (y0 + y1) / 2, (za + zb) / 2), use('alu'), coll))
+    y0, y1, z0, z1 = FRONT['dest_box']
+    P.append(rr_ring('Destination rubber', y0, y1, z0, z1, 0.06, 0.030, fx - 0.05, fx + 0.008, use('rubber'), coll))
+    P.append(part('Blind divider', (0.03, 0.03, z1 - z0 - 0.05), (fx - 0.04, 0.225, (z0 + z1) / 2), use('dest'), coll))
     # wipers: both hang from the top of the screen
     def wiper(pivot, tip):
         p0, p1 = Vector(pivot), Vector(tip)
@@ -943,11 +983,11 @@ def front_detail(M, coll, stage):
         P.append(rod('Wiper blade', 0.011, p0 + (p1 - p0) * 0.15 + side, p1 + side, use('rubber'), coll, 8))
         bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.025, depth=0.03, location=pivot, rotation=(0, math.radians(90), 0))
         o = bpy.context.object; o.name = 'Wiper pivot'; o.data.materials.append(use('chassis')); link_only(o, coll); P.append(o)
-    wiper((fx + 0.02, -0.55, 2.28), (fx + 0.02, -0.25, 1.75))
-    wiper((fx + 0.02, 0.60, 2.28), (fx + 0.02, 0.90, 1.75))
+    wiper((fx + 0.022, -0.50, 2.26), (fx + 0.022, -0.12, 1.86))
+    wiper((fx + 0.022, 0.10, 1.66), (fx + 0.022, -0.02, 2.02))
     # the grille: a bright surround, horizontal bars, a centre bar; the badge over it
     g = S.GRILLE; gz0, gz1 = g['z']
-    P.append(rr_ring('Grille surround', -g['y'] - 0.03, g['y'] + 0.03, gz0 - 0.03, gz1 + 0.03, 0.05, 0.035, fx - 0.004, fx + 0.018, use('alu'), coll))
+    P.append(rr_ring('Grille surround', -g['y'], g['y'], gz0, gz1, 0.07, 0.035, fx - 0.05, fx + 0.014, use('bumper'), coll))
     for i in range(9):
         z = gz0 + 0.05 + i * (gz1 - gz0 - 0.10) / 8
         P.append(part('Grille bar', (0.03, 2 * g['y'] - 0.04, 0.022), (fx - 0.035, 0, z), use('bumper'), coll))
@@ -955,16 +995,7 @@ def front_detail(M, coll, stage):
         P.append(part('Grille upright', (0.03, 0.022, gz1 - gz0 - 0.04), (fx - 0.03, y, (gz0 + gz1) / 2), use('bumper'), coll))
     b = S.BADGE
     P.append(part('Badge', (0.02, 2 * b['y'], b['z'][1] - b['z'][0]), (fx + 0.008, 0, sum(b['z']) / 2), use('alu'), coll, 0.008))
-    # panel joints on the front, the bumper and its plate
-    for z in (1.55, 0.66):
-        P.append(part('Front joint', (0.004, S.WIDTH - 0.20, 0.007), (fx + 0.001, 0, z), use('seam'), coll))
-    bz0, bz1 = S.FRONT_BUMPER['z']
-    P.append(part('Bumper', (0.12, S.WIDTH + 0.02, bz1 - bz0), (fx + 0.03, 0, (bz0 + bz1) / 2), use('bumper'), coll, 0.03))
-    P.append(part('Plate backing', (0.01, 0.56, 0.15), (fx + 0.091, 0.20, 0.44), use('chassis'), coll, 0.004))
-    P.append(part('Front plate', (0.01, 0.52, 0.12), (fx + 0.097, 0.20, 0.44), use('plate_front'), coll, 0.003))
-    P.append(part('Towing eye', (0.02, 0.10, 0.06), (fx + 0.09, -0.55, 0.40), use('chassis'), coll, 0.01))
-
-    def lamp(name, y, z, r, lens, x=fx, ring=True):
+    def lamp(name, y, z, r, lens, x=fx - 0.045, ring=True):
         """a round lamp: housing, reflector, a domed lens, a chrome ring"""
         bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=r + 0.012, depth=0.04, location=(x + 0.02, y, z), rotation=(0, math.radians(90), 0))
         o = bpy.context.object; o.name = name + ' housing'; o.data.materials.append(use('chassis')); link_only(o, coll); P.append(o)
@@ -979,18 +1010,15 @@ def front_detail(M, coll, stage):
     h, ind = S.HEADLIGHTS, S.INDICATORS
     for sgn in (-1, 1):
         lamp('Headlamp', sgn * h['y'], h['z'], h['r'], 'head_lens')
-        P.append(part('Indicator housing', (0.04, 0.16, 0.10), (fx + 0.02, sgn * ind['y'], ind['z']), use('chassis'), coll, 0.02))
-        P.append(part('Indicator lens', (0.02, 0.13, 0.075), (fx + 0.042, sgn * ind['y'], ind['z']), use('amber'), coll, 0.012))
-        P.append(part('Marker lamp', (0.09, 0.025, 0.05), (fx - 0.07, sgn * (S.WIDTH / 2 + 0.01), 2.42), use('amber'), coll, 0.01))
-        # mirrors on long arms from the windscreen's top corners
-        a = (fx - 0.05, sgn * (S.WIDTH / 2 - 0.01), 2.36)
-        b = (fx + 0.10, sgn * (S.WIDTH / 2 + 0.20), 2.38)
-        c = (fx + 0.14, sgn * (S.WIDTH / 2 + 0.26), 2.16)
-        P.append(rod('Mirror arm', 0.017, a, b, use('chassis'), coll))
-        P.append(rod('Mirror arm', 0.017, b, c, use('chassis'), coll))
-        P.append(part('Mirror base', (0.10, 0.04, 0.08), a, use('chassis'), coll, 0.015))
-        P.append(part('Mirror head', (0.05, 0.20, 0.30), (fx + 0.15, sgn * (S.WIDTH / 2 + 0.26), 2.00), use('chassis'), coll, 0.035))
-        P.append(part('Mirror glass', (0.006, 0.17, 0.27), (fx + 0.123, sgn * (S.WIDTH / 2 + 0.26), 2.00), use('mirror_glass'), coll, 0.02))
+        P.append(part('Lamp column', (0.024, 0.15, 0.27), (fx + 0.004, sgn * ind['y'], 1.10), use('chassis'), coll, 0.008))
+        P.append(part('Indicator lens', (0.02, 0.12, 0.10), (fx + 0.018, sgn * ind['y'], ind['z']), use('amber'), coll, 0.01))
+        P.append(part('Side light lens', (0.02, 0.12, 0.09), (fx + 0.018, sgn * ind['y'], ind['z'] - 0.12), use('head_lens'), coll, 0.01))
+        # the mirrors on short arms from the windscreen's top corners
+        zt = 2.24 if sgn < 0 else 2.12
+        a = (fx - 0.03, sgn * (S.WIDTH / 2 - 0.02), zt); b = (fx + 0.06, sgn * (S.WIDTH / 2 + 0.11), zt)
+        P.append(rod('Mirror arm', 0.012, a, b, use('chassis'), coll))
+        P.append(part('Mirror head', (0.05, 0.15, 0.27), (fx + 0.06, sgn * (S.WIDTH / 2 + 0.12), zt - 0.14), use('chassis'), coll, 0.035))
+        P.append(part('Mirror glass', (0.006, 0.12, 0.24), (fx + 0.033, sgn * (S.WIDTH / 2 + 0.12), zt - 0.14), use('mirror_glass'), coll, 0.02))
     # the cab: the binnacle and its dials, the ticket machine, the sun visor
     P.append(part('Binnacle', (0.14, 0.50, 0.18), (fx - 0.42, -0.68, 1.50), use('chassis'), coll, 0.03))
     for dy in (-0.12, 0.12):
@@ -1001,32 +1029,30 @@ def front_detail(M, coll, stage):
 
 
 # ── step 4: bevels and smooth normals ────────────────────────────────────────────────────────────────
-def rake_front(objs):
-    """車頭微微斜入去, 上層好似 cap 帽: the lower deck's front leans back under the upper deck's, which stands forward"""
-    x0 = S.X(S.RAKE_FADE)
+def shape_ends(objs):
+    """every point through the spec's shape(): the ends' profiles, the brow, the cove, the wings, the rising tail"""
     for o in objs:
         if o.type != 'MESH':
             continue
         mw = o.matrix_world; inv = mw.inverted()
+        if o.name.startswith('Victory body'):
+            # the glass and the other cut faces are single big faces: a cut every few centimetres across the front
+            bm = bmesh.new(); bm.from_mesh(o.data)
+            for i in range(-13, 14):
+                y = i * 0.08 + 0.001
+                fs = [f for f in bm.faces if f.calc_center_median().x > S.X(0.12) and f.calc_center_median().z > S.Z_WAIST and f.calc_area() > 0.02]
+                geom = list({v for f in fs for v in f.verts}) + list({e for f in fs for e in f.edges}) + fs
+                bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-4, plane_co=(0, y, 0), plane_no=(0, 1, 0))
+            bm.to_mesh(o.data); bm.free()
         for v in o.data.vertices:
-            w = mw @ v.co
-            if w.x <= x0:
-                continue
-            if w.z >= S.CAP_LIP + S.CAP_LIP_H:
-                lean = 0.0                                   # the cap: windows and dome, standing forward
-            elif w.z > S.CAP_LIP:
-                lean = S.CAP_TUCK / S.RAKE * (S.CAP_LIP + S.CAP_LIP_H - w.z) / S.CAP_LIP_H   # the lip's underside
-            elif w.z >= S.CAP_FROM:
-                lean = S.CAP_TUCK / S.RAKE                   # the destination panel, tucked in under the cap
-            elif w.z > S.RAKE_TOP:
-                f = (w.z - S.RAKE_TOP) / (S.CAP_FROM - S.RAKE_TOP)
-                lean = 1.0 + f * (S.CAP_TUCK / S.RAKE - 1.0)
-            else:
-                lean = max(0.0, min(1.0, (w.z - S.RAKE_FROM) / (S.RAKE_TOP - S.RAKE_FROM)))
-            k = min(1.0, (w.x - x0) / S.RAKE_FADE) * lean
-            w.x -= S.RAKE * k
-            v.co = inv @ w
+            v.co = inv @ Vector(S.shape(*(mw @ v.co)))
         o.data.update()
+
+
+def lift_tail(o):
+    for v in o.data.vertices:
+        v.co.z = S.shape(v.co.x, 0.0, v.co.z)[2] if v.co.x < 0 else v.co.z
+    o.data.update()
 
 
 def finish_surfaces(objs, body_bevel=True):
@@ -1036,9 +1062,6 @@ def finish_surfaces(objs, body_bevel=True):
         bpy.context.view_layer.objects.active = o
         bpy.ops.object.select_all(action='DESELECT')
         o.select_set(True)
-        if body_bevel and o.name.startswith('Victory body'):
-            b = o.modifiers.new('Edge bevel', 'BEVEL')
-            b.width = 0.008; b.segments = 2; b.limit_method = 'ANGLE'; b.angle_limit = math.radians(35); b.harden_normals = True
         bpy.ops.object.shade_smooth_by_angle(angle=math.radians(35), keep_sharp_edges=True)
         if o.name.startswith('Victory body'):   # the glass flat: smooth normals across a big pane shade it in an X
             for poly in o.data.polygons:
@@ -1110,15 +1133,8 @@ def report(objs):
     return {'triangles': tris, 'vertices': verts}
 
 
-def main():
-    reset_scene()
-    M = materials()
-    add_ground(M)
-    add_lights()
-    stats = {}
-    hero = camera('Cam hero', (S.FRONT_X + 7.5, 9.0, 3.4), (0.4, 0, 1.9), lens=38)
-    rear34 = camera('Cam rear', (S.REAR_X - 7.0, -8.0, 3.2), (-0.4, 0, 1.9), lens=38)
-
+def steps(M, hero):
+    """the steps before the finished bus: the drawing, the blockout, the cuts, the smoothing, each rendered"""
     # 1 blueprint
     refs = collection('1 Blueprint'); add_blueprints(refs)
     # 2 blockout
@@ -1135,12 +1151,26 @@ def main():
         for mod in list(o.modifiers):
             o.modifiers.remove(mod)
     det_c = [join(det_c, 'Details (clay)', cc)]
-    rake_front([body_c] + det_c)
+    shape_ends([body_c] + det_c)
+    det_c.append(join(bumpers(M, cc, 'cuts'), 'Bumpers (clay)', cc)); lift_tail(det_c[-1])
     render(hero, os.path.join(OUT, 'step3_loopcuts_flat.png'))
     # 4 the same with bevels and smooth normals, still clay
     finish_surfaces([body_c] + det_c + [wheel_c])
     render(hero, os.path.join(OUT, 'step4_bevel_smooth.png'))
     hide([body_c, *wheels_c, *det_c], True)
+
+
+def main():
+    reset_scene()
+    M = materials()
+    add_ground(M)
+    add_lights()
+    stats = {}
+    hero = camera('Cam hero', (S.FRONT_X + 7.5, 9.0, 3.4), (0.4, 0, 1.9), lens=38)
+    rear34 = camera('Cam rear', (S.REAR_X - 7.0, -8.0, 3.2), (-0.4, 0, 1.9), lens=38)
+
+    if not SHAPE_ONLY:
+        steps(M, hero)
 
     # 5 final: materials, UVs
     fc = collection('5 Victory')
@@ -1148,14 +1178,20 @@ def main():
     wheel = make_wheel(M, fc, 'final'); wheels = place_wheels(wheel, fc)
     det = [join(details(M, fc, 'final') + trims(M, fc, 'final') + front_and_back(M, fc, 'final') + front_detail(M, fc, 'final'), 'Victory details', fc),
            join(interior(M, fc), 'Victory interior', fc)]
-    rake_front([body] + det)
+    shape_ends([body] + det)
+    det.append(join(bumpers(M, fc, 'final'), 'Victory bumpers', fc)); lift_tail(det[-1])
     finish_surfaces([body] + det + [wheel])
-    unwrap([body] + det + [wheel])
+    if not SHAPE_ONLY:
+        unwrap([body] + det + [wheel])
     signs = blinds(fc)
-    rake_front([signs])
+    shape_ends([signs])
     det.append(signs)   # after the unwrap: the blinds keep their own UVs
     stats['final'] = report([body] + det + wheels)
 
+    if SHAPE_ONLY:
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'victory.blend'))
+        print('STATS', json.dumps(stats), flush=True)
+        return
     render(hero, os.path.join(OUT, 'step5_final_front34.png'))
     render(rear34, os.path.join(OUT, 'final_rear34.png'))
     close = [('detail_front.png', (S.FRONT_X + 3.2, 2.2, 1.6), (S.FRONT_X, 0.1, 1.5), 45),

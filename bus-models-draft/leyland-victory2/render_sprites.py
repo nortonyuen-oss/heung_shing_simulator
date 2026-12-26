@@ -1,4 +1,4 @@
-"""render_sprites.py [--livery kmb] [--samples N] [--out DIR] : the Victory II model -> the game's four 256 px traffic views.
+"""render_sprites.py [--livery kmb|cmb|cmb_lv18|nlb] [--samples N] [--out DIR] : the Victory II model -> the game's four 256 px traffic views.
 
 Opens out/<livery>/victory.blend and renders the finished bus (collection '5 Victory'): the same script as the DMS's
 (../dms-fleetline/render_sprites.py, where the camera, the scale and the placing are explained), the same light.
@@ -20,7 +20,7 @@ def arg(name, default):
 SAMPLES = arg('--samples', 64)
 OUT = arg('--out', os.path.join(HERE, '..', '..', 'Models', 'traffic', 'bus'))
 LIVERY = arg('--livery', 'kmb')
-BASE = {'kmb': 'kmbVictory2'}[LIVERY]
+BASE = {'kmb': 'kmbVictory2', 'cmb': 'cmbVictory2A', 'cmb_lv18': 'cmbVictory2B', 'nlb': 'nlbVictory2'}[LIVERY]
 INFO = os.path.join(HERE, 'out', LIVERY, 'sprites')
 
 CANVAS, SS = 256, 4                         # the sprite, and the supersampling
@@ -52,8 +52,12 @@ for mat in bpy.data.materials:
                 node.inputs['Alpha'].default_value = max(node.inputs['Alpha'].default_value, 0.8)
 
 # the paints: no gloss (it greyed the roof), and the cream lifted, as the light here is softer than the model's renders
-SPRITE_PAINT = {'kmb': {'Paint body': tuple(float(v) for v in arg('--cream', '1.0,0.80,0.50').split(','))}}[LIVERY]
-for name in ('Paint body', 'Paint roof', 'Paint skirt', 'Bumper', 'Rim'):
+CREAM, BLUE, PALE = (0.87, 0.73, 0.46), (0.008, 0.17, 0.58), (0.06, 0.25, 0.60)       # CMB's, set beside the DMS's sprites
+SPRITE_PAINT = {'kmb': {'Paint body': (1.0, 0.80, 0.50)},
+                'cmb': {'Paint body': BLUE, 'Paint roof': CREAM, 'Door frame': BLUE, 'Rim': BLUE},
+                'cmb_lv18': {'Paint body': PALE, 'Paint roof': CREAM, 'Bumper': PALE, 'Door frame': (0.02, 0.17, 0.54), 'Rim': (0.015, 0.16, 0.55)},
+                'nlb': {}}[LIVERY]
+for name in ('Paint body', 'Paint roof', 'Paint skirt', 'Bumper', 'Rim') + (('Door frame',) if 'Door frame' in SPRITE_PAINT else ()):
     for node in bpy.data.materials[name].node_tree.nodes:
         if node.type == 'BSDF_PRINCIPLED':
             if name in SPRITE_PAINT:

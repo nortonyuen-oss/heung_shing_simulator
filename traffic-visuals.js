@@ -188,17 +188,18 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
     se: { headL: [16.94, 1.99], headR: [8.95, 5.99], tailL: [-10.09, -12.45, 0], tailR: [-17.3, -8.84], deckUpL: [10.14, -8.99, 0], deckUpR: [-10.9, -19.51, 0], deckLoL: [10.14, -1.68, 0], deckLoR: [-10.9, -12.2, 0] },
     sw: { headL: [-9.14, 5.99], headR: [-17.12, 1.99], tailL: [17.12, -8.84], tailR: [9.9, -12.45, 0], deckUpL: [-10.33, -8.99, 0], deckUpR: [10.71, -19.51, 0], deckLoL: [-10.33, -1.68, 0], deckLoR: [10.71, -12.2, 0] },
   },
+  // 中巴勝利二型: the same, out/cmb (LV127) and out/cmb_lv18
   bus_cmb_classic_a: {
-    ne: { headL: [11.71, -11.51, 0], headR: [18.77, -8.05], tailL: [-18.03, 1.68], tailR: [-11.98, 4.65], deckUpL: [15.37, -16.96, 0], deckUpR: [-7.23, -6.37, 0], deckLoL: [15.37, -11.07, 0], deckLoR: [-7.23, -0.49, 0] },
-    nw: { headL: [-18.99, -8.7], headR: [-12.47, -12.02, 0], tailL: [12.33, 4.68], tailR: [17.92, 1.83], deckUpL: [-15.5, -17.43, 0], deckUpR: [7.6, -6.35, 0], deckLoL: [-15.5, -11.61, 0], deckLoR: [7.6, -0.52, 0] },
-    se: { headL: [17.65, 2.85], headR: [11.08, 5.37], tailL: [-11.36, -13.46, 0], tailR: [-19.03, -10.52], deckUpL: [-15.74, -18.67, 0], deckUpR: [6.32, -6.84, 0], deckLoL: [-15.74, -12.69, 0], deckLoR: [6.32, -0.86, 0] },
-    sw: { headL: [-11.03, 5.24], headR: [-17.8, 3.11], tailL: [18.85, -10.3], tailR: [10.96, -12.78, 0], deckUpL: [15.59, -18.78, 0], deckUpR: [-6.27, -7.29, 0], deckLoL: [15.59, -12.65, 0], deckLoR: [-6.27, -1.15, 0] },
+    ne: { headL: [8.95, -10.95, 0], headR: [16.94, -6.96], tailL: [-17.3, 1.25], tailR: [-10.09, 4.86], deckUpL: [10.14, -19.13, 0], deckUpR: [-10.9, -8.61, 0], deckLoL: [10.14, -11.83, 0], deckLoR: [-10.9, -1.31, 0] },
+    nw: { headL: [-17.12, -6.96], headR: [-9.14, -10.95, 0], tailL: [9.9, 4.86], tailR: [17.12, 1.25], deckUpL: [-10.33, -19.13, 0], deckUpR: [10.71, -8.61, 0], deckLoL: [-10.33, -11.83, 0], deckLoR: [10.71, -1.31, 0] },
+    se: { headL: [16.94, 1.99], headR: [8.95, 5.99], tailL: [-10.09, -12.45, 0], tailR: [-17.3, -8.84], deckUpL: [10.14, -8.99, 0], deckUpR: [-10.9, -19.51, 0], deckLoL: [10.14, -1.68, 0], deckLoR: [-10.9, -12.2, 0] },
+    sw: { headL: [-9.14, 5.99], headR: [-17.12, 1.99], tailL: [17.12, -8.84], tailR: [9.9, -12.45, 0], deckUpL: [-10.33, -8.99, 0], deckUpR: [10.71, -19.51, 0], deckLoL: [-10.33, -1.68, 0], deckLoR: [10.71, -12.2, 0] },
   },
   bus_cmb_classic_b: {
-    ne: { headL: [11.9, -11.76, 0], headR: [18.89, -8.32], tailL: [-17.93, 1.73], tailR: [-11.94, 4.69], deckUpL: [15.48, -17.75, 0], deckUpR: [-7.19, -6.91, 0], deckLoL: [15.48, -11.56, 0], deckLoR: [-7.19, -0.71, 0] },
-    nw: { headL: [-19.09, -8.63], headR: [-12.25, -12.09, 0], tailL: [11.9, 4.86], tailR: [17.76, 1.88], deckUpL: [-15.65, -18.0, 0], deckUpR: [7.16, -6.79, 0], deckLoL: [-15.65, -11.8, 0], deckLoR: [7.16, -0.59, 0] },
-    se: { headL: [17.65, 2.72], headR: [11.23, 5.46], tailL: [-11.58, -12.77, 0], tailR: [-19.07, -9.56], deckUpL: [-15.74, -18.0, 0], deckUpR: [6.47, -6.81, 0], deckLoL: [-15.74, -11.91, 0], deckLoR: [6.47, -0.72, 0] },
-    sw: { headL: [-11.9, 5.61], headR: [-18.11, 3.14], tailL: [18.66, -9.69], tailR: [11.41, -12.58, 0], deckUpL: [15.29, -18.31, 0], deckUpR: [-7.15, -6.95, 0], deckLoL: [15.29, -12.1, 0], deckLoR: [-7.15, -0.75, 0] },
+    ne: { headL: [8.95, -10.95, 0], headR: [16.94, -6.96], tailL: [-17.3, 1.25], tailR: [-10.09, 4.86], deckUpL: [10.14, -19.13, 0], deckUpR: [-10.9, -8.61, 0], deckLoL: [10.14, -11.83, 0], deckLoR: [-10.9, -1.31, 0] },
+    nw: { headL: [-17.12, -6.96], headR: [-9.14, -10.95, 0], tailL: [9.9, 4.86], tailR: [17.12, 1.25], deckUpL: [-10.33, -19.13, 0], deckUpR: [10.71, -8.61, 0], deckLoL: [-10.33, -11.83, 0], deckLoR: [10.71, -1.31, 0] },
+    se: { headL: [16.94, 1.99], headR: [8.95, 5.99], tailL: [-10.09, -12.45, 0], tailR: [-17.3, -8.84], deckUpL: [10.14, -8.99, 0], deckUpR: [-10.9, -19.51, 0], deckLoL: [10.14, -1.68, 0], deckLoR: [-10.9, -12.2, 0] },
+    sw: { headL: [-9.14, 5.99], headR: [-17.12, 1.99], tailL: [17.12, -8.84], tailR: [9.9, -12.45, 0], deckUpL: [-10.33, -8.99, 0], deckUpR: [10.71, -19.51, 0], deckLoL: [-10.33, -1.68, 0], deckLoR: [10.71, -12.2, 0] },
   },
   // 倫敦寶: projected from the 3D model by render_sprites.py, not calibrator-trimmed
   bus_cmb_dms: {
@@ -782,12 +783,14 @@ const TRAFFIC_MODEL_REGISTRY = Object.freeze([
     scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.18, lengthTiles: 0.6, originY: 0.82,
   }),
   createTrafficModel({
-    id: 'bus_cmb_classic_a', category: 'bus', folder: 'bus', baseName: 'cmbClassicA',
-    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.2, lengthTiles: 0.63, originY: 0.82,
+    // 中巴 Leyland Victory II (勝利二型): the same model, --livery cmb (LV127)
+    id: 'bus_cmb_classic_a', category: 'bus', folder: 'bus', baseName: 'cmbVictory2A',
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.18, lengthTiles: 0.6, originY: 0.82,
   }),
   createTrafficModel({
-    id: 'bus_cmb_classic_b', category: 'bus', folder: 'bus', baseName: 'cmbClassicB',
-    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.2, lengthTiles: 0.63, originY: 0.82,
+    // 中巴 Leyland Victory II (勝利二型): the same model, --livery cmb_lv18 (LV18, the hot line advert)
+    id: 'bus_cmb_classic_b', category: 'bus', folder: 'bus', baseName: 'cmbVictory2B',
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.18, lengthTiles: 0.6, originY: 0.82,
   }),
   // 倫敦寶 (2026-12-25): the ex-London Daimler Fleetline in China Motor Bus colours, rendered from the 3D
   // model in bus-models-draft/dms-fleetline (render_sprites.py) - 9.4 m long, its lamps projected

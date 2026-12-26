@@ -216,10 +216,25 @@ LIVERIES = {
     # 九巴: cream (米白); red down to a line at the upper windows' heads, a red skirt, red bumpers and wheels
     'kmb': dict(body=(0.76, 0.595, 0.33), roof=(0.33, 0.003, 0.006), skirt=(0.33, 0.003, 0.006), bumper=(0.33, 0.003, 0.006), rim=(0.30, 0.004, 0.007),
                 z_roof=3.925, z_skirt=0.565),
-# 中巴 (LV127): blue up to a black line over the windscreen, cream above it to the roof, a second black line under the
+    # 中巴 (LV127): blue up to a black line over the windscreen, cream above it to the roof, a second black line under the
     # upper windows; black bumpers, blue wheels and doors, light blue seats, red blinds in two boxes
     'cmb': dict(body=(0.014, 0.145, 0.42), roof=(0.74, 0.605, 0.36), rim=(0.02, 0.17, 0.47), door=(0.014, 0.145, 0.42), seat=(0.22, 0.42, 0.47),
                 z_roof=2.55, lines=(2.55, 3.19), blind=(168, 16, 28)),
+    # 中巴 (LV18): a paler blue, blue bumpers, black blinds, the company's own hot line advert between the decks
+    'cmb_lv18': dict(body=(0.055, 0.205, 0.46), roof=(0.74, 0.605, 0.36), bumper=(0.055, 0.205, 0.46), rim=(0.018, 0.135, 0.42), door=(0.030, 0.135, 0.40),
+                     seat=(0.22, 0.42, 0.47), z_roof=2.55, lines=(2.55, 3.19), blind=(12, 12, 12)),
+    # 大嶼山巴士 (LD7): red below, yellow above, the line stepping up over the doors and again round the front (NLB_LINE)
+    'nlb': dict(body=(0.27, 0.008, 0.004), roof=(0.80, 0.455, 0.012), rim=(0.055, 0.055, 0.06), door=(0.27, 0.008, 0.004), mirror=(0.30, 0.010, 0.006),
+                side_lamp=(0.50, 0.05, 0.01), seat=(0.04, 0.24, 0.14), blind=(12, 12, 12)),
+}
+# NLB's line between red and yellow: z along the sides, over the doors (d ranges, by side) and round the front (up to d)
+NLB_LINE = dict(side=2.225, door=2.315, front=2.50, front_d=0.33, near=[(0.33, 1.10), (2.83, 3.98)], off=[(0.33, 1.54)])
+# the bus each livery is: its blinds, fleet number and plate
+BUSES = {
+    'kmb': dict(en='SHEUNG SHUI', zh='上水', number='70X', fleet='G274', plate='CK 5601'),
+    'cmb': dict(en='WEST POINT', zh='石塘咀', number='105', fleet='LV127', plate='CP 5123'),
+    'cmb_lv18': dict(en='CENTRAL', zh='中環', number='3', fleet='LV18', plate='CD 4070'),      # the place and the plate are too small to read in the photograph
+    'nlb': dict(en='Silvermine Bay Pier', zh='梅窩碼頭', number='7', fleet='LD7', plate='CT 5251'),
 }
 # CMB's two boxes over the windscreen (y0, y1, z0, z1): the place, the number
 CMB_BOXES = [(-0.45, 0.17, 2.60, 2.88), (0.29, 0.75, 2.60, 2.88)]

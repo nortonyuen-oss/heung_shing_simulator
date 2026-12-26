@@ -107,6 +107,62 @@ def crest(n=256):
     return im.resize((n, n), Image.LANCZOS)
 
 
+def fitted(words, font, width, height, ink, lean=0.0):
+    """one line of words filling width x height"""
+    f = ImageFont.truetype(font, 300)
+    m = Image.new('L', (int(f.getlength(words)) + 260, 460)); ImageDraw.Draw(m).text((120, 230), words, font=f, fill=255, anchor='lm')
+    if lean:
+        m = m.transform(m.size, Image.AFFINE, (1, lean, -lean * 330, 0, 1, 0), Image.BICUBIC)
+    return tinted(m.crop(m.getbbox()).resize((width, height), Image.LANCZOS), ink)
+
+
+def hot_line(red, black, k=400):
+    """CMB's hot line advert between the decks of LV18, 7.70 x 0.56 m, k pixels a metre; places in metres, off the photograph"""
+    im = Image.new('RGBA', (int(7.70 * k), int(0.56 * k)))
+    def put(piece, x, y):
+        im.alpha_composite(piece, (int(x * k), int(y * k)))
+    px = lambda v: int(v * k)
+    for words, x0, x1 in (('中華汽車有限公司', 0.06, 2.60), ('熱線電話服務', 3.05, 5.12)):       # set wide apart, as painted
+        w = 0.215
+        for i, ch in enumerate(words):
+            put(fitted(ch, CHINESE, px(w), px(0.215), red), x0 + (x1 - x0 - w) * i / (len(words) - 1), 0.03)
+    for y in (0.125, 0.40):
+        put(Image.new('RGBA', (px(0.27), px(0.032)), tuple(red) + (255,)), 2.70, y)
+    x = 0.02       # China Motor Bus Co., Ltd.: capitals bigger, leaning
+    big, small = ImageFont.truetype(LATIN, 300), ImageFont.truetype(LATIN, 200)
+    m = Image.new('L', (3400, 400)); d = ImageDraw.Draw(m); at = 60
+    for cap, rest in (('C', 'hina'), ('M', 'otor'), ('B', 'us'), ('C', 'o.,'), ('L', 'td.')):
+        for ch, f in ((cap, big), *((c, small) for c in rest)):
+            d.text((at, 300), ch, font=f, fill=255, anchor='ls'); at += d.textlength(ch, font=f) - 5
+        at += 34
+    m = m.transform(m.size, Image.AFFINE, (1, 0.2, -60, 0, 1, 0), Image.BICUBIC)
+    put(tinted(m.crop(m.getbbox()).resize((px(2.60), px(0.225)), Image.LANCZOS), red), x, 0.305)
+    put(fitted('HOT LINE SERVICE', LATIN, px(2.08), px(0.185), red, 0.1), 3.05, 0.31)
+    phone = Image.new('L', (400, 320)); d = ImageDraw.Draw(phone)      # a telephone: the handset over the dial
+    d.rounded_rectangle((10, 30, 390, 95), 32, fill=255); d.rounded_rectangle((10, 40, 95, 140), 20, fill=255); d.rounded_rectangle((305, 40, 390, 140), 20, fill=255)
+    d.polygon([(130, 120), (270, 120), (365, 310), (35, 310)], fill=255); d.ellipse((145, 160, 255, 270), fill=0)
+    put(tinted(phone.resize((px(0.36), px(0.29)), Image.LANCZOS), black), 5.20, 0.14)
+    put(Image.new('RGBA', (px(0.20), px(0.032)), tuple(black) + (255,)), 5.62, 0.27)
+    put(fitted('5658556', LATIN, px(1.78), px(0.32), black), 5.88, 0.12)
+    return im
+
+
+def lantao_crest(n=256):
+    """Lantao Bus's round crest: a white ring edged in navy, the island on pale blue"""
+    k = n * 4; c = k / 2
+    im = Image.new('RGBA', (k, k)); d = ImageDraw.Draw(im)
+    disc = lambda r, fill: d.ellipse((c - r * c, c - r * c, c + r * c, c + r * c), fill=fill)
+    navy, white = (32, 34, 86, 255), (238, 242, 244, 255)
+    disc(0.99, navy); disc(0.92, white); disc(0.68, navy); disc(0.62, (176, 218, 232, 255))
+    import math
+    for i in range(16):      # the lettering round it, too small to read in the photographs: ticks
+        a = math.radians(22.5 * i + 8); u, v = math.sin(a), -math.cos(a)
+        d.line([(c + 0.73 * c * u, c + 0.73 * c * v), (c + 0.87 * c * u, c + 0.87 * c * v)], fill=navy, width=int(k * 0.022))
+    isle = ((-0.42, 0.20), (-0.30, 0.02), (-0.14, -0.02), (0.02, -0.20), (0.22, -0.34), (0.36, -0.36), (0.30, -0.18), (0.40, -0.06), (0.24, 0.06), (0.16, 0.20), (0.00, 0.18), (-0.08, 0.32), (-0.26, 0.26), (-0.34, 0.34))
+    d.polygon([(c + x * c, c + y * c) for x, y in isle], fill=(34, 128, 158, 255))
+    return im.resize((n, n), Image.LANCZOS)
+
+
 if __name__ == '__main__':
     import sys
-    a = {'kmb': lambda: kmb_mark((178, 20, 28)), 'cmb': lambda: china_motor_bus((240, 240, 236)), 'crest': crest}[sys.argv[2]](); b = Image.new('RGBA', a.size, (90, 130, 190, 255)); b.alpha_composite(a); b.save(sys.argv[1])
+    a = {'kmb': lambda: kmb_mark((178, 20, 28)), 'cmb': lambda: china_motor_bus((240, 240, 236)), 'crest': crest, 'nlb': lantao_crest, 'hot': lambda: hot_line((158, 14, 20), (18, 18, 20))}[sys.argv[2]](); b = Image.new('RGBA', a.size, (90, 130, 190, 255)); b.alpha_composite(a); b.save(sys.argv[1])

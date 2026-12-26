@@ -32,6 +32,7 @@ QUICK = '--quick' in ARGS
 SHAPE_ONLY = '--shape' in ARGS      # the finished bus alone, saved and not rendered: for overlaying on the drawing
 LIVERY = ARGS[ARGS.index('--livery') + 1] if '--livery' in ARGS else 'grey'
 LV = S.LIVERIES[LIVERY]
+CMB = LIVERY.startswith('cmb')
 os.makedirs(OUT, exist_ok=True)
 
 
@@ -100,7 +101,8 @@ def materials():
         'tail': material('Tail lamp', (0.5, 0.02, 0.02), rough=0.2, emit=(1.0, 0.05, 0.03), emit_strength=0.8),
         'dest': material('Destination', (0.008, 0.008, 0.008), rough=0.25),
         'grille': material('Engine grille', (0.04, 0.04, 0.045), rough=0.6),
-        'mirror': material('Mirror', (0.03, 0.03, 0.03), rough=0.3),
+        'mirror': material('Mirror', LV.get('mirror', (0.03, 0.03, 0.03)), rough=0.3),
+        'side_lamp': material('Side lamp', LV.get('side_lamp', (0.9, 0.45, 0.05)), rough=0.2),
         'alu': material('Aluminium', (0.80, 0.81, 0.83), rough=0.22, metal=1.0),
         'line': material('Black line', (0.012, 0.012, 0.014), rough=0.5),
         'seam': material('Panel joint', (0.01, 0.01, 0.012), rough=0.7) if LIVERY == 'grey' else material('Panel joint', (0.05, 0.03, 0.02), rough=0.7, alpha=0.32),     # painted over: a shade, no black line
@@ -532,9 +534,9 @@ def details(M, coll, stage):
     for d, z in S.FILLERS:
         P.append(rod('Filler', 0.065, (S.X(d), S.WIDTH / 2 - 0.01, z), (S.X(d), S.WIDTH / 2 + 0.008, z), use('chassis'), coll, 24))
     for side in (1, -1):
-        P.append(box_part('Side lamp', (0.10, 0.03, 0.10), (S.X(0.53), side * (S.side_half_width(2.46) + 0.008), 2.46), use('amber'), coll, 0.015))
+        P.append(box_part('Side lamp', (0.10, 0.03, 0.10), (S.X(0.53), side * (S.side_half_width(2.46) + 0.008), 2.46), use('side_lamp' if 'side_lamp' in LV else 'amber'), coll, 0.015))
         for d in (1.29, 4.25, 8.76):
-            P.append(rod('Side marker', 0.022, (S.X(d), side * (S.side_half_width(2.37) - 0.01), 2.37), (S.X(d), side * (S.side_half_width(2.37) + 0.012), 2.37), use('amber'), coll, 12))
+            P.append(rod('Side marker', 0.022, (S.X(d), side * (S.side_half_width(2.37) - 0.01), 2.37), (S.X(d), side * (S.side_half_width(2.37) + 0.012), 2.37), use('line' if 'side_lamp' in LV else 'amber'), coll, 12))
     return P
 
 
@@ -825,13 +827,11 @@ FRONT = dict(
     dest_blind=(-0.55, 0.20, 2.61, 2.87), dest_number=(0.25, 0.55, 2.61, 2.87),
 )
 FRONT['boxes'] = [FRONT['dest_box']]
-ROUTE = dict(en='SHEUNG SHUI', zh='上水', number='70X')
-FLEET, PLATE = 'G274', 'CK 5601'        # off the models photographed
-if LIVERY == 'cmb':
+ROUTE = S.BUSES.get(LIVERY, S.BUSES['kmb'])
+FLEET, PLATE = ROUTE['fleet'], ROUTE['plate']        # off the buses and models photographed
+if CMB:
     FRONT['boxes'] = S.CMB_BOXES
     FRONT['dest_blind'], FRONT['dest_number'] = ((y0 + 0.03, y1 - 0.03, z0 + 0.03, z1 - 0.03) for y0, y1, z0, z1 in S.CMB_BOXES)
-    ROUTE = dict(en='WEST POINT', zh='石塘咀', number='105')
-    FLEET, PLATE = 'LV127', 'CP 5123'
 
 
 def rr_points(y0, y1, z0, z1, r, seg=6, step=0.09):
@@ -933,15 +933,16 @@ def blind_images():
     w, h = 860, int(860 * (z1 - z0) / (y1 - y0))
     im = Image.new('RGB', (w, h), LV.get('blind', (12, 12, 12))); d = ImageDraw.Draw(im)
     zh_font = zh_font.font_variant(size=120); en_font = en_font.font_variant(size=92)
-    rows = ((ROUTE['zh'], zh_font, h * 0.33), (ROUTE['en'], en_font, h * 0.76)) if LIVERY != 'cmb' else ((ROUTE['en'], en_font, h * 0.27), (ROUTE['zh'], zh_font, h * 0.67))
+    rows = ((ROUTE['zh'], zh_font, h * 0.33), (ROUTE['en'], en_font, h * 0.76)) if LIVERY == 'grey' or LIVERY == 'kmb' else ((ROUTE['en'], en_font, h * 0.27), (ROUTE['zh'], zh_font, h * 0.67))
     for text, font, cy in rows:
+        font = font.font_variant(size=int(font.size * min(1.0, 0.92 * w / d.textlength(text, font=font))))
         bw = d.textlength(text, font=font)
         d.text(((w - bw) / 2, cy), text, font=font, fill=(240, 240, 232), anchor='lm')
     blind = os.path.join(tex, 'blind_destination.png'); im.save(blind)
     y0, y1, z0, z1 = FRONT['dest_number']
     w, h = 330, int(330 * (z1 - z0) / (y1 - y0))
     im = Image.new('RGB', (w, h), LV.get('blind', (12, 12, 12))); d = ImageDraw.Draw(im)
-    num_font = num_font.font_variant(size=int(300 * min(1.0, (0.9 if LIVERY != 'cmb' else 0.78) * w / d.textlength(ROUTE['number'], font=num_font))))
+    num_font = num_font.font_variant(size=int(300 * min(1.0 if not CMB else 0.86 * h / 219, (0.78 if CMB else 0.9) * w / d.textlength(ROUTE['number'], font=num_font))))      # (219: a 300 figure's height)
     bw = d.textlength(ROUTE['number'], font=num_font)
     d.text(((w - bw) / 2, h / 2), ROUTE['number'], font=num_font, fill=(240, 240, 232), anchor='lm')
     number = os.path.join(tex, 'blind_number.png'); im.save(number)
@@ -967,7 +968,7 @@ def blinds(coll):
     fx = S.FRONT_X
     bm = bmesh.new(); uv = bm.loops.layers.uv.new()
     for k, (y0, y1, z0, z1) in enumerate((FRONT['dest_blind'], FRONT['dest_number'])):
-        vs = [bm.verts.new((fx - (0.052 if LIVERY != 'cmb' else 0.014), y, z)) for y, z in ((y0, z0), (y1, z0), (y1, z1), (y0, z1))]
+        vs = [bm.verts.new((fx - (0.014 if CMB else 0.052), y, z)) for y, z in ((y0, z0), (y1, z0), (y1, z1), (y0, z1))]
         f = bm.faces.new(vs); f.material_index = k
         for loop in f.loops:
             loop[uv].uv = ((loop.vert.co.y - y0) / (y1 - y0), (loop.vert.co.z - z0) / (z1 - z0))
@@ -1043,8 +1044,8 @@ def front_detail(M, coll, stage):
         # the mirrors on short arms from the windscreen's top corners
         zt = 2.24 if sgn < 0 else 2.12
         a = (fx - 0.03, sgn * (S.WIDTH / 2 - 0.02), zt); b = (fx + 0.06, sgn * (S.WIDTH / 2 + 0.11), zt)
-        P.append(rod('Mirror arm', 0.012, a, b, use('chassis'), coll))
-        P.append(part('Mirror head', (0.05, 0.15, 0.27), (fx + 0.06, sgn * (S.WIDTH / 2 + 0.12), zt - 0.14), use('chassis'), coll, 0.035))
+        P.append(rod('Mirror arm', 0.012, a, b, use('mirror' if 'mirror' in LV else 'chassis'), coll))
+        P.append(part('Mirror head', (0.05, 0.15, 0.27), (fx + 0.06, sgn * (S.WIDTH / 2 + 0.12), zt - 0.14), use('mirror' if 'mirror' in LV else 'chassis'), coll, 0.035))
         P.append(part('Mirror glass', (0.006, 0.12, 0.24), (fx + 0.033, sgn * (S.WIDTH / 2 + 0.12), zt - 0.14), use('mirror_glass'), coll, 0.02))
     # the cab: the binnacle and its dials, the ticket machine, the sun visor
     P.append(part('Binnacle', (0.14, 0.50, 0.18), (fx - 0.42, -0.68, 1.50), use('chassis'), coll, 0.03))
@@ -1090,6 +1091,22 @@ def paint_bands(body):
         for f in bm.faces:
             if f.material_index == mi['paint'] and (f.calc_center_median().z - z) * sign > 0:
                 f.material_index = mi[mat]
+    if LIVERY == 'nlb':
+        L = S.NLB_LINE
+        def cut(co, no):
+            fs = [f for f in bm.faces if f.material_index == mi['paint'] and 2.15 < max(v.co.z for v in f.verts) and min(v.co.z for v in f.verts) < 2.56]
+            geom = list({v for f in fs for v in f.verts}) + list({e for f in fs for e in f.edges}) + fs
+            bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-5, plane_co=co, plane_no=no)
+        for z in (L['side'], L['door'], L['front']):
+            cut((0, 0, z), (0, 0, 1))
+        for d in sorted({d for r in L['near'] + L['off'] for d in r}):
+            cut((S.X(d), 0, 0), (1, 0, 0))
+        for f in bm.faces:
+            if f.material_index == mi['paint']:
+                c = f.calc_center_median(); d = S.LENGTH / 2 - c.x
+                line = L['front'] if d < L['front_d'] else L['door'] if any(a < d < b for a, b in L['near' if c.y > 0 else 'off']) else L['side']
+                if c.z > line:
+                    f.material_index = mi['paint_roof']
     bm.to_mesh(body.data); bm.free()
 
 
@@ -1147,6 +1164,20 @@ def lettering(coll):
         lay('entrance', K.text([('上', K.CHINESE, 0.62, 0.5, 0.36), ('ENTRANCE', K.NARROW, 0.17, 0.5, 0.86)], (260, 256), I['green']), 'near', (1.33, 1.59), (1.13, 1.386))
         lay('exit', K.text([('落', K.CHINESE, 0.62, 0.5, 0.36), ('EXIT', K.NARROW, 0.24, 0.5, 0.86)], (260, 256), I['red']), 'near', (4.02, 4.28), (1.13, 1.386))
         lay('emergency', K.text([('EMERGENCY EXIT 太平門', K.CHINESE, 0.8, 0.5, 0.5)], (900, 90), I['red']), 'off', (9.13, 8.63), (1.35, 1.40))
+    elif LIVERY == 'nlb':       # the nearside off LD9, the rest off LD7
+        fleet = K.text([(FLEET, K.LATIN, 0.95, 0.5, 0.5)], (300, 128), I['red'])
+        lay('fleet_near', fleet, 'near', (0.76, 1.04), (2.385, 2.505))
+        lay('fleet_off', fleet, 'off', (1.04, 0.76), (2.385, 2.505))
+        crest = K.lantao_crest()
+        lay('crest_near', crest, 'near', (5.45, 5.69), (1.08, 1.32))
+        lay('crest_off', crest, 'off', (3.84, 3.60), (1.05, 1.29))
+        lay('entrance', K.text([('上', K.CHINESE, 0.72, 0.5, 0.38), ('ENTRANCE', K.NARROW, 0.17, 0.5, 0.88)], (260, 256), I['white']), 'near', (1.36, 1.60), (1.17, 1.41))
+        plate = Image.new('RGBA', (400, 130), (*I['white'], 255)); plate.alpha_composite(K.text([('NO EXIT', K.LATIN, 0.46, 0.5, 0.32), ('請勿落車', K.CHINESE, 0.36, 0.5, 0.75)], (400, 130), I['red']))
+        lay('no_exit', plate, 'near', (1.35, 1.61), (1.07, 1.155))
+        lay('exit', K.text([('落', K.CHINESE, 0.62, 0.5, 0.36), ('EXIT', K.NARROW, 0.24, 0.5, 0.86)], (260, 256), I['white']), 'near', (4.04, 4.28), (1.13, 1.37))
+        plate = Image.new('RGBA', (620, 150), (*I['white'], 255)); plate.alpha_composite(K.text([(PLATE, K.LATIN, 0.8, 0.5, 0.5)], (620, 150), I['black']))
+        lay('plate_front', plate, 'front', (0.02, 0.52), (0.50, 0.62), 0.045)
+        lay('plate_rear', K.text([(PLATE, K.LATIN, 0.95, 0.5, 0.5)], (620, 128), I['black']), 'rear', (0.22, -0.22), (1.27, 1.36), 0.012)
     else:
         bus = K.china_motor_bus(I['white'])
         fleet = K.text([(FLEET, K.LATIN, 0.95, 0.5, 0.5)], (420, 128), I['white'])
@@ -1162,8 +1193,15 @@ def lettering(coll):
         lay('entrance', K.text([('上', K.CHINESE, 0.9, 0.5, 0.5)], (160, 160), I['white']), 'near', (1.36, 1.54), (1.05, 1.23))
         lay('exit', K.text([('落', K.CHINESE, 0.9, 0.5, 0.5)], (160, 160), I['white']), 'near', (2.66, 2.84), (1.05, 1.23))
         lay('grille_cmb', K.text([('C M B', K.LATIN, 0.95, 0.5, 0.5)], (400, 110), (225, 228, 230)), 'front', (0.48, 0.80), (1.235, 1.32), 0.0)
-        plate = Image.new('RGBA', (620, 150), (150, 18, 28, 255)); plate.alpha_composite(K.text([(PLATE, K.LATIN, 0.8, 0.5, 0.5)], (620, 150), I['white']))
-        lay('plate_front', plate, 'front', (0.02, 0.52), (0.42, 0.54), 0.045)
+        if LIVERY == 'cmb':
+            plate = Image.new('RGBA', (620, 150), (150, 18, 28, 255)); plate.alpha_composite(K.text([(PLATE, K.LATIN, 0.8, 0.5, 0.5)], (620, 150), I['white']))
+            lay('plate_front', plate, 'front', (0.02, 0.52), (0.42, 0.54), 0.045)
+        else:       # LV18: the plate over the grille; the hot line advert (seen on the nearside; the offside taken to be the same)
+            plate = Image.new('RGBA', (620, 150), (*I['white'], 255)); plate.alpha_composite(K.text([(PLATE, K.LATIN, 0.8, 0.5, 0.5)], (620, 150), I['black']))
+            lay('plate_front', plate, 'front', (0.42, 0.88), (1.37, 1.48))
+            advert = K.hot_line(I['red'], I['black'])
+            lay('hot_line_near', advert, 'near', (0.95, 8.65), (2.59, 3.15))
+            lay('hot_line_off', advert, 'off', (8.65, 0.95), (2.59, 3.15))
         lay('plate_rear', K.text([(PLATE, K.LATIN, 0.95, 0.5, 0.5)], (620, 128), I['black']), 'rear', (0.22, -0.22), (1.27, 1.36), 0.012)
     # the route in the side's and the back's number boxes
     route = K.text([(ROUTE['number'], K.LATIN, 0.95, 0.5, 0.5)], (420, 260), I['blind'])

@@ -2900,7 +2900,8 @@ function getTrafficVehicleDepth(vehicle, position) {
   const raised = typeof highBridgeVehicleDepth === 'function' ? highBridgeVehicleDepth(vehicle, position) : null;
   if (raised != null) return raised;
   const portalDepth = typeof getUnderseaTunnelVehicleDepth === 'function' ? getUnderseaTunnelVehicleDepth(vehicle) : null;
-  const depth = portalDepth ?? getWorldDepth('object', position.depthY + TILE_HEIGHT / 2);
+  // (the nudge: a vehicle in the nearer of two lanes kept over its neighbour - refreshTrafficVehicleDepths)
+  const depth = portalDepth ?? getWorldDepth('object', position.depthY + TILE_HEIGHT / 2) + (vehicle.__depthNudge || 0);
   // under a 地鐵 viaduct: below its deck, and its lamps too (they sort up to 0.14 after it)
   const deck = typeof metroDeckDepthOver === 'function' && typeof activeScene !== 'undefined'
     ? metroDeckDepthOver(activeScene, position.x, position.y) : null;
@@ -2946,8 +2947,64 @@ function setTrafficVehicleVisual(vehicle, position, time = 0, forceDepth = false
   if (!underSea) updateTrafficVehicleLights(vehicle, position, forceDepth || onPortal || deckEdge || raisedEdge);
 }
 
+// Two vehicles side by side in neighbouring lanes (passing each other, or overtaking) whose ends overlap
+// on screen: sorted by their centres, the one further down the road always drew on top, even from the
+// far lane, and the near one's end showed through it (Norton 2026-12-26: 車輪顯示圖層有問題). Boxes
+// side by side on a 2:1 ground overlap on screen only where their lengths overlap, and there the nearer
+// lane is in front, so that one is nudged just over the other. Plain road only: not on a bridge deck,
+// a tunnel portal or under a viaduct, which keep their own depths.
+const TRAFFIC_ISO_AXES = [[2 / Math.sqrt(5), 1 / Math.sqrt(5)], [2 / Math.sqrt(5), -1 / Math.sqrt(5)]];
+const trafficTileAxisPx = () => (typeof TILE_WIDTH === 'number' ? Math.hypot(TILE_WIDTH / 2, TILE_HEIGHT / 2) : Math.hypot(50, 25));   // one tile along a map axis
+
+function trafficVehicleLaneFrame(position) {
+  const len = Math.hypot(position.dx || 0, position.dy || 0);
+  if (!len) return null;
+  const d = [position.dx / len, position.dy / len];
+  const dots = TRAFFIC_ISO_AXES.map((a) => a[0] * d[0] + a[1] * d[1]);
+  const i = Math.abs(dots[0]) >= Math.abs(dots[1]) ? 0 : 1;
+  if (Math.abs(dots[i]) < 0.97) return null;                 // turning: left as it is
+  const other = TRAFFIC_ISO_AXES[1 - i];
+  return { axis: i, u: TRAFFIC_ISO_AXES[i], e: other[1] > 0 ? other : [-other[0], -other[1]] };
+}
+
+function nudgeSideBySideTrafficDepths(vehicles) {
+  const items = [];
+  const TILE_AXIS_PX = trafficTileAxisPx();
+  for (const vehicle of vehicles) {
+    vehicle.__depthNudge = 0;
+    const position = vehicle.lastPosition;
+    if (!position || !vehicle.sprite?.visible || vehicle.__onHighBridge || vehicle.__underDeck) continue;
+    if (typeof getUnderseaTunnelVehicleDepth === 'function' && getUnderseaTunnelVehicleDepth(vehicle) != null) continue;
+    const frame = trafficVehicleLaneFrame(position);
+    if (!frame) continue;
+    const half = ((vehicle.model?.lengthTiles ?? 0.3) * TILE_AXIS_PX) / 2;
+    items.push({ vehicle, position, frame, half, depth: position.depthY });
+  }
+  const reach = TILE_AXIS_PX * 1.6;
+  for (let i = 0; i < items.length; i++) {
+    const a = items[i];
+    for (let j = i + 1; j < items.length; j++) {
+      const b = items[j];
+      if (a.frame.axis !== b.frame.axis) continue;
+      const dx = b.position.x - a.position.x, dy = b.position.y - a.position.y;
+      if (Math.abs(dx) > reach || Math.abs(dy) > reach) continue;
+      // delta = along * u + across * e
+      const { u, e } = a.frame;
+      const det = u[0] * e[1] - u[1] * e[0];
+      const along = (dx * e[1] - dy * e[0]) / det;
+      const across = (u[0] * dy - u[1] * dx) / det;
+      if (Math.abs(across) < 6 || Math.abs(across) > TILE_AXIS_PX * 0.7) continue;   // one lane, or apart
+      if (Math.abs(along) >= a.half + b.half) continue;                                      // not side by side
+      const [near, far] = across > 0 ? [b, a] : [a, b];
+      const need = far.depth + far.vehicle.__depthNudge + 0.2 - near.depth;
+      if (need > near.vehicle.__depthNudge) near.vehicle.__depthNudge = need;
+    }
+  }
+}
+
 function refreshTrafficVehicleDepths(state, time) {
   if (!state || time < state.nextDepthRefreshTime) return;
+  nudgeSideBySideTrafficDepths(state.vehicles);
   state.vehicles.forEach((vehicle) => {
     const position = vehicle.lastPosition;
     if (!position) return;
@@ -3560,6 +3617,7 @@ const trafficVisualTestApi = {
   createTrafficVehicleLights,
   updateTrafficVehicleLights,
   refreshTrafficVehicleDepths,
+  nudgeSideBySideTrafficDepths,
   trafficModelTexturesAreReady,
   getPinnedTrafficModelIds,
   evictTrafficModelsForCapacity,

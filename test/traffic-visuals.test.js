@@ -55,6 +55,7 @@ const {
   getTrafficCameraRect,
   setTrafficVehicleVisual,
   refreshTrafficVehicleDepths,
+  nudgeSideBySideTrafficDepths,
   getPinnedTrafficModelIds,
   evictTrafficModelsForCapacity,
   getReadyTrafficModels,
@@ -984,6 +985,28 @@ test('moving vehicles batch depth sorts while continuing to update position', ()
   assert.equal(depthUpdates, 3);
   delete global.TILE_HEIGHT;
   delete global.getWorldDepth;
+});
+
+test('two buses passing in neighbouring lanes: the nearer lane draws on top where their ends overlap', () => {
+  const bus = TRAFFIC_MODEL_BY_ID.get('bus_citybus');
+  const sprite = () => ({ visible: true });
+  // along the (2, 1) axis: one heading down-right in the far lane, one up-left in the near lane,
+  // their ends overlapping; the far one's centre is lower on screen
+  const u = [2 / Math.sqrt(5), 1 / Math.sqrt(5)], e = [-2 / Math.sqrt(5), 1 / Math.sqrt(5)];
+  const at = (along, across, dir) => ({ x: along * u[0] + across * e[0], y: along * u[1] + across * e[1],
+    depthY: along * u[1] + across * e[1], dx: dir * 2, dy: dir });
+  const far = { model: bus, sprite: sprite(), lastPosition: at(30, 0, 1) };
+  const near = { model: bus, sprite: sprite(), lastPosition: at(0, 14, -1) };
+  assert.ok(far.lastPosition.depthY > near.lastPosition.depthY);
+  nudgeSideBySideTrafficDepths([far, near]);
+  assert.equal(far.__depthNudge, 0);
+  assert.ok(near.lastPosition.depthY + near.__depthNudge > far.lastPosition.depthY);
+  // one behind the other in the same lane, and side by side but a bus length apart: left alone
+  const ahead = { model: bus, sprite: sprite(), lastPosition: at(45, 0, 1) };
+  const behind = { model: bus, sprite: sprite(), lastPosition: at(0, 0, 1) };
+  const apart = { model: bus, sprite: sprite(), lastPosition: at(-60, 14, -1) };
+  nudgeSideBySideTrafficDepths([ahead, behind, apart]);
+  assert.deepEqual([ahead.__depthNudge, behind.__depthNudge, apart.__depthNudge], [0, 0, 0]);
 });
 
 test('zoom threshold loads only one starter quartet, then clears vehicles without unloading textures', () => {

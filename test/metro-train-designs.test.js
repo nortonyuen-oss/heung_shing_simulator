@@ -9,17 +9,21 @@ const vm = require('node:vm');
 const ROOT = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
-function loadMetro(src = null, cash = 100000) {
+// (`surface`: a line on the track's geometry, for its lines marked surface - metro-surface-lines.js's
+// figures and its train limit with it)
+function loadMetro(src = null, cash = 100000, surface = null) {
   const company = { cash };
-  const api = new Function('company', 'src', `
+  const api = new Function('company', 'src', 'surface', `
     let transport = null;
     const getTransportExpansionState = () => transport;
     const spendTransportConstruction = (n) => { if (company.cash < n) return false; company.cash -= n; return true; };
+    ${surface ? `const { METRO_SURFACE, surfaceLineMaxTrains } = surface.lines;
+    const getSurfaceLineGeometry = () => surface.geom;` : ''}
     ${read('metro.js')}
     transport = { company, metro: normalizeMetroState(src) };
     return { METRO, METRO_TRAIN_DESIGNS, getMetroTrainDesign, metroTrainDesignOf, normalizeMetroState, buyMetroTrain,
-      settleMetroMonth, metroCall, state: () => transport.metro, lastDesign: () => metroLastDesignId };
-  `)(company, src);
+      getMetroLineMaxTrains, settleMetroMonth, metroCall, state: () => transport.metro, lastDesign: () => metroLastDesignId };
+  `)(company, src, surface);
   return { ...api, company };
 }
 
@@ -66,6 +70,27 @@ test('a train is bought in the design picked, at its price; the next one is that
   assert.equal(short.code, 'funds');
   assert.equal(short.design.id, 'qtrain', 'says what it would have cost');
   assert.equal(metro.company.cash, q.price - 1, 'nothing spent');
+});
+
+test('每條綫幾多列車: a line on the track takes as many trains as its termini turn round; one under the city its ten', () => {
+  const lines = require('../metro-surface-lines');
+  const { railDragPath, addRailPathBits } = require('../metro-surface');
+  const track = addRailPathBits({}, railDragPath({ row: 5, col: 0 }, { row: 5, col: 40 }));
+  // two side-platform stations 24 tiles apart: three trains
+  const geom = lines.surfaceLineGeometry([{ row: 5, col: 8, axis: 'we' }, { row: 5, col: 32, axis: 'we' }], track);
+  const surfaceLine = { stations: [{ id: 'a', row: 5, col: 8, surface: true }, { id: 'b', row: 5, col: 32, surface: true }], lines: [{ id: 'line-1', stationIds: ['a', 'b'], surface: true }, { id: 'line-2', stationIds: ['a', 'b'] }] };
+  const metro = loadMetro(surfaceLine, 100000, { lines, geom });
+  const [onTrack, under] = metro.state().lines;
+  assert.equal(metro.getMetroLineMaxTrains(onTrack), 3);
+  assert.equal(metro.getMetroLineMaxTrains(under), metro.METRO.maxTrainsPerLine, 'underground, its trains run through each other');
+  for (let i = 0; i < 3; i++) assert.ok(metro.buyMetroTrain('line-1', 'm').ok);
+  const cash = metro.company.cash;
+  const fourth = metro.buyMetroTrain('line-1', 'm');
+  assert.equal(fourth.ok, false);
+  assert.equal(fourth.code, 'full');
+  assert.equal(fourth.max, 3, 'says how many it runs');
+  assert.equal(metro.company.cash, cash, 'nothing spent');
+  for (let i = 0; i < 4; i++) assert.ok(metro.buyMetroTrain('line-2', 'm').ok, 'the underground line takes more');
 });
 
 test('each design carries and costs its own: the room on board, the month\'s upkeep', () => {

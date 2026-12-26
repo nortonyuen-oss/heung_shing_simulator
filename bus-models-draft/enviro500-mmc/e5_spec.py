@@ -198,6 +198,12 @@ LIVERIES = {
                  red=(0.62, 0.015, 0.008), band=(0.010, 0.075, 0.48), lettering=(0.62, 0.015, 0.008),
                  route=dict(en='Tseung Kwan O', zh='將軍澳', number='690'), plate='UB 5458', fleet='6517',
                  blind=(255, 176, 40), number=(255, 176, 40), seat=(0.20, 0.07, 0.36)),
+    # 新大嶼山巴士 (Norton's photos: VU 4736, VR 1903, VR 286): lime at the front, mint at the back, the white
+    # chevrons where they meet (nlb_side_trace.png); black window bands
+    'nlb': dict(lower=(0.16, 0.65, 0.115), upper=(0.16, 0.65, 0.115), roof=(0.16, 0.65, 0.115),
+                red=(0.16, 0.65, 0.115), band=(0.003, 0.51, 0.30), lettering=(0.03, 0.25, 0.12),
+                route=dict(en='Tung Chung', zh='東涌', number='3M'), plate='VU 4736', fleet='MD18',
+                blind=(255, 176, 40), number=(255, 176, 40), seat=(0.55, 0.60, 0.10)),
     # 新巴「光榮告別新巴 Farewell to NWFB」(Norton's photos of 5839, WB 4285, and 5518): white above the lower
     # windows and the ends all the way down, orange below, the green waves over orange between the decks; the
     # roof's edge green round its top, the bumpers green; purple seats; amber LED blinds
@@ -272,3 +278,9 @@ C5_PINSTRIPES = [(0.465, 0.495), (0.740, 0.770)]
 C5_LOGO = dict(near=(6.20, 7.90), off=(6.20, 7.90), z=(0.90, 1.14))     # 城巴 (C) Citybus, over the red band
 C5_FRONT_LOGO = (-0.42, 0.42, 1.00, 1.18)
 C5_REAR_LOGO = dict(y=0.72, z=(2.62, 2.96))                         # (C) CITYBUS 城巴 under the back's window
+
+# 新大嶼山巴士's sides (traced off VU 4736's offside flattened, stretched from its 10.9 m to 12): two strips,
+# under the lower windows and between the decks; the arches and the nearside's doors cut out
+L5_LOWER = dict(d=(0.30, 11.80), z=(0.30, 1.22))
+L5_UPPER = dict(d=(0.30, 11.80), z=(2.28, 3.25))
+L5_TRACE_Z = (0.30, 3.25)

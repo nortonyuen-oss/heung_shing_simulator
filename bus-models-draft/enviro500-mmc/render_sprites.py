@@ -32,7 +32,7 @@ INFO = os.path.join(HERE, 'out', 'sprites')
 LIVERY = arg('--livery', 'e5')
 # the white (DA16) is built into out/white: python build_da.py out/white --livery white
 # the NWFB one into out/nwfb: python build_da.py out/nwfb --livery nwfb
-BASE = {'e5': 'kmbEnviro500Mmc', 'nwfb': 'nwfbEnviro500Mmc'}[LIVERY]
+BASE = {'e5': 'kmbEnviro500Mmc', 'nwfb': 'nwfbEnviro500Mmc', 'ctb5': 'ctbEnviro500Mmc', 'nlb': 'nlbEnviro500Mmc'}[LIVERY]
 BLEND = os.path.join(HERE, 'out', *([] if LIVERY == 'e5' else [LIVERY]), 'e5.blend')   # 新巴's in out/nwfb
 
 CANVAS, SS = 256, 4                         # the sprite, and the supersampling

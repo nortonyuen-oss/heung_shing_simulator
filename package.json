@@ -97,6 +97,7 @@
       "!test-results/**",
       "!scripts/**",
       "!bus-models-draft/**",
+      "!vehicle-models-draft/**",
       "!services/**",
       "!Models/**",
       "!.data/**",

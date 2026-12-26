@@ -677,6 +677,25 @@ function createTrafficDirectionAssets(id, folder, baseName) {
   })));
 }
 
+// Every bus drawn at 0.93 of its sprite's size (Norton 2026-12-26, 方案 2): the sprites (scale 0.18816, the Blender
+// renders' and skew-bus.py's) came out about 1.25 x true size at 20 m a tile, against 1.15 - 1.2 for the cars; at
+// 0.93 a bus stands to the cars as it does in life. Its drawn length and its lamps (screen px from the origin, as
+// TRAFFIC_LIGHT_ANCHOR_OVERRIDES holds them at the sprite's own scale) go down with it. A lamp block re-baked by the
+// calibrator is at the drawn size: divide it by BUS_DRAW_FACTOR before it goes into the overrides.
+const BUS_DRAW_FACTOR = 0.93;
+
+function scaleTrafficLightAnchors(anchors, k) {
+  if (!anchors || k === 1) return anchors;
+  const out = {};
+  for (const [view, lamps] of Object.entries(anchors)) {
+    out[view] = {};
+    for (const [lamp, v] of Object.entries(lamps)) {
+      out[view][lamp] = Array.isArray(v) ? v.map((n, i) => (i < 2 ? Math.round(n * k * 100) / 100 : n)) : v;
+    }
+  }
+  return out;
+}
+
 function createTrafficModel({
   id,
   category,
@@ -690,21 +709,23 @@ function createTrafficModel({
   originY,
   lightAnchors,
 }) {
+  const k = category === 'bus' ? BUS_DRAW_FACTOR : 1;
+  const drawnLength = lengthTiles ?? Math.max(0.2, headwayFactor * 0.65 - 0.12);
   return Object.freeze({
     id,
     category,
-    scale,
+    scale: Math.round(scale * k * 1e6) / 1e6,
     weight,
     speedFactor,
     headwayFactor,
     // how long it is drawn, in tiles (its NE picture's opaque width at its scale, 2026-11-28)
-    lengthTiles: lengthTiles ?? Math.max(0.2, headwayFactor * 0.65 - 0.12),
+    lengthTiles: Math.round(drawnLength * k * 1000) / 1000,
     originX: 0.5,
     originY,
     directions: createTrafficDirectionAssets(id, folder, baseName),
     // Per-model lamp anchors: an explicit arg wins, else the calibrated block in
     // TRAFFIC_LIGHT_ANCHOR_OVERRIDES, else null -> per-category defaults.
-    lightAnchors: lightAnchors ?? TRAFFIC_LIGHT_ANCHOR_OVERRIDES[id] ?? null,
+    lightAnchors: scaleTrafficLightAnchors(lightAnchors ?? TRAFFIC_LIGHT_ANCHOR_OVERRIDES[id] ?? null, k),
   });
 }
 

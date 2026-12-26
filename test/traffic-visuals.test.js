@@ -302,9 +302,9 @@ test('registry contains 30 complete four-direction vehicle models', () => {
 
 test('vehicle scales preserve realistic relative lengths', () => {
   const scale = (id) => TRAFFIC_MODEL_BY_ID.get(id).scale;
-  assert.equal(scale('bus_kmb'), 0.18816);
-  assert.equal(scale('bus_citybus'), 0.18816);
-  assert.equal(scale('bus_nwfb_dennis_condor'), 0.18816);
+  assert.equal(scale('bus_kmb'), 0.174989);   // 0.18816 x 0.93 (BUS_DRAW_FACTOR)
+  assert.equal(scale('bus_citybus'), 0.174989);   // 0.18816 x 0.93 (BUS_DRAW_FACTOR)
+  assert.equal(scale('bus_nwfb_dennis_condor'), 0.174989);   // 0.18816 x 0.93 (BUS_DRAW_FACTOR)
   assert.equal(scale('minibus_green'), 0.1104);
   assert.equal(scale('truck_basic'), 0.1032);
   assert.equal(scale('truck_fish'), 0.0984);

@@ -65,3 +65,14 @@ Norton 嘅要求：「車頭有曲面設計，且往內微微傾斜成流線型�
 - `build_e5.py`：起模型（用 Blender 嘅 Python：`python build_e5.py out`）。
 - `make_blueprint.py`：藍圖。
 - `render_sprites.py`：出遊戲四個方向嘅圖（`kmbEnviro500Mmc*.png`），同埋燈位 json。
+
+## 新巴塗裝（`--livery nwfb`，光榮告別新巴）
+
+同一架 MMC 車身，換成新巴 5839（WB 4285，8P 小西灣）嘅告別塗裝，取代手繪 `nwfbModern`：
+
+- 白色上層同車頭車尾，下層橙色，車頂綠邊、中間白；深色玻璃，窗與窗之間黑柱。
+- 中間嘅波浪係由 5839 右邊相片平板化之後描出嚟（`nwfb_wave_trace.png`，張相冇放入 repo）。
+- 右邊冇九巴嘅斜窗，樓梯位係普通方窗。
+- 車頭：中間白板加新巴 logo，兩邊橙色燈座各三粒圓燈，深綠色泵把，左邊停喺前門前面。
+- 車尾兩邊：11 m 之後白板、加高咗嘅冷氣格柵，底部綠色斜三角加白斜線，唔蓋住尾轆。
+- 出圖：`build_e5.py out/nwfb --livery nwfb`，再 `render_sprites.py --livery nwfb` 出 `nwfbEnviro500Mmc*.png`。

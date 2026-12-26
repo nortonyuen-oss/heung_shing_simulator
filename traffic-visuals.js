@@ -237,11 +237,12 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
     se: { headL: [19.51, 2.73], headR: [11.79, 6.59], tailL: [-13.42, -14.5, 0], tailR: [-22.42, -9.99], deckUpL: [-18.69, -18.27, 0], deckUpR: [6.34, -5.76, 0], deckLoL: [-18.69, -12.13, 0], deckLoR: [6.34, 0.38, 0] },
     sw: { headL: [-12.35, 6.58], headR: [-20.07, 2.72], tailL: [21.86, -10.01], tailR: [12.85, -14.51, 0], deckUpL: [18.13, -18.29, 0], deckUpR: [-6.9, -5.78, 0], deckLoL: [18.13, -12.15, 0], deckLoR: [-6.9, 0.36, 0] },
   },
+  // 新巴 ADL Enviro500 MMC (光榮告別新巴): projected from the model (bus-models-draft/enviro500-mmc/out/nwfb)
   bus_nwfb_modern: {
-    ne: { headL: [13.76, -13.81, 0], headR: [21.08, -10.11], tailL: [-21.77, 3.18], tailR: [-15.5, 6.35], deckUpL: [16.99, -20.47, 0], deckUpR: [-10.01, -6.91, 0], deckLoL: [16.99, -13.52, 0], deckLoR: [-10.01, 0.04, 0] },
-    nw: { headL: [-21.26, -9.97], headR: [-14.01, -13.56, 0], tailL: [15.4, 6.15], tailR: [21.61, 3.07], deckUpL: [-17.16, -20.29, 0], deckUpR: [9.92, -7.0, 0], deckLoL: [-17.16, -13.39, 0], deckLoR: [9.92, -0.1, 0] },
-    se: { headL: [19.86, 2.37], headR: [11.74, 5.86], tailL: [-13.11, -14.89, 0], tailR: [-22.58, -10.83], deckUpL: [-18.85, -20.5, 0], deckUpR: [6.2, -8.04, 0], deckLoL: [-18.85, -13.54, 0], deckLoR: [6.2, -1.08, 0] },
-    sw: { headL: [-12.23, 5.54], headR: [-20.22, 2.46], tailL: [22.26, -11.72], tailR: [12.94, -15.31, 0], deckUpL: [18.5, -21.89, 0], deckUpR: [-6.69, -9.08, 0], deckLoL: [18.5, -14.61, 0], deckLoR: [-6.69, -1.8, 0] },
+    ne: { headL: [16.35, -12.28, 0], headR: [16.35, -12.28], tailL: [-21.03, 0.28], tailR: [-12.41, 4.59], deckUpL: [13.55, -22.81, 0], deckUpR: [-13.92, -9.08, 0], deckLoL: [13.55, -15.5, 0], deckLoR: [-13.92, -1.77, 0] },
+    nw: { headL: [-16.35, -12.28], headR: [-16.35, -12.28, 0], tailL: [12.41, 4.59], tailR: [21.03, 0.28], deckUpL: [-13.55, -22.81, 0], deckUpR: [13.92, -9.08, 0], deckLoL: [-13.55, -15.5, 0], deckLoR: [13.92, -1.77, 0] },
+    se: { headL: [16.35, 4.63], headR: [16.35, 4.63], tailL: [-12.41, -15.88, 0], tailR: [-21.03, -11.57], deckUpL: [13.55, -8.7, 0], deckUpR: [-13.92, -22.43, 0], deckLoL: [13.55, -1.39, 0], deckLoR: [-13.92, -15.13, 0] },
+    sw: { headL: [-16.35, 4.63], headR: [-16.35, 4.63], tailL: [21.03, -11.57], tailR: [12.41, -15.88, 0], deckUpL: [-13.55, -8.7, 0], deckUpR: [13.92, -22.43, 0], deckLoL: [-13.55, -1.39, 0], deckLoR: [13.92, -15.13, 0] },
   },
   car_hrv: {
     ne: { headL: [4.74, -11.17, 0], headR: [8.44, -5.45], tailL: [-7.62, -3.26], tailR: [-3.25, -2.32] },
@@ -800,8 +801,8 @@ const TRAFFIC_MODEL_REGISTRY = Object.freeze([
     scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.4, lengthTiles: 0.76, originY: 0.79,
   }),
   createTrafficModel({
-    id: 'bus_nwfb_modern', category: 'bus', folder: 'bus', baseName: 'nwfbModern',
-    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.4, lengthTiles: 0.76, originY: 0.79,
+    id: 'bus_nwfb_modern', category: 'bus', folder: 'bus', baseName: 'nwfbEnviro500Mmc',   // 新巴 Enviro500 MMC, 光榮告別新巴
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.4, lengthTiles: 0.76, originY: 0.82,
   }),
   createTrafficModel({
     id: 'car_hrv', category: 'car', folder: 'car', baseName: 'hrv',

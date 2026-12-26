@@ -358,7 +358,7 @@ test('route metrics use the planned frequency, fare, capacity and operating form
     weatherAvailability: 1,
   });
   assert.equal(cappedExpress.monthlyPassengers, 2 * expressCap);
-  assert.ok(expressCap > doubleDeckerCap);   // 城巴三叉戟 (its id the old express's) seats more than the KMB design
+  assert.equal(expressCap, doubleDeckerCap);   // 城巴三叉戟 (its id the old express's) seats as many as the KMB Enviro500
 
   assert.ok(transport.getTransportFareDemandFactor(15) > transport.getTransportFareDemandFactor(60));
 });
@@ -857,11 +857,11 @@ test('two vehicles dwelling at the same stop share, not double-claim, its persis
   `, context);
   // Fixture: '4:2' is a 3000-population residential building 1 tile from
   // this stop -> originUnits 3000*0.18=540, waiting pool round(540*0.75)=405.
-  // The double-decker's 70-seat capacity caps each vehicle's boarding below
+  // The double-decker's 85-seat capacity caps each vehicle's boarding below
   // the pool; the second boards from what the first left, not the full pool.
-  assert.equal(context.boardedByA, 70);
-  assert.equal(context.boardedByB, 70);
-  assert.equal(context.waitingAfterBoth, 405 - 140);
+  assert.equal(context.boardedByA, 85);
+  assert.equal(context.boardedByB, 85);
+  assert.equal(context.waitingAfterBoth, 405 - 170);
 });
 
 test('bus stop queue only falls when the vehicle actually arrives, on the display-minute movement model', () => {
@@ -1410,10 +1410,10 @@ test('bus designs: each has its own figures, a route counts each bus by its own 
     planClass = route.servicePlan.vehicleClassId;
     rejected = setTransportRouteVehicleClass(route.id, 'flying_saucer');
   `, context);
-  assert.equal(context.capBefore, 4200, 'no bus yet: the route\'s design');
+  assert.equal(context.capBefore, 5100, 'no bus yet: the route\'s design');
   assert.equal(context.paid, 230);
   assert.equal(context.nwfb.classId, 'triaxle_double_decker');
-  assert.equal(context.capMixed, (4500 + 4200) / 2);
+  assert.equal(context.capMixed, (4500 + 5100) / 2);
   assert.equal(context.set, true);
   assert.equal(context.routeClass, 'triaxle_double_decker');
   assert.equal(context.planClass, 'triaxle_double_decker');

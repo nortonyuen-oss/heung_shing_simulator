@@ -230,7 +230,7 @@ test('the month keeps the riders at the 區外站, the region flows take them of
   const summary = run(context, 'getTransportOffMapSummary()');
   assert.equal(summary.lines, 1);
   assert.equal(summary.riders, 600);
-  assert.equal(summary.capacity, run(context, 'getTransportRouteRuntime(route.id).effectiveBuses') * 4200);
+  assert.equal(summary.capacity, run(context, 'getTransportRouteRuntime(route.id).effectiveBuses') * 5100);
   assert.deepEqual({ ...summary.byDestination }, { 'central-western': 600 });
   // 3,000 jobs short (6,000 workers): out-commuting beyond the one-lane road's 1,200 rides the
   // line - 100 riders a month are 370 commuters - and the edge road carries less

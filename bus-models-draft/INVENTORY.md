@@ -17,7 +17,7 @@
 | `ctb_olympian_double_decker` | 城巴奧林比安 | ctbLeylandOlympian | leyland-olympian-ctb | 11.9 m，三軸 | 80 | 1.0 | $250 |
 | `express_single_deck` | 城巴三叉戟（Trident ALX500） | ctbTridentAlx500 | dennis-trident-alx500 | 12 m，三軸 | 85 | 1.0 | $290 |
 | `kmb_cream_red_double_decker` | 九巴紅白雙層巴士（熱狗） | kmbLeylandOlympian | leyland-olympian-ctb（`--livery kmb`） | 11 m，三軸 | 80 | 0.95 | $250 |
-| `standard_double_decker` | 九巴雙層巴士（Enviro500 MMC，城市脈搏），亦係街上背景車 | kmbEnviro500Mmc | enviro500-mmc | 12 m，三軸 | 70 | 1.0 | $280 |
+| `standard_double_decker` | 九巴雙層巴士（Enviro500 MMC，城市脈搏），亦係街上背景車 | kmbEnviro500Mmc | enviro500-mmc | 12 m，三軸 | 85 | 1.0 | $280 |
 | `nwfb_modern_double_decker` | 新巴新款雙層巴士（Enviro500 MMC，光榮告別新巴） | nwfbEnviro500Mmc | enviro500-mmc（`--livery nwfb`） | 12 m，三軸 | 85 | 1.05 | $320 |
 | `ctb_e500_double_decker` | 城巴新款雙層巴士（Enviro500 MMC，用街上嗰個 `bus_ctb_e500`） | ctbEnviro500Mmc | enviro500-mmc（`--livery ctb5`） | 12 m，三軸 | | | |
 | `nlb_e500_double_decker` | 大嶼山巴士雙層巴士（Enviro500 MMC，`bus_nlb_e500`） | nlbEnviro500Mmc | enviro500-mmc（`--livery nlb`） | 12 m，三軸 | | | |

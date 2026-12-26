@@ -87,10 +87,10 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
     company: 'kmb',
     era: 2010,
     skin: 'bus_kmb',
-    capacity: 70,
+    capacity: 85,   // as the other companies' Enviro500s (Norton 2026-12-26)
     speedFactor: 1.0,
     purchasePrice: 280,
-    monthlyRidershipCap: 4200,
+    monthlyRidershipCap: 5100,
     monthlyUpkeep: 3,
     tileRunningCost: 0.0001,
     lengthMetres: 12,

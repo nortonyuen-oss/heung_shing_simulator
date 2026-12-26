@@ -107,6 +107,8 @@ def materials():
         'grille': material('Engine grille', (0.04, 0.04, 0.045), rough=0.6),
         'mirror': material('Mirror', (0.03, 0.03, 0.03), rough=0.3),
         'alu': material('Aluminium', (0.80, 0.81, 0.83), rough=0.22, metal=1.0),
+        'slant_silver': material('Slant silver', S.SLANT_SILVER if hasattr(S, 'SLANT_SILVER') else (0.7, 0.7, 0.7), rough=0.3, metal=0.4, coat=0.6),
+        'stair_glass': material('Stair glazing', (0.008, 0.009, 0.011), rough=0.05, coat=1.0),   # the MMC's, over the stairs: dark, glossy
         'seam': material('Panel joint', (0.01, 0.01, 0.012), rough=0.7),
         'plate_front': material('Plate front', (0.85, 0.85, 0.82), rough=0.4),
         'plate_rear': material('Plate rear', (0.85, 0.65, 0.05), rough=0.4),
@@ -652,28 +654,36 @@ def trims(M, coll, stage):
         P.append(part('Low intake', (x1 - x0, 0.010, z1 - z0), ((x0 + x1) / 2, sg * (W2 + 0.002), (z0 + z1) / 2), use('grille'), coll, 0.004))
         for k in range(6):
             P.append(part('Low intake louvre', (x1 - x0 - 0.06, 0.012, 0.018), ((x0 + x1) / 2, sg * (W2 + 0.006), z0 + 0.06 + k * (z1 - z0 - 0.12) / 5), use('chassis'), coll))
-    if E5:    # the offside's slant: the stairs' glass between the decks, dark, rubber-edged, the handrails behind
-        # it; the upper front window's back edge slanted by a red piece laid over its corner
-        def flat(name, pts, y, mats, inset=0.0):
+    if E5:    # the offside's slant, in the glazing: a red pillar upstairs, the stairs' glass between the decks run
+        # into the lower windows, a red pillar downstairs where the glazing ends, a silver band under the windows
+        def flat(name, pts, y, mats, inset=0.0):    # a plate 6 mm thick on the body
             bm = bmesh.new()
             f = bm.faces.new([bm.verts.new((S.X(d), y, z)) for d, z in pts])
+            if f.normal.y > 0:
+                f.normal_flip()
             if inset:
                 for g in bmesh.ops.inset_individual(bm, faces=[f], thickness=inset, depth=0.0)['faces']:
                     g.material_index = 1
+            ex = bmesh.ops.extrude_face_region(bm, geom=list(bm.faces))
+            bmesh.ops.translate(bm, vec=(0, 0.006, 0), verts=[v for v in ex['geom'] if isinstance(v, bmesh.types.BMVert)])
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
             bm.normal_update()
             me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
             for m in mats:
                 me.materials.append(m)
             o = bpy.data.objects.new(name, me); coll.objects.link(o); P.append(o)
-        flat('Stair glass', S.STAIR_GLASS, -(W2 + 0.004), [use('door'), use('rubber')], 0.035)
-        for (d0, z0), (d1, z1) in S.STAIR_RAILS:
-            P.append(rod('Stair rail', 0.014, (S.X(d0), -(W2 + 0.001), z0), (S.X(d1), -(W2 + 0.001), z1), use('alu'), coll))
-        (fd, fz), (hd, hz) = S.OFF_UPPER_SLANT
-        bx = S.OFF_UPPER_BAYS[0][0]
-        rd = S.FRONT_X - bx + 0.01                          # the window's back edge, as a distance
-        flat('Upper slant', [(rd, fz), (rd, hz), (hd, hz)], -(W2 + 0.006), [use('paint_upper')])
-        a = (S.X(fd), -(W2 + 0.007), fz + 0.02); b = (S.X(hd), -(W2 + 0.007), hz - 0.03)
-        P.append(rod('Upper slant rubber', 0.016, a, b, use('rubber'), coll))
+        sl, w = S.slant, S.SLANT_PILLAR
+        def band(name, front, back, z0, z1, y, mats, inset=0.0):   # between two slant lines (d at z = 2.30)
+            flat(name, [(sl(front, z0), z0), (sl(back, z0), z0), (sl(back, z1), z1), (sl(front, z1), z1)], y, mats, inset)
+        y = -(W2 + 0.030)
+        # upstairs: the red pillar on A, through the long front window
+        band('Upper slant pillar', S.SLANT_A - w / 2, S.SLANT_A + w / 2, S.Z_UPPER_SILL - 0.04, S.Z_UPPER_HEAD + 0.05, y, [use('paint_upper')])
+        # between the decks: the stairs' glass, A to B, down over the lower windows' head
+        band('Stair glass', S.SLANT_B, S.SLANT_A, *S.STAIR_GLASS_Z, -(W2 + 0.004), [use('stair_glass')])
+        # downstairs: the glazing ends on B; the red pillar in front of it, the cab-side window ahead
+        band('Lower slant pillar', S.SLANT_B - w, S.SLANT_B, S.Z_LOWER_SILL - 0.04, S.Z_LOWER_HEAD + 0.05, y, [use('paint')])
+        # under the lower windows: the silver band, A to B, to the skirt
+        band('Slant band', S.SLANT_B, S.SLANT_A, S.Z_SKIRT + 0.01, S.Z_LOWER_SILL - 0.04, -(W2 + 0.004), [use('slant_silver')])
     # the stripe across the front, under the windscreen, and across the back lower down (DA13)
     if KMB:   # the louvres over the lower windows (80, 36, 6)
         for side in (1, -1):
@@ -836,7 +846,8 @@ def interior(M, coll):
     P.append(rod('Steering column', 0.03, (fx - 0.55, -0.68, 1.40), (fx - 0.30, -0.68, 0.9), M['chassis'], coll))
     P.append(part('Fare box', (0.30, 0.30, 0.95), (S.X(1.15), 0.05, ZL + 0.48), M['chassis'], coll, 0.02))
     for d in (2.05, 2.75):
-        seat(S.X(d), -0.66, ZL)
+        if not (E5 and stair[0] - 0.1 < S.X(d) < stair[1] + 0.3):
+            seat(S.X(d), -0.66, ZL)
         seat(S.X(d), 0.66, ZL)
     x = S.X(5.15)
     while x > back + 1.3:
@@ -846,13 +857,16 @@ def interior(M, coll):
         x -= 0.74
     P.append(part('Engine box', (0.95, 2 * iw, 0.45), (back + 0.48, 0, ZL + 0.22), M['wheelwell'], coll, 0.03))
     seat(back + 0.40, 0.0, ZL + 0.40, wdt=2.2)
-    # the stairs: up from the front of the bay towards the back, on the offside
+    # the stairs: up from the back of the bay towards the front, on the offside (the E500 MMC's under its slant)
     n = 9
     run = (stair[1] - stair[0]) / n
     rise = (ZU - ZL) / n
     for i in range(n):
         top = ZL + (i + 1) * rise
-        P.append(part('Stair', (run + 0.005, 0.60, top - ZL), (stair[1] - (i + 0.5) * run, -(iw - 0.30), (ZL + top) / 2), M['floor'], coll))
+        cx = (stair[0] + (i + 0.5) * run) if E5 else (stair[1] - (i + 0.5) * run)
+        P.append(part('Stair', (run + 0.005, 0.60, top - ZL), (cx, -(iw - 0.30), (ZL + top) / 2), M['floor'], coll))
+    if E5:   # the handrail along the stairs, by the window
+        P.append(rod('Stair handrail', 0.016, (stair[0] + 0.1, -(iw - 0.04), ZL + 0.95), (stair[1] - 0.1, -(iw - 0.04), ZU + 0.85), M['alu'], coll))
     P.append(part('Stair screen', (stair[1] - stair[0], 0.02, 1.0), ((stair[0] + stair[1]) / 2, -(iw - 0.62), ZU + 0.5), M['ceiling'], coll))
     # yellow-free, bright poles in the aisle, both decks, and a ceiling rail each side
     for xs in (S.X(1.70), S.X(3.40), S.X(4.60), S.X(6.5), S.X(8.1)):

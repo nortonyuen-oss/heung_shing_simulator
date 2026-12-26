@@ -44,7 +44,7 @@ TYRE_WIDTH = 0.28
 ARCH_RADIUS = 0.57
 
 BODY_BOTTOM = 0.28
-ROOF_CORNER = 0.16           # the MMC's roof edge well rounded
+ROOF_CORNER = 0.12           # the MMC's roof edge well rounded; the cantrail (4.28) plus this is the height (4.40), or the roof goes
 ROOF_CORNER_Y = 0.30
 FRONT_ROUND = 0.30           # the front's corners: round, the glass wrapping them
 REAR_ROUND = 0.22
@@ -82,24 +82,33 @@ STRIPE_RISE = dict(d=(10.28, 10.48), z=(1.64, 1.72))
 # upper deck: eight bays, the first round the front corner, the same both sides (TINY model)
 UPPER_BAYS = [bay(0.10, 1.53), bay(1.61, 3.00), bay(3.08, 4.54), bay(4.62, 6.04), bay(6.12, 7.33), bay(7.41, 8.73),
               bay(8.81, 10.17), bay(10.25, 11.70)]
-OFF_UPPER_BAYS = [bay(0.10, 3.55), bay(3.67, 4.54), *UPPER_BAYS[3:]]
+OFF_UPPER_BAYS = [bay(0.10, 4.54), *UPPER_BAYS[3:]]
 # lower deck, nearside: the front door, two panes to the centre exit, then four windows
 NEAR_DOORS = [bay(0.28, 1.49), bay(4.70, 5.98)]
 NEAR_LOWER = [bay(1.62, 3.04), bay(3.12, 4.56), bay(6.12, 7.29), bay(7.37, 8.77), bay(8.85, 10.13), bay(10.21, 10.99)]
 NEAR_NUMBER = None
 # offside: the cab window, then the run (the stairs behind the cab, glazed up to the upper deck)
 OFF_CAB = [bay(0.10, 1.40)]
-OFF_LOWER = [bay(1.52, 3.07), bay(3.15, 4.56), bay(4.64, 6.04), bay(6.12, 7.29), bay(7.37, 8.77), bay(8.85, 10.13),
+OFF_LOWER = [bay(1.52, 4.56), bay(4.64, 6.04), bay(6.12, 7.29), bay(7.37, 8.77), bay(8.85, 10.13),
              bay(10.21, 10.99)]
-STAIRS = bay(1.40, 3.20)
-# the offside's front (Norton's photo, the bus he ringed): one slanting line from the upper deck down to the
-# lower deck. Upstairs the front window's back edge slants (OFF_UPPER_SLANT, (d, z) of its foot and head); between
-# the decks the stairs' glass, a parallelogram leaning forward as it rises, its back edge carrying that slant on
-# down, its front edge parallel to it; the lower deck's window behind the cab reaches the glass's front foot.
-# KMB on the red panel in front of the glass. (d, z) round the pane:
-STAIR_GLASS = [(3.07, 2.30), (4.62, 2.30), (3.55, 3.20), (1.98, 3.20)]
-OFF_UPPER_SLANT = [(3.55, 3.20), (2.95, 4.27)]
-STAIR_RAILS = [((3.20, 2.40), (2.20, 3.12)), ((4.40, 2.40), (3.45, 3.12))]   # the handrails seen through it
+# the stairs: up from the back towards the front, under the slant, landing upstairs by the front axle
+STAIRS = bay(2.40, 4.40)
+# the offside's slant (Norton's photo, the bus he ringed; his marks on the six views), built into the glazing, no
+# painted lines: two parallel lines leaning forward as they rise (A behind, B in front; d at z = 2.30, d per metre
+# of rise). Upstairs a red pillar slants along A through the front window. Between the decks the stairs' glass
+# fills from A to B and runs down into the lower windows, so the dark glass is one slanted run; downstairs the
+# glazing ends on B, a red pillar slants in front of it, then the window behind the cab, its back edge slanted
+# too. Under the lower windows the band between A and B in grey, on down to the skirt (the photo's livery).
+# Norton's marks: red behind A; grey between A and B under the windows; the red pillars a little thicker
+# (紅線粗啲啲), the stairs' glass near black (深灰色色塊用黑啲).
+SLANT_A, SLANT_B, SLANT_K = 4.66, 3.24, 0.80
+def slant(d0, z):
+    return d0 + (2.30 - z) * SLANT_K
+SLANT_PILLAR = 0.32       # the red pillars' width, along the body
+STAIR_GLASS_Z = (2.20, 3.24)
+STAIR_GLASS = [(slant(SLANT_B, STAIR_GLASS_Z[0]), STAIR_GLASS_Z[0]), (slant(SLANT_A, STAIR_GLASS_Z[0]), STAIR_GLASS_Z[0]),
+               (slant(SLANT_A, STAIR_GLASS_Z[1]), STAIR_GLASS_Z[1]), (slant(SLANT_B, STAIR_GLASS_Z[1]), STAIR_GLASS_Z[1])]
+SLANT_SILVER = (0.62, 0.63, 0.65)    # grey
 # the engine's grilles on the back corners: high, upright; and low by the tag axle (TINY model)
 REAR_INTAKE = dict(x=bay(11.22, 11.62), z=(2.05, 2.70))
 REAR_LOW_INTAKE = dict(x=bay(11.18, 11.63), z=(0.95, 1.35))
@@ -186,9 +195,9 @@ LIVERIES = {
 # Heartbeat of the City / 城市脈搏 along it
 E5_LOGO = dict(d=(1.80, 3.05), z=(2.52, 2.98))
 E5_HEART = dict(d=(3.50, 7.60), z=(2.42, 3.12))
-# the offside: KMB in front of the stairs' glass, by the front corner; the heartbeat behind it
+# the offside: KMB in front of the slant, by the front corner; the heartbeat behind it
 E5_LOGO_OFF = dict(d=(0.36, 1.46), z=(2.56, 2.94))
-E5_HEART_OFF = dict(d=(3.60, 7.70), z=(2.42, 3.12))
+E5_HEART_OFF = dict(d=(5.00, 9.10), z=(2.42, 3.12))
 CTB_LOGO = E5_LOGO
 CTB_REAR_LOGO = REAR_LOGO
 KMB_LOGO = E5_LOGO

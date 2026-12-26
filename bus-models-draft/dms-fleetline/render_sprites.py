@@ -75,7 +75,10 @@ scene.collection.objects.link(pivot)
 for ob in keep.all_objects:
     if ob.parent is None:
         ob.parent = pivot
-pivot.scale = (1, 1, Z_STRETCH)
+# drawn as the game's hand-drawn buses are: a little shorter and much wider than the real bus
+# (theirs are 0.25-0.30 as wide as long, a real 12 m bus 0.21; Norton, 2026-12-26)
+LENGTH_K, WIDTH_K = 0.90, 1.25
+pivot.scale = (LENGTH_K, WIDTH_K, Z_STRETCH)
 
 # camera: from the south-east, looking down at 30 degrees
 cam_data = bpy.data.cameras.new('Sprite camera')

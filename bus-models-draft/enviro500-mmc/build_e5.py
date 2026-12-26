@@ -33,6 +33,11 @@ LIVERY = ARGS[ARGS.index('--livery') + 1] if '--livery' in ARGS else 'e5'
 LV = S.LIVERIES[LIVERY]
 WHITE = LIVERY == 'white'
 NWFB = LIVERY == 'nwfb'
+N5 = getattr(S, 'E5', False) and NWFB     # 新巴's farewell livery on the Enviro500
+if N5:   # its front, and its offside plain: no KMB slant over the stairs
+    S.FRONT.update(S.N5_FRONT)
+    S.OFF_UPPER_BAYS = S.UPPER_BAYS
+    S.OFF_LOWER = S.OFF_LOWER_PLAIN + S.OFF_LOWER[1:]
 CTB = LIVERY == 'ctb'
 KMB = LIVERY == 'kmb'
 E5 = getattr(S, 'E5', False)   # the Enviro500 MMC: KMB's red, its own front and back
@@ -95,7 +100,7 @@ def materials():
         'glass': material('Glass', (0.02, 0.035, 0.04), rough=0.03, alpha=0.42),
         'door': material('Door glass', (0.02, 0.03, 0.035), rough=0.06),
         'skirt': material('Skirt black', (0.02, 0.02, 0.02), rough=0.5),
-        'bumper': material('Bumper', LV['red'] if KMB or E5 else LV['band'] if CTB else (0.05, 0.05, 0.055) if not NWFB else LV['roof'], rough=0.45),   # Citybus: the blue skirt's   # NWFB's green
+        'bumper': material('Bumper', LV['green'] if N5 else LV['red'] if KMB or E5 else LV['band'] if CTB else (0.05, 0.05, 0.055) if not NWFB else LV['roof'], rough=0.45),   # Citybus: the blue skirt's   # NWFB's green
         'wheelwell': material('Wheel well', (0.03, 0.03, 0.03), rough=0.8),
         'tyre': material('Tyre', (0.016, 0.016, 0.016), rough=0.85),
         'rim': material('Rim', (0.62, 0.63, 0.65), rough=0.3, metal=1.0) if KMB or E5 else material('Rim', (0.40, 0.018, 0.022), rough=0.45) if CTB else material('Rim', (0.78, 0.75, 0.64), rough=0.35) if not NWFB else material('Rim', (0.62, 0.63, 0.65), rough=0.3, metal=1.0),   # cream on the CMB's (DA1 model), steel on NWFB's
@@ -116,7 +121,7 @@ def materials():
         'chassis': material('Chassis', (0.025, 0.025, 0.028), rough=0.7),
         'floor': material('Floor', (0.10, 0.075, 0.06), rough=0.8),
         'ceiling': material('Lining cream', (0.70, 0.66, 0.55), rough=0.7),
-        'seat': material('Seat vinyl', (0.28, 0.06, 0.04), rough=0.5),
+        'seat': material('Seat vinyl', LV.get('seat', (0.28, 0.06, 0.04)), rough=0.5),
         'lamp': material('Saloon light', (0.9, 0.95, 1.0), rough=0.3, emit=(0.95, 0.98, 1.0), emit_strength=3.0),
         'head_lens': material('Lamp lens', (0.92, 0.92, 0.88), rough=0.05, emit=(1.0, 0.97, 0.88), emit_strength=0.8),
         'mirror_glass': material('Mirror glass', (0.85, 0.87, 0.9), rough=0.02, metal=1.0),
@@ -329,7 +334,20 @@ def body_mesh(M, stage):
         c = f.calc_center_median()
         if f.material_index != 0:
             continue
-        if OL and not (abs(f.normal.y) > 0.9 and any(a - 0.06 < c.x < b + 0.06 and z[0] < c.z < z[1] and (c.y > 0) == (sd > 0) for a, b, z, sd in bands)):
+        if N5:   # 新巴: white above the lower windows and the ends all the way down; orange below; green round the
+            # roof's edge (its flat top white) and along the ends' foot
+            side = abs(c.y) > S.WIDTH / 2 - 0.12 and abs(f.normal.x) < 0.5
+            if c.z > S.Z_UPPER_BAND[1]:
+                f.material_index = mi['paint_upper'] if f.normal.z > 0.9 else mi['roof']
+            elif side and c.z > S.Z_UPPER_HEAD + 0.01:   # the green over the upper windows, up into the roof's edge
+                f.material_index = mi['roof']
+            elif side and abs(f.normal.y) < 0.8 and any(lo - 0.03 < c.z < hi + 0.03 for lo, hi in ((S.Z_UPPER_SILL, S.Z_UPPER_HEAD), (S.Z_LOWER_SILL, S.Z_LOWER_HEAD))):
+                f.material_index = mi['rubber']   # the windows' reveals black, as the glazing's
+            elif abs(f.normal.x) > 0.5:
+                f.material_index = mi['roof'] if c.z < S.Z_RED else mi['paint_upper']
+            elif c.z > S.Z_LOWER_HEAD - 0.02:
+                f.material_index = mi['paint_upper']
+        elif OL and not (abs(f.normal.y) > 0.9 and any(a - 0.06 < c.x < b + 0.06 and z[0] < c.z < z[1] and (c.y > 0) == (sd > 0) for a, b, z, sd in bands)):
             f.material_index = mi['roof'] if c.z > S.Z_UPPER_BAND[1] and (not E5 or f.normal.z > 0.9) else mi['band'] if c.z < S.Z_BLUE else mi['red'] if c.z < S.Z_RED else 0
         elif not NWFB and abs(f.normal.y) > 0.9 and any(a - 0.06 < c.x < b + 0.06 and z[0] < c.z < z[1] and (c.y > 0) == (sd > 0) for a, b, z, sd in bands):
             f.material_index = mi['rubber']
@@ -382,7 +400,7 @@ def body_cuts(body, M, stage):
     fx, rx = S.FRONT_X, S.REAR_X
     dome = use('roof' if NWFB or OL else 'paint_upper')     # NWFB: the domes green with the roof's edge
     round_top_edge(body, fx, S.FRONT_DOME, 1, use('rubber') if E5 else dome, S.FRONT_DOME_X)
-    round_top_edge(body, rx, S.REAR_DOME, -1, use('paint_upper') if E5 else dome, S.REAR_DOME_X)
+    round_top_edge(body, rx, S.REAR_DOME, -1, use('roof') if N5 else use('paint_upper') if E5 else dome, S.REAR_DOME_X)
     def slab(y0, y1, z0, z1, x, mat, name, depth=0.06):
         cut(body, (depth, y1 - y0, z1 - z0), (x, (y0 + y1) / 2, (z0 + z1) / 2), use(mat), name)
     front_cuts(body, use)
@@ -654,7 +672,7 @@ def trims(M, coll, stage):
         P.append(part('Low intake', (x1 - x0, 0.010, z1 - z0), ((x0 + x1) / 2, sg * (W2 + 0.002), (z0 + z1) / 2), use('grille'), coll, 0.004))
         for k in range(6):
             P.append(part('Low intake louvre', (x1 - x0 - 0.06, 0.012, 0.018), ((x0 + x1) / 2, sg * (W2 + 0.006), z0 + 0.06 + k * (z1 - z0 - 0.12) / 5), use('chassis'), coll))
-    if E5:    # the offside's slant, in the glazing: a red pillar upstairs, the stairs' glass between the decks run
+    if E5 and not N5:    # the offside's slant, in the glazing: a red pillar upstairs, the stairs' glass between the decks run
         # into the lower windows, a red pillar downstairs where the glazing ends, a silver band under the windows
         def flat(name, pts, y, mats, inset=0.0):    # a plate 6 mm thick on the body
             bm = bmesh.new()
@@ -677,13 +695,14 @@ def trims(M, coll, stage):
             flat(name, [(sl(front, z0), z0), (sl(back, z0), z0), (sl(back, z1), z1), (sl(front, z1), z1)], y, mats, inset)
         y = -(W2 + 0.030)
         # upstairs: the red pillar on A, through the long front window
-        band('Upper slant pillar', S.SLANT_A - w / 2, S.SLANT_A + w / 2, S.Z_UPPER_SILL - 0.04, S.Z_UPPER_HEAD + 0.05, y, [use('paint_upper')])
+        band('Upper slant pillar', S.SLANT_A - w / 2, S.SLANT_A + w / 2, S.Z_UPPER_SILL - 0.04, S.Z_UPPER_HEAD + 0.05, y, [use('rubber' if N5 else 'paint_upper')])   # 新巴's glazing all black
         # between the decks: the stairs' glass, A to B, down over the lower windows' head
         band('Stair glass', S.SLANT_B, S.SLANT_A, *S.STAIR_GLASS_Z, -(W2 + 0.004), [use('stair_glass')])
         # downstairs: the glazing ends on B; the red pillar in front of it, the cab-side window ahead
         band('Lower slant pillar', S.SLANT_B - w, S.SLANT_B, S.Z_LOWER_SILL - 0.04, S.Z_LOWER_HEAD + 0.05, y, [use('paint')])
         # under the lower windows: the silver band, A to B, to the skirt
-        band('Slant band', S.SLANT_B, S.SLANT_A, S.Z_SKIRT + 0.01, S.Z_LOWER_SILL - 0.04, -(W2 + 0.004), [use('slant_silver')])
+        if not N5:   # 新巴's orange all along
+            band('Slant band', S.SLANT_B, S.SLANT_A, S.Z_SKIRT + 0.01, S.Z_LOWER_SILL - 0.04, -(W2 + 0.004), [use('slant_silver')])
     # the stripe across the front, under the windscreen, and across the back lower down (DA13)
     if KMB:   # the louvres over the lower windows (80, 36, 6)
         for side in (1, -1):
@@ -1189,6 +1208,78 @@ def nwfb_logo(tex, name, size, on_orange):
     return p
 
 
+def n5_images(tex, out):
+    """新巴's farewell livery: the logo and 光榮告別新巴 · Farewell to NWFB, the waves, the front's mark, the back's
+    mark and engine line, the corners' green"""
+    from PIL import Image, ImageDraw, ImageFont
+    zh = '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc'
+    bold = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+    oblique = '/usr/share/fonts/truetype/liberation/LiberationSans-BoldItalic.ttf'
+    orange, green, ink = (238, 116, 22, 255), (0, 138, 84, 255), (60, 40, 110, 255)
+    def save(im, name):
+        p = os.path.join(tex, name); im.save(p); return p
+    def mark(w, h):          # the logo over the farewell line
+        im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+        logo = Image.open(nwfb_logo(tex, 'nwfb_logo_tmp.png', (int(h * 0.62 * 7), int(h * 0.62)), on_orange=False))
+        im.alpha_composite(logo, (max(0, int(w * 0.02) - int(logo.width * 0.12)), 0))
+        d = ImageDraw.Draw(im)
+        fz = ImageFont.truetype(zh, int(h * 0.20)); fe = ImageFont.truetype(oblique, int(h * 0.17))
+        x = w * 0.06
+        d.text((x, h * 0.84), '光榮告別新巴', font=fz, fill=ink, anchor='lm'); x += d.textlength('光榮告別新巴', font=fz) + h * 0.10
+        d.text((x, h * 0.84), '·  Farewell to NWFB', font=fe, fill=ink, anchor='lm')
+        return im
+    def extent(L, k='near'):
+        return L[k][1] - L[k][0], L['z'][1] - L['z'][0]
+    dw, dz = extent(S.N5_LOGO); out['aircon_side'] = save(mark(2400, int(2400 * dz / dw)), 'nwfb_mark_side.png')
+    # the "waves" are the letters nw in a running hand, the logo's script writ large (Norton: the curvy wave is
+    # the characters nw): a lead-in rising, the n's two humps, then the w: down, a small rise, down, the last
+    # stroke up to the end. A thick green ribbon on a white line, the orange filled under it
+    dw, dz = extent(S.N5_WAVE); w = 4800; h = int(w * dz / dw)
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    K = [(0.00, 0.08), (0.14, 0.18), (0.25, 0.50), (0.30, 0.84), (0.345, 0.90), (0.38, 0.74), (0.40, 0.14),
+         (0.43, 0.10), (0.49, 0.48), (0.545, 0.86), (0.585, 0.90), (0.615, 0.72), (0.645, 0.13), (0.685, 0.08),
+         (0.745, 0.16), (0.785, 0.40), (0.815, 0.16), (0.855, 0.08), (0.91, 0.24), (0.965, 0.66), (1.00, 0.84)]
+    def spline(K, n=24):        # Catmull-Rom through the points
+        Q = [K[0]] + K + [K[-1]]; out = []
+        for i in range(1, len(Q) - 2):
+            p0, p1, p2, p3 = Q[i - 1], Q[i], Q[i + 1], Q[i + 2]
+            for j in range(n):
+                t = j / n; t2, t3 = t * t, t * t * t
+                out.append(tuple(0.5 * (2 * p1[k] + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2
+                                       + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3) for k in (0, 1)))
+        return out + [K[-1]]
+    e = spline(K)
+    P = lambda x, y, dy=0.0: (x * w, h * (1 - min(0.97, max(0.0, y * 0.86 + dy))))
+    d.polygon([P(x, y) for x, y in e] + [(w, h), (0, h)], fill=orange)
+    ribbon = [P(x, y, 0.06) for x, y in e]
+    d.line(ribbon, fill=(255, 255, 255, 255), width=int(h * 0.17), joint='curve')
+    d.line(ribbon, fill=green, width=int(h * 0.12), joint='curve')
+    out['aircon_en'] = save(im, 'nwfb_waves.png')
+    y0, y1, z0, z1 = FRONT['logo']
+    out['aircon_zh_a'] = nwfb_logo(tex, 'nwfb_logo_front.png', (900, int(900 * (z1 - z0) / (y1 - y0))), on_orange=False)
+    r = S.N5_REAR_ENGINE; w = 1200; h = int(w * (r['z'][1] - r['z'][0]) / (2 * r['y']))
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.text((w / 2, h * 0.34), '環保引擎', font=ImageFont.truetype(zh, int(h * 0.42)), fill=green, anchor='mm')
+    d.text((w / 2, h * 0.80), 'Environmentally Friendly Engine', font=ImageFont.truetype(bold, int(h * 0.20)), fill=green, anchor='mm')
+    out['aircon_zh_b'] = save(im, 'nwfb_engine.png')
+    r = S.N5_REAR_MARK; out['n5_rear_mark'] = save(mark(2000, int(2000 * (r['z'][1] - r['z'][0]) / (2 * r['y']))), 'nwfb_mark_rear.png')
+    # the back corners, seen from the offside (the back on the left): white at the back, the green band, then
+    # the orange showing through; the edge leaning back as it rises. The nearside's the mirror of it
+    (a, b), (z0, z1) = S.N5_REAR_CORNER['d'], S.N5_REAR_CORNER['z']; w = 1000; h = int(w * (z1 - z0) / (b - a))
+    X = lambda dd: (b - dd) / (b - a) * w
+    foot, head, gb = 10.80, 11.66, 0.30
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.polygon([(0, 0), (X(head), 0), (X(foot), h), (0, h)], fill=(219, 219, 216, 255))
+    d.polygon([(X(head), 0), (X(head - gb), 0), (X(foot - gb), h), (X(foot), h)], fill=green)
+    out['n5_rear_off'] = save(im, 'nwfb_rear_corner_off.png'); out['n5_rear_near'] = save(im.transpose(Image.FLIP_LEFT_RIGHT), 'nwfb_rear_corner_near.png')
+    # the front corners, from the offside (the front on the right): the green skirt rising to the corner
+    (a, b), (z0, z1) = S.N5_FRONT_CORNER['d'], S.N5_FRONT_CORNER['z']; w = 600; h = int(w * (z1 - z0) / (b - a))
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.polygon([(0, h * (1 - (0.36 - z0) / (z1 - z0))), (w, 0), (w, h), (0, h)], fill=green)
+    out['n5_front_off'] = save(im, 'nwfb_front_corner_off.png'); out['n5_front_near'] = save(im.transpose(Image.FLIP_LEFT_RIGHT), 'nwfb_front_corner_near.png')
+    return out
+
+
 def aircon_images(tex):
     from PIL import Image, ImageDraw, ImageFont
     purple = tuple(int(round(255 * c ** (1 / 2.2))) for c in LV['lettering']) + (255,)
@@ -1230,6 +1321,8 @@ def aircon_images(tex):
         blank = os.path.join(tex, 'blank.png'); Image.new('RGBA', (8, 8), (0, 0, 0, 0)).save(blank)
         out['aircon_en'] = out['aircon_zh_a'] = out['aircon_zh_b'] = blank
         return out
+    if N5:
+        return n5_images(tex, out)
     if E5:
         # 城市脈搏: KMB in white; the heartbeat line, a skyline drawn as a pulse, Heartbeat of the City / 城市脈搏
         white = (250, 250, 250, 255)
@@ -1359,6 +1452,10 @@ def blinds(coll):
             ('Air-con side', im['aircon_side'], True), ('Air-con English', im['aircon_en'], True),
             ('Air-con 空調', im['aircon_zh_a'], True), ('Air-con 巴士', im['aircon_zh_b'], True),
             ('Fleet number dark', im['fleet_dark'], True)]
+    if N5:   # 12..16: the back's mark, the corners
+        mats += [('NWFB rear mark', im['n5_rear_mark'], True), ('NWFB rear corner near', im['n5_rear_near'], True),
+                 ('NWFB rear corner off', im['n5_rear_off'], True), ('NWFB front corner near', im['n5_front_near'], True),
+                 ('NWFB front corner off', im['n5_front_off'], True)]
     signs = []
     def end(k, x, y0, y1, z0, z1, facing):   # facing +1 front, -1 back (seen from behind, y runs the other way)
         ys = (y0, y1) if facing > 0 else (y1, y0)
@@ -1380,10 +1477,22 @@ def blinds(coll):
     (d0, d1), z = L['d'], L['z']
     for sg in (1, -1):
         if E5 and sg < 0: (d0, d1), z = S.E5_LOGO_OFF['d'], S.E5_LOGO_OFF['z']
+        if N5: (d0, d1), z = S.N5_LOGO['near' if sg > 0 else 'off'], S.N5_LOGO['z']
         side(7, S.X(d0), S.X(d1), *z, sg)
+        if N5:
+            continue
         side(6, S.X(S.FLEETNAME['d'][0]), S.X(S.FLEETNAME['d'][1]), *S.FLEETNAME['z'], sg)
         side(11 if NWFB or OL else 5, S.X(S.SIDE_FLEET['d'][0]), S.X(S.SIDE_FLEET['d'][1]), *S.SIDE_FLEET['z'], sg)
-    if E5:    # the heartbeat along both sides; KMB under the windscreen and under the back's grille
+    if N5:    # the waves along both sides; the corners; the mark under the windscreen; the back's mark and engine line
+        for sg in (1, -1):
+            k = 'near' if sg > 0 else 'off'
+            side(8, S.X(S.N5_WAVE[k][0]), S.X(S.N5_WAVE[k][1]), *S.N5_WAVE['z'], sg)
+            for idx, C in ((13 if sg > 0 else 14, S.N5_REAR_CORNER),):   # the front corners: the bumper wraps them
+                side(idx, S.X(C['d'][0]), S.X(C['d'][1]), *C['z'], sg)
+        y0, y1, z0, z1 = FRONT['logo']; end(9, fx + 0.004, y0, y1, z0, z1, 1)
+        r = S.N5_REAR_ENGINE; end(10, rx - 0.004, -r['y'], r['y'], *r['z'], -1)
+        r = S.N5_REAR_MARK; end(12, rx - 0.004, -r['y'], r['y'], *r['z'], -1)
+    elif E5:    # the heartbeat along both sides; KMB under the windscreen and under the back's grille
         for sg, H in ((1, S.E5_HEART), (-1, S.E5_HEART_OFF)):
             side(8, S.X(H['d'][0]), S.X(H['d'][1]), *H['z'], sg)
         y0, y1, z0, z1 = FRONT['logo']; end(9, fx + 0.004, y0, y1, z0, z1, 1)
@@ -1473,7 +1582,12 @@ def front_detail(M, coll, stage):
     wiper((sx + 0.02, 0.25, FRONT['screen_z'][0] + 0.03), (sx + 0.02, 0.55, FRONT['screen_z'][1] - 0.10))
     # the bumper: black, right across and round the corners; the plate on the panel, nearside
     z0, z1 = FRONT['bumper']
-    P.append(part('Front bumper', (0.12, S.WIDTH + 0.02, z1 - z0), (fx + 0.04, 0, (z0 + z1) / 2), use('bumper'), coll, 0.025))
+    if N5:   # 新巴's: deep, round the corners and back along the sides (Norton: wider and curved front bumper)
+        P.append(part('Front bumper', (0.16, S.WIDTH + 0.05, z1 - z0), (fx + 0.03, 0, (z0 + z1) / 2), use('bumper'), coll, 0.07))
+        for sg in (1, -1):
+            P.append(part('Front bumper wrap', (0.75, 0.05, z1 - z0), (fx - 0.40, sg * (S.WIDTH / 2 + 0.005), (z0 + z1) / 2), use('bumper'), coll, 0.02))
+    else:
+        P.append(part('Front bumper', (0.12, S.WIDTH + 0.02, z1 - z0), (fx + 0.04, 0, (z0 + z1) / 2), use('bumper'), coll, 0.025))
     y0, y1, pz0, pz1 = FRONT['plate']
     P.append(part('Front plate', (0.01, y1 - y0, pz1 - pz0), (fx + (0.10 if OL else 0.008), (y0 + y1) / 2, (pz0 + pz1) / 2), use('plate_front'), coll, 0.003))
     P.append(part('Towing eye', (0.04, 0.10, 0.06), (fx + 0.12, -0.45, 0.38), use('chassis'), coll, 0.01))
@@ -1507,7 +1621,7 @@ def front_detail(M, coll, stage):
             c = FRONT['cluster']; cy = sgn * sum(c['y']) / 2; cz = sum(c['z']) / 2
             hgt = c['z'][1] - c['z'][0]; wid = c['y'][1] - c['y'][0]
             rot = (-sgn * c['lean'] * 2.2, 0, 0)
-            P.append(part('Lamp pod', (0.05, wid, hgt), (fx + 0.012, cy, cz), use('chassis'), coll, 0.03, rot=rot))
+            P.append(part('Lamp pod', (0.05, wid, hgt), (fx + 0.012, cy, cz), use('paint') if N5 else use('chassis'), coll, 0.03, rot=rot))   # 新巴's orange
             up = Vector((0, sgn * math.sin(c['lean'] * 2.2), math.cos(c['lean'] * 2.2)))
             for k, (mat, r) in enumerate((('amber', 0.040), ('head_lens', 0.058), ('head_lens', 0.058))):
                 pz = (0.32 - 0.30 * k) * hgt

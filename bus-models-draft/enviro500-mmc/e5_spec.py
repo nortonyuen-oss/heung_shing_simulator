@@ -83,6 +83,8 @@ STRIPE_RISE = dict(d=(10.28, 10.48), z=(1.64, 1.72))
 UPPER_BAYS = [bay(0.10, 1.53), bay(1.61, 3.00), bay(3.08, 4.54), bay(4.62, 6.04), bay(6.12, 7.33), bay(7.41, 8.73),
               bay(8.81, 10.17), bay(10.25, 11.70)]
 OFF_UPPER_BAYS = [bay(0.10, 4.54), *UPPER_BAYS[3:]]
+# 新巴's Enviro500: no slant; the offside's windows as plain bays (Norton: 樓梯位沒有九巴的斜上設計)
+OFF_LOWER_PLAIN = [bay(1.52, 3.07), bay(3.15, 4.56)]
 # lower deck, nearside: the front door, two panes to the centre exit, then four windows
 NEAR_DOORS = [bay(0.28, 1.49), bay(4.70, 5.98)]
 NEAR_LOWER = [bay(1.62, 3.04), bay(3.12, 4.56), bay(6.12, 7.29), bay(7.37, 8.77), bay(8.85, 10.13), bay(10.21, 10.99)]
@@ -132,7 +134,7 @@ def snap_bays(groups):
     return out
 
 
-UPPER_BAYS, NEAR_DOORS, OFF_CAB, NEAR_LOWER, OFF_LOWER, OFF_UPPER_BAYS = snap_bays([UPPER_BAYS, NEAR_DOORS, OFF_CAB, NEAR_LOWER, OFF_LOWER, OFF_UPPER_BAYS])
+UPPER_BAYS, NEAR_DOORS, OFF_CAB, NEAR_LOWER, OFF_LOWER, OFF_UPPER_BAYS, OFF_LOWER_PLAIN = snap_bays([UPPER_BAYS, NEAR_DOORS, OFF_CAB, NEAR_LOWER, OFF_LOWER, OFF_UPPER_BAYS, OFF_LOWER_PLAIN])
 # the black bands: nearside the two panes between the doors, then the run behind the centre exit; offside
 # the whole run behind the cab
 NEAR_BANDS = [(NEAR_LOWER[1][0], NEAR_LOWER[0][1]), (NEAR_LOWER[-1][0], NEAR_LOWER[2][1])]
@@ -190,7 +192,26 @@ LIVERIES = {
     'e5': dict(lower=(0.72, 0.02, 0.015), upper=(0.72, 0.02, 0.015), roof=(0.80, 0.80, 0.79),
                red=(0.72, 0.02, 0.015), band=(0.72, 0.02, 0.015), lettering=(0.95, 0.95, 0.95),
                route=ROUTE, plate=PLATE, fleet=FLEET, blind=(255, 176, 40), number=(255, 176, 40)),
+    # 新巴「光榮告別新巴 Farewell to NWFB」(Norton's photos of 5839, WB 4285, and 5518): white above the lower
+    # windows and the ends all the way down, orange below, the green waves over orange between the decks; the
+    # roof's edge green round its top, the bumpers green; purple seats; amber LED blinds
+    'nwfb': dict(lower=(0.80, 0.135, 0.002), upper=(0.88, 0.88, 0.87), roof=(0.0, 0.20, 0.075),   # deeper (Norton: 顏色太淡)
+                 red=(0.80, 0.135, 0.002), band=(0.80, 0.135, 0.002), lettering=(0.10, 0.05, 0.30), green=(0.0, 0.20, 0.075),
+                 route=dict(en='Siu Sai Wan', zh='小西灣', number='8P'), plate='WB 4285', fleet='5839',
+                 blind=(255, 176, 40), number=(255, 176, 40), seat=(0.20, 0.07, 0.36)),
 }
+# 新巴: the lettering's places. The sides read the same way round (the logo on the left as you look, so ahead on
+# the nearside, behind on the offside), the waves after it, rising to the far end; the ends' green diagonal under
+# the windows at the back corners, the green skirt at the front corners
+N5_LOGO = dict(near=(0.30, 3.10), off=(8.40, 11.12), z=(2.34, 3.20))   # clear of the back's grilles
+N5_WAVE = dict(near=(3.10, 11.15), off=(0.50, 8.40), z=(2.27, 3.24))
+N5_REAR_CORNER = dict(d=(10.10, 11.78), z=(0.30, 1.25))
+N5_FRONT_CORNER = dict(d=(0.36, 1.10), z=(0.30, 0.70))
+N5_REAR_MARK = dict(y=0.95, z=(2.66, 3.04))         # 新巴 and its farewell on the back, under the route number
+# 新巴's front (5518, 5839): a white panel in the middle, the 新巴 mark on it; an orange piece up each corner, three
+# round lamps in it; a deep green bumper
+N5_FRONT = dict(cluster=dict(y=(0.62, 1.10), z=(0.44, 1.00), lean=0.08), bumper=(0.28, 0.58), logo=(-0.42, 0.42, 0.66, 0.90))
+N5_REAR_ENGINE = dict(y=0.62, z=(0.64, 0.98))       # 環保引擎 Environmentally Friendly Engine, green, under the grille
 # the side: KMB in white high on the panel between the decks behind the front door; the heartbeat line and
 # Heartbeat of the City / 城市脈搏 along it
 E5_LOGO = dict(d=(1.80, 3.05), z=(2.52, 2.98))

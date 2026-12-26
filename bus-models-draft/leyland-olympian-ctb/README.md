@@ -1,5 +1,7 @@
 # 城巴 Leyland Olympian 三軸（Alexander RH 車身）
 
+> 2026-12-26 起遊戲唔再用：城巴版由 `../dennis-dragon-ctb` 取代，九巴版由 `../dennis-dragon-kmb` 取代。模型留低。
+
 跟 Dennis Condor（DA）嗰套方法整（`build_ol.py` 由 `build_da.py` 改出嚟）：
 
 1. 藍圖；

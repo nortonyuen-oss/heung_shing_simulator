@@ -253,12 +253,12 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
     se: { headL: [18.45, 2.7], headR: [11.65, 6.1], tailL: [-11.95, -13.57, 0], tailR: [-19.66, -9.72], deckUpL: [12.25, -8.69, 0], deckUpR: [-13, -21.32, 0], deckLoL: [12.25, -1.39, 0], deckLoR: [-13, -14.01, 0] },
     sw: { headL: [-11.65, 6.1], headR: [-18.45, 2.7], tailL: [19.66, -9.72], tailR: [11.95, -13.57, 0], deckUpL: [-12.25, -8.69, 0], deckUpR: [13, -21.32, 0], deckLoL: [-12.25, -1.39, 0], deckLoR: [13, -14.01, 0] },
   },
-  // 城巴奧林比安: projected from the model (bus-models-draft/leyland-olympian-ctb/out/sprites)
-  bus_ctb_olympian: {
-    ne: { headL: [12.56, -13.55, 0], headR: [18.74, -10.46], tailL: [-21.27, 1.93], tailR: [-13.03, 6.05], deckUpL: [12.84, -22.74, 0], deckUpR: [-14.35, -9.15, 0], deckLoL: [12.84, -15.44, 0], deckLoR: [-14.35, -1.84, 0] },
-    nw: { headL: [-18.92, -10.46], headR: [-12.74, -13.55, 0], tailL: [12.84, 6.05], tailR: [21.08, 1.93], deckUpL: [-13.03, -22.74, 0], deckUpR: [14.16, -9.15, 0], deckLoL: [-13.03, -15.44, 0], deckLoR: [14.16, -1.84, 0] },
-    se: { headL: [18.74, 2.85], headR: [12.56, 5.94], tailL: [-13.03, -14.47, 0], tailR: [-21.27, -10.35], deckUpL: [12.84, -9.15, 0], deckUpR: [-14.35, -22.74, 0], deckLoL: [12.84, -1.84, 0], deckLoR: [-14.35, -15.44, 0] },
-    sw: { headL: [-12.74, 5.94], headR: [-18.92, 2.85], tailL: [21.08, -10.35], tailR: [12.84, -14.47, 0], deckUpL: [-13.03, -9.15, 0], deckUpR: [14.16, -22.74, 0], deckLoL: [-13.03, -1.84, 0], deckLoR: [14.16, -15.44, 0] },
+  // 城巴巨龍: projected from the model (bus-models-draft/dennis-dragon-ctb/out/sprites)
+  bus_ctb_dragon: {
+    ne: { headL: [13.44, -13.34, 0], headR: [19.64, -10.25], tailL: [-20.42, 2.13], tailR: [-12.65, 6.02], deckUpL: [13.73, -22.25, 0], deckUpR: [-13.73, -8.51, 0], deckLoL: [13.73, -14.94, 0], deckLoR: [-13.73, -1.21, 0] },
+    nw: { headL: [-19.26, -10.25], headR: [-13.06, -13.34, 0], tailL: [13.03, 6.02], tailR: [20.8, 2.13], deckUpL: [-13.36, -22.25, 0], deckUpR: [14.11, -8.51, 0], deckLoL: [-13.36, -14.94, 0], deckLoR: [14.11, -1.21, 0] },
+    se: { headL: [19.07, 3.19], headR: [12.87, 6.29], tailL: [-13.22, -14.4, 0], tailR: [-20.98, -10.52], deckUpL: [13.17, -8.51, 0], deckUpR: [-14.3, -22.25, 0], deckLoL: [13.17, -1.21, 0], deckLoR: [-14.3, -14.94, 0] },
+    sw: { headL: [-13.62, 6.29], headR: [-19.82, 3.19], tailL: [20.23, -10.52], tailR: [12.46, -14.4, 0], deckUpL: [-13.92, -8.51, 0], deckUpR: [13.55, -22.25, 0], deckLoL: [-13.92, -1.21, 0], deckLoR: [13.55, -14.94, 0] },
   },
   // 九巴巨龍: projected from the model (bus-models-draft/dennis-dragon-kmb/out/sprites)
   bus_kmb_dragon: {
@@ -852,9 +852,9 @@ const TRAFFIC_MODEL_REGISTRY = Object.freeze([
     scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.34, lengthTiles: 0.69, originY: 0.82,
   }),
   createTrafficModel({
-    // 城巴奧林比安, the company's only (bus-models-draft/leyland-olympian-ctb): 11.9 m
-    id: 'bus_ctb_olympian', category: 'bus', folder: 'bus', baseName: 'ctbLeylandOlympian',
-    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.38, lengthTiles: 0.75, originY: 0.82,
+    // 城巴巨龍 (ctb_olympian_double_decker): Citybus's Dennis Dragon from the 3D model (bus-models-draft/dennis-dragon-ctb), 12 m
+    id: 'bus_ctb_dragon', category: 'bus', folder: 'bus', baseName: 'ctbDennisDragon',
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.38, lengthTiles: 0.68, originY: 0.82,
   }),
   createTrafficModel({
     // 九巴巨龍 (kmb_cream_red_double_decker): the KMB Dennis Dragon from the 3D model (bus-models-draft/dennis-dragon-kmb), 11.2 m

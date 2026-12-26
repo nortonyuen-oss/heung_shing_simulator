@@ -249,20 +249,20 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
     decks: 2,
     axles: 3,
   }),
-  // 城巴奧林比安: Citybus's 12 m three-axle Leyland Olympians, Alexander RH bodies (bus-models-draft/leyland-olympian-ctb):
-  // a big, quick bus for a fair price
+  // 城巴巨龍: Citybus's 12 m three-axle Dennis Dragons, Duple Metsec bodies (bus-models-draft/dennis-dragon-ctb):
+  // a big, quick bus for a fair price. The id is from its first art, a Leyland Olympian: saved games name it
   ctb_olympian_double_decker: Object.freeze({
     id: 'ctb_olympian_double_decker',
     company: 'ctb',
     era: 1990,
-    skin: 'bus_ctb_olympian',
+    skin: 'bus_ctb_dragon',
     capacity: 80,
     speedFactor: 1.0,
     purchasePrice: 250,
     monthlyRidershipCap: 4800,
     monthlyUpkeep: 3.6,
     tileRunningCost: 0.00011,
-    lengthMetres: 11.9,
+    lengthMetres: 12,
     decks: 2,
     axles: 3,
   }),

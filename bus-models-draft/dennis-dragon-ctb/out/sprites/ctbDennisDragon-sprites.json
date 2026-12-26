@@ -1,0 +1,62 @@
+{
+ "base": "ctbDennisDragon",
+ "originY": 0.82,
+ "scale": 0.18816,
+ "zStretch": 1.0859,
+ "orthoScale": 11.1603,
+ "views": {
+  "ne": {
+   "bbox": [
+    16,
+    64,
+    239,
+    256
+   ],
+   "widthPx": 223,
+   "shift": [
+    0,
+    8
+   ]
+  },
+  "nw": {
+   "bbox": [
+    13,
+    64,
+    242,
+    256
+   ],
+   "widthPx": 229,
+   "shift": [
+    2,
+    8
+   ]
+  },
+  "se": {
+   "bbox": [
+    13,
+    63,
+    242,
+    256
+   ],
+   "widthPx": 229,
+   "shift": [
+    -3,
+    8
+   ]
+  },
+  "sw": {
+   "bbox": [
+    16,
+    63,
+    239,
+    256
+   ],
+   "widthPx": 223,
+   "shift": [
+    -1,
+    8
+   ]
+  }
+ },
+ "lengthTiles": 0.679
+}

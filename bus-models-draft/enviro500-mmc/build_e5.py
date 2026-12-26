@@ -356,6 +356,8 @@ def body_mesh(M, stage):
                 f.material_index = mi['roof'] if c.z < S.Z_RED else mi['paint_upper']
             elif c.z > S.Z_LOWER_HEAD - 0.02 or (side and c.x < S.X(S.N5_REAR_WHITE) and c.z > S.N5_REAR_CORNER['z'][1] - 0.02):
                 f.material_index = mi['paint_upper']   # the back corner's panel white down to the green wedge
+        elif C5 and abs(c.y) > S.WIDTH / 2 - 0.12 and abs(f.normal.x) < 0.5 and any(lo - 0.03 < c.z < hi + 0.03 for lo, hi in ((S.Z_UPPER_SILL, S.Z_UPPER_HEAD),) + (((S.Z_LOWER_SILL, S.Z_LOWER_HEAD),) if c.x > S.X(S.N5_REAR_WHITE) else ())):
+            f.material_index = mi['rubber']   # 城巴's windows one black band each deck, as on 6300
         elif OL and not (abs(f.normal.y) > 0.9 and any(a - 0.06 < c.x < b + 0.06 and z[0] < c.z < z[1] and (c.y > 0) == (sd > 0) for a, b, z, sd in bands)):
             f.material_index = mi['roof'] if c.z > S.Z_UPPER_BAND[1] and (not E5 or f.normal.z > 0.9) else mi['band'] if c.z < S.Z_BLUE else mi['red'] if c.z < S.Z_RED else 0
         elif not NWFB and abs(f.normal.y) > 0.9 and any(a - 0.06 < c.x < b + 0.06 and z[0] < c.z < z[1] and (c.y > 0) == (sd > 0) for a, b, z, sd in bands):
@@ -637,8 +639,8 @@ def trims(M, coll, stage):
         # then a step up near the back and on to the corner
         doors = [(a - 0.01, b + 0.01) for a, b in S.NEAR_DOORS] if side > 0 else []
         if (CTB or C5) and S.PINSTRIPE:     # the white line between the red and the blue, broken at the doors and the arches
-            p0, p1 = S.PINSTRIPE
-            for a, b in broken([(rx + 0.10, fx - 0.10)], doors + arches):
+            for p0, p1 in (S.C5_PINSTRIPES if C5 else [S.PINSTRIPE]):
+              for a, b in broken([(rx + 0.10, fx - 0.10)], doors + arches):
                 P.append(part('Pinstripe', (b - a, 0.006, p1 - p0), ((a + b) / 2, y, (p0 + p1) / 2), use('stripe'), coll))
         if WHITE or NWFB:
             # DA16: the blue band the length of the bus, and the skirt, broken at the arches and the doors

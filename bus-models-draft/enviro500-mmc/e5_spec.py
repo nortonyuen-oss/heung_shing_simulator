@@ -194,7 +194,7 @@ LIVERIES = {
                route=ROUTE, plate=PLATE, fleet=FLEET, blind=(255, 176, 40), number=(255, 176, 40)),
     # 城巴 (Norton's photos: 6300, 6517, 8206): yellow all over, the roof's top white; a red band low down and the
     # blue skirt under it, a white line between; the Citybus mark, red, on the lower panels and the back
-    'ctb5': dict(lower=(0.94, 0.50, 0.0), upper=(0.94, 0.50, 0.0), roof=(0.82, 0.82, 0.81),
+    'ctb5': dict(lower=(0.84, 0.41, 0.0), upper=(0.84, 0.41, 0.0), roof=(0.82, 0.82, 0.81),
                  red=(0.62, 0.015, 0.008), band=(0.010, 0.075, 0.48), lettering=(0.62, 0.015, 0.008),
                  route=dict(en='Tseung Kwan O', zh='將軍澳', number='690'), plate='UB 5458', fleet='6517',
                  blind=(255, 176, 40), number=(255, 176, 40), seat=(0.20, 0.07, 0.36)),
@@ -264,8 +264,11 @@ def cross_section(roof_segments=8):
 
 # 城巴's Enviro500 (6300, 6517): the blue skirt to the wheels' middle, the red band over it to the arches' top
 # half, a white line between them; no slant on the offside, as 新巴's
-C5_LEVELS = dict(blue=0.66, red=0.98)
-C5_PINSTRIPE = (0.655, 0.685)
-C5_LOGO = dict(near=(6.20, 7.80), off=(6.20, 7.80), z=(1.00, 1.22))     # 城巴 (C) Citybus, over the red band
+# measured off 6300's photo flattened (Norton: 下層既窗同紅藍色條比例唔對): blue to 0.47, a white line, red to
+# 0.74, a white line, yellow up to the lower windows' black band at 1.27
+C5_LEVELS = dict(blue=0.475, red=0.745)
+C5_PINSTRIPE = (0.465, 0.495)
+C5_PINSTRIPES = [(0.465, 0.495), (0.740, 0.770)]
+C5_LOGO = dict(near=(6.20, 7.90), off=(6.20, 7.90), z=(0.90, 1.14))     # 城巴 (C) Citybus, over the red band
 C5_FRONT_LOGO = (-0.42, 0.42, 1.00, 1.18)
 C5_REAR_LOGO = dict(y=0.72, z=(2.62, 2.96))                         # (C) CITYBUS 城巴 under the back's window

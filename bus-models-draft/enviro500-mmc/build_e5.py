@@ -40,6 +40,14 @@ if N5:   # its front, and its offside plain: no KMB slant over the stairs
     S.OFF_LOWER = S.OFF_LOWER_PLAIN + S.OFF_LOWER[1:]
     S.REAR_INTAKE, S.REAR_LOW_INTAKE = S.N5_REAR_INTAKE, S.N5_REAR_LOW_INTAKE
 CTB = LIVERY == 'ctb'
+C5 = getattr(S, 'E5', False) and LIVERY == 'ctb5'   # 城巴's livery on the Enviro500
+if C5:   # its bands' heights, the offside plain
+    S.Z_BLUE, S.Z_RED = S.C5_LEVELS['blue'], S.C5_LEVELS['red']
+    S.Z_LIVERY = S.Z_RED
+    S.SIDE_LEVELS = sorted(set(S.SIDE_LEVELS + [S.Z_BLUE, S.Z_RED]))
+    S.PINSTRIPE = S.C5_PINSTRIPE
+    S.OFF_UPPER_BAYS = S.UPPER_BAYS
+    S.OFF_LOWER = S.OFF_LOWER_PLAIN + S.OFF_LOWER[1:]
 KMB = LIVERY == 'kmb'
 E5 = getattr(S, 'E5', False)   # the Enviro500 MMC: KMB's red, its own front and back
 OL = CTB or KMB or E5    # the Olympian's own liveries (and the shared paths they take)
@@ -101,7 +109,7 @@ def materials():
         'glass': material('Glass', (0.006, 0.008, 0.009) if N5 else (0.02, 0.035, 0.04), rough=0.03, alpha=0.78 if N5 else 0.42),   # 新巴's tinted dark
         'door': material('Door glass', (0.02, 0.03, 0.035), rough=0.06),
         'skirt': material('Skirt black', (0.02, 0.02, 0.02), rough=0.5),
-        'bumper': material('Bumper', LV['green'] if N5 else LV['red'] if KMB or E5 else LV['band'] if CTB else (0.05, 0.05, 0.055) if not NWFB else LV['roof'], rough=0.45),   # Citybus: the blue skirt's   # NWFB's green
+        'bumper': material('Bumper', LV['green'] if N5 else LV['band'] if C5 else LV['red'] if KMB or E5 else LV['band'] if CTB else (0.05, 0.05, 0.055) if not NWFB else LV['roof'], rough=0.45),   # Citybus: the blue skirt's   # NWFB's green
         'wheelwell': material('Wheel well', (0.03, 0.03, 0.03), rough=0.8),
         'tyre': material('Tyre', (0.016, 0.016, 0.016), rough=0.85),
         'rim': material('Rim', (0.62, 0.63, 0.65), rough=0.3, metal=1.0) if KMB or E5 else material('Rim', (0.40, 0.018, 0.022), rough=0.45) if CTB else material('Rim', (0.78, 0.75, 0.64), rough=0.35) if not NWFB else material('Rim', (0.62, 0.63, 0.65), rough=0.3, metal=1.0),   # cream on the CMB's (DA1 model), steel on NWFB's
@@ -339,7 +347,7 @@ def body_mesh(M, stage):
             # roof's edge (its flat top white) and along the ends' foot
             side = abs(c.y) > S.WIDTH / 2 - 0.12 and abs(f.normal.x) < 0.5
             if c.z > S.Z_UPPER_BAND[1]:
-                f.material_index = mi['paint_upper'] if f.normal.z > 0.9 else mi['roof']
+                f.material_index = mi['roof']   # the roof all green (Norton: 新巴個頂好似全綠色)
             elif side and c.z > S.Z_UPPER_HEAD + 0.01:   # the green over the upper windows, up into the roof's edge
                 f.material_index = mi['roof']
             elif side and any(lo - 0.03 < c.z < hi + 0.03 for lo, hi in ((S.Z_UPPER_SILL, S.Z_UPPER_HEAD),) + (((S.Z_LOWER_SILL, S.Z_LOWER_HEAD),) if c.x > S.X(S.N5_REAR_WHITE) else ())):
@@ -628,7 +636,7 @@ def trims(M, coll, stage):
         # the white stripe: along the lower deck, broken at the doors (not at the arches: it runs above them),
         # then a step up near the back and on to the corner
         doors = [(a - 0.01, b + 0.01) for a, b in S.NEAR_DOORS] if side > 0 else []
-        if CTB and S.PINSTRIPE:     # the white line between the red and the blue, broken at the doors and the arches
+        if (CTB or C5) and S.PINSTRIPE:     # the white line between the red and the blue, broken at the doors and the arches
             p0, p1 = S.PINSTRIPE
             for a, b in broken([(rx + 0.10, fx - 0.10)], doors + arches):
                 P.append(part('Pinstripe', (b - a, 0.006, p1 - p0), ((a + b) / 2, y, (p0 + p1) / 2), use('stripe'), coll))
@@ -673,7 +681,7 @@ def trims(M, coll, stage):
         P.append(part('Low intake', (x1 - x0, 0.010, z1 - z0), ((x0 + x1) / 2, sg * (W2 + 0.002), (z0 + z1) / 2), use('grille'), coll, 0.004))
         for k in range(6):
             P.append(part('Low intake louvre', (x1 - x0 - 0.06, 0.012, 0.018), ((x0 + x1) / 2, sg * (W2 + 0.006), z0 + 0.06 + k * (z1 - z0 - 0.12) / 5), use('chassis'), coll))
-    if E5 and not N5:    # the offside's slant, in the glazing: a red pillar upstairs, the stairs' glass between the decks run
+    if E5 and not (N5 or C5):    # the offside's slant, in the glazing: a red pillar upstairs, the stairs' glass between the decks run
         # into the lower windows, a red pillar downstairs where the glazing ends, a silver band under the windows
         def flat(name, pts, y, mats, inset=0.0):    # a plate 6 mm thick on the body
             bm = bmesh.new()
@@ -1209,6 +1217,38 @@ def nwfb_logo(tex, name, size, on_orange):
     return p
 
 
+def c5_images(tex, out):
+    """城巴's marks: a red disc with the C cut through it and an arrow, by 城巴 and Citybus"""
+    from PIL import Image, ImageDraw, ImageFont
+    zh = '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc'
+    it = '/usr/share/fonts/truetype/liberation/LiberationSans-BoldItalic.ttf'
+    red = (200, 16, 30, 255)
+    def disc(d, r, cx, cy):
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=red)
+        d.arc([cx - r * 0.62, cy - r * 0.62, cx + r * 0.62, cy + r * 0.62], 40, 320, fill=(255, 255, 255, 255), width=max(2, int(r * 0.26)))
+        d.polygon([(cx + r * 0.20, cy - r * 0.16), (cx + r * 0.95, cy), (cx + r * 0.20, cy + r * 0.16)], fill=(255, 255, 255, 255))
+    def mark(w, h, order):     # order: ('zh', 'disc', 'en') as it reads
+        im = Image.new('RGBA', (int(h * 7), h), (0, 0, 0, 0)); d = ImageDraw.Draw(im); x = h * 0.05
+        fz = ImageFont.truetype(zh, int(h * 0.62)); fe = ImageFont.truetype(it, int(h * 0.62))
+        for k in order:
+            if k == 'disc': disc(d, h * 0.42, x + h * 0.42, h / 2); x += h * 0.95
+            else:
+                t, f = ('城巴', fz) if k == 'zh' else ('CITYBUS' if k == 'EN' else 'Citybus', fe)
+                d.text((x, h * 0.52), t, font=f, fill=red, anchor='lm'); x += d.textlength(t, font=f) + h * 0.12
+        im = im.crop(im.getbbox()); k = min(w / im.width, h / im.height)
+        im = im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS)
+        fit = Image.new('RGBA', (w, h), (0, 0, 0, 0)); fit.alpha_composite(im, ((w - im.width) // 2, (h - im.height) // 2))
+        return fit
+    def save(im, name):
+        p = os.path.join(tex, name); im.save(p); return p
+    L = S.C5_LOGO; w = 1600; h = int(w * (L['z'][1] - L['z'][0]) / (L['near'][1] - L['near'][0]))
+    out['aircon_side'] = save(mark(w, h, ('zh', 'disc', 'en')), 'ctb_mark_side.png')
+    y0, y1, z0, z1 = S.C5_FRONT_LOGO; out['aircon_zh_a'] = save(mark(900, int(900 * (z1 - z0) / (y1 - y0)), ('zh', 'disc', 'en')), 'ctb_mark_front.png')
+    r = S.C5_REAR_LOGO; out['aircon_zh_b'] = save(mark(1200, int(1200 * (r['z'][1] - r['z'][0]) / (2 * r['y'])), ('disc', 'EN', 'zh')), 'ctb_mark_rear.png')
+    out['aircon_en'] = out['aircon_side']
+    return out
+
+
 def n5_images(tex, out):
     """新巴's farewell livery: the logo and 光榮告別新巴 · Farewell to NWFB, the waves, the front's mark, the back's
     mark and engine line, the corners' green"""
@@ -1313,6 +1353,8 @@ def aircon_images(tex):
         return out
     if N5:
         return n5_images(tex, out)
+    if C5:
+        return c5_images(tex, out)
     if E5:
         # 城市脈搏: KMB in white; the heartbeat line, a skyline drawn as a pulse, Heartbeat of the City / 城市脈搏
         white = (250, 250, 250, 255)
@@ -1468,8 +1510,9 @@ def blinds(coll):
     for sg in (1, -1):
         if E5 and sg < 0: (d0, d1), z = S.E5_LOGO_OFF['d'], S.E5_LOGO_OFF['z']
         if N5: (d0, d1), z = S.N5_LOGO['near' if sg > 0 else 'off'], S.N5_LOGO['z']
+        if C5: (d0, d1), z = S.C5_LOGO['near' if sg > 0 else 'off'], S.C5_LOGO['z']
         side(7, S.X(d0), S.X(d1), *z, sg)
-        if N5:
+        if N5 or C5:
             continue
         side(6, S.X(S.FLEETNAME['d'][0]), S.X(S.FLEETNAME['d'][1]), *S.FLEETNAME['z'], sg)
         side(11 if NWFB or OL else 5, S.X(S.SIDE_FLEET['d'][0]), S.X(S.SIDE_FLEET['d'][1]), *S.SIDE_FLEET['z'], sg)
@@ -1482,6 +1525,9 @@ def blinds(coll):
         y0, y1, z0, z1 = FRONT['logo']; end(9, fx + 0.004, y0, y1, z0, z1, 1)
         r = S.N5_REAR_ENGINE; end(10, rx - 0.004, -r['y'], r['y'], *r['z'], -1)
         r = S.N5_REAR_MARK; end(12, rx - 0.004, -r['y'], r['y'], *r['z'], -1)
+    elif C5:    # the mark under the windscreen and under the back's window
+        y0, y1, z0, z1 = S.C5_FRONT_LOGO; end(9, fx + 0.004, y0, y1, z0, z1, 1)
+        r = S.C5_REAR_LOGO; end(10, rx - 0.004, -r['y'], r['y'], *r['z'], -1)
     elif E5:    # the heartbeat along both sides; KMB under the windscreen and under the back's grille
         for sg, H in ((1, S.E5_HEART), (-1, S.E5_HEART_OFF)):
             side(8, S.X(H['d'][0]), S.X(H['d'][1]), *H['z'], sg)

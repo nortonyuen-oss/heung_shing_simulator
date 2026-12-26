@@ -192,6 +192,12 @@ LIVERIES = {
     'e5': dict(lower=(0.72, 0.02, 0.015), upper=(0.72, 0.02, 0.015), roof=(0.80, 0.80, 0.79),
                red=(0.72, 0.02, 0.015), band=(0.72, 0.02, 0.015), lettering=(0.95, 0.95, 0.95),
                route=ROUTE, plate=PLATE, fleet=FLEET, blind=(255, 176, 40), number=(255, 176, 40)),
+    # 城巴 (Norton's photos: 6300, 6517, 8206): yellow all over, the roof's top white; a red band low down and the
+    # blue skirt under it, a white line between; the Citybus mark, red, on the lower panels and the back
+    'ctb5': dict(lower=(0.94, 0.50, 0.0), upper=(0.94, 0.50, 0.0), roof=(0.82, 0.82, 0.81),
+                 red=(0.62, 0.015, 0.008), band=(0.010, 0.075, 0.48), lettering=(0.62, 0.015, 0.008),
+                 route=dict(en='Tseung Kwan O', zh='將軍澳', number='690'), plate='UB 5458', fleet='6517',
+                 blind=(255, 176, 40), number=(255, 176, 40), seat=(0.20, 0.07, 0.36)),
     # 新巴「光榮告別新巴 Farewell to NWFB」(Norton's photos of 5839, WB 4285, and 5518): white above the lower
     # windows and the ends all the way down, orange below, the green waves over orange between the decks; the
     # roof's edge green round its top, the bumpers green; purple seats; amber LED blinds
@@ -255,3 +261,11 @@ def cross_section(roof_segments=8):
     half = right + arc
     left = [(-y, z) for (y, z) in reversed(half)]
     return half + left
+
+# 城巴's Enviro500 (6300, 6517): the blue skirt to the wheels' middle, the red band over it to the arches' top
+# half, a white line between them; no slant on the offside, as 新巴's
+C5_LEVELS = dict(blue=0.66, red=0.98)
+C5_PINSTRIPE = (0.655, 0.685)
+C5_LOGO = dict(near=(6.20, 7.80), off=(6.20, 7.80), z=(1.00, 1.22))     # 城巴 (C) Citybus, over the red band
+C5_FRONT_LOGO = (-0.42, 0.42, 1.00, 1.18)
+C5_REAR_LOGO = dict(y=0.72, z=(2.62, 2.96))                         # (C) CITYBUS 城巴 under the back's window

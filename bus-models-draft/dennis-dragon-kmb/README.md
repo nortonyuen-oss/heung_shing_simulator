@@ -1,6 +1,6 @@
 # 九巴 Dennis Dragon（S3N 型，「巨龍」，非空調，GK 牌）
 
-灰模 Norton 已確認（2026-12-26）；九巴塗裝等確認，未入遊戲。空調版之後先做。
+灰模同九巴塗裝 Norton 都已確認（2026-12-26），已入遊戲，取代之前嘅九巴 Leyland Olympian（熱狗）。空調版之後先做。
 
 - **做法**：冇設計圖，亦冇正側面相，所以用三張斜角真車相一齊解：80 線 GK9754（近側、車頭）、93A 線 GK9141（遠側、車頭）、39A 線（近側、車尾）。鏡頭位置同車身尺寸由相上 220 個點一次過計，再逐面攤平、出線稿、起模型。相片同攤平圖係人哋嘅作品，冇放入 repo。
 - **比例點定**：軸距 4.90 + 1.60 m 同 2.50 m 車闊當已知，同禿鷹一樣嘅 11 米底盤。窗柱量出嚟係每 1.57 m 一條，同禿鷹另外量到嘅 1.574 m 吻合。
@@ -23,7 +23,7 @@
   - `build_dragon.py`：起模型，`python build_dragon.py out/grey`，加 `--no-render` 只儲存檔案，加 `--shape` 只起最後成品；
   - `out/grey/dragon.blend`、`dragon_grey.glb`：真實比例模型。
 
-## 九巴塗裝（等確認）
+## 九巴塗裝
 
 `python build_dragon.py out/kmb --livery kmb`，加 `--no-render` 只儲存檔案。色塊、牌箱同車牌喺 `dragon_spec.py` 嘅 `LIVERIES`、`BUSES`，字樣由 `dragon_marks.py` 畫出嚟（唔係貼相）。
 
@@ -34,3 +34,7 @@
   - 車尾號碼牌旁邊嗰塊深色玻璃，當係黃色車牌放喺玻璃後面：尺寸啱，相入面隱約有字，而車尾其他位都搵唔到車牌；
   - 車尾上層窗下面嗰行細字睇唔清，寫咗「EMERGENCY EXIT」；門邊細字嘅內容都係估，冇寫數目。
 - `out/kmb/dragon.blend`、`dragon_kmb.glb` 係真實比例模型。
+
+## 遊戲用圖
+
+`python render_sprites.py --livery kmb` 由 `out/kmb/dragon.blend` 截四個方向嘅圖，寫入 `Models/traffic/bus/kmbDennisDragon*.png`；車燈位置寫入 `out/sprites/`，再抄入 `traffic-visuals.js`。車款 id 沿用 `kmb_cream_red_double_decker`（舊存檔啲熱狗會自動變巨龍，數值不變），圖係 `bus_kmb_dragon`。細圖嘅米色光少少，淨係出圖時改，唔會儲返落 `.blend`。

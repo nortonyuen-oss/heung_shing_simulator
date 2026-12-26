@@ -1,9 +1,21 @@
-# 巴士模型清單（2026-12-25）
+# 巴士模型清單（2026-12-26）
 
 總覽圖：`inventory_sheet.png`。
 
 - 遊戲有 18 款巴士車款，用 19 套圖（中巴 Leyland Victory II 有 A、B 兩套）。
 - 其中 18 套係 3D 模型出圖，1 套係手繪。
+
+## 準確度分級（2026-12-26 盤點）
+
+| 級別 | 套圖 | 邊啲 |
+|---|---|---|
+| 高準確度 3D：攤平圖則或者相片，描線量度，再疊返上去核對 | 12（11 款） | `leyland-victory2`（九巴、中巴 A／B、嶼巴）、`guy-arab-lx`、`dms-fleetline`（中巴、九巴）、`dennis-condor-da`（米藍、白、970、新巴）、`dennis-dragon-kmb` |
+| 第一代 3D：照資料同相片定尺寸，外形較簡單，冇逐面疊圖核對 | 6（6 款） | `enviro500-mmc`（九巴、新巴、城巴、嶼巴）、`dennis-trident-alx500`（城巴）、`leyland-olympian-ctb`（城巴） |
+| 手繪／2D 圖 | 1（1 款） | 龍運機場巴士 `lwbAirbus` |
+
+- Enviro500 之中，新巴、城巴同嶼巴嘅塗裝係攤平相片描出嚟，但車身仍然係第一代。
+- 巴士以外嘅車、船、飛機、列車同建築物全部係 2D 圖，repo 入面冇 3D 模型檔。
+- 已經冇用嘅模型：`metrobus`（未入過遊戲）、舊版禿鷹 `dennis-condor-da/out/da.blend`、九巴 Olympian `leyland-olympian-ctb/out/kmb/`。
 
 ## 3D 模型（`bus-models-draft/`）
 
@@ -21,7 +33,7 @@
 | `triaxle_double_decker` | 新巴禿鷹，DA26 | nwfbDennisCondorDa | dennis-condor-da（`--livery nwfb`） | 11.3 m，三軸 | 75 | 0.95 | $230 |
 | `ctb_olympian_double_decker` | 城巴奧林比安 | ctbLeylandOlympian | leyland-olympian-ctb | 11.9 m，三軸 | 80 | 1.0 | $250 |
 | `express_single_deck` | 城巴三叉戟（Trident ALX500） | ctbTridentAlx500 | dennis-trident-alx500 | 12 m，三軸 | 85 | 1.0 | $290 |
-| `kmb_cream_red_double_decker` | 九巴紅白雙層巴士（熱狗） | kmbLeylandOlympian | leyland-olympian-ctb（`--livery kmb`） | 11 m，三軸 | 80 | 0.95 | $250 |
+| `kmb_cream_red_double_decker` | 九巴巨龍（Dennis Dragon，非空調，熱狗），GK9754（`bus_kmb_dragon`） | kmbDennisDragon | dennis-dragon-kmb | 11.2 m，三軸 | 80 | 0.95 | $250 |
 | `standard_double_decker` | 九巴雙層巴士（Enviro500 MMC，城市脈搏），亦係街上背景車 | kmbEnviro500Mmc | enviro500-mmc | 12 m，三軸 | 85 | 1.0 | $280 |
 | `nwfb_modern_double_decker` | 新巴新款雙層巴士（Enviro500 MMC，光榮告別新巴） | nwfbEnviro500Mmc | enviro500-mmc（`--livery nwfb`） | 12 m，三軸 | 85 | 1.05 | $320 |
 | `ctb_e500_double_decker` | 城巴新款雙層巴士（Enviro500 MMC，用街上嗰個 `bus_ctb_e500`） | ctbEnviro500Mmc | enviro500-mmc（`--livery ctb5`） | 12 m，三軸 | | | |
@@ -40,7 +52,8 @@
 |---|---|
 | `cmbAirconCreamA/B` | DA1 |
 | `cmbAircon106`（其實係 VA41） | DA16 |
-| `kmbTriaxle` | 九巴 Olympian |
+| `kmbTriaxle` | 九巴 Leyland Olympian，之後再換九巴巨龍 |
+| `kmbLeylandOlympian`（九巴 Leyland Olympian 熱狗，3D 模型仲留喺 `leyland-olympian-ctb/out/kmb/`） | 九巴巨龍 |
 | `cityBus`（城巴特快） | 城巴 Trident ALX500 |
 | `kmb`（九巴雙層巴士） | 九巴 Enviro500 MMC |
 | `kmbClassic`（九巴舊款） | 九巴 Leyland Victory II |
@@ -67,7 +80,7 @@ Norton（2026-12-26）：「所有呢啲巴士模型留下原比例的模型，�
 |---|---|
 | `dennis-condor-da/out/da_cmb.glb`（`white/`、`nwfb/` 一樣，舊版，遊戲已經冇用） | 11.61 × 3.01 × 4.39 |
 | `dennis-condor-da/out/condor-cmb/condor_cmb.glb`（`condor-white/`、`condor-nwfb/`、`condor-w970/` 同灰模 `grey/condor_grey.glb` 一樣；由相片攤平量度） | 11.20 × 2.91 × 4.43（車身 11.19 × 2.50，其餘係倒後鏡） |
-| `dennis-dragon-kmb/out/kmb/dragon_kmb.glb`（九巴巨龍，灰模 `out/grey/dragon_grey.glb` 一樣；塗裝**等確認，未入遊戲**；由三張真車相量度） | 11.16 × 2.72 × 4.29（車身 11.15 × 2.50 × 4.28，其餘係倒後鏡） |
+| `dennis-dragon-kmb/out/kmb/dragon_kmb.glb`（九巴巨龍，灰模 `out/grey/dragon_grey.glb` 一樣；由三張真車相量度） | 11.16 × 2.72 × 4.29（車身 11.15 × 2.50 × 4.28，其餘係倒後鏡） |
 | `dennis-trident-alx500/out/alx_ctb.glb` | 12.30 × 3.01 × 4.42 |
 | `dms-fleetline/out/dms_cmb.glb`（`out/kmb/dms_kmb.glb` 九巴一樣） | 9.45 × 2.93 × 4.39（車身 9.38 × 2.50，其餘係倒後鏡同車尾防撞桿） |
 | `leyland-victory2/out/kmb/victory_kmb.glb`（`out/victory_grey.glb` 灰稿、`out/cmb/victory_cmb.glb`、`out/cmb_lv18/victory_cmb_lv18.glb` 中巴、`out/nlb/victory_nlb.glb` 嶼巴一樣） | 9.72 × 2.68 × 4.35（車身 9.70 × 2.38 × 4.34，其餘係倒後鏡） |
@@ -77,7 +90,7 @@ Norton（2026-12-26）：「所有呢啲巴士模型留下原比例的模型，�
 | `enviro500-mmc/out/nlb/e5_nlb.glb` | 12.22 × 3.06 × 4.41 |
 | `guy-arab-lx/out/lx_cmb.glb` | 9.17 × 2.82 × 4.37 |
 | `leyland-olympian-ctb/out/ol_ctb.glb` | 12.22 × 3.01 × 4.43 |
-| `leyland-olympian-ctb/out/kmb/ol_kmb.glb` | 11.30 × 3.01 × 4.43 |
+| `leyland-olympian-ctb/out/kmb/ol_kmb.glb`（遊戲已經冇用） | 11.30 × 3.01 × 4.43 |
 | `metrobus/out/metrobus.glb` | 9.74 × 3.28 × 4.39 |
 
 - 闊度計埋兩邊倒後鏡，所以大過車身（2.5 至 2.55 m）。

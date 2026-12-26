@@ -199,20 +199,20 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
     decks: 2,
     axles: 2,
   }),
-  // KMB's 11 m three-axle Leyland Olympian, Alexander RH body, cream and red, no air-con (熱狗), drawn from the 3D
-  // model (bus-models-draft/leyland-olympian-ctb, --livery kmb) in place of the hand-drawn art
+  // 九巴巨龍 (熱狗): KMB's 11 m three-axle Dennis Dragon (S3N), Duple Metsec body, cream and red, no air-con, GK9754 on the 80
+  // (bus-models-draft/dennis-dragon-kmb). It took the Leyland Olympian's place (Norton 2026-12-26); the id and figures stay for the saves
   kmb_cream_red_double_decker: Object.freeze({
     id: 'kmb_cream_red_double_decker',
     company: 'kmb',
     era: 1980,
-    skin: 'bus_kmb_olympian',
+    skin: 'bus_kmb_dragon',
     capacity: 80,
     speedFactor: 0.95,
     purchasePrice: 250,
     monthlyRidershipCap: 4800,
     monthlyUpkeep: 4,
     tileRunningCost: 0.00012,
-    lengthMetres: 11,
+    lengthMetres: 11.2,
     decks: 2,
     axles: 3,
   }),

@@ -426,7 +426,7 @@ own design (`getTransportRouteRidershipCapPerBus`). Labels now name the design (
 | `nlb_classic_double_decker` (大嶼山巴士 Leyland Victory II, 9.7 m, 3D model: LD7) | bus_nlb_classic | 60 | 0.85 | 150 | 3,600 | 4 | 0.00014 |
 | `cmb_dms_double_decker` (中巴倫敦寶, Daimler Fleetline DMS, 9.4 m, 3D model: XF135) | bus_cmb_dms | 65 | 0.8 | 120 | 3,900 | 4.5 | 0.00015 |
 | `kmb_dms_double_decker` (九巴倫敦寶, the same bus, 3D model: 2D8) | bus_kmb_dms | 65 | 0.8 | 120 | 3,900 | 4.5 | 0.00015 |
-| `kmb_cream_red_double_decker` (九巴紅白，Leyland Olympian 11 m) | bus_kmb_olympian | 80 | 0.95 | 250 | 4,800 | 4 | 0.00012 |
+| `kmb_cream_red_double_decker` (九巴巨龍，Dennis Dragon 11.2 m, 3D model: GK9754) | bus_kmb_dragon | 80 | 0.95 | 250 | 4,800 | 4 | 0.00012 |
 | `cmb_aircon_white` (中巴空調白) | bus_cmb_dennis_condor_white (DA16, 3D model) | 75 | 1.0 | 270 | 4,500 | 3.5 | 0.00011 |
 | `cmb_aircon_cream` (中巴空調米藍) | bus_cmb_dennis_condor (DA, 3D model) | 75 | 1.0 | 270 | 4,500 | 3.5 | 0.00011 |
 | `cmb_aircon_970` (中巴西隧巴士 970 號) | bus_cmb_dennis_condor_970 (DA37, 3D model) | 75 | 1.0 | 270 | 4,500 | 3.5 | 0.00011 |

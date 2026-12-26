@@ -113,6 +113,7 @@ Norton 俾嘅九巴相：
 
 - 起模型：`python build_ol.py out/kmb --livery kmb`
 - 出 2D 圖：`python render_sprites.py --livery kmb`，寫入 `kmbLeylandOlympian{NE,NW,SE,SW}.png`。
+- **2026-12-26 起，遊戲入面呢款已經俾九巴巨龍（`../dennis-dragon-kmb/`）取代**；模型留低，要用返就再行一次上面個指令。
 - 取代遊戲原有手繪嘅「九巴紅白雙層巴士」（`kmb_cream_red_double_decker`，九巴熱狗）：
   - 車款 id 同數字（80 位、$250、速度 0.95）保持不變，舊存檔會直接換成新模型；
   - 車長改做 11 米；

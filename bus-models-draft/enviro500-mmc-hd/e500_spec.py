@@ -300,7 +300,3 @@ def whole(half):
     """a half outline and its mirror image, one closed line"""
     left = [(-y, z) for y, z in reversed(half) if y > 0]
     return half + left
-
-
-LIVERIES = {'grey': dict(body=(0.36, 0.36, 0.36), off='plain'), 'greykmb': dict(body=(0.36, 0.36, 0.36), off='kmb')}
-BUSES = {}

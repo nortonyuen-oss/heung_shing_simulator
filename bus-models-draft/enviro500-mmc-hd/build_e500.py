@@ -8,7 +8,7 @@ The general functions are the Dragon's (../dennis-dragon-ctb/build_ctbdragon.py)
 4. smooth      - bevels, smooth normals;
 5. UV + paint  - UVs unwrapped, and materials.
 
-Run with Blender's Python (bpy):  python build_e500.py <out_dir> [--samples N] [--quick] [--shape] [--no-render] [--livery grey|greykmb]
+Run with Blender's Python (bpy):  python build_e500.py <out_dir> [--samples N] [--quick] [--shape] [--no-render] [--livery <a name from e500_liveries.py>]
 Writes e500.blend, e500_<livery>.glb and renders of each step into <out_dir>.
 """
 import json
@@ -19,10 +19,12 @@ import sys
 import bpy  # first: bmesh and mathutils come with it
 import bmesh
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import e500_spec as S  # noqa: E402
+from e500_liveries import BUSES, LIVERIES  # noqa: E402
 
 ARGS = sys.argv[1:]
 LIVERY = ARGS[ARGS.index('--livery') + 1] if '--livery' in ARGS else 'grey'
@@ -31,12 +33,14 @@ SAMPLES = int(ARGS[ARGS.index('--samples') + 1]) if '--samples' in ARGS else 64
 QUICK = '--quick' in ARGS
 NO_RENDER = '--no-render' in ARGS   # the files alone (.blend, .glb), no pictures
 SHAPE_ONLY = '--shape' in ARGS      # the finished bus alone, saved and not rendered: for overlaying on the photographs
-LV = S.LIVERIES[LIVERY]
+LV = LIVERIES[LIVERY]
+S.DEST = LV.get('dest', S.DEST)      # the display's opening
 OFF = LV['off']                     # the offside's glass: 'plain', or 九巴's slant 'kmb'
 NEAR = 'near_kmb' if OFF == 'kmb' else 'near'
 SIDES = ((1, S.SIDES[NEAR]), (-1, S.SIDES[OFF]))
 os.makedirs(OUT, exist_ok=True)
 FX, RX, HW = S.FRONT_X, S.REAR_X, S.WIDTH / 2
+LENGTH_HALF = S.LENGTH / 2
 
 
 # ── scene ──
@@ -98,7 +102,7 @@ def materials():
         'tyre': material('Tyre', (0.016, 0.016, 0.016), rough=0.85),
         'rim': material('Rim', LV['rim'], rough=0.35, coat=0.3) if 'rim' in LV else material('Rim', (0.62, 0.63, 0.65), rough=0.3, metal=1.0),
         'hub': material('Wheel dish', LV.get('hub', tuple(c * 0.7 for c in LV['rim'])), rough=0.45) if 'rim' in LV else material('Wheel dish', (0.30, 0.31, 0.32), rough=0.45, metal=0.3),
-        'door_frame': material('Door frame', LV['body'], rough=0.3, coat=0.6) if LIVERY == 'grey' else material('Door frame', LV['door'], rough=0.3, coat=0.6) if 'door' in LV else material('Door frame', (0.72, 0.73, 0.75), rough=0.35, metal=0.8),
+        'door_frame': material('Door frame', LV['body'], rough=0.3, coat=0.6) if LIVERY.startswith('grey') else material('Door frame', LV['door'], rough=0.3, coat=0.6) if 'door' in LV else material('Door frame', (0.72, 0.73, 0.75), rough=0.35, metal=0.8),
         'head': material('Headlamp', (0.9, 0.9, 0.85), rough=0.1, emit=(1.0, 0.95, 0.82), emit_strength=1.5),
         'amber': material('Indicator', (0.85, 0.22, 0.02), rough=0.2, emit=(1.0, 0.25, 0.02), emit_strength=0.25),
         'tail': material('Tail lamp', (0.5, 0.02, 0.02), rough=0.2, emit=(1.0, 0.05, 0.03), emit_strength=0.8),
@@ -108,7 +112,7 @@ def materials():
         'side_lamp': material('Side lamp', LV.get('side_lamp', (0.9, 0.45, 0.05)), rough=0.2),
         'alu': material('Aluminium', (0.80, 0.81, 0.83), rough=0.22, metal=1.0),
         'line': material('Black line', (0.012, 0.012, 0.014), rough=0.5),
-        'seam': material('Panel joint', (0.01, 0.01, 0.012), rough=0.7) if LIVERY == 'grey' else material('Panel joint', (0.05, 0.03, 0.02), rough=0.7, alpha=0.32),     # painted over: a shade, no black line
+        'seam': material('Panel joint', (0.01, 0.01, 0.012), rough=0.7) if LIVERY.startswith('grey') else material('Panel joint', (0.05, 0.03, 0.02), rough=0.7, alpha=0.32),     # painted over: a shade, no black line
         'bead': material('Mouldings', LV.get('bead', LV['body']), rough=0.3, coat=0.6),
         'hub_cap': material('Hub cover', LV.get('hub', LV.get('rim', (0.62, 0.63, 0.65))), rough=0.4),
         'door_foot': material('Door foot', LV.get('door_foot', (0.36, 0.36, 0.36)), rough=0.35),
@@ -214,7 +218,7 @@ def cut(target, cutter_dims, location, mat, name, rotation=(0, 0, 0), shape='box
         c = bpy.context.object
     c.name = name
     c.data.materials.append(mat)
-    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     mod = target.modifiers.new(name, 'BOOLEAN')
     mod.operation = 'DIFFERENCE'
     mod.solver = 'MANIFOLD'
@@ -468,7 +472,7 @@ def join(parts, name, coll):
         p.select_set(True); bpy.context.view_layer.objects.active = p
         for mod in list(p.modifiers):
             bpy.ops.object.modifier_apply(modifier=mod.name)
-        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     bpy.ops.object.select_all(action='DESELECT')
     for p in parts:
         p.select_set(True)
@@ -1014,37 +1018,63 @@ def shape_ends(objs):
 
 # ── the liveries ──
 def paint_regions(objs):
-    """the livery's colours over the finished shape: the painted faces cut along each region's edges, then given its colour by where they lie"""
-    for name, outline, half in LV.get('regions', []):
-        pts = [(S.X(d), z) for d, z in outline]; n = len(pts)
-        area = sum(pts[i][0] * pts[(i + 1) % n][1] - pts[(i + 1) % n][0] * pts[i][1] for i in range(n)); sg = 1 if area > 0 else -1
-        planes = []      # each edge, its normal pointing out of the region
-        for (x0, z0), (x1, z1) in zip(pts, pts[1:] + pts[:1]):
-            planes.append((Vector((x0, 0, z0)), Vector((sg * (z1 - z0), 0, -sg * (x1 - x0))).normalized()))
-        if half:
-            planes += [(Vector((0, half, 0)), Vector((0, 1, 0))), (Vector((0, -half, 0)), Vector((0, -1, 0)))]
+    """The livery (e500_liveries.py) over the finished shape: the painted faces are cut along each region's outline, then coloured by where they lie."""
+    flat = {'top': lambda v: (LENGTH_HALF - v.x, v.y), 'front': lambda v: (v.y, v.z), 'rear': lambda v: (v.y, v.z)}
+    for ink, face, pts, opt in LV.get('regions', []):
+        to2 = flat.get(face, lambda v: (LENGTH_HALF - v.x, v.z)); d0, d1 = opt.get('d', {'front': (-1.0, 1.2), 'rear': (10.8, 13.0)}.get(face, (-1.0, 13.0)))
+        side = {'near': 1, 'off': -1}.get(face, 0); us, vs = [p[0] for p in pts], [p[1] for p in pts]; edges = list(zip(pts, pts[1:] + pts[:1]))
+
+        def within(u, v):
+            n = False
+            for (a, b), (c, d) in edges:
+                if (b > v) != (d > v) and u < a + (v - b) * (c - a) / (d - b):
+                    n = not n
+            return n
         for o in objs:
-            mats = [m.name if m else '' for m in o.data.materials]
-            key = 'Paint body' if name == 'body' else 'Paint ' + name
+            mats = [m.name if m else '' for m in o.data.materials]; key = 'Paint body' if ink == 'body' else 'Paint ' + ink
             if key not in mats:
                 o.data.materials.append(bpy.data.materials[key]); mats.append(key)
-            wet = {i for i, m in enumerate(mats) if m.startswith('Paint ')}; to = mats.index(key)
-            bm = bmesh.new(); bm.from_mesh(o.data)
-            for co, no in planes:      # only faces the region reaches, and only where an edge truly crosses them
-                hit = []
-                for f in bm.faces:
-                    if f.material_index not in wet:
-                        continue
-                    if any(min((v.co - c).dot(m) for v in f.verts) > -1e-5 for c, m in planes):
-                        continue
-                    s = [(v.co - co).dot(no) for v in f.verts]
-                    if min(s) < -1e-4 and max(s) > 1e-4:
+            wet = {i for i, m in enumerate(mats) if m.startswith('Paint ') or m in opt.get('over', ())}; to = mats.index(key)
+            bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table()
+
+            def reached(f):
+                if f.material_index not in wet:
+                    return False
+                q = [to2(v.co) for v in f.verts]; ds = [LENGTH_HALF - v.co.x for v in f.verts]
+                if max(ds) < d0 or min(ds) > d1 or max(a for a, _ in q) < min(us) or min(a for a, _ in q) > max(us) or max(b for _, b in q) < min(vs) or min(b for _, b in q) > max(vs):
+                    return False
+                if face == 'top' and min(b.co.z for b in f.verts) < 4.18:
+                    return False
+                return not side or max(v.co.y * side for v in f.verts) > 0
+            pool = {f for f in bm.faces if reached(f)}
+
+            def split(co, no, hit):
+                """one plane through some of the faces; what comes of them goes back in the pool"""
+                if not hit:
+                    return
+                geom = list({v for f in hit for v in f.verts}) + list({e for f in hit for e in f.edges}) + hit; pool.difference_update(hit)
+                got = bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-5, plane_co=co, plane_no=no)
+                pool.update(g for g in got['geom'] if isinstance(g, bmesh.types.BMFace) and g.is_valid and g.material_index in wet)
+
+            def across(f, co, no):
+                s = [(v.co - co).dot(no) for v in f.verts]; return min(s) < -1e-4 and max(s) > 1e-4
+            for d in (d0, d1):
+                co, no = Vector((LENGTH_HALF - d, 0, 0)), Vector((1, 0, 0)); split(co, no, [f for f in pool if across(f, co, no)])
+            if side:      # a face over the roof's middle
+                co, no = Vector((0, 0, 0)), Vector((0, 1, 0)); split(co, no, [f for f in pool if across(f, co, no)])
+            for (a, b), (c, d) in edges:
+                if math.hypot(c - a, d - b) < 1e-6:
+                    continue
+                co, no = (Vector((LENGTH_HALF - a, b, 0)), Vector((d - b, c - a, 0))) if face == 'top' else (Vector((0, a, b)), Vector((0, d - b, a - c))) if face in flat else (Vector((LENGTH_HALF - a, 0, b)), Vector((d - b, 0, c - a)))
+                no.normalize(); lo_u, hi_u, lo_v, hi_v = min(a, c) - 1e-4, max(a, c) + 1e-4, min(b, d) - 1e-4, max(b, d) + 1e-4; hit = []
+                for f in pool:
+                    q = [to2(v.co) for v in f.verts]
+                    if max(p[0] for p in q) > lo_u and min(p[0] for p in q) < hi_u and max(p[1] for p in q) > lo_v and min(p[1] for p in q) < hi_v and across(f, co, no):
                         hit.append(f)
-                if hit:
-                    geom = list({v for f in hit for v in f.verts}) + list({e for f in hit for e in f.edges}) + hit
-                    bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-5, plane_co=co, plane_no=no)
-            for f in bm.faces:
-                if f.material_index in wet and all((f.calc_center_median() - c).dot(m) < 0 for c, m in planes):
+                split(co, no, hit)
+            for f in pool:
+                m = f.calc_center_median(); d = LENGTH_HALF - m.x
+                if d0 <= d <= d1 and (not side or m.y * side > 0) and within(*to2(m)):
                     f.material_index = to
             bm.to_mesh(o.data); bm.free()
     if LV.get('regions'):      # no paint underneath
@@ -1054,6 +1084,52 @@ def paint_regions(objs):
                 for f in o.data.polygons:
                     if f.normal.z < -0.9 and f.center.z < 0.60 and abs(f.center.y) < HW - 0.02 and f.material_index in [0, 1, 2] + [MAT_ORDER.index(k) for k in INKS]:
                         f.material_index = black
+
+
+# ── the lettering ──
+def decal_material(name, path, solid):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; p = nt.nodes['Principled BSDF']
+    t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(path)
+    nt.links.new(t.outputs['Color'], p.inputs['Base Color']); p.inputs['Roughness'].default_value = 0.35
+    if solid:      # the displays: lit
+        nt.links.new(t.outputs['Color'], p.inputs['Emission Color']); p.inputs['Emission Strength'].default_value = 0.60
+    else:
+        nt.links.new(t.outputs['Alpha'], p.inputs['Alpha']); m.surface_render_method = 'BLENDED'
+    return m
+
+
+def lettering(coll, skin):
+    """the marks (e500_marks.pieces) as flat pieces just off the finished skin, each with its own picture"""
+    if LIVERY not in BUSES:
+        return []
+    import e500_marks as G
+    tex = os.path.join(OUT, 'textures'); os.makedirs(tex, exist_ok=True); objs = []
+    bpy.context.view_layer.update(); tree = BVHTree.FromObject(skin, bpy.context.evaluated_depsgraph_get())
+    for name, image, face, a, z, off, lit, fixed in G.pieces(LIVERY):
+        path = os.path.join(tex, name + '.png'); image.save(path)
+        bm = bmesh.new(); uv = bm.loops.layers.uv.new(); nu, nv = max(1, round(abs(a[1] - a[0]) / 0.05)), max(1, round(abs(z[1] - z[0]) / 0.04))
+
+        def put(i, j):
+            t, h = a[0] + (a[1] - a[0]) * i / nu, z[0] + (z[1] - z[0]) * j / nv
+            if face in ('near', 'off'):
+                side = 1 if face == 'near' else -1; return S.X(t), side * (S.side_half_width(h) + off), h
+            x, out = (S.shape(RX, t, h)[0], -1) if face == 'rear' else (S.shape(FX, t, h)[0], 1)
+            if not fixed:      # onto the skin itself, down in the boxes
+                u, v = (0.9 * t + 0.1 * (a[0] + a[1]) / 2, 0.8 * h + 0.2 * (z[0] + z[1]) / 2) if lit else (t, h)
+                hit, nrm = tree.ray_cast(Vector((x + out * 0.5, u, v)), Vector((-out, 0, 0)), 0.8)[:2]
+                if hit and lit:
+                    x = hit.x
+                elif hit:
+                    return tuple(hit + (nrm if nrm.x * out > 0 else -nrm) * off)
+            return x + out * off, t, h
+        vs = [[bm.verts.new(put(i, j)) for j in range(nv + 1)] for i in range(nu + 1)]
+        for i in range(nu):
+            for j in range(nv):
+                f = bm.faces.new((vs[i][j], vs[i + 1][j], vs[i + 1][j + 1], vs[i][j + 1]))
+                for loop, (p, q) in zip(f.loops, ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))):
+                    loop[uv].uv = (p / nu, q / nv)
+        objs.append(mesh_object('Lettering ' + name, bm, decal_material('Lettering ' + name, path, lit), coll))
+    return objs
 
 
 def finish_surfaces(objs):
@@ -1076,7 +1152,7 @@ def finish_surfaces(objs):
 def unwrap(objs):
     done = set()
     for o in objs:
-        if o.type != 'MESH' or o.data.name in done:
+        if o.type != 'MESH' or o.data.name in done or o.name.startswith('Lettering'):      # the lettering has its own
             continue
         done.add(o.data.name)
         bpy.ops.object.select_all(action='DESELECT')
@@ -1150,7 +1226,7 @@ def assemble(M, coll, stage):
     sides = join(sides, 'E500 sides', coll)
     if stage == 'final':
         paint_regions([body, ends, sides])
-    det = [ends, sides] + ([join(interior(M, coll), 'E500 interior', coll)] if stage == 'final' else [])
+    det = [ends, sides] + ([join(interior(M, coll), 'E500 interior', coll)] + lettering(coll, body) if stage == 'final' else [])
     return [body], det, wheels
 
 

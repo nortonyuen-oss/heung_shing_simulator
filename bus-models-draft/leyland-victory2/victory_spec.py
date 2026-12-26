@@ -210,11 +210,17 @@ def wing_station(d, z):
     return a + (d - a) * (c - a) / (m - a) if d <= m else c + (d - m) * (b - c) / (b - m)
 
 
+# body: the colour between the skirt and the roof. Colours are linear, off photographs of white-balanced models.
 LIVERIES = {
-    'grey': dict(lower=(0.50, 0.50, 0.50), upper=(0.50, 0.50, 0.50)),     # the grey model, before any livery
-    'kmb': dict(lower=(0.45, 0.025, 0.02), upper=(0.82, 0.74, 0.55)),
-    'cmb': dict(lower=(0.035, 0.21, 0.50), upper=(0.80, 0.67, 0.43)),
+    'grey': dict(body=(0.50, 0.50, 0.50)),     # the grey model, before any livery
+    # 九巴: cream (米白); red down to a line at the upper windows' heads, a red skirt, red bumpers and wheels
+    'kmb': dict(body=(0.76, 0.595, 0.33), roof=(0.33, 0.003, 0.006), skirt=(0.33, 0.003, 0.006), bumper=(0.33, 0.003, 0.006), rim=(0.30, 0.004, 0.007),
+                z_roof=3.925, z_skirt=0.565),
+    'cmb': dict(body=(0.80, 0.67, 0.43), skirt=(0.035, 0.21, 0.50), z_skirt=2.42),      # not worked out yet
 }
+# KMB's lettering, off the same photographs: (what, where). side: (d of its front end, d of its back end), z
+KMB_MARK = dict(d=(4.10, 6.22), z=(2.32, 3.10))
+INK = dict(red=(158, 14, 20), green=(24, 104, 62), black=(18, 18, 20), blind=(240, 240, 232))
 
 
 def cross_section(roof_segments=8):

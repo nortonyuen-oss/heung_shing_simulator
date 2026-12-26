@@ -31,6 +31,7 @@ SAMPLES = int(ARGS[ARGS.index('--samples') + 1]) if '--samples' in ARGS else 64
 QUICK = '--quick' in ARGS
 SHAPE_ONLY = '--shape' in ARGS      # the finished bus alone, saved and not rendered: for overlaying on the drawing
 LIVERY = ARGS[ARGS.index('--livery') + 1] if '--livery' in ARGS else 'grey'
+LV = S.LIVERIES[LIVERY]
 os.makedirs(OUT, exist_ok=True)
 
 
@@ -80,17 +81,20 @@ def material(name, color, rough=0.5, metal=0.0, emit=None, emit_strength=0.0, co
 
 def materials():
     return {
-        'paint': material('Paint lower', S.LIVERIES[LIVERY]['lower'], rough=0.3, coat=0.6),
-        'paint_upper': material('Paint upper', S.LIVERIES[LIVERY]['upper'], rough=0.3, coat=0.6),
+        'paint': material('Paint body', LV['body'], rough=0.3, coat=0.6),
+        'paint_roof': material('Paint roof', LV.get('roof', LV['body']), rough=0.3, coat=0.6),
+        'paint_skirt': material('Paint skirt', LV.get('skirt', LV['body']), rough=0.3, coat=0.6),
         'rubber': material('Window rubber', (0.012, 0.012, 0.012), rough=0.6),
         'glass': material('Glass', (0.02, 0.035, 0.04), rough=0.03, alpha=0.42),
         'door': material('Door glass', (0.02, 0.03, 0.035), rough=0.06),
         'skirt': material('Skirt black', (0.02, 0.02, 0.02), rough=0.5),
-        'bumper': material('Bumper', (0.05, 0.05, 0.055), rough=0.45),
+        'bumper': material('Bumper', LV['bumper'], rough=0.3, coat=0.6) if 'bumper' in LV else material('Bumper', (0.05, 0.05, 0.055), rough=0.45),
+        'grille_bar': material('Grille bars', (0.05, 0.05, 0.055), rough=0.45),
         'wheelwell': material('Wheel well', (0.03, 0.03, 0.03), rough=0.8),
         'tyre': material('Tyre', (0.016, 0.016, 0.016), rough=0.85),
-        'rim': material('Rim', (0.62, 0.63, 0.65), rough=0.3, metal=1.0),
-        'hub': material('Wheel dish', (0.30, 0.31, 0.32), rough=0.45, metal=0.3),
+        'rim': material('Rim', LV['rim'], rough=0.35, coat=0.3) if 'rim' in LV else material('Rim', (0.62, 0.63, 0.65), rough=0.3, metal=1.0),
+        'hub': material('Wheel dish', tuple(c * 0.7 for c in LV['rim']), rough=0.45) if 'rim' in LV else material('Wheel dish', (0.30, 0.31, 0.32), rough=0.45, metal=0.3),
+        'door_frame': material('Door frame', LV['body'], rough=0.3, coat=0.6) if LIVERY == 'grey' else material('Door frame', (0.72, 0.73, 0.75), rough=0.35, metal=0.8),
         'head': material('Headlamp', (0.9, 0.9, 0.85), rough=0.1, emit=(1.0, 0.95, 0.82), emit_strength=1.5),
         'amber': material('Indicator', (0.9, 0.45, 0.05), rough=0.2, emit=(1.0, 0.5, 0.05), emit_strength=0.4),
         'tail': material('Tail lamp', (0.5, 0.02, 0.02), rough=0.2, emit=(1.0, 0.05, 0.03), emit_strength=0.8),
@@ -98,7 +102,7 @@ def materials():
         'grille': material('Engine grille', (0.04, 0.04, 0.045), rough=0.6),
         'mirror': material('Mirror', (0.03, 0.03, 0.03), rough=0.3),
         'alu': material('Aluminium', (0.80, 0.81, 0.83), rough=0.22, metal=1.0),
-        'seam': material('Panel joint', (0.01, 0.01, 0.012), rough=0.7),
+        'seam': material('Panel joint', (0.01, 0.01, 0.012), rough=0.7) if LIVERY == 'grey' else material('Panel joint', (0.05, 0.03, 0.02), rough=0.7, alpha=0.32),     # painted over: a shade, no black line
         'plate_front': material('Plate front', (0.85, 0.85, 0.82), rough=0.4),
         'plate_rear': material('Plate rear', (0.85, 0.65, 0.05), rough=0.4),
         'blind': material('Blind', (0.85, 0.85, 0.80), rough=0.5, emit=(1.0, 0.98, 0.9), emit_strength=0.15),
@@ -202,7 +206,7 @@ def blockout(coll, M):
 
 
 # ── step 3: the body from loop cuts and extrudes ─────────────────────────────────────────────────────
-MAT_ORDER = ['paint', 'paint_upper', 'alu', 'rubber', 'glass', 'door', 'skirt', 'wheelwell', 'dest', 'grille', 'tail']
+MAT_ORDER = ['paint', 'paint_roof', 'paint_skirt', 'alu', 'rubber', 'glass', 'door', 'skirt', 'wheelwell', 'dest', 'grille', 'tail']
 
 
 def body_mesh(M, stage):
@@ -252,7 +256,7 @@ def body_mesh(M, stage):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     mi = {k: i for i, k in enumerate(MAT_ORDER)}
     for f in bm.faces:
-        f.material_index = mi['paint_upper'] if f.calc_center_median().z > S.Z_LIVERY else mi['paint']
+        f.material_index = mi['paint']
     mesh = bpy.data.meshes.new('Victory body')
     bm.to_mesh(mesh)
     bm.free()
@@ -388,7 +392,7 @@ def body_cuts(body, M, stage):
     cut_with(body, side_prism('Side number', rect(S.X(n['d'][1]), S.X(n['d'][0]), *n['z']), 0.05, 0.04, use('dest'), 1))
     # the back
     r = S.REAR_UPPER_PANEL
-    cut_with(body, rr_prism('Rear panel', -r['y'], r['y'], *r['z'], r['corner'], lx - 0.3, lx + r['depth'], use('paint_upper'), tmp))
+    cut_with(body, rr_prism('Rear panel', -r['y'], r['y'], *r['z'], r['corner'], lx - 0.3, lx + r['depth'], use('paint'), tmp))
     w = S.REAR_UPPER_WINDOW
     cut_with(body, rr_prism('Rear upper window', -w['y'], w['y'], *w['z'], 0.09, lx - 0.3, lx + r['depth'] + 0.03, use('glass'), tmp))
     w = S.REAR_NUMBER
@@ -417,11 +421,11 @@ def make_wheel(M, coll, stage):
     for k in (-1, 0, 1):
         bpy.ops.mesh.primitive_torus_add(major_radius=S.WHEEL_RADIUS - 0.002, minor_radius=0.008, major_segments=72, minor_segments=6, location=(0, k * 0.06, 0), rotation=(math.radians(90), 0, 0))
         o = bpy.context.object; o.data.materials.append(use('wheelwell')); parts.append(o)
-    cyl(0.345, T + 0.004, 0, 'rim')                  # the rim's lip
-    cyl(0.33, T - 0.04, 0, 'hub')                    # the dish, set in
+    cyl(0.315, T + 0.004, 0, 'rim')                  # the rim's lip
+    cyl(0.285, T - 0.04, 0, 'hub')                    # the dish, set in
     for i in range(8):                               # hand holes
         a = 2 * math.pi * (i + 0.5) / 8
-        bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.04, depth=0.01, location=(0.245 * math.cos(a), (T - 0.04) / 2 + 0.002, 0.245 * math.sin(a)), rotation=(math.radians(90), 0, 0))
+        bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.04, depth=0.01, location=(0.215 * math.cos(a), (T - 0.04) / 2 + 0.002, 0.215 * math.sin(a)), rotation=(math.radians(90), 0, 0))
         o = bpy.context.object; o.data.materials.append(use('wheelwell')); parts.append(o)
     cyl(0.15, T - 0.02, 0, 'rim', 48)                # the hub boss
     for i in range(10):                              # wheel nuts
@@ -635,7 +639,8 @@ def bumpers(M, coll, stage):
         if stage != 'cuts':
             b = o.modifiers.new('Bevel', 'BEVEL'); b.width = 0.012; b.segments = 3; b.limit_method = 'ANGLE'; b.angle_limit = math.radians(50)
         P.append(o)
-    P.append(part('Front plate', (0.012, 0.52, 0.12), (S.X(-0.004), 0.20, 0.50), use('plate_front'), coll, 0.003))
+    if LIVERY != 'kmb':     # KMB's is lettered on the panel over the grille
+        P.append(part('Front plate', (0.012, 0.52, 0.12), (S.X(-0.004), 0.20, 0.50), use('plate_front'), coll, 0.003))
     P.append(part('Towing eye', (0.02, 0.10, 0.06), (S.X(-0.003), -0.55, 0.40), use('chassis'), coll, 0.01))
     return P
 
@@ -668,10 +673,10 @@ def front_and_back(M, coll, stage):
         n = 3 if wdt < 0.8 else 5
         for k in range(n):
             xk = a + 0.02 + (wdt - 0.04) * k / (n - 1)
-            P.append(part('Door stile', (0.055 if k in (0, n - 1) else 0.045, 0.035, hgt), (xk, y, zc), use('paint'), coll, 0.006))
+            P.append(part('Door stile', (0.055 if k in (0, n - 1) else 0.045, 0.035, hgt), (xk, y, zc), use('door_frame'), coll, 0.006))
         for z in (S.BODY_BOTTOM + 0.04, S.BODY_BOTTOM + 0.36, S.Z_DOOR_HEAD - 0.04):
-            P.append(part('Door rail', (wdt - 0.04, 0.035, 0.05), ((a + b) / 2, y, z), use('paint'), coll, 0.006))
-        P.append(part('Door kick panel', (wdt - 0.06, 0.03, 0.30), ((a + b) / 2, y - 0.004, S.BODY_BOTTOM + 0.20), use('paint'), coll))
+            P.append(part('Door rail', (wdt - 0.04, 0.035, 0.05), ((a + b) / 2, y, z), use('door_frame'), coll, 0.006))
+        P.append(part('Door kick panel', (wdt - 0.06, 0.03, 0.30), ((a + b) / 2, y - 0.004, S.BODY_BOTTOM + 0.20), use('door_frame'), coll))
         for xr in (a + 0.08, b - 0.08):
             P.append(rod('Door handrail', 0.016, (xr, S.WIDTH / 2 - 0.25, 0.62), (xr, S.WIDTH / 2 - 0.25, 2.30), use('alu'), coll))
         # the steps up: the Victory's floor is high
@@ -809,6 +814,7 @@ FRONT = dict(
     dest_blind=(-0.55, 0.20, 2.61, 2.87), dest_number=(0.25, 0.55, 2.61, 2.87),
 )
 ROUTE = dict(en='SHEUNG SHUI', zh='上水', number='70X')
+FLEET, PLATE = 'G274', 'CK 5601'        # off the model photographed
 
 
 def rr_points(y0, y1, z0, z1, r, seg=6, step=0.09):
@@ -908,7 +914,8 @@ def blind_images():
     y0, y1, z0, z1 = FRONT['dest_blind']
     w, h = 860, int(860 * (z1 - z0) / (y1 - y0))
     im = Image.new('RGB', (w, h), (12, 12, 12)); d = ImageDraw.Draw(im)
-    for text, font, cy in ((ROUTE['en'], en_font, h * 0.22), (ROUTE['zh'], zh_font, h * 0.66)):
+    zh_font = zh_font.font_variant(size=120); en_font = en_font.font_variant(size=92)
+    for text, font, cy in ((ROUTE['zh'], zh_font, h * 0.33), (ROUTE['en'], en_font, h * 0.76)):
         bw = d.textlength(text, font=font)
         d.text(((w - bw) / 2, cy), text, font=font, fill=(240, 240, 232), anchor='lm')
     blind = os.path.join(tex, 'blind_destination.png'); im.save(blind)
@@ -987,14 +994,14 @@ def front_detail(M, coll, stage):
     wiper((fx + 0.022, 0.10, 1.66), (fx + 0.022, -0.02, 2.02))
     # the grille: a bright surround, horizontal bars, a centre bar; the badge over it
     g = S.GRILLE; gz0, gz1 = g['z']
-    P.append(rr_ring('Grille surround', -g['y'], g['y'], gz0, gz1, 0.07, 0.035, fx - 0.05, fx + 0.014, use('bumper'), coll))
+    P.append(rr_ring('Grille surround', -g['y'], g['y'], gz0, gz1, 0.07, 0.035, fx - 0.05, fx + 0.014, use('grille_bar'), coll))
     for i in range(9):
         z = gz0 + 0.05 + i * (gz1 - gz0 - 0.10) / 8
-        P.append(part('Grille bar', (0.03, 2 * g['y'] - 0.04, 0.022), (fx - 0.035, 0, z), use('bumper'), coll))
+        P.append(part('Grille bar', (0.03, 2 * g['y'] - 0.04, 0.022), (fx - 0.035, 0, z), use('grille_bar'), coll))
     for y in (-g['y'] / 2, 0, g['y'] / 2):
-        P.append(part('Grille upright', (0.03, 0.022, gz1 - gz0 - 0.04), (fx - 0.03, y, (gz0 + gz1) / 2), use('bumper'), coll))
+        P.append(part('Grille upright', (0.03, 0.022, gz1 - gz0 - 0.04), (fx - 0.03, y, (gz0 + gz1) / 2), use('grille_bar'), coll))
     b = S.BADGE
-    P.append(part('Badge', (0.02, 2 * b['y'], b['z'][1] - b['z'][0]), (fx + 0.008, 0, sum(b['z']) / 2), use('alu'), coll, 0.008))
+    P.append(part('Badge', (0.02, 2 * b['y'], b['z'][1] - b['z'][0]), (fx + 0.008, 0, sum(b['z']) / 2), use('alu' if LIVERY == 'grey' else 'grille_bar'), coll, 0.008))
     def lamp(name, y, z, r, lens, x=fx - 0.045, ring=True):
         """a round lamp: housing, reflector, a domed lens, a chrome ring"""
         bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=r + 0.012, depth=0.04, location=(x + 0.02, y, z), rotation=(0, math.radians(90), 0))
@@ -1047,6 +1054,84 @@ def shape_ends(objs):
         for v in o.data.vertices:
             v.co = inv @ Vector(S.shape(*(mw @ v.co)))
         o.data.update()
+
+
+def paint_bands(body):
+    """the roof's and the skirt's colours, on a level line cut round the finished shape"""
+    mi = {k: i for i, k in enumerate(MAT_ORDER)}
+    bm = bmesh.new(); bm.from_mesh(body.data)
+    for key, mat, sign in (('z_roof', 'paint_roof', 1), ('z_skirt', 'paint_skirt', -1)):
+        z = LV.get(key)
+        if z is None:
+            continue
+        fs = [f for f in bm.faces if f.material_index == mi['paint'] and min(v.co.z for v in f.verts) < z - 1e-5 and max(v.co.z for v in f.verts) > z + 1e-5]
+        geom = list({v for f in fs for v in f.verts}) + list({e for f in fs for e in f.edges}) + fs
+        bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-5, plane_co=(0, 0, z), plane_no=(0, 0, 1))
+        for f in bm.faces:
+            if f.material_index == mi['paint'] and (f.calc_center_median().z - z) * sign > 0:
+                f.material_index = mi[mat]
+    bm.to_mesh(body.data); bm.free()
+
+
+def decal_material(name, path):
+    m = image_material(name, path)
+    nt = m.node_tree; p = nt.nodes['Principled BSDF']; t = next(n for n in nt.nodes if n.type == 'TEX_IMAGE')
+    p.inputs['Emission Strength'].default_value = 0.0
+    p.inputs['Roughness'].default_value = 0.35
+    nt.links.new(t.outputs['Alpha'], p.inputs['Alpha'])
+    m.surface_render_method = 'BLENDED'
+    return m
+
+
+def lettering(coll):
+    """KMB's marks as flat pieces just off the skin, each with its own picture; they go through shape() with the body"""
+    import markings as K
+    tex = os.path.join(OUT, 'textures'); os.makedirs(tex, exist_ok=True)
+    I = S.INK
+    objs = []
+
+    def lay(name, image, face, a, z, off=0.004):
+        """face: near, off, front, rear. a: the piece's two ends, seen left then right: d on the sides, y at the ends"""
+        path = os.path.join(tex, name + '.png'); image.save(path)
+        bm = bmesh.new(); uv = bm.loops.layers.uv.new()
+        nu, nv = max(1, round(abs(a[1] - a[0]) / 0.06)), max(1, round((z[1] - z[0]) / 0.05))
+        def at(i, j):
+            t, h = a[0] + (a[1] - a[0]) * i / nu, z[0] + (z[1] - z[0]) * j / nv
+            if face in ('near', 'off'):
+                side = 1 if face == 'near' else -1
+                return (S.X(t), side * (S.side_half_width(h) + off), h)
+            return (S.FRONT_X + off, t, h) if face == 'front' else (S.LOWER_REAR_X - off, t, h)
+        vs = [[bm.verts.new(at(i, j)) for j in range(nv + 1)] for i in range(nu + 1)]
+        for i in range(nu):
+            for j in range(nv):
+                f = bm.faces.new((vs[i][j], vs[i + 1][j], vs[i + 1][j + 1], vs[i][j + 1]))
+                for loop, (p, q) in zip(f.loops, ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))):
+                    loop[uv].uv = (p / nu, q / nv)
+        o = mesh_object('Lettering ' + name, bm, decal_material('Lettering ' + name, path), coll)
+        objs.append(o)
+
+    (d0, d1), z = S.KMB_MARK['d'], S.KMB_MARK['z']
+    mark = K.kmb_mark(I['red'])
+    lay('kmb_near', mark, 'near', (d0, d1), z)
+    lay('kmb_off', mark, 'off', (d1, d0), z)
+    number = K.text([(FLEET, K.LATIN, 0.9, 0.5, 0.5)], (400, 128), I['red'])
+    lay('fleet_front', number, 'front', (-0.13, 0.13), (3.00, 3.083))
+    lay('fleet_near', number, 'near', (2.36, 2.62), (1.335, 1.418))
+    lay('fleet_off', number, 'off', (2.68, 2.42), (1.50, 1.583))
+    lay('fleet_rear', number, 'rear', (-0.80, -1.02), (1.50, 1.57))
+    lay('plate_front', K.text([(PLATE, K.LATIN, 0.9, 0.5, 0.5)], (620, 128), I['black']), 'front', (0.36, 0.82), (1.40, 1.495))
+    lay('plate_rear', K.text([(PLATE, K.LATIN, 0.95, 0.5, 0.5)], (620, 128), I['black']), 'rear', (0.22, -0.22), (1.27, 1.36), 0.012)
+    lay('ring_u', K.ringed('U', I['red']), 'front', (-0.92, -0.77), (1.39, 1.54))
+    lay('entrance', K.text([('上', K.CHINESE, 0.62, 0.5, 0.36), ('ENTRANCE', K.NARROW, 0.17, 0.5, 0.86)], (260, 256), I['green']), 'near', (1.33, 1.59), (1.13, 1.386))
+    lay('exit', K.text([('落', K.CHINESE, 0.62, 0.5, 0.36), ('EXIT', K.NARROW, 0.24, 0.5, 0.86)], (260, 256), I['red']), 'near', (4.02, 4.28), (1.13, 1.386))
+    lay('emergency', K.text([('EMERGENCY EXIT 太平門', K.CHINESE, 0.8, 0.5, 0.5)], (900, 90), I['red']), 'off', (9.13, 8.63), (1.35, 1.40))
+    # the route in the side's and the back's number boxes
+    route = K.text([(ROUTE['number'], K.LATIN, 0.95, 0.5, 0.5)], (420, 260), I['blind'])
+    (a, b), (z0, z1) = S.SIDE_NUMBER['d'], S.SIDE_NUMBER['z']
+    lay('route_near', route, 'near', (a + 0.05, b - 0.05), (z0 + 0.035, z1 - 0.035), -0.012)
+    (a, b), (z0, z1) = S.REAR_NUMBER['y'], S.REAR_NUMBER['z']
+    lay('route_rear', route, 'rear', (b - 0.05, a + 0.05), (z0 + 0.05, z1 - 0.05), -0.008)
+    return objs
 
 
 def lift_tail(o):
@@ -1179,11 +1264,14 @@ def main():
     det = [join(details(M, fc, 'final') + trims(M, fc, 'final') + front_and_back(M, fc, 'final') + front_detail(M, fc, 'final'), 'Victory details', fc),
            join(interior(M, fc), 'Victory interior', fc)]
     shape_ends([body] + det)
+    paint_bands(body)
     det.append(join(bumpers(M, fc, 'final'), 'Victory bumpers', fc)); lift_tail(det[-1])
     finish_surfaces([body] + det + [wheel])
     if not SHAPE_ONLY:
         unwrap([body] + det + [wheel])
     signs = blinds(fc)
+    if LIVERY == 'kmb':
+        signs = join([signs] + lettering(fc), 'Victory signs', fc)
     shape_ends([signs])
     det.append(signs)   # after the unwrap: the blinds keep their own UVs
     stats['final'] = report([body] + det + wheels)

@@ -298,6 +298,23 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
     decks: 2,
     axles: 3,
   }),
+  // 城巴 Enviro500 MMC: Citybus's, in its yellow, red and blue (bus-models-draft/enviro500-mmc, --livery ctb5), the
+  // street's Citybus too (bus_ctb_e500); as the NWFB's of its age
+  ctb_e500_double_decker: Object.freeze({
+    id: 'ctb_e500_double_decker',
+    company: 'ctb',
+    era: 2010,
+    skin: 'bus_ctb_e500',
+    capacity: 85,
+    speedFactor: 1.05,
+    purchasePrice: 320,
+    monthlyRidershipCap: 5100,
+    monthlyUpkeep: 3,
+    tileRunningCost: 0.0001,
+    lengthMetres: 12,
+    decks: 2,
+    axles: 3,
+  }),
   // 大嶼山巴士: New Lantao Bus's Enviro500 MMC in its lime and mint, the white chevrons (bus-models-draft/enviro500-mmc,
   // --livery nlb, traced off VU 4736): the hills' bus - as many riders as the others of its age, a little slower
   nlb_e500_double_decker: Object.freeze({

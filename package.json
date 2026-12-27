@@ -1,7 +1,7 @@
 {
   "name": "city-builder",
-  "version": "6.9.0",
-  "releaseTheme": "【巴士大典】",
+  "version": "6.10.0",
+  "releaseTheme": "【香城運輸大亨】",
   "description": "Hong Kong city builder for desktop and browsers, with local and portable city saves",
   "author": "The City of Heung Shing",
   "repository": {
@@ -144,9 +144,9 @@
   },
   "license": "SEE LICENSE IN LICENSE",
   "releaseThemes": {
-    "zh-HK": "【巴士大典】",
-    "zh-TW": "【公車大典】",
-    "en": "【Bus Encyclopedia】",
-    "ja": "【バス大図鑑】"
+    "zh-HK": "【香城運輸大亨】",
+    "zh-TW": "【香城運輸大亨】",
+    "en": "【Transport Tycoon of Heung Shing】",
+    "ja": "【香城トランスポートタイクーン】"
   }
 }

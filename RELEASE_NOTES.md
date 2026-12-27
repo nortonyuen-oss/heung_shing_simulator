@@ -1,3 +1,33 @@
+# Heung Shing Simulator v6.10.0 — 【香城運輸大亨】
+
+- 廣東話：【香城運輸大亨】
+- 台灣中文：【香城運輸大亨】
+- English: 【Transport Tycoon of Heung Shing】
+- 日本語：【香城トランスポートタイクーン】
+
+## 香城運輸大亨：路上路軌，架架新車
+
+- **路上行嘅車全部由 3D 模型重畫：巴士之外，電車、地鐵、輕鐵、的士、小巴、私家車、客貨車、貨車同雪糕車都換晒新樣，比例跟返真車，夜晚車燈對返每架車嘅位置。**
+- 官網「巴士大典」變成「素材大典」，分開巴士、電車、地鐵、輕鐵、其他交通工具五頁：68 款車、89 個 3D 模型，車頭、側面、車尾同夜景都睇得。舊連結照用得。
+- 輕鐵有八款：新加 2020 年嘅第五期，載客 225 人、$560。每款都有左門同右門兩個版本，兩卡屁股對屁股嗰陣，集電弓喺返自己車頭後面，路線牌同車號唔會再反字。
+- 地鐵十二款列車全部重畫，由 1979 年嘅白頭 M-Train 同東鐵黃頭，到 Q-Train 同 R-Train。電車有四款塗裝：綠色、香城模擬器、Lan 同日夜都繽週廣告車，四個方向都係正字。
+- 新加三款巴士：九巴 Dennis Trident（$260）、龍運同新巴 Dennis Trident（$290），全部 85 人。街上多咗石油氣車，返學放學時間仲會見到校巴。
+- 地面同高架嘅地鐵列車入尾站唔再轉軌：直入自己月台，開車嗰陣先過去對面。每條綫最多行幾多列車會睇路綫長度，買列車清單有寫，短綫唔會再塞死。舊存檔車太多嘅綫會有提示，唔會自動賣車。
+
+素材大典：https://nortonyuen-oss.github.io/heung_shing_simulator/encyclopedia.html
+
+**台灣中文：** 路上行駛的車輛全部由 3D 模型重新繪製：除了公車，電車、地鐵、輕鐵、計程車、小巴、轎車、廂型車、貨車與冰淇淋車都換上新面貌，比例依照真車，夜間車燈也對準每輛車的位置。官網「公車大典」改為「素材大典」，分成公車、電車、地鐵、輕鐵、其他交通工具五頁：68 款車、89 個 3D 模型，車頭、側面、車尾與夜景都看得到。舊連結照樣可用。輕鐵有八款：新增 2020 年的第五期，載客 225 人、$560。每款都有左側門與右側門兩個版本，兩節車尾對車尾連掛時，集電弓位於各自車頭後方，路線牌與車號不再左右相反。地鐵十二款列車全部重畫，從 1979 年的白頭 M-Train 與東鐵黃頭，到 Q-Train 與 R-Train。電車有四款塗裝：綠色、香城模擬器、Lan 與日夜都繽週廣告車，四個方向的文字都是正的。新增三款公車：九巴 Dennis Trident（$260）、龍運與新巴 Dennis Trident（$290），全部 85 人。路上多了瓦斯車，上學放學時間還會看到校車。地面與高架的地鐵列車進終點站不再轉軌：直接進入自己的月台，開車時才換到對面。每條路線最多能行駛幾列車視路線長度而定，購車清單會註明，短路線不再塞死。舊存檔中列車過多的路線會有提示，不會自動賣車。
+
+**English:** Everything on the road and the rails is redrawn from 3D models: after the buses, the trams, metro trains, light rail cars, taxis, minibuses, cars, vans, trucks and the ice cream van, all in real proportions, their lamps in each one's own places at night. The official site's Bus Encyclopedia becomes the Vehicle Encyclopedia, with a tab each for buses, trams, the metro, the light rail and other vehicles: 68 designs and 89 3D models to drag round - front, side, rear and by night. Old links still work. The light rail has eight designs: the Phase V of 2020 is new, 225 riders for $560. Every design comes with its doors on the left and on the right, so a pair running back to back has each pantograph behind its own cab and its signs and numbers the right way round. All twelve metro trains are redrawn, from the white-fronted M-Train of 1979 and the East Rail's Yellow-head to the Q-Train and the R-Train. Trams run in four liveries - green, and adverts for Heung Shing Simulator, Lan and Night & Day - with their lettering the right way round in every direction. Three new buses: KMB's Dennis Trident ($260) and Long Win's and New World First Bus's ($290), 85 riders each. Gas cylinder trucks join the traffic, and school minibuses run when school starts and ends. Metro trains on the ground and on viaducts no longer cross over on the way into a terminus: they run straight in to their own platform and cross as they leave. How many trains a line can take now depends on its length, shown in the buying list, so short lines no longer jam. A saved line with too many trains is flagged; none is sold for you.
+
+**日本語:** 道路と線路を走る車両をすべて3Dモデルから描き直しました：バスに続き、路面電車、地下鉄、軽鉄、タクシー、ミニバス、乗用車、バン、トラック、アイスクリームカーも一新。比率は実車どおりで、夜の灯火も車両ごとの正しい位置に。公式サイトの「バス大図鑑」が「乗り物大図鑑」に：バス、路面電車、地下鉄、軽鉄、その他の車の5つのタブで、68種類・89点の3Dモデルを前・横・後ろ・夜景で見られます。以前のリンクもそのまま使えます。軽鉄は8車種に：2020年の第5期を追加（定員225人、$560）。全車種に左扉と右扉の2種類があり、背中合わせの2両連結でもパンタグラフは各車の運転台の後ろに、方向幕や車番も正しい向きで表示されます。地下鉄の全12車種を描き直しました。1979年の白い前面の M-Train や東鉄の「黄頭」から Q-Train、R-Train まで。路面電車は緑、香城シミュレーター、Lan、日夜都繽週の4塗装で、どの向きでも文字が正しく読めます。新しいバスを3車種追加：九巴の Dennis Trident（$260）、龍運と新巴の Dennis Trident（$290）、いずれも定員85人。街にはLPガス配送車が加わり、登下校の時間にはスクールバスも走ります。地上・高架の地下鉄は終点に入るときに渡り線を使わなくなりました：そのまま自分のホームに入り、発車時に反対側へ移ります。路線ごとの列車数の上限は長さで決まり、購入一覧に表示されるので、短い路線が詰まることはなくなりました。古いセーブデータで列車が多すぎる路線には警告が出ますが、自動で売却はしません。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.9.0 — 【巴士大典】
 
 - 廣東話：【巴士大典】

@@ -1,6 +1,6 @@
-# 香城模擬器 (Heung Shing Simulator) v6.9.0 — 【巴士大典】
+# 香城模擬器 (Heung Shing Simulator) v6.10.0 — 【香城運輸大亨】
 
-香城模擬器 (Heung Shing Simulator) v6.9.0 — 【巴士大典】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
+香城模擬器 (Heung Shing Simulator) v6.10.0 — 【香城運輸大亨】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
 
 Website and downloads: https://nortonyuen-oss.github.io/heung_shing_simulator/
 
@@ -9,6 +9,10 @@ Read public posts and replies on the website; sign in to GitHub to confirm a new
 post or reply. Website messages are tracked with the `website-feedback` issue label.
 
 ![The Heung Shing skyline at night, zoomed out: dense lights, the airport and the harbour](docs/assets/gameplay/nightSkyline.webp)
+
+## New in v6.10.0 — 【香城運輸大亨】 / 【Transport Tycoon of Heung Shing】
+
+Everything on the road and the rails is redrawn from 3D models: after the buses, the trams, metro trains, light rail cars, taxis, minibuses, cars, vans, trucks and the ice cream van, all in real proportions, their lamps in each one's own places at night. The official site's Bus Encyclopedia becomes the Vehicle Encyclopedia, with a tab each for buses, trams, the metro, the light rail and other vehicles: 68 designs and 89 3D models to drag round - front, side, rear and by night. Old links still work. The light rail has eight designs: the Phase V of 2020 is new, 225 riders for $560. Every design comes with its doors on the left and on the right, so a pair running back to back has each pantograph behind its own cab and its signs and numbers the right way round. All twelve metro trains are redrawn, from the white-fronted M-Train of 1979 and the East Rail's Yellow-head to the Q-Train and the R-Train. Trams run in four liveries - green, and adverts for Heung Shing Simulator, Lan and Night & Day - with their lettering the right way round in every direction. Three new buses: KMB's Dennis Trident ($260) and Long Win's and New World First Bus's ($290), 85 riders each. Gas cylinder trucks join the traffic, and school minibuses run when school starts and ends. Metro trains on the ground and on viaducts no longer cross over on the way into a terminus: they run straight in to their own platform and cross as they leave. How many trains a line can take now depends on its length, shown in the buying list, so short lines no longer jam. A saved line with too many trains is flagged; none is sold for you.
 
 ## New in v6.9.0 — 【巴士大典】 / 【Bus Encyclopedia】
 

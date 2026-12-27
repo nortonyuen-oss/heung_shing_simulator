@@ -1,7 +1,7 @@
 const I18N_STORAGE_KEY = 'citybuilder.language';
-let appVersion = '6.9.0';
-let appReleaseTheme = '【巴士大典】';
-const APP_RELEASE_THEMES = {"en":"【Bus Encyclopedia】","zhHant":"【巴士大典】","zhTW":"【公車大典】","ja":"【バス大図鑑】"};
+let appVersion = '6.10.0';
+let appReleaseTheme = '【香城運輸大亨】';
+const APP_RELEASE_THEMES = {"en":"【Transport Tycoon of Heung Shing】","zhHant":"【香城運輸大亨】","zhTW":"【香城運輸大亨】","ja":"【香城トランスポートタイクーン】"};
 function localizedReleaseTheme() {
   if (currentLanguage === 'zhHant' && /^zh-(hk|mo)\b/i.test(navigator.language || '')) return appReleaseTheme;
   return APP_RELEASE_THEMES[currentLanguage] || appReleaseTheme;

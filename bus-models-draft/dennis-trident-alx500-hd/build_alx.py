@@ -35,6 +35,13 @@ NO_RENDER = '--no-render' in ARGS   # the files alone (.blend, .glb), no picture
 SHAPE_ONLY = '--shape' in ARGS      # the finished bus alone, saved and not rendered: for overlaying on the photographs
 LV = LIVERIES[LIVERY]
 S.DEST = LV.get('dest', S.DEST)      # the display's opening
+ONE_PIECE = LV.get('one_piece', False)      # the screens without a middle pillar, the wipers lying low
+if 'cab_head' in LV:
+    S.cab_head(LV['cab_head'])
+if LV.get('low_seam'):
+    S.SEAMS_H += S.LOW_SEAM
+if LV.get('fog_lamps'):
+    S.LAMPS.append(S.FOG_LAMP)
 SIDES = ((1, S.SIDES['near']), (-1, S.SIDES['off']))
 os.makedirs(OUT, exist_ok=True)
 FX, RX, HW = S.FRONT_X, S.REAR_X, S.WIDTH / 2
@@ -138,7 +145,7 @@ def materials():
         'gloss': material('Black glazing', (0.006, 0.0065, 0.008), rough=0.16, coat=0.25),
         'pod': material('Lamp pod', LV.get('pod', (0.014, 0.014, 0.016)), rough=0.2, coat=0.6),
         'end_dome': material('Dome black', LV.get('dome', (0.03, 0.03, 0.034)), rough=0.35, coat=0.3),
-        'leaf': material('Door leaf', (0.055, 0.056, 0.06), rough=0.4),
+        'leaf': material('Door leaf', LV.get('door', (0.055, 0.056, 0.06)), rough=0.4),
         'ground': material('Ground', (0.32, 0.32, 0.33), rough=0.9),
     }
 
@@ -398,7 +405,7 @@ def make_wheel(M, coll, stage, deep=False):
     if deep:
         q = f - 0.170      # where the nuts sit
         parts.append(lathe('Rim', lip + [(0.274, f - 0.050), (0.268, f - 0.110), (0.262, q - 0.014), (0.252, q - 0.026)], use('rim'), coll))
-        parts.append(lathe('Disc', [(0.254, q - 0.026), (0.225, q - 0.024), (0.190, q - 0.008), (0.172, q), (0.112, q)], use('hub'), coll))
+        parts.append(lathe('Disc', [(0.254, q - 0.026), (0.225, q - 0.024), (0.190, q - 0.008), (0.172, q), (0.112, q)], use('rim' if 'rim' in LV else 'hub'), coll))
         parts.append(lathe('Hub', [(0.114, q - 0.004), (0.110, q + 0.085), (0.104, q + 0.094), (0.082, q + 0.096), (0.078, q + 0.104), (0.0, q + 0.106)], use('hub'), coll, 48))
     else:
         q = f - 0.018
@@ -593,7 +600,7 @@ def end_cuts(body, M, stage):
     half = lambda pts: S.smooth_line(pts, True); panes = lambda pts: [[(S.flat_y(sg * y, z), z) for y, z in half(pts)][::sg] for sg in (1, -1)]
     front('Front glazing', end_line(S.UPPER_BLACK), 0.004, 'gloss'); front('Front glazing', end_line(S.SCREEN_BLACK), 0.004, 'gloss')
     for name, pts in (('Windscreen', S.SCREEN), ('Upper screen', S.UPPER_SCREEN)):      # two panes each, a pillar between
-        for p in panes(pts):
+        for p in [end_line([(0.0, pts[0][1]), *pts[1:-1], (0.0, pts[-1][1])])] if ONE_PIECE else panes(pts):
             front(name, p, 0.010, 'glass')
     front('Display glass', end_line(S.DISPLAY), 0.007, 'gloss')
     y0, y1, z0, z1 = S.DEST; front('Destination', rr_points(y0, y1, z0, z1, 0.02), 0.014, 'dest')
@@ -792,17 +799,18 @@ def front(M, coll, stage):
     line([(y, z - 0.003) for y, z in mirror(S.HOOD_LINE)], 0.008)
     both(S.FRONT_SEAM, 0.008); line([(-1.235, S.BUMPER_LINE), (1.235, S.BUMPER_LINE)], 0.007); both(S.LAMP_CREASE, 0.006)
     for sg in (-1, 1):
-        y, z0, z1 = S.FRONT_SLOTS; add(part('Front slot', (0.016, 0.024, z1 - z0), (FX, sg * y, (z0 + z1) / 2), use('chassis'), coll, 0.004))
+        if LV.get('front_slots', True):      # 龍運 and 新巴 have none
+            y, z0, z1 = S.FRONT_SLOTS; add(part('Front slot', (0.016, 0.024, z1 - z0), (FX, sg * y, (z0 + z1) / 2), use('chassis'), coll, 0.004))
         for y, z in S.BUMPER_BOLTS:
             add(rod('Bumper bolt', 0.011, (FX - 0.01, sg * y, z), (FX + 0.003, sg * y, z), use('chassis'), coll, 14))
         for y, z, r, mat in S.LAMPS:
             P.extend(lamp('Headlamp' if mat == 'head_lens' else 'Indicator', S.flat_y(sg * y, z), z, r, FX, 1, mat, M, coll, use))
     y0, y1, z0, z1 = S.BADGE; add(part('Badge', (0.008, y1 - y0, z1 - z0), (FX + 0.002, (y0 + y1) / 2, z0 + (z1 - z0) / 2), use('alu'), coll, 0.003))
-    for (py, pz), (ty, tz) in S.WIPERS:
+    for (py, pz), (ty, tz) in S.WIPERS_LOW if ONE_PIECE else S.WIPERS:
         a, b = Vector((FX + 0.040, py, pz)), Vector((FX + 0.022, ty, tz)); n = 14
         for k in range(n):
             add(rod('Wiper arm', 0.011, a + (b - a) * k / n, a + (b - a) * (k + 1) / n, use('chassis'), coll, 8))
-        c = b + Vector((-0.012, 0, 0)); u = Vector((0, 0.10 * (1 if py < 0 else -1), 1)).normalized()
+        c = b + Vector((-0.012, 0, 0)); u = (b - a).normalized() if ONE_PIECE else Vector((0, 0.10 * (1 if py < 0 else -1), 1)).normalized()
         for k in range(16):
             add(rod('Wiper blade', 0.010, c + u * (-0.35 + 0.72 * k / 16), c + u * (-0.35 + 0.72 * (k + 1) / 16), use('rubber'), coll, 8))
         add(rod('Wiper post', 0.034, (FX - 0.01, py, pz), (FX + 0.046, py, pz), use('chassis'), coll, 18))
@@ -1202,7 +1210,8 @@ def main():
     M['head_lens'] = material('Lamp glass', (0.55, 0.57, 0.57), rough=0.08, coat=1.0)
     M['tail'] = material('Tail glass', (0.42, 0.012, 0.012), rough=0.12, coat=1.0)
     M['amber'] = material('Amber glass', (0.62, 0.17, 0.01), rough=0.12, coat=1.0)
-    M['rim'] = material('Rim', (0.62, 0.63, 0.65), rough=0.32, metal=0.9); M['hub'] = material('Wheel dish', (0.42, 0.43, 0.44), rough=0.4, metal=0.6); M['hub_cap'] = material('Hub cover', (0.16, 0.165, 0.17), rough=0.45, metal=0.4)
+    if 'rim' not in LV:      # plain steel
+        M['rim'] = material('Rim', (0.62, 0.63, 0.65), rough=0.32, metal=0.9); M['hub'] = material('Wheel dish', (0.42, 0.43, 0.44), rough=0.4, metal=0.6); M['hub_cap'] = material('Hub cover', (0.16, 0.165, 0.17), rough=0.45, metal=0.4)
     add_ground(M)
     add_lights()
     stats = {}

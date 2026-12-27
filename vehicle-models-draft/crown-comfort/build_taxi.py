@@ -16,6 +16,16 @@ arg = lambda n, d: type(d)(A[A.index(n) + 1]) if n in A else d
 LIVERY, SAMPLES, ONLY = arg('--livery', 'grey'), arg('--samples', 40), [x for x in arg('--only', '').split(',') if x]
 OUT = os.path.join(HERE, 'out', LIVERY); os.makedirs(OUT, exist_ok=True)
 
+# ── liveries: the Transport Department's colours by operating area; each its own registration ──
+SILVER, WHITE = dict(color=(0.50, 0.51, 0.52), rough=0.38, metal=0.5, coat=0.2), dict(color=(0.76, 0.76, 0.74), rough=0.36, coat=0.2)
+LIVERIES = {
+    'grey': dict(body=(0.42, 0.43, 0.44), roof=dict(color=(0.42, 0.43, 0.44), rough=0.32, coat=0.5)),
+    'red': dict(body=(0.56, 0.008, 0.012), roof=SILVER, ink=(0.60, 0.010, 0.012), plate='HF 3128'),       # urban
+    'green': dict(body=(0.004, 0.165, 0.052), roof=WHITE, ink=(0.004, 0.16, 0.05), plate='YL 721'),        # New Territories
+    'blue': dict(body=(0.018, 0.290, 0.700), roof=WHITE, ink=(0.012, 0.09, 0.55), plate='CW 506'),         # Lantau
+}
+LV = LIVERIES[LIVERY]
+
 # ── sizes ──
 LENGTH, WIDTH, HEIGHT, WHEELBASE = 4.695, 1.695, 1.525, 2.785
 FRONT_AXLE = LENGTH / 2 - 0.775                     # front overhang 0.775, rear 1.135 (by eye)
@@ -252,6 +262,9 @@ def build():
     p = gh.hit(0.36, 0.55, 'top', 1)
     if p: K.tube([p, p + Vector((-0.34, 0.0, 0.33))], 0.0035, M['steel'], C, 'Aerial', 6)
 
+    if LIVERY != 'grey':
+        lettering(M, C, body, top)
+
     # ── wheels ──
     tyre = [(0.190, 0.012), (0.205, 0.004), (0.250, 0.0), (0.285, -0.004), (0.303, -0.014), (0.312, -0.032), (WHEEL_R, -0.055), (WHEEL_R, -0.130), (0.303, -0.171), (0.25, -0.185), (0.19, -0.180)]
     rim = [(0.0, -0.012), (0.030, -0.012), (0.036, -0.020), (0.052, -0.026), (0.062, -0.040), (0.095, -0.044), (0.120, -0.030), (0.146, -0.024), (0.160, -0.036), (0.172, -0.040), (0.180, -0.016), (0.186, 0.004), (0.193, 0.010), (0.196, 0.004), (0.192, -0.03)]
@@ -280,6 +293,34 @@ def build():
     return C
 
 
+def lettering(M, C, body, top):
+    L = K.letters
+    number = LV['plate'].split()[1]
+    for sg, sn in ((1, 'N'), (-1, 'O')):
+        on = lambda x, z: K.on_sheet(body, x, z, 'side', sg)
+        way = -sg                                    # the reader's right along the vehicle
+        x = 0.61                                     # the front door: 的士 over TAXI, then the fares card
+        L('的士', 'zh', 0.088, on(x - way * 0.115, 0.702), M['white_ink'], C, f'Door zh {sn}', weight=0.012)
+        L('TAXI', 'sans', 0.062, on(x - way * 0.115, 0.602), M['white_ink'], C, f'Door en {sn}', width=0.175)
+        cx = x + way * 0.105
+        patch(body, box(cx - 0.080, 0.566, cx + 0.080, 0.752, 0.008), 'side', sg, M['white_ink'], C, f'Fares card {sn}', lift=0.0015)
+        for r in range(4):
+            for c in range(3):
+                u, z = cx + way * (c - 1) * 0.049, 0.729 - r * 0.0455
+                patch(body, box(u - 0.019, z - 0.015, u + 0.019, z + 0.015), 'side', sg, M['red_ink' if (r + c) % 3 == 0 else 'grey_ink'], C, f'Fares {sn} {r}{c}', lift=0.0025)
+        L(number, 'sans', 0.075, on(-1.900, 0.838), M['white_ink'], C, f'Wing number {sn}')
+    # the roof sign reads the same from ahead and behind
+    for sg, sn in ((1, 'front'), (-1, 'back')):
+        lean = (-sg * 0.0293, 0, 0.125)
+        place = K.on_plane(top + Vector((sg * 0.0528, 0, 0.081)), (0, sg, 0), lean)
+        L('TAXI', 'sans', 0.070, lambda u, v: place(u - 0.095, v), M['ink'], C, f'Sign en {sn}', width=0.225)
+        L('的士', 'zh', 0.082, lambda u, v: place(u + 0.125, v), M['ink'], C, f'Sign zh {sn}', weight=0.012)
+    f, r = bpy.data.objects['Front plate'], bpy.data.objects['Rear plate']
+    mid = lambda o: sum((v.co for v in o.data.vertices), Vector()) / len(o.data.vertices)
+    L(LV['plate'], 'plate', 0.088, K.on_plane(mid(f) + Vector((0.0052, 0, 0)), (0, 1, 0), (0, 0, 1)), M['black_ink'], C, 'Front plate no', width=0.29)
+    L(LV['plate'], 'plate', 0.088, K.on_plane(mid(r) - Vector((0.0052, 0, 0)), (0, -1, 0), (0, 0, 1)), M['black_ink'], C, 'Rear plate no', width=0.29)
+
+
 def interior(M, C):
     S = K.solid
     S('Cabin floor', (2.45, 1.50, 0.02), (-0.25, 0, 0.36), M['carpet'], C)
@@ -306,9 +347,9 @@ def interior(M, C):
 
 def materials():
     m = K.material
-    grey = (0.42, 0.43, 0.44)
+    grey = LV['body']
     return dict(
-        paint=m('Paint body', grey, 0.32, coat=0.5), roof=m('Paint roof', grey, 0.32, coat=0.5), lining=m('Lining', (0.32, 0.31, 0.29), 0.8),
+        paint=m('Paint body', grey, 0.34, coat=0.22), roof=m('Paint roof', **LV['roof']), lining=m('Lining', (0.32, 0.31, 0.29), 0.8),
         glass=m('Glass', (0.03, 0.05, 0.055), 0.03, alpha=0.45), rubber=m('Rubber', (0.012, 0.012, 0.012), 0.6), black=m('Black plastic', (0.022, 0.022, 0.024), 0.5),
         dark=m('Dark', (0.008, 0.008, 0.009), 0.8), bright=m('Bright metal', (0.78, 0.79, 0.80), 0.18, metal=1.0), steel=m('Wheel silver', (0.60, 0.61, 0.63), 0.35, metal=0.7),
         seam=m('Panel gap', (0.012, 0.012, 0.013), 0.8), recess=m('Plate recess', tuple(c * 0.7 for c in grey), 0.4), wire=m('Demister', (0.25, 0.13, 0.06), 0.5),
@@ -316,6 +357,8 @@ def materials():
         fog=m('Bumper lamp', (0.75, 0.55, 0.08), 0.15, coat=1.0), tyre=m('Tyre', (0.016, 0.016, 0.017), 0.85), mirror_glass=m('Mirror glass', (0.8, 0.83, 0.86), 0.03, metal=1.0),
         plate_front=m('Plate front', (0.86, 0.86, 0.84), 0.4), plate_rear=m('Plate rear', (0.88, 0.62, 0.03), 0.4), sign=m('Roof sign', (0.85, 0.85, 0.83), 0.35),
         carpet=m('Carpet', (0.03, 0.03, 0.032), 0.9), trim=m('Trim', (0.05, 0.05, 0.055), 0.6), seat=m('Seat', (0.09, 0.09, 0.10), 0.6),
+        white_ink=m('Lettering white', (0.85, 0.85, 0.84), 0.4), ink=m('Lettering sign', LV.get('ink', grey), 0.4), black_ink=m('Lettering black', (0.01, 0.01, 0.01), 0.5),
+        red_ink=m('Lettering red', (0.6, 0.02, 0.02), 0.5), grey_ink=m('Lettering grey', (0.30, 0.32, 0.34), 0.5),
         ground=m('Ground', (0.55, 0.56, 0.57), 0.9))
 
 

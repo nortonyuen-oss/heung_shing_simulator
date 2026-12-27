@@ -33,8 +33,8 @@ def reset_scene(samples=48):
     sc.world = w
     w.use_nodes = True
     bg = w.node_tree.nodes['Background']
-    bg.inputs['Color'].default_value = (0.80, 0.86, 0.95, 1)
-    bg.inputs['Strength'].default_value = 0.55
+    bg.inputs['Color'].default_value = (0.90, 0.93, 0.97, 1)
+    bg.inputs['Strength'].default_value = 0.42
     return sc
 
 
@@ -404,6 +404,47 @@ def solid(name, size, centre, mat, coll, bevel=0.0, rot=(0, 0, 0), taper=None):
 def tube(points, radius, mat, coll, name, sides=10):
     sec = [(radius * math.cos(2 * math.pi * k / sides), radius * math.sin(2 * math.pi * k / sides)) for k in range(sides)]
     return sweep(points, sec, mat, coll, name)
+
+
+# ── lettering ──
+FONTS = {'zh': '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc', 'sans': '/usr/share/fonts/truetype/crosextra/Carlito-Bold.ttf',
+         'plate': '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'}
+
+
+def letters(string, font, height, place, mat, coll, name, weight=0.0, width=None):
+    """a line of lettering `height` metres tall (its capitals), centred; place(u, v) -> the point for u to the reader's right, v up."""
+    cu = bpy.data.curves.new(name, 'FONT')
+    cu.body = string
+    cu.font = bpy.data.fonts.load(FONTS.get(font, font), check_existing=True)
+    cu.offset = weight
+    tmp = bpy.data.objects.new(name, cu)
+    bpy.context.scene.collection.objects.link(tmp)
+    me = bpy.data.meshes.new_from_object(tmp.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(tmp)
+    xs, ys = [v.co.x for v in me.vertices], [v.co.y for v in me.vertices]
+    k = height / (max(ys) - min(ys))
+    kx = width / (max(xs) - min(xs)) if width else k
+    cx, cy = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
+    bm = bmesh.new(); bm.from_mesh(me); bpy.data.meshes.remove(me)
+    pts = {v: place((v.co.x - cx) * kx, (v.co.y - cy) * k) for v in bm.verts}
+    for v, p in pts.items():
+        v.co = p
+    bm.normal_update()
+    return finish(bm, name, mat, coll, smooth=False)
+
+
+def on_sheet(surf, u0, v0, view, sign, lift=0.0025):
+    """place() for lettering on the body, reading left to right from outside."""
+    way = {'side': -1, 'end': 1}[view] * sign
+    def place(u, v):
+        q = surf.hit(u0 + way * u, v0 + v, view, sign)
+        return q + surf.normal(q) * lift
+    return place
+
+
+def on_plane(centre, right, up):
+    centre, right, up = Vector(centre), Vector(right).normalized(), Vector(up).normalized()
+    return lambda u, v: centre + right * u + up * v
 
 
 # ── the views ──

@@ -26,9 +26,13 @@ Writes Models/metroTrain/car_<name>.png and metro-train-art.js (each picture's p
 where the car's middle sits on the rails, in the picture's pixels). A car's sprite is scaled by
 TILE_WIDTH / 512 like the track tiles.
 
-Run with .venv/bin/python -B scripts/prepare-metro-train-assets.py
+These two designs' pictures now come from their 3D models (scripts/blender/metro_glb_game_art.py,
+2026-12-27), under the same names; the steps here are still used by it, by the 機場快綫's and by
+prepare-metro-hybrid-trains.py. Run by itself it would put the old pictures back, so it asks for
+--old: .venv/bin/python -B scripts/prepare-metro-train-assets.py --old
 """
 import json
+import sys
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -689,4 +693,6 @@ def main():
 
 
 if __name__ == '__main__':
+    if '--old' not in sys.argv:
+        sys.exit('the M-Train and 黃頭 come from scripts/blender/metro_glb_game_art.py now; --old writes the 2D-sheet ones over them')
     main()

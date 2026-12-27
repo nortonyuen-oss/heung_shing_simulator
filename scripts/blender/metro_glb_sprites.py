@@ -25,6 +25,8 @@ MODELS = ROOT / 'vehicle-models-draft/metro'
 CARS = {
     'm_cab': ('mtr-a01/A01A_G02.glb', 9.6), 'm_mid': ('mtr-a01/A01C_G02.glb', 99),
     'mtrain_cab': ('mtr-m-refurb/out/mtr/mtrain_cab.glb', 9.6), 'mtrain_mid': ('mtr-m-refurb/out/mtr/mtrain_mid.glb', 99),
+    'ctrain_cab': ('mtr-c-train/out/mtr/ctrain_cab.glb', 9.5), 'ctrain_mid': ('mtr-c-train/out/mtr/ctrain_mid.glb', 99),
+    'rtrain_cab': ('mtr-r-train/out/mtr/rtrain_cab.glb', 9.6), 'rtrain_mid': ('mtr-r-train/out/mtr/rtrain_mid.glb', 99),
     'k_cab': ('kcr-e44/KCR144_Y01.glb', 9.9), 'k_mid': ('kcr-e44/KCR244_Y01.glb', 99),
 }
 RES, PX_PER_M = 640, 16.0 / math.cos(math.radians(45))
@@ -63,7 +65,7 @@ def flat_materials():
         tc, sep, less = nt.nodes.new('ShaderNodeTexCoord'), nt.nodes.new('ShaderNodeSeparateXYZ'), nt.nodes.new('ShaderNodeMath')
         tc.object = root
         less.operation = 'LESS_THAN'
-        less.inputs[1].default_value = front if glass else 1.6
+        less.inputs[1].default_value = front if glass else 1.8
         nt.links.new(tc.outputs['Object'], sep.inputs[0])
         nt.links.new(sep.outputs['X' if glass else 'Z'], less.inputs[0])
         nt.links.new(less.outputs[0], em.inputs['Strength'])

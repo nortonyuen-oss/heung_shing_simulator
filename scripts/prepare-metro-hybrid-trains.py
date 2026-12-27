@@ -42,7 +42,7 @@ mt = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mt)
 
 TRAINS = ['mtrain', 'ktrain', 'ctrain', 'sp1900', 'tcl', 'qtrain', 'rtrain', 'strain', 'disney']
-MODELLED = ['mtrain']      # their pictures come from 3D models now (scripts/blender/metro_glb_game_art.py): left alone unless named
+MODELLED = ['mtrain', 'ctrain', 'rtrain']      # their pictures come from 3D models now (scripts/blender/metro_glb_game_art.py): left alone unless named
 DIRS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']
 VIEWS = {
     'fall_cabNear': ('front', 'SE'), 'fall_cabFar': ('front', 'NW'), 'fall_mid': ('middle', 'SE'),

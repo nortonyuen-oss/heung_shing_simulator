@@ -32,7 +32,8 @@ mt = ael.mt
 
 # each design: its cab car's body, drawn the slot's length; and where its near headlamp is, metres forward, up and
 # towards the viewer on the model (for the side views: the lamps are edge on there)
-DESIGNS = {'m': (23.08, (11.52, 0.8, 0.93)), 'k': (23.77, (11.93, 1.2, 0.93)), 'mtrain': (23.08, (11.50, 0.725, 0.785))}
+DESIGNS = {'m': (23.08, (11.52, 0.8, 0.93)), 'k': (23.77, (11.93, 1.2, 0.93)), 'mtrain': (23.08, (11.50, 0.725, 0.785)),
+           'ctrain': (23.09, (11.50, 1.43, 0.775)), 'rtrain': (25.00, (12.35, 1.60, 0.86))}
 HYBRID_JS = ROOT / 'metro-train-art-hybrid.js'
 
 

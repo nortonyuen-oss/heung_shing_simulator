@@ -152,7 +152,7 @@ def sides(ns, spec):
             if spec.get('frame_w'):                      # the frame proud of the panel
                 on(spec['frame_m'], p.buffer(spec['frame_w']).difference(p), .004)
             if spec.get('sash') and (spec.get('sash_for') is None or spec['sash_for'](p)):
-                on(spec.get('sash_m', rub), p.intersection(rect(-9, spec['sash'] - .022, 99, spec['sash'] + .022)), .002)
+                on(spec.get('sash_m', rub), (p.buffer(-.035) if 'sash_m' in spec else p).intersection(rect(-9, spec['sash'] - .022, 99, spec['sash'] + .022)), .002)
         lining = rect(max(x0, spec['saloon'][0]), 1.09, spec['saloon'][1], z1 - .02).difference(holes)
         lay(N, inside, lining, lambda x, z: S(x, z, -.133), (0, -q, 0))
         for z, w, m in ((z0 + .03, .012, shut), (dz0 - .035, .018, line), (dz1 + .055, .012, shut)):

@@ -29,15 +29,16 @@ LIVERIES = {'grey': GREY}
 WORN = dict(frame=dict(name='Window frame', color=(0.76, 0.66, 0.47), rough=0.45), roof=dict(name='Roof metal', color=(0.30, 0.29, 0.285), rough=0.6, metal=0.2), seat=dict(name='Seat', color=(0.105, 0.040, 0.022), rough=0.55),
             pole=dict(name='Grab pole', color=(0.62, 0.40, 0.03), rough=0.4), floor=dict(name='Floor', color=(0.060, 0.045, 0.035), rough=0.8), lining=dict(name='Lining', color=(0.11, 0.075, 0.050), rough=0.8))
 LIVERIES['hss'] = dict(paint=dict(color=(0.010, 0.060, 0.085), rough=0.34, coat=0.22), art='hss', materials=WORN)
-LIVERIES['lan'] = dict(paint=dict(color=(0.75, 0.08, 0.40), rough=0.34, coat=0.22), art='lan', wrap=True, saloon={1: SALOON[2:], -1: SALOON[:3]}, materials=WORN)
+LIVERIES['lan'] = dict(paint=dict(color=(0.75, 0.08, 0.40), rough=0.34, coat=0.22), art='lan', materials=WORN)
+LIVERIES['nightday'] = dict(paint=dict(color=(0.02, 0.30, 0.62), rough=0.34, coat=0.22), art='nightday', materials=WORN)
+LIVERIES['green'] = dict(paint=dict(color=(0.0065, 0.056, 0.026), rough=0.34, coat=0.22), materials=dict(WORN, leaf=dict(name='Paint door leaf', color=(0.0065, 0.056, 0.026), rough=0.4)))
 ATLAS, PX = (2200, 1960), 200
 
 
 def dress(M, C, name):
     """the flat art on everything painted, laid straight on from the side each face looks to."""
-    for key in ('paint', 'leaf', 'blind') + (('wrap',) if LIVERIES[name].get('wrap') else ()):
-        img = bpy.data.images.load(os.path.join(HERE, 'art', name + ('_vinyl.png' if key == 'wrap' else '.png')), check_existing=True); m = M[key]; t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = img; img.packed_file or img.pack(); p = m.node_tree.nodes['Principled BSDF']; m.node_tree.links.new(t.outputs['Color'], p.inputs['Base Color'])
-        if key == 'wrap': m.node_tree.links.new(t.outputs['Alpha'], p.inputs['Alpha'])
+    for key in ('paint', 'leaf', 'blind'):
+        img = bpy.data.images.load(os.path.join(HERE, 'art', name + '.png'), check_existing=True); m = M[key]; t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = img; img.packed_file or img.pack(); p = m.node_tree.nodes['Principled BSDF']; m.node_tree.links.new(t.outputs['Color'], p.inputs['Base Color'])
         for o in C.objects:
             if o.type != 'MESH' or m.name not in o.data.materials: continue
             me = o.data; uv = (me.uv_layers.active or me.uv_layers.new(name='Art')).data
@@ -49,7 +50,7 @@ def dress(M, C, name):
                     if end: u, v = min(1.99, max(0.01, 1 + sg * y)) * PX + 1790, (4.45 - z) * PX + (0 if sg == 1 else 910)
                     else: u, v = min(8.88, max(0.01, 4.445 - sg * x)) * PX, (4.45 - z) * PX + (0 if sg == 1 else 910)
                     if key == 'blind': u, v = 20 + (sg * y + 0.34) * 340 / 0.68, (2.975 - z) * 102 / 0.205 + 1840
-                    uv[li].uv = (u / ATLAS[0], 1 - v / ATLAS[1]) if key != 'wrap' else ((u - 460) / 850, 1 - (v % 910 - 340) / 240)
+                    uv[li].uv = (u / ATLAS[0], 1 - v / ATLAS[1])
 
 
 def block(name, x0, x1, y0, y1, z0, z1, mat, C, bevel=0.0, **k):
@@ -92,7 +93,7 @@ def shell(M, C, LV):
     # the skirt is lifted over the truck
     for sg in (1, -1): cut(bm, [(-2.090, 0.30), (2.010, 0.30), (1.470, RAISED), (-1.650, RAISED)], 'side', sg)
     for sg, sn in SIDES:
-        windows(s, bm, M, C, 'side', sg, BAYS, UP, f'Upper {sn}', vent=UP_BAR); windows(s, bm, M, C, 'side', sg, LV['saloon'][sg] if LV.get('wrap') else SALOON, LOW, f'Saloon {sn}', vent=LOW_BAR)
+        windows(s, bm, M, C, 'side', sg, BAYS, UP, f'Upper {sn}', vent=UP_BAR); windows(s, bm, M, C, 'side', sg, SALOON, LOW, f'Saloon {sn}', vent=LOW_BAR)
         windows(s, bm, M, C, 'side', sg, [-4.125, -3.800], (1.720, 2.500), f'Platform side {sn}', edge=0.026, outer=0.070)
         for a, b in (DOOR_R, DOOR_F): cut(bm, rounded(box(a, DOOR_Z[0], b, DOOR_Z[1]), [0, 0, 0.09, 0.09]), 'side', sg)
     for sg, nm in ((1, 'front'), (-1, 'rear')):
@@ -108,7 +109,7 @@ def shell(M, C, LV):
     gap = [(DOOR_R[1] + 0.03, DOOR_F[0] - 0.03)]
     for sg, sn in SIDES:
         for k, (z, w, runs) in enumerate(((2.635, 0.030, [(-4.15, 4.15)]), (1.607, 0.022, gap), (0.640, 0.016, gap))):
-            for j, (a, b) in enumerate(runs): ribbon(s, [(a, z), (b, z)], 'side', sg, w, M['paint'], C, f'Moulding {k}{j} {sn}', lift=(0.003 if LV.get('wrap') else 0.010) if k == 0 else 0.006, step=0.2)
+            for j, (a, b) in enumerate(runs): ribbon(s, [(a, z), (b, z)], 'side', sg, w, M['paint'], C, f'Moulding {k}{j} {sn}', lift=(0.003 if LV.get('art') else 0.010) if k == 0 else 0.006, step=0.2)
         ribbon(s, [(-4.15, 4.405), (4.15, 4.405)], 'side', sg, 0.022, M['paint'], C, f'Gutter {sn}', lift=0.014, step=0.2)
         for k, x in enumerate([] if LV.get('art') else BAYS[2:8]):                                                                             # panel joints
             ribbon(s, [(x, 2.69), (x, 3.40)], 'side', sg, 0.006, M['cup'], C, f'Panel joint {k} {sn}', lift=0.001); ribbon(s, [(x, 0.665), (x, 1.58)], 'side', sg, 0.006, M['cup'], C, f'Low joint {k} {sn}', lift=0.001)
@@ -268,12 +269,9 @@ def build(livery, C):
                 leaf=dict(name='Door leaf', color=(0.36, 0.37, 0.38), rough=0.4), louvre=dict(name='Louvre', color=(0.05, 0.05, 0.055), rough=0.7), resistor=dict(name='Resistor box', color=(0.42, 0.42, 0.41), rough=0.5, metal=0.3), number_plate=dict(name='Number plate', color=(0.55, 0.56, 0.57), rough=0.45), floor=dict(name='Floor', color=(0.13, 0.12, 0.11), rough=0.8), seat=dict(name='Seat', color=(0.22, 0.22, 0.225), rough=0.6), rail=dict(name='Hand rail', color=(0.62, 0.63, 0.64), rough=0.25, metal=0.8),
                 pole=dict(name='Grab pole', color=(0.50, 0.50, 0.49), rough=0.4), cabinet=dict(name='Cab equipment', color=(0.26, 0.28, 0.30), rough=0.5), brass=dict(name='Brass', color=(0.42, 0.33, 0.18), rough=0.35, metal=0.8),
                 blind=dict(name='Blind', color=(0.018, 0.018, 0.020), rough=0.35), wheel=dict(name='Tram wheel', color=(0.12, 0.12, 0.125), rough=0.45, metal=0.5))
-    more['wrap'] = dict(name='Paint vinyl', color=(0.5, 0.5, 0.5), rough=0.4)
     more.update(LV.get('materials', {}))
     M = P.materials(LV['paint'], **more)
     s = shell(M, C, LV); ends(s, M, C, LV); doors(s, M, C); inside(M, C); truck(M, C); roof(s, M, C)
-    if LV.get('wrap'):                                           # vinyl over the saloon's windows, as on the first picture; the two bays wholly behind the portrait are not modelled
-        for sg, sn in SIDES: patch(s, box(LV['saloon'][sg][0] - 0.02, LOW[0] - 0.05, LV['saloon'][sg][-1] + 0.02, LOW[1] + 0.05), 'side', sg, M['wrap'], C, f'Window vinyl {sn}', lift=0.0085)
     if LV.get('art'): dress(M, C, LV['art'])
     return C
 

@@ -18,6 +18,7 @@ BASE, OUT, INFO = arg('--base', ''), arg('--out', ''), arg('--info', '')
 L, W, SCALE, SAMPLES = arg('--length', 1.0), arg('--width', 1.0), arg('--scale', 1.0), arg('--samples', 48)
 HIDE = [h for h in arg('--hide', 'Aerial').split(',') if h]
 CANVAS, SS, FILL = 256, 4, arg('--fill', 240.0)
+FOOT = arg('--foot', 180.0)                     # where the footprint's centre is drawn: lower for what stands tall
 LIFT = arg('--lift', 6.0)                       # the lane's point sits this many px under the footprint's centre, as the old art's did
 ELEV = math.radians(30)
 PX = FILL / (L + W)
@@ -54,7 +55,7 @@ cam = bpy.data.objects.new('Sprite', cd); sc.collection.objects.link(cam); sc.ca
 az = math.radians(-45)
 look = Vector((math.cos(ELEV) * math.cos(az), math.cos(ELEV) * math.sin(az), math.sin(ELEV)))
 cam.location = look * 40; cam.rotation_euler = (-look).to_track_quat('-Z', 'Y').to_euler()
-cd.shift_y = (180 - CANVAS / 2) / CANVAS         # the footprint's centre at y 180: room for the roof above
+cd.shift_y = (FOOT - CANVAS / 2) / CANVAS         # the footprint's centre at y 180: room for the roof above
 sd = bpy.data.lights.new('Sprite sun', 'SUN'); sd.energy = 2.1; sd.color = (1.0, 0.97, 0.9); sd.angle = math.radians(8)
 sun = bpy.data.objects.new('Sprite sun', sd); sc.collection.objects.link(sun)
 sun.rotation_euler = (-Vector((0.15, -0.75, 1.0))).to_track_quat('-Z', 'Y').to_euler()
@@ -81,7 +82,8 @@ def centre(name):
     o = bpy.data.objects[name]
     return sum((v.co for v in o.data.vertices), Vector()) / len(o.data.vertices)
 
-LAMPS = {'headL': (centre('Head lens 1'), 1, 1), 'headR': (centre('Head lens -1'), 1, -1), 'tailL': (centre('Tail lamp 1'), -1, 1), 'tailR': (centre('Tail lamp -1'), -1, -1)}
+ONE = 'Head lens' if 'Head lens' in bpy.data.objects else None      # (a tram has a single one)
+LAMPS = {'headL': (centre(ONE or 'Head lens 1'), 1, 1), 'headR': (centre(ONE or 'Head lens -1'), 1, -1), 'tailL': (centre('Tail lamp 1'), -1, 1), 'tailR': (centre('Tail lamp -1'), -1, -1)}
 faces = lambda n: (pivot.matrix_world.to_3x3() @ Vector(n)).normalized().dot(look) > 0.05
 
 raw = {}

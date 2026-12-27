@@ -1,6 +1,6 @@
 # 香港電車（1949 年車身，1987 年起翻新款）
 
-真車比例，單位米。`python build_tram.py --livery grey`；成套出圖：`../cars_make_all.sh <python> greyTram`。
+真車比例，單位米。`python build_tram.py --livery grey`；成套出圖：`../cars_make_all.sh <python> greyTram tramGreen tramHss tramLan tramNightday`，遊戲圖再行 `scripts/write-tram-vehicle-art.py`。
 
 ## 尺寸
 
@@ -18,11 +18,11 @@
 
 ## 塗裝
 
-`art/make_art.py` 將遊戲最初嗰幾張電車圖（`scripts/source-art/tramways/original`）拉直做平面圖：`art/hss.png`、`art/lan.png`，每米 200 像素。原圖窗同門嘅位置唔同真車，所以攞走佢哋，用隔籬嘅圖案補返，再開新嘅窗同門。
+`art/make_art.py` 將遊戲最初嗰幾張電車圖（`scripts/source-art/tramways/original`）拉直做平面圖：`art/hss.png`、`art/lan.png`、`art/nightday.png`，每米 200 像素。綠色標準車身淨係油色，冇圖案。原圖窗同門嘅位置唔同真車，所以攞走佢哋，用隔籬嘅圖案補返，再開新嘅窗同門。
 
 - 兩邊車身用同一幅圖，字同人像都唔會反轉。原圖睇唔到車尾，用車頭嗰幅。
 - 車門下半截跟真車全車身廣告咁，圖案連埋落去；原圖嘅門係灰色。
-- Lan 版跟原圖，人像遮住部分下層窗（`art/lan_vinyl.png` 係窗上面嗰層貼紙）；完全遮住嗰兩格窗冇做出嚟。
+- 下層四隻窗每款都留返。Lan 原圖個人像遮住部分窗，所以縮細擺喺窗同門之間；HAPPY BIRTHDAY LAN 跟住移位。
 
 ## 同舊圖唔同
 

@@ -1319,7 +1319,9 @@ function updateTramVehicles(scene) {
     const p0 = isoToScreen(x, y), p1 = isoToScreen(x + t.heading[0], y + t.heading[1]);
     const sdx = p1.x - p0.x, sdy = p1.y - p0.y;
     const view = sdx * sdy > 0 ? 'fall' : 'rise';
-    const art = TRAM_ART[`${t.v.livery}_${view}`] || TRAM_ART[`green_${view}`];
+    // each way its own picture (se, sw: its front seen; ne, nw: its back), so no lettering is mirrored
+    const way = `${sdy > 0 ? 's' : 'n'}${sdx > 0 ? 'e' : 'w'}`;
+    const art = TRAM_ART[`${t.v.livery}_${way}`] || TRAM_ART[`green_${way}`];
     let sprite = scene.tramSprites.get(t.v.id);
     if (!sprite) { sprite = newTramSprite(scene, art.key); scene.tramSprites.set(t.v.id, sprite); }
     seen.add(t.v.id);
@@ -1330,8 +1332,7 @@ function updateTramVehicles(scene) {
     sprite.__nightGround = false;
     if (typeof applyNightPropTint === 'function') applyNightPropTint(scene, sprite);
     applyTramPieces(scene, sprite, tramSlicedPieces(scene, t.pos, view, sprite));
-    // its front seen when it runs the way its picture's cab faces on the screen
-    syncTramVehicleLamps(scene, sprite, art, (sdx > 0) === (view === 'fall'), strength);
+    syncTramVehicleLamps(scene, sprite, art, sdy > 0, strength);
     // (a line off the map: faded out at the edge, and back in - street-rail-off-map.js)
     if (typeof fadeStreetRailSprite === 'function') fadeStreetRailSprite(sprite, t.offMap ? getStreetRailEdgeFade(t.pos) : 1);
     if (t.traffic) {

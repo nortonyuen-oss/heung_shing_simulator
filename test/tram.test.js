@@ -1,5 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const tram = require('../tram.js');
 
 const road = (tiles) => (row, col) => tiles.has(`${row}:${col}`);
@@ -148,4 +150,17 @@ test("a tile's own frame turns with the map as its sides do (n to e)", () => {
   assert.deepEqual(tram.tramTileLocal(3.5, 7, 7, 3, 1), [1, 0.5], 'the north edge middle to the east');
   assert.deepEqual(tram.tramTileLocal(3.5, 7, 7, 3, 0), [0.5, 0]);
   assert.deepEqual(tram.tramTileLocal(3.5, 7, 7, 3, 4), [0.5, 0]);
+});
+
+test('every tram livery has its own picture each way, its front lamp or its two tail lamps on it', () => {
+  const { TRAM_ART } = require('../tram-art.js');
+  for (const livery of ['green', 'hss', 'lan', 'nightday']) for (const way of ['se', 'sw', 'ne', 'nw']) {
+    const art = TRAM_ART[`${livery}_${way}`];
+    assert.ok(art && fs.existsSync(path.join(__dirname, '..', art.path)), `${livery}_${way}`);
+    const lamps = way[0] === 's' ? [art.head] : art.tails;
+    assert.equal(lamps.length, way[0] === 's' ? 1 : 2);
+    for (const [x, y] of lamps) assert.ok(x > 0 && x < art.size[0] && y > 0 && y < art.size[1], `${livery}_${way} lamp`);
+    // as many px a metre as the buses: 8.89 m by 1.98 m, across the screen at 45 degrees
+    assert.ok(art.scale > 0.15 && art.scale < 0.17);
+  }
 });

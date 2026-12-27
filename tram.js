@@ -102,9 +102,9 @@ const TRAM_STOP_OFFSET = Object.freeze({ reservation: 0.20, kerb: 0.32 });
 // ── Lights at night (docs/tram-design.md §4) ─────────────────────────────────────────────────────────
 
 // A tram's lamps, as Hong Kong's: seen from the front one big headlamp low in the middle of the dash,
-// seen from behind the two red lamps at its lower corners (Norton, 2026-11-08). The pictures show one
-// end (its cab at the lower right - fall - or lower left - rise): its front when the tram runs that way
-// on the screen, else its back. tram-art.js `head`, `tails`: texture px. The traffic's lamp glows
+// seen from behind the two red lamps at its lower corners (Norton, 2026-11-08). The pictures running down
+// the screen (se, sw) show its front, those running up it (ne, nw) its back. tram-art.js `head`, `tails`:
+// texture px. The traffic's lamp glows
 // (traffic-visuals.js), the headlamp a bus's one and a third, the reds a little smaller.
 const TRAM_LAMP_SCALE = Object.freeze({ head: 1.35, tail: 0.85 });
 function syncTramVehicleLamps(scene, sprite, art, frontSeen, strength) {

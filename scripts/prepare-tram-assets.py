@@ -1,23 +1,11 @@
-"""電車 renders squared to the game's 2:1 isometric (Norton, 2026-11-08: 以車窗為基礎修正 isometric 比例;
-用上層窗框（氣窗架）做 reference; 唔好 squeezed).
+"""電車站 renders squared to the game's 2:1 isometric (Norton, 2026-11-08). The trams themselves are drawn from the model now:
+vehicle-models-draft/tram, scripts/write-tram-vehicle-art.py.
 
-The renders are seen from a lower camera than the game's (their ground lines slope about 0.34, the
-game's 0.5: about 20 degrees up against 30). Raising the camera changes things on the ground plane and
-upright things differently - horizontal positions not at all, a horizontal surface (the roof) seen
-deeper by 0.5 / 0.34, an upright face shorter by cos 30 / cos 20 - so one skew and one x:y scale for
-the whole picture (as for a building) stretched the sides 1.47 times taller and squeezed the tram.
-
-So, column by column about the roof's near edge (the line the sides meet the roof along): below it
-(the sides, the cab's end) scaled by the uprights' factor, above it (the roof) by the roof's, the edge
-itself laid at 0.5 each way from the corner; nothing moves across. The slopes are the upper deck's
-window frames (the 氣窗架, Norton's reference) on each face; the near roof edge is found where the
-roof's grey meets the body's colour, set at those slopes.
-
-Reads scripts/source-art/tramways/original/ (Norton's renders, kept as they are), writes the squared
-pictures at full size to scripts/source-art/tramways/squared/ (to look at) and the game's textures to
-Models/tramways/: each a power-of-two canvas (512) with an 8-px clear margin and the colour carried
-out under its clear pixels - Phaser repeats a power-of-two texture at its edges and mipmaps it, and a
-clear pixel's colour is blended in at the edge when it is drawn small (Norton: 2 嘅次方，唔係會起白邊).
+Reads scripts/source-art/tramways/original/tramStop (Norton's renders, kept as they are), writes the squared pictures at full
+size to scripts/source-art/tramways/squared/tramStop (to look at) and the game's textures to Models/tramways/: each a
+power-of-two canvas (512) with an 8-px clear margin and the colour carried out under its clear pixels - Phaser repeats a
+power-of-two texture at its edges and mipmaps it, and a clear pixel's colour is blended in at the edge when it is drawn small
+(Norton: 2 嘅次方，唔係會起白邊). Its light-rail sister uses best_slope.
 Run: .venv/bin/python -B scripts/prepare-tram-assets.py
 """
 from pathlib import Path
@@ -30,20 +18,6 @@ OUT = ROOT / 'scripts/source-art/tramways/squared'
 GAME = ROOT / 'Models/tramways'
 TEX = 512
 GUTTER = 8
-# which way each render's long side runs: 'fall' its cab at the lower right, 'rise' at the lower left
-VIEWS = {'tramOrigin1': 'fall', 'tramStyle01': 'fall', 'tramOrigin2': 'rise', 'tramStyle02': 'rise', 'tramStyle03': 'rise'}
-END_SHARE = 0.17          # the cab end's share of the tram's width as drawn
-PERSPECTIVE = 0.008       # half the usual upper/lower deck difference
-
-
-def cream_edges(a):
-    """The window frames (cream) and their top and bottom edges."""
-    rgb = a[..., :3].astype(np.float32)
-    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-    cream = (r > 175) & (g > 160) & (b > 120) & (r - b > 15) & (r - b < 80) & (np.abs(r - g) < 35) & (a[..., 3] > 200)
-    up = np.zeros_like(cream); up[1:] = cream[1:] & ~cream[:-1]
-    dn = np.zeros_like(cream); dn[:-1] = cream[:-1] & ~cream[1:]
-    return cream, up | dn
 
 
 def best_slope(ys, xs, lo, hi, step=0.001):
@@ -58,200 +32,7 @@ def best_slope(ys, xs, lo, hi, step=0.001):
     return float(best[1])
 
 
-def slopes(a, view):
-    """(long side, cab end) slopes, y down a px across."""
-    _, edge = cream_edges(a)
-    ys, xs = np.nonzero(edge)
-    ys, xs = ys.astype(np.float64), xs.astype(np.float64)
-    x0, x1 = xs.min(), xs.max()
-    w = x1 - x0
-    sign = 1 if view == 'fall' else -1
-    side_rng = (0.08, 0.85) if sign > 0 else (-0.85, -0.08)
-    end_rng = (-0.85, -0.05) if sign > 0 else (0.05, 0.85)
-    if sign > 0:
-        side = (xs > x0 + 0.05 * w) & (xs < x1 - (END_SHARE + 0.02) * w)
-        end = xs >= x1 - END_SHARE * w
-    else:
-        side = (xs < x1 - 0.05 * w) & (xs > x0 + (END_SHARE + 0.02) * w)
-        end = xs <= x0 + END_SHARE * w
-    mid = np.median(ys[side])
-    up, lo = side & (ys < mid), side & (ys >= mid)
-    s_up, s_lo = best_slope(ys[up], xs[up], *side_rng), best_slope(ys[lo], xs[lo], *side_rng)
-    s_side = (s_up + s_lo) / 2 if abs(s_up - s_lo) < 0.03 else s_up - sign * PERSPECTIVE
-    s_end = best_slope(ys[end], xs[end], *end_rng)
-    return s_side, s_end, (s_up, s_lo)
-
-
-def roof_edge_points(a):
-    """Each column: from the top of the tram down, past the roof (unsaturated), the first of three
-    saturated pixels in a row - the body's colour under the roof's near edge."""
-    rgb = a[..., :3].astype(np.float32)
-    al = a[..., 3] > 200
-    sat = rgb.max(2) - rgb.min(2)
-    h, w = al.shape
-    pts = []
-    for x in range(w):
-        col = al[:, x]
-        if not col.any():
-            continue
-        y, roof = int(col.argmax()), 0
-        while y < h - 3 and al[y, x]:
-            if sat[y, x] < 24:
-                roof += 1
-            elif roof >= 10 and min(sat[y, x], sat[y + 1, x], sat[y + 2, x]) >= 30:
-                pts.append((x, y))
-                break
-            y += 1
-    return np.array(pts, float)
-
-
-def face_columns(a, view):
-    """The long side's columns and the cab end's, as drawn."""
-    cream, _ = cream_edges(a)
-    xs = np.nonzero(cream.any(0))[0]
-    x0, x1 = xs.min(), xs.max()
-    w = x1 - x0
-    if view == 'fall':
-        return (x0 + 0.1 * w, x1 - 0.3 * w), (x1 - 0.12 * w, x1 - 0.02 * w)
-    return (x0 + 0.3 * w, x1 - 0.1 * w), (x0 + 0.02 * w, x0 + 0.12 * w)
-
-
-def geometry(a, view):
-    """The upper deck's window frames' slopes (side, end) and the roof's near edge at those slopes:
-    its intercepts and the corner."""
-    _, edge = cream_edges(a)
-    edge_pts = roof_edge_points(a)
-    (sa, sb), (ea, eb) = face_columns(a, view)
-    sign = 1 if view == 'fall' else -1
-
-    def intercept(xs, ys, s):
-        c = ys - s * xs
-        med = np.median(c)
-        return float(np.median(c[np.abs(c - med) < 6]))
-
-    def frames_slope(lo, hi, rng):
-        # the frames just under the roof's edge (the upper deck's window heads and 氣窗架)
-        ex, ey = edge_pts[:, 0], edge_pts[:, 1]
-        m = (ex >= lo) & (ex < hi)
-        roof_c = intercept(ex[m], ey[m], (rng[0] + rng[1]) / 2)
-        ys, xs = np.nonzero(edge)
-        ys, xs = ys.astype(np.float64), xs.astype(np.float64)
-        mid = (rng[0] + rng[1]) / 2
-        band = (xs >= lo) & (xs < hi) & (ys - mid * xs > roof_c + 8) & (ys - mid * xs < roof_c + 95)
-        return best_slope(ys[band], xs[band], *rng)
-
-    s_side = frames_slope(sa, sb, (0.25, 0.45) if sign > 0 else (-0.45, -0.25))
-    s_end = frames_slope(ea, eb, (-0.5, -0.2) if sign > 0 else (0.2, 0.5))
-    ex, ey = edge_pts[:, 0], edge_pts[:, 1]
-    ms, me = (ex >= sa) & (ex < sb), (ex >= ea) & (ex < eb)
-    c_side, c_end = intercept(ex[ms], ey[ms], s_side), intercept(ex[me], ey[me], s_end)
-    xc = (c_end - c_side) / (s_side - s_end)
-    return dict(s_side=s_side, s_end=s_end, c_side=c_side, c_end=c_end, xc=xc, yc=c_side + s_side * xc, view=view)
-
-
-def square(img, g, points=()):
-    """Column by column about the roof's near edge: the sides scaled as uprights, the roof as a
-    level surface, the edge laid at 0.5 each way from the corner; nothing moves across."""
-    a = np.asarray(img).astype(np.float32) / 255.0
-    h, w = a.shape[:2]
-    m = (abs(g['s_side']) + abs(g['s_end'])) / 2           # the render's ground slope (sin of its camera's angle up)
-    upright = np.cos(np.arcsin(0.5)) / np.cos(np.arcsin(m))
-    level = 0.5 / m
-    xs = np.arange(w, dtype=np.float64)
-    fall = g['view'] == 'fall'
-    # the near edge as drawn and as it is to be
-    side_x = xs <= g['xc'] if fall else xs >= g['xc']
-    edge = np.where(side_x, g['c_side'] + g['s_side'] * xs, g['c_end'] + g['s_end'] * xs)
-    # (the corner the edge's lowest point, rising 0.5 each way from it, either view)
-    edge_new = g['yc'] - 0.5 * np.abs(xs - g['xc'])
-    # (where each column's picture lands: its top over the edge by `level`, its foot under by `upright`)
-    top_new = edge_new - level * edge
-    bot_new = edge_new + upright * (h - edge)
-    y0, y1 = int(np.floor(top_new.min())) - 2, int(np.ceil(bot_new.max())) + 2
-    H = y1 - y0
-    pm = a.copy()
-    pm[..., :3] *= pm[..., 3:4]                               # (premultiplied, so edges blend clean)
-    out = np.zeros((H, w, 4), np.float32)
-    yo = np.arange(y0, y1, dtype=np.float64)
-    for x in range(w):
-        e, en = edge[x], edge_new[x]
-        yi = np.where(yo >= en, e + (yo - en) / upright, e - (en - yo) / level)
-        ok = (yi >= 0) & (yi <= h - 1)
-        if not ok.any():
-            continue
-        for ch in range(4):
-            out[ok, x, ch] = np.interp(yi[ok], np.arange(h), pm[:, x, ch])
-    alpha = out[..., 3:4]
-    out[..., :3] = np.where(alpha > 1e-4, out[..., :3] / np.maximum(alpha, 1e-4), 0)
-    im = Image.fromarray((out.clip(0, 1) * 255).round().astype(np.uint8), 'RGBA')
-    box = im.getbbox()
-    # (points of the picture carried the same way: down its column from the roof's edge)
-    mapped = []
-    for px, py in points:
-        x = int(round(px))
-        yo = edge_new[x] + (upright * (py - edge[x]) if py >= edge[x] else -level * (edge[x] - py))
-        mapped.append((px - box[0], yo - y0 - box[1]))
-    return im.crop(box), upright, level, mapped
-
-
-# The lamps (Norton, 2026-11-08: 晚上一個大車頭燈，由後面望兩邊兩個紅燈 - as Hong Kong's trams: one round
-# headlamp low in the middle of the dash, a red lamp at each lower corner), read off the renders (source
-# px): the headlamp's middle and the two red lamps'. tramOrigin2 is tramOrigin1 mirrored (1536 wide).
-TRAM_LAMPS = {
-    'tramOrigin1': {'head': (1149, 864), 'tails': [(1064, 912), (1206, 862)]},
-    'tramOrigin2': {'head': (1535 - 1149, 864), 'tails': [(1535 - 1064, 912), (1535 - 1206, 862)]},
-    'tramStyle01': {'head': (1145, 942), 'tails': [(1051, 981), (1206, 922)]},
-    'tramStyle02': {'head': (287, 952), 'tails': [(222, 949), (381, 1009)]},
-    'tramStyle03': {'head': (384, 861), 'tails': [(326, 861), (471, 915)]},
-}
-LAMPS_SQUARED = {}
-
-
-# Each livery both ways (Norton, 2026-11-08: 廣告車身另一個方向先用鏡像): 'fall' the cab at the lower
-# right, 'rise' at the lower left; a livery drawn one way only is mirrored for the other (its words read
-# backwards).
-LIVERIES = {
-    'green': {'fall': 'tramOrigin1', 'rise': 'tramOrigin2'},
-    'hss': {'fall': 'tramStyle01'},
-    'lan': {'rise': 'tramStyle02'},
-    'nightday': {'rise': 'tramStyle03'},
-}
-# The game's size: a tram's footprint as wide on screen as a bus's picture (bus 12 m, 45 px), then
-# 80% (Norton, 2026-11-08: 太大, 縮到 80%).
-TRAM_SCREEN_PX = 48 * 0.8
 ART_JS = ROOT / 'tram-art.js'
-
-
-def ground_anchor(img, view):
-    """The middle of the tram's footprint on the ground, in the picture's px: the near ground corner is
-    where the lowest points along the long side (the wheels) and along the cab end (the bumper) meet,
-    at 0.5 each way; the footprint runs from it to the body's two outermost columns. Also the
-    footprint's width on screen."""
-    a = np.asarray(img)
-    al = a[..., 3] > 128
-    g = geometry(a, view)
-    h, w = al.shape
-    # (the body: the rows under the roof's near corner - not the trolley pole)
-    rows = al[int(g['yc']):, :]
-    cols = np.nonzero(rows.any(0))[0]
-    x0, x1 = float(cols.min()), float(cols.max())
-    low = np.array([h - 1 - np.argmax(al[::-1, x]) if al[:, x].any() else -1 for x in range(w)], float)
-    xs = np.arange(w, dtype=float)
-    fall = view == 'fall'
-    xc = g['xc']
-    side = (xs < xc - 8) & (xs > x0) if fall else (xs > xc + 8) & (xs < x1)
-    end = (xs > xc + 4) & (xs < x1) if fall else (xs < xc - 4) & (xs > x0)
-    s_side, s_end = (-0.5, 0.5) if fall else (0.5, -0.5)   # going away from the corner, up the screen
-    # the lines at 0.5 touching the lowest points from below
-    c_side = float(np.max(low[side] - s_side * xs[side]))
-    c_end = float(np.max(low[end] - s_end * xs[end]))
-    xg = (c_end - c_side) / (s_side - s_end)
-    yg = c_side + s_side * xg
-    side_dx = (xg - x0) if fall else (x1 - xg)
-    end_dx = (x1 - xg) if fall else (xg - x0)
-    cx = xg + ((-side_dx + end_dx) / 2 if fall else (side_dx - end_dx) / 2)
-    cy = yg - 0.5 * (side_dx + end_dx) / 2
-    return (cx, cy), x1 - x0
 
 
 def stop_light_layer(out, canopy_px):
@@ -345,46 +126,6 @@ def game_texture(img):
         known |= new
     a[..., :3] = np.where(solid[..., None], a[..., :3], rgb)
     return Image.fromarray(a.clip(0, 255).round().astype(np.uint8), 'RGBA'), f, (ox - bx0 * f, oy - by0 * f)
-
-
-def write_art():
-    art = {}
-    for livery, views in LIVERIES.items():
-        for view in ('fall', 'rise'):
-            other = 'rise' if view == 'fall' else 'fall'
-            src = views.get(view)
-            img = Image.open(OUT / f'{src or views[other]}.png').convert('RGBA')
-            (ax, ay), body = ground_anchor(img, view if src else other)
-            lamps = LAMPS_SQUARED[src or views[other]]
-            head, tails = lamps['head'], list(lamps['tails'])
-            if not src:
-                img = img.transpose(Image.FLIP_LEFT_RIGHT)
-                ax = img.width - ax
-                head = (img.width - head[0], head[1])
-                tails = [(img.width - x, y) for x, y in tails]
-            name = f'tram_{livery}_{view}'
-            tex, f, (ox, oy) = game_texture(img)
-            tex.save(GAME / f'{name}.png')
-            art[f'{livery}_{view}'] = {
-                'path': f'Models/tramways/{name}.png', 'key': name,
-                'anchor': [round(ax * f + ox, 1), round(ay * f + oy, 1)], 'size': [tex.width, tex.height],
-                # (the lamps at night: the headlamp seen from the front, the two red seen from behind)
-                'head': [round(head[0] * f + ox, 1), round(head[1] * f + oy, 1)],
-                'tails': [[round(x * f + ox, 1), round(y * f + oy, 1)] for x, y in tails],
-                # (on screen: the footprint TRAM_SCREEN_PX across at TILE_WIDTH 100)
-                'scale': round(TRAM_SCREEN_PX / (body * f), 5),
-            }
-            print(name, img.size, 'anchor', art[f'{livery}_{view}']['anchor'], 'body', round(body))
-    import json
-    ART_JS.write_text(
-        '// Generated by scripts/prepare-tram-assets.py - the 電車: each livery both ways (fall: the cab at the\n'
-        '// lower right; rise: the lower left), the pixel where the footprint\'s middle sits on the ground, and\n'
-        '// the scale that draws it at the game\'s size (TILE_WIDTH 100).\n'
-        f'const TRAM_ART = Object.freeze({json.dumps(art, indent=2)});\n\n'
-        "if (typeof module !== 'undefined' && module.exports) module.exports = { TRAM_ART };\n",
-        encoding='utf-8')
-    print('wrote', ART_JS.relative_to(ROOT))
-    return art
 
 
 # ── 電車站 (Norton's renders, Models/tramways/tramStop: Front - the boarding side toward the viewer, the
@@ -693,18 +434,11 @@ def square_stop(name):
 
 
 def main():
-    OUT.mkdir(parents=True, exist_ok=True)
-    for name, view in VIEWS.items():
-        img = Image.open(SRC / f'{name}.png').convert('RGBA')
-        g = geometry(np.asarray(img), view)
-        L = TRAM_LAMPS[name]
-        out, upright, level, pts = square(img, g, [L['head'], *L['tails']])
-        LAMPS_SQUARED[name] = {'head': pts[0], 'tails': pts[1:], 'width': out.width}
-        out.save(OUT / f'{name}.png')
-        c = geometry(np.asarray(out), view)
-        print(f"{name} ({view}): frames {g['s_side']:+.3f} {g['s_end']:+.3f}, corner ({g['xc']:.0f}, {g['yc']:.0f}) "
-              f"-> sides x{upright:.3f}, roof x{level:.3f} -> frames {c['s_side']:+.3f} {c['s_end']:+.3f}  {img.size} -> {out.size}")
-    art = write_art()
+    # (the trams themselves come from the model now: scripts/write-tram-vehicle-art.py)
+    import json
+    text = ART_JS.read_text(encoding='utf-8')
+    start = text.index('Object.freeze(') + 14
+    art = json.loads(text[start:text.index(');\n', start)])
     # the stops: each view's game texture, its anchor for now the middle of the platform's foot (the
     # stop's place is set when the stops are placed, phase 3)
     GAME.mkdir(parents=True, exist_ok=True)
@@ -730,8 +464,6 @@ def main():
                                    'anchor': [round(gx * f + ox, 1), round(gy * f + oy, 1)], 'size': [tex.width, tex.height],
                                    'scale': round(STOP_SCREEN_PX / (STOP_ART_SPAN * f), 5),
                                    'lit': {'path': f'Models/tramways/{key}_lit.png', 'key': f'{key}_lit'}}
-    import json
-    text = ART_JS.read_text(encoding='utf-8')
     head = text[:text.index('const TRAM_ART')]
     ART_JS.write_text(head + f'const TRAM_ART = Object.freeze({json.dumps(art, indent=2)});\n\n'
                       "if (typeof module !== 'undefined' && module.exports) module.exports = { TRAM_ART };\n", encoding='utf-8')

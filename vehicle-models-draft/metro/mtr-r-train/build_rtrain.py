@@ -4,8 +4,9 @@ The front is read off a photograph of D036 at a platform, scaled by the car's pu
 running up into the roof, the way out down its middle with a window in it, windscreens each side with the displays
 over them, the lamps in the dark corners, the red line that comes down the edge of the face and widens into the smile
 with the red LED bows, the mark, the silver nose with its bumper, and the dark skirt that hides the coupler. The
-lengths (25.0 / 24.136 m) and the height over all (4.18 m) are published too. The sides are seen end-on in the
-photograph: the windows' widths, the doors' places, the coolers and the running gear are estimates.
+lengths (25.0 / 24.136 m) and the height over all (4.18 m) are published too. The sides - the doors at an even 4.65 m,
+the windows, the cab door, the dark blocks round them, the red along the roof's edge and the dark skirt - are worked
+out from the perspective of a second photograph, of set 16 in a siding. The roof's middle is an estimate.
 
   python build_rtrain.py --livery grey|mtr --car cab|mid [--only front,...] [--no-render]
 """
@@ -41,30 +42,32 @@ dots = material('Chrome  |  lamp dots', '7E8A90', .4, .35)
 L = 25.00 if cab else 24.136
 widths = [[.84, 1.545], [1.00, 1.580], [1.30, 1.605], [1.70, 1.610], [2.20, 1.605], [3.30, 1.520], [3.38, 1.510]]
 arc = [[0, 3.980], [.30, 3.973], [.65, 3.945], [.95, 3.893], [1.15, 3.835], [1.32, 3.758], [1.43, 3.665], [1.490, 3.555], [1.510, 3.380]]
-doors = [L / 2 + 4.60 * k for k in (-2, -1, 0, 1, 2)]
-if cab:
-    doors = [L - (24.136 / 2 - 4.60 * k) for k in (-2, -1, 0, 1, 2)]           # from the gangway end, as the other cars'
-    doors[0] += .45                                                         # the first a little back: the cab is before it
-PZ = (1.92, 3.06)
-start = 2.86 if cab else .14
-edges = [start] + [v for x in doors for v in (x - .72, x + .72)] + [L - .14]
-panes = []
-for a, b in zip(edges[::2], edges[1::2]):
-    if b - a > .7:
-        panes.append((a + .17, b - .17, *PZ))
-spec = dict(L=L, cab=cab, x0=1.62 if cab else 0, sole=.84, widths=widths, arc=arc, doors=doors, door_half=.70, door_z=(1.10, 3.20), door_r=.10, pane_r=.14,
-            door_pane=.47, pane_z=PZ, panes=panes, crew=(1.78, 2.48) if cab else None, saloon=(start if cab else .10, L - .10), desk=1.12,
+P = 4.65
+doors = [L - (24.136 / 2 - P * k) for k in (-2, -1, 0, 1, 2)]                   # from the gangway end, the same in every car
+PZ = (1.94, 2.98)
+start = 2.0 if cab else .14
+panes = [(x - P / 2 - .80, x - P / 2 + .80, *PZ) for x in doors[1:]]
+block = material('Paint  |  anthracite', '4C4F56', .30, .28)
+leaf = material('Paint  |  door black', '2A2C31', .30, .24)
+edge_red = material('Paint  |  crimson line', '9E2438', .15, .32)
+edge_dark = material('Paint  |  roof graphite', '3E4147', .25, .36)
+spec = dict(L=L, cab=cab, x0=1.00 if cab else 0, sole=.84, widths=widths, arc=arc, doors=doors, door_half=.84, door_z=(1.10, 3.22), door_d=.030, door_r=.13, pane_r=.11, door_lines=False,
+            door_pane=.42, pane_z=PZ, panes=panes, crew=(1.06, 1.84) if cab else None, crew_pane_r=.17, saloon=(start if cab else .10, L - .10), desk=.80,
             bogies=[4.30, L - 3.9] if cab else [3.9, L - 3.9],
             boxes=[[L / 2 + d, w] for d, w in ((-4.6, 2.0), (-2.2, 2.3), (.2, 2.0), (2.5, 2.2), (4.8, 1.8))],
-            coolers=[(7.4, 3.9), (18.9, 3.9)] if cab else [(5.0, 3.9), (18.4, 3.9)], cooler_w=1.80, cooler_h=.20,
-            hatches=[(12.8, 1.2)] if cab else [(1.7, .9), (22.4, .9)], ribs=(.86, 1.02, 1.18),
-            pantograph=None if cab else (11.2, 3.94, 1.15, 1), coupler_cab=not cab, joints=[2.62] if cab else [])
+            coolers=[(4.9, 3.9), (L - 5.2, 3.9)] if cab else [(5.0, 3.9), (18.9, 3.9)], hump=(1.20, .12), hump_m=steel2,
+            hatches=[(12.8, 1.2)] if cab else [(1.7, .9), (22.4, .9)], ribs=[.08 + .11 * i for i in range(12)], drip=-1,
+            roof_paint=[(6, 8, edge_red, 1.62, 1.30, body) if cab else (6, 8, edge_red), (4, 6, edge_dark)], skirts=[((1.0 if cab else .1), L - .1, .40, skirt)],
+            pantograph=None if cab else (11.2, 3.94, 1.15, 1), coupler_cab=not cab, joints=[])
+dark, doorway = B.blocks(spec, 1.02 if cab else .45, .42, 1.66, 3.20, .13)
+spec['bands'] = [(doorway, leaf), (dark, block)]
+spec['marks'] = [('D001' if cab else 'P001', doors[1] - P / 2 - .3, 1.78, .085, white)]
 
 
 def front():
-    BACK, R = 1.62, .20
-    f = C.profile([(.20, .16), (.60, .05), (.95, .0), (1.30, .02), (1.70, .085), (2.20, .205), (2.70, .365), (3.10, .53), (3.40, .69), (3.62, .84), (3.80, 1.02), (3.92, 1.22), (3.98, 1.42)])
-    X = lambda y, z: min(BACK - .01, f(z) + .30 * (abs(y) / 1.42) ** 2.4)
+    BACK, R = 1.00, .18
+    f = C.profile([(z, s * .62) for z, s in [(.20, .16), (.60, .05), (.95, .0), (1.30, .02), (1.70, .085), (2.20, .205), (2.70, .365), (3.10, .53), (3.40, .69), (3.62, .84), (3.80, 1.02), (3.92, 1.22), (3.98, 1.42)]])
+    X = lambda y, z: min(BACK - .01, f(z) + .26 * (abs(y) / 1.42) ** 2.4)
     side = [(1.36, .20), (1.47, .32), (1.52, .60)] + [(w, z) for z, w in widths]
     raw = Polygon(side + [(y, z) for y, z in arc[::-1][1:]] + [(-y, z) for y, z in arc[1:]][:-1] + [(-y, z) for y, z in side[::-1]])
     section = raw.buffer(-.12, join_style='mitre').buffer(.12, quad_segs=10).buffer(.0005)
@@ -134,7 +137,7 @@ def front():
     skin(N, lamp, top_lamp.buffer(-.012), X, -.002)
 
     part('08_Lower_beam')
-    box(black, (1.15, 0, .62), .60, 2.3, .60, .03, 2)
+    box(black, (.86, 0, .62), .30, 2.3, .60, .03, 2)
     part('03_Wipers')
     for q in (-1, 1):
         C.wiper(N, X, q, (1.080, 1.900), (1.290, 2.560), (1.300, 2.160, 2.980), -.034)
@@ -149,8 +152,8 @@ T.finish(N, root, L)
 for k, v in (('design', 'rtrain'), ('livery', LIVERY), ('length_m', L), ('width_m', 3.22), ('height_m', 4.18)):
     root[k] = v
 if LIVERY == 'grey':
-    T.grey_model((mask,), {band: .16, boss: .10, skirt: .14, bright: .4})
+    T.grey_model((mask,), {band: .16, boss: .10, skirt: .14, bright: .4, block: .14, leaf: .07, edge_red: .16, edge_dark: .12})
 else:
-    T.tint_material(body, 'A9ADAF', .50, .32)
+    T.tint_material(body, 'BEC2C6', .35, .30)
     T.tint_material(roof, 'B4B3AE', .40, .42)
 T.output(HERE, f'rtrain_{CAR}', LIVERY, L, 4.2 if cab else 5.0)

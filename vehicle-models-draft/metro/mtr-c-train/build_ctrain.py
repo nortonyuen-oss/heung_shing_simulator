@@ -4,8 +4,8 @@ The front is read off a photograph of the real train on the Kwun Tong line, scal
 (3.12 m) and height (3.698 m): the dark face with a way out down its middle, windscreens each side with the displays
 over them, the red smile with the headlamps at its ends and the mark in the middle, all in a broad silver surround;
 the silver bumper, and a skirt each side of the coupler. The lengths (23.09 / 21.6 m) are published too. The
-door places follow the A01's (one platform fits both); the coolers, the windows' exact widths and the running gear are
-estimates.
+doors are set at the even pitch (4.32 m) that photographs of the K-, S- and Q-Trains show on the same platforms; the
+coolers, the windows' exact widths and the running gear are estimates.
 
   python build_ctrain.py --livery grey|mtr --car cab|mid [--only front,...] [--no-render]
 """
@@ -38,12 +38,11 @@ bright = material('Chrome  |  lamp bowl', 'D9DEE2', .85, .16)
 L = 23.09 if cab else 21.60
 widths = [[.80, 1.500], [.95, 1.530], [1.20, 1.555], [1.55, 1.560], [1.80, 1.558], [3.20, 1.478], [3.27, 1.470]]
 arc = [[0, 3.698], [.30, 3.692], [.65, 3.668], [.95, 3.625], [1.15, 3.575], [1.30, 3.515], [1.395, 3.450], [1.448, 3.375], [1.470, 3.270]]
-doors = [4.59, 8.54, 12.49, 16.44, 20.39] if cab else [L / 2 + 4.05 * k for k in (-2, -1, 0, 1, 2)]
+P = 4.32
+doors = [L - P / 2 - P * k for k in (4, 3, 2, 1, 0)]
 PZ = (1.88, 2.98)
-gaps = [((doors[0] - .70 + 1.98) / 2, doors[0] - .70 - 1.98)] if cab else [((doors[0] - .70 + .14) / 2, doors[0] - .84)]
-gaps += [((a + b) / 2, b - a - 1.40) for a, b in zip(doors, doors[1:])] + [((doors[-1] + .70 + L - .14) / 2, L - .84 - doors[-1])]
 spec = dict(L=L, cab=cab, x0=1.02 if cab else 0, sole=.80, widths=widths, arc=arc, doors=doors, door_half=.70, door_z=(1.10, 3.13),
-            door_pane=.50, pane_z=PZ, panes=[(c - (w - .34) / 2, c + (w - .34) / 2, *PZ) for c, w in gaps],
+            door_pane=.50, pane_z=PZ, panes=[(x - P / 2 - .80, x - P / 2 + .80, *PZ) for x in doors[1:]], sash=2.62,
             crew=(1.12, 1.84) if cab else None, saloon=(2.02 if cab else .10, L - .10), desk=.86,
             bogies=[3.93, 19.16] if cab else [L / 2 - 7.28, L / 2 + 7.28],
             boxes=[[6.58, 1.76], [8.42, 1.73], [10.5, 2.29], [12.88, 2.15], [15.15, 2.16], [16.94, 1.18]] if cab else [[L / 2 + d, w] for d, w in ((-4.3, 1.7), (-2.2, 2.1), (0, 1.9), (2.2, 2.1), (4.3, 1.7))],

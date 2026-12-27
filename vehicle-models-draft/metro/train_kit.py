@@ -161,9 +161,10 @@ def skin(ns, m, shape, X, d=0.0, step=0.07):
     ns['add'](m, vs, fs, True)
 
 
-def edge_round(ns, m, outline, X, r, back, n=7, clip=None):
+def edge_round(ns, m, outline, X, r, back, n=7, clip=None, near=None, rows_near=0):
     """From the front sheet's edge round to the sides: `outline` (y, z) is the body's section, r the radius, `back`
-    the s where the body begins. clip(y, z): leave out the points where it says so; m may be a function of (y, z)."""
+    the s where the body begins. clip(y, z): leave out the points where it says so; m may be a function of (y, z). near(y, z): the
+    material of the first `rows_near` rows instead, those next to the front sheet."""
     line = sh.geometry.polygon.orient(outline, 1).exterior
     N = round(line.length / 0.03)
     pts = [line.interpolate(i / N, normalized=True).coords[0] for i in range(N)]       # evenly along it: no kinks
@@ -192,7 +193,7 @@ def edge_round(ns, m, outline, X, r, back, n=7, clip=None):
             if clip and (clip(*pts[i]) or clip(*pts[j])):
                 continue
             mid = ((pts[i][0] + pts[j][0]) / 2, (pts[i][1] + pts[j][1]) / 2)
-            fs.setdefault(pick(*mid), []).append((k * N + i, k * N + j, (k + 1) * N + j, (k + 1) * N + i))
+            fs.setdefault((near if near and k < rows_near else pick)(*mid), []).append((k * N + i, k * N + j, (k + 1) * N + j, (k + 1) * N + i))
     for mat, faces in fs.items():
         ns['add'](mat, vs, faces, True)
     return Polygon([(y - ny * r, z - nz * r) for (y, z), (ny, nz) in zip(pts, normals)]).buffer(0)

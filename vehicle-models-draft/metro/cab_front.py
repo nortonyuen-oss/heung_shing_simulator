@@ -71,6 +71,14 @@ def badge(N, X, m, z, r):
     skin(N, N['white'], T.roundel(0, z, r * 1.3), lambda y, z: s, .0205)
 
 
+def badge_on(N, X, m, z, r, d=.014):
+    """The same mark on a front that leans: its boss follows the sheet."""
+    p = Point(0, z).buffer(r, quad_segs=16)
+    skin(N, m, p, X, d)
+    B.rim(N, m, p, lambda y, z, k: (X(y, z) - k, y, z), 0, d, False)
+    skin(N, N['white'], T.roundel(0, z, r * 1.3), X, d + .003)
+
+
 def bowl(N, X, g, m, lamps, deep=.05):
     """A lamp glass of outline g: its bowl, a bright rim, and round lamps [(y, z, r, material)] in it."""
     skin(N, m, g, X, -deep)

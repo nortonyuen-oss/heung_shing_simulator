@@ -23,6 +23,8 @@ for l in "$@"; do case $l in
   greySteel)    one truck truck greySteel "Isuzu NPR 5.5 噸 鋼密斗連尾板 灰模" ;;
   greyAlu)      one truck truck greyAlu "Isuzu NPR 5.5 噸 鋁框密斗 灰模" ;;
   greyGas)      one truck truck greyGas "Isuzu NPR 5.5 噸 石油氣車斗 灰模" ;;
+  tramHss)      one tram tram hss "香港電車 香城模擬器" ;;
+  tramLan)      one tram tram lan "香港電車 Lan 生日快樂" ;;
   greyTram)     one tram tram grey "香港電車（1987 年翻新款）灰模" ;;
   greyIce)      one icecream icecream grey "富豪雪糕車（Ford Transit）灰模" ;;
   odysseyGreen) one odyssey-rb1 odyssey_rb1 green "Honda Odyssey Absolute（RB1）森林綠 TF 9853" odyssey car 4.770 1.800 0.0836 ;;

@@ -1,10 +1,11 @@
 """Hong Kong Tramways double-deck tram (the 1949 body as rebuilt from 1987), true to scale.
 python build_tram.py [--livery grey] [--samples N] [--only name,name] [--no-render] [--no-save]
 Published: length 8,890, width 1,981, roof 4,572, over the resistor box 4,877, wheelbase 2,591, gauge 1,067 mm (README.md has the sources).
-The windows, doors and fittings are placed from the game's own tram art (scripts/source-art/tramways/original), measured against those.
-X 0 is the middle of the tram; the doors are on the nearside only, the trolley pole trails.
+Everything else is measured from four photographs of trams 31, 32, 110 and 148 solved together against those: most points within 2 cm.
+X 0 is the middle of the tram; it has a doorway at each corner; the trolley pole trails.
 """
 import math, os, sys
+import bpy
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..', 'kit'))
 import vehicle_kit as K, car_parts as P
 from mathutils import Matrix
@@ -13,15 +14,42 @@ from car_parts import SIDES, cut, ring
 
 L, HALF, ROOF, BOX = 8.890, 0.9905, 4.572, 4.877
 WB, GAUGE, R = 2.591, 1.067, 0.400
-END, CORNER, BOW = 4.236, 0.140, 0.135                          # where the end's corner begins, its radius, how far the end bows
-EAVE, FOOT, RAISED = 4.440, 0.430, 0.740
-UP, LOW, CAB = (3.270, 4.240), (1.560, 2.500), (1.740, 2.540)    # the windows' sill and head: upper deck, saloon, cab and platform
-FLOOR, DECK = 0.860, 2.690
-BAYS = [-4.105, -3.600, -2.685, -1.555, -0.425, 0.715, 1.855, 2.995, 3.640, 4.105]   # the upper deck's window posts
-DOOR_R, DOOR_F = (-4.030, -3.230), (2.740, 3.620)
-DOOR_Z = (0.600, 2.500)
+END, CORNER, BOW = 4.239, 0.085, 0.145                          # where the end's corner begins, its radius, how far the end bows
+EAVE, FOOT, RAISED = 4.445, 0.325, 0.575
+UP, LOW = (3.470, 4.330), (1.695, 2.570)                        # sill and head along the sides: upper deck, saloon
+UP_END, LOW_END = (3.540, 4.235), (1.690, 2.500)                # and at the ends
+UP_BAR, LOW_BAR = 4.137, 2.305                                  # the bar under the vents
+FLOOR, DECK, SILL = 0.840, 2.690, 1.680
+BAYS = [-4.095, -3.465, -2.880, -1.880, -0.870, 0.180, 1.210, 2.255, 3.290, 4.115]   # the upper deck's window posts
+SALOON = [-1.585, -0.880, 0.180, 1.210, 1.970]
+DOOR_R, DOOR_F, DOOR_Z = (-3.760, -2.980), (3.370, 4.100), (0.430, 2.535)
 GREY = dict(paint=dict(color=(0.42, 0.43, 0.44), rough=0.34, coat=0.22), number=None)
 LIVERIES = {'grey': GREY}
+# the painted trams: art/<livery>.png holds the four sides flat, 200 px a metre (made by art/make_art.py from the game's own first pictures)
+WORN = dict(frame=dict(name='Window frame', color=(0.76, 0.66, 0.47), rough=0.45), roof=dict(name='Roof metal', color=(0.30, 0.29, 0.285), rough=0.6, metal=0.2), seat=dict(name='Seat', color=(0.105, 0.040, 0.022), rough=0.55),
+            pole=dict(name='Grab pole', color=(0.62, 0.40, 0.03), rough=0.4), floor=dict(name='Floor', color=(0.060, 0.045, 0.035), rough=0.8), lining=dict(name='Lining', color=(0.11, 0.075, 0.050), rough=0.8))
+LIVERIES['hss'] = dict(paint=dict(color=(0.010, 0.060, 0.085), rough=0.34, coat=0.22), art='hss', materials=WORN)
+LIVERIES['lan'] = dict(paint=dict(color=(0.75, 0.08, 0.40), rough=0.34, coat=0.22), art='lan', wrap=True, saloon={1: SALOON[2:], -1: SALOON[:3]}, materials=WORN)
+ATLAS, PX = (2200, 1960), 200
+
+
+def dress(M, C, name):
+    """the flat art on everything painted, laid straight on from the side each face looks to."""
+    for key in ('paint', 'leaf', 'blind') + (('wrap',) if LIVERIES[name].get('wrap') else ()):
+        img = bpy.data.images.load(os.path.join(HERE, 'art', name + ('_vinyl.png' if key == 'wrap' else '.png')), check_existing=True); m = M[key]; t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = img; img.packed_file or img.pack(); p = m.node_tree.nodes['Principled BSDF']; m.node_tree.links.new(t.outputs['Color'], p.inputs['Base Color'])
+        if key == 'wrap': m.node_tree.links.new(t.outputs['Alpha'], p.inputs['Alpha'])
+        for o in C.objects:
+            if o.type != 'MESH' or m.name not in o.data.materials: continue
+            me = o.data; uv = (me.uv_layers.active or me.uv_layers.new(name='Art')).data
+            for f in me.polygons:
+                n = f.normal; end = abs(n.x) > abs(n.y) if max(abs(n.x), abs(n.y)) > 0.3 else abs(f.center.x) > END
+                if key == 'leaf': end = False
+                for li in f.loop_indices:
+                    x, y, z = me.vertices[me.loops[li].vertex_index].co; sg = (1 if n.x > 0 else -1) if end else (1 if f.center.y > 0 else -1)
+                    if end: u, v = min(1.99, max(0.01, 1 + sg * y)) * PX + 1790, (4.45 - z) * PX + (0 if sg == 1 else 910)
+                    else: u, v = min(8.88, max(0.01, 4.445 - sg * x)) * PX, (4.45 - z) * PX + (0 if sg == 1 else 910)
+                    if key == 'blind': u, v = 20 + (sg * y + 0.34) * 340 / 0.68, (2.975 - z) * 102 / 0.205 + 1840
+                    uv[li].uv = (u / ATLAS[0], 1 - v / ATLAS[1]) if key != 'wrap' else ((u - 460) / 850, 1 - (v % 910 - 340) / 240)
 
 
 def block(name, x0, x1, y0, y1, z0, z1, mat, C, bevel=0.0, **k):
@@ -38,10 +66,10 @@ def body_plan(inset=0.0):
     return K.plan(END - inset, -END + inset, lambda x: HALF - 0.004 - inset, CORNER, CORNER, BOW, BOW)
 
 
-def windows(s, bm, M, C, view, sg, posts, z, nm, vent=None, radius=0.045, post=0.050, edge=0.040):
+def windows(s, bm, M, C, view, sg, posts, z, nm, vent=None, radius=0.045, post=0.075, edge=0.045, outer=0.090):
     """a run of windows in one frame: posts gives the frame's outer edges and the posts between; vent: the transom's height."""
     z0, z1 = z
-    band = box(posts[0], z0 - edge, posts[-1], z1 + edge, 0.075)
+    band = box(posts[0], z0 - edge, posts[-1], z1 + edge, outer)
     cut(bm, band, view, sg)
     holes, n = [], len(posts) - 1
     for k in range(n):
@@ -55,39 +83,38 @@ def windows(s, bm, M, C, view, sg, posts, z, nm, vent=None, radius=0.045, post=0
 
 
 def shell(M, C, LV):
-    zs = [FOOT, 0.45, 0.60, 0.74, 0.90, 1.10, 1.30, 1.50, 1.70, 1.90, 2.10, 2.30, 2.50, 2.70, 2.90, 3.10, 3.30, 3.50, 3.70, 3.90, 4.10, 4.24, 4.33]
+    zs = [FOOT, 0.40, 0.50, 0.60, 0.74, 0.90, 1.10, 1.30, 1.50, 1.70, 1.90, 2.10, 2.30, 2.50, 2.70, 2.90, 3.10, 3.30, 3.50, 3.70, 3.90, 4.10, 4.24, 4.33]
     rows = [[(x, y, z) for x, y in body_plan()] for z in zs]
-    r = 0.110                                                    # the eaves rounded over
+    r = 0.050                                                    # the eaves rounded over
     rows += [[(x, y, EAVE - r + r * math.sin(a)) for x, y in body_plan(r * (1 - math.cos(a)))] for a in (math.pi / 2 * k / 6 for k in range(1, 7))]
     s = K.loft(rows, lambda x, y, yi: (ROOF - EAVE) * (1 - (y / max(0.05, yi)) ** 2) * P.smooth(0.0, 0.75, yi) * P.smooth(0.0, 0.85, END + 0.10 - abs(x)), across=28)
     bm = s.bm.copy()
     # the skirt is lifted over the truck
-    for sg in (1, -1): cut(bm, [(-2.780, 0.30), (2.780, 0.30), (2.400, RAISED), (-2.400, RAISED)], 'side', sg)
+    for sg in (1, -1): cut(bm, [(-2.090, 0.30), (2.010, 0.30), (1.470, RAISED), (-1.650, RAISED)], 'side', sg)
     for sg, sn in SIDES:
-        windows(s, bm, M, C, 'side', sg, BAYS, UP, f'Upper {sn}', vent=3.990)
-        windows(s, bm, M, C, 'side', sg, BAYS[2:7], LOW, f'Saloon {sn}', vent=2.250)
-        windows(s, bm, M, C, 'side', sg, [3.740, 4.110], CAB, f'Cab side {sn}', edge=0.034)
-    windows(s, bm, M, C, 'side', -1, BAYS[:2], CAB, 'Platform side', edge=0.034)
+        windows(s, bm, M, C, 'side', sg, BAYS, UP, f'Upper {sn}', vent=UP_BAR); windows(s, bm, M, C, 'side', sg, LV['saloon'][sg] if LV.get('wrap') else SALOON, LOW, f'Saloon {sn}', vent=LOW_BAR)
+        windows(s, bm, M, C, 'side', sg, [-4.125, -3.800], (1.720, 2.500), f'Platform side {sn}', edge=0.026, outer=0.070)
+        for a, b in (DOOR_R, DOOR_F): cut(bm, rounded(box(a, DOOR_Z[0], b, DOOR_Z[1]), [0, 0, 0.09, 0.09]), 'side', sg)
     for sg, nm in ((1, 'front'), (-1, 'rear')):
-        windows(s, bm, M, C, 'end', sg, [-0.820, -0.375, 0.375, 0.820], UP, f'Upper {nm}', vent=3.990)
-        windows(s, bm, M, C, 'end', sg, [-0.820, -0.330, 0.330, 0.820], CAB, f'Lower {nm}')
-    for a, b in (DOOR_R, DOOR_F): cut(bm, box(a, FOOT - 0.1, b, DOOR_Z[1], 0.0), 'side', 1)
+        for k, (a, b) in enumerate(((-0.865, -0.500), (-0.395, 0.395), (0.500, 0.865))): windows(s, bm, M, C, 'end', sg, [a - 0.026, b + 0.026], UP_END, f'Upper {nm} {k}', edge=0.026, radius=0.075, outer=0.100)
+        for k, (a, b) in enumerate(((-0.873, -0.348), (-0.270, 0.270), (0.348, 0.873))): windows(s, bm, M, C, 'end', sg, [a - 0.026, b + 0.026], LOW_END, f'Lower {nm} {k}', edge=0.026, radius=0.075, outer=0.100)
     # the roof is bare metal inside the eaves' curve
     roof = lambda f: f.calc_center_median().z > EAVE - 0.012 and f.normal.z > 0.80
     top = bm.copy(); bmesh.ops.delete(top, geom=[f for f in top.faces if not roof(f)], context='FACES'); K.finish(top, 'Roof', M['roof'], C, s)
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if roof(f)], context='FACES')
     P.lining(bm, s, M['lining'], C)
     K.finish(bm, 'Body', M['paint'], C, s)
-    # mouldings: under the upper windows' panel, over the saloon, at the waist, along the foot
+    # mouldings: between the decks, at the saloon's sill, over the skirt; the gutter
+    gap = [(DOOR_R[1] + 0.03, DOOR_F[0] - 0.03)]
     for sg, sn in SIDES:
-        for k, (z, w) in enumerate(((2.625, 0.040), (1.440, 0.026), (0.800, 0.020))):
-            runs = [(-4.10, 4.10)] if z > 2.55 or sg == -1 else [(DOOR_R[1] + 0.05, DOOR_F[0] - 0.05), (DOOR_F[1] + 0.05, 4.10)]
-            for j, (a, b) in enumerate(runs): ribbon(s, [(a, z), (b, z)], 'side', sg, w, M['paint'], C, f'Moulding {k}{j} {sn}', lift=0.012 if k == 0 else 0.007, step=0.2)
-        ribbon(s, [(-4.10, 4.318), (4.10, 4.318)], 'side', sg, 0.024, M['paint'], C, f'Gutter {sn}', lift=0.014, step=0.2)
-        for k, x in enumerate((-2.685, -1.555, -0.425, 0.715, 1.855)):                                              # panel joints
-            ribbon(s, [(x, 2.66), (x, 3.21)], 'side', sg, 0.006, M['cup'], C, f'Panel joint {k} {sn}', lift=0.001); ribbon(s, [(x, 0.83), (x, 1.42)], 'side', sg, 0.006, M['cup'], C, f'Low joint {k} {sn}', lift=0.001)
+        for k, (z, w, runs) in enumerate(((2.635, 0.030, [(-4.15, 4.15)]), (1.607, 0.022, gap), (0.640, 0.016, gap))):
+            for j, (a, b) in enumerate(runs): ribbon(s, [(a, z), (b, z)], 'side', sg, w, M['paint'], C, f'Moulding {k}{j} {sn}', lift=(0.003 if LV.get('wrap') else 0.010) if k == 0 else 0.006, step=0.2)
+        ribbon(s, [(-4.15, 4.405), (4.15, 4.405)], 'side', sg, 0.022, M['paint'], C, f'Gutter {sn}', lift=0.014, step=0.2)
+        for k, x in enumerate([] if LV.get('art') else BAYS[2:8]):                                                                             # panel joints
+            ribbon(s, [(x, 2.69), (x, 3.40)], 'side', sg, 0.006, M['cup'], C, f'Panel joint {k} {sn}', lift=0.001); ribbon(s, [(x, 0.665), (x, 1.58)], 'side', sg, 0.006, M['cup'], C, f'Low joint {k} {sn}', lift=0.001)
+        for x0, x1 in (DOOR_R, DOOR_F): ribbon(s, [(x0 - 0.03, 2.592), (x1 + (0.03 if x1 < 4 else 0.04), 2.592)], 'side', sg, 0.026, M['paint'], C, f'Door drip {x0} {sn}', lift=0.030)
     for sg, nm in ((1, 'front'), (-1, 'rear')):
-        ribbon(s, [(-0.84, 2.625), (0.84, 2.625)], 'end', sg, 0.040, M['paint'], C, f'Moulding {nm}', lift=0.012); ribbon(s, [(-0.84, 4.318), (0.84, 4.318)], 'end', sg, 0.024, M['paint'], C, f'Gutter {nm}', lift=0.014)
+        ribbon(s, [(-0.90, 2.635), (0.90, 2.635)], 'end', sg, 0.030, M['paint'], C, f'Moulding {nm}', lift=0.010); ribbon(s, [(-0.90, 4.405), (0.90, 4.405)], 'end', sg, 0.022, M['paint'], C, f'Gutter {nm}', lift=0.014)
     for k, x in enumerate((-3.45, -2.10, -0.95, 0.95, 2.10, 3.45)):                                                 # roof sheets
         ribbon(s, [(x, -0.86), (x, 0.86)], 'top', 1, 0.022, M['roof'], C, f'Roof joint {k}', lift=0.005)
     return s
@@ -95,27 +122,29 @@ def shell(M, C, LV):
 
 def ends(s, M, C, LV):
     for sg, nm in ((1, 'front'), (-1, 'rear')):
-        blind = box(-0.420, 2.820, 0.420, 3.110, 0.030)
-        patch(s, box(-0.475, 2.770, 0.475, 3.160, 0.045), 'end', sg, M['paint'], C, f'Blind box {nm}', lift=0.032, edge=0.040)
-        patch(s, blind, 'end', sg, M['blind'], C, f'Blind {nm}', lift=0.034); ribbon(s, blind, 'end', sg, 0.014, M['black'], C, f'Blind edge {nm}', lift=0.038, closed=True)
-        for y in (0.740, -0.740):
-            for t, z, mat in (('Turn lamp', 1.290, 'amber'), ('Side lamp', 1.120, 'lens') if sg == 1 else ('Tail lamp', 1.120, 'tail')):
-                q = s.hit(y, z, 'end', sg); n = s.normal(q); w = '1' if y > 0 else '-1'
-                bar(f'{t} base {nm} {w}', q - n * 0.01, q + n * 0.018, 0.062, M['black'], C, 24); K.finish(dome(q + n * 0.016, n, 0.052, 0.030), f'{t} {w}' if t == 'Tail lamp' else f'{t} {nm} {w}', M[mat], C)
-        # bumper: a channel following the end, wrapping its corners
-        line = [(x * sg, y * sg) for x, y in body_plan() if x > END - 0.16]; line = [(x, -y) for x, y in line[:0:-1]] + line
-        path = [Vector((x, y, 0.715)) for x, y in line]
-        K.sweep(path, [(-0.02, -0.085), (0.070, -0.085), (0.085, -0.070), (0.085, -0.018), (0.066, -0.010), (0.066, 0.010), (0.085, 0.018), (0.085, 0.070), (0.070, 0.085), (-0.02, 0.085)], M['iron'], C, f'Bumper {nm}', smooth=False, depth=lambda o: 0.12 + 0.88 * abs(o.x) ** 1.5)
-        # the lifeguard: a slatted tray across, close over the rails
-        for k in range(5):
-            z, x = 0.375 - k * 0.050, END + 0.035 - k * 0.012
-            K.tube([(sg * (x + 0.125 * (1 - (y / 0.80) ** 2)), y, z) for y in [-0.80 + 0.1 * j for j in range(17)]], 0.014, M['iron'], C, f'Lifeguard slat {k} {nm}', 6)
-        for y in (-0.78, -0.40, 0.0, 0.40, 0.78): x = END + 0.02 + 0.125 * (1 - (y / 0.80) ** 2); bar(f'Lifeguard stay {nm} {y}', (sg * x, y, 0.660), (sg * (x - 0.035), y, 0.160), 0.013, M['iron'], C, 6)
-        block(f'Coupling pocket {nm}', sg * 4.300, sg * 4.462, -0.095, 0.095, 0.680, 0.750, M['dark'], C, bevel=0.01)
+        blind = box(-0.340, 2.770, 0.340, 2.975, 0.020)
+        patch(s, box(-0.382, 2.730, 0.382, 3.015, 0.040), 'end', sg, M['black'], C, f'Blind box {nm}', lift=0.022, edge=0.030); patch(s, blind, 'end', sg, M['blind'], C, f'Blind {nm}', lift=0.024)
+        def lamp(name, y, z, rr, mat):
+            q = s.hit(y, z, 'end', sg); n = s.normal(q)
+            bar(f'{name} base {nm}', q - n * 0.01, q + n * 0.012, rr + 0.009, M['black'], C, 24); K.finish(dome(q + n * 0.010, n, rr, 0.020), name if 'Tail lamp' in name else f'{name} {nm}', M[mat], C)
+        for y in (0.858, -0.858):
+            w = '1' if y > 0 else '-1'
+            lamp(f'Side lamp {w}', y, 0.957, 0.034, 'lens'); lamp(f'Tail lamp {w}' if sg == -1 else f'Red lamp {w}', y, 0.846, 0.036, 'tail'); lamp(f'Turn lamp {w}', y * 0.878, 0.846, 0.036, 'amber')
+        for k, z in enumerate((1.462, 1.360)): lamp(f'Upper red lamp {k}', -0.868 * sg, z, 0.038, 'tail')            # (a pair, on one side only)
+        # the bumper: a deep black apron round the end
+        line = [(x * sg, y * sg) for x, y in body_plan() if x > END - 0.17]; line = [(x, -y) for x, y in line[:0:-1]] + line
+        K.sweep([Vector((x, y, 0.500)) for x, y in line], [(-0.02, -0.205), (0.062, -0.205), (0.074, -0.193), (0.074, 0.195), (0.060, 0.212), (-0.02, 0.212)], M['iron'], C, f'Bumper {nm}', smooth=False, depth=lambda o: 0.14 + 0.86 * abs(o.x) ** 1.5)
+        block(f'Coupling pocket {nm}', sg * 4.390, sg * 4.440, -0.090, 0.090, 0.545, 0.595, M['dark'], C, bevel=0.006)
+        for y in (0.62, -0.62): block(f'Bumper slot {nm} {y}', sg * 4.300, sg * 4.385, y - 0.10, y + 0.10, 0.395, 0.445, M['dark'], C, bevel=0.006)
+        block(f'Lifeguard {nm}', sg * 3.60, sg * 3.64, -0.80, 0.80, 0.110, 0.460, M['iron'], C, bevel=0.01)
+    for sg, sn in SIDES:                                         # a round mirror on an arm at each front corner
+        m = Vector((4.300, sg * 1.130, 2.220))
+        K.tube([Vector((4.130, sg * 0.975, 2.300)), Vector((4.170, sg * 1.080, 2.360)), Vector((4.270, sg * 1.130, 2.345)), m], 0.010, M['black'], C, f'Mirror arm {sn}', 8)
+        P.egg(f'Mirror {sn}', (0.060, 0.170, 0.210), m, M['black'], C, square=2.3); P.egg(f'Mirror glass {sn}', (0.014, 0.145, 0.185), m - Vector((0.026, 0, 0)), M['mirror_glass'], C, square=2.3)
     # one big headlamp low in the middle of the dash
-    q = s.hit(0, 1.290, 'end', 1)
+    q = s.hit(0, 1.002, 'end', 1)
     lathe_x([(0.0, 0.0), (0.140, 0.0), (0.150, 0.030), (0.152, 0.075), (0.140, 0.092), (0.122, 0.088)], q, M['bright'], C, 'Headlamp shell'); lathe_x([(0.0, 0.050), (0.060, 0.056), (0.122, 0.084)], q, M['reflector'], C, 'Headlamp bowl'); lathe_x([(0.0, 0.112), (0.070, 0.104), (0.124, 0.086)], q, M['headlens'], C, 'Head lens')
-    P.wiper(s, 0.02, 0.24, 1.800, 2.240, M, C, 0, base=(0.10, 1.720))
+    P.wiper(s, 0.210, 0.02, 2.120, 2.440, M, C, 0, base=(-0.03, 2.500))
 
 
 def dome(at, n, r, h, steps=20):
@@ -138,50 +167,41 @@ def lathe_x(profile, centre, mat, C, name, steps=40):
 
 
 def doors(s, M, C):
-    y = HALF - 0.040
-    a, b = DOOR_F; z0, z1 = DOOR_Z; w = (b - a) / 2
-    for k in range(2):                                           # the exit: two folding leaves, a tall window over a short one in each
-        x0, x1 = a + 0.020 + k * w, a + w - 0.004 + k * w
-        for nm, u0, u1, v0, v1 in (('foot', x0, x1, z0, z0 + 0.10), ('mid', x0, x1, 1.500, 1.590), ('head', x0, x1, z1 - 0.10, z1 - 0.01), ('jamb a', x0, x0 + 0.095, z0, z1 - 0.01), ('jamb b', x1 - 0.095, x1, z0, z1 - 0.01)):
-            d = 0.0 if nm.startswith('jamb') else 0.002
-            block(f'Exit door {k} {nm}', u0, u1, y - 0.030 + d, y - d, v0, v1, M['door'], C, bevel=0.004)
-        block(f'Exit door glass {k}', x0 + 0.05, x1 - 0.05, y - 0.018, y - 0.012, z0 + 0.05, z1 - 0.05, M['glass'], C)
-    block('Exit step', a, b, 0.55, HALF - 0.010, z0 - 0.050, z0 - 0.004, M['iron'], C); block('Exit step edge', a + 0.02, b - 0.02, HALF - 0.055, HALF - 0.004, z0 - 0.003, z0 + 0.006, M['nosing'], C)
-    for nm, (p, q) in (('Entrance', DOOR_R), ('Exit', DOOR_F)):  # jambs and the panel under the sill
-        for j, x in enumerate((p, q)): block(f'{nm} jamb {j}', x - 0.018, x + 0.018, HALF - 0.075, HALF + 0.002, FOOT, DOOR_Z[1] + 0.018, M['paint'], C, bevel=0.005)
-        block(f'{nm} head', p + 0.02, q - 0.02, HALF - 0.073, HALF, DOOR_Z[1] - 0.018, DOOR_Z[1] + 0.016, M['paint'], C, bevel=0.004)
-    block('Exit valance', a + 0.018, b - 0.018, HALF - 0.030, HALF - 0.006, FOOT, z0 - 0.052, M['paint'], C)
-    # the entrance is open: two steps up to the platform, a turnstile
-    p, q = DOOR_R
-    for k, (yy, zz) in enumerate(((HALF - 0.010, 0.460), (HALF - 0.290, 0.660))):
-        block(f'Entrance step {k}', p + 0.018, q - 0.018, 0.30, yy, max(FOOT, zz - 0.050 - k * 0.15), zz, M['iron'], C); block(f'Entrance nosing {k}', p + 0.03, q - 0.03, yy - 0.050, yy + 0.002, zz + 0.0005, zz + 0.008, M['nosing'], C)
-    x = -3.630
-    bar('Turnstile post', (x, 0.36, FLOOR), (x, 0.36, 1.880), 0.030, M['rail'], C); block('Turnstile head', x - 0.09, x + 0.09, 0.27, 0.45, 1.660, 1.860, M['iron'], C, bevel=0.03)
-    for k in range(3): t = math.radians(120 * k + 20); bar(f'Turnstile arm {k}', (x, 0.42, 1.760), (x + 0.42 * math.cos(t) * 0.5, 0.60, 1.760 + 0.36 * math.sin(t)), 0.017, M['rail'], C)
-    bar('Entrance rail', (p + 0.10, HALF - 0.09, 0.90), (p + 0.10, HALF - 0.09, 2.30), 0.018, M['rail'], C); bar('Entrance rail far', (q - 0.10, HALF - 0.09, 0.90), (q - 0.10, HALF - 0.09, 2.30), 0.018, M['rail'], C)
+    """two leaves of half height in each doorway, open above; the jambs and the sill."""
+    z0, z1 = DOOR_Z
+    for nm, (a, b), split_ in (('Rear', DOOR_R, 0.50), ('Front', DOOR_F, 0.72)):
+        for sg, sn in SIDES:
+            y = HALF - 0.030; m = a + (b - a) * split_
+            for k, (x0, x1) in enumerate(((a + 0.014, m - 0.004), (m + 0.004, b - 0.014))):
+                block(f'{nm} door {k} {sn}', x0, x1, sg * (y - 0.026), sg * y, z0 + 0.020, SILL, M['leaf'], C, bevel=0.005); block(f'{nm} door cap {k} {sn}', x0, x1, sg * (y - 0.034), sg * (y + 0.004), SILL + 0.0005, SILL + 0.022, M['leaf'], C, bevel=0.005)
+            for j, x in enumerate((a, b)): block(f'{nm} jamb {j} {sn}', x - 0.012, x + 0.012, sg * (HALF - 0.080), sg * (HALF - 0.005), z0, z1 - 0.09, M['paint'], C)
+            block(f'{nm} sill {sn}', a + 0.013, b - 0.013, sg * (HALF - 0.120), sg * (HALF + 0.004), z0 - 0.030, z0 + 0.012, M['iron'], C, bevel=0.004)
+            bar(f'{nm} rail {sn}', ((a + 0.06) if nm == 'Front' else (b - 0.06), sg * (HALF - 0.10), 1.10), ((a + 0.06) if nm == 'Front' else (b - 0.06), sg * (HALF - 0.10), 2.50), 0.016, M['rail'], C)
+    x = -3.300
+    bar('Turnstile post', (x, 0.36, 0.52), (x, 0.36, 1.880), 0.030, M['rail'], C); block('Turnstile head', x - 0.09, x + 0.09, 0.27, 0.45, 1.660, 1.860, M['iron'], C, bevel=0.03)
+    for k in range(3): t = math.radians(120 * k + 20); bar(f'Turnstile arm {k}', (x, 0.42, 1.760), (x + 0.21 * math.cos(t), 0.60, 1.760 + 0.36 * math.sin(t)), 0.017, M['rail'], C)
 
 
 def inside(M, C):
     h = HALF - 0.035
-    block('Lower floor', -4.09, 4.09, -h, 0.28, FLOOR - 0.06, FLOOR, M['floor'], C); block('Lower floor near', -3.20, 2.70, 0.281, h, FLOOR - 0.06, FLOOR, M['floor'], C)
+    block('Lower floor', -2.930, 3.300, -h, h, FLOOR - 0.06, FLOOR, M['floor'], C); block('Platform', -4.09, -2.931, -h, h, 0.460, 0.520, M['floor'], C); block('Cab floor', 3.301, 4.09, -h, h, 0.460, 0.520, M['floor'], C)
     block('Upper floor', -4.09, 4.09, -h, h, DECK - 0.09, DECK, M['floor'], C)
-    block('Bulkhead rear', -3.210, -3.170, -h, -0.42, FLOOR, 2.59, M['lining'], C); block('Bulkhead rear near', -3.210, -3.170, 0.42, h, FLOOR, 2.59, M['lining'], C)
-    block('Bulkhead front', 2.66, 2.70, 0.42, h, FLOOR, 2.59, M['lining'], C); block('Cab back', 3.05, 3.09, -h, 0.05, FLOOR, 2.59, M['lining'], C)
+    for sg, sn in SIDES: block(f'Bulkhead rear {sn}', -2.940, -2.900, sg * 0.42, sg * h, 0.52, 2.56, M['lining'], C); block(f'Bulkhead front {sn}', 3.290, 3.330, sg * 0.30, sg * h, 0.52, 2.56, M['lining'], C)
     for sg, sn in SIDES:                                         # benches along the saloon, pairs of seats upstairs
-        block(f'Bench {sn}', -3.10, 1.90, sg * 0.50, sg * (h - 0.01), 1.230, 1.300, M['seat'], C, bevel=0.02); block(f'Bench foot {sn}', -3.10, 1.90, sg * 0.56, sg * (h - 0.012), FLOOR, 1.229, M['lining'], C); block(f'Bench back {sn}', -3.10, 1.90, sg * (h - 0.07), sg * (h - 0.012), 1.301, 1.540, M['seat'], C, bevel=0.01)
+        block(f'Bench {sn}', -1.70, 2.05, sg * 0.50, sg * (h - 0.01), 1.230, 1.300, M['seat'], C, bevel=0.02); block(f'Bench foot {sn}', -1.70, 2.05, sg * 0.56, sg * (h - 0.012), FLOOR, 1.229, M['lining'], C); block(f'Bench back {sn}', -1.70, 2.05, sg * (h - 0.07), sg * (h - 0.012), 1.301, 1.700, M['seat'], C, bevel=0.01)
     for k in range(9):
         x = -3.30 + 0.80 * k
         for sg, y0, y1 in ((1, 0.12, 0.90), (-1, 0.36, 0.90)):
             block(f'Seat {k} {sg}', x, x + 0.42, sg * y0, sg * y1, DECK + 0.38, DECK + 0.45, M['seat'], C, bevel=0.02); block(f'Seat back {k} {sg}', x - 0.06, x - 0.005, sg * y0, sg * y1, DECK + 0.45, DECK + 0.92, M['seat'], C, bevel=0.02, rot=(0, math.radians(-8), 0)); block(f'Seat leg {k} {sg}', x + 0.10, x + 0.30, sg * (y0 + 0.10), sg * (y0 + 0.13), DECK, DECK + 0.38, M['iron'], C)
-    for k, x in enumerate((-2.12, -0.99, 0.145, 1.285)):
+    for k, x in enumerate((-1.30, -0.35, 0.70, 1.62)):
         for sg, sn in SIDES: bar(f'Pole {k} {sn}', (x, sg * 0.46, FLOOR), (x, sg * 0.46, 2.60), 0.017, M['pole'], C)
     for k, x in enumerate((-2.52, -0.12, 2.28)): bar(f'Upper pole {k}', (x, -0.33, DECK), (x, -0.33, 4.50), 0.017, M['pole'], C)
-    for k in range(7):                                           # the stair at the back, on the offside
-        block(f'Stair {k}', -3.24 - 0.13 * k, -3.37 - 0.13 * k, -h + 0.01, -0.44, FLOOR + 0.24 * k, FLOOR + 0.24 * (k + 1), M['lining'], C)
-    block('Controller', 3.62, 3.90, -0.22, 0.10, FLOOR, 1.86, M['cabinet'], C, bevel=0.03); block('Cab desk', 3.86, 4.16, -0.78, -0.30, FLOOR, 1.70, M['cabinet'], C, bevel=0.02)
-    lz = 1.93; bar('Controller handle', (3.76, -0.06, 1.86), (3.76, -0.06, lz), 0.014, M['bright'], C); bar('Controller lever', (3.76, -0.06, lz), (3.62, -0.18, lz), 0.013, M['bright'], C)
+    for k in range(7):                                           # the stairs, behind the blank panels
+        block(f'Rear stair {k}', -2.88 + 0.16 * k, -2.72 + 0.16 * k, -h + 0.01, -0.44, FLOOR + 0.24 * k, FLOOR + 0.24 * (k + 1), M['lining'], C); block(f'Front stair {k}', 3.27 - 0.16 * k, 3.11 - 0.16 * k, 0.44, h - 0.01, FLOOR + 0.24 * k, FLOOR + 0.24 * (k + 1), M['lining'], C)
+    block('Controller', 3.72, 3.98, -0.22, 0.10, 0.52, 1.70, M['cabinet'], C, bevel=0.03); block('Cab desk', 3.98, 4.12, -0.26, 0.26, 0.52, 1.66, M['cabinet'], C, bevel=0.02)
+    lz = 1.79; bar('Controller handle', (3.85, -0.06, 1.70), (3.85, -0.06, lz), 0.014, M['bright'], C); bar('Controller lever', (3.85, -0.06, lz), (3.70, -0.18, lz), 0.013, M['bright'], C)
     for sg, sn in SIDES:                                         # the rail across the windows
-        bar(f'Window rail {sn}', (-3.58, sg * (h - 0.02), 3.420), (3.62, sg * (h - 0.02), 3.420), 0.009, M['rail'], C, 8); bar(f'Saloon rail {sn}', (-2.65, sg * (h - 0.02), 1.700), (1.82, sg * (h - 0.02), 1.700), 0.009, M['rail'], C, 8)
+        bar(f'Window rail {sn}', (-4.05, sg * (h - 0.02), 3.620), (4.07, sg * (h - 0.02), 3.620), 0.009, M['rail'], C, 8); bar(f'Saloon rail {sn}', (-1.54, sg * (h - 0.02), 1.880), (1.92, sg * (h - 0.02), 1.880), 0.009, M['rail'], C, 8)
 
 
 def truck(M, C):
@@ -206,29 +226,37 @@ def truck(M, C):
         block(f'Equipment box {sn}', -0.630, 0.630, sg * 0.560, sg * 0.840, 0.320, 0.650, M['iron'], C, bevel=0.015)
         for k, x in enumerate((-0.32, 0.32)): block(f'Equipment lid {k} {sn}', x - 0.27, x + 0.27, sg * 0.838, sg * 0.852, 0.360, 0.610, M['iron'], C, bevel=0.005)
     for nm, x in (('F', 0.72), ('R', -0.72)): bar(f'Motor {nm}', (x, -0.36, 0.420), (x, 0.36, 0.420), 0.235, M['iron'], C, 20)
-    block('Underframe', -4.10, 4.10, -0.86, 0.24, 0.760, 0.800, M['dark'], C)
+    block('Underframe', -2.89, 3.28, -0.90, 0.90, 0.760, 0.798, M['dark'], C)
 
 
 def roof(s, M, C):
     top = lambda x, y: s.hit(x, y, 'top', 1).z
-    # the resistor box in the middle of the front half, louvred, on its feet
-    a, b = 1.050, 2.450
-    block('Resistor box', a, b, -0.420, 0.420, 4.640, BOX - 0.022, M['roof'], C, bevel=0.012); block('Resistor lid', a - 0.025, b + 0.025, -0.445, 0.445, BOX - 0.021, BOX, M['roof'], C, bevel=0.008)
+    # the resistor box over the front: ribbed sides, every face leaning in, a plain plate to the front for the fleet number
+    base, top_ = [(3.010, 0.500), (4.090, 0.500)], [(3.170, 0.430), (3.850, 0.430)]; za, zb = 4.565, BOX
+    bm = bmesh.new(); lo, hi = [[bm.verts.new((x, y, z)) for x, y in ((q[0][0], q[0][1]), (q[1][0], q[1][1]), (q[1][0], -q[1][1]), (q[0][0], -q[0][1]))] for q, z in ((base, za), (top_, zb))]
+    bm.faces.new(lo); bm.faces.new(hi)
+    for k in range(4): bm.faces.new((lo[k], lo[(k + 1) % 4], hi[(k + 1) % 4], hi[k]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); K.finish(bm, 'Resistor box', M['louvre'], C, smooth=False)
+    mix = lambda a, b, t: a + (b - a) * t
     for sg in (1, -1):
-        for k in range(12): x = a + 0.09 + k * (b - a - 0.18) / 11; block(f'Louvre {k} {sg}', x - 0.030, x + 0.030, sg * 0.4195, sg * 0.427, 4.690, 4.820, M['dark'], C)
-        for x in (a + 0.12, b - 0.12): block(f'Resistor foot {x:.2f} {sg}', x - 0.03, x + 0.03, sg * 0.34, sg * 0.40, 4.500, 4.645, M['iron'], C)
+        for k in range(15): t = (k + 0.5) / 15; bar(f'Resistor rib {k} {sg}', (mix(3.030, 4.070, t), sg * 0.502, za), (mix(3.185, 3.835, t), sg * 0.432, zb), 0.012, M['resistor'], C, 6)
+    for k in range(9): y = -0.40 + 0.10 * k; bar(f'Resistor rib rear {k}', (3.008, y * 1.12, za), (3.168, y, zb), 0.012, M['resistor'], C, 6)
+    K.solid('Resistor lid', (0.71, 0.89, 0.016), (3.510, 0, zb + 0.004), M['resistor'], C, bevel=0.006)
+    slope = math.atan2(0.240, zb - za); K.solid('Number plate', (0.014, 0.960, math.hypot(0.240, zb - za) + 0.01), (3.978, 0, (za + zb) / 2), M['number_plate'], C, bevel=0.005, rot=(0, -slope, 0))
+    for sg in (1, -1):
+        for x in (3.15, 3.85): block(f'Resistor foot {x:.2f} {sg}', x - 0.03, x + 0.03, sg * 0.34, sg * 0.40, 4.480, 4.570, M['iron'], C)
     # hatches and a junction box
-    for k, (x, y, w, d) in enumerate(((3.10, 0.0, 0.62, 0.62), (-3.05, 0.22, 0.70, 0.60))): block(f'Roof hatch {k}', x - w / 2, x + w / 2, y - d / 2, y + d / 2, top(x, y) - 0.03, top(x, y) + 0.040, M['roof'], C, bevel=0.010)
+    for k, (x, y, w, d) in enumerate(((1.75, 0.0, 0.60, 0.60), (-3.05, 0.22, 0.70, 0.60))): block(f'Roof hatch {k}', x - w / 2, x + w / 2, y - d / 2, y + d / 2, top(x, y) - 0.03, top(x, y) + 0.040, M['roof'], C, bevel=0.010)
     block('Junction box', -2.44, -2.22, -0.38, -0.16, 4.52, 4.640, M['roof'], C, bevel=0.012)
     # the trolley: plank, turntable, springs, the pole trailing to the wire
-    block('Trolley plank', -0.560, 0.560, -0.230, 0.230, 4.560, 4.605, M['iron'], C, bevel=0.008)
-    for x in (-0.42, 0.42): block(f'Trolley bearer {x}', x - 0.04, x + 0.04, -0.30, 0.30, 4.520, 4.562, M['iron'], C)
+    block('Trolley plank', -1.220, -0.100, -0.230, 0.230, 4.560, 4.605, M['iron'], C, bevel=0.008)
+    for x in (-1.08, -0.24): block(f'Trolley bearer {x}', x - 0.04, x + 0.04, -0.30, 0.30, 4.520, 4.562, M['iron'], C)
     lz = 4.800
-    K.solid('Trolley turntable', (0.30, 0.26, 0.10), (0, 0, 4.650), M['iron'], C, bevel=0.03); bar('Trolley mast', (0, 0, 4.66), (0, 0, lz), 0.060, M['iron'], C, 20)
-    foot, tip = Vector((0.120, 0, lz)), Vector((-4.720, 0, 5.800)); d = (tip - foot).normalized()
-    block('Trolley fork', -0.10, 0.20, -0.095, 0.095, lz - 0.055, lz + 0.055, M['iron'], C, bevel=0.02)
-    for sg in (1, -1): bar(f'Trolley spring {sg}', (0.42, sg * 0.080, lz - 0.03), tuple(foot + d * 0.62 + Vector((0, sg * 0.055, -0.02))), 0.034, M['iron'], C, 12)
-    block('Spring yoke', 0.40, 0.46, -0.13, 0.13, lz - 0.075, lz + 0.015, M['iron'], C, bevel=0.012)
+    K.solid('Trolley turntable', (0.30, 0.26, 0.10), (-0.66, 0, 4.650), M['iron'], C, bevel=0.03); bar('Trolley mast', (-0.66, 0, 4.66), (-0.66, 0, lz), 0.060, M['iron'], C, 20)
+    foot, tip = Vector((-0.540, 0, lz)), Vector((-4.900, 0, 5.850)); d = (tip - foot).normalized()
+    block('Trolley fork', -0.76, -0.46, -0.095, 0.095, lz - 0.055, lz + 0.055, M['iron'], C, bevel=0.02)
+    for sg in (1, -1): bar(f'Trolley spring {sg}', (-0.24, sg * 0.080, lz - 0.03), tuple(foot + d * 0.62 + Vector((0, sg * 0.055, -0.02))), 0.034, M['iron'], C, 12)
+    block('Spring yoke', -0.26, -0.20, -0.13, 0.13, lz - 0.075, lz + 0.015, M['iron'], C, bevel=0.012)
     bar('Trolley pole', foot, tip, 0.032, M['iron'], C, 14, 0.019)
     K.solid('Trolley head', (0.19, 0.055, 0.085), tip + Vector((-0.03, 0, 0.035)), M['brass'], C, bevel=0.014)
     K.lathe([(0, 0.020), (0.058, 0.020), (0.046, 0.0), (0.058, -0.020), (0, -0.020)], tuple(tip + Vector((-0.05, 0, 0.070))), 1, M['brass'], C, 'Trolley wheel', 24)
@@ -237,12 +265,16 @@ def roof(s, M, C):
 def build(livery, C):
     LV = LIVERIES[livery]
     more = dict(frame=dict(name='Window frame', color=(0.62, 0.62, 0.60), rough=0.45), roof=dict(name='Roof metal', color=(0.36, 0.37, 0.38), rough=0.55, metal=0.25), iron=dict(name='Iron', color=(0.055, 0.056, 0.060), rough=0.6),
-                door=dict(name='Door leaf', color=(0.44, 0.45, 0.46), rough=0.4, metal=0.5), floor=dict(name='Floor', color=(0.13, 0.12, 0.11), rough=0.8), seat=dict(name='Seat', color=(0.22, 0.22, 0.225), rough=0.6), rail=dict(name='Hand rail', color=(0.62, 0.63, 0.64), rough=0.25, metal=0.8),
-                pole=dict(name='Grab pole', color=(0.50, 0.50, 0.49), rough=0.4), nosing=dict(name='Step edge', color=(0.55, 0.55, 0.52), rough=0.6), cabinet=dict(name='Cab equipment', color=(0.26, 0.28, 0.30), rough=0.5), brass=dict(name='Brass', color=(0.42, 0.33, 0.18), rough=0.35, metal=0.8),
+                leaf=dict(name='Door leaf', color=(0.36, 0.37, 0.38), rough=0.4), louvre=dict(name='Louvre', color=(0.05, 0.05, 0.055), rough=0.7), resistor=dict(name='Resistor box', color=(0.42, 0.42, 0.41), rough=0.5, metal=0.3), number_plate=dict(name='Number plate', color=(0.55, 0.56, 0.57), rough=0.45), floor=dict(name='Floor', color=(0.13, 0.12, 0.11), rough=0.8), seat=dict(name='Seat', color=(0.22, 0.22, 0.225), rough=0.6), rail=dict(name='Hand rail', color=(0.62, 0.63, 0.64), rough=0.25, metal=0.8),
+                pole=dict(name='Grab pole', color=(0.50, 0.50, 0.49), rough=0.4), cabinet=dict(name='Cab equipment', color=(0.26, 0.28, 0.30), rough=0.5), brass=dict(name='Brass', color=(0.42, 0.33, 0.18), rough=0.35, metal=0.8),
                 blind=dict(name='Blind', color=(0.018, 0.018, 0.020), rough=0.35), wheel=dict(name='Tram wheel', color=(0.12, 0.12, 0.125), rough=0.45, metal=0.5))
+    more['wrap'] = dict(name='Paint vinyl', color=(0.5, 0.5, 0.5), rough=0.4)
     more.update(LV.get('materials', {}))
     M = P.materials(LV['paint'], **more)
     s = shell(M, C, LV); ends(s, M, C, LV); doors(s, M, C); inside(M, C); truck(M, C); roof(s, M, C)
+    if LV.get('wrap'):                                           # vinyl over the saloon's windows, as on the first picture; the two bays wholly behind the portrait are not modelled
+        for sg, sn in SIDES: patch(s, box(LV['saloon'][sg][0] - 0.02, LOW[0] - 0.05, LV['saloon'][sg][-1] + 0.02, LOW[1] + 0.05), 'side', sg, M['wrap'], C, f'Window vinyl {sn}', lift=0.0085)
+    if LV.get('art'): dress(M, C, LV['art'])
     return C
 
 

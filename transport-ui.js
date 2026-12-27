@@ -299,6 +299,7 @@ function ensureTransportPanelStyle() {
     .transport-panel-window .transport-buy-picture .lrt-buy-pic img { max-width:none; max-height:none; }
     .transport-panel-window span.transport-buy-thumb { display:block; overflow:hidden; }
     .transport-panel-window .metro-buy-window { margin-top:8px; }
+    .transport-panel-window .metro-buy-limit { margin:4px 0 0; font-size:12px; line-height:1.4; color:#5d5a51; }
     .transport-panel-window .metro-buy-pic { position:relative; display:block; overflow:hidden; max-width:100%; }
     .transport-panel-window .metro-buy-pic img { position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); max-width:none; max-height:none; }
     .transport-panel-window .transport-buy-picture span.metro-buy-pic { position:relative; right:auto; bottom:auto; color:inherit; }

@@ -20,10 +20,12 @@ const METRO_SURFACE = Object.freeze({
   cars: 3,                      // (Norton, 2026-11-07: three of the larger-drawn cars, some 88 m, to fit the platforms)
   trackOffsetTiles: 2.25 / 20,  // each track crosses a tile edge this far from its middle
   endRunTiles: 2.5,             // the line's geometry runs on past the end stations to their platforms' ends
-  // 剪式渡綫: a terminus has a scissors crossover just outside its platforms, as the MTR's do - a
-  // train coming in crosses to the platform it is given, and back to the left-hand track leaving
+  // 剪式渡綫: a terminus has a scissors crossover just outside its platforms, as the MTR's do. 入站
+  // 唔轉軌 (Norton, 2026-12-25): a train comes straight in on the left-hand track, stands at that
+  // platform and crosses over only going out, back to the left-hand track the other way
   crossoverTiles: 2,
-  zPxPerMetre: 10,              // as the platforms' and viaduct's art, on a 512-px tile
+  aheadTiles: 1.5,              // a train keeps this much track clear ahead of its nose (surfaceAheadSpan)
+  zPxPerMetre: 10,             // as the platforms' and viaduct's art, on a 512-px tile
   // 島式月台 (Norton, 2026-11-05): an elevated station's tracks run either side of an island, 7 m
   // off the line, spreading out over a tile at each end
   islandTrackTiles: 7.03 / 20,   // as Norton's elevated station has them (metro-station-art.js)
@@ -264,10 +266,104 @@ function surfaceSpreadAt(geom, x) {
 }
 
 /**
+ * The platforms a line's trains stand at at its termini (surfaceTrackSide's `picks`): the track
+ * each comes in by, the left-hand one coming in - so a train goes straight in and crosses over
+ * only going out (入站唔轉軌, Norton 2026-12-25). A 環狀綫 has no terminus: null. Pure.
+ */
+function surfaceTerminusPicks(geom) {
+  return geom?.circular ? null : { first: -1, last: 1 };
+}
+
+// How far a terminus's crossover reaches from the station's middle: past the platform's end (and an
+// island's spread tile) to the crossover's far side. `index`: the station's place on the line. Pure.
+function surfaceTerminusReach(geom, index) {
+  const S = METRO_SURFACE;
+  return S.platformTiles / 2 + ((geom?.island || [])[index] ? S.islandSpreadTiles : 0) + S.crossoverTiles;
+}
+
+/**
+ * The stretch of line ahead of a train it keeps clear ([from, to] along the line): from its nose
+ * on `look` tiles. At a terminus the way in is the way out (surfaceTerminusPicks), over the
+ * crossover, so no train may stop on it: coming in, from before the crossover a train keeps the
+ * whole way on to its stop clear, and waits outside the crossover while the train at the platform
+ * goes out over it; going out, it keeps clear the way until its tail is past the crossover, and
+ * waits at the platform until it is. `halfTrain`: half a train's length. Pure.
+ */
+function surfaceAheadSpan(geom, x, dir, halfTrain, look = METRO_SURFACE.aheadTiles) {
+  const nose = x + dir * halfTrain;
+  let far = nose + dir * look;
+  const n = geom?.stationAt?.length || 0;
+  if (geom && !geom.circular && n > 1) {
+    // each terminus's crossover's far side from the platform, and where a train's nose stops there
+    const outerFirst = geom.stationAt[0] + surfaceTerminusReach(geom, 0);
+    const outerLast = geom.stationAt[n - 1] - surfaceTerminusReach(geom, n - 1);
+    if (dir < 0) {
+      const stop = geom.stationAt[0] - halfTrain;
+      if (far <= outerFirst && nose > stop) far = Math.min(far, stop);
+      // (out of the last terminus: until its tail, x + halfTrain, is past the crossover - and the
+      // tile and a half on, so that, following a train that stops, it stops clear of it)
+      if (x + halfTrain > outerLast) far = Math.min(far, outerLast - 2 * halfTrain - look);
+    } else {
+      const stop = geom.stationAt[n - 1] + halfTrain;
+      if (far >= outerLast && nose < stop) far = Math.max(far, stop);
+      if (x - halfTrain < outerFirst) far = Math.max(far, outerFirst + 2 * halfTrain + look);
+    }
+  }
+  return [nose, far];
+}
+
+// Half a train's length along the track, in tiles.
+function surfaceHalfTrainTiles() {
+  return (METRO_SURFACE.cars * (METRO_SURFACE.carTiles + METRO_SURFACE.carGapTiles)) / 2;
+}
+
+/**
+ * How often a terminus can turn a train round, in minutes: one at a time, as surfaceAheadSpan has
+ * it - in from outside the crossover (its nose `aheadTiles` short of it) to the platform's end,
+ * standing there, and out until its tail is past the crossover. `index`: the station's place on
+ * the line (0 or the last). Pure.
+ */
+function surfaceTerminusTurnMinutes(geom, index) {
+  const S = METRO_SURFACE;
+  return (2 * surfaceTerminusReach(geom, index) + 2 * surfaceHalfTrainTiles() + S.aheadTiles) / S.speedTilesPerMinute + S.dwellMinutes;
+}
+
+// How often a station can see a train out and the next one in after it (a 環狀綫's, whose trains
+// all go one way): the next stops `aheadTiles` behind the first's tail and waits out its dwell. Pure.
+function surfaceStationTurnMinutes() {
+  const S = METRO_SURFACE;
+  return (2 * surfaceHalfTrainTiles() + S.aheadTiles) / S.speedTilesPerMinute + S.dwellMinutes;
+}
+
+/**
+ * 每條綫幾多列車 (Norton 2026-12-25: 買車時按條綫嘅長度限制列車數目): how many trains a line on the
+ * track runs - as many as its slower terminus turns round in a round trip (`cycle`, minutes), so
+ * a longer line runs more. More would only queue at the termini, and on a short line jam it for
+ * good: each terminus holds one train at its platform and one waiting outside, and that fills a
+ * short line. One only where a train has no room to stand clear of both termini's crossovers (two
+ * stations close together, or a third close between): two would meet on a crossover going out. A
+ * 環狀綫 has no terminus: as many as its stations see off one after another in a trip round. At
+ * least one, at most `cap`. Pure.
+ */
+function surfaceLineMaxTrains(geom, cycle, cap = Infinity) {
+  const n = geom?.stationAt?.length || 0;
+  if (!(n >= 2) || !(cycle > 0)) return cap;
+  if (!geom.circular) {
+    const room = (geom.stationAt[n - 1] - surfaceTerminusReach(geom, n - 1)) - (geom.stationAt[0] + surfaceTerminusReach(geom, 0));
+    if (room < 2 * surfaceHalfTrainTiles() + METRO_SURFACE.aheadTiles) return Math.min(1, cap);
+  }
+  const turn = geom.circular ? surfaceStationTurnMinutes()
+    : Math.max(surfaceTerminusTurnMinutes(geom, 0), surfaceTerminusTurnMinutes(geom, n - 1));
+  // (a tenth of a train over: the turn as worked out here runs a little long - tile by tile, the
+  // next train gets in a little sooner - and a line that turns nine tenths of one more runs it)
+  return Math.max(1, Math.min(cap, Math.floor(cycle / turn + 0.1)));
+}
+
+/**
  * Which track a point of a train is on at distance x along the line, going dir: +1 the track left
  * of the way the line's stations go, -1 the other; in between while it crosses. Away from the ends
  * it keeps left (dir). At a terminus it stands on the platform `picks` gives it (picks.first,
- * picks.last: +1 or -1), crossing over on the two tiles outside the platform. Pure.
+ * picks.last: +1 or -1; surfaceTerminusPicks), crossing over on the two tiles outside the platform. Pure.
  */
 function surfaceTrackSide(geom, x, dir, picks = null) {
   if (!picks) return dir;
@@ -371,20 +467,72 @@ function surfaceKeysClash(a, b) {
   return false;
 }
 
+// How many of the keys in a clash with those in b (surfaceKeysClash, one by one). Pure.
+function surfaceKeysClashCount(a, b) {
+  let n = 0;
+  for (const k of a) if (surfaceKeysClash([k], b)) n++;
+  return n;
+}
+
+/**
+ * Trains waiting on one another round a ring, none of which can ever move: `holders[i]`, the
+ * trains train i waits on. The first such ring - every train that waits on another of it and is
+ * waited on in turn (a strongly connected set), in order - or null. Pure.
+ */
+function surfaceWaitRing(holders) {
+  const reach = (from) => {
+    const seen = new Set();
+    const queue = [from];
+    while (queue.length) {
+      for (const j of holders[queue.pop()]) if (!seen.has(j)) { seen.add(j); queue.push(j); }
+    }
+    return seen;
+  };
+  for (let i = 0; i < holders.length; i++) {
+    if (!holders[i].size) continue;
+    const from = reach(i);
+    if (!from.has(i)) continue;
+    return [...from].filter((j) => j === i || reach(j).has(i)).sort((a, b) => a - b);
+  }
+  return null;
+}
+
 /**
  * Which trains wait: in order of priority, a train whose track ahead clashes with any other train's
  * track taken up, or the track ahead of one before it that goes on, waits; one that goes on keeps
  * its track ahead. Two trains already on the same track (two lines' first trains starting together)
  * would wait on each other for ever: of those the first goes and the other waits for it to draw
- * away. Pure: trains [{ id, occupied: Set, ahead: Set }] in priority order. Set of ids.
+ * away. So would trains each waiting on the next round a ring (塞死): one at a terminus's platform
+ * and one whose nose is on its crossover, after a line is cut short or a fast clock jumps a train
+ * on - none of them can ever move, so the one of them with least of the others' track in its way
+ * goes on through it (the one at the platform out over the other's nose, not that one in through
+ * the whole train standing there). surfaceLineMaxTrains keeps a line from it as it runs; this is
+ * for the odd moment it comes. Pure: trains [{ id, occupied:
+ * Set, ahead: Set }] in priority order. Set of ids.
  */
 function resolveSurfaceBlocking(trains) {
+  // which trains' track taken up each one's track ahead runs into
+  const holders = trains.map((t, i) => {
+    const on = new Set();
+    trains.forEach((o, j) => {
+      if (o !== t && surfaceKeysClash(t.ahead, o.occupied) && !(j > i && surfaceKeysClash(t.occupied, o.occupied))) on.add(j);
+    });
+    return on;
+  });
+  // (a ring of them: of those in it, the one with least of the others' track in its way goes on
+  // through it - the first, if more than one)
+  for (let guard = 0; guard < trains.length; guard++) {
+    const ring = surfaceWaitRing(holders);
+    if (!ring) break;
+    const inRing = new Set(ring);
+    const cost = (i) => [...holders[i]].reduce((n, j) => n + (inRing.has(j) ? surfaceKeysClashCount(trains[i].ahead, trains[j].occupied) : 0), 0);
+    const go = ring.reduce((best, i) => (cost(i) < cost(best) ? i : best), ring[0]);
+    [...holders[go]].forEach((j) => { if (inRing.has(j)) holders[go].delete(j); });
+  }
   const waiting = new Set();
   const reserved = [];
   trains.forEach((t, i) => {
-    const blocked = trains.some((o, j) => o !== t && surfaceKeysClash(t.ahead, o.occupied)
-      && !(j > i && surfaceKeysClash(t.occupied, o.occupied)))
-      || reserved.some((r) => surfaceKeysClash(t.ahead, r));
+    const blocked = holders[i].size > 0 || reserved.some((r) => surfaceKeysClash(t.ahead, r));
     if (blocked) waiting.add(t.id);
     else reserved.push(t.ahead);
   });
@@ -487,8 +635,9 @@ function surfaceEdgeFade(pos, width, height, fadeTiles = 1.5) {
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     METRO_SURFACE, surfaceStationTiles, whyNotSurfaceStationAt, findSurfacePath, surfaceLineGeometry,
-    surfaceTrackLine, surfacePointAt, surfaceTrackSide, surfaceTrainCars, surfaceCarView, surfaceCrossoverTiles,
-    surfaceSegmentKeys, surfaceKeysClash, resolveSurfaceBlocking, surfaceWrap,
+    surfaceTrackLine, surfacePointAt, surfaceTrackSide, surfaceTerminusPicks, surfaceAheadSpan, surfaceTrainCars, surfaceCarView, surfaceCrossoverTiles,
+    surfaceHalfTrainTiles, surfaceTerminusReach, surfaceTerminusTurnMinutes, surfaceStationTurnMinutes, surfaceLineMaxTrains,
+    surfaceSegmentKeys, surfaceKeysClash, surfaceKeysClashCount, surfaceWaitRing, resolveSurfaceBlocking, surfaceWrap,
     listSurfaceTrackExits, surfaceOffMapStopTile, surfaceOffMapBits, findSurfacePathOffMap, clipSurfaceVertsToMap, surfaceEdgeFade,
   };
 }
@@ -1410,7 +1559,7 @@ function updateMetroSurfaceTrains(scene) {
     const last = scene.__metroSurfaceLastSky;
     scene.__metroSurfaceLastSky = sky;
     const dt = last == null ? 0 : Math.max(0, Math.min(5, sky - last));
-    const half = (METRO_SURFACE.cars * (METRO_SURFACE.carTiles + METRO_SURFACE.carGapTiles)) / 2;
+    const half = surfaceHalfTrainTiles();
     const placeOf = (line, schedule, geom, v, index) => {
       const p = metroTrainPointAt(schedule, sky, v.phase);
       if (!p?.leg) return null;
@@ -1418,8 +1567,8 @@ function updateMetroSurfaceTrains(scene) {
       // (a 環狀綫's last hop runs on round to its first station, at the end of its loop)
       const to = geom.circular && p.leg.toIndex === 0 && p.leg.fromIndex > 0 ? geom.length : geom.stationAt[p.leg.toIndex];
       const dir = Math.sign(to - from) || 1;
-      // trains take the two platforms at each terminus in turn (a 環狀綫 has none: it keeps left)
-      const picks = geom.circular ? null : { first: index % 2 ? 1 : -1, last: index % 2 ? -1 : 1 };
+      // at a terminus, the platform it came in by (a 環狀綫 has none: it keeps left)
+      const picks = surfaceTerminusPicks(geom);
       return { x: surfaceWrap(geom, from + (to - from) * (p.k || 0)), dir, picks };
     };
     const trains = [];
@@ -1434,13 +1583,15 @@ function updateMetroSurfaceTrains(scene) {
         });
       });
     }
-    // keeping trains apart: each train's track taken up and the 1.5 tiles ahead of it
+    // keeping trains apart: each train's track taken up and the aheadTiles ahead of it (coming in to
+    // a terminus, the way on to its stop: surfaceAheadSpan)
     trains.forEach((t) => {
       const side = (d) => surfaceTrackSide(t.geom, d, t.dir, t.picks);
       // (a line off the map runs on track imagined out there: its geometry carries it)
       const bits = t.geom.bits || state.tracks;
       t.occupied = surfaceSegmentKeys(t.geom, t.x - half, t.x + half, t.dir, bits, side);
-      t.ahead = surfaceSegmentKeys(t.geom, t.x + t.dir * half, t.x + t.dir * (half + 1.5), t.dir, bits, side);
+      const [from, to] = surfaceAheadSpan(t.geom, t.x, t.dir, half);
+      t.ahead = surfaceSegmentKeys(t.geom, from, to, t.dir, bits, side);
     });
     trains.sort((a, b) => String(a.id).localeCompare(String(b.id), undefined, { numeric: true }));
     const waiting = resolveSurfaceBlocking(trains);

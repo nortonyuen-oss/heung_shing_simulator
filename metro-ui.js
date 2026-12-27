@@ -57,6 +57,15 @@ function renderMetroBuyChooser(line, state) {
       </button>`;
   }).join('');
   const owned = state.trains.filter((v) => metroTrainDesignOf(v).id === chosen.id).length;
+  // 每條綫幾多列車: this line's trains and as many as it runs (metro.js getMetroLineMaxTrains) - on
+  // the track by its length, said under the button
+  const onLine = getMetroLineTrains(line, state).length;
+  const max = getMetroLineMaxTrains(line, state);
+  const full = onLine >= max;
+  const byLength = max < METRO.maxTrainsPerLine;
+  const limitNote = full
+    ? metroT('metro.buy.fullNote', '呢條綫已經有 {max} 列車，滿晒：總站一次只可以掉頭一列車，再加只會喺總站排隊。延長條綫就可以行多啲。', { max })
+    : byLength ? metroT('metro.buy.limitNote', '呢條綫最多行 {max} 列車：總站一次只可以掉頭一列車，條綫越長行得越多。', { max }) : '';
   const spec = (label, value) => `<dt>${metroUiEscape(label)}</dt><dd>${metroUiEscape(value)}</dd>`;
   const turn = metroT('metro.buy.turn', '撳一下轉方向');
   const name = metroTrainDesignName(chosen);
@@ -83,8 +92,10 @@ function renderMetroBuyChooser(line, state) {
             ${spec(metroT('metro.buy.upkeep', '保養費'), metroT('metro.buy.upkeepValue', '每列每月 ${cost}', { cost: chosen.upkeep }))}
             ${spec(metroT('metro.buy.year', '投入服務'), metroT('metro.buy.yearValue', '{year} 年', { year: chosen.year }))}
             ${spec(metroT('metro.buy.owned', '已有'), metroT('metro.buy.ownedValue', '{count} 列', { count: owned }))}
+            ${spec(metroT('metro.buy.onLine', '呢條綫'), metroT('metro.buy.onLineValue', '{count} / {max} 列', { count: onLine, max }))}
           </dl>
-          <button class="transport-btn primary transport-buy-go" type="button" data-transport-action="metro-buy-go" data-line-id="${metroUiEscape(line.id)}" data-design-id="${metroUiEscape(chosen.id)}">${metroUiEscape(metroT('metro.buy.buy', '買呢款（${price}）', { price: chosen.price.toLocaleString() }))}</button>
+          <button class="transport-btn primary transport-buy-go" type="button" data-transport-action="metro-buy-go" data-line-id="${metroUiEscape(line.id)}" data-design-id="${metroUiEscape(chosen.id)}"${full ? ' disabled' : ''}>${metroUiEscape(full ? metroT('metro.buy.full', '呢條綫滿晒車') : metroT('metro.buy.buy', '買呢款（${price}）', { price: chosen.price.toLocaleString() }))}</button>
+          ${limitNote ? `<p class="metro-buy-limit">${metroUiEscape(limitNote)}</p>` : ''}
         </div>
       </div>
     </div>`;
@@ -161,6 +172,7 @@ function renderMetroLineCard(line, state) {
     </div>`;
   const statusKey = suspended ? 'suspended' : 'active';
   const chooser = metroUiState.buyLineId === line.id ? renderMetroBuyChooser(line, state) : '';
+  const maxTrains = getMetroLineMaxTrains(line, state);
   return `
     <article class="transport-route" style="--route-color:${metroUiEscape(line.color)}">
       <div class="transport-route-head">
@@ -179,6 +191,9 @@ function renderMetroLineCard(line, state) {
           ? renderTransportIssue(metroT('transit.circular.issueNoWay', '路軌冇由「{last}」兜返「{first}」：{kind}行唔到（要由出站嗰邊返入頭站）。', { last: s.stations.at(-1)?.name || '', first: s.stations[0]?.name || '', kind: metroT('transit.circular.kind.metro', '環狀綫') }), '')
         : s.trains.length === 0
           ? renderTransportIssue(metroT('metro.issue.noTrains', '未有列車行走：加一列車先有乘客。'), `<button class="transport-btn primary" type="button" data-transport-action="metro-buy" data-line-id="${id}">${metroUiEscape(metroT('metro.ui.addTrain', '＋加列車'))}</button>`)
+        // (more trains than the line runs: bought before the limit, or the line since cut short)
+        : s.trains.length > maxTrains
+          ? renderTransportIssue(metroT('metro.issue.tooManyTrains', '車太多：呢條綫最多行 {max} 列，而家有 {count} 列。多出嘅會喺總站排隊，短綫仲會塞死。減列車或者延長條綫。', { max: maxTrains, count: s.trains.length }), `<button class="transport-btn" type="button" data-transport-action="metro-sell-one" data-line-id="${id}">${metroUiEscape(metroT('metro.ui.sellOne', '減列車'))}</button>`)
           : ''}
       <div class="transport-metrics">${metrics}</div>
       <div class="transport-actions">
@@ -295,7 +310,9 @@ function handleMetroUiAction(action, button) {
     const price = result.design.price.toLocaleString();
     if (result.ok) metroUiToast(metroT('metro.toast.boughtDesign', '買咗一列{name}（${price}）。', { name: metroTrainDesignName(result.design), price }), 'success');
     else metroUiToast(result.code === 'full'
-      ? metroT('metro.toast.full', '每條綫最多 {n} 列車。', { n: METRO.maxTrainsPerLine })
+      ? (result.max < METRO.maxTrainsPerLine
+        ? metroT('metro.toast.fullTrack', '「{line}」最多行 {n} 列車：總站一次只可以掉頭一列車。延長條綫就可以行多啲。', { line: line.name, n: result.max })
+        : metroT('metro.toast.full', '每條綫最多 {n} 列車。', { n: METRO.maxTrainsPerLine }))
       : metroT('metro.toast.funds', '公司資金唔夠買列車（要 ${price}）。', { price }), 'warning');
   } else if (action === 'metro-sell-one' && line) {
     if (typeof window !== 'undefined' && !window.confirm(metroT('metro.confirmSell', '賣出「{name}」一列列車？', { name: line.name }))) return true;

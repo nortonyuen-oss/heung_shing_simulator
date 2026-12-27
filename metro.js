@@ -1111,15 +1111,28 @@ function metroJoiningPhase(phases) {
 
 // ── The company's trains ──────────────────────────────────────────────────────
 
+// 每條綫幾多列車 (Norton 2026-12-25: 買車時按條綫嘅長度限制列車數目): an underground line's trains
+// run through each other, so METRO.maxTrainsPerLine; a line on the track runs as many as its
+// termini turn round in a round trip (metro-surface-lines.js surfaceLineMaxTrains), so a longer
+// line more - more would only queue there, and on a short line jam it for good.
+function getMetroLineMaxTrains(line, state = getMetroState()) {
+  const cap = METRO.maxTrainsPerLine;
+  if (!line?.surface || typeof surfaceLineMaxTrains !== 'function' || typeof getSurfaceLineGeometry !== 'function') return cap;
+  const schedule = getMetroLineSchedule(line, state);
+  const geom = schedule ? getSurfaceLineGeometry(line, state) : null;
+  return geom ? surfaceLineMaxTrains(geom, schedule.cycle, cap) : cap;
+}
+
 // A train of `designId` (the design last bought, if none) onto the line. { ok, train, design } or
-// { ok: false, code: 'line' | 'full' | 'funds', design }.
+// { ok: false, code: 'line' | 'full' | 'funds', design } ('full': `max` trains already).
 function buyMetroTrain(lineId, designId = metroLastDesignId) {
   const design = getMetroTrainDesign(designId);
   const state = getMetroState();
   const line = state.lines.find((l) => l.id === lineId);
   if (!line) return { ok: false, code: 'line', design };
   const fleet = getMetroLineTrains(line, state);
-  if (fleet.length >= METRO.maxTrainsPerLine) return { ok: false, code: 'full', design };
+  const max = getMetroLineMaxTrains(line, state);
+  if (fleet.length >= max) return { ok: false, code: 'full', design, max };
   if (!spendMetroFunds(design.price)) return { ok: false, code: 'funds', design };
   const train = {
     id: `train-${state.nextTrainId++}`, lineId, design: design.id, phase: metroJoiningPhase(fleet.map((v) => v.phase)),

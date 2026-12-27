@@ -356,6 +356,7 @@ test('metro wiring: the timetable, the riders, the overlay, the 區外 and the l
   assert.match(metro, /isMetroLineCircular\(line, stations\.length\) \? \[\.\.\.stations, stations\[0\]\]/);
   assert.match(metro, /draftLine\?\.circular\) return say\('metro\.line\.offMapCircular'/);
   assert.match(metro, /!l\.offMap && !l\.circular/);
-  assert.match(read('metro-surface-lines.js'), /picks = geom\.circular \? null/);
+  assert.match(read('metro-surface-lines.js'), /picks = surfaceTerminusPicks\(geom\)/);
+  assert.equal(require('../metro-surface-lines').surfaceTerminusPicks({ circular: true }), null);
   assert.match(read('metro-exit-signs.js'), /l\.circular \? 'c' : ''/);
 });

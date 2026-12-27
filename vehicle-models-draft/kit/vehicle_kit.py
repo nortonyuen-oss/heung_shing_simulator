@@ -440,10 +440,16 @@ def letters(string, font, height, place, mat, coll, name, weight=0.0, width=None
     cu = bpy.data.curves.new(name, 'FONT')
     cu.body = string
     cu.font = bpy.data.fonts.load(FONTS.get(font, font), check_existing=True)
-    cu.offset = weight
     tmp = bpy.data.objects.new(name, cu)
     bpy.context.scene.collection.objects.link(tmp)
-    me = bpy.data.meshes.new_from_object(tmp.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    def mesh(w):
+        cu.offset = w
+        tmp.update_tag(); bpy.context.view_layer.update()
+        me = bpy.data.meshes.new_from_object(tmp.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+        return me, max(v.co.y for v in me.vertices) - min(v.co.y for v in me.vertices)
+    me, tall = mesh(weight)
+    if weight and tall > mesh(0)[1] + 2.5 * abs(weight) + 0.02:     # a busy character's thickened stroke shot out: leave it thin
+        me = mesh(0)[0]
     bpy.data.objects.remove(tmp)
     xs, ys = [v.co.x for v in me.vertices], [v.co.y for v in me.vertices]
     k = height / (max(ys) - min(ys))

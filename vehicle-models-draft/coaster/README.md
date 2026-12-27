@@ -8,6 +8,17 @@
 | `greyA` | 舊款（B50），布牌箱，16 座 | 舊款紅 van、綠 van |
 | `greyB` | 舊款冇燈箱、黑泵把 | 留返將來做校巴（香港有校巴用呢款車） |
 
+| 塗裝 | 遊戲圖 | 車牌 | 牌箱 |
+|---|---|---|---|
+| `greenNew` | `greenMinibus`（`minibus_green`） | VC 2683 | 51S 香港仔 |
+| `redNew` | `redMinibus1`（`minibus_red1`） | WB 3128 | 香港仔 華富邨 |
+| `redOld` | `redMinibus2`（`minibus_red2`） | DX 1862 | 觀塘 旺角 |
+| `greenOld` | `greenMinibus2`（`minibus_green2`） | DC 2683 | 403A 沙田市中心 |
+| `schoolNew`、`schoolOld` | 未入遊戲 | HV 2683、LK 3128 | 冇牌箱；黃身紫帶「SCHOOL PRIVATE LIGHT BUS 學校私家小巴」 |
+
+紅 van 擋風玻璃有多塊目的地牌（Norton 要求）。`make_all.sh <python>` 出齊四款小巴嘅模型、圖同遊戲圖；
+遊戲圖入面牌箱放大 1.22 倍等字睇得清，模型本身保持真實比例。
+
 牌箱（Norton 定）：綠 van 有路線號碼加目的地；紅 van 淨係目的地，例如「香港仔 華富邨」。
 
 | 尺寸 mm | 長 × 闊 × 高 | 軸距 | 來源 |

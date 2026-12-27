@@ -314,22 +314,28 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
     sw: { headL: [-3.59, -0.41], headR: [-8.26, -2.25], tailL: [9.26, -6.25], tailR: [2.95, -10.28, 0] },
   },
   minibus_green: {
-    ne: { headL: [-13.03, -10.27, 0], headR: [13.57, -6.75], tailL: [-12.22, -0.36], tailR: [-6.41, 1.95] },
-    nw: { headL: [-13.57, -6.75], headR: [13.03, -10.27, 0], tailL: [6.41, 1.95], tailR: [12.22, -0.36] },
-    se: { headL: [12.97, 0.25], headR: [6.86, 2.98], tailL: [-4.35, -14.19, 0], tailR: [-13.19, -7.05] },
-    sw: { headL: [-6.86, 2.98], headR: [-12.97, 0.25], tailL: [13.19, -7.05], tailR: [4.35, -14.19, 0] },
+    ne: { headL: [7.24, -9.43, 0], headR: [12.39, -6.85], tailL: [-12.7, 0.21], tailR: [-7.38, 2.87] },
+    nw: { headL: [-12.06, -6.85], headR: [-6.91, -9.43, 0], tailL: [7.71, 2.87], tailR: [13.03, 0.21] },
+    se: { headL: [12.06, 0.39], headR: [6.91, 2.97], tailL: [-7.71, -9.83, 0], tailR: [-13.03, -7.17] },
+    sw: { headL: [-7.24, 2.97], headR: [-12.39, 0.39], tailL: [12.7, -7.17], tailR: [7.38, -9.83, 0] },
   },
   minibus_red1: {
-    ne: { headL: [0.39, -18.5, 0], headR: [13.27, -6.63], tailL: [-13.31, -0.55], tailR: [-6.53, 1.94] },
-    nw: { headL: [-13.27, -6.63], headR: [-0.39, -18.5, 0], tailL: [6.53, 1.94], tailR: [13.31, -0.55] },
-    se: { headL: [12.78, 0.55], headR: [6.44, 2.98], tailL: [-4.29, -14.01, 0], tailR: [-13.37, -6.62] },
-    sw: { headL: [-6.44, 2.98], headR: [-12.78, 0.55], tailL: [13.37, -6.62], tailR: [4.29, -14.01, 0] },
+    ne: { headL: [7.24, -9.43, 0], headR: [12.39, -6.85], tailL: [-12.7, 0.21], tailR: [-7.38, 2.87] },
+    nw: { headL: [-12.06, -6.85], headR: [-6.91, -9.43, 0], tailL: [7.71, 2.87], tailR: [13.03, 0.21] },
+    se: { headL: [12.06, 0.39], headR: [6.91, 2.97], tailL: [-7.71, -9.83, 0], tailR: [-13.03, -7.17] },
+    sw: { headL: [-7.24, 2.97], headR: [-12.39, 0.39], tailL: [12.7, -7.17], tailR: [7.38, -9.83, 0] },
   },
   minibus_red2: {
-    ne: { headL: [-6.14, -13.78, 0], headR: [13.81, -6.27], tailL: [-13.43, -0.42], tailR: [-6.95, 2.55] },
-    nw: { headL: [-13.81, -6.27], headR: [6.14, -13.78, 0], tailL: [6.95, 2.55], tailR: [13.43, -0.42] },
-    se: { headL: [12.9, 0.25], headR: [6.79, 3.16], tailL: [-4.29, -14.07, 0], tailR: [-13.43, -7.05] },
-    sw: { headL: [-6.79, 3.16], headR: [-12.9, 0.25], tailL: [13.43, -7.05], tailR: [4.29, -14.07, 0] },
+    ne: { headL: [8.03, -9.72, 0], headR: [12.18, -7.64], tailL: [-12.58, 0.18], tailR: [-7.35, 2.79] },
+    nw: { headL: [-12.18, -7.64], headR: [-8.03, -9.72, 0], tailL: [7.35, 2.79], tailR: [12.58, 0.18] },
+    se: { headL: [12.18, 0.38], headR: [8.03, 2.46], tailL: [-7.35, -9.79, 0], tailR: [-12.58, -7.17] },
+    sw: { headL: [-8.03, 2.46], headR: [-12.18, 0.38], tailL: [12.58, -7.17], tailR: [7.35, -9.79, 0] },
+  },
+  minibus_green2: {
+    ne: { headL: [8.03, -9.72, 0], headR: [12.18, -7.64], tailL: [-12.58, 0.18], tailR: [-7.35, 2.79] },
+    nw: { headL: [-12.18, -7.64], headR: [-8.03, -9.72, 0], tailL: [7.35, 2.79], tailR: [12.58, 0.18] },
+    se: { headL: [12.18, 0.38], headR: [8.03, 2.46], tailL: [-7.35, -9.79, 0], tailR: [-12.58, -7.17] },
+    sw: { headL: [-8.03, 2.46], headR: [-12.18, 0.38], tailL: [12.58, -7.17], tailR: [7.35, -9.79, 0] },
   },
   taxi_red: {
     ne: { headL: [5.35, -7.56, 0], headR: [8.69, -5.89], tailL: [-9.02, -0.85], tailR: [-4.67, 1.33] },
@@ -907,17 +913,22 @@ const TRAFFIC_MODEL_REGISTRY = Object.freeze([
     id: 'car_odyssey2', category: 'car', folder: 'car', baseName: 'odyssey2',
     scale: 0.0756, weight: 10.2, speedFactor: 1.3, headwayFactor: 0.63, lengthTiles: 0.26, originY: 0.86,
   }),
+  // Toyota Coasters from vehicle-models-draft/coaster: green and red1 the current one (19 seats), red2 and green2 the older (16).
   createTrafficModel({
     id: 'minibus_green', category: 'minibus', folder: 'minibus', baseName: 'greenMinibus',
-    scale: 0.1104, weight: 7.7, speedFactor: 1.15, headwayFactor: 0.91, lengthTiles: 0.44, originY: 0.81,
+    scale: 0.1104, weight: 4.2, speedFactor: 1.15, headwayFactor: 0.91, lengthTiles: 0.44, originY: 0.848,
   }),
   createTrafficModel({
     id: 'minibus_red1', category: 'minibus', folder: 'minibus', baseName: 'redMinibus1',
-    scale: 0.1104, weight: 3.5, speedFactor: 1.15, headwayFactor: 0.91, lengthTiles: 0.44, originY: 0.81,
+    scale: 0.1104, weight: 3.5, speedFactor: 1.15, headwayFactor: 0.91, lengthTiles: 0.44, originY: 0.848,
   }),
   createTrafficModel({
     id: 'minibus_red2', category: 'minibus', folder: 'minibus', baseName: 'redMinibus2',
-    scale: 0.1104, weight: 2.8, speedFactor: 1.15, headwayFactor: 0.91, lengthTiles: 0.44, originY: 0.81,
+    scale: 0.1104, weight: 2.8, speedFactor: 1.15, headwayFactor: 0.91, lengthTiles: 0.44, originY: 0.85,
+  }),
+  createTrafficModel({
+    id: 'minibus_green2', category: 'minibus', folder: 'minibus', baseName: 'greenMinibus2',
+    scale: 0.1104, weight: 3.5, speedFactor: 1.15, headwayFactor: 0.91, lengthTiles: 0.44, originY: 0.85,
   }),
   createTrafficModel({
     id: 'taxi_red', category: 'taxi', folder: 'taxi', baseName: 'redTaxi',

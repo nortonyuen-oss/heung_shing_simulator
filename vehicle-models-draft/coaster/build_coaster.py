@@ -24,7 +24,26 @@ BLACK = (0.022, 0.022, 0.024)
 LIVERIES = {'greyC': dict(new=True, box=True, body=GREY, roof=GREY, bumper=GREY),
             'greyA': dict(new=False, box=True, body=GREY, roof=GREY, bumper=GREY),
             'greyB': dict(new=False, box=False, body=GREY, roof=GREY, bumper=BLACK)}
+CREAM, RED, GREEN, WHITE = (0.80, 0.69, 0.40), (0.42, 0.012, 0.022), (0.008, 0.28, 0.095), (0.86, 0.86, 0.84)
+YELLOW, BLUE, INK = (0.85, 0.56, 0.05), (0.02, 0.10, 0.42), (0.02, 0.02, 0.022)
+# cards on the red vans' windscreens: y0, z0, y1, z1, card, ink, words, arrows (the reader's right is +y)
+LIVERIES.update({
+    'redNew': dict(new=True, box=True, body=CREAM, roof=RED, bumper=CREAM, plate='WB 3128', seat=(0.05, 0.07, 0.14), led=True, blind=(0.012, 0.012, 0.014), sign=[('香港仔 華富邨', 0, 2.522, 0.170, 0.88), ('ABERDEEN   WAH FU EST.', 0, 2.373, 0.055, 0.74)],
+                   cards=[(-0.80, 1.405, -0.08, 1.575, WHITE, BLUE, '香港仔', True), (0.00, 1.405, 0.36, 1.600, WHITE, RED, '華富邨', False), (0.40, 1.405, 0.79, 1.530, YELLOW, RED, '薄扶林道', False), (0.40, 1.565, 0.74, 1.690, GREEN, WHITE, '瑪麗醫院', False), (0.02, 1.635, 0.34, 1.750, RED, WHITE, '香港大學', False)], back=('香港仔', WHITE, RED)),
+    'greenNew': dict(new=True, box=True, body=CREAM, roof=GREEN, bumper=GREEN, plate='VC 2683', seat=(0.20, 0.018, 0.025), led=True, blind=(0.012, 0.012, 0.014), sign=[('51S', -0.305, 2.489, 0.215, 0.31), ('香港仔', 0.165, 2.530, 0.165, 0.52), ('ABERDEEN', 0.165, 2.378, 0.060, 0.48)], cards=[], back=('51S 香港仔', YELLOW, INK)),
+    'redOld': dict(new=False, box=True, body=CREAM, roof=RED, bumper=CREAM, plate='DX 1862', seat=(0.10, 0.12, 0.16), led=False, blind=(0.30, 0.008, 0.014), sign=[('觀塘 旺角', 0, 2.455, 0.170, 0.70), ('KWUN TONG  MONG KOK', 0, 2.305, 0.045, 0.62)],
+                   cards=[(-0.78, 1.345, -0.08, 1.515, WHITE, RED, '旺角', True), (0.00, 1.345, 0.34, 1.555, RED, WHITE, '觀塘', False), (0.40, 1.345, 0.82, 1.470, YELLOW, BLUE, '裕民坊', False), (0.44, 1.505, 0.80, 1.630, GREEN, WHITE, '通宵', False), (0.02, 1.590, 0.32, 1.700, WHITE, BLUE, '黃大仙', False)], back=('旺角', WHITE, RED)),
+    'greenOld': dict(new=False, box=True, body=CREAM, roof=GREEN, bumper=GREEN, plate='DC 2683', seat=(0.10, 0.12, 0.16), led=False, blind=(0.006, 0.045, 0.028), sign=[('403A', -0.245, 2.425, 0.095, 0.185), ('沙田市中心', 0.125, 2.450, 0.115, 0.44), ('（新城市廣場）', 0.125, 2.315, 0.060, 0.40)], disc=(-0.245, 2.425, 0.122), cards=[], back=('403A 沙田', YELLOW, INK)),
+})
+SCHOOL, PURPLE = (0.84, 0.42, 0.012), (0.350, 0.055, 0.290)
+# school private light buses: no destination box, one sliding door, a purple band under the windows
+LIVERIES.update({
+    'schoolNew': dict(new=True, box=False, slide=True, body=SCHOOL, roof=SCHOOL, bumper=SCHOOL, band=PURPLE, plate='HV 2683', seat=(0.04, 0.09, 0.24), card='香城小學', seats='十九座位'),
+    'schoolOld': dict(new=False, box=False, slide=True, body=SCHOOL, roof=SCHOOL, bumper=SCHOOL, band=PURPLE, plate='LK 3128', seat=(0.04, 0.09, 0.24), card='香城小學', seats='十六座位'),
+})
 LV = LIVERIES[LIVERY]
+SLIDE = LV.get('slide', False)
+SCREEN_FOOT = 1.352 if LV['new'] else 1.290
 NEW, BOX = LV['new'], LV['box']
 
 # -- sizes --
@@ -68,6 +87,7 @@ front_mid, rear_mid = front_z, rear_z
 front_z = lambda z: front_mid(z) - BOW * 0.64
 rear_z = lambda z: rear_mid(z) + 0.031
 NARROW = NARROW if NEW else box(1.180, WAIST, 2.285, HEAD, 0.03)
+BAND = (1.105, 1.335) if NEW else (1.020, 1.255)
 SIDES = ((1, 'N'), (-1, 'O'))
 FRONT, BACK = (lambda c: c.x > 2.5), (lambda c: c.x < -2.9)
 
@@ -109,8 +129,10 @@ def build():
     if NEW:
         panes[1].append(('lower', LOWER))
     panes[1].append(('narrow', NARROW))
-    for i in (0, 1):
+    for i in (() if SLIDE else (0, 1)):
         panes[1].append((f'door{i}', box(leaf(i)[1], DOOR_GLASS[0], leaf(i)[0], DOOR_GLASS[1], 0.05)))
+    if SLIDE:
+        panes[1].append(('door0', box(DOOR[1] + 0.085, WAIST + 0.03, DOOR[0] - 0.085, HEAD - 0.03, 0.05)))
     for sg in (1, -1):
         for cx in (FRONT_AXLE, REAR_AXLE):
             cut(arch(cx) + [(cx - ARCH_R, 0.2), (cx + ARCH_R, 0.2)], 'side', sg)
@@ -121,13 +143,13 @@ def build():
         cut(p, 'end', -1)
     inner = bm.copy()
     # the roof's colour comes a little lower over the windscreen than along the sides
-    for z in sorted({ROOF_LINE, ROOF_NOSE}):
+    for z in sorted({ROOF_LINE, ROOF_NOSE} | (set(BAND) if 'band' in LV else set())):
         bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-5, plane_co=(0, 0, z), plane_no=(0, 0, 1))
     bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-5, plane_co=(2.80, 0, 0), plane_no=(1, 0, 0))
     for f in bm.faces:
         c = f.calc_center_median()
-        f.material_index = 1 if c.z > (ROOF_NOSE if c.x > 2.80 else ROOF_LINE) else 0
-    K.finish(bm, 'Body', [M['paint'], M['roof']], C, body)
+        f.material_index = 1 if c.z > (ROOF_NOSE if c.x > 2.80 else ROOF_LINE) else 2 if 'band' in LV and BAND[0] < c.z < BAND[1] else 0
+    K.finish(bm, 'Body', [M['paint'], M['roof'], M['band']], C, body)
     for v, n in {v: body.normal(v.co) for v in inner.verts}.items():
         v.co -= n * 0.030
     K.finish(inner, 'Lining', M['lining'], C, body, flip=True)
@@ -187,6 +209,9 @@ def build():
     tail(M, C, body, seam)
     roof(M, C, body)
     mirrors(M, C, body)
+    if 'plate' in LV:
+        (school if SLIDE else livery)(M, C, body)
+        plates(M, C)
     wheels(M, C)
     # -- under and inside --
     for i, (a, b) in enumerate(((3.05, FRONT_AXLE + ARCH_R), (FRONT_AXLE - ARCH_R, REAR_AXLE + ARCH_R), (REAR_AXLE - ARCH_R, -3.24))):
@@ -197,7 +222,7 @@ def build():
 
 
 def glazing(M, C, body, panes):
-    band = M['black_glass'] if NEW else M['alloy']
+    band = M['black_glass'] if NEW or SLIDE else M['alloy']
     for sg, sn in SIDES:
         x0, x1 = PANES[sg][0][0], PANES[sg][-1][1]
         numbered = [p for n, p in panes[sg] if n.isdigit()]
@@ -216,9 +241,9 @@ def glazing(M, C, body, panes):
             if not nm.startswith('door'):
                 ribbon(body, p, 'side', sg, 0.012, M['rubber'], C, f'Glass rubber {nm} {sn}', lift=0.002, closed=True)
         for i, x in enumerate(SLIDERS[sg]):
-            ribbon(body, [(x, WAIST + 0.03), (x, HEAD - 0.03)], 'side', sg, 0.018 if NEW else 0.030, M['rubber' if NEW else 'alloy'], C, f'Slider {i} {sn}', lift=0.001)
+            ribbon(body, [(x, WAIST + 0.03), (x, HEAD - 0.03)], 'side', sg, 0.018 if NEW else 0.030, M['rubber' if NEW or SLIDE else 'alloy'], C, f'Slider {i} {sn}', lift=0.001)
         for i, x in enumerate([2.20] if NEW and sg == 1 else [] if NEW else [1.73] if sg == 1 else [2.52]):
-            ribbon(body, [(x, (WAIST if NEW or sg == 1 else 1.25) + 0.02), (x, HEAD - 0.03)], 'side', sg, 0.018 if NEW else 0.028, M['rubber' if NEW else 'alloy'], C, f'Cab bar {i} {sn}', lift=0.001)
+            ribbon(body, [(x, (WAIST if NEW or sg == 1 else 1.25) + 0.02), (x, HEAD - 0.03)], 'side', sg, 0.018 if NEW else 0.028, M['rubber' if NEW or SLIDE else 'alloy'], C, f'Cab bar {i} {sn}', lift=0.001)
         if NEW and sg == -1:
             ribbon(body, [(2.12, 1.975), (2.83, 1.975)], 'side', -1, 0.040, M['rubber'], C, 'Driver window rail', lift=0.001)
     patch(body, SCREEN, 'end', 1, M['glass'], C, 'Windscreen', lift=-0.007)
@@ -231,6 +256,14 @@ def glazing(M, C, body, panes):
 def door(M, C, body, seam):
     """two folding leaves with a cream header over them"""
     x0, x1 = DOOR
+    if SLIDE:                                       # one sliding leaf, its window in the black band
+        patch(body, box(x1 + 0.006, WAIST, x0 - 0.006, HEAD), 'side', 1, M['black_glass'], C, 'Door band', lift=0.0015, holes=[box(x1 + 0.085, WAIST + 0.03, x0 - 0.085, HEAD - 0.03, 0.05)])
+        ribbon(body, [(x0, DOOR_FOOT), (x0, HEAD + 0.02), (x1, HEAD + 0.02), (x1, DOOR_FOOT)], 'side', 1, 0.012, M['seam'], C, 'Door frame', lift=0.002)
+        ribbon(body, [(x1 - 0.05, WAIST - 0.02), (-2.95, WAIST - 0.02)], 'side', 1, 0.012, M['black'], C, 'Door rail', lift=0.004)
+        z = sum(BAND) / 2
+        patch(body, box(x0 - 0.20, z - 0.055, x0 - 0.07, z + 0.055, 0.02), 'side', 1, M['black'], C, 'Door handle cup', lift=0.002)
+        patch(body, box(x1 + 0.01, DOOR_FOOT - 0.012, x0 - 0.01, DOOR_FOOT + 0.028), 'side', 1, M['bright'], C, 'Door step edge', lift=0.008)
+        return
     ribbon(body, [(x0, DOOR_FOOT), (x0, DOOR_TOP), (x1, DOOR_TOP), (x1, DOOR_FOOT)], 'side', 1, 0.020, M['rubber'], C, 'Door frame', lift=0.002)
     ribbon(body, [((x0 + x1) / 2, DOOR_FOOT), ((x0 + x1) / 2, DOOR_TOP)], 'side', 1, 0.030, M['rubber'], C, 'Door meeting edge', lift=0.004)
     seam([(x0, DOOR_TOP), (x0, ROOF_LINE - 0.02)], 'side', 1, 'Door header front'); seam([(x1, DOOR_TOP), (x1, ROOF_LINE - 0.02)], 'side', 1, 'Door header back')
@@ -392,7 +425,11 @@ def roof(M, C, body):
     if NEW:
         for i, x in enumerate((1.62, -0.92)):
             r([(x, -0.86), (x, 0.86)], f'Roof joint {i}')
-        for sg in (1, -1):                          # the air slits either side of the box
+        if not BOX:                                 # a gloss black brow with one long slit
+            patch(body, rounded([(-0.930, 2.222), (0.930, 2.222), (0.800, 2.500), (-0.800, 2.500)], [0.01, 0.01, 0.06, 0.06]), 'end', 1, M['black_glass'], C, 'Brow', lift=0.003, where=FRONT)
+            patch(body, box(-0.56, 2.395, 0.56, 2.425, 0.012), 'end', 1, M['dark'], C, 'Brow slit', lift=0.006, where=FRONT)
+            ribbon(body, [(-0.58, 2.436), (0.58, 2.436)], 'end', 1, 0.016, M['black'], C, 'Brow lip', lift=0.014)
+        for sg in (1, -1) if BOX else ():           # the air slits either side of the box
             patch(body, rounded([(sg * 0.665, 2.318), (sg * 0.865, 2.318), (sg * 0.850, 2.350), (sg * 0.680, 2.362)][::sg], 0.010), 'end', 1, M['dark'], C, f'Brow slit {sg}', lift=0.002, where=FRONT)
             ribbon(body, smooth_line([(sg * 0.640, 2.335), (sg * 0.690, 2.376), (sg * 0.850, 2.366), (sg * 0.890, 2.330)], 0.02), 'end', 1, 0.018, M['roof'], C, f'Brow lip {sg}', lift=0.014)
         if BOX:
@@ -440,6 +477,94 @@ def mirrors(M, C, body):
         K.tube(pts, 0.008, M['black'], C, f'Wiper blade {i}', 6)
         b = body.hit(y0 + 0.05, foot - 0.075, 'end', 1)
         K.tube([b, b + body.normal(b) * 0.03, pts[4] + Vector((0.012, 0, 0.004))], 0.010, M['black'], C, f'Wiper arm {i}', 6)
+
+
+def livery(M, C, body):
+    L = K.letters
+    ink = {}
+    def col(c, rough=0.45):
+        return ink.setdefault(c, K.material(f'Sign {len(ink)}', c, rough))
+    # -- the roof's sides, as the law has them: what it is and how many seats --
+    seats, z, h = (('PUBLIC LIGHT BUS 19 SEATS', '公 共 小 型 巴 士 十 九 座 位'), 2.375, 0.092) if NEW else (('PUBLIC LIGHT BUS 16 SEATS', '公 共 小 型 巴 士 十 六 座 位'), 2.245, 0.092)
+    for sg, sn in SIDES:
+        for text, font, x, w in ((seats[0], 'plate', 0.62, 1.85), (seats[1], 'zh', -1.16, 1.52)):
+            x = x if sg == 1 else -x - 0.12
+            L(text, font, h if font == 'plate' else h * 1.35, K.on_sheet(body, x, z, 'side', sg, 0.004), M['white'], C, f'Roof words {font} {sn}', weight=0.0 if font == 'plate' else 0.010, width=w)
+    # -- the destination: a green van's number and place, a red van's places alone --
+    xf, a0, a1, lean = (3.120, 2.262, 2.712, 0.012) if NEW else (2.975, 2.190, 2.655, 0.050)
+    face = lambda y0, z0, d: (lambda u, v: Vector((xf - lean * (z0 + v - a0) / (a1 - a0) + d, y0 + u, z0 + v)))
+    if 'disc' in LV:
+        y, zc, r = LV['disc']
+        bm = bmesh.new(); at = face(y, zc, 0.0085)
+        bm.faces.new([bm.verts.new(at(r * math.cos(a), r * math.sin(a))) for a in (2 * math.pi * k / 40 for k in range(40))])
+        K.finish(bm, 'Destination disc', M['orange'], C)
+    for i, (text, y, zc, h, w) in enumerate(LV['sign']):
+        m = M['led'] if LV['led'] else M['ink'] if 'disc' in LV and i == 0 else M['white']
+        latin = text.isascii()
+        L(text, 'plate' if latin else 'zh', h, face(y, zc, 0.0100), m, C, f'Destination words {i}', weight=0.0 if latin else 0.016, width=w)
+    # -- the cards behind a red van's windscreen --
+    def card(i, y0, z0, y1, z1, back, front, text, arrows, sg=1):
+        patch(body, box(min(y0, y1), z0, max(y0, y1), z1, 0.008), 'end', sg, col(back), C, f'Card {i}', lift=-0.003)
+        w, h, my, mz = abs(y1 - y0), z1 - z0, (y0 + y1) / 2, (z0 + z1) / 2
+        L(text, 'zh', h * 0.70, K.on_sheet(body, my, mz, 'end', sg, 0.0015), col(front), C, f'Card words {i}', weight=0.022 if len(text) < 4 else 0.006,      # heavier strokes break up the busy characters
+          width=(w * 0.56 if arrows else w * 0.86))
+        if arrows:
+            for s in (1, -1):
+                tip, foot = my + s * w * 0.46, my + s * w * 0.36
+                patch(body, [(foot, mz - h * 0.26), (tip, mz), (foot, mz + h * 0.26)][::s], 'end', sg, col(GREEN), C, f'Card arrow {i} {s}', lift=0.0005)
+    for i, c in enumerate(LV['cards']):
+        card(i, *c)
+    text, front, back = LV['back'][0], LV['back'][2], LV['back'][1]
+    low = 1.450 if NEW else 1.375
+    card('back', -0.70, low, -0.26, low + 0.170, back, front, text, False, -1)
+    # -- papers at the edge of the windscreen, and a round sticker --
+    top = 2.03 if NEW else 1.93
+    for i, (y0, y1, a, b) in enumerate(((0.70, 0.80, 0.0, -0.14), (0.71, 0.81, -0.16, -0.30))):
+        patch(body, box(y0, top + b, y1, top + a), 'end', 1, col(WHITE), C, f'Paper {i}', lift=-0.003)
+    patch(body, [(0.745 + 0.058 * math.cos(a), top + 0.075 + 0.058 * math.sin(a)) for a in (2 * math.pi * k / 28 for k in range(28))], 'end', 1, col(GREEN), C, 'Round sticker', lift=-0.003)
+    # -- small notices --
+    a, b = leaf(0)
+    for i, ch in enumerate('自動門'):
+        L(ch, 'zh', 0.075, K.on_sheet(body, (a + b) / 2, DOOR_GLASS[0] + 0.42 - i * 0.12, 'side', 1, -0.005), M['white'], C, f'Door words {i}', weight=0.01)
+    up = 0.045 if NEW else 0.0
+    L('緊急出口', 'zh', 0.052, K.on_sheet(body, 0.335, 1.185 + up, 'end', -1), M['red_ink'], C, 'Exit words', weight=0.016)
+    L('EMERGENCY EXIT', 'plate', 0.030, K.on_sheet(body, 0.335, 1.125 + up, 'end', -1), M['red_ink'], C, 'Exit words 2')
+    patch(body, [(0.765 + 0.062 * math.cos(a), 1.170 + up + 0.062 * math.sin(a)) for a in (2 * math.pi * k / 28 for k in range(28))], 'end', -1, M['roof'], C, 'Licence disc', lift=0.0015)
+
+
+def school(M, C, body):
+    L, z = K.letters, sum(BAND) / 2
+    for sg, sn in SIDES:
+        for text, font, x, w, h in (('SCHOOL PRIVATE LIGHT BUS', 'plate', -0.62 if sg == 1 else -2.28, 1.22, 0.115), ('學校私家小巴', 'zh', -2.05 if sg == 1 else -0.55, 1.10, 0.150)):
+            if NEW and sg == 1:
+                x += 0.18
+            L(text, font, h, K.on_sheet(body, x, z, 'side', sg, 0.004), M['white'], C, f'School words {font} {sn}', weight=0.0 if font == 'plate' else 0.012, width=w)
+        L(LV['seats'], 'zh', 0.065, K.on_sheet(body, -3.00, 0.690 if NEW else 0.800, 'side', sg), M['ink'], C, f'Seats {sn}', weight=0.010)
+        blue = M['curtain']                         # curtains drawn back beside the pillars
+        for i, (a, b) in enumerate(PANES[sg]):
+            for j, (u, v) in enumerate(((a - 0.05, a - 0.20), (b + 0.05, b + 0.20))):
+                patch(body, box(min(u, v), WAIST + 0.032, max(u, v), HEAD - 0.032), 'side', sg, blue, C, f'Curtain {i} {j} {sn}', lift=-0.006)
+                for k in (1, 2):
+                    x = u + (v - u) * k / 3
+                    ribbon(body, [(x, WAIST + 0.035), (x, HEAD - 0.035)], 'side', sg, 0.012, M['curtain_fold'], C, f'Curtain fold {i} {j} {k} {sn}', lift=-0.004)
+    low = SCREEN_FOOT + 0.055
+    patch(body, box(-0.20, low, 0.62, low + 0.200, 0.01), 'end', 1, M['white'], C, 'School card', lift=-0.003)
+    L(LV['card'], 'zh', 0.135, K.on_sheet(body, 0.21, low + 0.100, 'end', 1, 0.0015), M['red_ink'], C, 'School card words', weight=0.006, width=0.70)
+    L('學校私家小巴', 'zh', 0.095, K.on_sheet(body, -0.36, z, 'end', -1, 0.004), M['white'], C, 'School words rear', weight=0.010, width=0.50)
+    L('緊急出口', 'zh', 0.050, K.on_sheet(body, 0.335, 0.985, 'end', -1), M['red_ink'], C, 'Exit words', weight=0.014)
+
+
+def plates(M, C):
+    L = K.letters
+    for nm, d, h, w in (('Front plate', 1, 0.080, 0.42), ('Rear plate', -1, 0.0, 0.0)):
+        vs = [v.co for v in bpy.data.objects[nm].data.vertices]
+        c = sum(vs, Vector()) / len(vs)
+        x = (max if d == 1 else min)(v.x for v in vs) + d * 0.0012
+        if d == 1:
+            L(LV['plate'], 'plate', h, K.on_plane((x, c.y, c.z), (0, 1, 0), (0, 0, 1)), M['ink'], C, 'Front plate no', width=w)
+        else:                                       # the rear one in two rows
+            for i, t in enumerate(LV['plate'].split()):
+                L(t, 'plate', 0.055, K.on_plane((x, c.y, c.z + (0.034 if i == 0 else -0.034)), (0, -1, 0), (0, 0, 1)), M['ink'], C, f'Rear plate no {i}', width=0.115 if i == 0 else 0.235)
 
 
 def wheels(M, C):
@@ -505,6 +630,9 @@ def materials():
         dark=m('Dark', (0.008, 0.008, 0.009), 0.8), bright=m('Bright metal', (0.78, 0.79, 0.80), 0.2, metal=1.0), steel=m('Wheel silver', (0.60, 0.61, 0.63), 0.38, metal=0.6),
         bumper=m('Paint bumper', LV['bumper'], 0.40, coat=0.15), alloy=m('Window frame', (0.50, 0.51, 0.52), 0.40, metal=0.5), black_glass=m('Black glass band', (0.010, 0.011, 0.012), 0.12, coat=0.6),
         clear=m('Lamp glass', (0.92, 0.94, 0.95), 0.04, alpha=0.22, coat=1.0), reflector=m('Lamp bowl', (0.30, 0.32, 0.34), 0.25, metal=0.6), amber_pale=m('Clear over amber lens', (0.55, 0.26, 0.16), 0.12, coat=1.0),
+        band=m('Paint band', LV.get('band', body), 0.36, coat=0.22), curtain=m('Curtain', (0.02, 0.14, 0.42), 0.8), curtain_fold=m('Curtain fold', (0.012, 0.08, 0.26), 0.8),
+        white=m('White lettering', (0.86, 0.86, 0.84), 0.45), ink=m('Black ink', (0.012, 0.012, 0.013), 0.5), red_ink=m('Red ink', (0.50, 0.012, 0.018), 0.5), orange=m('Orange disc', (0.80, 0.32, 0.02), 0.5),
+        led=m('Amber LEDs', (0.95, 0.30, 0.02), 0.5, emit=1.6),
         seam=m('Panel gap', (0.012, 0.012, 0.013), 0.8), recess=m('Plate recess', tuple(c * 0.7 for c in body), 0.4),
         lens=m('Lamp lens', (0.86, 0.88, 0.88), 0.06, coat=1.0), amber=m('Amber lens', (0.80, 0.22, 0.015), 0.12, coat=1.0), tail=m('Red lens', (0.42, 0.008, 0.010), 0.12, coat=1.0),
         fog=m('Bumper lamp', (0.70, 0.72, 0.72), 0.12, coat=1.0), tyre=m('Tyre', (0.016, 0.016, 0.017), 0.85), mirror_glass=m('Mirror glass', (0.8, 0.83, 0.86), 0.03, metal=1.0),

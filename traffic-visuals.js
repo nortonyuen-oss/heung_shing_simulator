@@ -410,10 +410,10 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
     sw: { headL: [-4.84, 0.31], headR: [-9.04, -1.79], tailL: [9.25, -6.5], tailR: [4.36, -8.95, 0] },
   },
   icecream_van: {
-    ne: { headL: [1.88, -7.98], headR: [9.99, -5.18], tailL: [-9.71, 0.2], tailR: [-4.26, 2.04] },
-    nw: { headL: [-9.99, -5.18], headR: [-1.88, -7.98], tailL: [4.26, 2.04], tailR: [9.71, 0.2] },
-    se: { headL: [9.87, -0.59], headR: [4.97, -0.09], tailL: [-3.59, -8.84], tailR: [-10.98, -6.09] },
-    sw: { headL: [-4.97, -0.09], headR: [-9.87, -0.59], tailL: [10.98, -6.09], tailR: [3.59, -8.84] },
+    ne: { headL: [4.81, -8.02, 0], headR: [8.72, -6.07], tailL: [-8.84, -0.18], tailR: [-4.35, 2.07] },
+    nw: { headL: [-8.8, -6.07], headR: [-4.9, -8.02, 0], tailL: [4.26, 2.07], tailR: [8.76, -0.18] },
+    se: { headL: [8.72, -1.51], headR: [4.81, 0.45], tailL: [-4.35, -7.02, 0], tailR: [-8.84, -4.77] },
+    sw: { headL: [-4.9, 0.45], headR: [-8.8, -1.51], tailL: [8.76, -4.77], tailR: [4.26, -7.02, 0] },
   },
 };
 
@@ -997,9 +997,10 @@ const TRAFFIC_MODEL_REGISTRY = Object.freeze([
     id: 'van_namkee', category: 'van', folder: 'van', baseName: 'namkeeVan',
     scale: 0.0825, weight: 1.2, speedFactor: 1.05, headwayFactor: 0.71, lengthTiles: 0.31, originY: 0.85,
   }),
+  // Ford Transit with its coachbuilt body, from vehicle-models-draft/icecream
   createTrafficModel({
     id: 'icecream_van', category: 'icecream', folder: 'icecream', baseName: 'iceCream',
-    scale: 0.084, weight: 0, speedFactor: 0.85, headwayFactor: 0.69, lengthTiles: 0.3, originY: 0.82,
+    scale: 0.0825, weight: 0, speedFactor: 0.85, headwayFactor: 0.69, lengthTiles: 0.3, originY: 0.852,
   }),
 ]);
 

@@ -1,5 +1,5 @@
 """The soft-ice-cream van of Hong Kong's streets: a Ford Transit (2006 on) with a coachbuilt body, true to scale.
-python build_icecream.py [--livery grey] [--samples N] [--only name,name] [--no-render] [--no-save]
+python build_icecream.py [--livery grey|softee] [--samples N] [--only name,name] [--no-render] [--no-save]
 Published: the Transit's short wheelbase 2,933 mm and width 1,974 mm, tyres 195/70 R15 (README.md has the sources). No drawing of the body
 is published: it was solved from four photographs at once, their cameras and the van's corners together, against that wheelbase.
 """
@@ -15,7 +15,12 @@ FA = L / 2 - FRONT; RA = FA - WB
 R, TW, RIM, OUT = 0.327, 0.195, 0.196, 0.925
 ARCH = 0.400
 A = lambda pts: [(x + FA, z) for x, z in pts]                   # drawn from the front axle, as measured
-LIVERIES = {'grey': dict(paint=dict(color=(0.42, 0.43, 0.44), rough=0.34, coat=0.22), number=None)}
+RED, NAVY, WHITE = (0.50, 0.018, 0.008), (0.005, 0.010, 0.040), (0.80, 0.80, 0.79)
+LIVERIES = {'grey': dict(paint=dict(color=(0.42, 0.43, 0.44), rough=0.34, coat=0.22), number=None),
+            'softee': dict(paint=dict(color=WHITE, rough=0.30, coat=0.6), cap=dict(name='Paint cap', color=NAVY, rough=0.28, coat=0.7), low=dict(name='Paint red', color=RED, rough=0.30, coat=0.6), number='MY 503', art=True)}
+# where the red gives way to the white along the side: bonnet and wing, the door's front edge, between the wheels, over the rear arch, the tail
+RED_LINE = [(1.10, 1.50), (0.130, 1.245), (0.100, 1.215), (-0.050, 1.060), (-0.058, 0.880), (-0.100, 0.835), (-0.180, 0.785), (-0.330, 0.722), (-0.480, 0.700), (-0.60, 0.695)] + \
+           [(-WB + 0.490 * math.cos(math.radians(a)), R + 0.490 * math.sin(math.radians(a))) for a in range(49, 151, 6)] + [(-3.400, 0.572), (-3.900, 0.572)]
 
 JOIN, CAP_Z, SILL = -1.170, 2.040, 0.360                        # where the coachbuilt body meets the cab; the roof cap's foot
 nose_z = curve([(0.26, 0.830), (0.31, 0.885), (0.42, 0.912), (0.58, 0.915), (0.70, 0.896), (0.80, 0.858), (0.88, 0.800), (0.94, 0.728), (1.00, 0.620), (1.06, 0.500), (1.12, 0.370), (1.18, 0.235), (1.225, 0.130), (1.26, 0.075),
@@ -95,10 +100,96 @@ def ford(s, y, z, sign_, w, M, C, name, lift):
     patch(s, ring(y, z, w * 0.44, w * 0.155, 28), 'end', sign_, M['badge'], C, name + ' field', lift=lift + 0.001)
 
 
+class Sign:
+    """a flat drawing on one face of the body: t to the reader's right of its middle, z up; every piece a little further out."""
+    def __init__(self, s, M, C, view, sg, middle, name, lift=0.0012):
+        self.s, self.M, self.C, self.view, self.sg, self.mid, self.name, self.lift, self.n = s, M, C, view, sg, middle, name, lift, 0
+        self.way = {'side': -1, 'end': 1}[view] * sg
+
+    def at(self, t): return self.mid + self.way * t
+
+    def next(self): self.n += 1; return f'{self.name} {self.n}', self.lift + 0.0004 * self.n
+
+    def line(self, pts, w, mat, closed=False):
+        nm, lift = self.next(); ribbon(self.s, [(self.at(t), z) for t, z in pts], self.view, self.sg, w, self.M[mat], self.C, nm, lift=lift, closed=closed, step=0.012)
+
+    def text(self, words, t, z, h, w, mat, font='kai', weight=0.0):
+        nm, lift = self.next(); K.letters(words, font, h, K.on_sheet(self.s, self.at(t), z, self.view, self.sg, lift=lift), self.M[mat], self.C, nm, width=w, weight=weight)
+
+    def spaced(self, words, t0, t1, z, h, mat, weight=0.012):
+        """a line of characters set wide apart, each its own width."""
+        for k, c in enumerate(words): self.text(c, t0 + (t1 - t0) * k / (len(words) - 1), z, h * (0.80 if c == '日' else 1), h * (0.62 if c == '日' else 0.95), mat, weight=weight)
+
+    def drops(self, shapes, mat, lift):
+        """many small shapes as one mesh."""
+        bm = bmesh.new()
+        for (ct, cz), pts in shapes:
+            place = K.on_sheet(self.s, self.at(ct), cz, self.view, self.sg, lift=lift)
+            ring_ = [bm.verts.new(place(t, z)) for t, z in pts]; hub = bm.verts.new(place(0, 0))
+            for a, b in zip(ring_, ring_[1:] + ring_[:1]): bm.faces.new((hub, a, b))
+        nm, _ = self.next(); K.finish(bm, nm, self.M[mat], self.C, self.s)
+
+
+def drop(size, turn):
+    """a fat comma: a round head, the tail drawn out to one side."""
+    out = []
+    for k in range(20):
+        a = 2 * math.pi * k / 20; q = max(0.0, math.cos(a)) ** 3
+        x, y = 0.30 * math.cos(a) - 0.12 + 0.44 * q, 0.31 * math.sin(a) * (1 - 0.55 * q) + 0.16 * q
+        out.append((size * (x * math.cos(turn) - y * math.sin(turn)), size * (x * math.sin(turn) + y * math.cos(turn))))
+    return out
+
+
+def scatter(g, t0, t1, z0, z1, rows, free, lift):
+    """the van's red and navy drops, thrown in rows that lean this way and that."""
+    dz = (z1 - z0) / rows; dt = dz * 0.90; got = {'red': [], 'navy': []}
+    for j in range(rows):
+        n = int((t1 - t0) / dt)
+        for k in range(n):
+            t, z = t0 + (k + 0.5 + (0.25 if j % 2 else -0.25)) * (t1 - t0) / n, z0 + (j + 0.5) * dz
+            turn = math.radians((k * 137 + j * 83) % 360)
+            z += 0.10 * dz * math.sin(k * 1.7 + j)
+            if t0 + dt * 0.3 < t < t1 - dt * 0.3 and free(t, z): got['red' if (k + j * 2 + (k * 7 + j) // 5) % 2 else 'navy'].append(((t, z), drop(dz * 1.10, turn)))
+    for mat, shapes in got.items(): g.drops(shapes, mat, lift)
+
+
+def badge(g, t, z, w, h, ground=None):
+    """the firm's six-sided ring, its name in it twice."""
+    six = rounded([(t - w / 2, z), (t - w * 0.33, z + h / 2), (t + w * 0.33, z + h / 2), (t + w / 2, z), (t + w * 0.33, z - h / 2), (t - w * 0.33, z - h / 2)], h * 0.16)
+    if ground:
+        nm, lift = g.next(); patch(g.s, [(g.at(a), b) for a, b in rounded([(t + (a - t) * 1.12, z + (b - z) * 1.22) for a, b in six], 0.01)], g.view, g.sg, g.M[ground], g.C, nm, lift=lift)
+    g.line(six, h * 0.13, 'red', closed=True)
+    g.text('Mobile Softee', t, z + h * 0.175, h * 0.20, w * 0.54, 'red', 'script', 0.006); g.text('富豪雪糕', t, z - h * 0.135, h * 0.27, w * 0.62, 'navy', weight=0.014)
+
+
+def art(s0, s1, M, C):
+    red_top = curve(sorted(A(RED_LINE[8:])))
+    for sg, sn in SIDES:
+        t_of = lambda x: -sg * x                                  # from a distance behind the front axle to the reader's right
+        g = Sign(s0, M, C, 'side', sg, FA, f'Side art {sn}')
+        badge(g, t_of(-0.640), 0.905, 0.320, 0.165)
+        a, b = sorted((t_of(-1.310), t_of(-3.130))); g.spaced('富豪雪糕每日新鮮為你製造', a, b, 1.078, 0.074, 'red')
+        a, b = sorted((t_of(-1.190), t_of(-3.775))); scatter(g, a, b, 0.712, 1.022, 4, lambda t, z: z > red_top(-sg * t + FA) + 0.046, 0.0085)
+        g = Sign(s1, M, C, 'side', sg, FA, f'Side sign words {sn}', 0.0225); g.text('Mobile Softee', t_of(-2.052), 2.198, 0.150, 0.900, 'red', 'script', 0.010)
+        # the menu
+        g = Sign(s0, M, C, 'side', sg, FA, f'Menu {sn}', -0.0030); m = t_of(-1.428)
+        badge(g, m, 1.880, 0.270, 0.140)
+        for k, words in enumerate(('軟雪糕', '果仁甜筒', '珍寶橙冰', '蓮花杯')):
+            z = 1.700 - 0.115 * k; g.text(words, m - 0.045, z, 0.044, 0.050 * len(words), 'red', weight=0.010); g.line([(m - 0.140, z - 0.045), (m + 0.140, z - 0.045)], 0.005, 'navy')
+            for j in range(2): g.line([(m + 0.095 + 0.026 * j, z - 0.018), (m + 0.095 + 0.026 * j, z + 0.018)], 0.012, 'navy')
+    g = Sign(s1, M, C, 'end', 1, 0.0, 'Front sign words', 0.0225); g.spaced('富豪雪糕', -0.450, 0.450, 2.106, 0.150, 'red', 0.014)
+    g = Sign(s1, M, C, 'end', -1, 0.0, 'Rear sign words', 0.0225); g.spaced('富豪雪糕', -0.400, 0.400, 2.190, 0.125, 'red', 0.014)
+    badge(Sign(s0, M, C, 'end', 1, 0.0, 'Bonnet badge', 0.002), 0.0, 1.075, 0.340, 0.115, 'sign')
+    g = Sign(s0, M, C, 'end', -1, 0.0, 'Tail art', 0.002)
+    g.spaced('富豪雪糕', -0.560, 0.560, 1.322, 0.150, 'red', 0.014)
+    badge(g, 0.0, 0.945, 0.400, 0.215); g.spaced('小心兒童橫過', -0.330, 0.330, 0.668, 0.088, 'red')
+    for a, b in ((-0.880, -0.385), (0.385, 0.880)): scatter(g, a, b, 0.735, 1.170, 5, lambda t, z: True, 0.0030)
+
+
 def build(livery, C):
     LV = LIVERIES[livery]
-    grey = livery == 'grey'
-    M = P.materials(LV['paint'], cap=dict(name='Paint cap', **(LV['paint'] if grey else {})) if grey else LV['cap'], frame=dict(name='Aluminium', color=(0.60, 0.61, 0.62), rough=0.35, metal=0.75),
+    M = P.materials(LV['paint'], cap=LV.get('cap', dict(LV['paint'], name='Paint cap')), low=LV.get('low', dict(LV['paint'], name='Paint low')),
+                    red=dict(name='Sign red', color=(0.46, 0.012, 0.010), rough=0.45), navy=dict(name='Sign navy', color=(0.010, 0.022, 0.110), rough=0.45), frame=dict(name='Aluminium', color=(0.60, 0.61, 0.62), rough=0.35, metal=0.75),
                     sign=dict(name='Sign face', color=(0.80, 0.80, 0.78), rough=0.35, coat=0.4), badge=dict(name='Ford blue', color=(0.004, 0.020, 0.110), rough=0.2, coat=0.8), sill=dict(name='Sill grey', color=(0.33, 0.33, 0.34), rough=0.5),
                     inside=dict(name='Inside white', color=(0.62, 0.62, 0.60), rough=0.6), menu=dict(name='Menu board', color=(0.80, 0.80, 0.78), rough=0.5), tube=dict(name='Tube light', color=(1.0, 0.95, 0.85), rough=0.5, emit=1.4))
     zs = [0.26, 0.275, 0.295, 0.32, 0.36, 0.40, 0.44, 0.50, 0.56, 0.62, 0.68, 0.74, 0.79, 0.83, 0.865, 0.895, 0.92, 0.945, 0.97, 0.995, 1.02, 1.045, 1.07, 1.095, 1.12, 1.145, 1.17, 1.19, 1.205, 1.218, 1.2249, 1.232, 1.245, 1.26, 1.29, 1.33, 1.38, 1.422, 1.4299, 1.438, 1.47, 1.52,
@@ -123,6 +214,7 @@ def build(livery, C):
     cut(bm, SCREEN, 'end', 1, lambda c: c.x < 1.62)
     cut(bm, REAR_WIN, 'end', -1)
     P.lining(bm, s0, M['inside'], C, depth=0.030)
+    if 'low' in LV: P.under_line(bm, s0, A(RED_LINE), M['low'], C, 'Body red')
     K.finish(bm, 'Body', M['paint'], C, s0)
     s1 = cap(M, C)
 
@@ -150,7 +242,7 @@ def build(livery, C):
         patch(s0, rounded(A(box(0.300, 0.870, 0.370, 0.905)), 0.016), 'side', sg, M['amber'], C, f'Side repeater {sn}', lift=0.006, edge=0.006)
         P.mirror(s0.hit(-0.070 + FA, 1.085, 'side', sg), sg, sn, (0.140, 0.215, 0.330), M, C, shell='black', out=0.150, up=0.085, back=-0.02)
         for i, cx in enumerate((FA, RA)):
-            ribbon(s0, arch(cx, ARCH + 0.008, R), 'side', sg, 0.026, M['paint'], C, f'Arch lip {i} {sn}', lift=0.012)
+            ribbon(s0, arch(cx, ARCH + 0.008, R), 'side', sg, 0.026, M['low'], C, f'Arch lip {i} {sn}', lift=0.012)
             press(arch(cx, ARCH + 0.090, R)[3:-3], 'side', sg, f'Arch pressing {i} {sn}', w=0.007)
 
         # ── the coachbuilt side: serving window, waist, vent, sill ──
@@ -162,8 +254,8 @@ def build(livery, C):
         vent = A(box(-3.610, 0.755, -3.265, 1.000))
         patch(s0, vent, 'side', sg, M['dark'], C, f'Vent {sn}', lift=0.002); ribbon(s0, vent, 'side', sg, 0.016, M['paint'], C, f'Vent frame {sn}', lift=0.006, closed=True)
         for k in range(9): ribbon(s0, A([(-3.600, 0.775 + k * 0.0255), (-3.275, 0.775 + k * 0.0255)]), 'side', sg, 0.013, M['paint'], C, f'Vent slat {k} {sn}', lift=0.006)
-        ribbon(s0, A([(-1.205, 0.378), (-2.933 + ARCH + 0.035, 0.378)]), 'side', sg, 0.022, M['paint'], C, f'Sill lip {sn}', lift=0.004)
-        patch(s0, A(box(-3.772, 0.335, -2.933 - ARCH - 0.030, 0.438)), 'side', sg, M['sill'], C, f'Rear sill {sn}', lift=0.010, edge=0.010)
+        ribbon(s0, A([(-1.205, 0.378), (-2.933 + ARCH + 0.035, 0.378)]), 'side', sg, 0.022, M['low'], C, f'Sill lip {sn}', lift=0.004)
+        patch(s0, A(box(-3.772, 0.285, -2.933 - ARCH - 0.030, 0.438)), 'side', sg, M['sill'], C, f'Rear sill {sn}', lift=0.010, edge=0.010)
         sign(s1, 'side', sg, -1.465 + FA, 2.085, -2.640 + FA, 2.318, M, C, f'Side sign {sn}')
     # ── nose ──
     for sg in (1, -1):
@@ -184,9 +276,9 @@ def build(livery, C):
         patch(s0, rounded(s([(0.210, 1.150), (0.440, 1.140), (0.430, 1.176), (0.220, 1.186)]), 0.012), 'end', 1, M['dark'], C, f'Bonnet scoop {sg}', lift=0.004, where=fr)
     grille = rounded([(-0.470, 0.892), (0.470, 0.892), (0.440, 0.640), (-0.440, 0.640)], 0.035)
     patch(s0, grille, 'end', 1, M['dark'], C, 'Grille', lift=0.003, where=fr)
-    ribbon(s0, grille, 'end', 1, 0.022, M['paint'], C, 'Grille surround', lift=0.012, closed=True)
+    ribbon(s0, grille, 'end', 1, 0.022, M['low'], C, 'Grille surround', lift=0.012, closed=True)
     for k, z in enumerate((0.815, 0.725)):
-        ribbon(s0, smooth_line([(-0.450, z + 0.004), (0.0, z - 0.006), (0.450, z + 0.004)]), 'end', 1, 0.040, M['paint'], C, f'Grille bar {k}', lift=0.018)
+        ribbon(s0, smooth_line([(-0.450, z + 0.004), (0.0, z - 0.006), (0.450, z + 0.004)]), 'end', 1, 0.040, M['low'], C, f'Grille bar {k}', lift=0.018)
         ribbon(s0, smooth_line([(-0.448, z + 0.020), (0.0, z + 0.010), (0.448, z + 0.020)]), 'end', 1, 0.008, M['bright'], C, f'Grille bar trim {k}', lift=0.0195)
     ford(s0, 0.0, 0.770, 1, 0.150, M, C, 'Badge', 0.026)
     patch(s0, rounded([(-0.430, 0.300), (0.430, 0.300), (0.430, 0.400), (-0.430, 0.400)], 0.02), 'end', 1, M['dark'], C, 'Intake', lift=0.006, where=fr)
@@ -207,13 +299,14 @@ def build(livery, C):
         for k, (y0, y1, mat) in enumerate(((0.620, 0.700, 'lens'), (0.700, 0.810, 'tail'), (0.810, 0.905, 'amber'))):
             patch(s0, box(min(sg * y0, sg * y1), 0.430, max(sg * y0, sg * y1), 0.590), 'end', -1, M[mat], C, f'Tail lamp {sg}' if mat == 'tail' else f'Tail {mat} {sg}', lift=0.012, edge=0.012, where=bk)
         ribbon(s0, box(min(sg * 0.615, sg * 0.910), 0.425, max(sg * 0.615, sg * 0.910), 0.595), 'end', -1, 0.012, M['black'], C, f'Tail lamp frame {sg}', lift=0.010, closed=True)
-        a, b = sorted((sg * 0.372, sg * 0.915)); patch(s0, box(a, 0.335, b, 0.418), 'end', -1, M['sill'], C, f'Rear bumper {sg}', lift=0.014, edge=0.014, where=bk)
-    patch(s0, box(-0.358, 0.355, 0.358, 0.418), 'end', -1, M['sill'], C, 'Rear bumper middle', lift=0.010, edge=0.010, where=bk)
+        a, b = sorted((sg * 0.372, sg * 0.915)); patch(s0, box(a, 0.285, b, 0.418), 'end', -1, M['sill'], C, f'Rear bumper {sg}', lift=0.014, edge=0.014, where=bk)
+    patch(s0, box(-0.372, 0.285, 0.372, 0.418), 'end', -1, M['sill'], C, 'Rear bumper middle', lift=0.010, edge=0.010, where=bk)
     P.plate('Rear', (s0.hit(0, 0.500, 'end', -1).x - 0.008, 0.02, 0.500), -1, M, C, LV['number'])
 
     for nm, cx in (('front', FA), ('rear', RA)):
         for sg, sn in SIDES: P.wheel(nm, (cx, sg * OUT, R), sg, sn, M, C, R, TW, RIM, steel=True, well=ARCH + 0.004, floor=0.34)
 
+    if LV.get('art'): art(s0, s1, M, C)
     # ── under and inside ──
     S = K.solid
     for i, (x0, x1) in enumerate(((0.62, ARCH), (-ARCH, -WB + ARCH), (-WB - ARCH, -3.74))): S(f'Floor pan {i}', (x0 - x1, 1.30 if i == 0 else 1.70, 0.04), ((x0 + x1) / 2 + FA, 0, 0.330), M['dark'], C)

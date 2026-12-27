@@ -432,13 +432,16 @@ def tube(points, radius, mat, coll, name, sides=10):
 
 # ── lettering ──
 FONTS = {'zh': '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc', 'sans': '/usr/share/fonts/truetype/crosextra/Carlito-Bold.ttf',
-         'plate': '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'}
+         'plate': '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf',
+         # both under the SIL Open Font License, renamed; sign-kai holds only the characters the ice cream van uses
+         'script': os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts', 'sign-script.ttf'), 'kai': os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts', 'sign-kai.ttf')}
 
 
 def letters(string, font, height, place, mat, coll, name, weight=0.0, width=None):
     """a line of lettering `height` metres tall (its capitals), centred; place(u, v) -> the point for u to the reader's right, v up."""
     cu = bpy.data.curves.new(name, 'FONT')
     cu.body = string
+    if font in ('kai', 'script'): cu.resolution_u = 3        # many curves to a character
     cu.font = bpy.data.fonts.load(FONTS.get(font, font), check_existing=True)
     tmp = bpy.data.objects.new(name, cu)
     bpy.context.scene.collection.objects.link(tmp)

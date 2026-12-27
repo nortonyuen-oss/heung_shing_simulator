@@ -314,7 +314,7 @@ test('vehicle scales preserve realistic relative lengths', () => {
   assert.equal(scale('truck_basic'), 0.1032);
   assert.equal(scale('truck_fish'), 0.0984);
   assert.equal(scale('van_plain'), 0.0825);
-  assert.equal(scale('icecream_van'), 0.084);
+  assert.equal(scale('icecream_van'), 0.0825);
   assert.equal(scale('car_odyssey'), 0.0836);
   assert.equal(scale('taxi_red'), 0.082);
   assert.equal(scale('car_hrv'), 0.078);

@@ -368,22 +368,28 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
     sw: { headL: [-5.44, 1.05], headR: [-8.77, -0.62], tailL: [8.94, -5.6], tailR: [4.59, -7.77, 0] },
   },
   truck_basic: {
-    ne: { headL: [7.54, -16.03, 0], headR: [12.07, -7.45], tailL: [-11.63, -0.45], tailR: [-6.37, 2.92] },
-    nw: { headL: [-12.07, -7.45], headR: [-7.54, -16.03, 0], tailL: [6.37, 2.92], tailR: [11.63, -0.45] },
-    se: { headL: [11.83, -1.17], headR: [6.03, 1.91], tailL: [-6.43, 2.9, 0], tailR: [-13.2, -7.08] },
-    sw: { headL: [-6.03, 1.91], headR: [-11.83, -1.17], tailL: [13.2, -7.08], tailR: [6.43, 2.9, 0] },
+    ne: { headL: [5.81, -9.93, 0], headR: [11.16, -7.25], tailL: [-12.04, -0.33], tailR: [-6.62, 2.38] },
+    nw: { headL: [-11.16, -7.25], headR: [-5.81, -9.93, 0], tailL: [6.62, 2.38], tailR: [12.04, -0.33] },
+    se: { headL: [11.05, -1.55], headR: [5.7, 1.13], tailL: [-6.73, -9.76, 0], tailR: [-12.14, -7.05] },
+    sw: { headL: [-5.91, 1.13], headR: [-11.26, -1.55], tailL: [11.93, -7.05], tailR: [6.52, -9.76, 0] },
   },
   truck_logistic: {
-    ne: { headL: [-9.21, -18.14, 0], headR: [11.83, -7.27], tailL: [-12.17, -1.3], tailR: [-5.88, 1.71] },
-    nw: { headL: [-11.83, -7.27], headR: [9.21, -18.14, 0], tailL: [5.88, 1.71], tailR: [12.17, -1.3] },
-    se: { headL: [12.14, -1.66], headR: [6.15, 1.54], tailL: [-5.34, -14.87, 0], tailR: [-12.65, -6.77] },
-    sw: { headL: [-6.15, 1.54], headR: [-12.14, -1.66], tailL: [12.65, -6.77], tailR: [5.34, -14.87, 0] },
+    ne: { headL: [5.81, -10.03, 0], headR: [11.16, -7.35], tailL: [-11.39, -0.02], tailR: [-6.95, 2.2] },
+    nw: { headL: [-11.05, -7.35], headR: [-5.7, -10.03, 0], tailL: [7.06, 2.2], tailR: [11.5, -0.02] },
+    se: { headL: [11.05, -1.44], headR: [5.7, 1.23], tailL: [-7.06, -9.09, 0], tailR: [-11.5, -6.87] },
+    sw: { headL: [-5.81, 1.23], headR: [-11.16, -1.44], tailL: [11.39, -6.87], tailR: [6.95, -9.09, 0] },
   },
   truck_fish: {
-    ne: { headL: [-8.18, -7.68, 0], headR: [11.53, -5.15], tailL: [-11.26, 0.15], tailR: [-5.77, 2.74] },
-    nw: { headL: [-11.53, -5.15], headR: [8.18, -7.68, 0], tailL: [5.77, 2.74], tailR: [11.26, 0.15] },
-    se: { headL: [11.83, 0.52], headR: [7.6, 2.39], tailL: [-4.92, -15.05, 0], tailR: [-11.45, -5.81] },
-    sw: { headL: [-7.6, 2.39], headR: [-11.83, 0.52], tailL: [11.45, -5.81], tailR: [4.92, -15.05, 0] },
+    ne: { headL: [5.81, -10.13, 0], headR: [11.16, -7.45], tailL: [-11.47, -0.25], tailR: [-7.21, 1.88] },
+    nw: { headL: [-11.16, -7.45], headR: [-5.81, -10.13, 0], tailL: [7.21, 1.88], tailR: [11.47, -0.25] },
+    se: { headL: [11.05, -1.34], headR: [5.7, 1.34], tailL: [-7.32, -9.28, 0], tailR: [-11.58, -7.16] },
+    sw: { headL: [-5.91, 1.34], headR: [-11.26, -1.34], tailL: [11.37, -7.16], tailR: [7.11, -9.28, 0] },
+  },
+  truck_gas: {
+    ne: { headL: [5.37, -9.11, 0], headR: [10.23, -6.68], tailL: [-10.25, -0.02], tailR: [-6.22, 2.0] },
+    nw: { headL: [-10.13, -6.68], headR: [-5.27, -9.11, 0], tailL: [6.31, 2.0], tailR: [10.35, -0.02] },
+    se: { headL: [10.13, -1.31], headR: [5.27, 1.12], tailL: [-6.31, -8.25, 0], tailR: [-10.35, -6.24] },
+    sw: { headL: [-5.37, 1.12], headR: [-10.23, -1.31], tailL: [10.25, -6.24], tailR: [6.22, -8.25, 0] },
   },
   van_plain: {
     ne: { headL: [4.84, -8.81, 0], headR: [9.04, -6.71], tailL: [-9.25, -2.23], tailR: [-4.36, 0.22] },
@@ -410,10 +416,10 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
     sw: { headL: [-4.84, 0.31], headR: [-9.04, -1.79], tailL: [9.25, -6.5], tailR: [4.36, -8.95, 0] },
   },
   icecream_van: {
-    ne: { headL: [4.81, -8.02, 0], headR: [8.72, -6.07], tailL: [-8.84, -0.18], tailR: [-4.35, 2.07] },
-    nw: { headL: [-8.8, -6.07], headR: [-4.9, -8.02, 0], tailL: [4.26, 2.07], tailR: [8.76, -0.18] },
-    se: { headL: [8.72, -1.51], headR: [4.81, 0.45], tailL: [-4.35, -7.02, 0], tailR: [-8.84, -4.77] },
-    sw: { headL: [-4.9, 0.45], headR: [-8.8, -1.51], tailL: [8.76, -4.77], tailR: [4.26, -7.02, 0] },
+    ne: { headL: [4.97, -8.29, 0], headR: [9.01, -6.27], tailL: [-9.13, -0.19], tailR: [-4.49, 2.14] },
+    nw: { headL: [-9.09, -6.27], headR: [-5.06, -8.29, 0], tailL: [4.4, 2.14], tailR: [9.05, -0.19] },
+    se: { headL: [9.01, -1.56], headR: [4.97, 0.46], tailL: [-4.49, -7.25, 0], tailR: [-9.13, -4.93] },
+    sw: { headL: [-5.06, 0.46], headR: [-9.09, -1.56], tailL: [9.05, -4.93], tailR: [4.4, -7.25, 0] },
   },
 };
 
@@ -966,19 +972,25 @@ const TRAFFIC_MODEL_REGISTRY = Object.freeze([
     id: 'taxi_blue', category: 'taxi', folder: 'taxi', baseName: 'blueTaxi',
     scale: 0.082, weight: 2.08, speedFactor: 1.25, headwayFactor: 0.6, lengthTiles: 0.24, originY: 0.85,
   }),
+  // Isuzu NPR 5.5-tonne trucks from vehicle-models-draft/truck
   createTrafficModel({
     id: 'truck_basic', category: 'truck', folder: 'truck', baseName: 'basicTruck',
-    scale: 0.1032, weight: 3.45, speedFactor: 0.82, headwayFactor: 0.85, lengthTiles: 0.4, originY: 0.81,
+    scale: 0.1035, weight: 3.25, speedFactor: 0.82, headwayFactor: 0.85, lengthTiles: 0.4, originY: 0.863,
   }),
   createTrafficModel({
     id: 'truck_logistic', category: 'truck', folder: 'truck', baseName: 'logisticTruck',
-    scale: 0.1032, weight: 3.05, speedFactor: 0.82, headwayFactor: 0.85, lengthTiles: 0.4, originY: 0.81,
+    scale: 0.1035, weight: 2.85, speedFactor: 0.82, headwayFactor: 0.85, lengthTiles: 0.4, originY: 0.859,
   }),
   createTrafficModel({
     // rarer among the ambient traffic (the other trucks take up its share of the 7% truck mix):
     // before dawn they queue at the typhoon shelters' 魚檔
     id: 'truck_fish', category: 'truck', folder: 'truck', baseName: 'fishTruck',
-    scale: 0.0984, weight: 0.5, speedFactor: 0.85, headwayFactor: 0.85, lengthTiles: 0.4, originY: 0.81,
+    scale: 0.1035, weight: 0.5, speedFactor: 0.85, headwayFactor: 0.85, lengthTiles: 0.4, originY: 0.855,
+  }),
+  createTrafficModel({
+    // 石油氣車: gas cylinders behind slotted sides, 不准吸煙 and 高度易燃物品 on the boards; now and then
+    id: 'truck_gas', category: 'truck', folder: 'truck', baseName: 'gasTruck',
+    scale: 0.094, weight: 0.4, speedFactor: 0.8, headwayFactor: 0.85, lengthTiles: 0.4, originY: 0.859,
   }),
   // Toyota HiAce vans from vehicle-models-draft/hiace
   createTrafficModel({
@@ -1000,7 +1012,7 @@ const TRAFFIC_MODEL_REGISTRY = Object.freeze([
   // Ford Transit with its coachbuilt body, from vehicle-models-draft/icecream
   createTrafficModel({
     id: 'icecream_van', category: 'icecream', folder: 'icecream', baseName: 'iceCream',
-    scale: 0.0825, weight: 0, speedFactor: 0.85, headwayFactor: 0.69, lengthTiles: 0.3, originY: 0.852,
+    scale: 0.0852, weight: 0, speedFactor: 0.85, headwayFactor: 0.69, lengthTiles: 0.3, originY: 0.852,
   }),
 ]);
 

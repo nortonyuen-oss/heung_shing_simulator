@@ -1,6 +1,13 @@
 # Isuzu NPR 5.5 噸貨車（闊頭）
 
-真車比例，單位米。`python build_truck.py --livery greyFish|greySteel|greyAlu|greyGas`；成套出圖：`../cars_make_all.sh <python> greyFish greySteel greyAlu greyGas`。
+真車比例，單位米。`python build_truck.py --livery basic|logistic|fish|gas`（灰模 `greySteel|greyAlu|greyFish|greyGas`）；成套出圖連遊戲圖：`../cars_make_all.sh <python> truckBasic truckLogistic truckFish truckGas`（灰模 `greyFish greySteel greyAlu greyGas`）。
+
+| 塗裝 | 斗 | 遊戲 | 車牌 |
+|---|---|---|---|
+| `basic` | 藍色鋼密斗連尾板，車頭淺啲藍 | `truck_basic` | KU 4387（舊圖） |
+| `logistic` | 藍色鋁框密斗，白帶紅字「香城運輸有限公司」，白車頭，跟舊圖 | `truck_logistic` | MB 2076 |
+| `fish` | 成架藍色，湖水藍魚缸，銀頂，跟相 | `truck_fish` | LN 5318 |
+| `gas` | 白車頭、淺藍通風斗，「不准吸煙」「高度易燃物品」牌，跟模型車相 | `truck_gas` | TM 8038 |
 
 | | mm | 來源 |
 |---|---|---|

@@ -2,7 +2,7 @@
 # cars_make_all.sh <python with bpy> [livery ...]: the private cars and the van (or those named) - models, pictures, sheets and the game's sprites
 # grey models: cars_make_all.sh <python> greyRb1 greyOdyssey greyHrv greyHiace greyIce greyFish greySteel greyAlu greyGas
 cd "$(dirname "$0")" || exit 1
-PY=$1; shift; [ $# -gt 0 ] || set -- odysseyGreen odysseyPearl hrvWhite vanWhite vanSilver vanGarden vanNamkee iceSoftee
+PY=$1; shift; [ $# -gt 0 ] || set -- odysseyGreen odysseyPearl hrvWhite vanWhite vanSilver vanGarden vanNamkee iceSoftee truckBasic truckLogistic truckFish truckGas
 T=${TMPDIR:-/tmp}
 one() {     # folder, model, livery, title, sprite name, game folder, length, width, scale
   "$PY" $1/build_$2.py --livery $3 --samples ${SAMPLES:-16} $EXTRA || return 1
@@ -14,7 +14,11 @@ for l in "$@"; do case $l in
   greyOdyssey)  one odyssey-rb3 odyssey grey "Honda Odyssey Absolute（RB3）灰模" ;;
   greyHrv)      one hrv hrv grey "Honda HR-V 灰模" ;;
   greyHiace)    one hiace hiace grey "Toyota HiAce 客貨車灰模" ;;
-  iceSoftee)    one icecream icecream softee "富豪雪糕車（Ford Transit）Mobile Softee" iceCream icecream 4.715 1.974 0.0825 ;;
+  iceSoftee)    one icecream icecream softee "富豪雪糕車（Ford Transit）Mobile Softee" iceCream icecream 4.715 1.974 0.0852 ;;
+  truckBasic)   one truck truck basic "Isuzu NPR 5.5 噸 藍色鋼密斗連尾板" basicTruck truck 5.985 2.180 0.1035 ;;
+  truckLogistic) one truck truck logistic "Isuzu NPR 5.5 噸 香城運輸有限公司" logisticTruck truck 5.985 2.180 0.1035 ;;
+  truckFish)    one truck truck fish "Isuzu NPR 5.5 噸 魚車" fishTruck truck 5.985 2.180 0.1035 ;;
+  truckGas)     one truck truck gas "Isuzu NPR 5.5 噸 石油氣車" gasTruck truck 5.985 2.180 0.1035 ;;
   greyFish)     one truck truck greyFish "Isuzu NPR 5.5 噸 魚車斗 灰模" ;;
   greySteel)    one truck truck greySteel "Isuzu NPR 5.5 噸 鋼密斗連尾板 灰模" ;;
   greyAlu)      one truck truck greyAlu "Isuzu NPR 5.5 噸 鋁框密斗 灰模" ;;

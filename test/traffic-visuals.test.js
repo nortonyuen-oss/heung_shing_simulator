@@ -287,8 +287,8 @@ test('logical eastbound traffic remaps through every rotated screen view', () =>
   });
 });
 
-test('registry contains 41 complete four-direction vehicle models', () => {
-  assert.equal(TRAFFIC_MODEL_REGISTRY.length, 41);
+test('registry contains 42 complete four-direction vehicle models', () => {
+  assert.equal(TRAFFIC_MODEL_REGISTRY.length, 42);
   assert.deepEqual(TRAFFIC_DIRECTIONS, ['ne', 'nw', 'se', 'sw']);
   const ids = new Set();
   let assetCount = 0;
@@ -302,7 +302,7 @@ test('registry contains 41 complete four-direction vehicle models', () => {
       assetCount++;
     }
   }
-  assert.equal(assetCount, 164);
+  assert.equal(assetCount, 168);
 });
 
 test('vehicle scales preserve realistic relative lengths', () => {
@@ -311,10 +311,10 @@ test('vehicle scales preserve realistic relative lengths', () => {
   assert.equal(scale('bus_citybus'), 0.174989);   // 0.18816 x 0.93 (BUS_DRAW_FACTOR)
   assert.equal(scale('bus_nwfb_dennis_condor'), 0.174989);   // 0.18816 x 0.93 (BUS_DRAW_FACTOR)
   assert.equal(scale('minibus_green'), 0.1104);
-  assert.equal(scale('truck_basic'), 0.1032);
-  assert.equal(scale('truck_fish'), 0.0984);
+  assert.equal(scale('truck_basic'), 0.1035);
+  assert.equal(scale('truck_fish'), 0.1035);
   assert.equal(scale('van_plain'), 0.0825);
-  assert.equal(scale('icecream_van'), 0.0825);
+  assert.equal(scale('icecream_van'), 0.0852);
   assert.equal(scale('car_odyssey'), 0.0836);
   assert.equal(scale('taxi_red'), 0.082);
   assert.equal(scale('car_hrv'), 0.078);

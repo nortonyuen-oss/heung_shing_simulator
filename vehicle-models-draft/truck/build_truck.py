@@ -1,5 +1,5 @@
 """Isuzu NPR 5.5-tonne truck (wide cab), true to scale, with the bodies seen on Hong Kong's streets.
-python build_truck.py [--livery greyFish|greySteel|greyAlu|greyGas] [--samples N] [--only name,name] [--no-render] [--no-save]
+python build_truck.py [--livery basic|logistic|fish|gas|greyFish|greySteel|greyAlu|greyGas] [--samples N] [--only name,name] [--no-render] [--no-save]
 Published: wheelbase 3,365, length 5,985, width 2,115 mm; cab 2,040 wide, 2,265 high, front overhang 1,110, tracks 1,680 / 1,650, tyres 215/75 R17.5
 (README.md has the sources). Cab and fish body: solved from four photographs of one truck together, against that wheelbase.
 """
@@ -21,7 +21,14 @@ HALF, X0, X1, Z0 = 1.090, -0.780, -4.850, 0.860                  # the body: hal
 A = lambda pts: [(x + FA, z) for x, z in pts]
 at = lambda x, y, z: (x + FA, y, z)
 GREY = dict(paint=dict(color=(0.42, 0.43, 0.44), rough=0.34, coat=0.22), number=None)
-LIVERIES = {'greyFish': dict(GREY, body='fish'), 'greySteel': dict(GREY, body='steel'), 'greyAlu': dict(GREY, body='alu'), 'greyGas': dict(GREY, body='gas')}
+coat = lambda color, rough=0.30, c=0.6: dict(color=color, rough=rough, coat=c)
+WHITE, BLUE = (0.80, 0.80, 0.79), (0.010, 0.140, 0.510)
+LIVERIES = {'basic': dict(body='steel', paint=coat((0.030, 0.190, 0.560)), box=coat(BLUE), number='KU 4387', materials=dict(sign=dict(name='Lift label', color=(0.85, 0.55, 0.02), rough=0.5)), words=True),
+            'logistic': dict(body='alu', paint=coat(WHITE), panel=coat((0.010, 0.120, 0.430), 0.38, 0.3), number='MB 2076', words=True),
+            'fish': dict(body='fish', paint=coat(BLUE), number='LN 5318', materials=dict(tank=dict(name='Tank paint', color=(0.110, 0.400, 0.500), rough=0.5), roof=dict(name='Bare steel', color=(0.40, 0.39, 0.36), rough=0.45, metal=0.55),
+                         hose_blue=dict(name='Drain hose', color=(0.014, 0.060, 0.330), rough=0.5), tap=dict(name='Pump red', color=(0.42, 0.020, 0.015), rough=0.5), hose=dict(name='Hose', color=(0.07, 0.07, 0.065), rough=0.6), wood=dict(name='Plank', color=(0.30, 0.24, 0.17), rough=0.8))),
+            'gas': dict(body='gas', paint=coat(WHITE), box=coat((0.013, 0.300, 0.640)), number='TM 8038', words=True),
+            'greyFish': dict(GREY, body='fish'), 'greySteel': dict(GREY, body='steel'), 'greyAlu': dict(GREY, body='alu'), 'greyGas': dict(GREY, body='gas')}
 
 nose_z = curve([(0.58, 1.015), (0.70, 1.060), (0.85, 1.076), (1.10, 1.080), (1.28, 1.070), (1.36, 1.052), (1.42, 1.030), (1.60, 0.972), (1.85, 0.888), (2.08, 0.806), (2.17, 0.766), (2.215, 0.735)])
 half_z = curve([(0.58, 0.985), (0.85, 1.006), (1.15, 1.008), (1.36, 0.996), (1.60, 0.968), (1.90, 0.924), (2.12, 0.888), (2.215, 0.868)])
@@ -226,7 +233,7 @@ def fish(M, C, LV):
     """a live-fish truck: tanks down both sides of a gangway, thick walls, a steel roof on posts."""
     T, zt = 0.060, 1.880
     for sg, sn in SIDES:
-        block(f'Side wall {sn}', X0, X1 + 0.052, sg * (HALF - T), sg * HALF, Z0, zt, M['paint'], C, bevel=0.012)
+        block(f'Side wall {sn}', X0, X1 + 0.052, sg * (HALF - T), sg * HALF, Z0, zt, M['box'], C, bevel=0.012)
         for k, x in enumerate((-0.815, -2.965, -4.815)): block(f'Post {k} {sn}', x + 0.030, x - 0.030, sg * 1.030, sg * 1.085, zt - 0.02, 2.760, M['steel'], C, bevel=0.004)
         for k, z in enumerate((2.200, 2.500)): bar(f'Rail {k} {sn}', (-0.82, sg * 1.055, z), (-4.81, sg * 1.055, z), 0.018, M['steel'], C)
         # tanks: a wall along the gangway, walls across, water, lids thrown up against the side
@@ -241,7 +248,7 @@ def fish(M, C, LV):
         for k in range(6): block(f'Cable box rib {k} {sn}', -1.62 - k * 0.24, -1.65 - k * 0.24, sg * 1.018, sg * 1.030, 2.505, 2.695, M['frame'], C)
         for k, x in enumerate((-1.42, -1.82, -2.68, -3.90, -4.03)): bar(f'Drain hose {k} {sn}', (x, sg * 1.02, Z0), (x + 0.012, sg * 1.03, 0.300 if k % 2 else 0.190), 0.026, M['hose_blue'], C)
         for k, x in enumerate((-1.42, -1.82, -2.68, -3.90, -4.03)): block(f'Drain tap {k} {sn}', x + 0.03, x - 0.03, sg * 1.0, sg * 1.062, 0.755, 0.805, M['tap'], C, bevel=0.008)
-    block('Front wall', X0, X0 - T, -HALF + 0.03, HALF - 0.03, Z0, 2.330, M['paint'], C, bevel=0.010); block('Tank front', -0.84, -1.00, -1.03, 1.03, 0.92, 2.060, M['tank'], C, bevel=0.006)
+    block('Front wall', X0, X0 - T, -HALF + 0.03, HALF - 0.03, Z0, 2.330, M['box'], C, bevel=0.010); block('Tank front', -0.84, -1.00, -1.03, 1.03, 0.92, 2.060, M['tank'], C, bevel=0.006)
     block('Floor', X0, X1 + 0.052, -HALF + 0.02, HALF - 0.02, Z0, 0.930, M['tank'], C)
     # the roof: arched across, its edges folded down; the closed box of steel over the cab
     arc = [(1.100, 2.730), (1.085, 2.800), (1.000, 2.925), (0.975, 2.945)] + [(0.95 * math.cos(math.pi * k / 24), 2.950 + 0.060 * math.sin(math.pi * k / 24)) for k in range(1, 24)] + [(-0.975, 2.945), (-1.000, 2.925), (-1.085, 2.800), (-1.100, 2.730)]
@@ -267,7 +274,7 @@ def fish(M, C, LV):
         bm.faces.new(a); bm.faces.new(b[::-1])
         for k in range(len(poly)): bm.faces.new((a[k], b[k], b[(k + 1) % len(poly)], a[(k + 1) % len(poly)]))
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces); return K.finish(bm, nm, mat, C, smooth=False)
-    slab(gate, X1 + 0.05, X1, M['paint'], 'Tail gate')
+    slab(gate, X1 + 0.05, X1, M['box'], 'Tail gate')
     trim = [(HALF - T, 1.450), (0.680, 1.450), (0.480, 1.135), (-0.480, 1.135), (-0.680, 1.450), (-HALF + T, 1.450)]
     for k, (a, b) in enumerate(zip(trim, trim[1:])): K.tube([at(X1 - 0.004, *a), at(X1 - 0.004, *b)], 0.016, M['frame'], C, f'Gate trim {k}', 6)
     slab([(-HALF + 0.004, Z0 + 0.010), (HALF - 0.004, Z0 + 0.010), (HALF - 0.004, 0.665), (1.065, 0.625), (1.000, 0.605), (0.460, 0.535), (-0.460, 0.535), (-1.000, 0.605), (-1.065, 0.625), (-HALF + 0.004, 0.665)], X1 + 0.045, X1 - 0.004, M['roof'], 'Tail panel')
@@ -292,10 +299,10 @@ def shell(M, C, z1, roof_mat, wall_mat, skip=()):
 def steel(M, C, LV):
     """a sheet-steel body with side doors, and a tail lift folded up behind."""
     z1 = 2.985
-    shell(M, C, z1, 'paint', 'paint')
-    block('Roof', X0, X1, -HALF, HALF, z1 - 0.01, z1 + 0.025, M['paint'], C, bevel=0.012)
+    shell(M, C, z1, 'box', 'box')
+    block('Roof', X0, X1, -HALF, HALF, z1 - 0.01, z1 + 0.025, M['box'], C, bevel=0.012)
     for sg, sn in SIDES:
-        block(f'Roof rail {sn}', X0 + 0.01, X1 - 0.01, sg * (HALF - 0.05), sg * (HALF + 0.012), z1 - 0.045, z1 + 0.035, M['paint'], C, bevel=0.012); block(f'Foot rail {sn}', X0 + 0.01, X1, sg * (HALF - 0.05), sg * (HALF + 0.008), Z0 - 0.03, Z0 + 0.045, M['paint'], C, bevel=0.010)
+        block(f'Roof rail {sn}', X0 + 0.01, X1 - 0.01, sg * (HALF - 0.05), sg * (HALF + 0.012), z1 - 0.045, z1 + 0.035, M['box'], C, bevel=0.012); block(f'Foot rail {sn}', X0 + 0.01, X1, sg * (HALF - 0.05), sg * (HALF + 0.008), Z0 - 0.03, Z0 + 0.045, M['box'], C, bevel=0.010)
         y = sg * (HALF + 0.002)
         def frame(x0, x1, za, zb, w, mat, nm, d=0.014):
             for k, (a, b, c, e) in enumerate(((x0, x1, zb - w, zb), (x0, x1, za, za + w), (x0, x0 - w, za + w, zb - w), (x1 + w, x1, za + w, zb - w))): block(f'{nm} frame {k} {sn}', a, b, y, y + sg * d, c, e, M[mat], C, bevel=0.003)
@@ -308,13 +315,13 @@ def steel(M, C, LV):
             for k, z in enumerate((1.05, 1.65, 2.25, 2.80)): block(f'Rod clip {k}', -2.310, -2.390, y, y + 0.034, z - 0.02, z + 0.02, M['frame'], C, bevel=0.004)
             block('Rod handle', -2.200, -2.360, y + 0.02, y + 0.040, 1.380, 1.405, M['frame'], C, bevel=0.004)
         # the skirt behind the back wheels that carries the lamps
-        block(f'Lamp skirt {sn}', -4.42, X1, sg * (HALF - 0.03), sg * HALF, 0.520, Z0, M['paint'], C); block(f'Lamp skirt back {sn}', X1 + 0.03, X1, sg * 0.700, sg * HALF, 0.520, Z0 + 0.02, M['paint'], C)
+        block(f'Lamp skirt {sn}', -4.42, X1, sg * (HALF - 0.03), sg * HALF, 0.520, Z0, M['box'], C); block(f'Lamp skirt back {sn}', X1 + 0.03, X1, sg * 0.700, sg * HALF, 0.520, Z0 + 0.02, M['box'], C)
         bar(f'Side guard {sn}', (-0.95, sg * 1.02, 0.600), (-2.78, sg * 1.02, 0.600), 0.028, M['black'], C)
         for k, x in enumerate((-1.15, -2.55)): bar(f'Guard post {k} {sn}', (x, sg * 1.02, 0.600), (x, sg * 1.00, Z0), 0.022, M['black'], C)
     tail_lamps(M, C, X1 - 0.002, 0.735, 1.045, 0.690, 0.830, 'black')
-    for sg in (1, -1): block(f'Tail post {sg}', X1 + 0.06, X1 - 0.003, sg * 1.000, sg * (HALF - 0.036), Z0 - 0.02, 2.770, M['paint'], C)
+    for sg in (1, -1): block(f'Tail post {sg}', X1 + 0.06, X1 - 0.003, sg * 1.000, sg * (HALF - 0.036), Z0 - 0.02, 2.770, M['box'], C)
     # over the lift: the header with its strip lamps
-    block('Tail header', X1 + 0.02, X1 - 0.050, -HALF, HALF, 2.760, z1 + 0.03, M['paint'], C, bevel=0.010)
+    block('Tail header', X1 + 0.02, X1 - 0.050, -HALF, HALF, 2.760, z1 + 0.03, M['box'], C, bevel=0.010)
     for k, z in enumerate((2.835, 2.925)): block(f'Header strip {k}', X1 - 0.045, X1 - 0.056, -0.98, 0.98, z - 0.010, z + 0.010, M['frame'], C)
     # the platform standing up
     xa, xb = X1 - 0.004, X1 - 0.060
@@ -369,26 +376,26 @@ def gas(M, C, LV):
         for k, (a, b) in enumerate(((u0, u0 + s_ * 0.07), (u1 - s_ * 0.07, u1))):
             for j, z in enumerate(slots): line(a, b, z - hh, z + hh, f'{nm} post {k}{j}')
     for sg, sn in SIDES:
-        f = lambda a, b, c, d, nm: block(f'{nm} {sn}', a, b, sg * (HALF - 0.035), sg * HALF, c, d, M['paint'], C)
+        f = lambda a, b, c, d, nm: block(f'{nm} {sn}', a, b, sg * (HALF - 0.035), sg * HALF, c, d, M['box'], C)
         edges = [X0, -1.780, -2.300, -2.820, -3.840, X1]
         for k, (a, b) in enumerate(zip(edges, edges[1:])):
             wall(f, a, b, f'Side {k}')
             m = (a + b) / 2; block(f'Foot slot {k} {sn}', m + 0.10, m - 0.10, sg * (HALF - 0.01), sg * (HALF + 0.002), 1.000, 1.060, M['dark'], C)
         y = sg * (HALF + 0.014)
-        for k, x in enumerate((-1.800, -2.300, -2.800)): bar(f'Side door rod {k} {sn}', (x, y, Z0 + 0.02), (x, y, z1 - 0.02), 0.014, M['paint'], C)
+        for k, x in enumerate((-1.800, -2.300, -2.800)): bar(f'Side door rod {k} {sn}', (x, y, Z0 + 0.02), (x, y, z1 - 0.02), 0.014, M['box'], C)
         block(f'Side door handle {sn}', -2.310, -2.480, y, y + sg * 0.016, 1.440, 1.468, M['frame'], C, bevel=0.004)
-        block(f'Foot rail {sn}', X0, X1, sg * (HALF - 0.06), sg * (HALF + 0.006), Z0 - 0.04, Z0 + 0.03, M['paint'], C, bevel=0.008)
-        g = lambda a, b, c, d, nm: block(f'{nm} rear {sn}', X1 + 0.03, X1 - 0.004, sg * a, sg * b, c, d, M['paint'], C)
+        block(f'Foot rail {sn}', X0, X1, sg * (HALF - 0.06), sg * (HALF + 0.006), Z0 - 0.04, Z0 + 0.03, M['box'], C, bevel=0.008)
+        g = lambda a, b, c, d, nm: block(f'{nm} rear {sn}', X1 + 0.03, X1 - 0.004, sg * a, sg * b, c, d, M['box'], C)
         wall(g, 0.012, HALF - 0.036, 'Door'); block(f'Foot slot rear {sn}', X1, X1 - 0.006, sg * 0.40, sg * 0.70, 1.000, 1.060, M['dark'], C)
-        bar(f'Rear rod {sn}', (X1 - 0.024, sg * 0.050, Z0), (X1 - 0.024, sg * 0.050, z1), 0.016, M['paint'], C)
-        h = lambda a, b, c, d, nm: block(f'{nm} front {sn}', X0, X0 - 0.03, sg * a, sg * b, c, d, M['paint'], C)
+        bar(f'Rear rod {sn}', (X1 - 0.024, sg * 0.050, Z0), (X1 - 0.024, sg * 0.050, z1), 0.016, M['box'], C)
+        h = lambda a, b, c, d, nm: block(f'{nm} front {sn}', X0, X0 - 0.03, sg * a, sg * b, c, d, M['box'], C)
         wall(h, 0.0, HALF - 0.036, 'Front')
     block('Floor', X0, X1, -HALF + 0.01, HALF - 0.01, Z0, Z0 + 0.05, M['steel'], C)
     bm = bmesh.new(); prof = [(-1.135, z1 - 0.045), (-1.135, z1 + 0.005), (0, z1 + 0.115), (1.135, z1 + 0.005), (1.135, z1 - 0.045)]
     a, b = [[bm.verts.new(at(x, y, z)) for y, z in prof] for x in (X0 + 0.05, X1 - 0.06)]
     bm.faces.new(a); bm.faces.new(b[::-1])
     for k in range(5): bm.faces.new((a[k], b[k], b[(k + 1) % 5], a[(k + 1) % 5]))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); K.finish(bm, 'Roof', M['paint'], C, smooth=False)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); K.finish(bm, 'Roof', M['box'], C, smooth=False)
     # the load
     for i in range(10):
         for j in range(5):
@@ -401,17 +408,46 @@ def gas(M, C, LV):
     P.plate('Rear', at(-4.848, 0, 0.610), -1, M, C, LV['number'], tall=False); block('Plate stay', -4.77, -4.842, -0.24, 0.24, 0.520, 0.680, M['black'], C)
 
 
+def board(M, C, words, x, sg, z, w, h, ground, ink, name, rows=None, y=None, d=0.004):
+    """a painted board on a flat face: on the side (sg, its middle at x), or on the tail (y given, x its plane)."""
+    if y is None:
+        block(name, x - w / 2, x + w / 2, sg * HALF, sg * (HALF + d), z - h / 2, z + h / 2, M[ground], C)
+        place = lambda a, b: Vector(at(x - sg * a, sg * (HALF + d + 0.0008), z + b))
+    else:
+        block(name, x, x - d, y - w / 2, y + w / 2, z - h / 2, z + h / 2, M[ground], C)
+        place = lambda a, b: Vector(at(x - d - 0.0008, y - a, z + b))
+    for k, (text, font, dz, tall, wide, bold) in enumerate(rows or ((words, 'zh', 0.0, h * 0.62, w * 0.88, 0.012),)):
+        K.letters(text, font, tall, lambda a, b, dz=dz: place(a, b + dz), M[ink], C, f'{name} words {k}', width=wide, weight=bold)
+
+
+NO_SMOKING = (('NO SMOKING', 'sans', 0.062, 0.062, 0.500, 0.0), ('不准吸煙', 'zh', -0.058, 0.110, 0.480, 0.010))
+FLAMMABLE = (('高度易燃物品', 'zh', 0.055, 0.092, 0.540, 0.010), ('HIGHLY FLAMMABLE GOODS', 'sans', -0.068, 0.058, 0.560, 0.0))
+
+
+def words(M, C, LV):
+    if LV['body'] == 'alu':
+        for sg, sn in SIDES: board(M, C, '香城運輸有限公司', (X0 + X1) / 2, sg, 2.000, X0 - X1 - 0.130, 0.620, 'band', 'ink_red', f'Name board {sn}', (('香城運輸有限公司', 'zh', 0.0, 0.385, 3.440, 0.014),), d=0.006)
+    if LV['body'] == 'gas':
+        for sg, sn in SIDES: board(M, C, '', -4.350, sg, 1.800, 0.620, 0.290, 'warn', 'ink_white', f'No smoking {sn}', NO_SMOKING)
+        board(M, C, '', X1 - 0.004, 0, 1.800, 0.620, 0.290, 'warn', 'ink_white', 'No smoking tail', NO_SMOKING, y=0.590); board(M, C, '', X1 - 0.004, 0, 1.800, 0.620, 0.290, 'warn', 'ink_white', 'Flammable goods', FLAMMABLE, y=-0.590)
+    if LV['body'] == 'steel':
+        K.letters('小心尾板', 'zh', 0.120, lambda a, b: Vector(at(X1 - 0.0895, -a, 2.275 + b)), M['black_ink'], C, 'Lift label words', width=0.560, weight=0.010)
+
+
 def build(livery, C):
     LV = LIVERIES[livery]
+    LV = dict(LV, box=LV.get('box', LV['paint']))
     more = dict(frame=dict(name='Aluminium', color=(0.60, 0.61, 0.62), rough=0.38, metal=0.7), roof=dict(name='Bare steel', color=(0.40, 0.40, 0.39), rough=0.45, metal=0.55), tank=dict(name='Tank paint', color=(0.34, 0.37, 0.38), rough=0.5),
                 water=dict(name='Water', color=(0.03, 0.06, 0.06), rough=0.05, coat=0.8), hose=dict(name='Hose', color=(0.10, 0.10, 0.10), rough=0.6), hose_blue=dict(name='Drain hose', color=(0.22, 0.24, 0.27), rough=0.5), tap=dict(name='Pump red', color=(0.36, 0.30, 0.30), rough=0.5),
                 wood=dict(name='Plank', color=(0.32, 0.29, 0.25), rough=0.8), lift=dict(name='Lift black', color=(0.030, 0.031, 0.034), rough=0.5), lift_worn=dict(name='Lift worn', color=(0.075, 0.070, 0.066), rough=0.65), sign=dict(name='Lift label', color=(0.60, 0.60, 0.58), rough=0.5),
-                panel=dict(LV['paint'], name='Body panel'), chevron_red=dict(name='Chevron red', color=(0.42, 0.010, 0.010), rough=0.5), chevron_yellow=dict(name='Chevron yellow', color=(0.80, 0.52, 0.02), rough=0.5), cylinder=dict(name='Gas cylinder', color=(0.45, 0.46, 0.47), rough=0.45))
+                panel=dict(LV.get('panel', LV['paint']), name='Body panel'), box=dict(LV['box'], name='Body paint'), band=dict(name='Name band', color=(0.78, 0.78, 0.76), rough=0.4, coat=0.3), warn=dict(name='Warning red', color=(0.40, 0.018, 0.022), rough=0.4),
+                ink_red=dict(name='Sign red', color=(0.42, 0.010, 0.010), rough=0.45), ink_white=dict(name='Sign white', color=(0.85, 0.85, 0.84), rough=0.45), chevron_red=dict(name='Chevron red', color=(0.42, 0.010, 0.010), rough=0.5), chevron_yellow=dict(name='Chevron yellow', color=(0.80, 0.52, 0.02), rough=0.5), cylinder=dict(name='Gas cylinder', color=(0.45, 0.46, 0.47), rough=0.45))
     more.update(LV.get('materials', {}))
     M = P.materials(LV['paint'], **more)
     cab(M, C, LV); chassis(M, C)
     if LV['body'] != 'gas': deflector(M, C)
     dict(fish=fish, steel=steel, alu=alu, gas=gas)[LV['body']](M, C, LV)
+    if LV.get('words'): words(M, C, LV)
     return C
 
 

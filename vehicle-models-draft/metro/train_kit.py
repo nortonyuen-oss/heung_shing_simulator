@@ -54,6 +54,53 @@ def load_car(glb, drop=()):
     return root
 
 
+def repaint(names, mat, x0, x1, z0, z1, over=('Enamel  |  warm white',)):
+    """A colour on the car's sides between two heights and two places along it (metres from its middle): the panels
+    are cut along the edges, and what was painted in one of `over` is painted `mat`."""
+    import bmesh
+    for ob in [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith(tuple(names))]:
+        slots = [s.material.name for s in ob.material_slots]
+        old = {i for i, n in enumerate(slots) if n in over}
+        at = ob.location
+        ys = [v.co.x + at.x for v in ob.data.vertices]
+        if not old or min(ys) > x1 or max(ys) < x0:
+            continue
+        if mat not in slots:
+            ob.data.materials.append(bpy.data.materials[mat])
+            slots.append(mat)
+        k = slots.index(mat)
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        for co, no in (((x0, 0, 0), (1, 0, 0)), ((x1, 0, 0), (1, 0, 0)), ((0, 0, z0), (0, 0, 1)), ((0, 0, z1), (0, 0, 1))):
+            faces = [f for f in bm.faces if f.material_index in old]
+            geom = list({e for f in faces for e in f.edges}) + list({v for f in faces for v in f.verts}) + faces
+            bmesh.ops.bisect_plane(bm, geom=geom, plane_co=Vector(co) - at, plane_no=no, dist=1e-5)
+        for f in bm.faces:
+            c = f.calc_center_median() + at
+            if f.material_index in old and x0 < c.x < x1 and z0 < c.z < z1:
+                f.material_index = k
+        bm.to_mesh(ob.data)
+        bm.free()
+
+
+def door_centres():
+    """The passenger doorways' places along the car, front to back, from his doors' nodes."""
+    at = {}
+    for o in bpy.data.objects:
+        if o.name.startswith('Door_L_'):
+            at.setdefault(o.name.split('_')[2], []).append(o.location.x)
+    return sorted((sum(v) / len(v) for v in at.values()), reverse=True)
+
+
+def tint_material(name, hexa, metal=None, rough=None):
+    p = bpy.data.materials[name].node_tree.nodes['Principled BSDF']
+    p.inputs['Base Color'].default_value = tuple((int(hexa[i:i + 2], 16) / 255) ** 2.2 for i in (0, 2, 4)) + (1,)
+    if metal is not None:
+        p.inputs['Metallic'].default_value = metal
+    if rough is not None:
+        p.inputs['Roughness'].default_value = rough
+
+
 def pull_back(name, where, by):
     """Move the points of a part back `by` metres where where(s-from-the-middle x, y, z) says so."""
     ob = bpy.data.objects[name]
@@ -116,13 +163,13 @@ def skin(ns, m, shape, X, d=0.0, step=0.07):
 
 def edge_round(ns, m, outline, X, r, back, n=7, clip=None):
     """From the front sheet's edge round to the sides: `outline` (y, z) is the body's section, r the radius, `back`
-    the s where the body begins. clip(y, z): leave out the points where it says so."""
-    ring = outline.segmentize(0.03)
-    pts = list(sh.geometry.polygon.orient(ring, 1).exterior.coords)[:-1]
-    N = len(pts)
+    the s where the body begins. clip(y, z): leave out the points where it says so; m may be a function of (y, z)."""
+    line = sh.geometry.polygon.orient(outline, 1).exterior
+    N = round(line.length / 0.03)
+    pts = [line.interpolate(i / N, normalized=True).coords[0] for i in range(N)]       # evenly along it: no kinks
     normals = []
     for i in range(N):
-        a, b = pts[i - 1], pts[(i + 1) % N]
+        a, b = pts[i - 2], pts[(i + 2) % N]
         t = Vector((b[0] - a[0], b[1] - a[1])).normalized()
         normals.append((t.y, -t.x))
     rows = []
@@ -137,14 +184,17 @@ def edge_round(ns, m, outline, X, r, back, n=7, clip=None):
         rows.append(row)
     rows.append([(back, y, z) for y, z in pts])
     vs = [p for row in rows for p in row]
-    fs = []
+    fs = {}
+    pick = m if callable(m) else lambda y, z: m
     for k in range(len(rows) - 1):
         for i in range(N):
             j = (i + 1) % N
             if clip and (clip(*pts[i]) or clip(*pts[j])):
                 continue
-            fs.append((k * N + i, k * N + j, (k + 1) * N + j, (k + 1) * N + i))
-    ns['add'](m, vs, fs, True)
+            mid = ((pts[i][0] + pts[j][0]) / 2, (pts[i][1] + pts[j][1]) / 2)
+            fs.setdefault(pick(*mid), []).append((k * N + i, k * N + j, (k + 1) * N + j, (k + 1) * N + i))
+    for mat, faces in fs.items():
+        ns['add'](mat, vs, faces, True)
     return Polygon([(y - ny * r, z - nz * r) for (y, z), (ny, nz) in zip(pts, normals)]).buffer(0)
 
 

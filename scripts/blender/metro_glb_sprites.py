@@ -24,6 +24,7 @@ MODELS = ROOT / 'vehicle-models-draft/metro'
 # each car's model, and how far forward (m from its middle) the saloon's windows go
 CARS = {
     'm_cab': ('mtr-a01/A01A_G02.glb', 9.6), 'm_mid': ('mtr-a01/A01C_G02.glb', 99),
+    'mtrain_cab': ('mtr-m-refurb/out/mtr/mtrain_cab.glb', 9.6), 'mtrain_mid': ('mtr-m-refurb/out/mtr/mtrain_mid.glb', 99),
     'k_cab': ('kcr-e44/KCR144_Y01.glb', 9.9), 'k_mid': ('kcr-e44/KCR244_Y01.glb', 99),
 }
 RES, PX_PER_M = 640, 16.0 / math.cos(math.radians(45))

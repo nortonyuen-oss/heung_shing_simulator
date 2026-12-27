@@ -12,7 +12,7 @@
 | 塗裝 | 車身／車頂 | 車牌 |
 |---|---|---|
 | `red` 市區 | 紅／銀 | HF 3128 |
-| `green` 新界 | 綠／白 | YL 721 |
+| `green` 新界 | 綠／銀（Norton 定） | YL 721 |
 | `blue` 大嶼山 | 藍／白 | CW 506 |
 
 - 車身同車頂嘅顏色跟[運輸署嘅的士分區](https://www.td.gov.hk/en/transport_in_hong_kong/public_transport/taxi/index.html)；車牌、車門嘅字同價錢牌跟返遊戲舊圖。

@@ -220,6 +220,30 @@ class Surf:
         return q
 
 
+def loft(rows, crown, across=20):
+    """rows of half outlines -> both sides, and a lid across the top."""
+    v, f, n = [], [], len(rows[0])
+    for sg in (1, -1):
+        base = len(v)
+        v += [(x, sg * y, z) for r in rows for x, y, z in r]
+        for a in range(len(rows) - 1):
+            for i in range(n - 1):
+                q = [base + a * n + i, base + a * n + i + 1, base + (a + 1) * n + i + 1, base + (a + 1) * n + i]
+                f.append(q if sg == 1 else q[::-1])
+    base, top = len(v), rows[-1]
+    for x, yi, z in top:
+        v += [(x, yi * (1 - 2 * j / across), z + crown(x, yi * (1 - 2 * j / across), yi)) for j in range(across + 1)]
+    w = across + 1
+    for i in range(n - 1):
+        for j in range(across):
+            f.append([base + i * w + j, base + (i + 1) * w + j, base + (i + 1) * w + j + 1, base + i * w + j + 1])
+    s = Surf(v, f)
+    # outward everywhere
+    if s.normal((0, 5, 0.6)).y < 0 or s.normal((0, -5, 0.6)).y > 0 or s.normal((0, 0, 9)).z < 0:
+        print('NORMALS turned')
+    return s
+
+
 def _faces_side(bm, view, sign, where=None):
     c = AXES[view][2]
     return [f for f in bm.faces if f.normal[c] * sign > 0.02 and (where is None or where(f.calc_center_median()))]

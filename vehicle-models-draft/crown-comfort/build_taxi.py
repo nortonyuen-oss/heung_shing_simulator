@@ -21,7 +21,7 @@ SILVER, WHITE = dict(color=(0.50, 0.51, 0.52), rough=0.38, metal=0.5, coat=0.2),
 LIVERIES = {
     'grey': dict(body=(0.42, 0.43, 0.44), roof=dict(color=(0.42, 0.43, 0.44), rough=0.32, coat=0.5)),
     'red': dict(body=(0.56, 0.008, 0.012), roof=SILVER, ink=(0.60, 0.010, 0.012), plate='HF 3128'),       # urban
-    'green': dict(body=(0.004, 0.165, 0.052), roof=WHITE, ink=(0.004, 0.16, 0.05), plate='YL 721'),        # New Territories
+    'green': dict(body=(0.004, 0.165, 0.052), roof=SILVER, ink=(0.004, 0.16, 0.05), plate='YL 721'),        # New Territories
     'blue': dict(body=(0.018, 0.290, 0.700), roof=WHITE, ink=(0.012, 0.09, 0.55), plate='CW 506'),         # Lantau
 }
 LV = LIVERIES[LIVERY]
@@ -57,7 +57,7 @@ def lower_body():
         pts = plan(front_z(min(zg, 0.55 + (0.25 * h if kind == 't' else 0))) - inset, rear_z(zg) + inset, lambda x: half_z(zg) - taper(x) - inset,
                    0.17 - inset * 0.6, 0.15 - inset * 0.6, 0.055, 0.035)
         rows.append([(x, y, h if kind == 'z' else 0.55 + h * (top_x(x) - 0.55)) for x, y in pts])
-    return loft(rows, lambda x, y, yi: 0.030 * ((yi / 0.8) ** 2 - (y / 0.8) ** 2))
+    return K.loft(rows, lambda x, y, yi: 0.030 * ((yi / 0.8) ** 2 - (y / 0.8) ** 2))
 
 
 def glasshouse():
@@ -67,31 +67,7 @@ def glasshouse():
         fx, rx = 1.065 + (0.420 - 1.065) * s + bend * 0.6 - inset * 1.2, -1.625 + (-1.190 + 1.625) * s - bend + inset * 1.2
         pts = plan(fx, rx, lambda x: gh_half(s) - inset - 0.02 * max(0, (x - 0.1)) ** 1.5 - 0.02 * max(0, -x - 0.7) ** 1.5, 0.065 - inset * 0.3, 0.095 - inset * 0.5, 0.075, 0.055)
         rows.append([(x, y, 0.915 + s * (gutter(x) - 0.915) + up) for x, y in pts])
-    return loft(rows, lambda x, y, yi: 0.026 * ((yi / 0.56) ** 2 - (y / 0.56) ** 2))
-
-
-def loft(rows, crown, across=20):
-    """rows of half outlines -> both sides, and a lid across the top."""
-    v, f, n = [], [], len(rows[0])
-    for sg in (1, -1):
-        base = len(v)
-        v += [(x, sg * y, z) for r in rows for x, y, z in r]
-        for a in range(len(rows) - 1):
-            for i in range(n - 1):
-                q = [base + a * n + i, base + a * n + i + 1, base + (a + 1) * n + i + 1, base + (a + 1) * n + i]
-                f.append(q if sg == 1 else q[::-1])
-    base, top = len(v), rows[-1]
-    for x, yi, z in top:
-        v += [(x, yi * (1 - 2 * j / across), z + crown(x, yi * (1 - 2 * j / across), yi)) for j in range(across + 1)]
-    w = across + 1
-    for i in range(n - 1):
-        for j in range(across):
-            f.append([base + i * w + j, base + (i + 1) * w + j, base + (i + 1) * w + j + 1, base + i * w + j + 1])
-    s = Surf(v, f)
-    # outward everywhere
-    if s.normal((0, 5, 0.6)).y < 0 or s.normal((0, -5, 0.6)).y > 0 or s.normal((0, 0, 9)).z < 0:
-        print('NORMALS', s.normal((0, 5, .6)), s.normal((0, -5, .6)), s.normal((0, 0, 9)))
-    return s
+    return K.loft(rows, lambda x, y, yi: 0.026 * ((yi / 0.56) ** 2 - (y / 0.56) ** 2))
 
 
 def arch(cx, r=ARCH_R, n=28):

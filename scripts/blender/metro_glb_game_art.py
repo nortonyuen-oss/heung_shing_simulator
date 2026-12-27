@@ -1,4 +1,5 @@
-"""The M-Train's (白頭) and the 黃頭's game pictures, from the renders of their true-scale 3D models.
+"""The game pictures of the metro trains made as true-scale 3D models: the M-Train (白頭), the 黃頭 and the designs
+rebuilt after them (DESIGNS), from the renders of their models.
 
 metro_glb_sprites.py renders the cab car and the pantograph car of each from eight and four ways
 round, and with --mask the same views flat. This makes the game's pictures of them, by the 機場快綫's
@@ -7,12 +8,13 @@ in the game), its proportions the model's; sheared for the slopes, turned for th
 saloon's windows lit at night; the headlamps' places. A train of three is cab, pantograph car, cab:
 A01A - A01C - A01A, and 144 - 244 - 144 turned round.
 
-They take the places of the pictures made from the 2D sheets (prepare-metro-train-assets.py, whose
+The M-Train and the 黃頭 take the places of the pictures made from the 2D sheets (prepare-metro-train-assets.py, whose
 steps the other designs still use): Models/metroTrain/car_<name>.png and car_k_<name>.png (+ _lit)
-and metro-train-art.js.
+and metro-train-art.js. The others are car_<design>_<name>.png in metro-train-art-hybrid.js, beside the designs
+still made from sheets (prepare-metro-hybrid-trains.py, which leaves these alone).
 
-  for car in m_cab m_mid k_cab k_mid: metro_glb_sprites.py <car> <renders> ; the same with --mask
-  python -B scripts/blender/metro_glb_game_art.py <renders>
+  for car in m_cab m_mid ...: metro_glb_sprites.py <car> <renders> ; the same with --mask
+  python -B scripts/blender/metro_glb_game_art.py <renders> [designs...]
 """
 import importlib.util
 import json
@@ -28,11 +30,14 @@ ael = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ael)
 mt = ael.mt
 
-BODY_M = {'m': 23.08, 'k': 23.77}      # each car's body, drawn the slot's length
+# each design: its cab car's body, drawn the slot's length; and where its near headlamp is, metres forward, up and
+# towards the viewer on the model (for the side views: the lamps are edge on there)
+DESIGNS = {'m': (23.08, (11.52, 0.8, 0.93)), 'k': (23.77, (11.93, 1.2, 0.93)), 'mtrain': (23.08, (11.50, 0.725, 0.785))}
+HYBRID_JS = ROOT / 'metro-train-art-hybrid.js'
 
 
 def load_view(folder, livery, car, d):
-    ael.SCALE = (mt.CAR_M / BODY_M[livery]) * (mt.PX_M_AXIS / ael.RENDER_PX_M_AXIS)
+    ael.SCALE = (mt.CAR_M / DESIGNS[livery][0]) * (mt.PX_M_AXIS / ael.RENDER_PX_M_AXIS)
     art, mask = (Image.open(folder / f'{livery}_{car}_{d}{end}.png').convert('RGBA') for end in ('', '_mask'))
     cx, cy = art.size[0] / 2, art.size[1] / 2
     art, mask = ael.resized(art), ael.resized(mask)
@@ -50,55 +55,67 @@ def lamps_from(mask):
     return ael.lamps_from(Image.fromarray(a))
 
 
-def side_lamp(c, name):
-    """Where the near headlamp is in a side view: metres forward, up and towards the viewer on the model."""
-    forward, up, near = (11.93, 1.2, 0.93) if name.startswith('k_') else (11.52, 0.8, 0.93)
-    livery = 'k' if name.startswith('k_') else 'm'
-    px = (mt.CAR_M / BODY_M[livery]) * (mt.PX_M_AXIS / ael.RENDER_PX_M_AXIS) * 16 * 2 ** 0.5      # pixels a metre across the screen
+def side_lamp(c, livery, name):
+    body, (forward, up, near) = DESIGNS[livery]
+    px = (mt.CAR_M / body) * (mt.PX_M_AXIS / ael.RENDER_PX_M_AXIS) * 16 * 2 ** 0.5      # pixels a metre across the screen
     side = 1 if name.endswith('cabR') else -1
     return [float(c['ax'] + side * forward * px), float(c['ay'] - up * px * 0.866 + near * px * 0.5)]
 
 
-def main():
-    folder = Path(sys.argv[1])
-    out = {}
-    for livery, pre in (('m', ''), ('k', 'k_')):
-        cars = {}
-        for name, (car, d) in ael.VIEWS.items():
-            c = load_view(folder, livery, 'cab' if car == 'front' else 'mid', d)
-            c['kind'] = name.split('_')[0]
-            c['lit'] = ael.lit_from(c)
-            cars[name] = c
-        for name in [n for n in cars if cars[n]['kind'] in ('fall', 'rise')]:
-            base = cars[name]
-            turns = {f'up{g}': (lambda c, grade=grade: mt.sheared(c, grade, 1)) for g, grade in mt.GRADES.items()}
-            turns |= {f'dn{g}': (lambda c, grade=grade: mt.sheared(c, grade, -1)) for g, grade in mt.GRADES.items()}
-            turns |= {'ys': lambda c: mt.yawed(c, True), 'yf': lambda c: mt.yawed(c, False)}
-            for end, fn in turns.items():
-                cars[f'{name}_{end}'] = {**ael.with_layers(base, fn), 'kind': base['kind']}
-        out |= {pre + name: c for name, c in cars.items()}
+def pictures(folder, livery, pre):
+    """Every picture of one design saved, and what the game's list says of each."""
+    cars = {}
+    for name, (car, d) in ael.VIEWS.items():
+        c = load_view(folder, livery, 'cab' if car == 'front' else 'mid', d)
+        c['kind'] = name.split('_')[0]
+        c['lit'] = ael.lit_from(c)
+        cars[name] = c
+    for name in [n for n in cars if cars[n]['kind'] in ('fall', 'rise')]:
+        base = cars[name]
+        turns = {f'up{g}': (lambda c, grade=grade: mt.sheared(c, grade, 1)) for g, grade in mt.GRADES.items()}
+        turns |= {f'dn{g}': (lambda c, grade=grade: mt.sheared(c, grade, -1)) for g, grade in mt.GRADES.items()}
+        turns |= {'ys': lambda c: mt.yawed(c, True), 'yf': lambda c: mt.yawed(c, False)}
+        for end, fn in turns.items():
+            cars[f'{name}_{end}'] = {**ael.with_layers(base, fn), 'kind': base['kind']}
     art = {}
-    for name in sorted(out):
-        c = out[name]
-        path, lit_path = f'Models/metroTrain/car_{name}.png', f'Models/metroTrain/car_{name}_lit.png'
+    for name in sorted(cars):
+        c = cars[name]
+        path, lit_path = f'Models/metroTrain/car_{pre}{name}.png', f'Models/metroTrain/car_{pre}{name}_lit.png'
         lamps = lamps_from(c['mask']) if 'cab' in name and 'cabFar' not in name else []      # (not a cab facing away)
-        if 'horiz_cab' in name:      # (from the side its lamps are edge on: the near one's place, off the model)
-            lamps = [side_lamp(c, name)]
+        if 'horiz_cab' in name:
+            lamps = [side_lamp(c, livery, name)]
         (img, lit), anchor, lamps, size = mt.on_canvas(c['kind'], [c['img'], c['lit']], [float(c['ax']), float(c['ay'])], lamps)
         img.save(ROOT / path, optimize=True)
         lit.save(ROOT / lit_path, optimize=True)
-        art[name] = {'path': path, 'key': f'metro_car_{name}', 'size': size, 'anchor': [round(anchor[0], 1), round(anchor[1], 1)],
-                     'lit': {'path': lit_path, 'key': f'metro_car_{name}_lit'}}
+        art[name] = {'path': path, 'key': f'metro_car_{pre}{name}', 'size': size, 'anchor': [round(anchor[0], 1), round(anchor[1], 1)],
+                     'lit': {'path': lit_path, 'key': f'metro_car_{pre}{name}_lit'}}
         if lamps:
             art[name]['lamps'] = lamps
-        print(name, c['img'].size, size, art[name]['anchor'], lamps or '')
-    mt.ART_JS.write_text(
-        '// Generated by scripts/blender/metro_glb_game_art.py - the M-Train\'s (白頭) and the 黃頭\'s (k_) cars, from\n'
-        '// their 3D models: each picture and the pixel where the car\'s middle sits on the rails (a 512-px tile\'s\n'
-        '// scale; draw at TILE_WIDTH / 512).\n'
-        f'const METRO_TRAIN_ART = Object.freeze({json.dumps(art, indent=2, ensure_ascii=False)});\n\n'
-        "if (typeof module !== 'undefined' && module.exports) module.exports = { METRO_TRAIN_ART };\n", encoding='utf-8')
-    print('wrote', len(art), 'pictures')
+        print(pre + name, c['img'].size, size, art[name]['anchor'], lamps or '')
+    return art
+
+
+def listed(path):
+    """A list file's text before its data, the data, and the text after."""
+    text = path.read_text(encoding='utf-8')
+    a, b = text.index('Object.freeze(') + len('Object.freeze('), text.rindex(');\n\nif')
+    return text[:a], json.loads(text[a:b]), text[b:]
+
+
+def main():
+    folder, designs = Path(sys.argv[1]), sys.argv[2:] or list(DESIGNS)
+    for livery in designs:
+        own = livery in ('m', 'k')
+        path = mt.ART_JS if own else HYBRID_JS
+        head, data, tail = listed(path)
+        if own:
+            pre = '' if livery == 'm' else 'k_'
+            data |= {pre + name: v for name, v in pictures(folder, livery, pre).items()}
+            data = dict(sorted(data.items()))
+        else:
+            data[livery] = pictures(folder, livery, f'{livery}_')
+        path.write_text(head + json.dumps(data, indent=2 if own else 1, ensure_ascii=False) + tail, encoding='utf-8')
+        print('wrote', livery, path.name)
 
 
 if __name__ == '__main__':

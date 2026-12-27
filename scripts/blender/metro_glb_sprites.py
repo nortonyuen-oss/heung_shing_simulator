@@ -27,6 +27,13 @@ CARS = {
     'mtrain_cab': ('mtr-m-refurb/out/mtr/mtrain_cab.glb', 9.6), 'mtrain_mid': ('mtr-m-refurb/out/mtr/mtrain_mid.glb', 99),
     'ctrain_cab': ('mtr-c-train/out/mtr/ctrain_cab.glb', 9.5), 'ctrain_mid': ('mtr-c-train/out/mtr/ctrain_mid.glb', 99),
     'rtrain_cab': ('mtr-r-train/out/mtr/rtrain_cab.glb', 9.6), 'rtrain_mid': ('mtr-r-train/out/mtr/rtrain_mid.glb', 99),
+    'qtrain_cab': ('mtr-q-train/out/mtr/qtrain_cab.glb', 9.3), 'qtrain_mid': ('mtr-q-train/out/mtr/qtrain_mid.glb', 99),
+    'strain_cab': ('mtr-s-train/out/mtr/strain_cab.glb', 99), 'strain_mid': ('mtr-s-train/out/mtr/strain_mid.glb', 99),
+    'ktrain_cab': ('mtr-k-train/out/mtr/ktrain_cab.glb', 9.7), 'ktrain_mid': ('mtr-k-train/out/mtr/ktrain_mid.glb', 99),
+    'tcl_cab': ('mtr-tung-chung/out/mtr/tcl_cab.glb', 9.3), 'tcl_mid': ('mtr-tung-chung/out/mtr/tcl_mid.glb', 99),
+    'ael_cab': ('mtr-airport-express/out/mtr/ael_cab.glb', 9.6), 'ael_mid': ('mtr-airport-express/out/mtr/ael_mid.glb', 99),
+    'sp1900_cab': ('mtr-sp1900/out/mtr/sp1900_cab.glb', 9.45), 'sp1900_mid': ('mtr-sp1900/out/mtr/sp1900_mid.glb', 99),
+    'disney_cab': ('mtr-disney/out/mtr/disney_cab.glb', 9.4), 'disney_mid': ('mtr-disney/out/mtr/disney_mid.glb', 99),
     'k_cab': ('kcr-e44/KCR144_Y01.glb', 9.9), 'k_mid': ('kcr-e44/KCR244_Y01.glb', 99),
 }
 RES, PX_PER_M = 640, 16.0 / math.cos(math.radians(45))

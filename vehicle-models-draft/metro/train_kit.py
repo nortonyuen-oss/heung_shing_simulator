@@ -263,6 +263,7 @@ def output(folder, name, livery, L, H):
     out = Path(folder) / 'out' / livery
     out.mkdir(parents=True, exist_ok=True)
     if '--no-save' not in A:
+        bpy.context.preferences.filepaths.save_version = 0      # (no .blend1 beside it)
         bpy.ops.wm.save_as_mainfile(filepath=str(out / f'{name}.blend'), compress=True)
         bpy.ops.export_scene.gltf(filepath=str(out / f'{name}.glb'), export_format='GLB', export_yup=True, export_extras=True, export_texcoords=False)
     if '--no-render' in A:

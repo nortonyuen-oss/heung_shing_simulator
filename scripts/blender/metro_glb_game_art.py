@@ -10,7 +10,7 @@ A01A - A01C - A01A, and 144 - 244 - 144 turned round.
 
 The M-Train and the 黃頭 take the places of the pictures made from the 2D sheets (prepare-metro-train-assets.py, whose
 steps the other designs still use): Models/metroTrain/car_<name>.png and car_k_<name>.png (+ _lit)
-and metro-train-art.js. The others are car_<design>_<name>.png in metro-train-art-hybrid.js, beside the designs
+and metro-train-art.js; the 機場快綫's are car_ael_<name>.png in metro-train-art-ael.js. The others are car_<design>_<name>.png in metro-train-art-hybrid.js, beside the designs
 still made from sheets (prepare-metro-hybrid-trains.py, which leaves these alone).
 
   for car in m_cab m_mid ...: metro_glb_sprites.py <car> <renders> ; the same with --mask
@@ -33,7 +33,9 @@ mt = ael.mt
 # each design: its cab car's body, drawn the slot's length; and where its near headlamp is, metres forward, up and
 # towards the viewer on the model (for the side views: the lamps are edge on there)
 DESIGNS = {'m': (23.08, (11.52, 0.8, 0.93)), 'k': (23.77, (11.93, 1.2, 0.93)), 'mtrain': (23.08, (11.50, 0.725, 0.785)),
-           'ctrain': (23.09, (11.50, 1.43, 0.775)), 'rtrain': (25.00, (12.35, 1.60, 0.86))}
+           'ctrain': (23.09, (11.50, 1.43, 0.775)), 'rtrain': (25.00, (12.35, 1.60, 0.86)), 'qtrain': (24.60, (12.13, 1.545, 0.885)),
+           'strain': (22.77, (11.285, 1.505, 0.765)), 'ktrain': (23.23, (11.55, 1.377, 0.88)), 'tcl': (24.60, (11.88, 1.37, 0.94)),
+           'ael': (24.60, (11.88, 1.37, 0.94)), 'sp1900': (24.82, (12.22, 1.735, 0.575)), 'disney': (22.85, (11.12, 1.175, 1.225))}
 HYBRID_JS = ROOT / 'metro-train-art-hybrid.js'
 
 
@@ -106,10 +108,12 @@ def listed(path):
 def main():
     folder, designs = Path(sys.argv[1]), sys.argv[2:] or list(DESIGNS)
     for livery in designs:
-        own = livery in ('m', 'k')
-        path = mt.ART_JS if own else HYBRID_JS
+        own = livery in ('m', 'k', 'ael')
+        path = ael.ART_JS if livery == 'ael' else mt.ART_JS if own else HYBRID_JS
         head, data, tail = listed(path)
-        if own:
+        if livery == 'ael':
+            data = pictures(folder, livery, 'ael_')
+        elif own:
             pre = '' if livery == 'm' else 'k_'
             data |= {pre + name: v for name, v in pictures(folder, livery, pre).items()}
             data = dict(sorted(data.items()))

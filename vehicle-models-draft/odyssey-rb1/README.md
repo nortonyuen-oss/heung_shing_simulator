@@ -10,5 +10,5 @@
 | 車胎 | 225/45R18 | 同上 |
 
 - 車頭、側窗、門縫、手挽、側裙、輪圈、前後懸（935／1,005 mm）：用同一部車嘅兩張相（左前、右側）連埋上面嘅尺寸一齊解返兩部相機出嚟計，再疊返上去對過。相片唔喺呢個 repo 入面。
-- 車尾：相入面淨係見到尾燈嘅外邊（下面紅、上面煙燻）。尾門有條銀色飾條；飾條嘅高低同粗幼、尾燈嘅內邊、尾泵把係估算，有車尾相就可以改準。
-- 塗裝：`green` 森林綠，車牌 TF 9853。遊戲圖 `Models/traffic/car/odyssey{NE,NW,SE,SW}`。
+- 車尾（煙燻三角尾燈、伸入尾門嘅紅條、中間寫住 Odyssey 嘅銀色飾條、ABSOLUTE 牌、反光片、死氣喉）：用另一部 RB1 Absolute 嘅車尾相，同一套方法解出嚟。解出嚟嘅高低同側面相有大約 4 cm 出入（嗰部換咗輪圈），呢度取中間。
+- 塗裝：`green`，原廠色 Dark Forest Pearl（ダークフォレスト・パール）[G528P](https://www.lackstift-shop.de/touch-up-pencil-honda-g-528p-dark-forest-pearl-12ml)，2006–2008。冇公開色值，深淺係跟相調：陰影近黑、受光見綠。車牌 TF 9853（前長條、後方形）。遊戲圖 `Models/traffic/car/odyssey{NE,NW,SE,SW}`。

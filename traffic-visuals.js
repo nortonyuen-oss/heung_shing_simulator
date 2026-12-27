@@ -302,10 +302,10 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
     sw: { headL: [-3.92, 0.13], headR: [-8.19, -2.0], tailL: [7.92, -6.69], tailR: [4.07, -8.62, 0] },
   },
   car_odyssey: {
-    ne: { headL: [4.73, -7.57, 0], headR: [8.55, -5.65], tailL: [-8.8, -1.92], tailR: [-4.21, 0.38] },
-    nw: { headL: [-8.63, -5.65], headR: [-4.81, -7.57, 0], tailL: [4.12, 0.38], tailR: [8.72, -1.92] },
-    se: { headL: [8.55, -0.84], headR: [4.73, 1.07], tailL: [-4.21, -8.34, 0], tailR: [-8.8, -6.04] },
-    sw: { headL: [-4.81, 1.07], headR: [-8.63, -0.84], tailL: [8.72, -6.04], tailR: [4.12, -8.34, 0] },
+    ne: { headL: [4.81, -7.48, 0], headR: [8.63, -5.57], tailL: [-8.74, -1.76], tailR: [-3.93, 0.64] },
+    nw: { headL: [-8.63, -5.57], headR: [-4.81, -7.48, 0], tailL: [3.93, 0.64], tailR: [8.74, -1.76] },
+    se: { headL: [8.63, -0.93], headR: [4.81, 0.98], tailL: [-3.93, -8.26, 0], tailR: [-8.74, -5.86] },
+    sw: { headL: [-4.81, 0.98], headR: [-8.63, -0.93], tailL: [8.74, -5.86], tailR: [3.93, -8.26, 0] },
   },
   car_odyssey2: {
     ne: { headL: [4.83, -7.6, 0], headR: [8.66, -5.68], tailL: [-8.56, -1.76], tailR: [-4.56, 0.24] },
@@ -922,7 +922,7 @@ const TRAFFIC_MODEL_REGISTRY = Object.freeze([
   }),
   createTrafficModel({
     id: 'car_odyssey', category: 'car', folder: 'car', baseName: 'odyssey',
-    scale: 0.0836, weight: 10.2, speedFactor: 1.3, headwayFactor: 0.63, lengthTiles: 0.26, originY: 0.85,
+    scale: 0.0836, weight: 10.2, speedFactor: 1.3, headwayFactor: 0.63, lengthTiles: 0.26, originY: 0.854,
   }),
   createTrafficModel({
     id: 'car_odyssey2', category: 'car', folder: 'car', baseName: 'odyssey2',

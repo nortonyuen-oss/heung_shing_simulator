@@ -2,7 +2,7 @@
 python build_odyssey_rb1.py [--livery green] [--samples N] [--only name,name] [--no-render] [--no-save]
 Published: 4,770 x 1,800 x 1,550 mm, wheelbase 2,830, tyres 225/45R18 (README.md has the sources).
 The nose, the side windows, doors, sills and wheels: solved from two photographs of one car together against those sizes.
-The tail is not in either of them beyond the edge of its lamp.
+The tail: from a photograph of another RB1 Absolute, solved the same way.
 """
 import math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..', 'kit'))
@@ -15,7 +15,7 @@ FRONT_AXLE = 1.450; REAR_AXLE = FRONT_AXLE - WB
 R, TW, RIM, OUT = 0.330, 0.225, 0.232, 0.875
 ARCH = 0.356
 LIVERIES = {'grey': dict(paint=dict(color=(0.42, 0.43, 0.44), rough=0.34, coat=0.22), number=None),
-            'green': dict(paint=dict(color=(0.0036, 0.0210, 0.0125), rough=0.24, metal=0.25, coat=1.0), number='TF 9853')}       # forest green pearl
+            'green': dict(paint=dict(color=(0.0035, 0.0340, 0.0185), rough=0.28, metal=0.50, coat=1.0), number='TF 9853')}       # Dark Forest Pearl, G528P: near black in the shade, green where the sun strikes
 
 half_z = curve([(0.165, 0.838), (0.20, 0.866), (0.26, 0.880), (0.36, 0.888), (0.50, 0.896), (0.62, 0.8985), (0.74, 0.893), (0.86, 0.876), (0.95, 0.850), (1.01, 0.822)])
 nose_z = curve([(0.165, 2.310), (0.22, 2.365), (0.32, 2.368), (0.44, 2.366), (0.55, 2.342), (0.64, 2.306), (0.70, 2.258), (0.76, 2.190), (0.86, 2.10), (1.01, 1.95)])
@@ -35,7 +35,7 @@ DOOR_GLASS = rounded([(-0.178, 1.026), (-1.138, 1.056), (-1.085, 1.408), (-0.300
 QUARTER = rounded([(-1.330, 1.064), (-1.935, 1.074), (-1.990, 1.110), (-1.905, 1.390), (-1.200, 1.408)], [0.02, 0.05, 0.05, 0.05, 0.02])
 BAND = [(-0.012, 1.012), (-1.326, 1.056), (-1.196, 1.418), (-0.196, 1.414)]
 SCREEN = [(-0.672, 1.045), (-0.55, 1.012), (-0.30, 0.985), (0.0, 0.976), (0.30, 0.985), (0.55, 1.012), (0.672, 1.045), (0.562, 1.425), (0.30, 1.452), (0.0, 1.460), (-0.30, 1.452), (-0.562, 1.425)]
-REAR_SCREEN = rounded([(-0.700, 1.090), (-0.35, 1.068), (0.0, 1.062), (0.35, 1.068), (0.700, 1.090), (0.590, 1.400), (-0.590, 1.400)], [0.05, 0.02, 0.02, 0.02, 0.05, 0.05, 0.05])
+REAR_SCREEN = rounded([(-0.715, 1.072), (-0.35, 1.058), (0.0, 1.054), (0.35, 1.058), (0.715, 1.072), (0.570, 1.402), (-0.570, 1.402)], [0.015, 0.02, 0.02, 0.02, 0.015, 0.04, 0.04])
 
 
 def nose_wing(body, M, C, LV, fr, on):
@@ -75,7 +75,7 @@ def nose_wing(body, M, C, LV, fr, on):
 
 def build(livery, C):
     LV = LIVERIES[livery]
-    M = P.materials(LV['paint'], alloy=dict(name='Dark alloy', color=(0.20, 0.20, 0.205), rough=0.32, metal=0.7), smoke=dict(name='Smoked lens', color=(0.035, 0.030, 0.032), rough=0.03, alpha=0.62, coat=1.0), visor=dict(name='Door visor', color=(0.075, 0.075, 0.08), rough=0.18, coat=0.5))
+    M = P.materials(LV['paint'], alloy=dict(name='Dark alloy', color=(0.20, 0.20, 0.205), rough=0.32, metal=0.7), smoke=dict(name='Smoked lens', color=(0.050, 0.048, 0.050), rough=0.03, alpha=0.42, coat=1.0), visor=dict(name='Door visor', color=(0.075, 0.075, 0.08), rough=0.18, coat=0.5))
     body = P.lower_body((0.165, 0.18, 0.20, 0.225, 0.26, 0.30, 0.35, 0.40, 0.45, 0.50), 0.50, 1.01, 0.72, half_z, nose_z, tail_z, belt, FRONT_END, REAR_END, narrow)
     gh = P.cabin(belt, gutter, gh_half, screen_x, back_x, lambda x, s: 0.012 * smooth(0.0, 1.4, x) + (0.040 + 0.02 * s) * smooth(-1.2, -2.3, x))
     seam = lambda s, line, view, sign, nm, w=0.006, **k: ribbon(s, line, view, sign, w, M['seam'], C, nm, lift=0.0006, **k)
@@ -87,6 +87,7 @@ def build(livery, C):
     P.cut_arches(bm, (FRONT_AXLE, REAR_AXLE), ARCH, R)
     lid = [f for f in bm.faces if f.normal.z > 0.8 and -2.10 < f.calc_center_median().x < 1.30 and abs(f.calc_center_median().y) < 0.74 and f.calc_center_median().z > 0.8]
     bmesh.ops.delete(bm, geom=lid, context='FACES')
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().x < REAR_AXLE - 0.30 and f.calc_center_median().z < 0.259], context='FACES')      # the tail stops higher than the sills
     K.finish(bm, 'Body', M['paint'], C, body)
     bm = gh.bm.copy()
     for sg in (1, -1):
@@ -133,8 +134,9 @@ def build(livery, C):
         ribbon(body, smooth_line([(1.075, 0.431), (0.4, 0.418), (-0.3, 0.418), (-0.965, 0.426)]), 'side', sg, 0.022, M['paint'], C, f'Door moulding {sn}', lift=0.010)
         ribbon(body, [(1.020, 0.430), (0.835, 0.4255)], 'side', sg, 0.017, M['bright'], C, f'Moulding badge {sn}', lift=0.0125)
         ribbon(body, [(1.070, 0.212), (REAR_AXLE + ARCH + 0.040, 0.205)], 'side', sg, 0.075, M['paint'], C, f'Sill extension {sn}', lift=0.016)
-        seam(body, smooth_line([(REAR_AXLE - ARCH - 0.004, 0.476), (-1.95, 0.484), (-2.150, 0.488)]), 'side', sg, f'Rear skirt line {sn}')
-        ribbon(body, smooth_line([(REAR_AXLE - ARCH * 0.93, 0.205), (-1.95, 0.215), (-2.200, 0.235)]), 'side', sg, 0.050, M['paint'], C, f'Rear skirt {sn}', lift=0.014)
+        ribbon(body, smooth_line([(REAR_AXLE - ARCH - 0.012, 0.472), (-1.95, 0.466), (-2.150, 0.462)]), 'side', sg, 0.012, M['paint'], C, f'Rear crease {sn}', lift=0.007)
+        ribbon(body, smooth_line([(REAR_AXLE - ARCH - 0.012, 0.335), (-1.95, 0.330), (-2.150, 0.334)]), 'side', sg, 0.010, M['paint'], C, f'Rear skirt line {sn}', lift=0.006)
+        ribbon(body, smooth_line([(REAR_AXLE - ARCH - 0.012, 0.284), (-1.95, 0.278), (-2.200, 0.286)]), 'side', sg, 0.050, M['paint'], C, f'Rear skirt {sn}', lift=0.014)
         seam(body, smooth_line([(FRONT_AXLE + ARCH * 0.72, R + ARCH * 0.76), (1.760, 0.672), (1.925, 0.697)]), 'side', sg, f'Bumper seam {sn}')
         P.mirror(gh.hit(0.845, 1.010, 'side', sg), sg, sn, (0.155, 0.230, 0.155), M, C, foot='visor', out=0.165, up=0.040, back=-0.05)
         ribbon(gh, [(0.900, 0.990), (0.790, 1.010)], 'side', sg, 0.05, M['black'], C, f'Mirror sail {sn}', lift=0.004)
@@ -155,7 +157,7 @@ def build(livery, C):
             P.wheel(nm, (cx, sg * (OUT - 0.010), R), sg, sn, M, C, R, TW, RIM, shapes, dish=0.034, well=ARCH + 0.006, face='alloy')
 
     # ── under and inside ──
-    for i, (x0, x1) in enumerate(((1.95, FRONT_AXLE + ARCH), (FRONT_AXLE - ARCH, REAR_AXLE + ARCH), (REAR_AXLE - ARCH, -1.95))):
+    for i, (x0, x1) in enumerate(((1.95, FRONT_AXLE + ARCH), (FRONT_AXLE - ARCH, REAR_AXLE + ARCH), (REAR_AXLE - ARCH, -1.80))):
         K.solid(f'Floor pan {i}', (abs(x1 - x0), 1.58, 0.04), ((x0 + x1) / 2, 0, 0.200), M['dark'], C)
     K.solid('Axle tunnel', (3.9, 0.90, 0.10), (0, 0, 0.235), M['dark'], C)
     S = K.solid
@@ -170,31 +172,39 @@ def build(livery, C):
 
 
 def tail(body, gh, M, C, LV, bk, on, seam):
-    """the lamps' outer edge (red at the foot, smoked above, z 0.74 to 1.00) shows in a photograph of the side; the bright bar from lamp
-    to lamp is a known part of this tailgate, its height and depth here are estimates, and so is the rest."""
+    """a smoked triangle over a red strip that runs on into the tailgate, and between the strips one bright bar with the name on it."""
     for sg in (1, -1):
         s = lambda pts: [(sg * y, z) for y, z in pts]
-        patch(body, s([(0.600, 0.738), on(-2.000, 0.744), on(-2.030, 0.812), on(-2.120, 0.995), (0.690, 0.995), (0.625, 0.900)]), 'end', -1, M['tail'], C, f'Tail lamp {sg}', lift=0.010, edge=0.010, where=bk)
-        upper = s([(0.640, 0.838), on(-2.055, 0.838), on(-2.125, 0.978), (0.702, 0.978), (0.650, 0.900)])
-        patch(body, upper, 'end', -1, M['reflector'], C, f'Tail reflector {sg}', lift=0.0120, where=bk)
-        patch(body, rounded(s([(0.705, 0.872), (0.765, 0.876), (0.765, 0.936), (0.715, 0.936)]), 0.010), 'end', -1, M['amber'], C, f'Tail indicator {sg}', lift=0.0128, where=bk)
-        patch(body, upper, 'end', -1, M['smoke'], C, f'Tail smoke {sg}', lift=0.0145, where=bk)
-        seam(gh, smooth_line(s([(0.615, 1.420), (0.690, 1.220), (0.712, 1.075)])), 'end', -1, f'Tailgate side top {sg}')
-        seam(body, smooth_line(s([(0.690, 1.010), (0.622, 0.905), (0.596, 0.760), (0.590, 0.660), (0.540, 0.580), (0.490, 0.550)])), 'end', -1, f'Tailgate side {sg}')
-        patch(body, rounded(s([(0.560, 0.440), (0.730, 0.450), (0.730, 0.474), (0.560, 0.464)]), 0.006), 'end', -1, M['tail'], C, f'Reflector {sg}', lift=0.006, edge=0.006, where=bk)
-    seam(body, [(-0.490, 0.550), (0.490, 0.550)], 'end', -1, 'Tailgate foot')
-    P.honda(body, 0.0, 0.975, -1, 0.068, M, C, 'Rear badge', 0.010)
-    for sg in (1, -1):       # the bright bar, lamp to lamp
-        patch(body, [(0.0, 0.846), (sg * 0.606, 0.842), (sg * 0.620, 0.892), (0.0, 0.902)], 'end', -1, M['bright'], C, f'Tailgate bar {sg}', lift=0.022, edge=0.020, where=bk)
-    patch(body, rounded([(-0.260, 0.600), (0.260, 0.600), (0.290, 0.838), (-0.290, 0.838)], 0.02), 'end', -1, M['cup'], C, 'Plate recess', lift=0.0015)
-    P.plate('Rear', (body.hit(0, 0.72, 'end', -1).x - 0.008, 0, 0.720), -1, M, C, LV['number'], tall=True)
-    K.letters('ODYSSEY', 'sans', 0.032, K.on_sheet(body, 0.470, 0.690, 'end', -1), M['bright'], C, 'Name', width=0.225)
-    K.letters('ABSOLUTE', 'sans', 0.018, K.on_sheet(body, -0.465, 0.690, 'end', -1), M['bright'], C, 'Grade', width=0.160)
-    ribbon(body, smooth_line([(-0.78, 0.225), (-0.4, 0.215), (0.0, 0.212), (0.4, 0.215), (0.78, 0.225)]), 'end', -1, 0.060, M['paint'], C, 'Rear lip', lift=0.016)
-    P.spoiler(gh, M, C, 0.590, -2.020, -2.215, 0.060, 0.050, lamp=0.12, thick=0.022, deep_end=0.012)
+        upper = rounded(s([(0.652, 0.826), on(-2.010, 0.838), on(-2.065, 0.900), (0.790, 0.955), (0.744, 0.990), (0.712, 0.950)]), [0.004, 0.004, 0.06, 0.04, 0.020, 0.10])
+        patch(body, upper, 'end', -1, M['reflector'], C, f'Tail reflector {sg}', lift=0.006, edge=0.006, where=bk)
+        patch(body, rounded(s([(0.722, 0.925), (0.768, 0.925), (0.762, 0.962), (0.742, 0.966)]), 0.012), 'end', -1, M['amber'], C, f'Tail indicator {sg}', lift=0.0068, where=bk)
+        for k, (y0, x1) in enumerate(((0.664, -2.022), (0.676, -2.036), (0.690, -2.050), (0.706, -2.064))):
+            ribbon(body, s([(y0, 0.840 + 0.021 * k), on(x1, 0.838 + 0.021 * k)]), 'end', -1, 0.004, M['grey'], C, f'Tail rib {sg} {k}', lift=0.0072)
+        patch(body, upper, 'end', -1, M['smoke'], C, f'Tail smoke {sg}', lift=0.0100, where=bk)
+        # the bright bar behind the strips, and the line under the lamp that carries it on round the corner
+        patch(body, [(0.0, 0.764), (sg * 0.602, 0.764), (sg * 0.648, 0.842), (0.0, 0.846)], 'end', -1, M['bright'], C, f'Tailgate bar {sg}', lift=0.014, edge=0.012, where=bk)
+        ribbon(body, s([(0.612, 0.767), on(-1.945, 0.776)]), 'end', -1, 0.009, M['bright'], C, f'Lamp foot line {sg}', lift=0.012)
+        patch(body, s([(0.622, 0.773), on(-1.950, 0.782), on(-2.000, 0.835), (0.650, 0.823)]), 'end', -1, M['tail'], C, f'Tail lamp {sg}', lift=0.012, edge=0.012, where=bk)
+        patch(body, rounded(s([(0.278, 0.774), (0.606, 0.774), (0.634, 0.823), (0.284, 0.825)]), 0.004), 'end', -1, M['tail'], C, f'Gate lamp {sg}', lift=0.018, edge=0.004, where=bk)
+        seam(gh, smooth_line(s([(0.585, 1.425), (0.690, 1.200), (0.735, 1.055)])), 'end', -1, f'Tailgate side top {sg}')
+        seam(body, smooth_line(s([(0.742, 1.010), (0.738, 0.985), (0.700, 0.925), (0.638, 0.826), (0.608, 0.768), (0.572, 0.720), (0.548, 0.620), (0.525, 0.518), (0.500, 0.498)])), 'end', -1, f'Tailgate side {sg}', w=0.008)
+        ribbon(body, smooth_line(s([on(-2.150, 0.482), (0.720, 0.478), (0.640, 0.478), (0.610, 0.486)])), 'end', -1, 0.012, M['paint'], C, f'Rear crease end {sg}', lift=0.007)
+        ribbon(body, smooth_line(s([on(-2.150, 0.354), (0.730, 0.362), (0.660, 0.386), (0.590, 0.410), (0.450, 0.416), (0.0, 0.420)])), 'end', -1, 0.010, M['paint'], C, f'Rear skirt end {sg}', lift=0.006)
+        ribbon(body, smooth_line(s([on(-2.200, 0.286), (0.740, 0.288), (0.660, 0.306), (0.590, 0.318), (0.520, 0.304), (0.440, 0.292), (0.0, 0.294)])), 'end', -1, 0.055, M['paint'], C, f'Rear lip {sg}', lift=0.016)
+        patch(body, rounded(s([(0.320, 0.354), (0.545, 0.352), (0.545, 0.380), (0.320, 0.382)]), 0.012), 'end', -1, M['tail'], C, f'Reflector {sg}', lift=0.010, edge=0.010, where=bk)
+    ribbon(body, smooth_line([(-0.590, 0.740), (0.0, 0.738), (0.590, 0.740)]), 'end', -1, 0.036, M['paint'], C, 'Tailgate ledge', lift=0.012)
+    seam(body, [(-0.500, 0.498), (0.500, 0.498)], 'end', -1, 'Tailgate foot', w=0.008)
+    P.honda(body, 0.0, 0.952, -1, 0.078, M, C, 'Rear badge', 0.010)
+    patch(body, rounded([(-0.265, 0.500), (0.265, 0.500), (0.285, 0.712), (-0.285, 0.712)], 0.025), 'end', -1, M['cup'], C, 'Plate recess', lift=0.0015)
+    P.plate('Rear', (body.hit(0, 0.510, 'end', -1).x - 0.008, 0, 0.606), -1, M, C, LV['number'], tall=True, size=(0.290, 0.194))
+    K.letters('Odyssey', '/usr/share/fonts/truetype/freefont/FreeSerifItalic.ttf', 0.054, K.on_sheet(body, 0.0, 0.803, 'end', -1, 0.0160), M['black_ink'], C, 'Name', width=0.350)
+    patch(body, box(-0.610, 0.866, -0.455, 0.888), 'end', -1, M['bright'], C, 'Grade plate', lift=0.004, edge=0.004, where=bk)
+    K.letters('ABSOLUTE', 'sans', 0.013, K.on_sheet(body, -0.5325, 0.877, 'end', -1, 0.0052), M['black_ink'], C, 'Grade', width=0.135)
+    P.spoiler(gh, M, C, 0.575, -2.020, -2.195, 0.085, 0.028, lamp=0.15, thick=0.022, deep_end=0.004)
+    K.solid('Rear undertray', (0.50, 1.02, 0.03), (-1.98, 0, 0.285), M['dark'], C)
     for sg in (1, -1):
-        for r, m, nm in ((0.040, 'bright', 'Tail pipe'), (0.034, 'dark', 'Tail pipe bore')):
-            K.tube([(-2.10, sg * 0.56, 0.190), (-2.345 - (0.001 if m == 'dark' else 0), sg * 0.56, 0.186)], r, M[m], C, f'{nm} {sg}', 24)
+        for r, m, nm in ((0.037, 'bright', 'Tail pipe'), (0.031, 'dark', 'Tail pipe bore')):
+            K.tube([(-2.20, sg * 0.600, 0.250), (-2.350 - (0.001 if m == 'dark' else 0), sg * 0.600, 0.250)], r, M[m], C, f'{nm} {sg}', 24)
 
 
 if __name__ == '__main__':

@@ -337,6 +337,18 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
     se: { headL: [12.18, 0.38], headR: [8.03, 2.46], tailL: [-7.35, -9.79, 0], tailR: [-12.58, -7.17] },
     sw: { headL: [-8.03, 2.46], headR: [-12.18, 0.38], tailL: [12.58, -7.17], tailR: [7.35, -9.79, 0] },
   },
+  school_bus1: {
+    ne: { headL: [7.24, -9.43, 0], headR: [12.39, -6.85], tailL: [-12.7, 0.21], tailR: [-7.38, 2.87] },
+    nw: { headL: [-12.06, -6.85], headR: [-6.91, -9.43, 0], tailL: [7.71, 2.87], tailR: [13.03, 0.21] },
+    se: { headL: [12.06, 0.39], headR: [6.91, 2.97], tailL: [-7.71, -9.83, 0], tailR: [-13.03, -7.17] },
+    sw: { headL: [-7.24, 2.97], headR: [-12.39, 0.39], tailL: [12.7, -7.17], tailR: [7.38, -9.83, 0] },
+  },
+  school_bus2: {
+    ne: { headL: [8.03, -9.72, 0], headR: [12.18, -7.64], tailL: [-12.58, 0.18], tailR: [-7.35, 2.79] },
+    nw: { headL: [-12.18, -7.64], headR: [-8.03, -9.72, 0], tailL: [7.35, 2.79], tailR: [12.58, 0.18] },
+    se: { headL: [12.18, 0.38], headR: [8.03, 2.46], tailL: [-7.35, -9.79, 0], tailR: [-12.58, -7.17] },
+    sw: { headL: [-8.03, 2.46], headR: [-12.18, 0.38], tailL: [12.58, -7.17], tailR: [7.35, -9.79, 0] },
+  },
   taxi_red: {
     ne: { headL: [5.35, -7.56, 0], headR: [8.69, -5.89], tailL: [-9.02, -0.85], tailR: [-4.67, 1.33] },
     nw: { headL: [-8.77, -5.89], headR: [-5.44, -7.56, 0], tailL: [4.59, 1.33], tailR: [8.94, -0.85] },
@@ -767,6 +779,7 @@ function createTrafficModel({
   lengthTiles,
   originY,
   lightAnchors,
+  schoolBus = false,
 }) {
   const k = category === 'bus' ? BUS_DRAW_FACTOR : 1;
   const drawnLength = lengthTiles ?? Math.max(0.2, headwayFactor * 0.65 - 0.12);
@@ -775,6 +788,7 @@ function createTrafficModel({
     category,
     scale: Math.round(scale * k * 1e6) / 1e6,
     weight,
+    schoolBus,         // out at school run times only, in places of its own (getTrafficSchoolBusQuota)
     speedFactor,
     headwayFactor,
     // how long it is drawn, in tiles (its NE picture's opaque width at its scale, 2026-11-28)
@@ -930,6 +944,15 @@ const TRAFFIC_MODEL_REGISTRY = Object.freeze([
     id: 'minibus_green2', category: 'minibus', folder: 'minibus', baseName: 'greenMinibus2',
     scale: 0.1104, weight: 3.5, speedFactor: 1.15, headwayFactor: 0.91, lengthTiles: 0.44, originY: 0.85,
   }),
+  // 學校私家小巴 (the new and the old Coaster without a destination box): on the road at school run times only
+  createTrafficModel({
+    id: 'school_bus1', category: 'minibus', folder: 'minibus', baseName: 'schoolMinibus1',
+    scale: 0.1104, weight: 0, schoolBus: true, speedFactor: 1.1, headwayFactor: 0.91, lengthTiles: 0.44, originY: 0.848,
+  }),
+  createTrafficModel({
+    id: 'school_bus2', category: 'minibus', folder: 'minibus', baseName: 'schoolMinibus2',
+    scale: 0.1104, weight: 0, schoolBus: true, speedFactor: 1.1, headwayFactor: 0.91, lengthTiles: 0.44, originY: 0.85,
+  }),
   createTrafficModel({
     id: 'taxi_red', category: 'taxi', folder: 'taxi', baseName: 'redTaxi',
     scale: 0.082, weight: 20.8, speedFactor: 1.25, headwayFactor: 0.6, lengthTiles: 0.24, originY: 0.85,
@@ -1032,6 +1055,42 @@ const TRAFFIC_TAXI_COLOUR_BY_MODEL = Object.freeze(Object.fromEntries(Object.ent
 
 function getTrafficTaxiMix(districtId = typeof city !== 'undefined' ? city?.districtProfileId : '') {
   return (districtId && TRAFFIC_TAXI_MIX_BY_DISTRICT[districtId]) || null;
+}
+
+// The school runs, in minutes of the displayed day. (No weekdays: a sky-day is a whole month on the
+// calendar, game-clock.js, so a calendar date is only some 46 of these minutes long.)
+const TRAFFIC_SCHOOL_RUN_WINDOWS = Object.freeze([
+  Object.freeze([6 * 60 + 30, 9 * 60]),
+  Object.freeze([15 * 60, 17 * 60 + 30]),
+]);
+const TRAFFIC_SCHOOL_RUN_PRELOAD_MINUTES = 30;    // their pictures are asked for this long before
+const TRAFFIC_SCHOOL_RUN_CLEAR_MINUTES = 30;      // a bus still in view has this long after to drive off,
+const TRAFFIC_SCHOOL_RUN_FADE_MINUTES = 6;        // and fades out over the last of it
+const TRAFFIC_SCHOOL_BUS_MODELS = Object.freeze(TRAFFIC_MODEL_REGISTRY.filter((model) => model.schoolBus));
+
+function getTrafficClockMinutes() {
+  return typeof getGameTimeOfDayMinutes === 'function' ? getGameTimeOfDayMinutes() : NaN;
+}
+
+function isTrafficSchoolRun(minutes = getTrafficClockMinutes(), before = 0, after = 0) {
+  return TRAFFIC_SCHOOL_RUN_WINDOWS.some(([start, end]) => minutes >= start - before && minutes < end + after);
+}
+
+// How many school buses a view with this many other vehicles has: one in a dozen or so, at most three. They come
+// on top of the others (within maxVehicles), as a run is too short to wait for places on a full road.
+const TRAFFIC_SCHOOL_BUS_SHARE = 0.08;
+const TRAFFIC_SCHOOL_BUS_MAX = 3;
+function getTrafficSchoolBusQuota(target, minutes = getTrafficClockMinutes()) {
+  if (!(target > 0) || !isTrafficSchoolRun(minutes)) return 0;
+  return Math.min(TRAFFIC_SCHOOL_BUS_MAX, Math.ceil(target * TRAFFIC_SCHOOL_BUS_SHARE));
+}
+
+// How solid a school bus is drawn at this time: 1 through the run and just after, 0 once it should be gone.
+function getTrafficSchoolBusPresence(minutes = getTrafficClockMinutes()) {
+  if (isTrafficSchoolRun(minutes)) return 1;
+  const window = TRAFFIC_SCHOOL_RUN_WINDOWS.find(([, end]) => minutes >= end && minutes < end + TRAFFIC_SCHOOL_RUN_CLEAR_MINUTES);
+  if (!window) return 0;
+  return Math.min(1, (window[1] + TRAFFIC_SCHOOL_RUN_CLEAR_MINUTES - minutes) / TRAFFIC_SCHOOL_RUN_FADE_MINUTES);
 }
 
 // A model's weight among the traffic of this city: a taxi's from its colour's share of the map's.
@@ -1881,6 +1940,21 @@ function purgeSevereWeatherGroundedTraffic(state, weather) {
   if (!state?.vehicles?.length || !isTrafficSevereWeather(weather)) return;
   const remaining = state.vehicles.filter((vehicle) => {
     if (!TRAFFIC_SEVERE_WEATHER_GROUNDED_CATEGORIES.includes(vehicle.model?.category)) return true;
+    destroyTrafficVehicle(vehicle);
+    return false;
+  });
+  if (remaining.length === state.vehicles.length) return;
+  state.vehicles = remaining;
+  state.dirty = true;
+}
+
+// School is in, or everyone is home: the last school buses drive off or fade (one being followed stays).
+function retireSchoolBuses(scene, state, presence = getTrafficSchoolBusPresence()) {
+  if (presence >= 1 || !state?.vehicles?.length) return;
+  const remaining = state.vehicles.filter((vehicle) => {
+    if (!vehicle.model?.schoolBus) return true;
+    if (typeof isVehicleTrackerTarget === 'function' && isVehicleTrackerTarget(scene, 'traffic', vehicle.id)) return true;
+    if (presence > 0) { vehicle.sprite?.setAlpha?.(presence); return true; }
     destroyTrafficVehicle(vehicle);
     return false;
   });
@@ -3186,14 +3260,21 @@ function hasTrafficSpawnConflict(state, current, next, scene = null) {
   ));
 }
 
-function spawnTrafficVehicle(scene, roads, random = Math.random, time = 0) {
+function chooseSchoolBusForSpawn(scene, random = Math.random) {
+  const ready = TRAFFIC_SCHOOL_BUS_MODELS.filter((model) => trafficModelTexturesAreReady(scene, model));
+  const selected = ready[Math.min(ready.length - 1, Math.floor(random() * ready.length))] ?? null;
+  if (selected) touchTrafficModel(getTrafficState(scene), selected.id);
+  return selected;
+}
+
+function spawnTrafficVehicle(scene, roads, random = Math.random, time = 0, chooseModel = chooseTrafficModelForSpawn) {
   const state = getTrafficState(scene);
   for (let attempt = 0; attempt < 12; attempt++) {
     const road = weightedTrafficRoadPick(roads, random);
     if (!road) return false;
     const next = road.neighbours[Math.floor(random() * road.neighbours.length)];
     if (!next || hasTrafficSpawnConflict(state, road, next, scene)) continue;
-    const model = chooseTrafficModelForSpawn(scene, random, road);
+    const model = chooseModel(scene, random, road);
     if (!model) return false;
 
     const previous = {
@@ -3267,11 +3348,16 @@ function refreshVisibleTraffic(scene, time) {
   const timeMultiplier = typeof getTrafficTimeOfDayMultiplier === 'function'
     ? getTrafficTimeOfDayMultiplier()
     : 1;
-  const target = Math.max(0, computeTrafficVehicleTarget(
+  const ordinaryTarget = Math.max(0, computeTrafficVehicleTarget(
     roads.map((road) => road.baseLoad),
     TRAFFIC_VISUAL_CONFIG,
     timeMultiplier,
   ) - managedCount);
+  const schoolBuses = state.vehicles.reduce((n, vehicle) => n + (vehicle.model?.schoolBus ? 1 : 0), 0);
+  const stormy = isTrafficSevereWeather(typeof city === 'undefined' ? null : city.weather);
+  const schoolBusQuota = stormy ? 0 : getTrafficSchoolBusQuota(ordinaryTarget);
+  // (those still on their way after the run keep their places: retireSchoolBuses sees them off)
+  const target = Math.min(TRAFFIC_VISUAL_CONFIG.maxVehicles, ordinaryTarget + Math.max(schoolBusQuota, schoolBuses));
 
   const excess = Math.max(0, state.vehicles.length - target);
   if (excess > 0) {
@@ -3286,7 +3372,13 @@ function refreshVisibleTraffic(scene, time) {
     }
   }
 
-  const spawnBudget = computeTrafficSpawnBudget(state.vehicles.length, target);
+  const spawnBudget = computeTrafficSpawnBudget(state.vehicles.length - schoolBuses, Math.min(ordinaryTarget, target - schoolBuses));
+  if (ordinaryTarget > 0 && !stormy && isTrafficSchoolRun(getTrafficClockMinutes(), TRAFFIC_SCHOOL_RUN_PRELOAD_MINUTES)) {
+    requestTrafficModels(scene, TRAFFIC_SCHOOL_BUS_MODELS.filter((model) => !trafficModelTexturesAreReady(scene, model)));
+  }
+  for (let n = schoolBuses; n < schoolBusQuota && state.vehicles.length < target; n++) {
+    if (!spawnTrafficVehicle(scene, roads, Math.random, time, chooseSchoolBusForSpawn)) break;
+  }
   if (spawnBudget > 0) maybeRequestTrafficModelForSpawn(scene, time);
   for (let attempt = 0; attempt < spawnBudget && state.vehicles.length < target; attempt++) {
     if (!spawnTrafficVehicle(scene, roads, Math.random, time)) break;
@@ -3513,6 +3605,7 @@ function updateTrafficVisuals(time, delta) {
 
   purgeSevereWeatherGroundedTraffic(state, typeof city === 'undefined' ? null : city.weather);
   purgeAmbientBusesForTransportExpansion(state);
+  retireSchoolBuses(scene, state);
 
   const paused = typeof simPaused !== 'undefined' && simPaused;
   const speedMultiplier = typeof getVehicleVisualSpeedMultiplier === 'function'
@@ -3702,6 +3795,10 @@ const trafficVisualTestApi = {
   TRAFFIC_SEVERE_WEATHER_GROUNDED_CATEGORIES,
   isTrafficSevereWeather,
   chooseTrafficModelForSpawn,
+  isTrafficSchoolRun,
+  getTrafficSchoolBusQuota,
+  getTrafficSchoolBusPresence,
+  retireSchoolBuses,
   purgeSevereWeatherGroundedTraffic,
   purgeAmbientBusesForTransportExpansion,
   canSpawnIceCreamTruckForWeather,

@@ -14,10 +14,12 @@
 | `redNew` | `redMinibus1`（`minibus_red1`） | WB 3128 | 香港仔 華富邨 |
 | `redOld` | `redMinibus2`（`minibus_red2`） | DX 1862 | 觀塘 旺角 |
 | `greenOld` | `greenMinibus2`（`minibus_green2`） | DC 2683 | 403A 沙田市中心 |
-| `schoolNew`、`schoolOld` | 未入遊戲 | HV 2683、LK 3128 | 冇牌箱；黃身紫帶「SCHOOL PRIVATE LIGHT BUS 學校私家小巴」 |
+| `schoolNew`、`schoolOld` | `schoolMinibus1`、`schoolMinibus2`（`school_bus1`、`school_bus2`） | HV 2683、LK 3128 | 冇牌箱；黃身紫帶「SCHOOL PRIVATE LIGHT BUS 學校私家小巴」 |
 
-紅 van 擋風玻璃有多塊目的地牌（Norton 要求）。`make_all.sh <python>` 出齊四款小巴嘅模型、圖同遊戲圖；
+紅 van 擋風玻璃有多塊目的地牌（Norton 要求）。`make_all.sh <python>` 出齊四款小巴同兩款校巴嘅模型、圖同遊戲圖；
 遊戲圖入面牌箱放大 1.22 倍等字睇得清，模型本身保持真實比例。
+
+校巴只喺返學放學時間（06:30–09:00、15:00–17:30）出現，每個畫面最多三架（`traffic-visuals.js` `TRAFFIC_SCHOOL_RUN_WINDOWS`）。
 
 牌箱（Norton 定）：綠 van 有路線號碼加目的地；紅 van 淨係目的地，例如「香港仔 華富邨」。
 

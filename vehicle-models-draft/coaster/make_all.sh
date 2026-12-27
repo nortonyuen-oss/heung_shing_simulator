@@ -1,7 +1,7 @@
 #!/bin/sh
-# make_all.sh <python with bpy> [livery ...]: the four minibuses (or those named) - models, pictures, sheets and the game's sprites
+# make_all.sh <python with bpy> [livery ...]: the four minibuses and the two school buses (or those named) - models, pictures, sheets and the game's sprites
 cd "$(dirname "$0")" || exit 1
-PY=$1; shift; [ $# -gt 0 ] || set -- greenNew redNew redOld greenOld
+PY=$1; shift; [ $# -gt 0 ] || set -- greenNew redNew redOld greenOld schoolNew schoolOld
 T=${TMPDIR:-/tmp}
 one() {     # livery, sprite name, title, length, width, the box's foot
   "$PY" build_coaster.py --livery $1 --samples ${SAMPLES:-20} $EXTRA &&
@@ -14,7 +14,8 @@ for l in "$@"; do case $l in
   redNew)   one redNew   redMinibus1   "紅色小巴 新款 Toyota Coaster" 2.080 2.75,0,2.30 ;;
   redOld)   one redOld   redMinibus2   "紅色小巴 舊款 Toyota Coaster" 2.025 2.65,0,2.22 ;;
   greenOld) one greenOld greenMinibus2 "綠色小巴 舊款 Toyota Coaster" 2.025 2.65,0,2.22 ;;
-  school*)  "$PY" build_coaster.py --livery $l --samples ${SAMPLES:-20} && "$PY" ../kit/sheet.py out/$l out/$l/sheet.png "學校私家小巴 $([ $l = schoolNew ] && echo 新款 || echo 舊款) Toyota Coaster" ;;
+  schoolNew) one schoolNew schoolMinibus1 "學校私家小巴 新款 Toyota Coaster" 2.080 2.75,0,2.30 ;;
+  schoolOld) one schoolOld schoolMinibus2 "學校私家小巴 舊款 Toyota Coaster" 2.025 2.65,0,2.22 ;;
 esac > "$T/coaster_$l.log" 2>&1 & done
 wait
 rm -f out/*/coaster.blend1

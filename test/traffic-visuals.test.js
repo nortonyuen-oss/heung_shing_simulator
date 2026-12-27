@@ -41,6 +41,10 @@ const {
   TRAFFIC_SEVERE_WEATHER_GROUNDED_CATEGORIES,
   chooseTrafficModelForSpawn,
   purgeSevereWeatherGroundedTraffic,
+  isTrafficSchoolRun,
+  getTrafficSchoolBusQuota,
+  getTrafficSchoolBusPresence,
+  retireSchoolBuses,
   canSpawnIceCreamTruckForWeather,
   isIceCreamTruckHour,
   isIceCreamTargetBuilding,
@@ -283,8 +287,8 @@ test('logical eastbound traffic remaps through every rotated screen view', () =>
   });
 });
 
-test('registry contains 39 complete four-direction vehicle models', () => {
-  assert.equal(TRAFFIC_MODEL_REGISTRY.length, 39);
+test('registry contains 41 complete four-direction vehicle models', () => {
+  assert.equal(TRAFFIC_MODEL_REGISTRY.length, 41);
   assert.deepEqual(TRAFFIC_DIRECTIONS, ['ne', 'nw', 'se', 'sw']);
   const ids = new Set();
   let assetCount = 0;
@@ -298,7 +302,7 @@ test('registry contains 39 complete four-direction vehicle models', () => {
       assetCount++;
     }
   }
-  assert.equal(assetCount, 156);
+  assert.equal(assetCount, 164);
 });
 
 test('vehicle scales preserve realistic relative lengths', () => {
@@ -399,6 +403,37 @@ test('ice cream truck only starts in dry clear or cloudy weather', () => {
       typhoonStage,
     );
   }
+});
+
+test('school buses are on the road at school run times only', () => {
+  const at = (h, m = 0) => h * 60 + m;
+  [[6, 30], [8], [8, 59], [15], [17, 29]].forEach((t) => assert.equal(isTrafficSchoolRun(at(...t)), true, String(t)));
+  [[0], [6, 29], [9], [12], [14, 59], [17, 30], [22]].forEach((t) => assert.equal(isTrafficSchoolRun(at(...t)), false, String(t)));
+
+  const noon = at(12), morning = at(7, 30);
+  assert.deepEqual([0, 1, 12, 13, 30, 44].map((n) => getTrafficSchoolBusQuota(n, morning)), [0, 1, 1, 2, 3, 3]);
+  assert.equal(getTrafficSchoolBusQuota(30, noon), 0);
+  // never by the ordinary draw, at any hour
+  const scene = { textures: { exists: () => true } };
+  for (let i = 0; i < 400; i++) assert.ok(!chooseTrafficModelForSpawn(scene, () => i / 400).schoolBus);
+});
+
+test('after the school run its buses fade and go, and nothing else does', () => {
+  assert.equal(getTrafficSchoolBusPresence(8 * 60), 1);
+  assert.equal(getTrafficSchoolBusPresence(9 * 60 + 10), 1, 'time to drive off');
+  assert.ok(Math.abs(getTrafficSchoolBusPresence(9 * 60 + 27) - 0.5) < 1e-9);
+  assert.equal(getTrafficSchoolBusPresence(9 * 60 + 30), 0);
+  const gone = [], alphas = [];
+  const make = (id) => ({ model: TRAFFIC_MODEL_BY_ID.get(id), sprite: { destroy: () => gone.push(id), setAlpha: (a) => alphas.push([id, a]) } });
+  const state = { vehicles: [make('school_bus1'), make('minibus_red1')], dirty: false };
+  retireSchoolBuses({}, state, 1);
+  assert.deepEqual([alphas, gone], [[], []]);
+  retireSchoolBuses({}, state, 0.5);
+  assert.deepEqual([alphas, gone], [[['school_bus1', 0.5]], []]);
+  retireSchoolBuses({}, state, 0);
+  assert.deepEqual(gone, ['school_bus1']);
+  assert.deepEqual(state.vehicles.map((v) => v.model.id), ['minibus_red1']);
+  assert.equal(state.dirty, true);
 });
 
 test('only signal 8 or above grounds buses and minibuses', () => {

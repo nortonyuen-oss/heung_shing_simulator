@@ -1,6 +1,6 @@
 #!/bin/sh
 # cars_make_all.sh <python with bpy> [livery ...]: the private cars and the van (or those named) - models, pictures, sheets and the game's sprites
-# grey models: cars_make_all.sh <python> greyRb1 greyOdyssey greyHrv greyHiace
+# grey models: cars_make_all.sh <python> greyRb1 greyOdyssey greyHrv greyHiace greyIce
 cd "$(dirname "$0")" || exit 1
 PY=$1; shift; [ $# -gt 0 ] || set -- odysseyGreen odysseyPearl hrvWhite vanWhite vanSilver vanGarden vanNamkee
 T=${TMPDIR:-/tmp}
@@ -14,6 +14,7 @@ for l in "$@"; do case $l in
   greyOdyssey)  one odyssey-rb3 odyssey grey "Honda Odyssey Absolute（RB3）灰模" ;;
   greyHrv)      one hrv hrv grey "Honda HR-V 灰模" ;;
   greyHiace)    one hiace hiace grey "Toyota HiAce 客貨車灰模" ;;
+  greyIce)      one icecream icecream grey "富豪雪糕車（Ford Transit）灰模" ;;
   odysseyGreen) one odyssey-rb1 odyssey_rb1 green "Honda Odyssey Absolute（RB1）森林綠 TF 9853" odyssey car 4.770 1.800 0.0836 ;;
   odysseyPearl) one odyssey-rb3 odyssey pearl "Honda Odyssey Absolute（RB3）珍珠白" odyssey2 car 4.800 1.800 0.084 ;;
   hrvWhite)     one hrv hrv white "Honda HR-V 白色" hrv car 4.335 1.790 0.078 ;;

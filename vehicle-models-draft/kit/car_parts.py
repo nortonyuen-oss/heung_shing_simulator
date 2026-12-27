@@ -336,7 +336,8 @@ def materials(paint=dict(color=(0.42, 0.43, 0.44), rough=0.34, coat=0.22), **mor
 
 def views(length, height):
     a, mid = length * 1.075, height / 2 + 0.02
-    t, d = (0, 0, height * 0.44), length * 2.05
+    a, tall = (max(a, (height + 0.2) * 2.5), max(1.0, (height + 0.2) * 2.5 / a)) if height > 2.1 else (a, 1.0)      # a tall vehicle: further back
+    t, d = (0, 0, height * 0.44), length * 2.05 * tall
     v = {'front': ((1, 0, 0), a * 0.5, (0, 0, mid), (800, 640)), 'rear': ((-1, 0, 0), a * 0.5, (0, 0, mid), (800, 640)), 'nearside': ((0, 1, 0), a, (0, 0, mid), (1600, 640)),
          'offside': ((0, -1, 0), a, (0, 0, mid), (1600, 640)), 'top': ((0, 0, 1), a, (0, 0, 0.5), (1600, 640))}
     for n, x, y in (('a_front_near', 1, 0.85), ('a_front_off', 1, -0.85), ('a_rear_near', -1, 0.85), ('a_rear_off', -1, -0.85)):

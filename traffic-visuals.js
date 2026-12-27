@@ -3267,14 +3267,14 @@ function chooseSchoolBusForSpawn(scene, random = Math.random) {
   return selected;
 }
 
-function spawnTrafficVehicle(scene, roads, random = Math.random, time = 0, chooseModel = chooseTrafficModelForSpawn) {
+function spawnTrafficVehicle(scene, roads, random = Math.random, time = 0, schoolBus = false) {
   const state = getTrafficState(scene);
   for (let attempt = 0; attempt < 12; attempt++) {
     const road = weightedTrafficRoadPick(roads, random);
     if (!road) return false;
     const next = road.neighbours[Math.floor(random() * road.neighbours.length)];
     if (!next || hasTrafficSpawnConflict(state, road, next, scene)) continue;
-    const model = chooseModel(scene, random, road);
+    const model = schoolBus ? chooseSchoolBusForSpawn(scene, random) : chooseTrafficModelForSpawn(scene, random, road);
     if (!model) return false;
 
     const previous = {
@@ -3377,7 +3377,7 @@ function refreshVisibleTraffic(scene, time) {
     requestTrafficModels(scene, TRAFFIC_SCHOOL_BUS_MODELS.filter((model) => !trafficModelTexturesAreReady(scene, model)));
   }
   for (let n = schoolBuses; n < schoolBusQuota && state.vehicles.length < target; n++) {
-    if (!spawnTrafficVehicle(scene, roads, Math.random, time, chooseSchoolBusForSpawn)) break;
+    if (!spawnTrafficVehicle(scene, roads, Math.random, time, true)) break;
   }
   if (spawnBudget > 0) maybeRequestTrafficModelForSpawn(scene, time);
   for (let attempt = 0; attempt < spawnBudget && state.vehicles.length < target; attempt++) {

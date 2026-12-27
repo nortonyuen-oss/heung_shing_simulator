@@ -9,7 +9,7 @@ import vehicle_kit as K, car_parts as P
 from vehicle_kit import Vector, bmesh, box, curve, patch, ribbon, rounded, smooth_line
 from car_parts import SIDES, arch, cut, ring, smooth
 
-FRONT, REAR, WB, H, W = 0.920, 3.795, 2.933, 2.400, 1.974      # the ends measured from the front axle
+FRONT, REAR, WB, H, W = 0.920, 3.795, 2.933, 2.395, 1.974      # the ends measured from the front axle
 L = FRONT + REAR
 FA = L / 2 - FRONT; RA = FA - WB
 R, TW, RIM, OUT = 0.327, 0.195, 0.196, 0.925
@@ -34,8 +34,8 @@ SCREEN = [(-0.725, 1.266), (-0.40, 1.240), (0.0, 1.232), (0.40, 1.240), (0.725, 
 
 
 def cap_top(x):
-    """the cap's rim along the side, x from the front axle: up from the front, highest where it ends at the back."""
-    return 2.240 + 0.045 * smooth(-0.60, -1.25, x) + 0.055 * smooth(-1.25, -1.50, x) + 0.045 * smooth(-1.60, -3.47, x)
+    """the cap's rim along the side, x from the front axle: up from the front in a straight line, highest where it ends at the back."""
+    return 2.240 + 0.045 * smooth(-0.60, -1.25, x) + 0.055 * smooth(-1.25, -1.50, x) + 0.050 * max(0.0, min(1.0, (-1.50 - x) / 1.97))
 
 
 def cap(M, C):
@@ -43,34 +43,31 @@ def cap(M, C):
     rows = []
     half = lambda t: 0.882 - 0.020 * t
     front = lambda t: -0.500 - 0.035 * t
-    def row(t, inset=0.0, dz=lambda x: 0.0):
+    back = lambda t: -3.520 + 0.048 * t                          # the back edge leans forward as it rises
+    # the board across the back stands lower than the sides, whose corners show as two points above it
+    low = lambda x, y, t: smooth(back(t) + 0.085, back(t) + 0.040, x) * (1 - smooth(0.74, 0.96, y / half(t)))
+    def row(t, inset=0.0, up=0.0, down=0.0):
         out = []
-        for x, y in P.outline(front(t) + FA - inset, -3.482 + FA + inset, half(t) - inset, (0.22, 5.0, 4.0), (0.07, 10, 10), lambda x: 0.028 * smooth(-1.4, -0.7, x - FA), sides=110):
-            foot = 1.822 + 0.030 * smooth(-0.6, -1.17, x - FA)
-            out.append((x, y, foot + t * (cap_top(x - FA) - foot) + dz(x - FA)))
+        for x, y in P.outline(front(t) + FA, back(t) + FA, half(t), (0.22, 5.0, 4.0), (0.07, 10, 10), lambda x: 0.028 * smooth(-1.4, -0.7, x - FA), sides=110):
+            foot, xx = 1.822 + 0.030 * smooth(-0.6, -1.17, x - FA), x - FA
+            k, d = low(xx, y, t), smooth(-1.0, -2.2, xx)
+            z = foot + t * (cap_top(xx) - 0.080 * k - foot) + up * (1 - d) + 0.004 * d * bool(inset) - down * d * (1 - 0.85 * k)
+            lo, hi = back(t) + FA + inset, front(t) + FA - inset
+            x = lo + (x - lo) * 0.2 if x < lo else hi + (x - hi) * 0.2 if x > hi else x      # keeps the ends' order: no folds
+            out.append((x, max(0.0, y - inset * smooth(0.0, 0.5, y)), z))
         return out
     for t in (0, 0.03, 0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90, 0.96, 1.0): rows.append(row(t))
-    dish = lambda x: smooth(-1.0, -2.2, x)
     for inset, up, down in ((0.008, 0.010, 0.0), (0.022, 0.014, 0.0), (0.045, 0.012, 0.012), (0.080, 0.012, 0.040), (0.130, 0.016, 0.062), (0.200, 0.022, 0.075)):
-        rows.append(row(1.0, inset, lambda x, u=up, d=down: u * (1 - dish(x)) + 0.004 * dish(x) - d * dish(x)))
+        rows.append(row(1.0, inset, up, down))
     s = K.loft(rows, lambda x, y, yi: 0.0)
     bm = s.bm.copy()
     for sg in (1, -1): cut(bm, A([(-1.196, 1.70), (-3.70, 1.70), (-3.70, CAP_Z), (-1.196, CAP_Z)]), 'side', sg)
     cut(bm, box(-0.95, 1.70, 0.95, CAP_Z), 'end', -1)
     K.finish(bm, 'Cap', M['cap'], C, s)
-    # the lips under it, and the two horns the fascia ends in
+    # the lips under it
     for sg, sn in SIDES:
         ribbon(s, A([(-1.205, CAP_Z + 0.010), (-3.440, CAP_Z + 0.010)]), 'side', sg, 0.022, M['cap'], C, f'Cap lip {sn}', lift=0.007)
         ribbon(s, A([(-0.760, 1.836), (-1.180, 1.862)]), 'side', sg, 0.020, M['cap'], C, f'Cap lip front {sn}', lift=0.006)
-        rim = [(-3.300, 2.050), (-3.500, 2.050), (-3.535, 2.200), (-3.555, 2.425), (-3.480, 2.405), (-3.300, 2.375)]
-        bm = bmesh.new(); inner, outer = [], []
-        for x, z in rim:
-            y = 0.882 - 0.020 * (z - 2.05) / 0.35 + 0.012 * smooth(2.20, 2.42, z)
-            outer.append(bm.verts.new((x + FA, sg * (y + 0.003), z))); inner.append(bm.verts.new((x + FA, sg * (y - 0.022), z)))
-        n = len(rim); bm.faces.new(outer); bm.faces.new(inner[::-1])
-        for k in range(n): bm.faces.new((outer[k], inner[k], inner[(k + 1) % n], outer[(k + 1) % n]))
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-        K.finish(bm, f'Cap horn {sn}', M['cap'], C, smooth=False)
     return s
 
 
@@ -200,7 +197,7 @@ def build(livery, C):
     # ── tail ──
     window(s0, REAR_WIN, 'end', -1, [((0.02, 1.990), (0.02, 1.460))], M, C, 'Rear window', glass=[REAR_WIN])
     ribbon(s0, [(-0.84, 1.436), (0.84, 1.436)], 'end', -1, 0.016, M['paint'], C, 'Rear shelf edge', lift=0.010)
-    sign(s1, 'end', -1, -0.600, 2.105, 0.600, 2.315, M, C, 'Rear sign')
+    sign(s1, 'end', -1, -0.600, 2.092, 0.600, 2.290, M, C, 'Rear sign')
     hatch = box(-0.365, 0.350, 0.365, 1.205)
     seam(hatch, 'end', -1, 'Hatch', w=0.012, closed=True)
     ribbon(s0, [(-0.375, 1.214), (0.375, 1.214)], 'end', -1, 0.014, M['frame'], C, 'Hatch gutter', lift=0.010)

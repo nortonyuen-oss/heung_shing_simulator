@@ -210,8 +210,8 @@ def roundel(cy, cz, h):
 GREYS = {'body': 0.50, 'mask': 0.075, 'dark': 0.05, 'glass': 0.02}
 
 
-def grey_model(masks=()):
-    """灰模: every paint a grey, the glass dark; `masks`: materials to keep dark."""
+def grey_model(masks=(), tones=None):
+    """灰模: every paint a grey, the glass dark; `masks`: materials to keep dark; `tones`: {material: its grey}."""
     for m in bpy.data.materials:
         p = m.node_tree.nodes.get('Principled BSDF') if m.use_nodes else None
         if not p:
@@ -223,6 +223,8 @@ def grey_model(masks=()):
             p.inputs['Alpha'].default_value = 0.72
         elif m.name in masks:
             g = GREYS['mask']
+        elif m.name in (tones or {}):
+            g = tones[m.name]
         elif m.name.startswith(('Enamel', 'Cab', 'Porcelain', 'Paint')):
             g = GREYS['body']
         elif 'indicator' in m.name:

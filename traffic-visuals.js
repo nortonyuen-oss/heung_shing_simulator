@@ -332,22 +332,22 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
     sw: { headL: [-6.79, 3.16], headR: [-12.9, 0.25], tailL: [13.43, -7.05], tailR: [4.29, -14.07, 0] },
   },
   taxi_red: {
-    ne: { headL: [4.74, -11.17, 0], headR: [9.17, -4.42], tailL: [-8.41, -2.35], tailR: [-3.31, 0.04] },
-    nw: { headL: [-9.17, -4.42], headR: [-4.74, -11.17, 0], tailL: [3.31, 0.04], tailR: [8.41, -2.35] },
-    se: { headL: [8.14, -2.07], headR: [3.47, -0.16], tailL: [-2.95, -10.28, 0], tailR: [-9.01, -5.83] },
-    sw: { headL: [-3.47, -0.16], headR: [-8.14, -2.07], tailL: [9.01, -5.83], tailR: [2.95, -10.28, 0] },
+    ne: { headL: [5.35, -7.56, 0], headR: [8.69, -5.89], tailL: [-9.02, -0.85], tailR: [-4.67, 1.33] },
+    nw: { headL: [-8.77, -5.89], headR: [-5.44, -7.56, 0], tailL: [4.59, 1.33], tailR: [8.94, -0.85] },
+    se: { headL: [8.69, -0.62], headR: [5.35, 1.05], tailL: [-4.67, -7.77, 0], tailR: [-9.02, -5.6] },
+    sw: { headL: [-5.44, 1.05], headR: [-8.77, -0.62], tailL: [8.94, -5.6], tailR: [4.59, -7.77, 0] },
   },
   taxi_green: {
-    ne: { headL: [-2.39, -13.83, 0], headR: [8.93, -4.73], tailL: [-8.35, -1.93], tailR: [-2.95, 0.28] },
-    nw: { headL: [-8.93, -4.73], headR: [2.39, -13.83, 0], tailL: [2.95, 0.28], tailR: [8.35, -1.93] },
-    se: { headL: [8.33, -1.52], headR: [4.5, 0.02], tailL: [-2.95, -10.28, 0], tailR: [-9.07, -6.38] },
-    sw: { headL: [-4.5, 0.02], headR: [-8.33, -1.52], tailL: [9.07, -6.38], tailR: [2.95, -10.28, 0] },
+    ne: { headL: [5.35, -7.56, 0], headR: [8.69, -5.89], tailL: [-9.02, -0.85], tailR: [-4.67, 1.33] },
+    nw: { headL: [-8.77, -5.89], headR: [-5.44, -7.56, 0], tailL: [4.59, 1.33], tailR: [8.94, -0.85] },
+    se: { headL: [8.69, -0.62], headR: [5.35, 1.05], tailL: [-4.67, -7.77, 0], tailR: [-9.02, -5.6] },
+    sw: { headL: [-5.44, 1.05], headR: [-8.77, -0.62], tailL: [8.94, -5.6], tailR: [4.59, -7.77, 0] },
   },
   taxi_blue: {
-    ne: { headL: [4.74, -11.11, 0], headR: [8.75, -4.85], tailL: [-8.53, -2.17], tailR: [-2.95, 0.28] },
-    nw: { headL: [-8.75, -4.85], headR: [-4.74, -11.11, 0], tailL: [2.95, 0.28], tailR: [8.53, -2.17] },
-    se: { headL: [8.14, -1.83], headR: [3.35, 0.09], tailL: [-2.95, -10.28, 0], tailR: [-8.83, -5.71] },
-    sw: { headL: [-4.2, 0.15], headR: [-8.51, -1.59], tailL: [8.83, -5.71], tailR: [2.95, -10.28, 0] },
+    ne: { headL: [5.35, -7.56, 0], headR: [8.69, -5.89], tailL: [-9.02, -0.85], tailR: [-4.67, 1.33] },
+    nw: { headL: [-8.77, -5.89], headR: [-5.44, -7.56, 0], tailL: [4.59, 1.33], tailR: [8.94, -0.85] },
+    se: { headL: [8.69, -0.62], headR: [5.35, 1.05], tailL: [-4.67, -7.77, 0], tailR: [-9.02, -5.6] },
+    sw: { headL: [-5.44, 1.05], headR: [-8.77, -0.62], tailL: [8.94, -5.6], tailR: [4.59, -7.77, 0] },
   },
   truck_basic: {
     ne: { headL: [7.54, -16.03, 0], headR: [12.07, -7.45], tailL: [-11.63, -0.45], tailR: [-6.37, 2.92] },
@@ -921,15 +921,15 @@ const TRAFFIC_MODEL_REGISTRY = Object.freeze([
   }),
   createTrafficModel({
     id: 'taxi_red', category: 'taxi', folder: 'taxi', baseName: 'redTaxi',
-    scale: 0.0732, weight: 20.8, speedFactor: 1.25, headwayFactor: 0.6, lengthTiles: 0.24, originY: 0.86,
+    scale: 0.082, weight: 20.8, speedFactor: 1.25, headwayFactor: 0.6, lengthTiles: 0.24, originY: 0.85,
   }),
   createTrafficModel({
     id: 'taxi_green', category: 'taxi', folder: 'taxi', baseName: 'greenTaxi',
-    scale: 0.0732, weight: 3.12, speedFactor: 1.25, headwayFactor: 0.6, lengthTiles: 0.24, originY: 0.86,
+    scale: 0.082, weight: 3.12, speedFactor: 1.25, headwayFactor: 0.6, lengthTiles: 0.24, originY: 0.85,
   }),
   createTrafficModel({
     id: 'taxi_blue', category: 'taxi', folder: 'taxi', baseName: 'blueTaxi',
-    scale: 0.0732, weight: 2.08, speedFactor: 1.25, headwayFactor: 0.6, lengthTiles: 0.24, originY: 0.86,
+    scale: 0.082, weight: 2.08, speedFactor: 1.25, headwayFactor: 0.6, lengthTiles: 0.24, originY: 0.85,
   }),
   createTrafficModel({
     id: 'truck_basic', category: 'truck', folder: 'truck', baseName: 'basicTruck',

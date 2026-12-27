@@ -163,7 +163,7 @@ def build():
             K.solid(f'Handle {i} {sn}', (0.150, 0.020, 0.030), q + Vector((0, sg * 0.008, 0)), M['bright'], C, bevel=0.006)
         q = body.hit(-1.72, 0.79, 'side', 1)
         patch(body, box(1.105, 0.600, 1.165, 0.632, 0.006), 'side', sg, M['amber'], C, f'Side repeater {sn}', lift=0.008, edge=0.008)
-    ribbon(body, rounded(box(-1.80, 0.70, -1.62, 0.86), 0.03), 'side', 1, 0.005, M['seam'], C, 'Fuel flap', lift=0.0006, closed=True)
+    ribbon(body, rounded(box(-1.785, 0.655, -1.625, 0.790), 0.03), 'side', 1, 0.005, M['seam'], C, 'Fuel flap', lift=0.0006, closed=True)
     # bonnet: along the wings, and its front edge over the grille and lamps
     for sg in (1, -1):
         seam(body, smooth_line([(1.02, sg * 0.700), (1.5, sg * 0.690), (2.0, sg * 0.655), (2.17, sg * 0.635)], 0.03), 'top', 1, f'Bonnet side {sg}')
@@ -353,7 +353,7 @@ def materials():
         glass=m('Glass', (0.03, 0.05, 0.055), 0.03, alpha=0.45), rubber=m('Rubber', (0.012, 0.012, 0.012), 0.6), black=m('Black plastic', (0.022, 0.022, 0.024), 0.5),
         dark=m('Dark', (0.008, 0.008, 0.009), 0.8), bright=m('Bright metal', (0.78, 0.79, 0.80), 0.18, metal=1.0), steel=m('Wheel silver', (0.60, 0.61, 0.63), 0.35, metal=0.7),
         seam=m('Panel gap', (0.012, 0.012, 0.013), 0.8), recess=m('Plate recess', tuple(c * 0.7 for c in grey), 0.4), wire=m('Demister', (0.25, 0.13, 0.06), 0.5),
-        lens=m('Lamp lens', (0.86, 0.88, 0.88), 0.06, coat=1.0), amber=m('Amber lens', (0.80, 0.22, 0.015), 0.12, coat=1.0), tail=m('Red lens', (0.48, 0.012, 0.012), 0.12, coat=1.0),
+        lens=m('Lamp lens', (0.86, 0.88, 0.88), 0.06, coat=1.0), amber=m('Amber lens', (0.80, 0.22, 0.015), 0.12, coat=1.0), tail=m('Red lens', (0.20, 0.004, 0.006), 0.12, coat=1.0),
         fog=m('Bumper lamp', (0.75, 0.55, 0.08), 0.15, coat=1.0), tyre=m('Tyre', (0.016, 0.016, 0.017), 0.85), mirror_glass=m('Mirror glass', (0.8, 0.83, 0.86), 0.03, metal=1.0),
         plate_front=m('Plate front', (0.86, 0.86, 0.84), 0.4), plate_rear=m('Plate rear', (0.88, 0.62, 0.03), 0.4), sign=m('Roof sign', (0.85, 0.85, 0.83), 0.35),
         carpet=m('Carpet', (0.03, 0.03, 0.032), 0.9), trim=m('Trim', (0.05, 0.05, 0.055), 0.6), seat=m('Seat', (0.09, 0.09, 0.10), 0.6),

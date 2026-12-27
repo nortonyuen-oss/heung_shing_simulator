@@ -97,7 +97,7 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
     decks: 2,
     axles: 3,
   }),
-  // 城巴三叉戟: Citybus's Dennis Trident, Alexander ALX500, 12 m (bus-models-draft/dennis-trident-alx500). The id is
+  // 城巴三叉戟: Citybus's Dennis Trident, Alexander ALX500, 12 m (bus-models-draft/dennis-trident-alx500-hd). The id is
   // the old express design's, kept for saves; its figures now an ordinary double-decker's (Norton 2026-12-26):
   // a low-floor bus of 1997 - 2002, more seats than the Olympian, dearer to buy and keep
   express_single_deck: Object.freeze({
@@ -414,6 +414,55 @@ const TRANSPORT_VEHICLE_CLASSES = Object.freeze({
     monthlyUpkeep: 3,
     tileRunningCost: 0.0001,
     lengthMetres: 12,
+    decks: 2,
+    axles: 3,
+  }),
+  // the Trident ALX500's other three companies (Norton 2026-12-27: 四款都OK，入遊戲), with 城巴三叉戟's figures. 九巴: cheaper,
+  // between its Dragon and its Enviro500
+  kmb_trident_double_decker: Object.freeze({
+    id: 'kmb_trident_double_decker',
+    company: 'kmb',
+    era: 1990,
+    skin: 'bus_kmb_trident',
+    capacity: 85,
+    speedFactor: 1.0,
+    purchasePrice: 260,
+    monthlyRidershipCap: 5100,
+    monthlyUpkeep: 3.8,
+    tileRunningCost: 0.00011,
+    lengthMetres: 11.98,
+    decks: 2,
+    axles: 3,
+  }),
+  // 龍運: on the airport routes
+  lwb_trident_double_decker: Object.freeze({
+    id: 'lwb_trident_double_decker',
+    company: 'lwb',
+    era: 1990,
+    skin: 'bus_lwb_trident',
+    capacity: 85,
+    speedFactor: 1.0,
+    purchasePrice: 290,
+    monthlyRidershipCap: 5100,
+    monthlyUpkeep: 3.8,
+    tileRunningCost: 0.00011,
+    lengthMetres: 11.98,
+    decks: 2,
+    axles: 3,
+  }),
+  // 新巴: in orange, white and green
+  nwfb_trident_double_decker: Object.freeze({
+    id: 'nwfb_trident_double_decker',
+    company: 'nwfb',
+    era: 1990,
+    skin: 'bus_nwfb_trident',
+    capacity: 85,
+    speedFactor: 1.0,
+    purchasePrice: 290,
+    monthlyRidershipCap: 5100,
+    monthlyUpkeep: 3.8,
+    tileRunningCost: 0.00011,
+    lengthMetres: 11.98,
     decks: 2,
     axles: 3,
   }),

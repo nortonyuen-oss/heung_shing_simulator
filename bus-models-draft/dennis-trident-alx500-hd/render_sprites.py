@@ -63,9 +63,10 @@ for mat in bpy.data.materials:
                 node.inputs['Alpha'].default_value = max(node.inputs['Alpha'].default_value, 0.8)
 
 # the paints: no gloss (it greyed the roof)
-SPRITE_PAINT = {}
+# 九巴's gold without its shine came out brown: at this size it takes the gold Enviro500's paint, so the two match
+SPRITE_PAINT = dict.fromkeys(('Paint body', 'Paint roof', 'Paint skirt', 'Door leaf'), (0.46, 0.335, 0.205)) if LIVERY == 'kmb' else {}
 for mat in bpy.data.materials:
-    if mat.use_nodes and (mat.name.startswith('Paint') or mat.name in ('Bumper', 'Rim', 'Hood ribs', 'Mirror')):
+    if mat.use_nodes and (mat.name.startswith('Paint') or mat.name in SPRITE_PAINT or mat.name in ('Bumper', 'Rim', 'Hood ribs', 'Mirror')):
         for node in mat.node_tree.nodes:
             if node.type == 'BSDF_PRINCIPLED':
                 if mat.name in SPRITE_PAINT:

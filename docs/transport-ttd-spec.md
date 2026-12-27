@@ -436,6 +436,9 @@ own design (`getTransportRouteRidershipCapPerBus`). Labels now name the design (
 | `nlb_e500_double_decker` (大嶼山巴士 Enviro500 MMC) | bus_nlb_e500 | 85 | 1.0 | 310 | 5,100 | 3 | 0.0001 |
 | `kmb_gold_e500_double_decker` (九巴金色 Enviro500 MMC, 3D model: TV 1089) | bus_kmb_gold_e500 | 85 | 1.0 | 280 | 5,100 | 3 | 0.0001 |
 | `ctb_cityflyer_double_decker` (城巴機場快線 Cityflyer Enviro500 MMC, 3D model) | bus_ctb_cityflyer | 85 | 1.05 | 320 | 5,100 | 3 | 0.0001 |
+| `kmb_trident_double_decker` (九巴 Trident ALX500, 3D model: KW 376) | bus_kmb_trident | 85 | 1.0 | 260 | 5,100 | 3.8 | 0.00011 |
+| `lwb_trident_double_decker` (龍運 Trident ALX500, 3D model: HT 8940) | bus_lwb_trident | 85 | 1.0 | 290 | 5,100 | 3.8 | 0.00011 |
+| `nwfb_trident_double_decker` (新巴 Trident ALX500, 3D model: 1188) | bus_nwfb_trident | 85 | 1.0 | 290 | 5,100 | 3.8 | 0.00011 |
 
 A design drawn in two liveries lists both in `skins`; each bus keeps one (`getTransportVehicleSkin`,
 by its id). No bus lights its deck tubes (Norton: 巴士唔要光管).

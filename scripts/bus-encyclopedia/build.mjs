@@ -36,12 +36,12 @@ const REF = flag('--ref');
 
 // the companies, in the page's order, and their designs oldest first
 const GROUPS = [
-  ['kmb', ['kmb_classic_double_decker', 'kmb_dms_double_decker', 'kmb_cream_red_double_decker', 'kmb_gold_e500_double_decker', 'standard_double_decker']],
+  ['kmb', ['kmb_classic_double_decker', 'kmb_dms_double_decker', 'kmb_cream_red_double_decker', 'kmb_trident_double_decker', 'kmb_gold_e500_double_decker', 'standard_double_decker']],
   ['cmb', ['cmb_guy_arab_double_decker', 'cmb_classic_double_decker', 'cmb_dms_double_decker', 'cmb_aircon_cream', 'cmb_aircon_white', 'cmb_aircon_970']],
   ['ctb', ['ctb_olympian_double_decker', 'express_single_deck', 'ctb_e500_double_decker', 'ctb_cityflyer_double_decker']],
-  ['nwfb', ['triaxle_double_decker', 'nwfb_modern_double_decker']],
+  ['nwfb', ['triaxle_double_decker', 'nwfb_trident_double_decker', 'nwfb_modern_double_decker']],
   ['nlb', ['nlb_classic_double_decker', 'nlb_e500_double_decker']],
-  ['lwb', ['airport_express']],
+  ['lwb', ['lwb_trident_double_decker', 'airport_express']],
 ];
 // each livery's true-scale model in bus-models-draft (see its INVENTORY.md)
 const MODELS = {
@@ -58,7 +58,10 @@ const MODELS = {
   bus_nwfb_dennis_condor: 'dennis-condor-da/out/condor-nwfb/condor_nwfb.glb',
   bus_ctb_dragon: 'dennis-dragon-ctb/out/ctb/ctbdragon_ctb.glb',
   bus_kmb_dragon: 'dennis-dragon-kmb/out/kmb/dragon_kmb.glb',
-  bus_citybus: 'dennis-trident-alx500/out/alx_ctb.glb',
+  bus_citybus: 'dennis-trident-alx500-hd/out/ctb/alx_ctb.glb',
+  bus_kmb_trident: 'dennis-trident-alx500-hd/out/kmb/alx_kmb.glb',
+  bus_lwb_trident: 'dennis-trident-alx500-hd/out/lwb/alx_lwb.glb',
+  bus_nwfb_trident: 'dennis-trident-alx500-hd/out/nwfb/alx_nwfb.glb',
   bus_kmb: 'enviro500-mmc-hd/out/kmbred/e500_kmbred.glb',
   bus_kmb_gold_e500: 'enviro500-mmc-hd/out/kmbgold/e500_kmbgold.glb',
   bus_nwfb_modern: 'enviro500-mmc-hd/out/nwfb/e500_nwfb.glb',

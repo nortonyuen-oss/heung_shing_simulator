@@ -287,8 +287,8 @@ test('logical eastbound traffic remaps through every rotated screen view', () =>
   });
 });
 
-test('registry contains 42 complete four-direction vehicle models', () => {
-  assert.equal(TRAFFIC_MODEL_REGISTRY.length, 42);
+test('registry contains 45 complete four-direction vehicle models', () => {
+  assert.equal(TRAFFIC_MODEL_REGISTRY.length, 45);
   assert.deepEqual(TRAFFIC_DIRECTIONS, ['ne', 'nw', 'se', 'sw']);
   const ids = new Set();
   let assetCount = 0;
@@ -302,7 +302,7 @@ test('registry contains 42 complete four-direction vehicle models', () => {
       assetCount++;
     }
   }
-  assert.equal(assetCount, 168);
+  assert.equal(assetCount, 180);
 });
 
 test('vehicle scales preserve realistic relative lengths', () => {

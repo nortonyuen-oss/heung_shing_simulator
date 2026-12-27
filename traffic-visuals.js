@@ -170,12 +170,33 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
     se: { headL: [19.63, 1.31], headR: [11.18, 5.53], tailL: [-13.33, -15.45, 0], tailR: [-22, -11.11], deckUpL: [12.6, -8.51, 0], deckUpR: [-14.86, -22.25, 0], deckLoL: [12.6, -1.21, 0], deckLoR: [-14.86, -14.94, 0] },
     sw: { headL: [-12.5, 5.53], headR: [-20.95, 1.31], tailL: [20.68, -11.11], tailR: [12.01, -15.45, 0], deckUpL: [-13.92, -8.51, 0], deckUpR: [13.55, -22.25, 0], deckLoL: [-13.92, -1.21, 0], deckLoR: [13.55, -14.94, 0] },
   },
-  // 城巴 Trident ALX500: projected from the model (bus-models-draft/dennis-trident-alx500/out/sprites)
+  // 城巴 Trident ALX500: projected from the model (bus-models-draft/dennis-trident-alx500-hd, --livery ctb)
   bus_citybus: {
-    ne: { headL: [13.94, -13.17, 0], headR: [17.57, -11.36], tailL: [-21.3, 0.92], tailR: [-13.22, 4.97], deckUpL: [12.95, -22.8, 0], deckUpR: [-14.46, -9.09, 0], deckLoL: [12.95, -15.49, 0], deckLoR: [-14.46, -1.78, 0] },
-    nw: { headL: [-17.76, -11.36], headR: [-14.13, -13.17, 0], tailL: [13.03, 4.97], tailR: [21.12, 0.92], deckUpL: [-13.14, -22.8, 0], deckUpR: [14.27, -9.09, 0], deckLoL: [-13.14, -15.49, 0], deckLoR: [14.27, -1.78, 0] },
-    se: { headL: [17.57, 3.15], headR: [13.94, 4.96], tailL: [-13.22, -15.77, 0], tailR: [-21.3, -11.73], deckUpL: [12.95, -9.28, 0], deckUpR: [-14.46, -22.99, 0], deckLoL: [12.95, -1.97, 0], deckLoR: [-14.46, -15.68, 0] },
-    sw: { headL: [-14.13, 4.96], headR: [-17.76, 3.15], tailL: [21.12, -11.73], tailR: [13.03, -15.77, 0], deckUpL: [-13.14, -9.28, 0], deckUpR: [14.27, -22.99, 0], deckLoL: [-13.14, -1.97, 0], deckLoR: [14.27, -15.68, 0] },
+    ne: { headL: [13.07, -13.57, 0], headR: [19.58, -10.31], tailL: [-21.01, 0.99], tailR: [-12.39, 5.3], deckUpL: [13.52, -22.24, 0], deckUpR: [-13.9, -8.52, 0], deckLoL: [13.52, -14.93, 0], deckLoR: [-13.9, -1.22, 0] },
+    nw: { headL: [-19.2, -10.31], headR: [-12.69, -13.57, 0], tailL: [12.77, 5.3], tailR: [21.39, 0.99], deckUpL: [-13.15, -22.24, 0], deckUpR: [14.28, -8.52, 0], deckLoL: [-13.15, -14.93, 0], deckLoR: [14.28, -1.22, 0] },
+    se: { headL: [19.01, 2.95], headR: [12.51, 6.2], tailL: [-12.96, -15.52, 0], tailR: [-21.58, -11.21], deckUpL: [12.96, -8.52, 0], deckUpR: [-14.46, -22.24, 0], deckLoL: [12.96, -1.22, 0], deckLoR: [-14.46, -14.93, 0] },
+    sw: { headL: [-13.26, 6.2], headR: [-19.77, 2.95], tailL: [20.82, -11.21], tailR: [12.2, -15.52, 0], deckUpL: [-13.71, -8.52, 0], deckUpR: [13.71, -22.24, 0], deckLoL: [-13.71, -1.22, 0], deckLoR: [13.71, -14.93, 0] },
+  },
+  // 九巴 Trident ALX500: projected from the model (bus-models-draft/dennis-trident-alx500-hd, --livery kmb)
+  bus_kmb_trident: {
+    ne: { headL: [13.07, -13.57, 0], headR: [19.58, -10.31], tailL: [-21.01, 0.99], tailR: [-12.39, 5.3], deckUpL: [13.52, -22.24, 0], deckUpR: [-13.9, -8.52, 0], deckLoL: [13.52, -14.93, 0], deckLoR: [-13.9, -1.22, 0] },
+    nw: { headL: [-19.2, -10.31], headR: [-12.69, -13.57, 0], tailL: [12.77, 5.3], tailR: [21.39, 0.99], deckUpL: [-13.15, -22.24, 0], deckUpR: [14.28, -8.52, 0], deckLoL: [-13.15, -14.93, 0], deckLoR: [14.28, -1.22, 0] },
+    se: { headL: [19.01, 2.95], headR: [12.51, 6.2], tailL: [-12.96, -15.52, 0], tailR: [-21.58, -11.21], deckUpL: [12.96, -8.52, 0], deckUpR: [-14.46, -22.24, 0], deckLoL: [12.96, -1.22, 0], deckLoR: [-14.46, -14.93, 0] },
+    sw: { headL: [-13.26, 6.2], headR: [-19.77, 2.95], tailL: [20.82, -11.21], tailR: [12.2, -15.52, 0], deckUpL: [-13.71, -8.52, 0], deckUpR: [13.71, -22.24, 0], deckLoL: [-13.71, -1.22, 0], deckLoR: [13.71, -14.93, 0] },
+  },
+  // 龍運 Trident ALX500: projected from the model (bus-models-draft/dennis-trident-alx500-hd, --livery lwb)
+  bus_lwb_trident: {
+    ne: { headL: [13.07, -13.57, 0], headR: [19.58, -10.31], tailL: [-21.01, 0.99], tailR: [-12.39, 5.3], deckUpL: [13.52, -22.24, 0], deckUpR: [-13.9, -8.52, 0], deckLoL: [13.52, -14.93, 0], deckLoR: [-13.9, -1.22, 0] },
+    nw: { headL: [-19.2, -10.31], headR: [-12.69, -13.57, 0], tailL: [12.77, 5.3], tailR: [21.39, 0.99], deckUpL: [-13.15, -22.24, 0], deckUpR: [14.28, -8.52, 0], deckLoL: [-13.15, -14.93, 0], deckLoR: [14.28, -1.22, 0] },
+    se: { headL: [19.01, 2.95], headR: [12.51, 6.2], tailL: [-12.96, -15.52, 0], tailR: [-21.58, -11.21], deckUpL: [12.96, -8.52, 0], deckUpR: [-14.46, -22.24, 0], deckLoL: [12.96, -1.22, 0], deckLoR: [-14.46, -14.93, 0] },
+    sw: { headL: [-13.26, 6.2], headR: [-19.77, 2.95], tailL: [20.82, -11.21], tailR: [12.2, -15.52, 0], deckUpL: [-13.71, -8.52, 0], deckUpR: [13.71, -22.24, 0], deckLoL: [-13.71, -1.22, 0], deckLoR: [13.71, -14.93, 0] },
+  },
+  // 新巴 Trident ALX500: projected from the model (bus-models-draft/dennis-trident-alx500-hd, --livery nwfb)
+  bus_nwfb_trident: {
+    ne: { headL: [13.07, -13.57, 0], headR: [19.58, -10.31], tailL: [-21.01, 0.99], tailR: [-12.39, 5.3], deckUpL: [13.52, -22.24, 0], deckUpR: [-13.9, -8.52, 0], deckLoL: [13.52, -14.93, 0], deckLoR: [-13.9, -1.22, 0] },
+    nw: { headL: [-19.2, -10.31], headR: [-12.69, -13.57, 0], tailL: [12.77, 5.3], tailR: [21.39, 0.99], deckUpL: [-13.15, -22.24, 0], deckUpR: [14.28, -8.52, 0], deckLoL: [-13.15, -14.93, 0], deckLoR: [14.28, -1.22, 0] },
+    se: { headL: [19.01, 2.95], headR: [12.51, 6.2], tailL: [-12.96, -15.52, 0], tailR: [-21.58, -11.21], deckUpL: [12.96, -8.52, 0], deckUpR: [-14.46, -22.24, 0], deckLoL: [12.96, -1.22, 0], deckLoR: [-14.46, -14.93, 0] },
+    sw: { headL: [-13.26, 6.2], headR: [-19.77, 2.95], tailL: [20.82, -11.21], tailR: [12.2, -15.52, 0], deckUpL: [-13.71, -8.52, 0], deckUpR: [13.71, -22.24, 0], deckLoL: [-13.71, -1.22, 0], deckLoR: [13.71, -14.93, 0] },
   },
   // The company's other designs, by scripts/source-art/buses/skew-bus.py (2026-12-06): the 10 m classics and
   // the 新巴新款 skewed, the other 12 m ones boxed (bus-box.py) to the KMB double-decker's shape on the road;
@@ -821,10 +842,10 @@ const TRAFFIC_MODEL_REGISTRY = Object.freeze([
     scale: 0.18816, weight: 6, speedFactor: 1, headwayFactor: 1.38, lengthTiles: 0.68, originY: 0.82,
   }),
   createTrafficModel({
-    // 城巴 Dennis Trident, Alexander ALX500, 12 m (bus-models-draft/dennis-trident-alx500), in place of the hand art
+    // 城巴 Dennis Trident, Alexander ALX500, 12 m (bus-models-draft/dennis-trident-alx500-hd, --livery ctb): 2309
     // (the company's 城巴三叉戟 alone now: the street's Citybus is the Enviro500, below; Norton: 取代ALX500做街上城巴)
     id: 'bus_citybus', category: 'bus', folder: 'bus', baseName: 'ctbTridentAlx500',
-    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.38, lengthTiles: 0.75, originY: 0.82,
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.38, lengthTiles: 0.68, originY: 0.82,
   }),
   createTrafficModel({
     // 大嶼山巴士 ADL Enviro500 MMC, 12 m (bus-models-draft/enviro500-mmc-hd, --livery nlb): the company's only
@@ -919,6 +940,21 @@ const TRAFFIC_MODEL_REGISTRY = Object.freeze([
   createTrafficModel({
     // 城巴機場快線 Cityflyer ADL Enviro500 MMC, 12 m (bus-models-draft/enviro500-mmc-hd, --livery cityflyer)
     id: 'bus_ctb_cityflyer', category: 'bus', folder: 'bus', baseName: 'cityflyerEnviro500Mmc',
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.38, lengthTiles: 0.68, originY: 0.82,
+  }),
+  createTrafficModel({
+    // 九巴 Dennis Trident, Alexander ALX500, 12 m (KW 376; bus-models-draft/dennis-trident-alx500-hd, --livery kmb): the company's only
+    id: 'bus_kmb_trident', category: 'bus', folder: 'bus', baseName: 'kmbTridentAlx500',
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.38, lengthTiles: 0.68, originY: 0.82,
+  }),
+  createTrafficModel({
+    // 龍運 Dennis Trident, Alexander ALX500, 12 m (HT 8940; bus-models-draft/dennis-trident-alx500-hd, --livery lwb): the company's only
+    id: 'bus_lwb_trident', category: 'bus', folder: 'bus', baseName: 'lwbTridentAlx500',
+    scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.38, lengthTiles: 0.68, originY: 0.82,
+  }),
+  createTrafficModel({
+    // 新巴 Dennis Trident, Alexander ALX500, 12 m (1188; bus-models-draft/dennis-trident-alx500-hd, --livery nwfb): the company's only
+    id: 'bus_nwfb_trident', category: 'bus', folder: 'bus', baseName: 'nwfbTridentAlx500',
     scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.38, lengthTiles: 0.68, originY: 0.82,
   }),
   // Private cars from vehicle-models-draft: hrv, odyssey-rb1 (green) and odyssey-rb3 (pearl); one scale of road for all, so each drawing's own.

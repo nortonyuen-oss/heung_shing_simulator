@@ -137,6 +137,51 @@ const SITE_BUSES = [
   "axles": 3
  },
  {
+  "id": "kmb_trident_double_decker",
+  "operator": "kmb",
+  "name": {
+   "en": "KMB Dennis Trident",
+   "zhHant": "九巴 Dennis Trident",
+   "ja": "九巴 デニス・トライデント",
+   "zhTW": "九巴 Dennis Trident"
+  },
+  "desc": {
+   "en": "KMB's Dennis Trident with its Alexander ALX500 body, 12 m, three axles, low-floor and air-conditioned, in champagne gold with red KMB marks. As many riders as the Enviro500 and cheaper to buy, but dearer to keep.",
+   "zhHant": "九巴 Dennis Trident，Alexander ALX500 車身，三軸 12 米低地台冷氣雙層，香檳金色車身、紅色九巴標誌。載客同 Enviro500 一樣多，買平啲，但係養就貴啲。",
+   "ja": "九巴のデニス・トライデント、アレクサンダーALX500車体、3軸12mの低床冷房二階建て、シャンパンゴールドの車体に赤いKMBロゴ。定員はエンバイロ500と同じで購入は安いが、維持はやや高め。",
+   "zhTW": "九巴 Dennis Trident，Alexander ALX500 車身，三軸 12 公尺低底盤冷氣雙層巴士，香檳金色車身、紅色九巴標誌。載客量和 Enviro500 一樣多，購買較便宜，但維護比較貴。"
+  },
+  "liveries": [
+   {
+    "skin": "bus_kmb_trident",
+    "name": null,
+    "picture": "assets/buses/kmbTridentAlx500.webp",
+    "model": "assets/buses/kmbTridentAlx500.glb",
+    "size": {
+     "length": 12.13,
+     "width": 2.96,
+     "height": 4.39
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     0.05,
+     0,
+     0.02
+    ],
+    "bytes": 1557860
+   }
+  ],
+  "capacity": 85,
+  "topSpeed": 70,
+  "price": 260,
+  "lengthMetres": 11.98,
+  "decks": 2,
+  "axles": 3
+ },
+ {
   "id": "kmb_gold_e500_double_decker",
   "operator": "kmb",
   "name": {
@@ -584,20 +629,20 @@ const SITE_BUSES = [
     "picture": "assets/buses/ctbTridentAlx500.webp",
     "model": "assets/buses/ctbTridentAlx500.glb",
     "size": {
-     "length": 12.3,
-     "width": 3.01,
-     "height": 4.42
+     "length": 12.13,
+     "width": 2.96,
+     "height": 4.39
     },
     "front": [
      1,
      0
     ],
     "centre": [
-     0.04,
-     -0.01,
-     0
+     0.05,
+     0,
+     0.02
     ],
-    "bytes": 860780
+    "bytes": 1587772
    }
   ],
   "capacity": 85,
@@ -743,6 +788,51 @@ const SITE_BUSES = [
   "axles": 3
  },
  {
+  "id": "nwfb_trident_double_decker",
+  "operator": "nwfb",
+  "name": {
+   "en": "NWFB Dennis Trident",
+   "zhHant": "新巴 Dennis Trident",
+   "ja": "新巴 デニス・トライデント",
+   "zhTW": "新巴 Dennis Trident"
+  },
+  "desc": {
+   "en": "NWFB's Dennis Trident with its Alexander ALX500 body, 12 m, three axles, low-floor and air-conditioned, in orange and white with a green roof. More riders than the Condor; cheaper than the Enviro500, a little slower and dearer to keep.",
+   "zhHant": "新巴 Dennis Trident，Alexander ALX500 車身，三軸 12 米低地台冷氣雙層，橙白色車身、綠色車頂。載客多過禿鷹；平過 Enviro500，但係慢少少，養都貴啲。",
+   "ja": "新巴のデニス・トライデント、アレクサンダーALX500車体、3軸12mの低床冷房二階建て、オレンジと白の車体に緑の屋根。定員はコンドルより多い。エンバイロ500より安いが、少し遅く維持もやや高め。",
+   "zhTW": "新巴 Dennis Trident，Alexander ALX500 車身，三軸 12 公尺低底盤冷氣雙層巴士，橙白色車身、綠色車頂。載客量比禿鷹多；比 Enviro500 便宜，但稍慢，維護也比較貴。"
+  },
+  "liveries": [
+   {
+    "skin": "bus_nwfb_trident",
+    "name": null,
+    "picture": "assets/buses/nwfbTridentAlx500.webp",
+    "model": "assets/buses/nwfbTridentAlx500.glb",
+    "size": {
+     "length": 12.13,
+     "width": 2.96,
+     "height": 4.39
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     0.05,
+     0,
+     0.02
+    ],
+    "bytes": 1611068
+   }
+  ],
+  "capacity": 85,
+  "topSpeed": 70,
+  "price": 290,
+  "lengthMetres": 11.98,
+  "decks": 2,
+  "axles": 3
+ },
+ {
   "id": "nwfb_modern_double_decker",
   "operator": "nwfb",
   "name": {
@@ -874,6 +964,51 @@ const SITE_BUSES = [
   "topSpeed": 70,
   "price": 310,
   "lengthMetres": 12,
+  "decks": 2,
+  "axles": 3
+ },
+ {
+  "id": "lwb_trident_double_decker",
+  "operator": "lwb",
+  "name": {
+   "en": "Long Win Dennis Trident",
+   "zhHant": "龍運 Dennis Trident",
+   "ja": "龍運 デニス・トライデント",
+   "zhTW": "龍運 Dennis Trident"
+  },
+  "desc": {
+   "en": "Long Win's Dennis Trident with its Alexander ALX500 body, 12 m, three axles, low-floor and air-conditioned, in the white and orange AIRBUS livery with its aeroplane. Cheaper than the Enviro500, a little slower and dearer to keep.",
+   "zhHant": "龍運 Dennis Trident，Alexander ALX500 車身，三軸 12 米低地台冷氣雙層，白橙色「通天巴士」塗裝，車身有隻飛機。平過 Enviro500，但係慢少少，養都貴啲。",
+   "ja": "龍運のデニス・トライデント、アレクサンダーALX500車体、3軸12mの低床冷房二階建て、飛行機を描いた白とオレンジの「AIRBUS 通天巴士」塗装。エンバイロ500より安いが、少し遅く維持もやや高め。",
+   "zhTW": "龍運 Dennis Trident，Alexander ALX500 車身，三軸 12 公尺低底盤冷氣雙層巴士，白橙色「通天巴士」塗裝，車身有一架飛機。比 Enviro500 便宜，但稍慢，維護也比較貴。"
+  },
+  "liveries": [
+   {
+    "skin": "bus_lwb_trident",
+    "name": null,
+    "picture": "assets/buses/lwbTridentAlx500.webp",
+    "model": "assets/buses/lwbTridentAlx500.glb",
+    "size": {
+     "length": 12.13,
+     "width": 2.96,
+     "height": 4.39
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     0.05,
+     0,
+     0.02
+    ],
+    "bytes": 1572336
+   }
+  ],
+  "capacity": 85,
+  "topSpeed": 70,
+  "price": 290,
+  "lengthMetres": 11.98,
   "decks": 2,
   "axles": 3
  },

@@ -2204,6 +2204,7 @@ const SITE_VEHICLES = [
    },
    {
     "part": "right",
+    "picture": "assets/vehicles/lrt_comengKcr_right.webp",
     "model": "assets/vehicles/lrt_comengKcr_right.glb",
     "size": {
      "length": 20.22,
@@ -2246,10 +2247,45 @@ const SITE_VEHICLES = [
   "liveries": [
    {
     "part": "left",
-    "picture": "assets/vehicles/lrt_goninanKcr_left.webp"
+    "picture": "assets/vehicles/lrt_goninanKcr_left.webp",
+    "model": "assets/vehicles/lrt_goninanKcr_left.glb",
+    "size": {
+     "length": 20.22,
+     "width": 2.73,
+     "height": 5.47
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     0,
+     -0.02,
+     0
+    ],
+    "bytes": 524500,
+    "source": "d9341729db45"
    },
    {
-    "part": "right"
+    "part": "right",
+    "picture": "assets/vehicles/lrt_goninanKcr_right.webp",
+    "model": "assets/vehicles/lrt_goninanKcr_right.glb",
+    "size": {
+     "length": 20.22,
+     "width": 2.73,
+     "height": 5.47
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     0,
+     -0.02,
+     0
+    ],
+    "bytes": 515772,
+    "source": "7ff153f8d3e5"
    }
   ],
   "capacity": 210,
@@ -2275,10 +2311,45 @@ const SITE_VEHICLES = [
   "liveries": [
    {
     "part": "left",
-    "picture": "assets/vehicles/lrt_kawasakiKcr_left.webp"
+    "picture": "assets/vehicles/lrt_kawasakiKcr_left.webp",
+    "model": "assets/vehicles/lrt_kawasakiKcr_left.glb",
+    "size": {
+     "length": 20.22,
+     "width": 2.73,
+     "height": 5.47
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     0,
+     -0.02,
+     0
+    ],
+    "bytes": 534180,
+    "source": "f5b89be7144a"
    },
    {
-    "part": "right"
+    "part": "right",
+    "picture": "assets/vehicles/lrt_kawasakiKcr_right.webp",
+    "model": "assets/vehicles/lrt_kawasakiKcr_right.glb",
+    "size": {
+     "length": 20.22,
+     "width": 2.73,
+     "height": 5.47
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     0,
+     -0.02,
+     0
+    ],
+    "bytes": 525684,
+    "source": "a291a196b646"
    }
   ],
   "capacity": 205,
@@ -2299,15 +2370,50 @@ const SITE_VEHICLES = [
    "en": "The MTR's Phase IV cars of 2009: more riders and cheaper to keep than the older cars, but dearer to buy.",
    "zhHant": "2009 年港鐵第四期，載客多過舊車、保養平啲，但係貴啲。",
    "ja": "2009年の港鉄第4期。旧型車より定員が多く維持費も安いが、やや高価。",
-   "zhTW": "2009 年港鐵第四期，載客多過舊車、保養便宜一點，但是貴一點。"
+   "zhTW": "2009 年港鐵第四期，載客比舊車多、保養較便宜，但價格較高。"
   },
   "liveries": [
    {
     "part": "left",
-    "picture": "assets/vehicles/lrt_phase4Mtr_left.webp"
+    "picture": "assets/vehicles/lrt_phase4Mtr_left.webp",
+    "model": "assets/vehicles/lrt_phase4Mtr_left.glb",
+    "size": {
+     "length": 20.22,
+     "width": 2.73,
+     "height": 5.47
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     0,
+     -0.02,
+     0
+    ],
+    "bytes": 566844,
+    "source": "914b7f57c13b"
    },
    {
-    "part": "right"
+    "part": "right",
+    "picture": "assets/vehicles/lrt_phase4Mtr_right.webp",
+    "model": "assets/vehicles/lrt_phase4Mtr_right.glb",
+    "size": {
+     "length": 20.22,
+     "width": 2.73,
+     "height": 5.47
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     0,
+     -0.02,
+     0
+    ],
+    "bytes": 558540,
+    "source": "a79f0261de91"
    }
   ],
   "capacity": 220,
@@ -2328,15 +2434,50 @@ const SITE_VEHICLES = [
    "en": "Phase I cars refurbished from 2011 with a new front, in MTR colours. Cheaper to keep than the original.",
    "zhHant": "2011 年起翻新嘅第一期車，換咗新車頭，港鐵色，保養平過原裝車。",
    "ja": "2011年から更新された第1期車。前面を一新した港鉄塗装で、登場時より維持費が安い。",
-   "zhTW": "2011 年起翻新的第一期車，換了新車頭，港鐵色，保養平過原裝車。"
+   "zhTW": "2011 年起翻新的第一期車，換上新車頭，港鐵塗裝，保養比原廠車便宜。"
   },
   "liveries": [
    {
     "part": "left",
-    "picture": "assets/vehicles/lrt_comengRefurb_left.webp"
+    "picture": "assets/vehicles/lrt_comengRefurb_left.webp",
+    "model": "assets/vehicles/lrt_comengRefurb_left.glb",
+    "size": {
+     "length": 20.22,
+     "width": 2.73,
+     "height": 5.47
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     0,
+     -0.02,
+     0
+    ],
+    "bytes": 532760,
+    "source": "5b75a59b8a31"
    },
    {
-    "part": "right"
+    "part": "right",
+    "picture": "assets/vehicles/lrt_comengRefurb_right.webp",
+    "model": "assets/vehicles/lrt_comengRefurb_right.glb",
+    "size": {
+     "length": 20.22,
+     "width": 2.73,
+     "height": 5.47
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     0,
+     -0.02,
+     0
+    ],
+    "bytes": 524460,
+    "source": "9ad275756c8d"
    }
   ],
   "capacity": 200,
@@ -2357,14 +2498,50 @@ const SITE_VEHICLES = [
    "en": "The MTR's newest cars, in service from 2020: the most riders and the cheapest to keep, but the dearest to buy.",
    "zhHant": "2020 年起投入服務嘅最新款，載客最多、保養最平，但係最貴。",
    "ja": "2020年に登場した最新型。定員が最も多く維持費も最安だが、最も高価。",
-   "zhTW": "2020 年起投入服務的最新款，載客最多、保養最平，但是最貴。"
+   "zhTW": "2020 年起投入服務的最新款，載客最多、保養最便宜，但價格最高。"
   },
   "liveries": [
    {
-    "part": "left"
+    "part": "left",
+    "picture": "assets/vehicles/lrt_phase5Mtr_left.webp",
+    "model": "assets/vehicles/lrt_phase5Mtr_left.glb",
+    "size": {
+     "length": 20.22,
+     "width": 2.73,
+     "height": 5.47
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     0,
+     -0.02,
+     0
+    ],
+    "bytes": 562452,
+    "source": "b890b0cce133"
    },
    {
-    "part": "right"
+    "part": "right",
+    "picture": "assets/vehicles/lrt_phase5Mtr_right.webp",
+    "model": "assets/vehicles/lrt_phase5Mtr_right.glb",
+    "size": {
+     "length": 20.22,
+     "width": 2.73,
+     "height": 5.47
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     0,
+     -0.02,
+     0
+    ],
+    "bytes": 553788,
+    "source": "be4d79cb7363"
    }
   ],
   "capacity": 225,

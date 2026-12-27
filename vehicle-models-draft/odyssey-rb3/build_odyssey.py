@@ -13,7 +13,8 @@ L, W, H, WB = 4.800, 1.800, 1.545, 2.830
 FRONT_AXLE = 1.466; REAR_AXLE = FRONT_AXLE - WB
 R, TW, RIM, OUT = 0.330, 0.225, 0.232, 0.780 + 0.105
 ARCH = 0.350
-LIVERIES = {'grey': dict(paint=dict(color=(0.42, 0.43, 0.44), rough=0.34, coat=0.22), number=None)}
+LIVERIES = {'grey': dict(paint=dict(color=(0.42, 0.43, 0.44), rough=0.34, coat=0.22), number=None),
+            'pearl': dict(paint=dict(color=(0.80, 0.80, 0.765), rough=0.26, coat=1.0), number='SK 2268', seat=(0.035, 0.035, 0.038))}      # pearl white
 
 # ── the lower body: outlines from the sill up to the belt (and the bonnet's edge) ──
 half_z = curve([(0.165, 0.830), (0.20, 0.858), (0.26, 0.872), (0.36, 0.880), (0.50, 0.894), (0.62, 0.8985), (0.74, 0.894), (0.86, 0.872), (0.95, 0.838), (1.01, 0.812)])
@@ -45,9 +46,42 @@ def glasshouse():
     return P.cabin(belt, gutter, gh_half, screen_x, back_x, lambda x, s: 0.012 * smooth(0.0, 1.4, x) + (0.040 + 0.02 * s) * smooth(-1.1, -2.3, x))
 
 
+def nose_bars(body, M, C, LV, fr, on):
+    """the grille of three bright bars, and lamps swept back to a point."""
+    for sg in (1, -1):
+        s = lambda pts: [(sg * y, z) for y, z in pts]
+        # head lamps: a long wedge back round the corner
+        lamp = [(0.400, 0.600), (0.560, 0.612), on(1.900, 0.700), on(1.830, 0.748), (0.700, 0.742), (0.445, 0.700)]
+        lamp = rounded(s(lamp), [0.01, 0.05, 0.02, 0.01, 0.08, 0.015])
+        patch(body, lamp, 'end', 1, M['reflector'], C, f'Lamp bed {sg}', lift=0.002, where=fr)
+        patch(body, lamp, 'end', 1, M['headlens'], C, f'Head lens {sg}', lift=0.010, where=fr)
+        for y, z, a in ((0.535, 0.662, 0.050), (0.660, 0.690, 0.046)):
+            ribbon(body, ring(sg * y, z, a, a * 0.6), 'end', 1, 0.007, M['bright'], C, f'Head lamp ring {sg} {y}', lift=0.009, closed=True, step=0.02)
+            patch(body, ring(sg * y, z, a * 0.62, a * 0.38), 'end', 1, M['mirror_glass'], C, f'Projector {sg} {y}', lift=0.006, where=fr)
+        patch(body, rounded(s([(0.765, 0.700), (0.832, 0.713), (0.836, 0.738), (0.770, 0.730)]), 0.006), 'end', 1, M['amber'], C, f'Indicator {sg}', lift=0.0075, where=fr)
+        ribbon(body, lamp, 'end', 1, 0.005, M['seam'], C, f'Lamp edge {sg}', lift=0.006, closed=True, step=0.02)
+        # fog lamps in the bumper's corners
+        patch(body, rounded(s([(0.560, 0.300), (0.770, 0.318), (0.770, 0.372), (0.600, 0.378)]), 0.018), 'end', 1, M['dark'], C, f'Fog recess {sg}', lift=0.002, where=fr)
+        patch(body, ring(sg * 0.665, 0.341, 0.036, 0.028), 'end', 1, M['lens'], C, f'Fog lamp {sg}', lift=0.008, edge=0.008, where=fr)
+    # grille: three bright bars that rise to the lamps, the badge in the middle
+    grille = rounded([(-0.300, 0.520), (0.300, 0.520), (0.385, 0.600), (0.430, 0.700), (0.0, 0.712), (-0.430, 0.700), (-0.385, 0.600)], [0.04, 0.04, 0.05, 0.012, 0.8, 0.012, 0.05])
+    patch(body, grille, 'end', 1, M['dark'], C, 'Grille', lift=0.002)
+    for k, (z, w, up) in enumerate(((0.697, 0.425, 0.0), (0.648, 0.405, 0.014), (0.600, 0.380, 0.022), (0.545, 0.330, 0.030))):
+        ribbon(body, smooth_line([(-w, z + up), (-w * 0.6, z + up * 0.25), (0.0, z), (w * 0.6, z + up * 0.25), (w, z + up)]), 'end', 1, 0.015, M['bright'], C, f'Grille bar {k}', lift=0.016)
+    P.honda(body, 0.0, 0.640, 1, 0.060, M, C, 'Badge', 0.022)
+    intake = rounded([(-0.300, 0.250), (0.300, 0.250), (0.420, 0.420), (-0.420, 0.420)], [0.03, 0.03, 0.04, 0.04])
+    patch(body, intake, 'end', 1, M['dark'], C, 'Air intake', lift=0.002)
+    for k in range(4):
+        z = 0.285 + k * 0.034
+        w = 0.300 + (z - 0.25) * 0.65
+        ribbon(body, [(-w, z), (w, z)], 'end', 1, 0.007, M['black'], C, f'Intake bar {k}', lift=0.006)
+    P.plate('Front', (body.hit(0, 0.40, 'end', 1).x + 0.016, 0, 0.410), 1, M, C, LV['number'])
+    ribbon(body, smooth_line([(-0.80, 0.205), (-0.5, 0.195), (0.0, 0.190), (0.5, 0.195), (0.80, 0.205)]), 'end', 1, 0.045, M['paint'], C, 'Front lip', lift=0.012)
+
+
 def build(livery, C):
     LV = LIVERIES[livery]
-    M = P.materials(LV['paint'])
+    M = P.materials(LV['paint'], **({'seat': dict(name='Seat trim', color=LV['seat'], rough=0.7)} if 'seat' in LV else {}))
     body, gh = body_sheet(), glasshouse()
     seam = lambda s, line, view, sign, nm, w=0.006, **k: ribbon(s, line, view, sign, w, M['seam'], C, nm, lift=0.0006, **k)
     on = lambda x, z: (body.hit(x, z, 'side', 1).y, z)       # a point of the side, for outlines drawn from the end
@@ -115,34 +149,8 @@ def build(livery, C):
         s = lambda pts: [(sg * y, z) for y, z in pts]
         seam(body, smooth_line([(1.42, sg * 0.752), (1.70, sg * 0.735), (1.95, sg * 0.685), (2.12, sg * 0.590), (2.20, sg * 0.480)]), 'top', 1, f'Bonnet side {sg}')
         ribbon(body, smooth_line([(1.45, sg * 0.46), (1.8, sg * 0.43), (2.18, sg * 0.36)]), 'top', 1, 0.026, M['paint'], C, f'Bonnet crease {sg}', lift=0.003)
-        # head lamps: a long wedge back round the corner
-        lamp = [(0.400, 0.600), (0.560, 0.612), on(1.900, 0.700), on(1.830, 0.748), (0.700, 0.742), (0.445, 0.700)]
-        lamp = rounded(s(lamp), [0.01, 0.05, 0.02, 0.01, 0.08, 0.015])
-        patch(body, lamp, 'end', 1, M['reflector'], C, f'Lamp bed {sg}', lift=0.002, where=fr)
-        patch(body, lamp, 'end', 1, M['headlens'], C, f'Head lens {sg}', lift=0.010, where=fr)
-        for y, z, a in ((0.535, 0.662, 0.050), (0.660, 0.690, 0.046)):
-            ribbon(body, ring(sg * y, z, a, a * 0.6), 'end', 1, 0.007, M['bright'], C, f'Head lamp ring {sg} {y}', lift=0.009, closed=True, step=0.02)
-            patch(body, ring(sg * y, z, a * 0.62, a * 0.38), 'end', 1, M['mirror_glass'], C, f'Projector {sg} {y}', lift=0.006, where=fr)
-        patch(body, rounded(s([(0.765, 0.700), (0.832, 0.713), (0.836, 0.738), (0.770, 0.730)]), 0.006), 'end', 1, M['amber'], C, f'Indicator {sg}', lift=0.0075, where=fr)
-        ribbon(body, lamp, 'end', 1, 0.005, M['seam'], C, f'Lamp edge {sg}', lift=0.006, closed=True, step=0.02)
-        # fog lamps in the bumper's corners
-        patch(body, rounded(s([(0.560, 0.300), (0.770, 0.318), (0.770, 0.372), (0.600, 0.378)]), 0.018), 'end', 1, M['dark'], C, f'Fog recess {sg}', lift=0.002, where=fr)
-        patch(body, ring(sg * 0.665, 0.341, 0.036, 0.028), 'end', 1, M['lens'], C, f'Fog lamp {sg}', lift=0.008, edge=0.008, where=fr)
     seam(body, smooth_line([(-0.46, 0.712), (-0.25, 0.722), (0.0, 0.726), (0.25, 0.722), (0.46, 0.712)]), 'end', 1, 'Bonnet front')
-    # grille: three bright bars that rise to the lamps, the badge in the middle
-    grille = rounded([(-0.300, 0.520), (0.300, 0.520), (0.385, 0.600), (0.430, 0.700), (0.0, 0.712), (-0.430, 0.700), (-0.385, 0.600)], [0.04, 0.04, 0.05, 0.012, 0.8, 0.012, 0.05])
-    patch(body, grille, 'end', 1, M['dark'], C, 'Grille', lift=0.002)
-    for k, (z, w, up) in enumerate(((0.697, 0.425, 0.0), (0.648, 0.405, 0.014), (0.600, 0.380, 0.022), (0.545, 0.330, 0.030))):
-        ribbon(body, smooth_line([(-w, z + up), (-w * 0.6, z + up * 0.25), (0.0, z), (w * 0.6, z + up * 0.25), (w, z + up)]), 'end', 1, 0.015, M['bright'], C, f'Grille bar {k}', lift=0.016)
-    P.honda(body, 0.0, 0.640, 1, 0.060, M, C, 'Badge', 0.022)
-    intake = rounded([(-0.300, 0.250), (0.300, 0.250), (0.420, 0.420), (-0.420, 0.420)], [0.03, 0.03, 0.04, 0.04])
-    patch(body, intake, 'end', 1, M['dark'], C, 'Air intake', lift=0.002)
-    for k in range(4):
-        z = 0.285 + k * 0.034
-        w = 0.300 + (z - 0.25) * 0.65
-        ribbon(body, [(-w, z), (w, z)], 'end', 1, 0.007, M['black'], C, f'Intake bar {k}', lift=0.006)
-    P.plate('Front', (body.hit(0, 0.40, 'end', 1).x + 0.016, 0, 0.410), 1, M, C, LV['number'])
-    ribbon(body, smooth_line([(-0.80, 0.205), (-0.5, 0.195), (0.0, 0.190), (0.5, 0.195), (0.80, 0.205)]), 'end', 1, 0.045, M['paint'], C, 'Front lip', lift=0.012)
+    nose_bars(body, M, C, LV, fr, on)
 
     # ── tail ──
     for sg in (1, -1):

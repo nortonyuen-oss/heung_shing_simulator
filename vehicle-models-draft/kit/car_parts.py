@@ -125,6 +125,24 @@ def clad(bm, surf, bands, mat, coll, out=0.007):
     K.finish(lower, 'Cladding', mat, coll, surf)
 
 
+def under_line(bm, surf, line, mat, coll, name):
+    """a second colour under a line drawn along the sides, [(x, z)] from the nose back: its faces, cut out of the body."""
+    for x, _ in line[1:-1]:
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(x, 0, 0), plane_no=(1, 0, 0))
+    low = set()
+    for (x0, z0), (x1, z1) in zip(line, line[1:]):
+        near = [f for f in bm.faces if x1 <= f.calc_center_median().x < x0]
+        geom = near + list({e for f in near for e in f.edges}) + list({v for f in near for v in f.verts})
+        slope = (z1 - z0) / (x1 - x0)
+        bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(x0, 0, z0), plane_no=(-slope, 0, 1))
+        low |= {f for f in bm.faces if x1 <= f.calc_center_median().x < x0 and f.calc_center_median().z < z0 + slope * (f.calc_center_median().x - x0)}
+    for f in bm.faces: f.tag = f in low
+    lower = bm.copy()
+    bmesh.ops.delete(lower, geom=[f for f in lower.faces if not f.tag], context='FACES')
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.tag], context='FACES')
+    K.finish(lower, name, mat, coll, surf)
+
+
 def cut(bm, poly, view, sign, where=None):
     bmesh.ops.delete(bm, geom=split(bm, poly, view, sign, where), context='FACES')
 
@@ -247,10 +265,10 @@ def wiper(gh, y0, y1, z0, z1, M, C, i, view='end', sign=1, base=None):
     if b: K.tube([b + gh.normal(b) * 0.012, pts[len(pts) // 2] + gh.normal(pts[len(pts) // 2]) * 0.010], 0.007, M['black'], C, f'Wiper arm {i}', 6)
 
 
-def plate(name, centre, sign, M, C, number, tall=False, lean=0.0):
+def plate(name, centre, sign, M, C, number, tall=False, lean=0.0, size=None):
     """a registration plate, white in front, yellow behind: one line 520 x 112, or two 300 x 210 (the grey model: blank)."""
     from mathutils import Euler
-    w, h = (0.300, 0.210) if tall else (0.420, 0.112)
+    w, h = size or ((0.300, 0.210) if tall else (0.420, 0.112))
     c = Vector(centre)
     K.solid(f'{name} plate', (0.007, w, h), c, M['plate_front' if sign == 1 else 'plate_rear'], C, bevel=0.002, rot=(0, lean, 0))
     if not number: return
@@ -258,7 +276,28 @@ def plate(name, centre, sign, M, C, number, tall=False, lean=0.0):
     lines = number.split() if tall else [number]
     for k, t in enumerate(lines):
         z = (0.047 - 0.094 * k) if tall else 0
-        K.letters(t, 'plate', 0.080, K.on_plane(c + out * 0.0045 + up * z, (0, sign, 0), up), M['black_ink'], C, f'{name} plate no {k}', width=min(w * 0.88, len(t) * 0.056))
+        K.letters(t, 'plate', 0.080 if tall else min(0.100, h * 0.72), K.on_plane(c + out * 0.0045 + up * z, (0, sign, 0), up), M['black_ink'], C, f'{name} plate no {k}', width=min(w * 0.88, len(t) * 0.056))
+
+
+def mesh(body, poly, M, C, name, step, lift=0.006):
+    """slanted bars both ways inside a convex outline."""
+    def inside(p, q):
+        t0, t1 = 0.0, 1.0
+        n = len(poly); area = sum(poly[k][0] * poly[(k + 1) % n][1] - poly[(k + 1) % n][0] * poly[k][1] for k in range(n))
+        for k in range(n):
+            (ax, ay), (bx, by) = poly[k], poly[(k + 1) % n]
+            f = lambda c: ((bx - ax) * (c[1] - ay) - (by - ay) * (c[0] - ax)) * (1 if area > 0 else -1)
+            a, b = f(p), f(q)
+            if a < 0 and b < 0: return None
+            if a < 0: t0 = max(t0, a / (a - b))
+            elif b < 0: t1 = min(t1, a / (a - b))
+        at = lambda t: (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+        return [at(t0), at(t1)] if t1 - t0 > 0.04 else None
+    z0, z1 = min(z for _, z in poly), max(z for _, z in poly)
+    for way in (1, -1):
+        for k in range(-30, 31):
+            seg = inside((k * step - way * (z1 - z0) * 0.9, z0), (k * step + way * (z1 - z0) * 0.9, z1))
+            if seg: ribbon(body, seg, 'end', 1, 0.005, M['black'], C, f'{name} {way} {k}', lift=lift)
 
 
 def seat(name, x, y, z, w, M, C, tall=0.60, lean=-14, rest=True, deep=0.50):

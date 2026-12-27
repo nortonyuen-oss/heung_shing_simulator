@@ -296,22 +296,22 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
     sw: { headL: [-12.5, 5.53], headR: [-20.95, 1.31], tailL: [20.68, -11.11], tailR: [12.01, -15.45, 0], deckUpL: [-13.92, -8.51, 0], deckUpR: [13.55, -22.25, 0], deckLoL: [-13.92, -1.21, 0], deckLoR: [13.55, -14.94, 0] },
   },
   car_hrv: {
-    ne: { headL: [4.74, -11.17, 0], headR: [8.44, -5.45], tailL: [-7.62, -3.26], tailR: [-3.25, -2.32] },
-    nw: { headL: [-8.44, -5.45], headR: [-4.74, -11.17, 0], tailL: [3.25, -2.32], tailR: [7.62, -3.26] },
-    se: { headL: [8.02, -2.73], headR: [2.08, -1.49], tailL: [-2.95, -10.28, 0], tailR: [-8.47, -6.5] },
-    sw: { headL: [-2.08, -1.49], headR: [-8.02, -2.73], tailL: [8.47, -6.5], tailR: [2.95, -10.28, 0] },
+    ne: { headL: [3.84, -8.06, 0], headR: [8.11, -5.92], tailL: [-8.0, -2.62], tailR: [-4.15, -0.69] },
+    nw: { headL: [-8.19, -5.92], headR: [-3.92, -8.06, 0], tailL: [4.07, -0.69], tailR: [7.92, -2.62] },
+    se: { headL: [8.11, -2.0], headR: [3.84, 0.13], tailL: [-4.15, -8.62, 0], tailR: [-8.0, -6.69] },
+    sw: { headL: [-3.92, 0.13], headR: [-8.19, -2.0], tailL: [7.92, -6.69], tailR: [4.07, -8.62, 0] },
   },
   car_odyssey: {
-    ne: { headL: [3.22, -6.77, 0], headR: [9.29, -5.57], tailL: [-8.65, -1.81], tailR: [-3.55, -0.93] },
-    nw: { headL: [-9.29, -5.57], headR: [-3.22, -6.77, 0], tailL: [3.55, -0.93], tailR: [8.65, -1.81] },
-    se: { headL: [8.51, -1.59], headR: [2.32, -0.16], tailL: [-2.95, -10.28, 0], tailR: [-8.89, -6.56] },
-    sw: { headL: [-2.32, -0.16], headR: [-8.51, -1.59], tailL: [8.89, -6.56], tailR: [2.95, -10.28, 0] },
+    ne: { headL: [4.73, -7.57, 0], headR: [8.55, -5.65], tailL: [-8.8, -1.92], tailR: [-4.21, 0.38] },
+    nw: { headL: [-8.63, -5.65], headR: [-4.81, -7.57, 0], tailL: [4.12, 0.38], tailR: [8.72, -1.92] },
+    se: { headL: [8.55, -0.84], headR: [4.73, 1.07], tailL: [-4.21, -8.34, 0], tailR: [-8.8, -6.04] },
+    sw: { headL: [-4.81, 1.07], headR: [-8.63, -0.84], tailL: [8.72, -6.04], tailR: [4.12, -8.34, 0] },
   },
   car_odyssey2: {
-    ne: { headL: [4.74, -11.05, 0], headR: [9.29, -5.75], tailL: [-8.41, -2.54], tailR: [-3.44, -0.93] },
-    nw: { headL: [-9.29, -5.75], headR: [-4.74, -11.05, 0], tailL: [3.44, -0.93], tailR: [8.41, -2.54] },
-    se: { headL: [8.26, -2.25], headR: [3.59, -0.41], tailL: [-2.95, -10.28, 0], tailR: [-9.26, -6.25] },
-    sw: { headL: [-3.59, -0.41], headR: [-8.26, -2.25], tailL: [9.26, -6.25], tailR: [2.95, -10.28, 0] },
+    ne: { headL: [4.83, -7.6, 0], headR: [8.66, -5.68], tailL: [-8.56, -1.76], tailR: [-4.56, 0.24] },
+    nw: { headL: [-8.66, -5.68], headR: [-4.83, -7.6, 0], tailL: [4.56, 0.24], tailR: [8.56, -1.76] },
+    se: { headL: [8.66, -0.94], headR: [4.83, 0.98], tailL: [-4.56, -8.4, 0], tailR: [-8.56, -6.4] },
+    sw: { headL: [-4.83, 0.98], headR: [-8.66, -0.94], tailL: [8.56, -6.4], tailR: [4.56, -8.4, 0] },
   },
   minibus_green: {
     ne: { headL: [7.24, -9.43, 0], headR: [12.39, -6.85], tailL: [-12.7, 0.21], tailR: [-7.38, 2.87] },
@@ -386,28 +386,28 @@ const TRAFFIC_LIGHT_ANCHOR_OVERRIDES = {
     sw: { headL: [-7.6, 2.39], headR: [-11.83, 0.52], tailL: [11.45, -5.81], tailR: [4.92, -15.05, 0] },
   },
   van_plain: {
-    ne: { headL: [6.17, -13.78, 0], headR: [10.95, -6.51], tailL: [-10.01, -1.85], tailR: [-3.9, -0.02] },
-    nw: { headL: [-10.95, -6.51], headR: [-6.17, -13.78, 0], tailL: [3.9, -0.02], tailR: [10.01, -1.85] },
-    se: { headL: [9.99, -2.59], headR: [3.51, -0.16], tailL: [-4.38, -12.89, 0], tailR: [-10.5, -6.58] },
-    sw: { headL: [-3.51, -0.16], headR: [-9.99, -2.59], tailL: [10.5, -6.58], tailR: [4.38, -12.89, 0] },
+    ne: { headL: [4.84, -8.81, 0], headR: [9.04, -6.71], tailL: [-9.25, -2.23], tailR: [-4.36, 0.22] },
+    nw: { headL: [-9.04, -6.71], headR: [-4.84, -8.81, 0], tailL: [4.36, 0.22], tailR: [9.25, -2.23] },
+    se: { headL: [9.04, -1.79], headR: [4.84, 0.31], tailL: [-4.36, -8.95, 0], tailR: [-9.25, -6.5] },
+    sw: { headL: [-4.84, 0.31], headR: [-9.04, -1.79], tailL: [9.25, -6.5], tailR: [4.36, -8.95, 0] },
   },
   van_garden: {
-    ne: { headL: [5.75, -12.51], headR: [9.93, -6.27], tailL: [-10.86, -2.88], tailR: [-4.14, 0.41] },
-    nw: { headL: [-9.93, -6.27], headR: [-5.75, -12.51], tailL: [4.14, 0.41], tailR: [10.86, -2.88] },
-    se: { headL: [9.81, -2.41], headR: [3.69, 0.09], tailL: [-6.25, -12.29], tailR: [-10.8, -6.82] },
-    sw: { headL: [-3.69, 0.09], headR: [-9.81, -2.41], tailL: [10.8, -6.82], tailR: [6.25, -12.29] },
+    ne: { headL: [4.84, -8.81, 0], headR: [9.04, -6.71], tailL: [-9.25, -2.23], tailR: [-4.36, 0.22] },
+    nw: { headL: [-9.04, -6.71], headR: [-4.84, -8.81, 0], tailL: [4.36, 0.22], tailR: [9.25, -2.23] },
+    se: { headL: [9.04, -1.79], headR: [4.84, 0.31], tailL: [-4.36, -8.95, 0], tailR: [-9.25, -6.5] },
+    sw: { headL: [-4.84, 0.31], headR: [-9.04, -1.79], tailL: [9.25, -6.5], tailR: [4.36, -8.95, 0] },
   },
   van_silver: {
-    ne: { headL: [4.96, -13.6], headR: [10.47, -6.27], tailL: [-10.2, -3.12], tailR: [-4.38, 0.89] },
-    nw: { headL: [-10.47, -6.27], headR: [-4.96, -13.6], tailL: [4.38, 0.89], tailR: [10.2, -3.12] },
-    se: { headL: [10.11, -2.29], headR: [3.57, -0.03], tailL: [-6.31, -13.31], tailR: [-11.04, -6.52] },
-    sw: { headL: [-3.57, -0.03], headR: [-10.11, -2.29], tailL: [11.04, -6.52], tailR: [6.31, -13.31] },
+    ne: { headL: [4.84, -8.81, 0], headR: [9.04, -6.71], tailL: [-9.25, -2.23], tailR: [-4.36, 0.22] },
+    nw: { headL: [-9.04, -6.71], headR: [-4.84, -8.81, 0], tailL: [4.36, 0.22], tailR: [9.25, -2.23] },
+    se: { headL: [9.04, -1.79], headR: [4.84, 0.31], tailL: [-4.36, -8.95, 0], tailR: [-9.25, -6.5] },
+    sw: { headL: [-4.84, 0.31], headR: [-9.04, -1.79], tailL: [9.25, -6.5], tailR: [4.36, -8.95, 0] },
   },
   van_namkee: {
-    ne: { headL: [5.08, -13.24], headR: [10.41, -6.51], tailL: [-9.83, -2.82], tailR: [-3.41, -0.98] },
-    nw: { headL: [-10.41, -6.51], headR: [-5.08, -13.24], tailL: [3.41, -0.98], tailR: [9.83, -2.82] },
-    se: { headL: [10.41, -2.53], headR: [3.69, -0.34], tailL: [-4.38, -12.89], tailR: [-10.44, -6.46] },
-    sw: { headL: [-3.69, -0.34], headR: [-10.41, -2.53], tailL: [10.44, -6.46], tailR: [4.38, -12.89] },
+    ne: { headL: [4.84, -8.81, 0], headR: [9.04, -6.71], tailL: [-9.25, -2.23], tailR: [-4.36, 0.22] },
+    nw: { headL: [-9.04, -6.71], headR: [-4.84, -8.81, 0], tailL: [4.36, 0.22], tailR: [9.25, -2.23] },
+    se: { headL: [9.04, -1.79], headR: [4.84, 0.31], tailL: [-4.36, -8.95, 0], tailR: [-9.25, -6.5] },
+    sw: { headL: [-4.84, 0.31], headR: [-9.04, -1.79], tailL: [9.25, -6.5], tailR: [4.36, -8.95, 0] },
   },
   icecream_van: {
     ne: { headL: [1.88, -7.98], headR: [9.99, -5.18], tailL: [-9.71, 0.2], tailR: [-4.26, 2.04] },
@@ -915,17 +915,18 @@ const TRAFFIC_MODEL_REGISTRY = Object.freeze([
     id: 'bus_ctb_cityflyer', category: 'bus', folder: 'bus', baseName: 'cityflyerEnviro500Mmc',
     scale: 0.18816, weight: 0, speedFactor: 1, headwayFactor: 1.38, lengthTiles: 0.68, originY: 0.82,
   }),
+  // Private cars from vehicle-models-draft: hrv, odyssey-rb1 (green) and odyssey-rb3 (pearl); one scale of road for all, so each drawing's own.
   createTrafficModel({
     id: 'car_hrv', category: 'car', folder: 'car', baseName: 'hrv',
-    scale: 0.0684, weight: 13.6, speedFactor: 1.35, headwayFactor: 0.57, lengthTiles: 0.22, originY: 0.86,
+    scale: 0.078, weight: 13.6, speedFactor: 1.35, headwayFactor: 0.57, lengthTiles: 0.22, originY: 0.854,
   }),
   createTrafficModel({
     id: 'car_odyssey', category: 'car', folder: 'car', baseName: 'odyssey',
-    scale: 0.0756, weight: 10.2, speedFactor: 1.3, headwayFactor: 0.63, lengthTiles: 0.26, originY: 0.86,
+    scale: 0.0836, weight: 10.2, speedFactor: 1.3, headwayFactor: 0.63, lengthTiles: 0.26, originY: 0.85,
   }),
   createTrafficModel({
     id: 'car_odyssey2', category: 'car', folder: 'car', baseName: 'odyssey2',
-    scale: 0.0756, weight: 10.2, speedFactor: 1.3, headwayFactor: 0.63, lengthTiles: 0.26, originY: 0.86,
+    scale: 0.084, weight: 10.2, speedFactor: 1.3, headwayFactor: 0.63, lengthTiles: 0.26, originY: 0.854,
   }),
   // Toyota Coasters from vehicle-models-draft/coaster: green and red1 the current one (19 seats), red2 and green2 the older (16).
   createTrafficModel({
@@ -979,21 +980,22 @@ const TRAFFIC_MODEL_REGISTRY = Object.freeze([
     id: 'truck_fish', category: 'truck', folder: 'truck', baseName: 'fishTruck',
     scale: 0.0984, weight: 0.5, speedFactor: 0.85, headwayFactor: 0.85, lengthTiles: 0.4, originY: 0.81,
   }),
+  // Toyota HiAce vans from vehicle-models-draft/hiace
   createTrafficModel({
     id: 'van_plain', category: 'van', folder: 'van', baseName: 'plainVan',
-    scale: 0.0852, weight: 2.8, speedFactor: 1.05, headwayFactor: 0.71, lengthTiles: 0.31, originY: 0.83,
+    scale: 0.0825, weight: 2.8, speedFactor: 1.05, headwayFactor: 0.71, lengthTiles: 0.31, originY: 0.85,
   }),
   createTrafficModel({
     id: 'van_garden', category: 'van', folder: 'van', baseName: 'gardenVan',
-    scale: 0.0852, weight: 2, speedFactor: 1.05, headwayFactor: 0.71, lengthTiles: 0.31, originY: 0.83,
+    scale: 0.0825, weight: 2, speedFactor: 1.05, headwayFactor: 0.71, lengthTiles: 0.31, originY: 0.85,
   }),
   createTrafficModel({
     id: 'van_silver', category: 'van', folder: 'van', baseName: 'silverVan',
-    scale: 0.0852, weight: 2, speedFactor: 1.05, headwayFactor: 0.71, lengthTiles: 0.31, originY: 0.83,
+    scale: 0.0825, weight: 2, speedFactor: 1.05, headwayFactor: 0.71, lengthTiles: 0.31, originY: 0.85,
   }),
   createTrafficModel({
     id: 'van_namkee', category: 'van', folder: 'van', baseName: 'namkeeVan',
-    scale: 0.0852, weight: 1.2, speedFactor: 1.05, headwayFactor: 0.71, lengthTiles: 0.31, originY: 0.83,
+    scale: 0.0825, weight: 1.2, speedFactor: 1.05, headwayFactor: 0.71, lengthTiles: 0.31, originY: 0.85,
   }),
   createTrafficModel({
     id: 'icecream_van', category: 'icecream', folder: 'icecream', baseName: 'iceCream',

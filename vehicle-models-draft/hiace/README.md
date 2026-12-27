@@ -1,6 +1,6 @@
 # Toyota HiAce 客貨車（H200，長軸距、標準車頂）
 
-`python build_hiace.py [--livery grey] [--samples N] [--only 圖名] [--no-render] [--no-save]`；三部灰模一齊出：`../cars_grey.sh <有 bpy 嘅 python>`。
+`python build_hiace.py [--livery grey] [--samples N] [--only 圖名] [--no-render] [--no-save]`；七款塗裝連遊戲圖一齊出：`../cars_make_all.sh <有 bpy 嘅 python>`。
 輸出喺 `out/<livery>/`：`hiace.blend`、`hiace_<livery>.glb`（真車比例，米做單位）、五面圖同四個角度。
 
 | 項目 | 數 | 來源 |
@@ -11,4 +11,4 @@
 | 車胎 | 195R15，直徑當 690 mm | [CarExpert](https://carexpert.com.au/toyota/hiace/2014-lwb-8cb96039)；直徑係估算 |
 
 - 玻璃、門縫、車燈、泵把、趟門路軌嘅位：用遊戲舊圖兩個方向連埋長闊高解出嚟，冇真相核對。舊圖個前輪畫後咗大約 0.23 米，呢度跟規格表。
-- 塗裝未做：淨白、嘉頓、銀色、南記，車牌 PE 831。
+- 塗裝：`white` 淨白 PE 831、`silver` 銀色 KV 5208、`garden` 嘉頓麵包 NG 1926、`namkee` 南記粉麵 MT 3377（PE 831 以外嘅車牌係自訂）。兩款招牌跟遊戲舊圖重新畫。遊戲圖 `Models/traffic/van/*Van*`。

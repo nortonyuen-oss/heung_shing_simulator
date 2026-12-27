@@ -22,18 +22,19 @@ const LIGHT_RAIL_DESIGN_NAMES = Object.freeze({
   kawasakiKcr: '第二期 Kawasaki（九鐵色）',
   phase4Mtr: '第四期（港鐵色）',
   comengRefurb: '翻新第一期（港鐵色）',
+  phase5Mtr: '第五期（港鐵色）',
 });
 
 // A design's picture as the game draws it, in a box `w` x `h` px: its texture (a power-of-two canvas, the car
-// in its middle at the same size in every design) shown at the size that fits the car in the box.
+// in its middle, as large in every design) shown at the size that fits the car in the box.
 function lightRailDesignPicture(design, view, w, h, alt = '') {
   const art = typeof lightRailDesignArt === 'function' ? lightRailDesignArt(design.id)?.[view] : null;
   if (!art) return '';
   const logical = art.path;
   const staged = typeof resolveModelAssetPath === 'function' ? resolveModelAssetPath(logical) : logical;
   const src = typeof resolveBundledAssetPath === 'function' ? resolveBundledAssetPath(staged) : staged;
-  // (the car is some 340 x 305 px of it)
-  const k = Math.min(w / 340, h / 320);
+  // (the car is some 245 x 185 px of it on the slant, 306 across side on, 54 x 210 end on)
+  const k = Math.min(w / (view.startsWith('horiz') ? 316 : 256), h / (view.startsWith('vert') ? 220 : 196));
   return `<span class="lrt-buy-pic" style="width:${w}px;height:${h}px"><img src="${lrtUiEscape(src)}" alt="${lrtUiEscape(alt)}" draggable="false" loading="lazy" style="width:${Math.round(art.size[0] * k)}px;height:${Math.round(art.size[1] * k)}px"></span>`;
 }
 

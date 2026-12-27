@@ -1,4 +1,6 @@
-"""輕鐵 car designs (Norton, 2026-12-06: 我想好似巴士咁俾多幾款輕鐵玩家選擇): the game's pictures of each design,
+"""SUPERSEDED (2026-12-27) by scripts/prepare-light-rail-assets.py: the cars are 3D models now (vehicle-models-draft/lightrail).
+
+輕鐵 car designs (Norton, 2026-12-06: 我想好似巴士咁俾多幾款輕鐵玩家選擇): the game's pictures of each design,
 from Norton's 8-direction sheets in scripts/source-art/lightRail/original/designs/ (kept as they are: on
 black, NW N NE over W E over SW S SE, each labelled, a footer under them).
 
@@ -35,7 +37,7 @@ Writes Models/lightRail/lrv_<design>_<view>.png (power-of-two canvases, an 8-px 
 out under clear pixels; diagonal views tilted for a ramp too, _r / _l), light-rail-art.js, and to
 scripts/source-art/lightRail/squared/<design>/ (gitignored) the squared pictures, *_check.png overlays and
 contact.png (the eight round one spot, on the footprint, at the game's size x2).
-Run: .venv/bin/python -B scripts/prepare-light-rail-assets.py
+Run: .venv/bin/python -B scripts/prepare-light-rail-assets-v2.py
 """
 import importlib.util
 import json

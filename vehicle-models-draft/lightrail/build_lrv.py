@@ -1,6 +1,6 @@
 """The light rail cars, phase by phase, on one body (lrv_body.py).
 
-  python build_lrv.py --design comeng|kawasaki|goninan|phase4|refurb|phase5 [--livery grey] [--hand left|right] [--only front,...] [--no-render]
+  python build_lrv.py --design comeng|kawasaki|goninan|phase4|refurb|phase5 [--livery grey|orange|kcr|mtr] [--hand left|right] [--only front,...] [--no-render]
 
 --hand: the side its doors are on. Two cars run back to back, so the second needs its doors on the other side: the whole
 car mirrored, its pantograph still behind its own cab, all its lettering the right way round.
@@ -17,6 +17,7 @@ import lrv_body as R                                                       # noq
 import bpy                                                                 # noqa: E402
 B, T = R.B, R.T
 import cab_front as C                                                      # noqa: E402
+from liveries import Livery                                                # noqa: E402
 
 rounded, whole, union = T.rounded, T.whole, R.union
 DESIGN, LIVERY, HAND = T.arg('--design', 'comeng'), T.arg('--livery', 'grey'), T.arg('--hand', 'left')
@@ -41,6 +42,7 @@ SPEC = {
     'refurb': dict(front=ARCHED, front_arc=R.ROUND, bow=.07, corner=.06, rake=LEAN, phase=4),
     'phase5': dict(front=RAKED, front_arc=R.PEAK, bow=.05, phase=5),
 }[DESIGN]
+coat = Livery(N, M, DESIGN, LIVERY, HAND)
 KCR = DESIGN in ('comeng', 'kawasaki', 'goninan')
 car = R.Car(N, SPEC)
 car.cut()
@@ -80,6 +82,14 @@ def paint(kind, k):
         red_from = {1: .87, 2: .87, 3: 1.42, 4: 1.53, 5: -9}[SPEC['phase']]
         strip = rect(red_from, R.HEAD, L_RED, R.CANT + .02)
         out = [(strip, M['band'])]
+        if LIVERY == 'orange':
+            trim = cabwin.buffer(.045).difference(cabwin) if DESIGN == 'comeng' else rect(0, 0, 0, 0)
+            line = rect(.50, 3.125, R.L - .45, 3.185)
+            return [(trim, coat.P['orange']), (line, M['band'])] + coat.side(k) + [(ends, M['cab']), (rect(-9, R.SILL, 99, 9), M['surround']), (None, M['low'])]
+        if SPEC['phase'] in (4,):
+            strip = rounded(red_from, R.HEAD, L_RED, R.CANT + .005, .078)
+            out = [(strip, M['band'])]
+        out += coat.side(k)
         if KCR:
             out += [(rect(-9, R.SILL, 99, R.HEAD + (.04 if DESIGN == 'goninan' else .06)), M['surround'])]
         elif DESIGN == 'phase5':
@@ -88,19 +98,23 @@ def paint(kind, k):
             out += [(cabmask, mask), (rect(R.J0, R.SILL, R.J1, R.HEAD), M['surround'])]
         return out + [(ends, M['cab']), (None, M['low'])]
     if kind == 'end' and k == 0:
-        return FRONT
+        return coat.end(0) + FRONT if LIVERY != 'mtr' else FRONT[:-1] + coat.end(0) + FRONT[-1:]
     if kind == 'end':
-        return ([(rect(-9, R.SILL, 9, R.HEAD + .06), M['surround'])] if KCR else []) + [(None, M['back'])]
+        if LIVERY == 'orange':
+            return coat.end(1) + [(None, M['back'])]
+        return coat.end(1) + ([(rect(-9, R.SILL, 9, R.HEAD + .06), M['surround'])] if KCR else []) + [(None, M['back'])]
     if kind == 'corner':
         def pick(z, roof):
             if roof:
                 return M['cabroof']
+            if LIVERY == 'orange':
+                return M['cab']
             if KCR and z > 3.10:
                 return M['cabroof']
             if KCR and R.SILL < z < 3.10:
                 return M['surround']
             if k == 0 and DESIGN == 'phase5':
-                return mask if z > R.SILL else M['smile'] if z > 1.66 else M['cab']
+                return mask if z > R.SILL else M['smile'] if z > 1.615 else M['cab']
             if k == 0 and not KCR:
                 return M['cab']
             return M['cab']
@@ -120,7 +134,7 @@ def boxed():
     f = car_face()
     glass = f.intersection(rect(-9, 2.05, 9, 3.07)).buffer(-.02, join_style='mitre')
     sign = rounded(-.655, 3.175, .655, 3.545, .02)
-    FRONT = [(rect(-9, 3.07, 9, 3.135), mask), (rect(-9, 3.135, 9, 9), M['signframe']), (rect(-9, 2.0, 9, 3.07), mask), (rect(-9, R.SILL + .13, 9, 2.0), M['surround']), (None, M['panel'])]
+    FRONT = [(rect(-9, 3.07, 9, 3.135), mask), (rect(-9, 3.135, 9, 9), M['signframe']), (rect(-9, 2.0, 9, 3.07), mask), (None, M['panel'])]
     car.holes['f'] += [(glass,), (sign,)]
 
     def rest():
@@ -209,7 +223,7 @@ def raked():
     global FRONT
     f = car_face()
     glass = f.intersection(rect(-9, 1.90, 9, 3.40)).buffer(-.012, join_style='mitre')
-    smile = P((-.9, 1.85), (.9, 1.85), (.9, 1.66), (.66, 1.62), (.40, 1.475), (-.40, 1.475), (-.66, 1.62), (-.9, 1.66))
+    smile = P((-.9, 1.85), (.9, 1.85), (.9, 1.63), (.66, 1.605), (.40, 1.475), (-.40, 1.475), (-.66, 1.605), (-.9, 1.63))
     FRONT = [(rect(-9, 1.85, 9, 9), mask), (smile, M['smile']), (None, M['panel'])]
     car.holes['f'] += [(glass,)]
 
@@ -231,8 +245,8 @@ def raked():
             for y, k in ((.535, amber), (.415, lamp), (.305, lamp)):
                 p = Point(q * y, 1.250)
                 car.cap(chrome, 0, p.buffer(.052).difference(p.buffer(.043)), .012)
-                car.end_rim(rub, 0, p.buffer(.043), .012, -.010)
-                car.cap(k, 0, p.buffer(.043), .002)
+                car.end_rim(rub, 0, p.buffer(.043), .012, .008)
+                car.cap(k, 0, p.buffer(.043), .009)
                 N['disc'](N['chrome'], (X(q * y, 1.25) - .004, q * y, 1.25), 0, .012, .006, 12)
         car.cap(shut, 0, rect(-.66, 1.095, .66, 1.103), .003)
         wipers(.42, 1.80, .55, .03)
@@ -312,6 +326,7 @@ def wipers(foot, z, reach, off):
 rest = {'comeng': boxed, 'kawasaki': boxed, 'goninan': upright, 'phase4': arched, 'refurb': arched, 'phase5': raked}[DESIGN]()
 car.shell(paint)
 rest()
+coat.corners(car)
 car.side_windows(sash=2.63)
 for q, g, sash in car.tail_panes:
     car.window(q, g, sash)
@@ -321,9 +336,9 @@ for q in (1, -1):
     car.window(q, cabwin, None, .032)
     car.lay(rub, q, cabwin.intersection(rect(split - .022, -9, split + .022, 9)), .002)
     car.lay(rub, q, cabwin.intersection(rect(split, bar - .014, 9, bar + .014)), .001)
-car.doors(M['door'])
+car.doors(M['door'], bands=coat.door_bands, edge=coat.P['yellow'] if (DESIGN, LIVERY) == ('comeng', 'kcr') else None)
 if DESIGN != 'phase5':
-    car.ribs(M['low'], [1.02 + .087 * k for k in range(9)] if KCR else [1.05 + .115 * k for k in range(7)], .012)
+    car.ribs((lambda z: coat.P['orange'] if 1.60 < z < 1.80 and (DESIGN == 'comeng' or z > 1.68) else M['low']) if LIVERY == 'orange' else M['low'], [1.02 + .087 * k for k in range(9)] if KCR else [1.11, 1.24, 1.37, 1.4975, 1.625, 1.745], .012)
 car.skirt(M['apron'])
 car.bumper(M['bumper'], black if KCR else dark, 0)
 car.bumper(M['bumper'], black if KCR else dark, 1)
@@ -332,6 +347,7 @@ car.saloon(M['seat'], M['pole'])
 car.back(M['back'])
 car.fittings(arm=(.42, 3.46) if DESIGN != 'phase4' else (.50, 3.40))
 car.ridges(M['cove'] if KCR else M['roof'])
+coat.letters(car)
 N['part']('15_Roof_boxes')
 if DESIGN in ('comeng', 'refurb'):
     car.hump(5.10, 7.85, .86, .294, M['cooler'], (.25, .20), .14, [(5.95, 7.55, 6)], name='1')

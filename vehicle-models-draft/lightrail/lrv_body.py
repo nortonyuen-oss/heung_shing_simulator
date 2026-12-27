@@ -153,6 +153,8 @@ class Car:
                         t = k / n
                         p = [(1 - t) ** 2 * a[i] + 2 * t * (1 - t) * c[i] + t * t * b[i] for i in range(3)]
                         rows[k].append((p[0], q * p[1], p[2]))
+                self.rounds = getattr(self, 'rounds', {})
+                self.rounds[e, q] = rows
                 pick = paint('corner', e)
                 zz = [p[2] for p in self.edges[e]]
                 for i in range(len(zz) - 1):
@@ -172,6 +174,21 @@ class Car:
             for s in (J0, J1):                                # the seams, over the roof
                 pts = [self.S(q)(s, z, .001) for z in (SOLE, 1.5, 2.2, 2.8, 3.1)] + [(s, q * y, z) for y, z in MID]
                 N['tube'](N['shut'], pts, .009, 6)
+
+    def corner_band(self, m, e, z0, z1, d=.0015):
+        """A stripe round both corners of an end, between two heights, a hair proud."""
+        N, sg = self.N, 1 if e == 0 else -1
+        N['part']('01_Front' if e == 0 else '02_Back')
+        for q in (1, -1):
+            def ring(z):
+                out = []
+                for k, row in enumerate(self.rounds[e, q]):
+                    col = sorted(((p[2], p[0], p[1]) for p in row if p[2] <= CANT + .02))
+                    t = math.pi / 2 * k / (len(self.rounds[e, q]) - 1)
+                    out.append((N['interp']([(c[0], c[1]) for c in col], z) - sg * d * math.cos(t), N['interp']([(c[0], c[2]) for c in col], z) + q * d * math.sin(t), z))
+                return out
+            n = max(1, round((z1 - z0) / .06))
+            N['grid'](m, [ring(lerp(z0, z1, i / n)) for i in range(n + 1)], (-sg, q * .9, .1))
 
     def painted(self, put, shape, bands):
         for g, m in bands:
@@ -208,7 +225,7 @@ class Car:
         self.holes = {1: [(self.pane(a, b),) for a, b in LEFT] + [(rect(x - DH, DZ[0], x + DH, DZ[1]),) for x in DOORS],
                       -1: [(self.pane(a, b),) for a, b in RIGHT], 'f': [], 'b': []}
 
-    def doors(self, m, pane=(1.93, 2.90), bands=None):
+    def doors(self, m, pane=(1.93, 2.90), bands=None, edge=None):
         """Three double doors on the left, that swing and slide: flush with the side, a tall narrow window in each leaf."""
         N, S = self.N, self.S(1)
         for i, x in enumerate(DOORS):
@@ -222,14 +239,14 @@ class Car:
                 leaf = rect(e[0], DZ[0] + .015, e[1], DZ[1] - .015)
                 c = (e[0] + e[1]) / 2 + a * .03
                 hole = rounded(c - .235, pane[0], c + .235, pane[1], .10)
-                self.painted(lambda k, g: self.lay(k, 1, g, .006), leaf.difference(hole), (bands or []) + [(None, m)])
+                self.painted(lambda k, g: self.lay(k, 1, g, .006), leaf.difference(hole), (bands(x) if bands else []) + [(None, m)])
                 B.lay(N, N['inside'], leaf.difference(hole), lambda s, z: S(s, z, -.030), (0, -1, 0))
                 self.lay(N['rub'], 1, hole.difference(hole.buffer(-.028)), .004)
                 self.lay(N['glass'], 1, hole.buffer(-.028), -.002)
                 for u in (e[0], e[1]):                        # the leaf's edges
                     B.lay(N, m, rect(0, leaf.bounds[1], 1, leaf.bounds[3]), lambda t, z, u=u: S(u, z, -.03 + .036 * t), (1 if u == e[1] else -1, 0, 0), du=1)
                 k = x + a * .006
-                self.lay(N['rub'], 1, rect(min(k, k + a * .022), leaf.bounds[1], max(k, k + a * .022), leaf.bounds[3]), .009)
+                self.lay(edge or N['rub'], 1, rect(min(k, k + a * .022), leaf.bounds[1], max(k, k + a * .022), leaf.bounds[3]), .009)
 
     def ribs(self, m, zs, r=.013, box=False):
         """The corrugated lower side: ribs along the middle part, between the doors on the left."""

@@ -80,28 +80,28 @@ test('a set just reversed is "turned" until it is half way across to the other t
   assert.equal(lrt.lrtJustTurned(route, half + 0.1), false);
 });
 
-test('a mirrored car is drawn with the picture for its way mirrored across the screen', () => {
+test('a mirrored car is drawn with its own pictures: its doors on the other side, its cab where it points', () => {
   const keys = {};
-  ['rise', 'fall'].forEach((v) => ['front', 'rear'].forEach((e) => ['', '_r', '_l'].forEach((t) => { keys[`${v}_${e}${t}`] = { key: `${v}_${e}${t}`, heads: [[1, 2]] }; })));
-  ['horiz_left', 'horiz_right', 'vert_front', 'vert_rear'].forEach((k) => { keys[k] = { key: k, heads: [[1, 2]], tails: [[3, 4]] }; });
+  for (const m of ['', 'm_']) {
+    ['rise', 'fall'].forEach((v) => ['front', 'rear'].forEach((e) => ['', '_r', '_l'].forEach((t) => { keys[`${m}${v}_${e}${t}`] = { key: `${m}${v}_${e}${t}`, heads: [[1, 2]] }; })));
+    ['horiz_left', 'horiz_right', 'vert_front', 'vert_rear'].forEach((k) => { keys[m + k] = { key: m + k, heads: [[1, 2]], tails: [[3, 4]] }; });
+  }
   const saved = global.LIGHT_RAIL_ART;
   global.LIGHT_RAIL_ART = { one: keys };
   try {
     const pic = (...a) => lrt.lightRailCarPicture(...a);
-    // down-left, its cab toward the viewer: rise_front; mirrored, fall_front (flipped in the game)
+    // down-left, its cab toward the viewer: rise_front; mirrored, the other version the same way round
     assert.equal(pic('rise', -1, 0.5, false, false, null, 'one').art.key, 'rise_front');
-    const m = pic('rise', -1, 0.5, false, false, null, 'one', true);
-    assert.equal(m.art.key, 'fall_front');
-    assert.equal(m.mirrored, true);
-    // tilted on a ramp: the other end raised in the picture it is mirrored from
-    assert.equal(pic('rise', -1, 0.5, false, false, 'r', 'one', true).art.key, 'fall_front_l');
+    assert.equal(pic('rise', -1, 0.5, false, false, null, 'one', true).art.key, 'm_rise_front');
+    // tilted on a ramp: the same end raised
+    assert.equal(pic('rise', -1, 0.5, false, false, 'r', 'one', true).art.key, 'm_rise_front_r');
     // a trailer runs back first: its back toward the viewer when the set comes down the screen
-    assert.equal(pic('fall', 1, 0.5, true, true, null, 'one', true).art.key, 'rise_rear');
-    // side on: the other side's picture (its cab the other way) - turned back by the flip
+    assert.equal(pic('fall', 1, 0.5, true, true, null, 'one', true).art.key, 'm_fall_rear');
+    // side on
     assert.equal(pic('horiz', 1, 0, false, false, null, 'one').art.key, 'horiz_right');
-    assert.equal(pic('horiz', 1, 0, false, false, null, 'one', true).art.key, 'horiz_left');
-    // end on: the same end, mirrored
-    assert.equal(pic('vert', 0, 1, false, false, null, 'one', true).art.key, 'vert_front');
+    assert.equal(pic('horiz', 1, 0, false, false, null, 'one', true).art.key, 'm_horiz_right');
+    // end on
+    assert.equal(pic('vert', 0, 1, false, false, null, 'one', true).art.key, 'm_vert_front');
     // a design the game does not have: the default's pictures
     global.LIGHT_RAIL_ART = { comeng1988: keys };
     assert.equal(pic('rise', -1, 0.5, false, false, null, 'nope').art.key, 'rise_front');
@@ -110,9 +110,9 @@ test('a mirrored car is drawn with the picture for its way mirrored across the s
   }
 });
 
-test('seven designs, each all eight ways and tilted, the same size, the first one the cars bought before', () => {
+test('eight designs, each both ways round, all eight ways and tilted, the same size, the first one the cars bought before', () => {
   const ids = lrt.LIGHT_RAIL_DESIGNS.map((d) => d.id);
-  assert.deepEqual(ids, ['comeng1988', 'kawasaki1992', 'comengKcr', 'goninanKcr', 'kawasakiKcr', 'phase4Mtr', 'comengRefurb']);
+  assert.deepEqual(ids, ['comeng1988', 'kawasaki1992', 'comengKcr', 'goninanKcr', 'kawasakiKcr', 'phase4Mtr', 'comengRefurb', 'phase5Mtr']);
   assert.deepEqual(Object.keys(art.LIGHT_RAIL_ART).sort(), [...ids].sort());
   assert.equal(art.LIGHT_RAIL_DEFAULT_DESIGN, 'comeng1988');
   // (the old single car's figures: a saved city's cars carry, cost and run as before)
@@ -120,7 +120,8 @@ test('seven designs, each all eight ways and tilted, the same size, the first on
   assert.deepEqual([first.capacity, first.price, first.upkeep], [lrt.LIGHT_RAIL_SERVICE.carCapacity, lrt.LIGHT_RAIL_SERVICE.carPrice, lrt.LIGHT_RAIL_SERVICE.carMonthlyUpkeep]);
   assert.equal(lrt.lightRailDesignOf({}).id, 'comeng1988');
   assert.equal(lrt.lightRailSetCapacity({ design: 'phase4Mtr', cars: 2 }), 440);
-  const views = ['rise_front', 'rise_rear', 'fall_front', 'fall_rear'].flatMap((v) => [v, `${v}_r`, `${v}_l`]).concat(['horiz_left', 'horiz_right', 'vert_front', 'vert_rear']);
+  const views = ['rise_front', 'rise_rear', 'fall_front', 'fall_rear'].flatMap((v) => [v, `${v}_r`, `${v}_l`])
+    .concat(['horiz_left', 'horiz_right', 'vert_front', 'vert_rear']).flatMap((v) => [v, `m_${v}`]);
   for (const id of ids) {
     const d = art.LIGHT_RAIL_ART[id];
     assert.deepEqual(Object.keys(d).sort(), [...views].sort(), id);
@@ -132,8 +133,13 @@ test('seven designs, each all eight ways and tilted, the same size, the first on
       assert.ok(a.anchor[0] > 0 && a.anchor[0] < a.size[0] && a.anchor[1] > 0 && a.anchor[1] < a.size[1]);
     }
     // the lamps where the cab and the back show
-    assert.equal(d.rise_front.heads.length, 2);
-    assert.equal(d.rise_rear.tails.length, 2);
+    for (const m of ['', 'm_']) {
+      assert.equal(d[`${m}rise_front`].heads.length, 2);
+      assert.equal(d[`${m}rise_rear`].tails.length, 2);
+    }
+    // the two versions are two pictures, never one turned over
+    const bytes = (view) => fs.readFileSync(path.join(ROOT, d[view].path));
+    assert.ok(!bytes('fall_front').equals(bytes('m_fall_front')), `${id}: doors on one side only`);
   }
 });
 
@@ -152,11 +158,11 @@ test('a saved car keeps a design the game has, and has none for one it does not'
   }
 });
 
-test('a mirrored car: a negative x scale, its slices and their depths as the picture runs', () => {
+test('a mirrored car is never a picture turned over: its own, at the one scale', () => {
   const lines = source('light-rail-lines.js');
   assert.match(lines, /const mirrored = trailer !== Boolean\(at\.turned\);/);
-  assert.match(lines, /setScale\(mirrored \? -scale : scale, scale\)/);
-  assert.match(lines, /const step = TRAM_SLICE_PX \/ Math\.abs\(sprite\.scaleX\);/);
+  assert.match(lines, /\.setScale\(scale\);/);
+  assert.doesNotMatch(lines, /-scale\b|flipX/);
   // (a slice keeps its car's x scale and y scale, not one for both)
   assert.match(source('tram-lines.js'), /setScale\(sprite\.scaleX, sprite\.scaleY\)/);
   // only the designs the city runs are loaded

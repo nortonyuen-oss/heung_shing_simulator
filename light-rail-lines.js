@@ -38,7 +38,7 @@ const LRT_SET = Object.freeze({
 });
 
 // 輕鐵車款 (Norton 2026-12-06: 我想好似巴士咁俾多幾款輕鐵玩家選擇): each design's pictures are light-rail-art.js's
-// (scripts/prepare-light-rail-assets.py, from his sheets - every one drawn the same size), its figures
+// (from the 3D models, vehicle-models-draft/lightrail - every one drawn the same size), its figures
 // here. The real cars are alike in size and run at the same speed on the same track, so they differ in
 // what they carry and cost: the older ones cheaper to buy, the newer cheaper to run. A pair's two cars are
 // one design. The first is every car's that has none (bought before there were designs) - the old
@@ -51,6 +51,7 @@ const LIGHT_RAIL_DESIGNS = Object.freeze([
   Object.freeze({ id: 'kawasakiKcr', year: 2002, capacity: 205, price: 430, upkeep: 3 }),
   Object.freeze({ id: 'phase4Mtr', year: 2009, capacity: 220, price: 520, upkeep: 2.5 }),
   Object.freeze({ id: 'comengRefurb', year: 2011, capacity: 200, price: 450, upkeep: 2.5 }),
+  Object.freeze({ id: 'phase5Mtr', year: 2020, capacity: 225, price: 560, upkeep: 2.4 }),
 ]);
 
 // The design last bought: a new line's first car is one too.
@@ -975,37 +976,32 @@ function lightRailDesignArt(designId) {
 
 // A car's art and its lamps: `trailer` a pair's second car (coupled back to back, facing the other
 // way); `pair` it is one of two; `design` its design. lamps: [{ at: [x, y] art px, red }].
-// `mirrored`: drawn left for right (Norton 2026-12-06: 輕鐵只有一邊有門 - the doors are on a car's left, so
-// a pair's second car, facing the other way, is mirrored to have them on the same side as the first; and
-// a set just reversed at a terminus keeps them to the kerb it came in by). A mirrored car's picture is
-// the one for its way mirrored across the screen (rise and fall swapped, its tilt the other end), drawn
-// with its x scale negative - so `mirrored` comes back true, its anchor and lamps as the art has them.
+// `mirrored`: the car with its doors on the other side (Norton: 輕鐵係單邊有門，且兩卡既時候是屁股對屁股的，所以每款
+// 輕鐵都有左右鏡像兩個versions) - the doors are on a car's left, so a pair's second car, facing the other way,
+// is the other version to have them on the same side as the first; and a set just reversed at a terminus
+// keeps them to the kerb it came in by. Its own pictures ('m_'...): its lettering reads the right way.
 function lightRailCarPicture(view, sdx, sdy, trailer, pair, tilt, design = null, mirrored = false) {
-  if (mirrored) {
-    const other = view === 'rise' ? 'fall' : view === 'fall' ? 'rise' : view;
-    const otherTilt = tilt === 'r' ? 'l' : tilt === 'l' ? 'r' : tilt;
-    return { ...lightRailCarPicture(other, -sdx, sdy, trailer, pair, otherTilt, design, false), mirrored: true };
-  }
   const arts = lightRailDesignArt(design);
-  if (!arts) return { art: null, lamps: [], mirrored: false };
+  if (!arts) return { art: null, lamps: [] };
+  const pictureOf = (name) => (mirrored && arts[`m_${name}`]) || arts[name];
   const lamp = (art, which, red) => (art[which] || []).map((at) => ({ at, red }));
   if (view === 'horiz') {
     // its cab to the right when it runs right (a trailer's the other way)
     const cabRight = (sdx > 0) !== trailer;
-    const art = arts[cabRight ? 'horiz_right' : 'horiz_left'];
+    const art = pictureOf(cabRight ? 'horiz_right' : 'horiz_left');
     // a single car shows both ends; a pair only its outer cab, the trailer's red
     const lamps = !pair ? [...lamp(art, 'heads', false), ...lamp(art, 'tails', true)] : lamp(art, 'heads', trailer);
-    return { art, lamps, mirrored: false };
+    return { art, lamps };
   }
   // its front seen when it runs toward the viewer (down the screen)
   const frontSeen = view === 'vert' ? sdy > 0 : (sdx > 0) === (view === 'fall');
   const facing = trailer ? !frontSeen : frontSeen;
   const base = `${view}_${facing ? 'front' : 'rear'}`;
-  const art = arts[tilt && arts[`${base}_${tilt}`] ? `${base}_${tilt}` : base];
+  const art = pictureOf(tilt && arts[`${base}_${tilt}`] ? `${base}_${tilt}` : base);
   let lamps;
   if (!pair) lamps = facing ? lamp(art, 'heads', false) : lamp(art, 'tails', true);
   else lamps = facing ? lamp(art, 'heads', trailer) : [];
-  return { art, lamps, mirrored: false };
+  return { art, lamps };
 }
 
 // A car's slices (tram-lines.js tramSlicedPieces): sorted along its picture's axis where it lies; up on
@@ -1030,9 +1026,8 @@ function lightRailSlicedPieces(scene, pos, view, sprite, z, heading = null, join
   const width = sprite.frame.realWidth;
   if (view === 'vert' || view === 'horiz') return [{ x0: 0, x1: width, depth: cap(getWorldDepth('object', y0)) }];
   const slope = (view === 'fall' ? 1 : -1) * TILE_HEIGHT / TILE_WIDTH;
-  // (a mirrored car's x scale is negative: its picture's columns run right to left on screen)
   const left = sprite.x - sprite.displayOriginX * sprite.scaleX;
-  const step = TRAM_SLICE_PX / Math.abs(sprite.scaleX);
+  const step = TRAM_SLICE_PX / sprite.scaleX;
   const out = [];
   // A pair's cars meet at `joint.x`: there their end faces touch, the far car's sticking out over the near
   // one's, and a slice is sorted by its middle - a wide last slice of the far car came out in front of a
@@ -1075,8 +1070,8 @@ function lightRailStationTextures() {
   return ['rise', 'fall'].flatMap((v) => ['base', 'front', 'base_lit', 'front_lit'].map((n) => LIGHT_RAIL_STATION_ART[v][n]).filter(Boolean));
 }
 
-// The pictures the city needs: the stations', and the cars' of each design it runs - only those (seven
-// designs of sixteen pictures each would be a phone's memory for nothing). Checked once a design.
+// The pictures the city needs: the stations', and the cars' of each design it runs - only those (eight
+// designs of thirty-two pictures each would be a phone's memory for nothing). Checked once a design.
 function lightRailArtLoaded(scene) {
   if (typeof LIGHT_RAIL_ART === 'undefined') return false;
   if (!scene.__lightRailStationArtReady) {
@@ -1141,8 +1136,8 @@ function updateLightRailCars(scene) {
       const rise = sdx > 0 ? zf - zb : zb - zf;
       if (rise > 0.5) tilt = 'r'; else if (rise < -0.5) tilt = 'l';
     }
-    // doors to the kerb: a pair's second car mirrored, and either car mirrored again while the set, just
-    // reversed, is still on the track it came in on (lightRailCarPicture)
+    // doors to the kerb: a pair's second car the other version, and either car the other one again while the
+    // set, just reversed, is still on the track it came in on (lightRailCarPicture)
     const mirrored = trailer !== Boolean(at.turned);
     const { art, lamps } = lightRailCarPicture(view, sdx, sdy, trailer, v.cars === 2, tilt, lightRailDesignOf(v).id, mirrored);
     if (!art || !scene.textures.exists(art.key)) return;
@@ -1153,9 +1148,7 @@ function updateLightRailCars(scene) {
     if (sprite.texture.key !== art.key) sprite.setTexture(art.key);
     const p = lightRailScreenAt(scene, x, y, z);
     const scale = art.scale * TILE_WIDTH / 100;
-    // (mirrored about its anchor: a negative x scale, never flipX - Phaser 3.60 places a cropped slice of a
-    // flipX picture elsewhere than the whole picture's)
-    sprite.setOrigin(art.anchor[0] / art.size[0], art.anchor[1] / art.size[1]).setScale(mirrored ? -scale : scale, scale);
+    sprite.setOrigin(art.anchor[0] / art.size[0], art.anchor[1] / art.size[1]).setScale(scale);
     sprite.setPosition(p.x, p.y).setVisible(true);
     sprite.__nightGround = false;
     if (typeof applyNightPropTint === 'function') applyNightPropTint(scene, sprite);

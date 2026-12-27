@@ -92,9 +92,11 @@ let browser, server;
   assert.match(await page.locator('.hs-release.is-latest .v').textContent(), new RegExp(`^v${version.replace(/\./g, '\\.')}$`));
   assert.ok(await page.locator('.hs-group').count() >= 6, 'one group per major version');
   assert.equal(await page.locator('.hs-group[open]').count(), 1, 'only the newest group starts open');
-  // 巴士大典: every bus listed, the chosen one turnable in 3D (or, without WebGL, its picture and a note)
+  // 素材大典 (by its old address, 巴士大典's): every bus listed on the first tab, the chosen one turnable in 3D (or, without WebGL, its picture and a note)
   await page.goto(`http://127.0.0.1:${server.address().port}/buses.html#cmb_classic_double_decker`);
-  const busCount = await page.evaluate(() => SITE_BUSES.length);
+  await page.waitForURL('**/encyclopedia.html#cmb_classic_double_decker');
+  await page.waitForFunction(() => typeof SITE_VEHICLES !== 'undefined');
+  const busCount = await page.evaluate(() => SITE_VEHICLES.filter(v => v.category === 'bus').length);
   await page.waitForFunction(count => document.querySelectorAll('.busdex-card').length === count, busCount);
   await page.waitForFunction(() => document.querySelector('.busdex-stage.is-live')
     || /3D/.test(document.querySelector('[data-busdex-status]').textContent), null, { timeout: 60000 });
@@ -108,9 +110,17 @@ let browser, server;
   await page.evaluate(() => setSiteLanguage('en'));
   assert.equal(await page.locator('.busdex-group-title').first().evaluate(node => node.firstChild.textContent), 'KMB');
   assert.equal(await page.locator('.busdex-info h2').textContent(), 'Long Win Enviro500 MMC');
+  // the other tabs: each its own list and its own scale
+  for (const [tab, first] of [['tram', 'tram_green'], ['metro', 'metro_m'], ['lightrail', 'lrt_comeng1988'], ['other', 'taxi_red']]) {
+    await page.locator(`[data-busdex-tab="${tab}"]`).click();
+    await page.waitForFunction(hash => location.hash === `#${hash}`, first);
+    assert.equal(await page.locator('.busdex-card').count(), await page.evaluate(id => SITE_VEHICLES.filter(v => v.category === id).length, tab), tab);
+    await page.waitForFunction(() => document.querySelector('.busdex-stage.is-live')
+      || /3D/.test(document.querySelector('[data-busdex-status]').textContent), null, { timeout: 60000 });
+  }
   await page.evaluate(() => setSiteLanguage('zh-HK'));
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const file of ['index.html', 'changelog.html', 'gallery.html', 'buses.html', 'tutorial.html', 'guide.html', 'news.html']) {
+  for (const file of ['index.html', 'changelog.html', 'gallery.html', 'encyclopedia.html', 'tutorial.html', 'guide.html', 'news.html']) {
     await page.goto(`http://127.0.0.1:${server.address().port}/${file}`);
     await page.waitForSelector('.hs-bottom-nav');
     assert.ok(await page.locator('.hs-bottom-nav').isVisible(), `${file}: the phone has the bottom bar`);
@@ -135,6 +145,6 @@ let browser, server;
   await page.reload();
   await page.waitForFunction('document.querySelector("[data-web-play-total]").textContent === "現在利用できません"');
   assert.equal(playPosts, 0, 'viewing the website cannot add play sessions');
-  console.log('Official website: four languages, published links, the 1999 shell, chart, lightbox, release history, 巴士大典, phone layout, cached counts and unavailable fallback passed.');
+  console.log('Official website: four languages, published links, the 1999 shell, chart, lightbox, release history, 素材大典, phone layout, cached counts and unavailable fallback passed.');
   await browser.close(); await new Promise(resolve => server.close(resolve));
 })().catch(async error => { console.error(error); await browser?.close(); server?.close(); process.exitCode = 1; });

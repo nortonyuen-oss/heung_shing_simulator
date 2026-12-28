@@ -124,7 +124,7 @@ test('the market reports last night until this evening\'s boats are out', () => 
 });
 
 test('a night\'s landings: each boat that sailed, alongside 03:00-05:00 with its catch', () => {
-  const boats = [1, 2, 3, 4, 5, 6].map((id) => ({ id, model: ['fishingBoat1', 'fishingBoat3', 'fishingBoat4'][id % 3], slot: `s${id}` }));
+  const boats = [1, 2, 3, 4, 5, 6].map((id) => ({ id, model: ['fishingBoat1', 'fishingBoat2', 'fishingBoat4'][id % 3], slot: `s${id}` }));
   const plan = { seed: 7, fleet: { boats: [...boats, { id: 9, model: 'homeBoat1', slot: 's9' }] } };
   const geometry = { routeBySlot: new Map([...boats, { slot: 's9' }].map((b, i) => [b.slot, { length: 20 + i * 4 }])) };
   const day = 3;

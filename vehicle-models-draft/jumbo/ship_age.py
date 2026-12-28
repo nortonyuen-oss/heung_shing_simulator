@@ -52,9 +52,12 @@ class Nodes:
         return next(s for s in n.outputs if s.type == 'RGBA')
 
 
-def age(mats, k=1.0):
-    """k: how old; 0 leaves the paint new."""
-    for name, (fade, grime, rust, flake) in AGE.items():
+WET = ('hull', 'hulltrim', 'hulldeck', 'rubber', 'stage', 'greenframe', 'tyre')
+
+
+def age(mats, k=1.0, table=AGE, afloat=WET, weed=(.30, .95)):
+    """k: how old; 0 leaves the paint new. afloat: what stands in the water; weed: the heights it thins out between."""
+    for name, (fade, grime, rust, flake) in table.items():
         m = mats.get(name)
         if m is None or k <= 0: continue
         p = m.node_tree.nodes['Principled BSDF']
@@ -91,9 +94,9 @@ def age(mats, k=1.0):
             tone = q.mix(q.ramp(q.noise(4.0, detail=6, off=53), .38, .62), RUST, RUST2)
             out = q.mix(mul(run, .70 * k), out, RUNS if lum > .3 else RUST); out = q.mix(mul(blot, .85 * k), out, tone)
         # weed and slime at the waterline
-        if name in ('hull', 'hulltrim', 'hulldeck', 'rubber', 'stage', 'greenframe', 'tyre'):
-            h = q.math('ADD', q.z, mul(q.math('SUBTRACT', q.noise(1.6, (1, 1, .2), 5, off=61), .5), 1.5))
-            out = q.mix(mul(q.ramp(h, .30, .95, 1.0, 0.0), .95 * k), out, WEED)
+        if name in afloat:
+            h = q.math('ADD', q.z, mul(q.math('SUBTRACT', q.noise(1.6, (1, 1, .2), 5, off=61), .5), 1.6 * weed[1]))
+            out = q.mix(mul(q.ramp(h, weed[0], weed[1], 1.0, 0.0), .95 * k), out, WEED)
         q.l.new(out, p.inputs['Base Color'])
         r = p.inputs['Roughness'].default_value
         p.inputs['Roughness'].default_value = min(.9, r + .22 * k) if name not in ('glass', 'globe', 'kitchen', 'kitchen2') else r + .06 * k

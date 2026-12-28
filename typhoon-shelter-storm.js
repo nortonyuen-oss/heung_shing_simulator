@@ -72,7 +72,7 @@ function typhoonShelterVisitorDemand(peakStage, totalBerths) {
 }
 
 const TYPHOON_SHELTER_VISITOR_MODELS = Object.freeze({
-  2: Object.freeze(['fishingBoat1', 'fishingBoat3', 'fishingBoat4']),
+  2: Object.freeze(['fishingBoat1', 'fishingBoat2', 'fishingBoat3', 'fishingBoat4']),
   1: Object.freeze(['sanpan1', 'sanpan3', 'sanpan5']),
 });
 

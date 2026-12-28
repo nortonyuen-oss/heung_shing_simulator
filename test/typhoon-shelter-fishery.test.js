@@ -10,7 +10,7 @@ const {
 } = fishery;
 
 test('fishery jobs go with the fleet and the 海事處 buildings: crews by boat, the restaurant commercial', () => {
-  const boats = [{ model: 'fishingBoat1' }, { model: 'fishingBoat3' }, { model: 'fishingBoat4' }, { model: 'homeBoat1' }];
+  const boats = [{ model: 'fishingBoat1' }, { model: 'fishingBoat2' }, { model: 'fishingBoat4' }, { model: 'homeBoat1' }];
   const jobs = typhoonShelterFisheryJobs({ boats, tenders: 1, buildings: { fish_market: 1, fish_loading_bay: 1, seafood_restaurant: 2 } });
   assert.equal(jobs.traditional, 6 + 4 + 8 + 0 + 1 + 30 + 10, 'crews, a boatman, the market and its bay; house boats have none');
   assert.equal(jobs.commercial, 40);

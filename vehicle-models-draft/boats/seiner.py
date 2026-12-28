@@ -13,12 +13,13 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE]
 import boat_kit as B
+import boat_look as Y
 from boat_kit import SIDES, V, K, lerp, table
 
 L, TOP = 26.0, 10.2
 
-DAY = {'hull': ((.010, .055, .30), .4), 'boot': ((.26, .045, .035), .7), 'band': ((.40, .40, .37), .85), 'strake': ((.012, .045, .22), .5), 'cap': ((.36, .33, .27), .8), 'lining': ((.36, .35, .31), .85),
-       'deck': ((.20, .19, .17), .85), 'updeck': ((.34, .37, .35), .75), 'white': ((.74, .74, .69), .45), 'trim': ((.02, .40, .30), .45), 'fascia': ((.24, .02, .05), .5), 'frame': ((.60, .60, .58), .4),
+DAY = {'hull': ((.008, .085, .31), .4), 'boot': ((.26, .045, .035), .7), 'band': ((.40, .40, .37), .85), 'strake': ((.012, .045, .22), .5), 'cap': ((.36, .33, .27), .8), 'lining': ((.36, .35, .31), .85),
+       'deck': ((.20, .19, .17), .85), 'updeck': ((.34, .37, .35), .75), 'white': ((.74, .74, .69), .45), 'enamel': ((.80, .80, .76), .35), 'trim': ((.02, .27, .20), .45), 'fascia': ((.24, .02, .05), .5), 'frame': ((.60, .60, .58), .4),
        'glass': ((.02, .03, .04), .08), 'door': ((.20, .42, .50), .5), 'mast': ((.012, .03, .12), .45), 'gear': ((.36, .06, .03), .55), 'iron': ((.06, .055, .05), .5), 'pipe': ((.40, .35, .29), .45),
        'steel': ((.5, .5, .5), .35), 'wire': ((.04, .04, .04), .6), 'rope': ((.55, .52, .42), .9), 'rubber': ((.012, .012, .012), .85), 'net': ((.016, .017, .018), .95), 'cork': ((.72, .70, .62), .8), 'float': ((.72, .13, .02), .5),
        'lamp': ((.85, .85, .8), .2), 'bulb': ((.9, .85, .7), .15), 'barrel': ((.02, .07, .40), .4), 'crate': ((.50, .06, .02), .6), 'crate2': ((.05, .16, .30), .6), 'flag': ((.62, .02, .02), .7), 'sheet': ((.02, .16, .13), .8)}
@@ -136,6 +137,8 @@ def rig(b):
 
 
 def deck(b):
+    for x, y in ((10.05, 0), (.4, 0), (5, 2.7), (5, -2.7)): B.hang(b, (x, y, BRIDGE - .16), .22)
+    B.hang(b, (1.8, 0, ROOF), .3)
     z = main(18)
     B.heap(b, 'net', 17.7, 0, z, 2.7, 2.0, 1.45, 11, strands=40)
     R = np.random.default_rng(5)                                       # the cork line, a white coil along the edge of the pile
@@ -164,10 +167,18 @@ def deck(b):
     for x in (12.0, 16.2): b.tube('pipe', [(x, -2.9, H.rail(x)), (x - .1, -2.9, H.rail(x) + 1.9)], .02, 5)              # boat hooks and a dip net's handle
 
 
+# by night: (kind, place, which way, colour, watts)
+FISH = [(x, s * 3.02, ROOF + .90, s) for s in SIDES for x in np.linspace(1.35, 8.95, 13)]
+LAMPS = [('spot', (x, y + s * .34, z - .26), (.10, s * .62, -.78), Y.FISH, 330) for x, y, z, s in FISH] \
+    + [('spot', (x, s * 2.95, ROOF - .45), (0, s * .5, -.86), Y.FISH, 170) for s in SIDES for x in (1.0, 1.75, 2.5)] \
+    + [('spot', (10.62, y, ROOF + .18), (1, .1 * y, -.42), Y.FLOOD, 420) for y in (-1.6, 1.6)] \
+    + [('point', (x, y, BRIDGE - .45), None, Y.WARM, w) for x, y, w in ((10.6, 0, 30), (.4, 0, 22), (5, 2.7, 12), (5, -2.7, 12))] + [('point', (1.8, 0, ROOF - .5), None, Y.WARM, 46)]
+
+
 def build(look='grey', pose='port'):
     sc = K.reset_scene(48); coll = bpy.data.collections.new('Light purse seiner'); sc.collection.children.link(coll)
     b = B.Batch(); hull(b); house(b); rig(b); deck(b)
-    b.write(B.materials(DAY, look), coll)
+    B.finish(b, DAY, look, coll, LAMPS, [Y.at_bow(H, '永順發', 21.9, 2.42, .56, 'navy'), Y.at_bow(H, 'HS 2618A', 21.4, 1.62, .28), Y.astern(H, '永順發', 1.62, .46), Y.astern(H, '香城', 1.12, .30)], weed=(.05, .30))
     return coll
 
 

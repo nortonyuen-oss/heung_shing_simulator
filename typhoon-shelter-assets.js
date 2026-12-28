@@ -12,7 +12,7 @@
 //
 // Mirroring is decided here, in the bake, never with setFlipX at runtime: every derived texture
 // (night frames, anchors, the release atlas/trim) then works per texture like the street props.
-// Parts with readable lettering (the 珍寶 restaurants) are not mirrored.
+// Parts with readable lettering (the 珍寶 restaurants, the fishing boats' names) are not mirrored.
 //
 // Boats carry `facing`: the screen direction the bow points in that view (the way
 // getVesselTextureDirection names directions). A mirrored texture faces the mirrored direction.
@@ -45,12 +45,13 @@ const typhoonShelterPart = (sheet, category, label, views, extra = {}) => views.
 }));
 
 const TYPHOON_SHELTER_PARTS = Object.freeze([
-  // Boats - bow-on (se) and stern-on (nw) renders, unless noted.
-  ...typhoonShelterPart('fishingBoat1', 'boat', '漁船 1', [['a', [291, 31, 703, 985], { facing: 'se' }], ['b', [1026, 12, 731, 1004], { facing: 'nw' }]]),
-  // b is drawn nearly side-on and was only scaled, not sheared, in the isometric correction.
-  ...typhoonShelterPart('fishingBoat2', 'boat', '漁船 2', [['a', [329, 238, 580, 778], { facing: 'se' }], ['b', [941, 436, 777, 579], { facing: 'se', label: 'b (側面，待重繪)' }]]),
-  ...typhoonShelterPart('fishingBoat3', 'boat', '漁船 3', [['a', [306, 154, 606, 862], { facing: 'se' }], ['b', [945, 189, 797, 827], { facing: 'nw' }]]),
-  ...typhoonShelterPart('fishingBoat4', 'boat', '漁船 4', [['a', [309, 211, 651, 805], { facing: 'se' }], ['b', [992, 271, 746, 745], { facing: 'nw' }]]),
+  // 漁船: rendered from vehicle-models-draft/boats, true to scale, each side as it is (a mirror would turn her name round),
+  // two night frames of each
+  ...[['fishingBoat1', '圍網燈光船'], ['fishingBoat2', '刺網漁船'], ['fishingBoat3', '蝦拖'], ['fishingBoat4', '拖網漁船']]
+    .flatMap(([id, label]) => typhoonShelterPart(id, 'boat', label, [
+      ['a', null, { facing: 'se' }], ['b', null, { facing: 'nw' }], ['c', null, { facing: 'sw' }], ['d', null, { facing: 'ne' }],
+    ], { mirror: false, rendered: true })),
+  // Other boats - bow-on (se) and stern-on (nw) renders, unless noted.
   ...typhoonShelterPart('homeBoat1', 'boat', '住家艇 1', [['a', [299, 190, 662, 826], { facing: 'se' }], ['b', [993, 253, 757, 763], { facing: 'nw' }]]),
   ...typhoonShelterPart('homeBoat2', 'boat', '住家艇 2', [['a', [302, 229, 649, 787], { facing: 'se' }], ['b', [984, 194, 761, 822], { facing: 'nw' }]]),
   ...typhoonShelterPart('kaido1', 'boat', '街渡', [['a', [279, 174, 659, 842], { facing: 'se' }], ['b', [970, 198, 798, 817], { facing: 'nw' }]]),
@@ -383,8 +384,8 @@ const typhoonShelterSingleObjects = (sheet, surface, depth, width) => TYPHOON_SH
 
 const TYPHOON_SHELTER_OBJECTS = Object.freeze([
   // Phase 0 代表性校準: facings judged by eye.
-  typhoonShelterObject('fishingBoat3', '漁船 3', 'boat', 'water', { fishingBoat3_a: 'se', fishingBoat3_b: 'nw' }, 2, 1, { verified: true }),
-  typhoonShelterObject('fishingBoat4', '漁船 4', 'boat', 'water', { fishingBoat4_a: 'se', fishingBoat4_b: 'nw' }, 2, 1, { verified: true }),
+  typhoonShelterObject('fishingBoat3', '蝦拖', 'boat', 'water', { fishingBoat3_a: 'se', fishingBoat3_b: 'nw', fishingBoat3_c: 'sw', fishingBoat3_d: 'ne' }, 2, 1, { verified: true }),
+  typhoonShelterObject('fishingBoat4', '拖網漁船', 'boat', 'water', { fishingBoat4_a: 'se', fishingBoat4_b: 'nw', fishingBoat4_c: 'sw', fishingBoat4_d: 'ne' }, 2, 1, { verified: true }),
   // stairs at the seaward end; both renders face the same way
   typhoonShelterObject('pierSet1', '石碼頭', 'pier', 'shore', { pierSet1_a: 'se', pierSet1_b: 'se' }, 2, 1, { verified: true }),
   // a symmetric section: its facing only says which diagonal it lies on
@@ -467,8 +468,8 @@ const TYPHOON_SHELTER_PX_PER_M_HEIGHT = 5;   // screen px per metre of height
 const TYPHOON_SHELTER_TILE_TOLERANCE = 0.1;
 
 const TYPHOON_SHELTER_REAL_SIZES = Object.freeze({
-  // 本地拖網／圍網漁船 20-30 m
-  fishingBoat1: { lengthM: 26 }, fishingBoat2: { lengthM: 22 }, fishingBoat3: { lengthM: 24 }, fishingBoat4: { lengthM: 24 },
+  // 圍網燈光船, 刺網漁船, 蝦拖, 拖網漁船: the lengths their models were built to
+  fishingBoat1: { lengthM: 26 }, fishingBoat2: { lengthM: 14 }, fishingBoat3: { lengthM: 28 }, fishingBoat4: { lengthM: 32 },
   homeBoat1: { lengthM: 15 }, homeBoat2: { lengthM: 15 }, homeBoat3: { lengthM: 14 },
   kaido1: { lengthM: 22 },                                   // 街渡
   speedboat1: { lengthM: 13 }, speedboat2: { lengthM: 18 },  // 遊艇

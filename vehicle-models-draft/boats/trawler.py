@@ -13,11 +13,12 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE]
 import boat_kit as B
+import boat_look as Y
 from boat_kit import SIDES, V, K, lerp, table
 
 L, TOP = 32.0, 14.6
 
-DAY = {'hull': ((.010, .016, .045), .4), 'boot': ((.26, .05, .04), .7), 'strake': ((.018, .024, .055), .45), 'cap': ((.30, .30, .28), .7), 'band': ((.30, .31, .28), .85),
+DAY = {'bulb': ((.9, .85, .7), .15), 'hull': ((.010, .016, .045), .4), 'boot': ((.26, .05, .04), .7), 'strake': ((.018, .024, .055), .45), 'cap': ((.30, .30, .28), .7), 'band': ((.30, .31, .28), .85),
        'white': ((.78, .78, .74), .45), 'trim': ((.36, .035, .035), .5), 'lining': ((.24, .05, .04), .7), 'deck': ((.13, .11, .09), .85), 'updeck': ((.26, .06, .05), .75),
        'frame': ((.50, .51, .50), .4), 'glass': ((.02, .03, .04), .08), 'door': ((.36, .30, .20), .6), 'gear': ((.38, .035, .035), .5), 'iron': ((.06, .055, .05), .5), 'pipe': ((.36, .30, .25), .5),
        'steel': ((.5, .5, .5), .35), 'wire': ((.04, .04, .04), .6), 'rope': ((.50, .45, .33), .9), 'rubber': ((.012, .012, .012), .85), 'net': ((.03, .12, .10), .95), 'net2': ((.05, .06, .06), .95),
@@ -146,6 +147,7 @@ def houses(b):
 
 
 def bow(b):
+    for x, y, z in ((3.0, 1.2, AFT - .06), (3.0, -1.2, AFT - .06), (7.0, 0, AFT - .06), (11.6, 0, 5.2), (13.5, 2.75, 5.2), (13.5, -2.75, 5.2), (16.0, 2.75, 5.2), (16.0, -2.75, 5.2)): B.hang(b, (x, y, z), .28)
     for s in SIDES:
         B.pipe_rail(b, [H.at(x / L, H.zr(x / L), s, -.05) for x in np.linspace(10.9, 24.0, 14)], .82, 1.3, bars=(.5, 1))
         # a pair of tall red cheeks each side of the stem, a sheave between
@@ -177,10 +179,15 @@ def bow(b):
     r = [H.at(u, H.zr(u) - .2, 1, .12) for u in (.72, .93)]; B.rope(b, r[0], r[1], .9, .03)
 
 
+# by night: (kind, place, which way, colour, watts)
+LAMPS = [('spot', (4.15, s * q, 11.2), (-.30, s * .12, -.95), Y.FLOOD, 1100) for s in SIDES for q in (.55, 1.0)] + [('spot', (22.05, s * 1.9, 7.9), (1, 0, -.42), Y.FLOOD, 520) for s in SIDES] \
+    + [('point', (x, y, z), None, Y.WARM, w) for x, y, z, w in ((3.0, 1.2, 3.15, 34), (3.0, -1.2, 3.15, 34), (7.0, 0, 3.15, 34), (11.6, 0, 4.75, 26), (13.5, 2.75, 4.7, 14), (13.5, -2.75, 4.7, 14), (16.0, 2.75, 4.7, 14), (16.0, -2.75, 4.7, 14), (15.6, 0, 6.6, 26))]
+
+
 def build(look='grey', pose='port'):
     sc = K.reset_scene(48); coll = bpy.data.collections.new('Stern trawler'); sc.collection.children.link(coll)
     b = B.Batch(); hull(b); after(b); houses(b); bow(b)
-    b.write(B.materials(DAY, look), coll)
+    B.finish(b, DAY, look, coll, LAMPS, [Y.at_bow(H, '香城漁 32', 26.6, 3.75, .62), Y.at_bow(H, 'HS 3208A', 26.4, 3.1, .28), Y.astern(H, '香城漁 32　香城', 1.88, .34, 'ink')], age=1.15, weed=(.10, .45))
     return coll
 
 

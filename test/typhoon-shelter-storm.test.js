@@ -164,7 +164,7 @@ test('protection decides the bill: a fjord shrugs off a 八號, an open-sea shel
 });
 
 test('the far boats stay in under 一號 and those out come home early', () => {
-  const boat = { id: 3, model: 'fishingBoat3', slot: 'x' };
+  const boat = { id: 3, model: 'fishingBoat2', slot: 'x' };
   const day = 5;
   const t0 = day * 1440;
   const L = 20;

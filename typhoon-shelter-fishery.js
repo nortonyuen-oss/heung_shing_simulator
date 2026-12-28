@@ -9,8 +9,8 @@
 // night settled is kept, so a night is never paid twice.
 
 const TYPHOON_SHELTER_FISHERY = Object.freeze({
-  // crew per fishing boat, by its art (TYPHOON_SHELTER_FLEET.models): 燈光船, 刺網船, 拖網船
-  crew: Object.freeze({ fishingBoat1: 6, fishingBoat3: 4, fishingBoat4: 8 }),
+  // crew per fishing boat, by its art (TYPHOON_SHELTER_FLEET.models): 燈光船, 刺網船, 蝦拖, 拖網船
+  crew: Object.freeze({ fishingBoat1: 6, fishingBoat2: 4, fishingBoat3: 6, fishingBoat4: 8 }),
   tenderJobs: 1,                 // a sampan's boatman
   // the 海事處 buildings' jobs: the market and its bay are traditional (low-education) work, the
   // restaurant commercial

@@ -1,4 +1,5 @@
-"""One page of a boat's six square views and four corners: python sheet.py DIR LOOK OUT.jpg TITLE LENGTH_M"""
+"""One page of a boat's views, those that have been rendered: python sheet.py DIR LOOK OUT.jpg TITLE LENGTH_M [view=label ...]"""
+import os
 import sys
 
 from PIL import Image, ImageDraw, ImageFont
@@ -9,6 +10,7 @@ im = lambda n: Image.open(f'{D}/{look}_{n}.png').convert('RGB')
 W, G = 2400, 16
 rows = [[('port', '左舷'), ('starboard', '右舷')], [('top', '俯視'), ('bow', '船頭'), ('stern', '船尾')], [('a_bow_starboard', '右前'), ('a_bow_port', '左前')], [('a_stern_starboard', '右後'), ('a_stern_port', '左後')]]
 if len(sys.argv) > 6: rows.append([(n.split('=')[0], n.split('=')[1]) for n in sys.argv[6:]])
+rows = [r for r in ([(n, t) for n, t in r if os.path.exists(f'{D}/{look}_{n}.png')] for r in rows) if r]
 y, placed = 110, []
 for r in rows:
     pics = [im(n) for n, _ in r]; h = (W - G * (len(r) + 1)) / sum(p.width / p.height for p in pics); x = G

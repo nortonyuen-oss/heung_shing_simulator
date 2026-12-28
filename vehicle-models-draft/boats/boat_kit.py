@@ -111,7 +111,9 @@ class Hull:
         for s in SIDES:
             rows = []
             for x in np.linspace(x0, x1, n):
-                u = x / self.L; r = self.zr(u); d = min(z(x), r - .01)
+                u = x / self.L; r = self.zr(u); d = z(x)
+                for _ in range(5): d = z(self.x(u, d))                       # her ends rake, so the foot stands further in than the rail
+                d = min(d - .02, r - .01)
                 rows.append([self.at(u, d, s, -t), self.at(u, r, s, -t)])
             sheet(b, mat, rows, flip=s > 0)
 
@@ -392,7 +394,7 @@ def yagi(b, x, y, z, h=1.6, turn=0.0):
     for k in range(6): q = p + a * (-.45 + .18 * k); b.tube('pipe', [q - o * (.32 - .03 * k), q + o * (.32 - .03 * k)], .008, 4)
 
 
-def reflector(b, p, d, r=.27, mat='white'):
+def reflector(b, p, d, r=.27, mat='enamel'):
     """one of the big lamps that bring the fish up: an enamelled shade, white inside, its bulb showing."""
     p, d = V(p), V(d).normalized()
     b.tube('iron', [p - d * .10, p + d * .02], r * .28, 10)
@@ -437,7 +439,7 @@ def run(build, name, L, W, H, near, here):
     ap = argparse.ArgumentParser(); ap.add_argument('--look', default='grey'); ap.add_argument('--pose', default='port'); ap.add_argument('--out', default=os.path.join(here, 'out')); ap.add_argument('--only')
     ap.add_argument('--samples', type=int, default=40); ap.add_argument('--scale', type=float, default=1.0); ap.add_argument('--save', action='store_true')
     a = ap.parse_args(); coll = build(a.look, a.pose); os.makedirs(a.out, exist_ok=True)
-    print(name, 'triangles', sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in coll.objects))
+    print(name, 'triangles', sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in coll.objects if o.type == 'MESH'))
     if a.save:
         stem = os.path.join(a.out, f'{name}_{a.look}' + ('' if a.pose == 'port' else '_' + a.pose))
         bpy.ops.wm.save_as_mainfile(filepath=stem + '.blend', compress=True)
@@ -451,6 +453,17 @@ METAL = {'iron': .5, 'pipe': .7, 'steel': .6, 'wire': .5}
 GREY = {'glass': .16}
 
 
+def hang(b, p, drop=.35):
+    """a bulb on its flex under a tin shade."""
+    p = V(p); q = p - V((0, 0, drop)); b.tube('wire', [p, q], .008, 4); b.tube('steel', [q + V((0, 0, .06)), q, q - V((0, 0, .07))], [.03, .06, .15], 10, caps=False); b.ball('bulb', q - V((0, 0, .09)), .055, 8, 6)
+
+
+def garland(b, p, q, sag, n):
+    """a string of n bulbs along a stay from p to q."""
+    p, q = V(p), V(q)
+    for k in range(n): t = (k + .5) / n; b.ball('bulb', p.lerp(q, t) - V((0, 0, sag * 4 * t * (1 - t) + .09)), .075, 8, 6)
+
+
 def materials(day, look):
     out = {}
     for n, (c, r) in day.items():
@@ -460,6 +473,15 @@ def materials(day, look):
         else:
             out[n] = K.material(n, c, r, METAL.get(n, 0))
     return out
+
+
+def finish(b, day, look, coll, lamps=(), names=(), age=1.0, weed=(.06, .34)):
+    """the materials and the meshes; in colour also the years on her, her lettering and, by night, her lights."""
+    import boat_look as Y
+    M = materials(day, look); obs = b.write(M, coll)
+    if look != 'grey': Y.letter(names, coll)
+    if look == 'night': Y.glow(M); Y.lights(obs, coll, lamps); Y.ship_night.dusk(bpy.context.scene)
+    if look != 'grey': Y.ship_age.age(M, age, Y.AGE, Y.WET, weed)
 
 
 def views(L, W, H):
@@ -476,10 +498,13 @@ def views(L, W, H):
 def shoot(out, look, VIEWS, only=None, samples=40, scale=1.0, length=40):
     sc = bpy.context.scene
     sc.cycles.samples = samples; sc.cycles.max_bounces = 4
-    stage = K.stage(length, K.material('Water', (.30, .33, .35) if look == 'grey' else (.05, .13, .13), .35))
+    import boat_look as Y
+    ground = K.material('Water', (.30, .33, .35), .35) if look == 'grey' else Y.ship_night.water(0, Y.SEA) if look == 'night' else Y.ship_night.water(0, (.025, .085, .085))
+    stage = K.stage(length, ground)
     stage.objects['Floor'].scale = (5, 5, 1)
     sun, fill = stage.objects['Sun'], stage.objects['Fill']
     sun.data.energy = 2.8; sun.data.angle = math.radians(4)
+    if look == 'night': sun.hide_render = fill.hide_render = stage.objects['Back'].hide_render = True
     os.makedirs(out, exist_ok=True)
     for n, (d, w, t, size) in VIEWS.items():
         if only and n not in only: continue
@@ -487,3 +512,4 @@ def shoot(out, look, VIEWS, only=None, samples=40, scale=1.0, length=40):
         sun.rotation_euler = (r.normalized() * .6 - V((way.x, way.y, 0)) * .6 + V((0, 0, -1.0))).to_track_quat('-Z', 'Y').to_euler()   # over the viewer's left shoulder
         fill.rotation_euler = (-r.normalized() * .8 - V((way.x, way.y, 0)) * .5 + V((0, 0, -.5))).to_track_quat('-Z', 'Y').to_euler()
         K.shoot(os.path.join(out, f'{look}_{n}.png'), d, w, V(t) + way * 40 if n != 'top' else V((t[0], t[1], 45)), tuple(round(s * scale) for s in size))
+        if look == 'night': Y.ship_night.bloom(os.path.join(out, f'night_{n}.png'), scale)

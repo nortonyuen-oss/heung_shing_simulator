@@ -14,11 +14,12 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE]
 import boat_kit as B
+import boat_look as Y
 from boat_kit import SIDES, V, K, lerp, table
 
 L, TOP = 14.0, 8.4
 
-DAY = {'hull': ((.012, .20, .50), .45), 'boot': ((.33, .05, .03), .65), 'strake': ((.010, .16, .42), .5), 'cap': ((.02, .24, .50), .55), 'lining': ((.03, .24, .40), .7), 'deck': ((.27, .20, .13), .85), 'updeck': ((.36, .36, .30), .8),
+DAY = {'bulb': ((.9, .85, .7), .15), 'hull': ((.012, .20, .50), .45), 'boot': ((.33, .05, .03), .65), 'strake': ((.010, .16, .42), .5), 'cap': ((.02, .24, .50), .55), 'lining': ((.03, .24, .40), .7), 'deck': ((.27, .20, .13), .85), 'updeck': ((.36, .36, .30), .8),
        'white': ((.80, .69, .42), .5), 'trim': ((.46, .10, .015), .5), 'frame': ((.76, .68, .44), .5), 'glass': ((.02, .03, .035), .1), 'door': ((.01, .14, .42), .5), 'shut': ((.012, .16, .46), .5), 'plastic': ((.76, .77, .76), .35), 'iron': ((.07, .06, .05), .55),
        'rust': ((.20, .085, .04), .85), 'pipe': ((.55, .55, .53), .35), 'steel': ((.5, .5, .5), .35), 'gear': ((.55, .04, .02), .5), 'wire': ((.04, .04, .04), .6), 'wire2': ((.33, .36, .36), .5), 'rope': ((.60, .57, .46), .9), 'rubber': ((.012, .012, .012), .85),
        'tarp': ((.01, .15, .48), .75), 'tarp2': ((.68, .22, .03), .8), 'shade': ((.02, .022, .022), .9), 'net': ((.03, .13, .10), .95), 'sack': ((.70, .66, .64), .8), 'float': ((.72, .16, .03), .5), 'cork': ((.72, .71, .66), .7), 'lamp': ((.85, .85, .8), .2),
@@ -130,6 +131,10 @@ def awning(b):
 
 
 def deck(b):
+    half = lambda x: lerp(1.98, 1.35, max(0, (x - 9) / 5))                                     # small lamps strung along the awning's hem
+    for s in SIDES:
+        for x in np.linspace(6.6, 13.3, 7): b.tube('wire', [(x, s * half(x), 4.02), (x, s * half(x), 3.84)], .008, 4); b.ball('bulb', (x, s * half(x), 3.80), .06, 8, 6)
+    for x, y, z in ((8.6, 0, 4.12), (11.6, 0, 4.2), (-.03, 0, 3.45), (6.4, -1.95, 3.1), (6.4, 1.95, 3.1), (3.0, 0, 5.75)): B.hang(b, (x, y, z), .30)
     z = main
     # the hauler, tubs of line, sacks, the red tub, a stool
     b.box('steel', (9.0, -1.75, z(9)), (9.4, -1.35, z(9) + .85)); b.tube('steel', [(9.2, -1.62, z(9) + 1.0), (9.2, -1.5, z(9) + 1.0)], .26, 16); b.tube('rubber', [(9.2, -1.74, z(9) + 1.0), (9.2, -1.62, z(9) + 1.0)], .2, 16)
@@ -157,10 +162,15 @@ def deck(b):
     for y in (-.95, .95): B.tyre(b, (.05, y, 1.55), (-1, 0, .3), .34, .18)
 
 
+# by night: (kind, place, which way, colour, watts)
+LAMPS = [('point', (10.2, 2.35, 3.5), None, Y.AMBER, 60), ('point', (10.2, -2.35, 3.5), None, Y.AMBER, 60), ('point', (8.6, 0, 3.55), None, Y.AMBER, 42), ('point', (11.6, 0, 3.6), None, Y.AMBER, 34), ('point', (.02, 0, 2.95), None, Y.AMBER, 16), ('point', (6.4, -2.0, 2.75), None, Y.WARM, 9), ('point', (6.4, 2.0, 2.75), None, Y.WARM, 9),
+         ('spot', (7.95, .5, 3.9), (1, 0, -.75), Y.FLOOD, 60), ('point', (3.0, 0, 5.2), None, Y.AMBER, 10)]
+
+
 def build(look='grey', pose='port'):
     sc = K.reset_scene(48); coll = bpy.data.collections.new('Gill net boat'); sc.collection.children.link(coll)
     b = B.Batch(); hull(b); up = house(b); top(b, up); awning(b); deck(b)
-    b.write(B.materials(DAY, look), coll)
+    B.finish(b, DAY, look, coll, LAMPS, [Y.at_bow(H, '海利', 11.9, .82, .27, 'cream'), Y.at_bow(H, 'HS 1409', 11.0, 1.21, .14, 'cream'), Y.astern(H, '海利', 1.74, .27, 'cream'), Y.astern(H, '香城', 1.42, .18, 'cream')], weed=(.03, .20))
     return coll
 
 

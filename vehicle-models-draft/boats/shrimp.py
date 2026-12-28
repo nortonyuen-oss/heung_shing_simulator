@@ -13,12 +13,13 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE]
 import boat_kit as B
+import boat_look as Y
 from boat_kit import SIDES, V, K, lerp, table
 
 L = 28.0
 MAST, MAST_TOP = 16.3, 17.6
 
-DAY = {'hull': ((.012, .075, .062), .5), 'boot': ((.23, .065, .04), .75), 'strake': ((.03, .10, .085), .6), 'cap': ((.25, .16, .10), .8),
+DAY = {'bulb': ((.9, .85, .7), .15), 'hull': ((.012, .075, .062), .5), 'boot': ((.23, .065, .04), .75), 'strake': ((.03, .10, .085), .6), 'cap': ((.25, .16, .10), .8),
        'white': ((.76, .76, .70), .5), 'side': ((.70, .69, .60), .6), 'trim': ((.33, .05, .028), .55), 'lining': ((.20, .10, .06), .8), 'deck': ((.17, .15, .12), .85),
        'updeck': ((.11, .17, .14), .8), 'frame': ((.55, .56, .54), .4), 'glass': ((.02, .035, .04), .08), 'door': ((.05, .17, .12), .5), 'mast': ((.30, .055, .035), .6), 'spar': ((.035, .06, .055), .6),
        'oldspar': ((.36, .33, .27), .85), 'iron': ((.07, .065, .06), .5), 'gear': ((.33, .06, .035), .55), 'pipe': ((.42, .43, .42), .35), 'steel': ((.5, .5, .5), .35), 'wire': ((.035, .035, .035), .6),
@@ -152,7 +153,7 @@ def rig(b, pose):
         b.tube('spar', [at(14.6) + V((-.1, s * .1, 0)), H.at(13.5 / L, H.rail(13.5), s, .06) + V((0, 0, .15))], [.06, .10], 8)
         for x, z, r in ((10.4, 16.7, .016), (11.6, 16.7, .016), (19.6, 16.7, .016), (21.0, 15.4, .014)): B.rope(b, at(z), (x, s * (side(x) - .02), updeck(x)), r=r, mat='wire')
         b.tube('wire', [at(11), (12.4, s * (side(12.4) + .02), updeck(12.4))], .012, 4)
-    B.rope(b, at(16.9), (26.6, 0, updeck(26.6) + .3), .15, .02, 'wire')
+    B.rope(b, at(16.9), (26.6, 0, updeck(26.6) + .3), .15, .02, 'wire'); B.garland(b, at(16.9), (26.6, 0, updeck(26.6) + .3), .15, 14)
     # the after boom, leaning out over the stern, held by a fan of wires
     bf, bt = V((7.6, 0, updeck(7.6))), V((2.8, 0, 12.8))
     b.tube('mast', [bf, bf.lerp(bt, .3)], .13, 12); b.tube('spar', [bf.lerp(bt, .3), bt], [.13, .09], 12)
@@ -161,6 +162,7 @@ def rig(b, pose):
     for s in SIDES:
         for x, y in ((.5, 1.0), (.5, .72), (2.6, 1.0), (4.9, 1.0)): B.rope(b, bt, (x, s * y * (side(x) - .04), updeck(x) + (.02 if x > 1 else .8)), r=.015, mat='wire')
         B.rope(b, bt + V((0, s * .06, 0)), at(16.7), .25, .015, 'wire')
+    B.garland(b, bt, at(16.7), .25, 14)                                      # a string of bulbs from end to end, over the masts
     B.tackle(b, bt - V((0, 0, .15)), (1.6, 0, updeck(1.6) + .7), .82, .018)
     # the two arms and the drop beam at the end of each
     for s in SIDES:
@@ -218,6 +220,9 @@ def foredeck(b):
 
 
 def clutter(b):
+    for x, y, z in ((19.4, 0, 5.45), (9.4, 0, 5.3), (3.0, 0, 3.62), (6.6, -1.8, 3.44), (6.6, 1.8, 3.44)): B.hang(b, (x, y, z), .30)
+    for s in SIDES: B.lamp(b, (2.95, s * .16, 12.55), (.1, s * .35, -1), 'steel', .15)
+    for s in SIDES: B.lamp(b, (11.05, s * 1.3, 5.62), (-1, .1 * s, -.4))
     B.awning(b, 16.9, 21.9, 2.25, 5.30, 5.42, (17.0, 19.4, 21.8), updeck)
     B.dome(b, 20.7, .4, 5.50, .3, .24)
     B.yagi(b, 21.8, -2.2, 5.3, 1.9, -.5)
@@ -245,12 +250,18 @@ def clutter(b):
     B.flag(b, (12.3, 0, 7.9), 1.5, 'flag', .8, .52)
 
 
+# by night: (kind, place, which way, colour, watts)
+LAMPS = [('spot', (3.0, 0, 12.2), (.12, 0, -1), Y.FLOOD, 1500), ('point', (3.0, 3.4, 3.1), None, Y.WARM, 40), ('point', (3.0, -3.4, 3.1), None, Y.WARM, 40), ('point', (19.4, 0, 4.85), None, Y.WARM, 46), ('point', (9.4, 0, 4.72), None, Y.WARM, 30), ('point', (3.0, 0, 3.15), None, Y.WARM, 46), ('point', (6.6, -1.8, 2.95), None, Y.WARM, 26), ('point', (6.6, 1.8, 2.95), None, Y.WARM, 26), ('point', (11.2, 0, 2.6), None, Y.WARM, 14)] \
+    + [('spot', (15.95, s * 1.25, 5.48), (1, .1 * s, -.42), Y.FLOOD, 300) for s in SIDES] + [('spot', (10.8, s * 1.3, 5.55), (-1, .2 * s, -.30), Y.FLOOD, 420) for s in SIDES] + [('point', (16.6, 0, 12.0), None, Y.AMBER, 26)] \
+    + [('point', p, None, Y.AMBER, 60) for p in ((21.5, 0, 9.6), (24.6, 0, 6.3), (9.5, 0, 9.5), (20.8, 3.6, 5.2), (20.8, -3.6, 5.2), (12.5, 4.0, 5.2), (12.5, -4.0, 5.2))]
+
+
 def build(look='grey', pose='port'):
     sc = K.reset_scene(48)
     coll = bpy.data.collections.new('Shrimp trawler'); sc.collection.children.link(coll)
     b = B.Batch()
     hull(b); upper(b); wheelhouse(b); foredeck(b); clutter(b); rig(b, pose)
-    b.write(B.materials(DAY, look), coll)
+    B.finish(b, DAY, look, coll, LAMPS, [Y.at_bow(H, '好順利', 23.2, 2.35, .50), Y.at_bow(H, 'HS 2807', 23.0, 1.85, .24), Y.astern(H, '好順利', 2.05, .40), Y.astern(H, '香城', 1.55, .28)], weed=(.05, .30))
     return coll
 
 

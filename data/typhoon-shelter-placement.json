@@ -252,226 +252,322 @@
   "fishingBoat1_a": {
    "ground": {
     "left": [
-     -49.1,
-     337.3
+     83.0,
+     245.8
     ],
     "front": [
-     325.2,
-     467.1
+     359.8,
+     384.2
     ],
     "right": [
-     570.4,
-     303.7
+     429.0,
+     349.6
     ]
    },
-   "top": 82.9,
+   "top": 116,
    "facing": "se",
    "auto": false,
-   "method": "outline",
-   "bake": {
-    "m": [
-     1,
-     0.06,
-     -0.18,
-     0.72
-    ]
-   }
+   "method": "model"
   },
   "fishingBoat1_b": {
    "ground": {
     "left": [
-     4,
-     240
+     83.0,
+     245.8
     ],
     "front": [
-     349,
-     422.5
+     359.8,
+     384.2
     ],
     "right": [
-     438,
-     375.4
+     429.0,
+     349.6
     ]
    },
-   "top": 56.7,
+   "top": 164,
    "facing": "nw",
    "auto": false,
-   "method": "outline",
-   "bake": {
-    "m": [
-     1,
-     0,
-     0,
-     0.73
+   "method": "model"
+  },
+  "fishingBoat1_c": {
+   "ground": {
+    "left": [
+     83.0,
+     349.6
+    ],
+    "front": [
+     152.2,
+     384.2
+    ],
+    "right": [
+     429.0,
+     245.8
     ]
-   }
+   },
+   "top": 118,
+   "facing": "sw",
+   "auto": false,
+   "method": "model"
+  },
+  "fishingBoat1_d": {
+   "ground": {
+    "left": [
+     83.0,
+     349.6
+    ],
+    "front": [
+     152.2,
+     384.2
+    ],
+    "right": [
+     429.0,
+     245.8
+    ]
+   },
+   "top": 164,
+   "facing": "ne",
+   "auto": false,
+   "method": "model"
   },
   "fishingBoat2_a": {
    "ground": {
     "left": [
-     68.6,
-     339.6
+     40.5,
+     135.4
     ],
     "front": [
-     343.3,
-     482.3
+     173.9,
+     202.1
     ],
     "right": [
-     495.4,
-     404.9
+     215.5,
+     181.3
     ]
    },
-   "top": 186.2,
-   "facing": "sw",
+   "top": 49,
+   "facing": "se",
    "auto": false,
-   "method": "outline",
-   "bake": {
-    "m": [
-     1,
-     0.24,
-     -0.19,
-     0.7
-    ]
-   }
+   "method": "model"
   },
   "fishingBoat2_b": {
    "ground": {
     "left": [
-     10.2,
-     306.1
+     40.5,
+     135.4
     ],
     "front": [
-     321.4,
-     457.1
+     173.9,
+     202.1
     ],
     "right": [
-     490.7,
-     377
+     215.5,
+     181.3
     ]
    },
-   "top": 168.8,
-   "facing": "se",
+   "top": 71,
+   "facing": "nw",
    "auto": false,
-   "method": "outline",
-   "bake": {
-    "m": [
-     1,
-     -0.08,
-     0.15,
-     0.91
+   "method": "model"
+  },
+  "fishingBoat2_c": {
+   "ground": {
+    "left": [
+     40.5,
+     181.3
+    ],
+    "front": [
+     82.1,
+     202.1
+    ],
+    "right": [
+     215.5,
+     135.4
     ]
-   }
+   },
+   "top": 49,
+   "facing": "sw",
+   "auto": false,
+   "method": "model"
+  },
+  "fishingBoat2_d": {
+   "ground": {
+    "left": [
+     40.5,
+     181.3
+    ],
+    "front": [
+     82.1,
+     202.1
+    ],
+    "right": [
+     215.5,
+     135.4
+    ]
+   },
+   "top": 72,
+   "facing": "ne",
+   "auto": false,
+   "method": "model"
   },
   "fishingBoat3_a": {
    "ground": {
     "left": [
-     46.5,
-     338.6
+     75.8,
+     277.3
     ],
     "front": [
-     346.8,
-     488.7
+     365.4,
+     422.1
     ],
     "right": [
-     513.8,
-     405.2
+     436.2,
+     386.7
     ]
    },
+   "top": 108,
    "facing": "se",
    "auto": false,
-   "method": "outline",
-   "top": 144.5,
-   "bake": {
-    "m": [
-     1,
-     0.29,
-     -0.26,
-     0.72
-    ]
-   }
+   "method": "model"
   },
   "fishingBoat3_b": {
    "ground": {
     "left": [
-     -3.6,
-     258.8
+     75.8,
+     277.3
     ],
     "front": [
-     339.9,
-     426.7
+     365.4,
+     422.1
     ],
     "right": [
-     436.3,
-     387.7
+     436.2,
+     386.7
     ]
    },
+   "top": 97,
    "facing": "nw",
    "auto": false,
-   "method": "outline",
-   "top": 79.8,
-   "bake": {
-    "m": [
-     1,
-     -0.08,
-     -0.07,
-     0.84
+   "method": "model"
+  },
+  "fishingBoat3_c": {
+   "ground": {
+    "left": [
+     75.8,
+     386.7
+    ],
+    "front": [
+     146.6,
+     422.1
+    ],
+    "right": [
+     436.2,
+     277.3
     ]
-   }
+   },
+   "top": 108,
+   "facing": "sw",
+   "auto": false,
+   "method": "model"
+  },
+  "fishingBoat3_d": {
+   "ground": {
+    "left": [
+     75.8,
+     386.7
+    ],
+    "front": [
+     146.6,
+     422.1
+    ],
+    "right": [
+     436.2,
+     277.3
+    ]
+   },
+   "top": 97,
+   "facing": "ne",
+   "auto": false,
+   "method": "model"
   },
   "fishingBoat4_a": {
    "ground": {
     "left": [
-     51.8,
-     294
+     68.5,
+     253.3
     ],
     "front": [
-     345.4,
-     462
+     373.4,
+     405.8
     ],
     "right": [
-     498.8,
-     388.6
+     443.5,
+     370.7
     ]
    },
+   "top": 103,
    "facing": "se",
    "auto": false,
-   "method": "outline",
-   "top": 117.1,
-   "bake": {
-    "m": [
-     1,
-     0.2,
-     -0.15,
-     0.81
-    ]
-   }
+   "method": "model"
   },
   "fishingBoat4_b": {
    "ground": {
     "left": [
-     76.2,
-     311.3
+     68.5,
+     253.3
     ],
     "front": [
-     357.3,
-     427.9
+     373.4,
+     405.8
     ],
     "right": [
-     472.7,
-     371.8
+     443.5,
+     370.7
     ]
    },
+   "top": 143,
    "facing": "nw",
    "auto": false,
-   "method": "outline",
-   "top": 93.1,
-   "bake": {
-    "m": [
-     1,
-     0.1,
-     -0.04,
-     0.9
+   "method": "model"
+  },
+  "fishingBoat4_c": {
+   "ground": {
+    "left": [
+     68.5,
+     370.7
+    ],
+    "front": [
+     138.6,
+     405.8
+    ],
+    "right": [
+     443.5,
+     253.3
     ]
-   }
+   },
+   "top": 103,
+   "facing": "sw",
+   "auto": false,
+   "method": "model"
+  },
+  "fishingBoat4_d": {
+   "ground": {
+    "left": [
+     68.5,
+     370.7
+    ],
+    "front": [
+     138.6,
+     405.8
+    ],
+    "right": [
+     443.5,
+     253.3
+    ]
+   },
+   "top": 143,
+   "facing": "ne",
+   "auto": false,
+   "method": "model"
   },
   "floatingChef_a": {
    "ground": {
@@ -2542,15 +2638,6 @@
   }
  },
  "objects": {
-  "fishingBoat1": {
-   "lengthM": 20
-  },
-  "fishingBoat2": {
-   "lengthM": 12
-  },
-  "fishingBoat3": {
-   "lengthM": 17
-  },
   "homeBoat1": {
    "lengthM": 10
   },

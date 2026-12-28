@@ -310,8 +310,8 @@
    "width": 512,
    "height": 512,
    "anchor": {
-    "x": 257,
-    "y": 432
+    "x": 250,
+    "y": 355
    },
    "mirrored": false,
    "facing": "se",
@@ -320,30 +320,14 @@
     "Models/typhoonShelter/ts_fishingBoat1_a__litb.png"
    ]
   },
-  "ts_fishingBoat1_a_m": {
-   "file": "Models/typhoonShelter/ts_fishingBoat1_a_m.png",
-   "part": "fishingBoat1_a",
-   "width": 512,
-   "height": 512,
-   "anchor": {
-    "x": 255,
-    "y": 432
-   },
-   "mirrored": true,
-   "facing": "sw",
-   "night": [
-    "Models/typhoonShelter/ts_fishingBoat1_a_m__lit.png",
-    "Models/typhoonShelter/ts_fishingBoat1_a_m__litb.png"
-   ]
-  },
   "ts_fishingBoat1_b": {
    "file": "Models/typhoonShelter/ts_fishingBoat1_b.png",
    "part": "fishingBoat1_b",
    "width": 512,
    "height": 512,
    "anchor": {
-    "x": 256,
-    "y": 423
+    "x": 262,
+    "y": 376
    },
    "mirrored": false,
    "facing": "nw",
@@ -352,30 +336,46 @@
     "Models/typhoonShelter/ts_fishingBoat1_b__litb.png"
    ]
   },
-  "ts_fishingBoat1_b_m": {
-   "file": "Models/typhoonShelter/ts_fishingBoat1_b_m.png",
-   "part": "fishingBoat1_b",
+  "ts_fishingBoat1_c": {
+   "file": "Models/typhoonShelter/ts_fishingBoat1_c.png",
+   "part": "fishingBoat1_c",
    "width": 512,
    "height": 512,
    "anchor": {
-    "x": 256,
-    "y": 423
+    "x": 262,
+    "y": 355
    },
-   "mirrored": true,
+   "mirrored": false,
+   "facing": "sw",
+   "night": [
+    "Models/typhoonShelter/ts_fishingBoat1_c__lit.png",
+    "Models/typhoonShelter/ts_fishingBoat1_c__litb.png"
+   ]
+  },
+  "ts_fishingBoat1_d": {
+   "file": "Models/typhoonShelter/ts_fishingBoat1_d.png",
+   "part": "fishingBoat1_d",
+   "width": 512,
+   "height": 512,
+   "anchor": {
+    "x": 250,
+    "y": 376
+   },
+   "mirrored": false,
    "facing": "ne",
    "night": [
-    "Models/typhoonShelter/ts_fishingBoat1_b_m__lit.png",
-    "Models/typhoonShelter/ts_fishingBoat1_b_m__litb.png"
+    "Models/typhoonShelter/ts_fishingBoat1_d__lit.png",
+    "Models/typhoonShelter/ts_fishingBoat1_d__litb.png"
    ]
   },
   "ts_fishingBoat2_a": {
    "file": "Models/typhoonShelter/ts_fishingBoat2_a.png",
    "part": "fishingBoat2_a",
-   "width": 512,
-   "height": 512,
+   "width": 256,
+   "height": 256,
    "anchor": {
-    "x": 257,
-    "y": 450
+    "x": 125,
+    "y": 186
    },
    "mirrored": false,
    "facing": "se",
@@ -384,52 +384,52 @@
     "Models/typhoonShelter/ts_fishingBoat2_a__litb.png"
    ]
   },
-  "ts_fishingBoat2_a_m": {
-   "file": "Models/typhoonShelter/ts_fishingBoat2_a_m.png",
-   "part": "fishingBoat2_a",
-   "width": 512,
-   "height": 512,
-   "anchor": {
-    "x": 255,
-    "y": 450
-   },
-   "mirrored": true,
-   "facing": "sw",
-   "night": [
-    "Models/typhoonShelter/ts_fishingBoat2_a_m__lit.png",
-    "Models/typhoonShelter/ts_fishingBoat2_a_m__litb.png"
-   ]
-  },
   "ts_fishingBoat2_b": {
    "file": "Models/typhoonShelter/ts_fishingBoat2_b.png",
    "part": "fishingBoat2_b",
-   "width": 512,
-   "height": 512,
+   "width": 256,
+   "height": 256,
    "anchor": {
-    "x": 257,
-    "y": 437
+    "x": 132,
+    "y": 189
    },
    "mirrored": false,
-   "facing": "se",
+   "facing": "nw",
    "night": [
     "Models/typhoonShelter/ts_fishingBoat2_b__lit.png",
     "Models/typhoonShelter/ts_fishingBoat2_b__litb.png"
    ]
   },
-  "ts_fishingBoat2_b_m": {
-   "file": "Models/typhoonShelter/ts_fishingBoat2_b_m.png",
-   "part": "fishingBoat2_b",
-   "width": 512,
-   "height": 512,
+  "ts_fishingBoat2_c": {
+   "file": "Models/typhoonShelter/ts_fishingBoat2_c.png",
+   "part": "fishingBoat2_c",
+   "width": 256,
+   "height": 256,
    "anchor": {
-    "x": 255,
-    "y": 437
+    "x": 132,
+    "y": 186
    },
-   "mirrored": true,
+   "mirrored": false,
    "facing": "sw",
    "night": [
-    "Models/typhoonShelter/ts_fishingBoat2_b_m__lit.png",
-    "Models/typhoonShelter/ts_fishingBoat2_b_m__litb.png"
+    "Models/typhoonShelter/ts_fishingBoat2_c__lit.png",
+    "Models/typhoonShelter/ts_fishingBoat2_c__litb.png"
+   ]
+  },
+  "ts_fishingBoat2_d": {
+   "file": "Models/typhoonShelter/ts_fishingBoat2_d.png",
+   "part": "fishingBoat2_d",
+   "width": 256,
+   "height": 256,
+   "anchor": {
+    "x": 125,
+    "y": 189
+   },
+   "mirrored": false,
+   "facing": "ne",
+   "night": [
+    "Models/typhoonShelter/ts_fishingBoat2_d__lit.png",
+    "Models/typhoonShelter/ts_fishingBoat2_d__litb.png"
    ]
   },
   "ts_fishingBoat3_a": {
@@ -438,8 +438,8 @@
    "width": 512,
    "height": 512,
    "anchor": {
-    "x": 257,
-    "y": 440
+    "x": 249,
+    "y": 395
    },
    "mirrored": false,
    "facing": "se",
@@ -448,30 +448,14 @@
     "Models/typhoonShelter/ts_fishingBoat3_a__litb.png"
    ]
   },
-  "ts_fishingBoat3_a_m": {
-   "file": "Models/typhoonShelter/ts_fishingBoat3_a_m.png",
-   "part": "fishingBoat3_a",
-   "width": 512,
-   "height": 512,
-   "anchor": {
-    "x": 255,
-    "y": 440
-   },
-   "mirrored": true,
-   "facing": "sw",
-   "night": [
-    "Models/typhoonShelter/ts_fishingBoat3_a_m__lit.png",
-    "Models/typhoonShelter/ts_fishingBoat3_a_m__litb.png"
-   ]
-  },
   "ts_fishingBoat3_b": {
    "file": "Models/typhoonShelter/ts_fishingBoat3_b.png",
    "part": "fishingBoat3_b",
    "width": 512,
    "height": 512,
    "anchor": {
-    "x": 257,
-    "y": 428
+    "x": 264,
+    "y": 411
    },
    "mirrored": false,
    "facing": "nw",
@@ -480,20 +464,36 @@
     "Models/typhoonShelter/ts_fishingBoat3_b__litb.png"
    ]
   },
-  "ts_fishingBoat3_b_m": {
-   "file": "Models/typhoonShelter/ts_fishingBoat3_b_m.png",
-   "part": "fishingBoat3_b",
+  "ts_fishingBoat3_c": {
+   "file": "Models/typhoonShelter/ts_fishingBoat3_c.png",
+   "part": "fishingBoat3_c",
    "width": 512,
    "height": 512,
    "anchor": {
-    "x": 255,
-    "y": 428
+    "x": 268,
+    "y": 396
    },
-   "mirrored": true,
+   "mirrored": false,
+   "facing": "sw",
+   "night": [
+    "Models/typhoonShelter/ts_fishingBoat3_c__lit.png",
+    "Models/typhoonShelter/ts_fishingBoat3_c__litb.png"
+   ]
+  },
+  "ts_fishingBoat3_d": {
+   "file": "Models/typhoonShelter/ts_fishingBoat3_d.png",
+   "part": "fishingBoat3_d",
+   "width": 512,
+   "height": 512,
+   "anchor": {
+    "x": 244,
+    "y": 411
+   },
+   "mirrored": false,
    "facing": "ne",
    "night": [
-    "Models/typhoonShelter/ts_fishingBoat3_b_m__lit.png",
-    "Models/typhoonShelter/ts_fishingBoat3_b_m__litb.png"
+    "Models/typhoonShelter/ts_fishingBoat3_d__lit.png",
+    "Models/typhoonShelter/ts_fishingBoat3_d__litb.png"
    ]
   },
   "ts_fishingBoat4_a": {
@@ -502,8 +502,8 @@
    "width": 512,
    "height": 512,
    "anchor": {
-    "x": 256,
-    "y": 436
+    "x": 249,
+    "y": 374
    },
    "mirrored": false,
    "facing": "se",
@@ -512,30 +512,14 @@
     "Models/typhoonShelter/ts_fishingBoat4_a__litb.png"
    ]
   },
-  "ts_fishingBoat4_a_m": {
-   "file": "Models/typhoonShelter/ts_fishingBoat4_a_m.png",
-   "part": "fishingBoat4_a",
-   "width": 512,
-   "height": 512,
-   "anchor": {
-    "x": 256,
-    "y": 436
-   },
-   "mirrored": true,
-   "facing": "sw",
-   "night": [
-    "Models/typhoonShelter/ts_fishingBoat4_a_m__lit.png",
-    "Models/typhoonShelter/ts_fishingBoat4_a_m__litb.png"
-   ]
-  },
   "ts_fishingBoat4_b": {
    "file": "Models/typhoonShelter/ts_fishingBoat4_b.png",
    "part": "fishingBoat4_b",
    "width": 512,
    "height": 512,
    "anchor": {
-    "x": 257,
-    "y": 429
+    "x": 263,
+    "y": 398
    },
    "mirrored": false,
    "facing": "nw",
@@ -544,20 +528,36 @@
     "Models/typhoonShelter/ts_fishingBoat4_b__litb.png"
    ]
   },
-  "ts_fishingBoat4_b_m": {
-   "file": "Models/typhoonShelter/ts_fishingBoat4_b_m.png",
-   "part": "fishingBoat4_b",
+  "ts_fishingBoat4_c": {
+   "file": "Models/typhoonShelter/ts_fishingBoat4_c.png",
+   "part": "fishingBoat4_c",
    "width": 512,
    "height": 512,
    "anchor": {
-    "x": 255,
-    "y": 429
+    "x": 263,
+    "y": 374
    },
-   "mirrored": true,
+   "mirrored": false,
+   "facing": "sw",
+   "night": [
+    "Models/typhoonShelter/ts_fishingBoat4_c__lit.png",
+    "Models/typhoonShelter/ts_fishingBoat4_c__litb.png"
+   ]
+  },
+  "ts_fishingBoat4_d": {
+   "file": "Models/typhoonShelter/ts_fishingBoat4_d.png",
+   "part": "fishingBoat4_d",
+   "width": 512,
+   "height": 512,
+   "anchor": {
+    "x": 250,
+    "y": 398
+   },
+   "mirrored": false,
    "facing": "ne",
    "night": [
-    "Models/typhoonShelter/ts_fishingBoat4_b_m__lit.png",
-    "Models/typhoonShelter/ts_fishingBoat4_b_m__litb.png"
+    "Models/typhoonShelter/ts_fishingBoat4_d__lit.png",
+    "Models/typhoonShelter/ts_fishingBoat4_d__litb.png"
    ]
   },
   "ts_floatingChef_a": {

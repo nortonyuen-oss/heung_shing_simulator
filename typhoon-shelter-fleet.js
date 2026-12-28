@@ -15,11 +15,12 @@
 const TYPHOON_SHELTER_FLEET = Object.freeze({
   // the fleet's make-up; fishing boats go out, house boats and sampans stay at their berths
   models: Object.freeze([
-    // trip: how it fishes (TYPHOON_SHELTER_FLEET.trips) - read off the art: boat 1 hangs lamps
-    // (燈光漁船), boat 3 has a net winch (刺網), boat 4 a stern gantry and net drum (拖網)
+    // trip: how it fishes (TYPHOON_SHELTER_FLEET.trips): 圍網燈光船, 刺網漁船, 蝦拖 and 拖網漁船 - a
+    // shrimp trawler is a trawler too, 休漁期 and all
     Object.freeze({ objectId: 'fishingBoat1', weight: 20, fishing: true, size: 2, trip: 'light' }),
-    Object.freeze({ objectId: 'fishingBoat3', weight: 25, fishing: true, size: 2, trip: 'gillnet' }),
-    Object.freeze({ objectId: 'fishingBoat4', weight: 25, fishing: true, size: 2, trip: 'trawler' }),
+    Object.freeze({ objectId: 'fishingBoat2', weight: 25, fishing: true, size: 2, trip: 'gillnet' }),
+    Object.freeze({ objectId: 'fishingBoat3', weight: 12, fishing: true, size: 2, trip: 'trawler' }),
+    Object.freeze({ objectId: 'fishingBoat4', weight: 13, fishing: true, size: 2, trip: 'trawler' }),
     // 住家艇: the boat people's homes - a few families still live aboard (TYPHOON_SHELTER_RESIDENTS_PER_HOME,
     // counted in the city's population by simulation.js)
     Object.freeze({ objectId: 'homeBoat1', weight: 6, fishing: false, home: true, size: 2 }),
@@ -386,7 +387,7 @@ function isTyphoonShelterMoratoriumDay(day) {
 }
 
 // One boat's own times, for a boat outside a schedule: sky minutes from its trip day's midnight.
-function typhoonShelterBoatTimes(seed, boatId, day, objectId = 'fishingBoat3') {
+function typhoonShelterBoatTimes(seed, boatId, day, objectId = 'fishingBoat2') {
   const F = TYPHOON_SHELTER_FLEET;
   const t = F.trips[getTyphoonShelterBoatTrip(objectId)];
   return {

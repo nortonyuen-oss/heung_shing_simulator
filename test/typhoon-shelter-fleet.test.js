@@ -84,7 +84,7 @@ test('every berth has a way out through an entrance to the open sea', () => {
 });
 
 test('a boat goes out in the evening, fishes the night and is alongside before dawn', () => {
-  const boat = { id: 3, model: 'fishingBoat3', slot: 'x' };
+  const boat = { id: 3, model: 'fishingBoat2', slot: 'x' };
   const day = 5;
   const t0 = day * 1440;
   const { depart, arrive } = typhoonShelterBoatTimes(7, boat.id, day, boat.model);
@@ -110,7 +110,8 @@ test('a boat goes out in the evening, fishes the night and is alongside before d
 
 test('trip types: lamp boats and gill-netters leave at dusk, trawlers earlier and not in the 休漁期', () => {
   assert.equal(fleet.getTyphoonShelterBoatTrip('fishingBoat1'), 'light');
-  assert.equal(fleet.getTyphoonShelterBoatTrip('fishingBoat3'), 'gillnet');
+  assert.equal(fleet.getTyphoonShelterBoatTrip('fishingBoat2'), 'gillnet');
+  assert.equal(fleet.getTyphoonShelterBoatTrip('fishingBoat3'), 'trawler', 'a shrimp trawler');
   assert.equal(fleet.getTyphoonShelterBoatTrip('fishingBoat4'), 'trawler');
   const boats = [1, 2, 3, 4, 5, 6].map((id) => ({ id, model: id % 2 ? 'fishingBoat4' : 'fishingBoat1', slot: `s${id}` }));
   const plan = { seed: 7, fleet: { boats } };
@@ -134,7 +135,7 @@ test('trip types: lamp boats and gill-netters leave at dusk, trawlers earlier an
 });
 
 test('bad weather keeps boats in and turns those out for home', () => {
-  const boat = { id: 3, model: 'fishingBoat3', slot: 'x' };
+  const boat = { id: 3, model: 'fishingBoat2', slot: 'x' };
   const day = 5;
   const { depart } = typhoonShelterBoatTimes(7, boat.id, day);
   const L = 20;
@@ -276,7 +277,7 @@ test('a boat goes out along the lanes: never over another berth, a buoy or a wal
 });
 
 test('the fleet sails in order: nearest the entrance out first, furthest in home first, evenly spaced', () => {
-  const plan = { seed: 7, fleet: { boats: [1, 2, 3, 4, 5, 6].map((id) => ({ id, model: 'fishingBoat3', slot: `s${id}` })) } };
+  const plan = { seed: 7, fleet: { boats: [1, 2, 3, 4, 5, 6].map((id) => ({ id, model: 'fishingBoat2', slot: `s${id}` })) } };
   const len = { s1: 30, s2: 10, s3: 50, s4: 20, s5: 40, s6: 60 };
   const times = fleet.typhoonShelterFleetSchedule(plan, (b) => len[b.slot], 3);
   const byLength = plan.fleet.boats.slice().sort((x, y) => len[x.slot] - len[y.slot]);

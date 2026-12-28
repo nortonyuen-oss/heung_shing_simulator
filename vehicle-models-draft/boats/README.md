@@ -9,7 +9,14 @@ True to scale, metres; X from the stern (0) to the bow, Z above the water. Built
 | `shrimp.py` | 蝦拖 shrimp trawler | 28 m | 17.6 m | a photograph square to her side, scaled by the men on deck |
 | `trawler.py` | 拖網漁船（單拖／雙拖） stern and pair trawler | 32 m | 14.6 m | three-quarter photographs of steel boats and two from astern; the length is an estimate |
 
-`python shrimp.py --look grey|day --pose port|work --out DIR --save` (port: arms hoisted, as she lies in the shelter; work: arms and nets down). The others take the same switches.
-`boat_kit.py`: the hull (lofted from tables), rails, houses, windows, spars, rigging, nets, lamps. `sheet.py`: all the views on one page.
+`python shrimp.py --look grey|day|night --pose port|work --out DIR --save` (port: arms hoisted, as she lies in the shelter; work: arms and nets down). The others take the same switches.
+
+- `boat_kit.py`: the hull (lofted from tables), rails, houses, windows, spars, rigging, nets, lamps.
+- `boat_look.py`: colour. Rust, weed at the waterline and salt (on `../jumbo/ship_age.py`), her names, lit windows, lamps and the green water under them.
+- `game.py BOAT OUT`: the game's pictures, `Models/typhoonShelter/ts_fishingBoat<n>_<a|b|c|d>[__lit|__litb].png`: four true sides, cut at the waterline, and two night
+  frames of each between which the lamps twinkle. `fishingBoat<n>.json` beside them gives the ground corners for `data/typhoon-shelter-placement.json`; then
+  `node scripts/bake-typhoon-shelter-textures.js --only <parts>` records them.
+- `sheet.py`: all the views on one page.
+- `out/`: the finished models, true to scale (`.blend`, `.glb`; the names on the hulls are 永順發, 海利, 好順利 and 香城漁 32).
 
 The reference photographs are other people's work and are not kept here.

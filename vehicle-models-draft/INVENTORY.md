@@ -12,6 +12,8 @@
 | 6 | 輕鐵 | 8 | 一個車身、六款車頭（`lightrail/`），左門右門各一；第五期 2020 係新加嘅款 | 塗裝已入遊戲（`Models/lightRail/`、`light-rail-art.js`） |
 | 7 | 地鐵 | 12 | 每款車頭同中間卡 | 白頭 M-Train 同黃頭（東鐵綫）已入遊戲，用 Norton 自己整嘅模型（`metro/`）；新版 M-Train 已照真車相重做，已入遊戲（`metro/mtr-m-refurb/`）；C-Train、R-Train 照真車相重做，已入遊戲（`metro/mtr-c-train/`、`metro/mtr-r-train/`，車身側面已照新相改正）；Q-Train、S-Train、K-Train、東涌綫、機場快綫、SP1900、迪士尼綫照真車相重做，已確認，已入遊戲（`metro/mtr-*/`）。12 款全部係 3D 模型 |
 | 8 | 飛機、天星小輪、貨櫃船、郵輪 | 2 + 1 + 1 + 1 | 每款一個 | 未做 |
+| 9 | 避風塘嘅船（`Models/typhoonShelter/`）：漁船 4、住家艇 3、舢舨 5、街渡 1、遊艇同快艇 5、帆船 1 | 19 | 每款一個 | 未做 |
+| 9 | 珍寶海鮮舫 | 1 | 一個 | 未做 |
 
 ## 地鐵（`metro/`）
 

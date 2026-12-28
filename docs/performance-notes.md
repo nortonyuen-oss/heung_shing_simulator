@@ -131,3 +131,7 @@ Norton：「今日iPad玩好卡」。量度：headless Chrome（`channel: chrome
 - `scripts/drive-electron.js`：`DRIVE_USER_DATA` 獨立 profile、`bringToFront()`（被遮住時 Phaser 暫停 loop）、`snapshot()`（分段傳，DevTools 回覆 >4 MB 會斷線）、`cdp()`。Driver 會設 `ELECTRON_NO_BACKGROUND_THROTTLING=1`。
 - 長時間 await 嘅 promise 會被 DevTools 回收（"Promise was collected"）：結果放喺 `window` 再 poll。
 - 隔離 GPU 成本：逐類 sprite `setVisible(false)`（camera 唔郁 culling 唔會還原）、包住 `gl.drawArrays`／`bufferSubData` 數次數。
+
+## The sea (sea-water.js)
+
+檢視 › 海面 has three levels. **Full** (computers' default) is worked out in the sprite pipeline's own fragment shader: water tiles carry `tintFill` 3 or 4 where Phaser knows 0-2, so they stay in the terrain's batches (no extra draw calls, no textures, no work per tile; two uniforms a camera a frame). Its cost is the GPU's, by the water pixels on screen. **Simple** (phones' default) is the eight baked pictures, about 3 MB, only the current sea state's kept. **Still** is neither. A computer that was given full and stays under 24 fps for ten seconds with the sea over a third of its view is moved to simple, once, and told so. Boats bob by `getTyphoonShelterBob` in full and simple alike.

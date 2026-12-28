@@ -12,6 +12,8 @@
 const SEA_WATER_TINT = 3; // water beside land: only what is blue-green
 const SEA_WATER_OPEN_TINT = 4; // open sea: all of it (no line of the tile's earth side between tiles)
 const SEA_WATER_LEVELS = Object.freeze(['full', 'simple', 'off']);
+// what share of the rings' places the rain is falling on (getRainEffectTier)
+const SEA_WATER_RAIN = Object.freeze({ none: 0, light: 0.18, moderate: 0.38, heavy: 0.7, extreme: 1 });
 // how rough (0 calm .. 1 typhoon) for each sea state (getSeaStateTier, sim-weather.js)
 const SEA_WATER_ROUGHNESS = Object.freeze({ minimal: 0.12, light: 0.24, moderate: 0.42, heavy: 0.7, extreme: 1 });
 
@@ -25,12 +27,27 @@ const SEA_WATER_FRAGMENT = Object.freeze({
   declare: `
 varying vec2 outSeaScreen;
 uniform vec4 uSea;       // the map point at the screen's corner (x, y), map px a screen px, seconds
-uniform vec4 uSeaState;  // roughness, night, sunset, 0
+uniform vec4 uSeaState;  // roughness, night, sunset, rain
 float seaHash (vec2 p) { p = fract(p * vec2(0.1031, 0.1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float seaNoise (vec2 p)
 {
     vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
     return mix(mix(seaHash(i), seaHash(i + vec2(1.0, 0.0)), f.x), mix(seaHash(i + vec2(0.0, 1.0)), seaHash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+// rings where the rain falls: one drop at a time in each patch of water, each time somewhere else in it
+float seaRain (vec2 p, float t, float rain)
+{
+    float rings = 0.0;
+    for (int i = 0; i < 2; i++)
+    {
+        float k = float(i); vec2 g = p * (0.024 + 0.007 * k) + k * 0.37; vec2 cell = floor(g);
+        float beat = t * (1.1 + 0.2 * k) + 7.0 * seaHash(cell + 17.0 * k); float n = floor(beat); float age = fract(beat);
+        vec2 at = 0.28 + 0.44 * vec2(seaHash(cell + n * 1.7 + 3.1), seaHash(cell + n * 2.3 + 7.7));
+        float away = length(fract(g) - at);
+        float ring = smoothstep(0.050, 0.0, abs(away - 0.03 - age * 0.23)) * (1.0 - age) + smoothstep(0.075, 0.0, away) * smoothstep(0.16, 0.0, age);
+        rings += ring * step(seaHash(cell + n * 0.7 + 11.0), rain);
+    }
+    return min(rings, 1.0);
 }
 vec4 seaWater (vec4 color, float open)
 {
@@ -55,6 +72,11 @@ vec4 seaWater (vec4 color, float open)
         freq *= 1.46; weight *= 0.83; speed *= 1.21;
     }
     height /= total; slope /= total;
+    // a storm's swell: long rollers, one behind another, steep in front
+    float storm = rough * rough;
+    float roll = dot(p, vec2(0.010, 0.031)) - t * 1.05 + 3.2 * patchy + 0.9 * sin(p.x * 0.0085 + t * 0.1);
+    float roller = exp(1.6 * (sin(roll) - 1.0));
+    height += storm * 0.42 * (roller - 0.35); slope += storm * 0.16 * roller * cos(roll);
     float swing = (0.55 + 0.75 * patchy) * (0.75 + 0.6 * rough);
     // the picture's own colour, its painted ripples smoothed away
     vec3 base = mix(vec3(0.268, 0.452, 0.437), color.rgb / max(color.a, 0.01), 0.22);
@@ -72,6 +94,8 @@ vec4 seaWater (vec4 color, float open)
     float where = seaNoise(p * vec2(0.010, 0.016) + vec2(-t * 0.03, -t * 0.10));
     float crest = smoothstep(0.90 - 0.10 * rough, 1.0, line) * smoothstep(0.62 - 0.42 * rough, 0.95 - 0.25 * rough, where);
     crest *= 0.25 + 0.75 * smoothstep(0.25, 0.75, seaNoise(p * vec2(0.13, 0.30) + vec2(t * 0.4, -t * 1.2)));
+    crest += storm * smoothstep(0.80, 0.98, roller) * smoothstep(0.42, 0.75, seaNoise(p * vec2(0.022, 0.05) + vec2(0.0, -t * 0.5))) * smoothstep(0.2, 0.6, seaNoise(p * vec2(0.11, 0.25) - t * 0.6));
+    if (uSeaState.w > 0.0) { crest = max(crest, 0.62 * clamp(2.2 - uSea.z, 0.0, 1.0) * seaRain(p, t, uSeaState.w)); }
     sea = mix(sea, vec3(0.86, 0.93, 0.93), clamp(crest * (0.65 + 0.35 * rough), 0.0, 0.9));
     return mix(dry, vec4(sea * outTint.bgr * color.a, color.a), water);
 }
@@ -177,9 +201,11 @@ function aimSeaWater(renderer, scene, camera) {
   scene.seaWaterRoughness = scene.seaWaterRoughness === undefined ? rough : scene.seaWaterRoughness + (rough - scene.seaWaterRoughness) * 0.01;
   const night = Math.min(1, (scene.groundNightOverlay?.alpha || 0) / 0.6);
   const sunset = typeof getSeaFlowSunsetBucket === 'function' ? getSeaFlowSunsetBucket(scene) / SEA_FLOW_SUNSET_BUCKET_MAX : 0;
+  const raining = typeof isWeatherEffectsEnabled === 'function' && isWeatherEffectsEnabled() && typeof getRainEffectTier === 'function';
+  const rain = raining ? SEA_WATER_RAIN[getRainEffectTier()] || 0 : 0;
   for (const { shader } of seaWaterShaders) {
     shader.set4f('uSea', x, y, px, seconds);
-    shader.set4f('uSeaState', scene.seaWaterRoughness, night, sunset, 0);
+    shader.set4f('uSeaState', scene.seaWaterRoughness, night, sunset, rain);
   }
 }
 

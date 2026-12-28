@@ -519,6 +519,7 @@ function spawnRainRipple(scene) {
 // a second switch for the same storm.
 function updateRainRipples(scene, time) {
   if (!scene || !isWeatherEffectsEnabled()) return;
+  if (typeof isSeaWaterDrawn === 'function' && isSeaWaterDrawn()) return; // (the full sea draws its own rings)
   const tier = typeof getRainEffectTier === 'function' ? getRainEffectTier() : 'none';
   const config = RAIN_RIPPLE_CONFIG[tier];
   if (!config) return;

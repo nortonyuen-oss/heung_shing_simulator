@@ -2751,46 +2751,30 @@
    "height": 512,
    "anchor": {
     "x": 256,
-    "y": 435
+    "y": 373
    },
    "mirrored": false,
-   "facing": "ne"
+   "facing": "se",
+   "night": [
+    "Models/typhoonShelter/ts_starFerry_a__lit.png",
+    "Models/typhoonShelter/ts_starFerry_a__litb.png"
+   ]
   },
-  "ts_starFerry_a_m": {
-   "file": "Models/typhoonShelter/ts_starFerry_a_m.png",
-   "part": "starFerry_a",
+  "ts_starFerry_c": {
+   "file": "Models/typhoonShelter/ts_starFerry_c.png",
+   "part": "starFerry_c",
    "width": 512,
    "height": 512,
    "anchor": {
     "x": 256,
-    "y": 435
-   },
-   "mirrored": true,
-   "facing": "nw"
-  },
-  "ts_starFerry_b": {
-   "file": "Models/typhoonShelter/ts_starFerry_b.png",
-   "part": "starFerry_b",
-   "width": 512,
-   "height": 512,
-   "anchor": {
-    "x": 256,
-    "y": 441
+    "y": 373
    },
    "mirrored": false,
-   "facing": "nw"
-  },
-  "ts_starFerry_b_m": {
-   "file": "Models/typhoonShelter/ts_starFerry_b_m.png",
-   "part": "starFerry_b",
-   "width": 512,
-   "height": 512,
-   "anchor": {
-    "x": 256,
-    "y": 441
-   },
-   "mirrored": true,
-   "facing": "ne"
+   "facing": "sw",
+   "night": [
+    "Models/typhoonShelter/ts_starFerry_c__lit.png",
+    "Models/typhoonShelter/ts_starFerry_c__litb.png"
+   ]
   }
  },
  "formatVersion": 1,

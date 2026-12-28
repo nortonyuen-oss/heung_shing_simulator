@@ -37,9 +37,9 @@ test('every part has a unique id and a crop inside its source sheet', () => {
   }
 });
 
-test('lettered art (the restaurants, the ferry pier, the named fishing boats) is never mirrored; everything else is', () => {
+test('lettered art (the restaurants, the ferry and its pier, the named fishing boats) is never mirrored; everything else is', () => {
   for (const p of TYPHOON_SHELTER_PARTS) {
-    assert.equal(p.mirror, !/^(floatingRestaurant|ferryPier|fishingBoat)/.test(p.id), p.id);
+    assert.equal(p.mirror, !/^(floatingRestaurant|ferryPier|starFerry|fishingBoat)/.test(p.id), p.id);
   }
 });
 
@@ -387,4 +387,13 @@ test('calibration keeps the facings judged by eye (verified objects) as the tabl
       if (facing && calibrated) assert.equal(calibrated, facing, `${partId}: calibrated ${calibrated}, judged ${facing}`);
     });
   });
+});
+
+test('the Star Ferry, the same from either end, has a true picture for both diagonals, by day and with her lights', () => {
+  const headings = getTyphoonShelterBoatHeadings('starFerry');
+  assert.deepEqual(headings.se, [{ id: 'starFerry_a', mirrored: false }]);
+  assert.deepEqual(headings.sw, [{ id: 'starFerry_c', mirrored: false }]);
+  for (const id of ['a', 'c']) for (const lit of ['', '__lit', '__litb']) {
+    assert.ok(require('node:fs').existsSync(require('node:path').join(__dirname, '..', 'Models/typhoonShelter', `ts_starFerry_${id}${lit}.png`)), id + lit);
+  }
 });

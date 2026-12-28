@@ -180,7 +180,8 @@ test('berthings: each ferry at A at the start of its round trip, at B as the out
   // the berthings agree with where the timetable puts the ferry
   assert.equal(ferryVesselPoint(legs, one[1].t + 0.01).pier, 1);
   // two ferries: twice the berthings, half a round trip apart
-  assert.equal(ferry.ferryArrivals(legs, 0, cycle * 3, 2).length, 12);
+  // (over three round trips, not cut at the very moment one of them berths)
+  assert.equal(ferry.ferryArrivals(legs, -0.5, cycle * 3 - 0.5, 2).length, 12);
   // landing: everyone aboard pays, the queue boards up to the capacity
   assert.deepEqual(ferry.ferryBerthing(120, 50), { alighting: 120, boarding: 50, revenue: 120 * FERRY.fare });
   assert.equal(ferry.ferryBerthing(0, 9999).boarding, FERRY.capacity);

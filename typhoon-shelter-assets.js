@@ -61,8 +61,9 @@ const TYPHOON_SHELTER_PARTS = Object.freeze([
   ...typhoonShelterPart('speedboat3', 'boat', '遊艇 3 (飛橋)', [['a', [331, 6, 673, 502], { facing: 'nw' }], ['b', [1028, 38, 689, 470], { facing: 'ne' }]]),
   ...typhoonShelterPart('speedboat4', 'boat', '遊艇 4 (快艇)', [['a', [294, 86, 710, 422], { facing: 'nw' }], ['b', [1028, 70, 726, 438], { facing: 'ne' }]]),
   ...typhoonShelterPart('speedboat5', 'boat', '遊艇 5', [['a', [286, 45, 719, 463], { facing: 'nw' }], ['b', [1029, 45, 733, 463], { facing: 'ne' }]]),
-  // 渡海小輪 (ferry.js): double-ended, so one view per diagonal serves both headings on it
-  ...typhoonShelterPart('starFerry', 'boat', '天星小輪', [['a', [326, 386, 704, 634], { facing: 'ne' }], ['b', [1054, 430, 667, 590], { facing: 'nw' }]]),
+  // 渡海小輪 (ferry.js), rendered from vehicle-models-draft/boats/starferry.py: she is the same seen from either end, so
+  // one view per diagonal serves both headings on it
+  ...typhoonShelterPart('starFerry', 'boat', '天星小輪', [['a', null, { facing: 'se' }], ['c', null, { facing: 'sw' }]], { mirror: false, rendered: true }),
   ...typhoonShelterPart('sailboat1', 'boat', '帆船 1', [['a', [4, 421, 479, 599], { facing: 'nw' }], ['b', [507, 473, 513, 547], { facing: 'ne' }]]),
   // 舢舨: both renders are bow-on (b is the longer, more side-on one).
   ...typhoonShelterPart('sanpan1', 'boat', '舢舨 1', [['a', [10, 100, 383, 401], { facing: 'se' }], ['b', [425, 36, 589, 466], { facing: 'se' }]]),
@@ -473,7 +474,7 @@ const TYPHOON_SHELTER_REAL_SIZES = Object.freeze({
   homeBoat1: { lengthM: 15 }, homeBoat2: { lengthM: 15 }, homeBoat3: { lengthM: 14 },
   kaido1: { lengthM: 22 },                                   // 街渡
   speedboat1: { lengthM: 13 }, speedboat2: { lengthM: 18 },  // 遊艇
-  starFerry: { lengthM: 30 }, ferryPier: { lengthM: 28 },  // 渡海小輪 (the pier straddles its 2 x 2 lot's shoreline)
+  starFerry: { lengthM: 36.8 }, ferryPier: { lengthM: 28 },  // 渡海小輪 (the pier straddles its 2 x 2 lot's shoreline)
   speedboat3: { lengthM: 15 }, speedboat4: { lengthM: 7 }, speedboat5: { lengthM: 12 }, sailboat1: { lengthM: 12 },
   sanpan1: { lengthM: 8 }, sanpan2: { lengthM: 8 }, sanpan3: { lengthM: 8 }, sanpan4: { lengthM: 9 }, sanpan5: { lengthM: 7 },
   floatingHome: { lengthM: 10 }, floatingChef: { lengthM: 14 }, floatingGasStation: { lengthM: 12 }, floatingWorkshop: { lengthM: 11 },

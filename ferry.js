@@ -17,8 +17,8 @@ const FERRY = Object.freeze({
   speedTilesPerMinute: 1,     // sky minutes (getTyphoonShelterFleetClock)
   dwellMinutes: 5,            // alongside each pier
   turnCost: 4,                // tiles: the water path keeps to long straight runs
-  lengthTiles: 1.5,           // 30 m (Norton, 2026-10-09: drawn a little under the real 40 m, to sit with the city)
-  beamTiles: 0.34,            // its beam, at the same scale
+  lengthTiles: 1.84,          // 36.8 m, true to scale as the fishing boats are (Norton, 2026-12-28; 30 m until then)
+  beamTiles: 0.46,            // 9.2 m over her belting
   berthGapTiles: 0.25,        // ~5 m off the pier's 28 m face: its tyre fenders stand out past it
   outTiles: 1,                // beyond its outer end it turns onto the route
   maxRoutes: 24,

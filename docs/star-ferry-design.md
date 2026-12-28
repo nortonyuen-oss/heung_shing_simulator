@@ -43,7 +43,7 @@ All three need the yacht-club squaring (cut, vertical skew, x:y scale to 2:1) be
 | Speed | 0.6 tiles per display minute (a bus does 1.33 on road; ferries are slow but go straight across) |
 | Upkeep | $30 a month + a running cost per water tile |
 | Service | every 4 sky-days, 3 hours at a pier (same rule as buses) |
-| Length | 30 m (1.5 tiles) - a little under the real ~40 m so it sits with the city's buildings (Norton, 2026-10-09); bobbing with the swell like the shelter boats |
+| Length | 36.8 m (1.84 tiles), true to scale, from the 3D model (vehicle-models-draft/boats/starferry.py; 30 m until 2026-12-28); bobbing with the swell like the shelter boats |
 
 ## 4. Routes
 

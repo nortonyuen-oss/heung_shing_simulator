@@ -661,12 +661,21 @@ function normalizeTyphoonShelterPlan(raw) {
   };
 }
 
+// The 海鮮舫 moored out at sea, in no shelter: [{ row, col, cols, rows }].
+function normalizeTyphoonShelterMoorings(raw) {
+  const whole = (v) => Number.isInteger(v) && v >= 0;
+  return (Array.isArray(raw) ? raw : [])
+    .filter((m) => m && whole(m.row) && whole(m.col) && m.cols > 0 && m.rows > 0 && whole(m.cols) && whole(m.rows))
+    .map(({ row, col, cols, rows }) => ({ row, col, cols, rows }));
+}
+
 function normalizeTyphoonShelterState(raw) {
   const shelters = (Array.isArray(raw?.shelters) ? raw.shelters : []).map(normalizeTyphoonShelterPlan).filter(Boolean);
   const maxId = shelters.reduce((m, s) => Math.max(m, Number(String(s.id).replace(/\D/g, '')) || 0), 0);
   // Phase 4: the city's storm (typhoon-shelter-storm.js)
   const storm = raw?.storm && typeof normalizeTyphoonShelterStorm === 'function' ? normalizeTyphoonShelterStorm(raw.storm) : null;
-  return { version: 1, nextId: Math.max(Number(raw?.nextId) || 1, maxId + 1), shelters, ...(storm ? { storm } : {}) };
+  const moorings = normalizeTyphoonShelterMoorings(raw?.moorings);
+  return { version: 1, nextId: Math.max(Number(raw?.nextId) || 1, maxId + 1), shelters, ...(storm ? { storm } : {}), ...(moorings.length ? { moorings } : {}) };
 }
 
 const typhoonShelterApi = {
@@ -684,6 +693,7 @@ const typhoonShelterApi = {
   toggleTyphoonShelterEntrance,
   createTyphoonShelterPlan,
   normalizeTyphoonShelterPlan,
+  normalizeTyphoonShelterMoorings,
   normalizeTyphoonShelterState,
   typhoonShelterRectTiles,
 };

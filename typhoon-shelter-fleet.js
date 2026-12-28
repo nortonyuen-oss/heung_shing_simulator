@@ -498,7 +498,8 @@ const typhoonShelterFleetCache = new Map(); // shelter id -> { key, slots, route
 function getTyphoonShelterFleetGeometry(plan, analysis) {
   const items = plan.works?.items || [];
   // logical tiles only: rotation does not move berths or routes
-  const key = `${plan.basin}|${JSON.stringify(plan.entrances)}|${items.length}`;
+  const moorings = typeof city !== 'undefined' && city.typhoonShelters?.moorings;
+  const key = `${plan.basin}|${JSON.stringify(plan.entrances)}|${items.length}${moorings ? `|${JSON.stringify(moorings)}` : ''}`;
   const cached = typhoonShelterFleetCache.get(plan.id);
   if (cached && cached.key === key) return cached;
   const mooring = planTyphoonShelterMooring(analysis, items);
@@ -509,7 +510,8 @@ function getTyphoonShelterFleetGeometry(plan, analysis) {
   }
   analysis.entrances.forEach((e) => e.tiles.forEach((k) => taken.delete(k)));
   const isSea = (r, c) => isInsideMap(r, c) && mapData[r][c] === WATER
-    && !(typeof isBridgeTile === 'function' && isBridgeTile(r, c)) && !taken.has(`${r}:${c}`);
+    && !(typeof isBridgeTile === 'function' && isBridgeTile(r, c)) && !taken.has(`${r}:${c}`)
+    && !(moorings && isSeaMooringTile(r, c));
   const routes = planTyphoonShelterRoutes(analysis, items, isSea, { width: MAP_WIDTH, height: MAP_HEIGHT, lanes: mooring.lanes });
   const routeBySlot = new Map(slots.map((s) => {
     const route = typhoonShelterRouteFor(routes, s);

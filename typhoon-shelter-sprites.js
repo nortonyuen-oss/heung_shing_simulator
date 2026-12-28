@@ -72,7 +72,7 @@ function isTyphoonShelterSeaLit(scene) {
 const typhoonShelterNightRequested = new Set();
 function getTyphoonShelterLitChoice(scene, choice, seed = 0) {
   if (!scene.typhoonShelterSeaLit) return choice;
-  const frame = Math.floor(((scene.time?.now || 0) + seed * 1000) / 650) % 2;
+  const frame = Math.floor(((scene.time?.now || 0) + seed * 1300) / 650) % 2;
   const path = getTyphoonShelterNightTexture(choice, frame);
   if (!path) return choice;
   if (!scene.textures.exists(getTyphoonShelterTextureKey(path))) {
@@ -599,7 +599,11 @@ function getTyphoonShelterBob(time, row, col, seed = 0, lengthM = TYPHOON_SHELTE
 function getTyphoonShelterRecordSeed(id) {
   let h = 0;
   for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return (h & 0xffff) / 0xffff;
+  // stirred: ids one digit apart (ts1|7, ts1|8) would lie a hair apart, and every boat's lamps and
+  // swell would go in step
+  h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return ((h ^ (h >>> 16)) & 0xffff) / 0xffff;
 }
 
 // Where a floating thing lies, [row, col] - fractional for the sections slid along a tile.
@@ -627,7 +631,7 @@ function updateTyphoonShelterBobbing(scene, time) {
     if (record.bobSeed === undefined) record.bobSeed = getTyphoonShelterRecordSeed(record.id);
     // 漁火: the night frame follows the lights and the twinkle; redrawn when it changes
     const frame = lit && getTyphoonShelterNightTexture(record.choice, 0)
-      ? Math.floor(((scene.time?.now || 0) + record.bobSeed * 1000) / 650) % 2 : null;
+      ? Math.floor(((scene.time?.now || 0) + record.bobSeed * 1300) / 650) % 2 : null;
     if (frame !== (record.nightFrame ?? null) || (frame != null && record.nightKeyMissing)) {
       record.nightFrame = frame;
       positionTyphoonShelterObject(scene, record);

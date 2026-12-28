@@ -235,3 +235,11 @@ test('the swell grows with the wind, several times over in a typhoon; walkways h
     ['SEA_FLOW_FRAME_COUNT', 'city'].forEach((k) => delete globalThis[k]);
   }
 });
+
+test("the boats' lamps twinkle out of step: berth-mates one id apart are not in the same half of the beat", () => {
+  const { getTyphoonShelterRecordSeed } = require('../typhoon-shelter-sprites.js');
+  const seeds = Array.from({ length: 40 }, (_, i) => getTyphoonShelterRecordSeed(`ts1|${i + 1}`));
+  seeds.forEach((s) => assert.ok(s >= 0 && s <= 1));
+  const first = seeds.filter((s) => Math.floor((s * 1300) / 650) % 2 === 0).length;
+  assert.ok(first >= 10 && first <= 30, `${first} of 40 on the first frame`);
+});

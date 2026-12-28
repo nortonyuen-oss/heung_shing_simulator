@@ -199,7 +199,8 @@ function highBridgeMapEnv(scene) {
         || (typeof hasDistrictSignAt === 'function' && hasDistrictSignAt(r, c)));
     },
     rail: highBridgeRailAt,
-    shelter: (r, c) => typeof findTyphoonShelterAt === 'function' && Boolean(findTyphoonShelterAt(r, c)),
+    shelter: (r, c) => typeof findTyphoonShelterAt === 'function' && Boolean(findTyphoonShelterAt(r, c))
+      || (typeof isSeaMooringTile === 'function' && isSeaMooringTile(r, c)),
     nearPier: (r, c) => typeof isNearFerryPier === 'function' && isNearFerryPier(r, c),
   };
 }

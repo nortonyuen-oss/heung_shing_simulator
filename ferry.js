@@ -515,13 +515,17 @@ function getFerryPierAt(row, col) {
   return getFerryState().piers.find((p) => row >= p.row && row < p.row + FERRY.pierRows && col >= p.col && col < p.col + FERRY.pierCols) || null;
 }
 
-// Tiles no pier may take and no ferry may cross: typhoon shelter water and its breakwaters.
+// Tiles no pier may take and no ferry may cross: typhoon shelter water and its breakwaters, and a
+// 海鮮舫 out at sea.
 function getFerryShelterTiles() {
   const out = new Set();
   if (typeof getTyphoonShelterAnalyses !== 'function') return out;
   getTyphoonShelterAnalyses().forEach((a) => {
     a?.basin?.forEach((k) => out.add(k));
     a?.ring?.forEach((k) => out.add(k));
+  });
+  (typeof city !== 'undefined' && city.typhoonShelters?.moorings || []).forEach((m) => {
+    for (let r = m.row; r < m.row + m.rows; r++) for (let c = m.col; c < m.col + m.cols; c++) out.add(`${r}:${c}`);
   });
   return out;
 }
@@ -654,6 +658,7 @@ function handleFerryRouteClick(scene, row, col) {
 
 // A route's two legs, worked out once per network change (ferryNetworkRevision).
 let ferryNetworkRevision = 0;
+function markFerryNetworkChanged() { ferryNetworkRevision += 1; }
 const ferryLegCache = new Map();
 
 function getFerryRouteLegs(route) {

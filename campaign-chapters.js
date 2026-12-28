@@ -695,7 +695,7 @@
       {
         title: T('珍寶歸航', 'The Jumbo Comes Home', 'ジャンボ、帰港'),
         objectives: Object.freeze([
-          { id: 'jumbo', label: T('避風塘有海鮮舫', 'A floating restaurant in the shelter', '避難港に水上レストラン'),
+          { id: 'jumbo', label: T('有海鮮舫', 'A floating restaurant', '水上レストラン'),
             check: (s) => built(s, 'floating_restaurant'), progress: (s) => tick(built(s, 'floating_restaurant')) },
           { id: 'penguins', label: T('通過《北極企鵝保育區條例》', 'The Arctic Penguin Conservation Zone passed', '北極ペンギン保護区条例を可決'),
             check: (s) => policy(s, 'arcticPenguinReserve'), progress: (s) => tick(policy(s, 'arcticPenguinReserve')) },
@@ -730,7 +730,7 @@
           { speaker: 'foodie', text: T('我第一個訂枱！龍蝦、蟶子、避風塘炒蟹——媽媽咪呀，好好味～', 'I am booking the first table! Lobster, razor clams, typhoon-shelter crab - mamma mia, so good~', '一番に予約！ロブスター、マテ貝、避風塘の蟹炒め――マンマミーア、おいしい～') },
           { speaker: 'treasurer', text: T('懷舊定宴會都好，海鮮舫要維修、要船費。', 'Nostalgic or banquet, a floating restaurant needs upkeep and boat fares.', '懐古でも宴会でも、水上レストランには維持費と船代がかかる。') },
           { card: T('珍寶海鮮舫復活', 'The Jumbo Returns', 'ジャンボ海鮮舫、復活'),
-            hint: T('喺避風塘起返一艘海鮮舫，做返南區嘅海上地標。', 'Build a floating restaurant in the shelter - the South\'s landmark on the water again.', '避難港に水上レストランを建て、南区の海上ランドマークを取り戻そう。') },
+            hint: T('喺海面起返一艘海鮮舫，做返南區嘅海上地標。', 'Build a floating restaurant on the water - the South\'s landmark on the water again.', '海に水上レストランを建て、南区の海上ランドマークを取り戻そう。') },
         ]),
         forum: {
           headline: T('冇地鐵嘅時候，政府就話南區好浪漫。', 'Before the metro, the government called the South romantic.', '地下鉄がなかった頃、政府は南区をロマンチックだと言っていた。'),

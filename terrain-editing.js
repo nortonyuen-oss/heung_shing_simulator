@@ -33,7 +33,7 @@ function getTerrainEditBlockersForTiles(scene, tiles) {
     }
 
     const id = getTileId(row, col);
-    if (scene.buildingSprites.has(id) || !!buildingData[id] || (typeof hasDistrictSignAt === 'function' && hasDistrictSignAt(row, col))) {
+    if (scene.buildingSprites.has(id) || !!buildingData[id] || (typeof isSeaMooringTile === 'function' && isSeaMooringTile(row, col)) || (typeof hasDistrictSignAt === 'function' && hasDistrictSignAt(row, col))) {
       blockers.push({ row, col, reason: 'building' });
     }
   });

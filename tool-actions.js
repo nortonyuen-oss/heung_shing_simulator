@@ -105,7 +105,7 @@ function getTouchDemolitionPlan(scene, tiles, options = {}) {
       affected.push([kind, key, object]);
       summary[tally] += count;
     };
-    const floating = findTyphoonShelterFloatingRestaurantAt(getTyphoonShelterState().shelters, row, col);
+    const floating = findTyphoonShelterFloatingRestaurantAt(getTyphoonShelterState(), row, col);
     if (floating) {
       if (isTyphoonShelterStormFreeze(getTyphoonShelterState().storm, undefined, floating.plan.id)) reason = t('mobile.stormDemolition');
       add('floating', `${floating.plan.id}:${floating.item.row}:${floating.item.col}`, floating.item);
@@ -403,8 +403,9 @@ function previewTouchToolAction(scene, draft) {
       plan.bridge = true;
     } else if (bridge.crossesWater) {
       const shelter = pathInfo.path.some((tile) => findTyphoonShelterAt(tile.row, tile.col));
-      plan.ok = bridge.valid && !shelter;
-      plan.reason = shelter ? t('toast.bridgeOverTyphoonShelter') : !bridge.valid ? getBridgeErrorMessage(bridge.reason) : '';
+      const moored = pathInfo.path.some((tile) => typeof isSeaMooringTile === 'function' && isSeaMooringTile(tile.row, tile.col));
+      plan.ok = bridge.valid && !shelter && !moored;
+      plan.reason = shelter ? t('toast.bridgeOverTyphoonShelter') : moored ? t('toast.bridgeOverFloatingRestaurant') : !bridge.valid ? getBridgeErrorMessage(bridge.reason) : '';
       plan.cost = bridge.cost || 0;
       plan.bridge = true;
     } else {

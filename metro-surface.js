@@ -523,9 +523,10 @@ function railDeckClearsGroundAt(code, row, col) {
 }
 
 // Open sea a viaduct may cross, as a 天橋 / 懸索橋 may (road-flyovers.js): not a typhoon shelter's
-// basin or breakwater, not within two tiles of a ferry pier (its berths), nor a container port's quay.
+// basin or breakwater, nor over a 海鮮舫, not within two tiles of a ferry pier (its berths), nor a container port's quay.
 function canDeckRailOverWaterAt(row, col) {
   if (typeof findTyphoonShelterAt === 'function' && findTyphoonShelterAt(row, col)) return false;
+  if (typeof isSeaMooringTile === 'function' && isSeaMooringTile(row, col)) return false;
   if (typeof isNearFerryPier === 'function' && isNearFerryPier(row, col)) return false;
   if (typeof isHarborFrontageTile === 'function' && isHarborFrontageTile(row, col)) return false;
   return true;

@@ -56,6 +56,7 @@ function typhoonShelterBaseKind(r, c) {
   // (a railway viaduct over the sea: as a bridge - metro-surface.js)
   if (typeof isRailViaductTile === 'function' && isRailViaductTile(r, c)) return 'bridge';
   if (buildingData?.[getTileId(r, c)]) return 'blocked';
+  if (typeof isSeaMooringTile === 'function' && isSeaMooringTile(r, c)) return 'blocked';
   return 'water';
 }
 
@@ -995,6 +996,8 @@ function getTyphoonShelterMonthlyUpkeep() {
   return getTyphoonShelterState().shelters.reduce((sum, plan) => sum + (plan.works?.items || [])
     .filter((i) => i.state === 'done')
     .reduce((s, i) => s + (TYPHOON_SHELTER_WORK_KINDS[i.kind]?.upkeep || 0), 0), 0)
+    // the 海鮮舫 out at sea
+    + (getTyphoonShelterState().moorings || []).length * TYPHOON_SHELTER_WORK_KINDS.floatingRestaurant.upkeep
     // and the 海事處 buildings on the waterfront (typhoon-shelter-market.js)
     + (typeof getTyphoonShelterBuildingsUpkeep === 'function' ? getTyphoonShelterBuildingsUpkeep() : 0);
 }
@@ -1192,6 +1195,13 @@ function syncTyphoonShelterFacilitySprites(scene = typeof activeScene !== 'undef
     return Array.from({ length: n }, (_, i) => (n === 1 ? first : first + ((last - first) * i) / (n - 1)));
   })();
   const ARM_STEP = { n: [-1, 0], e: [0, 1], s: [1, 0], w: [0, -1] };
+  // the 海鮮舫 lies along its footprint, its entrance toward the viewer on the unturned map: a map
+  // turned half round shows the kitchens behind
+  const floatingRestaurantAt = (item) => ({
+    item: { ...item, facing: (item.cols || 1) >= (item.rows || 1) ? 's' : 'e' },
+    footprintOverride: { cols: item.cols || 4, rows: item.rows || 3 },
+    alpha: 1, tint: null, shoreAlign: false, shoreDir: null, shoreOverlapM: null, depthBias: 0, alongM: 0,
+  });
   getTyphoonShelterState().shelters.forEach((plan) => {
     const walls = new Set((plan.works?.items || []).filter((i) => i.state === 'done' && (i.kind === 'breakwater' || i.kind === 'head'))
       .map((i) => `${i.row}:${i.col}`));
@@ -1279,14 +1289,8 @@ function syncTyphoonShelterFacilitySprites(scene = typeof activeScene !== 'undef
           return;
         }
       }
-      // the 海鮮舫 lies along its footprint, its entrance toward the viewer on the unturned map: a map
-      // turned half round shows the kitchens behind
       if (item.kind === 'floatingRestaurant') {
-        wanted.set(`${plan.id}|${item.key}`, {
-          ...base,
-          item: { ...item, facing: (item.cols || 1) >= (item.rows || 1) ? 's' : 'e' },
-          footprintOverride: { cols: item.cols || 4, rows: item.rows || 3 },
-        });
+        wanted.set(`${plan.id}|${item.key}`, floatingRestaurantAt(item));
         return;
       }
       const n = perTile[item.kind];
@@ -1297,6 +1301,8 @@ function syncTyphoonShelterFacilitySprites(scene = typeof activeScene !== 'undef
       }
     });
   });
+  // the 海鮮舫 out at sea, in no shelter (typhoon-shelter-fishery.js)
+  if (typeof getSeaMooringPlan === 'function') getSeaMooringPlan().works.items.forEach((item) => wanted.set(`sea|${item.key}`, floatingRestaurantAt(item)));
   // the catch is landed and piled at one 魚檔 per shelter (typhoon-shelter-market.js); the quays
   // are no longer strewn with random crate piles
   if (typeof layTyphoonShelterMarkets === 'function') layTyphoonShelterMarkets(wanted);
@@ -1349,6 +1355,7 @@ function syncTyphoonShelterFacilitySprites(scene = typeof activeScene !== 'undef
 const typhoonShelterPlanningApi = {
   TYPHOON_SHELTER_TOOL,
   getTyphoonShelterState,
+  setTyphoonShelterState,
   getTyphoonShelterAnalyses,
   findTyphoonShelterAt,
   computeTyphoonShelterDrag,
@@ -1369,6 +1376,7 @@ const typhoonShelterPlanningApi = {
   runTyphoonShelterWorksDaily,
   getTyphoonShelterMonthlyUpkeep,
   syncTyphoonShelterFacilitySprites,
+  typhoonShelterBaseKind,
   isTyphoonShelterQuayTile,
   isTyphoonShelterPavedTile,
   layTyphoonShelterPromenade,

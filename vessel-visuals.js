@@ -743,15 +743,42 @@ function evaluateVesselLogicalTrack(track, distance) {
   };
 }
 
+// The sea as the container ships find it: the map, with a 海鮮舫 moored out there (and `margin` tiles
+// round it: they are longer than a tile is wide) no longer water.
+function getVesselSeaMap(margin) {
+  if (typeof mapData === 'undefined') return null;
+  const moorings = typeof city !== 'undefined' && city.typhoonShelters?.moorings;
+  if (!moorings?.length) return mapData;
+  const sea = mapData.slice();
+  moorings.forEach((m) => {
+    for (let r = Math.max(0, m.row - margin); r < Math.min(sea.length, m.row + m.rows + margin); r++) {
+      sea[r] = Array.from(sea[r]).fill(null, Math.max(0, m.col - margin), m.col + m.cols + margin);
+    }
+  });
+  return sea;
+}
+
 function findVesselShipRoute(scene, portEntry, rect) {
+  const route = findVesselShipRouteOn(getVesselSeaMap(1), scene, portEntry, rect);
+  const moored = typeof city !== 'undefined' && city.typhoonShelters?.moorings?.length;
+  return route || (moored ? findVesselShipRouteOn(getVesselSeaMap(0), scene, portEntry, rect) : null);
+}
+
+// Something new lies in the sea (typhoon-shelter-fishery.js): the next ships look for their way again.
+function forgetVesselPortRoutes(scene) {
+  if (typeof getVesselVisualState !== 'function') return;
+  getVesselVisualState(scene)?.portStates?.forEach((port) => { port.route = null; });
+}
+
+function findVesselShipRouteOn(seaMap, scene, portEntry, rect) {
   const side = portEntry.record?.harborWaterSide
     || (typeof getHarborRecordWaterSide === 'function'
       ? getHarborRecordWaterSide(portEntry.row, portEntry.col, portEntry.record)
       : '');
-  if (!side || typeof mapData === 'undefined') return null;
+  if (!side || !seaMap) return null;
   const waterValue = typeof WATER === 'number' ? WATER : 5;
   const berthCandidates = getHarborBerthCandidates(
-    mapData,
+    seaMap,
     portEntry.row,
     portEntry.col,
     side,
@@ -778,7 +805,7 @@ function findVesselShipRoute(scene, portEntry, rect) {
     // local docking rule instead: the cached approach curve stays outside the
     // berth normal, then the final metadata-sized leg runs parallel to shore.
     const portToOutside = findOceanRoute(
-      mapData,
+      seaMap,
       clearanceEntry,
       waterValue,
       isOutsideView,
@@ -786,7 +813,7 @@ function findVesselShipRoute(scene, portEntry, rect) {
     );
     if (!portToOutside) return [];
     const inbound = portToOutside.slice().reverse();
-    const roundedPoints = roundVesselWaterTrack(simplifyVesselTrack(inbound), mapData, waterValue);
+    const roundedPoints = roundVesselWaterTrack(simplifyVesselTrack(inbound), seaMap, waterValue);
     const dockPoint = getVesselDockPoint(portEntry, side, candidate, berthAnchor);
     const parallelApproach = getVesselParallelApproachPoint(side, dockPoint);
     const safeOceanPoints = trimVesselTrackToQuayClearance(

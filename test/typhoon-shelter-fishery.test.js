@@ -172,9 +172,9 @@ test('海鮮舫: a 4 x 2 of open basin under the click, clear of the channel and
   assert.ok(off && off.row >= 1, 'a tile off the shore');
   // the bulldozer finds it by any tile of its lot
   const moored = [{ id: 'ts1', works: { items: [{ kind: 'floatingRestaurant', row: 10, col: 20, cols: 4, rows: 3 }] } }];
-  assert.equal(fishery.findTyphoonShelterFloatingRestaurantAt(moored, 12, 23)?.plan.id, 'ts1');
-  assert.equal(fishery.findTyphoonShelterFloatingRestaurantAt(moored, 13, 23), null);
-  assert.equal(fishery.findTyphoonShelterFloatingRestaurantAt(moored, 12, 24), null);
+  assert.equal(fishery.findTyphoonShelterFloatingRestaurantAt({ shelters: moored }, 12, 23)?.plan.id, 'ts1');
+  assert.equal(fishery.findTyphoonShelterFloatingRestaurantAt({ shelters: moored }, 13, 23), null);
+  assert.equal(fishery.findTyphoonShelterFloatingRestaurantAt({ shelters: moored }, 12, 24), null);
   // turned by a right-click: only that way round
   const long = findTyphoonShelterFloatingRestaurantSite({ row: 2, col: 3, basin, channel, items, turn: 'cols' });
   const deep = findTyphoonShelterFloatingRestaurantSite({ row: 2, col: 3, basin, channel, items, turn: 'rows' });
@@ -188,4 +188,55 @@ test('海鮮舫: a 4 x 2 of open basin under the click, clear of the channel and
   // saved with its footprint
   assert.deepEqual(normalizeTyphoonShelterFishery({ facilities: [{ kind: 'floatingRestaurant', row: 2, col: 1, cols: 4, rows: 2 }] }).facilities,
     [{ kind: 'floatingRestaurant', row: 2, col: 1, facing: 'n', cols: 4, rows: 2 }]);
+});
+
+test('a 海鮮舫 moors anywhere on the open sea: one of them, off the shore, clear of the piers, paid for and kept in the save', () => {
+  const planning = require('../typhoon-shelter-planning.js');
+  const { normalizeTyphoonShelterState } = require('../typhoon-shelter.js');
+  const N = 20;
+  const map = Array.from({ length: N }, (_, r) => Array(N).fill(r < 5 ? 1 : 5));
+  const near = (r, c) => r >= 8 && r <= 11 && c <= 4;                    // round a ferry pier
+  let routeOpen = true;
+  let spent = 0;
+  const said = [];
+  const stubs = {
+    WATER: 5, MAP_WIDTH: N, MAP_HEIGHT: N, mapData: map, buildingData: {}, city: {},
+    isInsideMap: (r, c) => r >= 0 && c >= 0 && r < N && c < N, getTileId: (r, c) => `${r},${c}`,
+    isNearFerryPier: near, getFerryState: () => ({ routes: [{}] }),
+    getFerryRouteLegs: () => (routeOpen || !globalThis.city.typhoonShelters?.moorings ? {} : null),
+    spendBudget: (n) => { spent += n; return true; }, showToast: (m) => said.push(m),
+    getTyphoonShelterState: planning.getTyphoonShelterState, setTyphoonShelterState: planning.setTyphoonShelterState,
+    getTyphoonShelterAnalyses: () => new Map(), typhoonShelterBaseKind: planning.typhoonShelterBaseKind,
+  };
+  const kept = Object.fromEntries(Object.keys(stubs).map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
+  Object.assign(globalThis, stubs);
+  try {
+    assert.ok(fishery.getTyphoonShelterFloatingRestaurantPlacement(2, 2).why, 'not on land');
+    const { site, plan } = fishery.getTyphoonShelterFloatingRestaurantPlacement(5, 10);
+    assert.equal(plan, null);
+    assert.ok(site.row >= 6, 'a tile off the shore');
+    assert.ok(fishery.getTyphoonShelterFloatingRestaurantPlacement(9, 1).why, 'not at a ferry pier');
+    // where it would shut a ferry route off it is refused, and nothing is left behind or paid
+    routeOpen = false;
+    assert.equal(fishery.placeTyphoonShelterFloatingRestaurant(null, 12, 12), false);
+    assert.equal(globalThis.city.typhoonShelters.moorings, undefined);
+    assert.equal(spent, 0);
+    routeOpen = true;
+    assert.equal(fishery.placeTyphoonShelterFloatingRestaurant(null, 12, 12), true);
+    assert.equal(spent, 20000);
+    const [m] = globalThis.city.typhoonShelters.moorings;
+    assert.equal(m.cols * m.rows, 12);
+    assert.ok(fishery.isSeaMooringTile(m.row, m.col) && !fishery.isSeaMooringTile(m.row + m.rows, m.col));
+    assert.equal(planning.typhoonShelterBaseKind(m.row, m.col), 'blocked', 'no shelter is laid out over it');
+    assert.ok(fishery.getTyphoonShelterFloatingRestaurantPlacement(17, 5).why, 'one out at sea');
+    assert.equal(fishery.getTyphoonShelterFloatingRestaurants().length, 1);
+    assert.equal(fishery.getTyphoonShelterFisheryJobs().commercial, 120);
+    assert.equal(planning.getTyphoonShelterMonthlyUpkeep(), 300);
+    assert.deepEqual(normalizeTyphoonShelterState(JSON.parse(JSON.stringify(globalThis.city.typhoonShelters))).moorings, [m], 'saved');
+    assert.equal(fishery.demolishTyphoonShelterFloatingRestaurantAt(null, m.row, m.col, { confirmed: true }), true);
+    assert.equal(globalThis.city.typhoonShelters.moorings, undefined);
+    assert.equal(fishery.getTyphoonShelterFloatingRestaurants().length, 0);
+  } finally {
+    Object.entries(kept).forEach(([k, d]) => (d ? Object.defineProperty(globalThis, k, d) : delete globalThis[k]));
+  }
 });

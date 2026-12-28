@@ -106,7 +106,7 @@ function handleNewTool(scene, tile) {
   if (selectedTool === 'sports-ground')  return placeSelectedSportsGround(scene, row, col);
   if (selectedTool === 'tree')           return plantTreeWithTool(scene, row, col);
   if (selectedTool === 'harbor')         return placeHarborBuilding(scene, row, col);
-  // 海鮮舫: moored on a typhoon shelter's water (typhoon-shelter-fishery.js)
+  // 海鮮舫: moored on the sea, in a typhoon shelter or out of one (typhoon-shelter-fishery.js)
   if (selectedTool === 'floating-restaurant') return placeTyphoonShelterFloatingRestaurant(scene, row, col);
   if (LANDMARK_TOOL_BUILDING_TYPES[selectedTool] && selectedTool !== 'harbor') {
     return placeInfraBuilding(scene, row, col, LANDMARK_TOOL_BUILDING_TYPES[selectedTool]);
@@ -397,7 +397,7 @@ function getPowerLinePlacementQuote(row, col) {
   // over water only across a strait or river of 10 tiles or less (canPowerLineCrossWaterAt, power-lines.js)
   const overWaterOk = () => typeof canPowerLineCrossWaterAt === 'function' && canPowerLineCrossWaterAt(row, col,
     (r, c) => (isInsideMap(r, c) ? mapData[r][c] === WATER : null), (r, c) => powerLineSet.has(getTileId(r, c)));
-  const ok = id != null && !scene?.buildingSprites?.has(id)
+  const ok = id != null && !scene?.buildingSprites?.has(id) && !(typeof isSeaMooringTile === 'function' && isSeaMooringTile(row, col))
     && (mapData[row][col] !== WATER || powerLineSet.has(id) || overWaterOk());
   const noop = ok && powerLineSet.has(id);
   return { ok, noop, cost: ok && !noop ? COST_POWER_LINE : 0 };

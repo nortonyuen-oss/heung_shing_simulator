@@ -2572,6 +2572,10 @@ function commitRoadDrag(scene, start, end, bridgeStyle = typeof getRoadBridgeSty
       showToast(t('toast.bridgeOverTyphoonShelter'), 'warning');
       return;
     }
+    if (typeof isSeaMooringTile === 'function' && pathInfo.path.some(({ row, col }) => isSeaMooringTile(row, col))) {
+      showToast(t('toast.bridgeOverFloatingRestaurant'), 'warning');
+      return;
+    }
     if (!bridge.valid) {
       showToast(getBridgeErrorMessage(bridge.reason), 'warning');
       return;
@@ -2806,6 +2810,11 @@ function logicalPointToWorld(scene, logical) {
 
 function setTileType(scene, row, col, tileType) {
   const oldType = mapData[row][col];
+  // the sea under a 海鮮舫 stays sea: tow her away first
+  if (tileType !== WATER && typeof isSeaMooringTile === 'function' && isSeaMooringTile(row, col)) {
+    showToast(t('toast.terrainEditBlockedByInfrastructure'), 'warning');
+    return;
+  }
 
   if (!heightMap[row]) heightMap[row] = [];
   const currentHeight = getTileHeight(row, col);
@@ -3675,7 +3684,7 @@ function rotateMap(scene, steps = 1) {
   if (typeof refreshFerryBerthCalibrator === 'function') refreshFerryBerthCalibrator();
   // and the crate piles in their loading bays are laid out for the new view
   if (typeof syncTyphoonShelterFacilitySprites === 'function' && typeof getTyphoonShelterState === 'function'
-    && getTyphoonShelterState().shelters.length) syncTyphoonShelterFacilitySprites(scene);
+    && (getTyphoonShelterState().shelters.length || getTyphoonShelterState().moorings?.length)) syncTyphoonShelterFacilitySprites(scene);
 
   // Reposition every sprite that uses isoToScreen
   positionAllTiles(scene);

@@ -64,7 +64,7 @@ const TYPHOON_SHELTER_FACILITIES = Object.freeze({
   floatingRestaurant: Object.freeze({ objectId: 'floatingRestaurant1', cost: 20000, upkeep: 300, label: '海鮮舫', manual: true }),
 });
 
-// 海鮮舫: one to a shelter, moored on 4 x 3 tiles of open water - its 76 m hull and three-storey
+// 海鮮舫: one to a shelter and one out at sea (Norton 2026-12-28: 海面邊度都得), moored on 4 x 3 tiles of open water - its 76 m hull and three-storey
 // superstructure fill the three tiles between two walkways; a landmark - tourists, a view, a
 // restaurant's takings and its staff
 const TYPHOON_SHELTER_FLOATING_RESTAURANT = Object.freeze({
@@ -359,10 +359,23 @@ function typhoonShelterTouristCapacity({ shelters = 0, restaurants = 0, yachts =
     + floatingRestaurants * TYPHOON_SHELTER_FLOATING_RESTAURANT.visitors + hotels * T.hotelVisitors) * multiplier);
 }
 
-// The 海鮮舫 moored in the working shelters: [{ planId, row, col, cols, rows }].
+// The 海鮮舫 out at sea (state.moorings) as a plan of their own, so that what reads a shelter's works
+// reads them too; and whether one lies on a tile.
+const SEA_MOORING_ID = 'sea';
+function getSeaMooringPlan(state = getTyphoonShelterState()) {
+  return { id: SEA_MOORING_ID, status: 'operational', works: { items: (state.moorings || []).map((m) => ({
+    key: `floatingRestaurant:${m.row}:${m.col}`, kind: 'floatingRestaurant', ...m, facing: 'n', state: 'done' })) } };
+}
+function isSeaMooringTile(row, col) {
+  const moorings = typeof city !== 'undefined' && city.typhoonShelters?.moorings;
+  return !!moorings && moorings.some((m) => row >= m.row && row < m.row + m.rows && col >= m.col && col < m.col + m.cols);
+}
+
+// The 海鮮舫 open for business, in the working shelters and at sea: [{ planId, row, col, cols, rows }].
 function getTyphoonShelterFloatingRestaurants() {
   if (typeof getTyphoonShelterState !== 'function') return [];
-  return getTyphoonShelterState().shelters.filter((p) => p.status === 'operational').flatMap((p) => (p.works?.items || [])
+  const state = getTyphoonShelterState();
+  return [...state.shelters, getSeaMooringPlan(state)].filter((p) => p.status === 'operational').flatMap((p) => (p.works?.items || [])
     .filter((i) => i.kind === 'floatingRestaurant' && i.state === 'done')
     .map((i) => ({ planId: p.id, row: i.row, col: i.col, cols: i.cols || 4, rows: i.rows || 3 })));
 }
@@ -431,9 +444,9 @@ function typhoonShelterShoreWater(basin, isLand) {
 // 'cols' long along the columns, 'rows' long along the rows.
 let typhoonShelterFloatingRestaurantTurn = null;
 
-// The 海鮮舫 whose lot covers (row, col): { plan, item } or null. Pure on `shelters`.
-function findTyphoonShelterFloatingRestaurantAt(shelters, row, col) {
-  for (const plan of shelters || []) {
+// The 海鮮舫 whose lot covers (row, col): { plan, item } or null. Pure on `state` ({ shelters, moorings }).
+function findTyphoonShelterFloatingRestaurantAt(state, row, col) {
+  for (const plan of [...(state?.shelters || []), getSeaMooringPlan(state || {})]) {
     const item = (plan.works?.items || []).find((i) => i.kind === 'floatingRestaurant'
       && row >= i.row && row < i.row + (i.rows || 3) && col >= i.col && col < i.col + (i.cols || 4));
     if (item) return { plan, item };
@@ -445,21 +458,27 @@ function findTyphoonShelterFloatingRestaurantAt(shelters, row, col) {
 // shelter's works. True when the click was on one, whether or not it went.
 function demolishTyphoonShelterFloatingRestaurantAt(scene, row, col, { confirmed = false } = {}) {
   const state = getTyphoonShelterState();
-  const hit = findTyphoonShelterFloatingRestaurantAt(state.shelters, row, col);
+  const hit = findTyphoonShelterFloatingRestaurantAt(state, row, col);
   if (!hit) return false;
   const { plan, item } = hit;
+  const atSea = plan.id === SEA_MOORING_ID;
   const say = tsFisheryT;
   if (typeof isTyphoonShelterStormFreeze === 'function' && isTyphoonShelterStormFreeze(state.storm, undefined, plan.id)) {
     if (typeof showToast === 'function') showToast(say('typhoonShelter.floatingRestaurant.stormDemolish', '打風期間唔可以拆海鮮舫。'), 'warning');
     return true;
   }
-  const question = say('typhoonShelter.floatingRestaurant.confirmDemolish', `拆走「${plan.name}」嘅海鮮舫？唔會退款。`, { name: plan.name });
+  const question = atSea ? say('typhoonShelter.floatingRestaurant.confirmDemolishSea', '拆走呢艘海鮮舫？唔會退款。')
+    : say('typhoonShelter.floatingRestaurant.confirmDemolish', `拆走「${plan.name}」嘅海鮮舫？唔會退款。`, { name: plan.name });
   if (!confirmed && typeof confirm === 'function' && !confirm(question)) return true;
-  const fishery = normalizeTyphoonShelterFishery(plan.fishery);
-  fishery.facilities = fishery.facilities.filter((f) => !(f.kind === 'floatingRestaurant' && f.row === item.row && f.col === item.col));
-  setTyphoonShelterState({ ...state, shelters: state.shelters.map((p) => (p.id === plan.id
-    ? { ...p, works: { ...p.works, items: p.works.items.filter((i) => i !== item) }, fishery } : p)) });
-  if (typeof showToast === 'function') showToast(say('typhoonShelter.floatingRestaurant.demolished', `「${plan.name}」嘅海鮮舫已經拆走。`, { name: plan.name }), 'info');
+  if (atSea) {
+    setSeaMoorings(scene, state, state.moorings.filter((m) => !(m.row === item.row && m.col === item.col)));
+  } else {
+    const fishery = normalizeTyphoonShelterFishery(plan.fishery);
+    fishery.facilities = fishery.facilities.filter((f) => !(f.kind === 'floatingRestaurant' && f.row === item.row && f.col === item.col));
+    setTyphoonShelterState({ ...state, shelters: state.shelters.map((p) => (p.id === plan.id
+      ? { ...p, works: { ...p.works, items: p.works.items.filter((i) => i !== item) }, fishery } : p)) });
+  }
+  if (typeof showToast === 'function') showToast(atSea ? say('typhoonShelter.floatingRestaurant.demolishedSea', '海鮮舫已經拆走。') : say('typhoonShelter.floatingRestaurant.demolished', `「${plan.name}」嘅海鮮舫已經拆走。`, { name: plan.name }), 'info');
   if (typeof updateHUD === 'function') updateHUD();
   if (typeof syncTyphoonShelterFacilitySprites === 'function') syncTyphoonShelterFacilitySprites(scene);
   return true;
@@ -479,7 +498,7 @@ function getTyphoonShelterFloatingRestaurantPlacement(row, col) {
   const state = getTyphoonShelterState();
   const analyses = getTyphoonShelterAnalyses();
   const plan = state.shelters.find((p) => analyses.get(p.id)?.basin.has(`${row}:${col}`));
-  if (!plan) return { why: ['typhoonShelter.floatingRestaurant.notInShelter', '海鮮舫要泊喺避風塘入面。'] };
+  if (!plan) return getSeaMooringPlacement(state, row, col);
   if (plan.status !== 'operational') return { why: ['typhoonShelter.floatingRestaurant.notOperational', '避風塘要運作中先可以泊海鮮舫。'] };
   if ((plan.works?.items || []).some((i) => i.kind === 'floatingRestaurant')) return { why: ['typhoonShelter.floatingRestaurant.one', '每個避風塘只可以泊一艘海鮮舫。'] };
   if (typeof isTyphoonShelterStormFreeze === 'function' && isTyphoonShelterStormFreeze(state.storm, undefined, plan.id)) return { why: ['typhoonShelter.floatingRestaurant.storm', '打風期間唔可以泊海鮮舫。'] };
@@ -491,13 +510,61 @@ function getTyphoonShelterFloatingRestaurantPlacement(row, col) {
   return { state, plan, site };
 }
 
-// The 海事處 menu's 海鮮舫: moor one in the shelter under (row, col).
+// The same out at sea: open water in no shelter, clear of the breakwaters, bridges, ferry piers and
+// container quays, a tile off the land.
+function getSeaMooringPlacement(state, row, col) {
+  if (typeof isInsideMap !== 'function' || !isInsideMap(row, col) || mapData[row][col] !== WATER) return { why: ['typhoonShelter.floatingRestaurant.notWater', '海鮮舫要泊喺海面。'] };
+  if ((state.moorings || []).length) return { why: ['typhoonShelter.floatingRestaurant.oneSea', '避風塘以外嘅海面只可以泊一艘海鮮舫；避風塘入面可以另外泊。'] };
+  if (typeof isTyphoonShelterStormFreeze === 'function' && isTyphoonShelterStormFreeze(state.storm, undefined, SEA_MOORING_ID)) return { why: ['typhoonShelter.floatingRestaurant.storm', '打風期間唔可以泊海鮮舫。'] };
+  const taken = typeof getFerryShelterTiles === 'function' ? getFerryShelterTiles() : new Set();
+  const at = (test) => ({ has: (k) => test(...k.split(':').map(Number)) });
+  const site = findTyphoonShelterFloatingRestaurantSite({ row, col, items: [], turn: typhoonShelterFloatingRestaurantTurn,
+    basin: at((r, c) => typhoonShelterBaseKind(r, c) === 'water' && !taken.has(`${r}:${c}`)
+      && !(typeof isNearFerryPier === 'function' && isNearFerryPier(r, c))
+      && !(typeof isHarborFrontageTile === 'function' && isHarborFrontageTile(r, c))
+      && !(typeof powerLineSet !== 'undefined' && powerLineSet.has(getTileId(r, c)))),
+    shore: at((r, c) => [-1, 0, 1].some((dr) => [-1, 0, 1].some((dc) => isInsideMap(r + dr, c + dc) && mapData[r + dr][c + dc] !== WATER))) });
+  if (!site) return { why: ['typhoonShelter.floatingRestaurant.noRoomSea', '呢度唔夠位：海鮮舫要 4 × 3 格開闊海面，離岸邊一格，亦唔可以貼住碼頭或者橋。'] };
+  return { state, plan: null, site };
+}
+
+// Moor or tow away out at sea: the ferries, cruise ships and container ships find their way afresh.
+function setSeaMoorings(scene, state, moorings) {
+  const { moorings: _before, ...rest } = state;
+  setTyphoonShelterState(moorings.length ? { ...rest, moorings } : rest);
+  if (typeof markFerryNetworkChanged === 'function') markFerryNetworkChanged();
+  if (typeof cruiseLegCache !== 'undefined') cruiseLegCache.clear();
+  if (typeof forgetVesselPortRoutes === 'function') forgetVesselPortRoutes(scene);
+}
+
+// Moor one at sea at `site`, unless that would shut a ferry route off: true when it lies there.
+function moorAtSea(scene, state, { row, col, cols, rows }) {
+  const open = () => (typeof getFerryState === 'function' ? getFerryState().routes.filter((r) => getFerryRouteLegs(r)).length : 0);
+  const before = open();
+  setSeaMoorings(scene, state, [...(state.moorings || []), { row, col, cols, rows }]);
+  if (open() >= before) return true;
+  setSeaMoorings(scene, state, state.moorings || []);
+  return false;
+}
+
+// The 海事處 menu's 海鮮舫: moor one at (row, col), in the shelter there or out at sea.
 function placeTyphoonShelterFloatingRestaurant(scene, row, col) {
   const say = tsFisheryT;
   const warn = (key, fallback) => { if (typeof showToast === 'function') showToast(say(key, fallback), 'warning'); return false; };
   const { state, plan, site, why } = getTyphoonShelterFloatingRestaurantPlacement(row, col);
   if (why) return warn(...why);
   const cost = TYPHOON_SHELTER_FACILITIES.floatingRestaurant.cost;
+  if (!plan) {
+    if (!moorAtSea(scene, state, site)) return warn('typhoonShelter.floatingRestaurant.blocksFerry', '泊喺呢度會塞死渡輪航線。');
+    if (typeof spendBudget === 'function' && !spendBudget(cost)) {
+      setSeaMoorings(scene, state, state.moorings || []);
+      return warn('toast.notEnoughFunds', '市庫唔夠錢。');
+    }
+    if (typeof showToast === 'function') showToast(say('typhoonShelter.floatingRestaurant.builtSea', '海面泊咗一艘海鮮舫。'), 'success');
+    if (typeof updateHUD === 'function') updateHUD();
+    if (typeof syncTyphoonShelterFacilitySprites === 'function') syncTyphoonShelterFacilitySprites(scene);
+    return true;
+  }
   if (typeof spendBudget === 'function' && !spendBudget(cost)) return warn('toast.notEnoughFunds', '市庫唔夠錢。');
   const item = { key: `floatingRestaurant:${site.row}:${site.col}`, kind: 'floatingRestaurant', row: site.row, col: site.col, cols: site.cols, rows: site.rows, facing: 'n', state: 'done' };
   const fishery = normalizeTyphoonShelterFishery(plan.fishery);
@@ -512,7 +579,7 @@ function placeTyphoonShelterFloatingRestaurant(scene, row, col) {
 function getTyphoonShelterTouristCapacity() {
   if (typeof getTyphoonShelterState !== 'function' || typeof city === 'undefined') return 0;
   const shelters = getTyphoonShelterState().shelters.filter((p) => p.status === 'operational');
-  if (!shelters.length) return 0;
+  if (!shelters.length && !getTyphoonShelterFloatingRestaurants().length) return 0;
   const markets = getTyphoonShelterMarketsByShelter();
   const restaurants = shelters.reduce((n, p) => n + (markets.get(p.id)?.restaurants || 0), 0);
   const monthIndex = typeof getCityMonthIndex === 'function' ? getCityMonthIndex() : 0;
@@ -541,6 +608,7 @@ function getTyphoonShelterFisheryJobs() {
     out.traditional += jobs.traditional;
     out.commercial += jobs.commercial;
   });
+  out.commercial += (getTyphoonShelterState().moorings || []).length * TYPHOON_SHELTER_FLOATING_RESTAURANT.jobs;
   return out;
 }
 
@@ -863,6 +931,8 @@ const typhoonShelterFisheryApi = {
   typhoonShelterShoreWater,
   findTyphoonShelterFloatingRestaurantSite,
   findTyphoonShelterFloatingRestaurantAt,
+  getSeaMooringPlan,
+  isSeaMooringTile,
   demolishTyphoonShelterFloatingRestaurantAt,
   turnTyphoonShelterFloatingRestaurant,
   getTyphoonShelterFloatingRestaurantPlacement,

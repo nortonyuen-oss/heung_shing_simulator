@@ -21,8 +21,8 @@ from boat_kit import V, K, lerp
 L, TOP = 36.84, 11.2
 C = L / 2
 
-DAY = {'hull': ((.010, .075, .024), .45), 'boot': ((.30, .045, .018), .7), 'band': ((.022, .135, .048), .42), 'cap': ((.13, .075, .05), .85), 'white': ((.80, .80, .77), .4), 'lining': ((.72, .56, .30), .55),
-       'trim': ((.018, .115, .040), .45), 'deck': ((.17, .13, .10), .85), 'updeck': ((.36, .40, .43), .7), 'floor': ((.24, .10, .06), .7), 'ceil': ((.70, .66, .54), .7), 'frame': ((.20, .12, .07), .5), 'glass': ((.02, .03, .035), .08),
+DAY = {'hull': ((.012, .074, .018), .45), 'boot': ((.30, .045, .018), .7), 'band': ((.030, .135, .036), .42), 'cap': ((.13, .075, .05), .85), 'white': ((.80, .80, .77), .4), 'lining': ((.72, .56, .30), .55),
+       'trim': ((.024, .113, .030), .45), 'deck': ((.17, .13, .10), .85), 'updeck': ((.36, .40, .43), .7), 'floor': ((.24, .10, .06), .7), 'ceil': ((.70, .66, .54), .7), 'frame': ((.20, .12, .07), .5), 'glass': ((.02, .03, .035), .08),
        'plastic': ((.80, .79, .74), .5), 'spar': ((.78, .78, .75), .4), 'side': ((.78, .74, .62), .45), 'ink': ((.012, .012, .014), .5), 'float': ((.62, .05, .03), .5), 'board': ((.30, .13, .05), .5), 'iron': ((.03, .028, .026), .55),
        'steel': ((.5, .5, .5), .35), 'pipe': ((.62, .62, .58), .4), 'wire': ((.04, .04, .04), .6), 'rope': ((.55, .52, .42), .9), 'rubber': ((.012, .012, .012), .85), 'sheet': ((.015, .25, .20), .8), 'lamp': ((.85, .85, .8), .2), 'bulb': ((.9, .85, .7), .15)}
 
@@ -167,7 +167,7 @@ def lower(b, h):
     # the open deck at her end: bollards, windlass, rope, buoys, ventilators, the cabin front
     z = MAIN(15)
     b.lathe('iron', C + h.r * 15.0, h.r * .75, [(.34, z), (.22, z + .15), (.16, z + .5), (.30, z + .62), (.34, z + .8), (.12, z + .95)], 14)
-    for y in (-2.6, 2.2):
+    for y in (-1.85, 1.85):
         for d in (0, .55): b.lathe('iron', C + h.r * (14.2 + d), h.r * y, [(.13, z), (.13, z + .55), (.19, z + .56), (.19, z + .66)], 12)
     B.heap(b, 'iron', C + h.r * 16.1, h.r * .3, z + .1, .9, 1.7, .75, 3, strands=6)
     for k in range(5): B.coil(b, C + h.r * 15.1, -h.r * 1.5, z + .07 * k, .42 - .02 * k, 2, .035)
@@ -257,8 +257,8 @@ def funnel(b):
         star(b, V((C + s * 1.03, 0, 6.44)), V((0, 1, 0)), B.UP, V((s, 0, 0)), .19)
 
 
-LAMPS = [('point', (C + x, y, 5.05), None, Y.FLOOD, 26) for x in np.arange(-13.5, 14, 3.0) for y in (-1.9, 1.9)] + [('point', (C + x, s * 2.9, 2.72), None, Y.WARM, 20) for x in np.arange(-12, 12.5, 4.0) for s in (-1, 1)] \
-    + [('point', (C + s * 14.3, 0, 2.95), None, Y.WARM, 34) for s in (-1, 1)] + [('point', (C, s * 4.9, 5.3), None, Y.WARM, 10) for s in (-1, 1)] + [('point', (C + s * 11.8, 0, 7.6), None, Y.WARM, 16) for s in (-1, 1)]
+LAMPS = [('point', (C + x, y, 5.05), None, Y.FLOOD, 26) for x in np.arange(-13.5, 14, 3.0) for y in (-1.9, 1.9)] + [('point', (C + x, s * 2.9, 2.72), None, Y.WARM, 18) for x in np.arange(-10, 10.5, 4.0) for s in (-1, 1)] \
+    + [('point', (C + s * 14.9, 0, 2.85), None, Y.FLOOD, 15) for s in (-1, 1)] + [('point', (C, s * 4.9, 5.3), None, Y.WARM, 10) for s in (-1, 1)] + [('point', (C + s * 11.8, 0, 7.6), None, Y.WARM, 16) for s in (-1, 1)]
 
 
 def names(b):
@@ -271,7 +271,7 @@ def names(b):
                 s = s0 + u; g = h if s >= 0 else Half(b, -h.r)               # round her end the other half begins
                 if s < 0: s = LOW.S + s
                 x, y, nx, ny = LOW.at(s); return g.p(x + nx * .035, y + ny * .035, RAIL(x) - z + v - height / 2)
-            out.append((text, height, 'cream', [place]))
+            out.append((text, height, 'gold', [place]))
     return out
 
 

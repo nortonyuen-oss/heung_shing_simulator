@@ -19,7 +19,7 @@ WET = ('hull', 'boot', 'strake', 'rubber')
 
 WARM, AMBER, FLOOD, FISH = (1.0, .66, .30), (1.0, .50, .13), (1.0, .88, .66), (1.0, .84, .52)
 POWER = 2.0
-PAINT = {'pale': (.74, .74, .68), 'cream': (.78, .70, .46), 'ink': (.02, .02, .025), 'navy': (.012, .05, .20)}
+PAINT = {'pale': (.74, .74, .68), 'cream': (.78, .70, .46), 'gold': (.76, .52, .13), 'ink': (.02, .02, .025), 'navy': (.012, .05, .20)}
 SEA = (.012, .075, .070)                                  # what the lamps show of the water
 ZH = '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc'
 

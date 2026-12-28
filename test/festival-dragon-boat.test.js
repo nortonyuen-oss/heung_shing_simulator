@@ -230,7 +230,7 @@ test('water props use the fishing swell without changing their base, size or rac
   assert.ok(maxDy>.3&&maxDy<2);assert.equal(maxRoll>0,profile.roll>0);
   assert.deepEqual(sprite.festivalPlacement,p);
   seaFlow=false;sprite.setPosition(100,200);vm.runInContext('applyDragonBoatBobbing(sprite,1200)',c);
-  assert.equal(sprite.y,200);assert.equal(sprite.rotation,0);seaFlow=true;
+  assert.ok(sprite.y!==200&&Math.abs(sprite.y-200)<2,'still rises and falls a little with the sea set to still');seaFlow=true;
  }
  for(const partId of ['dbceremonyStage','dbchampionStand1','dbviewersStage','dbspectatorsFront1','dbspectatorsBack2']){
   assert.equal(db.getDragonBoatFloatProfile(partId),null);

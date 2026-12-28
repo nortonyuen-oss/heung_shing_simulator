@@ -572,9 +572,11 @@ function getTyphoonShelterSwell(weather = typeof city !== 'undefined' ? city?.we
 // { dy, roll } for something floating at (row, col) - fractional for a moving boat. `seed` (0..1)
 // shifts it a little off its neighbours; `lengthM` its size.
 function getTyphoonShelterBob(time, row, col, seed = 0, lengthM = TYPHOON_SHELTER_BOB.refLengthM, profile = null) {
-  if (typeof isSeaFlowEnabled === 'function' && !isSeaFlowEnabled()) return { dy: 0, roll: 0 };
   const B = TYPHOON_SHELTER_BOB;
-  const tier = typeof getSeaStateTier === 'function' ? getSeaStateTier() : 'light';
+  // 海面 set to still (sea-water.js): what floats still rises and falls a little, a light sea's swell
+  // whatever the wind (Norton 2026-12-28: 靜止既時候船都會有少少起伏)
+  const still = typeof isSeaFlowEnabled === 'function' && !isSeaFlowEnabled();
+  const tier = !still && typeof getSeaStateTier === 'function' ? getSeaStateTier() : 'light';
   const config = (typeof SEA_FLOW_TIER_CONFIG !== 'undefined' && (SEA_FLOW_TIER_CONFIG[tier] || SEA_FLOW_TIER_CONFIG.light))
     || { tickMs: 260, ampScale: 1 };
   const frames = typeof SEA_FLOW_FRAME_COUNT === 'number' ? SEA_FLOW_FRAME_COUNT : 8;
@@ -582,6 +584,7 @@ function getTyphoonShelterBob(time, row, col, seed = 0, lengthM = TYPHOON_SHELTE
   const phase = 2 * Math.PI * (time / periodMs + (row + col) / frames + seed * 0.2);
   const size = Math.max(0.55, Math.min(1.4, Math.sqrt(B.refLengthM / Math.max(1, lengthM))));
   const swell = getTyphoonShelterSwell(undefined, tier);
+  if (still) { swell.scale = Math.min(1, swell.scale); swell.gust = 0; }
   const k = swell.scale * size;
   // a rough sea is uneven: a slower second swell now and then lifts a crest higher
   const wave = Math.sin(phase) + 0.45 * swell.gust * Math.sin(0.37 * phase + seed * 6.28);

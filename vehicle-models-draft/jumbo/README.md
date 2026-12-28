@@ -9,6 +9,8 @@ python sheet.py DIR grey|day|night sheet.png "title"
 
 - `build_jumbo.py`: sizes, the show front, roofs, pagoda, signs, colours and views.
 - `ship_back.py`: the working side. `ship_kit.py`: mesh tools. `ship_night.py`: what glows, the lamps, the water and the haze.
+- `ship_age.py`: fading, soot, rain streaks, rust and weed, to sit with the game's buildings; `--age 0` leaves the paint
+  new, `--age 1` is the look used. Worked out in the shader: a `.glb` carries the plain colours only.
 - `sign_zhenbao.json`: outlines of 珍寶 traced from the neon sign. The name board uses `../kit/fonts/sign-brush.ttf` (SIL OFL).
 
 ## Sizes (m; z above the water)
@@ -33,6 +35,6 @@ within 0.2 m. The photographs are other people's and are not in the repository.
 
 - The right end repeats the left end (no close photograph).
 - The hull below the water, and everything indoors.
-- Behind: the ground floor (mostly hidden by a staff float) and the lower part of the right-hand stair. The rust, patches
-  and faded tiles of its last years are left out.
+- Behind: the ground floor (mostly hidden by a staff float) and the lower part of the right-hand stair. Its rust and stains are of
+  the same kind as in the photographs, not patch for patch.
 - The painted panels and the dragons follow the photographs in layout and colour, not stroke by stroke.

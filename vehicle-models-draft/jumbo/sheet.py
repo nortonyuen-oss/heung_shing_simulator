@@ -12,8 +12,8 @@ cells = [('front', '正面', 20, 100, 2400, 1040), ('back', '背面', 20, 1160, 
          ('a_front_left', '左前', 20, 4260, 1190, 744), ('a_front_right', '右前', 1230, 4260, 1190, 744), ('a_back_right', '右後', 20, 5024, 1190, 744), ('a_back_left', '左後', 1230, 5024, 1190, 744)]
 H = 5788
 if look != 'grey':
-    cells += [('entrance', '正門', 20, 5788, 787, 656), ('corner', '船角', 827, 5788, 786, 656), ('pagoda', '塔樓同招牌', 1633, 5788, 787, 656)]
-    H = 6464
+    cells += [(f, t, 20 + 603 * i, 5788, 591, 492) for i, (f, t) in enumerate((('entrance', '正門'), ('corner', '船角'), ('pagoda', '塔樓同招牌'), ('tin', '背面鐵皮牆')))]
+    H = 6300
 o = Image.new('RGB', (2440, H), (16, 20, 34) if dark else (238, 240, 242))
 d = ImageDraw.Draw(o)
 d.text((30, 22), title, font=ImageFont.truetype(F, 44), fill=ink)

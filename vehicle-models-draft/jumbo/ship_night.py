@@ -9,7 +9,7 @@ POWER = 2.3                                                 # all the lamps toge
 GREEN, RED = (.05, 1.0, .22), (1.0, .04, .06)
 
 # what glows by itself: colour, strength
-GLOW = {'bulb': ((1.0, .62, .15), 2.6), 'globe': ((1.0, .74, .36), 2.0), 'amber': ((1.0, .46, .08), 1.7), 'glowred': ((1.0, .12, .03), 3.0), 'jumbo': ((.30, 1.0, .42), 1.5),
+GLOW = {'bulb': ((1.0, .62, .15), 2.6), 'globe': ((1.0, .74, .36), 2.0), 'amber': ((1.0, .46, .08), 1.7), 'glowred': ((1.0, .12, .03), 3.0), 'jumbo': ((.22, 1.0, .27), 1.5),
         'zhen': ((1.0, .30, .26), 1.9), 'zhenedge': ((1.0, .03, .05), 1.5), 'blind': ((1.0, .70, .36), .36), 'pane': ((1.0, .60, .24), .30), 'glass': ((1.0, .50, .14), .09), 'cap': ((1.0, .74, .42), .55), 'letter': ((1.0, .74, .30), .7)}
 TILE = (.095, .30, .05)                                     # under yellow bulbs the green tiles turn yellowish
 

@@ -16,6 +16,7 @@ from mathutils import Vector as V
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, '..', 'kit')]
 import vehicle_kit as K
+import ship_age
 import ship_night as night
 from ship_back import back
 from ship_kit import UP, Batch, Face, Roof, globes, posy, railing, string, tyre
@@ -781,7 +782,7 @@ GREY = {'glass': .06, 'dark': .05, 'core': .05, 'ink': .10, 'rubber': .07, 'blin
         'globe': .75, 'bulb': .7, 'steel': .55, 'hull': .26, 'column': .28, 'red': .3, 'rail': .34, 'timber': .2, 'spire': .3}
 
 
-def materials(look):
+def materials(look, age=1.0):
     out = {}
     for n, (c, r) in DAY.items():
         if look == 'grey':
@@ -791,17 +792,18 @@ def materials(look):
         else:
             out[n] = K.material(n, c, r, METAL.get(n, 0), coat=.25 if n == 'tile' else 0)
     if look == 'night': night.glow(out)
+    if look != 'grey': ship_age.age(out, age)
     return out
 
 
-def build(look='grey'):
+def build(look='grey', age=1.0):
     sc = K.reset_scene(48)
     coll = bpy.data.collections.new('Jumbo'); sc.collection.children.link(coll)
     b = Batch()
     hull(b); ground_floor(b); second_floor(b); third_floor(b); entrance(b); roof_house(b); signs(b)
     for s in (-1, 1): pavilion(b, s)
     back(b, F1, F2, F3, DECK, PROM, DEEP)
-    M = materials(look)
+    M = materials(look, age)
     b.write(M, coll)
     K.FONTS['brush'] = BRUSH
     front = lambda x, z, y=-.41: K.on_plane((x, y, z), (1, 0, 0), (0, 0, 1))
@@ -820,24 +822,31 @@ VIEWS = {   # look from, metres across, target, size
     'front': ((0, -1, 0), 84, (0, 0, 14.6), (2400, 1040)), 'back': ((0, 1, 0), 84, (0, 0, 14.6), (2400, 1040)),
     'left': ((-1, 0, 0), 33, (0, 8.6, 14.6), (900, 1040)), 'right': ((1, 0, 0), 33, (0, 8.6, 14.6), (900, 1040)),
     'top': ((0, 0, 1), 84, (0, 7.4, 0), (2400, 760)),
-    'a_front_left': ((-.62, -.72, .42), 74, (0, 6, 12), (1600, 1000)), 'a_front_right': ((.62, -.72, .42), 74, (0, 6, 12), (1600, 1000)),
-    'a_back_left': ((-.62, .72, .42), 74, (0, 10, 12), (1600, 1000)), 'a_back_right': ((.62, .72, .42), 74, (0, 10, 12), (1600, 1000)),
+    'a_front_left': ((-.62, -.72, .42), 82, (0, 8, 11.5), (1600, 1000)), 'a_front_right': ((.62, -.72, .42), 82, (0, 8, 11.5), (1600, 1000)),
+    'a_back_left': ((-.62, .72, .42), 82, (0, 8, 11.5), (1600, 1000)), 'a_back_right': ((.62, .72, .42), 82, (0, 8, 11.5), (1600, 1000)),
     'entrance': ((-.25, -1, .12), 17, (0, 0, 7.0), (1200, 1000)), 'corner': ((-.7, -.75, .35), 22, (-33, 1, 7.5), (1200, 1000)), 'pagoda': ((-.45, -.85, .32), 26, (0, 6, 23.2), (1200, 1000)),
-    'game': ((-1, -1, .816), 80, (0, 7, 11), (1600, 1200))}
+    'tin': ((.35, 1, .22), 24, (17, 19, 7.6), (1200, 1000)),
+    'game': ((1, -1, .816), 80, (0, 7, 11), (1600, 1200))}
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--look', default='grey'); ap.add_argument('--out', default=os.path.join(HERE, 'out')); ap.add_argument('--only'); ap.add_argument('--samples', type=int, default=48); ap.add_argument('--save', action='store_true'); ap.add_argument('--scale', type=float, default=1.0)
+    ap.add_argument('--look', default='grey'); ap.add_argument('--out', default=os.path.join(HERE, 'out')); ap.add_argument('--only'); ap.add_argument('--samples', type=int, default=48); ap.add_argument('--save', action='store_true'); ap.add_argument('--scale', type=float, default=1.0); ap.add_argument('--age', type=float, default=1.0)
     a = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else None)
-    coll = build(a.look)
+    coll = build(a.look, a.age)
     os.makedirs(a.out, exist_ok=True)
     tri = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in coll.objects)
     print('objects', len(coll.objects), 'triangles', tri)
     if a.save:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(a.out, f'jumbo_{a.look}.blend'), compress=True)
         for o in coll.objects: o.select_set(True)
+        cut = []                                             # a .glb cannot hold the ageing: plain colours for it
+        for m in bpy.data.materials:
+            if m.use_nodes and 'Principled BSDF' in m.node_tree.nodes:
+                i = m.node_tree.nodes['Principled BSDF'].inputs['Base Color']
+                for l in list(i.links): cut.append((m, l.from_socket, i)); m.node_tree.links.remove(l)
         bpy.ops.export_scene.gltf(filepath=os.path.join(a.out, f'jumbo_{a.look}.glb'), use_selection=True, export_draco_mesh_compression_enable=False)
+        for m, p, i in cut: m.node_tree.links.new(p, i)
     if a.only == 'none': return
     sc = bpy.context.scene
     sc.cycles.samples = a.samples; sc.cycles.max_bounces = 4

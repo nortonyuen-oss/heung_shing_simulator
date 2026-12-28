@@ -1,6 +1,6 @@
-# 香城模擬器 (Heung Shing Simulator) v6.11.0 — 【漁舟唱晚】
+# 香城模擬器 (Heung Shing Simulator) v6.11.0 — 【人船並處】
 
-香城模擬器 (Heung Shing Simulator) v6.11.0 — 【漁舟唱晚】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
+香城模擬器 (Heung Shing Simulator) v6.11.0 — 【人船並處】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
 
 Website and downloads: https://nortonyuen-oss.github.io/heung_shing_simulator/
 
@@ -10,7 +10,7 @@ post or reply. Website messages are tracked with the `website-feedback` issue la
 
 ![The Heung Shing skyline at night, zoomed out: dense lights, the airport and the harbour](docs/assets/gameplay/nightSkyline.webp)
 
-## New in v6.11.0 — 【漁舟唱晚】 / 【Lights on the Harbour】
+## New in v6.11.0 — 【人船並處】 / 【People and Boats, Side by Side】
 
 The Star Ferry, the Jumbo floating restaurant and four fishing boats are redrawn from 3D models at their real sizes: the ferry 37 m, the fishing boats 14 to 32 m. Their paint is faded and rusted by the sea, and their names read the right way round from every side. Night is the time to look: the purse seiner lights her rows of fish lamps and turns the water green, the ferry and the shrimp trawler carry strings of bulbs, and the Jumbo glows gold and red, with white tubes on in the kitchens behind. Every boat twinkles in her own time. The floating restaurant is no longer tied to a typhoon shelter: moor her anywhere at sea, a tile off the shore. The city can have one outside the shelters, and each shelter one of its own. Ferries, cruise ships and container ships sail round her. The sea moves: ripples, swell and drifting foam, splashes in the rain and waves in a typhoon, and even the Jumbo rises and falls with it. On a slower computer or phone, set Sea to simple or still in the menu. The fishing boats keep their own hours: the seiner and the gill netter leave at dusk and are back before dawn; the trawlers leave in the afternoon and stay in port for the fishing moratorium, May to August. None sails in a typhoon.
 

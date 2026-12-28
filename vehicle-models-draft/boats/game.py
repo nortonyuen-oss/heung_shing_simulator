@@ -1,9 +1,10 @@
-"""The game's pictures of a boat: python game.py seiner|gillnetter|shrimp|trawler OUT [--samples 64] [--views a,b,c,d]
+"""The game's pictures of a boat: python game.py seiner|gillnetter|shrimp|trawler|starferry OUT [--samples 64] [--views a,b,c,d]
 
 Four views at the game's angle (30 degrees down, along the map's diagonals), all rendered, none mirrored (her name would read
 backwards): day, and two night frames in which every lamp is a little brighter or dimmer and the water has moved. She is cut
 at the waterline; the night frames carry the light on the water round her, fading out within a few metres. Writes
-ts_fishingBoat<n>_<view>[__lit|__litb].png and fishingBoat<n>.json (her place on the water, in pixels)."""
+ts_<name>_<view>[__lit|__litb].png and <name>.json (her place on the water, in pixels). The ferry is the same seen
+from either end, so two views are all of her: --views a,c."""
 import argparse
 import importlib
 import json
@@ -22,8 +23,9 @@ import boat_kit as B
 import boat_look as Y
 night = Y.ship_night
 
-# boat: number, beam, picture size (px), metres across it, how far above the water its middle is
-BOATS = {'seiner': (1, 6.5, 512, 34.0, 3.2), 'gillnetter': (2, 4.36, 256, 19.0, 2.6), 'shrimp': (3, 6.84, 512, 35.0, 6.0), 'trawler': (4, 7.36, 512, 38.0, 4.8)}
+# boat: her name in the game, beam, picture size (px), metres across it, how far above the water its middle is
+BOATS = {'seiner': ('fishingBoat1', 6.5, 512, 34.0, 3.2), 'gillnetter': ('fishingBoat2', 4.36, 256, 19.0, 2.6), 'shrimp': ('fishingBoat3', 6.84, 512, 35.0, 6.0), 'trawler': ('fishingBoat4', 7.36, 512, 38.0, 4.8),
+         'starferry': ('starFerry', 9.2, 512, 43.0, 4.2)}
 VIEWS = {'a': ((1, -1), 'se'), 'b': ((-1, 1), 'nw'), 'c': ((1, 1), 'sw'), 'd': ((-1, -1), 'ne')}      # where the camera stands; the way her bow points on the screen
 REACH = 6.0                                                  # metres of lit water kept round the hull
 
@@ -42,7 +44,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('boat'); ap.add_argument('out'); ap.add_argument('--samples', type=int, default=64); ap.add_argument('--views', default='a,b,c,d')
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     n, beam, SIZE, ACROSS, mid = BOATS[a.boat]; mod = importlib.import_module(a.boat); L = mod.L
-    out = lambda v, s='': os.path.join(a.out, f'ts_fishingBoat{n}_{v}{s}.png')
+    out = lambda v, s='': os.path.join(a.out, f'ts_{n}_{v}{s}.png')
     meta = {}
 
     def camera(at):
@@ -87,7 +89,7 @@ def main():
                 im = render(out(v), a.samples); on = np.flatnonzero((im[..., 3] > .5).any(1))
                 edge = max(im[0, :, 3].max(), im[-1, :, 3].max(), im[:, 0, 3].max(), im[:, -1, 3].max())
                 if edge > .02: print('CUT OFF at the picture\'s edge:', v)
-                meta[f'fishingBoat{n}_{v}'] = {'facing': facing, 'left': c[0], 'front': max(c[1:3], key=lambda p: p[1]), 'right': c[3], 'top': int(on[0])}
+                meta[f'{n}_{v}'] = {'facing': facing, 'left': c[0], 'front': max(c[1:3], key=lambda p: p[1]), 'right': c[3], 'top': int(on[0])}
                 continue
             d = offing(cam); k = np.clip((REACH - d) / (REACH - .5), 0, 1); k = k * k * (3 - 2 * k)
             m = np.minimum(np.arange(SIZE), np.arange(SIZE)[::-1]) / (SIZE * .05); k *= np.clip(m, 0, 1)[:, None] * np.clip(m, 0, 1)[None]
@@ -105,7 +107,7 @@ def main():
                 A = ship[..., 3]; T = A + al * (1 - A)
                 C = (ship[..., :3] * A[..., None] + rgb * (al * (1 - A))[..., None]) / np.maximum(T[..., None], 1e-4)
                 Image.fromarray((np.dstack([np.clip(C, 0, 1), T]) * 255 + .5).astype(np.uint8)).save(out(v, s), optimize=True)
-    json.dump(meta, open(os.path.join(a.out, f'fishingBoat{n}.json'), 'w'), indent=1); print(json.dumps(meta))
+    json.dump(meta, open(os.path.join(a.out, f'{n}.json'), 'w'), indent=1); print(json.dumps(meta))
 
 
 if __name__ == '__main__':

@@ -1,3 +1,30 @@
+# Heung Shing Simulator v6.11.0 — 【漁舟唱晚】
+
+- 廣東話：【漁舟唱晚】
+- 台灣中文：【漁舟唱晚】
+- English: 【Lights on the Harbour】
+- 日本語：【漁火の港】
+
+## 漁舟唱晚：入夜，睇住海面啲燈
+
+- **天星小輪、珍寶海鮮舫同四隻漁船全部由 3D 模型重畫，尺寸跟返真船：小輪 37 米，漁船 14 至 32 米。船身有鏽漬同褪色，船名邊個方向睇都係正字。**
+- 入夜先係戲肉：圍網燈光船著起成排魚燈，照到海水發綠；小輪同蝦拖掛起一串串燈泡，珍寶金碧輝煌，後面廚房都亮住白光管。每隻船嘅燈火各自閃，唔會一齊著一齊熄。
+- 海鮮舫唔使再困喺避風塘：海面邊度都泊得，離岸一格就得。避風塘以外全城一艘，每個避風塘入面可以另外泊一艘。渡輪、郵輪同貨櫃船會繞過佢。
+- 海面識郁喇：水有波紋同湧浪，浪花會飄；落雨有水花，打風會起浪，連珍寶都會跟住浮下浮下。電腦或者手機慢，可以喺選單將「海面」轉做「簡單」或者「靜止」。
+- 漁船各有作息：圍網船同刺網船傍晚出海、天光前返；拖網船同蝦拖下晝出海，5 至 8 月休漁期留喺港。打風嗰陣全部唔出海。
+
+**台灣中文：** 天星小輪、珍寶海鮮舫與四艘漁船全部由 3D 模型重新繪製，尺寸依照真船：小輪 37 公尺，漁船 14 至 32 公尺。船身有鏽漬與褪色，船名從哪個方向看都是正的。入夜才是重頭戲：圍網燈光船亮起成排集魚燈，把海水照成綠色；小輪與蝦拖掛起一串串燈泡，珍寶金碧輝煌，後面的廚房也亮著白色燈管。每艘船的燈火各自閃爍，不會同時明滅。海鮮舫不必再待在避風塘：海面哪裡都能停泊，離岸一格即可。避風塘以外全市一艘，每個避風塘裡可以另外停泊一艘。渡輪、郵輪與貨櫃船會繞過它。海面會動了：水有波紋與湧浪，浪花會飄；下雨有水花，颱風會起浪，連珍寶也跟著起伏。電腦或手機較慢時，可以在選單把「海面」改為「簡單」或「靜止」。漁船各有作息：圍網船與刺網船傍晚出海、天亮前返港；拖網船與蝦拖下午出海，5 至 8 月休漁期留在港內。颱風期間全部不出海。
+
+**English:** The Star Ferry, the Jumbo floating restaurant and four fishing boats are redrawn from 3D models at their real sizes: the ferry 37 m, the fishing boats 14 to 32 m. Their paint is faded and rusted by the sea, and their names read the right way round from every side. Night is the time to look: the purse seiner lights her rows of fish lamps and turns the water green, the ferry and the shrimp trawler carry strings of bulbs, and the Jumbo glows gold and red, with white tubes on in the kitchens behind. Every boat twinkles in her own time. The floating restaurant is no longer tied to a typhoon shelter: moor her anywhere at sea, a tile off the shore. The city can have one outside the shelters, and each shelter one of its own. Ferries, cruise ships and container ships sail round her. The sea moves: ripples, swell and drifting foam, splashes in the rain and waves in a typhoon, and even the Jumbo rises and falls with it. On a slower computer or phone, set Sea to simple or still in the menu. The fishing boats keep their own hours: the seiner and the gill netter leave at dusk and are back before dawn; the trawlers leave in the afternoon and stay in port for the fishing moratorium, May to August. None sails in a typhoon.
+
+**日本語:** スターフェリー、水上レストランの珍寶（ジャンボ）、4隻の漁船を3Dモデルから描き直しました。大きさは実船どおりで、フェリーは37m、漁船は14〜32m。船体には錆や色あせがあり、船名はどの向きでも正しく読めます。見どころは夜：灯船巻き網船は集魚灯をずらりとともして海を緑に照らし、フェリーとエビ漁船には電球の列、珍寶は金と赤に輝き、裏の厨房にも白い蛍光灯がともります。灯りのまたたきは船ごとにばらばらです。海上レストランは避難港の外にも停泊できるようになりました。岸から1マス離れた海ならどこでも可能です。避難港の外は市内で1隻、避難港の中にはそれぞれ1隻ずつ。フェリー、クルーズ船、コンテナ船はよけて通ります。海が動きます：さざ波とうねり、流れる白波、雨の水しぶき、台風の大波。珍寶もゆったり上下します。動作が重いときは、メニューの「海面」を「シンプル」か「静止」にしてください。漁船にはそれぞれの生活があります：巻き網船と刺し網船は夕方に出て夜明け前に帰港。底引き網船とエビ漁船は午後に出漁し、5〜8月の休漁期は港にとどまります。台風のときはどの船も出ません。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.10.0 — 【香城運輸大亨】
 
 - 廣東話：【香城運輸大亨】

@@ -1,7 +1,7 @@
 const I18N_STORAGE_KEY = 'citybuilder.language';
-let appVersion = '6.10.0';
-let appReleaseTheme = '【香城運輸大亨】';
-const APP_RELEASE_THEMES = {"en":"【Transport Tycoon of Heung Shing】","zhHant":"【香城運輸大亨】","zhTW":"【香城運輸大亨】","ja":"【香城トランスポートタイクーン】"};
+let appVersion = '6.11.0';
+let appReleaseTheme = '【漁舟唱晚】';
+const APP_RELEASE_THEMES = {"en":"【Lights on the Harbour】","zhHant":"【漁舟唱晚】","zhTW":"【漁舟唱晚】","ja":"【漁火の港】"};
 function localizedReleaseTheme() {
   if (currentLanguage === 'zhHant' && /^zh-(hk|mo)\b/i.test(navigator.language || '')) return appReleaseTheme;
   return APP_RELEASE_THEMES[currentLanguage] || appReleaseTheme;

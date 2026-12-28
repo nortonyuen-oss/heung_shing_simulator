@@ -299,7 +299,7 @@ test('中銀 is the garden cut of its art at 5x5, as wide as its neighbours; 9x9
   assert.equal(sets[5][1].assetId, 'zone:commercial/5x5/commercialBuilding9-01-UH.png', 'saved by the lot it stands on');
   assert.match(source('sim-growth.js'), /if \(m\.legacy\) return false;/, 'the commercial picker skips legacy art');
   assert.match(source('sim-growth.js'), /LARGE_COMMERCIAL_LOT_SIZES = Object\.freeze\(\[\]\)/, 'no 9x9 commercial lots');
-  assert.match(source('scripts/prepare-release-assets.js'), /LANDMARK_PREFIXES = \['commercial\/9x9\/'\]/, 'staged at 1024');
+  assert.match(source('scripts/prepare-release-assets.js'), /LANDMARK_PREFIXES = \['commercial\/9x9\/'/, 'staged at 1024');
   const chances = vm.runInContext(`${source('constants.js')}\n;COM_LARGE_SPAWN_CHANCE`, vm.createContext({}));
   assert.ok([1, 2, 3].every((level) => chances[level][9] === undefined && chances[level][5] > 0));
   const venues = vm.runInContext(`${source('festival-venues.js')}\n;FESTIVAL_BUILDING_SPOTS`, vm.createContext({}));

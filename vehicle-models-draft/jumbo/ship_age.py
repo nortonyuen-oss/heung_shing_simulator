@@ -13,7 +13,7 @@ AGE = {
     'jumbo': (.40, .60, .12, .10), 'zhen': (.3, .5, .3, 0), 'zhenedge': (.3, .5, .3, 0), 'glass': (.05, .25, 0, 0), 'pane': (.1, .4, 0, 0), 'frame': (.2, .5, .1, 0), 'soffit': (.2, .6, 0, .1),
     'pinkwall': (.35, .85, .70, .12), 'whitewall': (.15, .80, .72, .10), 'bluewall': (.25, .75, .25, .05), 'greenwall': (.45, .80, .55, .20), 'greenframe': (.4, .7, .55, .2), 'greenroof': (.5, .85, .25, .1),
     'greentin': (.40, .7, .20, .05), 'whitetin': (.15, .75, .55, 0), 'tinroof': (.2, .75, .65, 0), 'shelf': (.3, .8, .75, 0), 'brownroof': (.3, .6, .2, 0), 'alu': (.1, .55, .05, 0), 'alupanel': (.2, .8, .30, 0),
-    'ac': (.15, .75, .35, 0), 'tarp': (.4, .75, 0, 0), 'tread': (.2, .8, .4, 0), 'shutterred': (.4, .7, .4, .2), 'shuttergreen': (.4, .7, .4, .2), 'rubber': (.3, .5, 0, 0), 'globe': (0, .15, 0, 0)}
+    'ac': (.15, .75, .35, 0), 'tarp': (.4, .75, 0, 0), 'tread': (.2, .8, .4, 0), 'shutterred': (.4, .7, .4, .2), 'shuttergreen': (.4, .7, .4, .2), 'rubber': (.3, .5, 0, 0), 'globe': (0, .15, 0, 0), 'kitchen': (0, .3, 0, 0), 'kitchen2': (0, .3, 0, 0)}
 SOOT, RUST, RUST2, RUNS, WEED = (.045, .036, .026), (.26, .080, .018), (.070, .026, .013), (.40, .15, .035), (.026, .038, .014)
 
 
@@ -96,6 +96,6 @@ def age(mats, k=1.0):
             out = q.mix(mul(q.ramp(h, .30, .95, 1.0, 0.0), .95 * k), out, WEED)
         q.l.new(out, p.inputs['Base Color'])
         r = p.inputs['Roughness'].default_value
-        p.inputs['Roughness'].default_value = min(.9, r + .22 * k) if name not in ('glass', 'globe') else r + .06 * k
+        p.inputs['Roughness'].default_value = min(.9, r + .22 * k) if name not in ('glass', 'globe', 'kitchen', 'kitchen2') else r + .06 * k
         p.inputs['Coat Weight'].default_value *= 1 - .8 * k
         p.inputs['Metallic'].default_value *= 1 - .4 * k

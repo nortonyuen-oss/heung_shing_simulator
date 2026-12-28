@@ -6,11 +6,13 @@ from mathutils import Vector as V
 
 WARM, AMBER = (1.0, .56, .17), (1.0, .42, .08)
 POWER = 2.3                                                 # all the lamps together
+TUBE = (.80, .97, 1.0)
 GREEN, RED = (.05, 1.0, .22), (1.0, .04, .06)
 
 # what glows by itself: colour, strength
 GLOW = {'bulb': ((1.0, .62, .15), 2.6), 'globe': ((1.0, .74, .36), 2.0), 'amber': ((1.0, .46, .08), 1.7), 'glowred': ((1.0, .12, .03), 3.0), 'jumbo': ((.22, 1.0, .27), 1.5),
-        'zhen': ((1.0, .30, .26), 1.9), 'zhenedge': ((1.0, .03, .05), 1.5), 'blind': ((1.0, .70, .36), .36), 'pane': ((1.0, .60, .24), .30), 'glass': ((1.0, .50, .14), .09), 'cap': ((1.0, .74, .42), .55), 'letter': ((1.0, .74, .30), .7)}
+        'zhen': ((1.0, .30, .26), 1.9), 'zhenedge': ((1.0, .03, .05), 1.5), 'blind': ((1.0, .70, .36), .36), 'pane': ((1.0, .60, .24), .30), 'glass': ((1.0, .50, .14), .09), 'cap': ((1.0, .74, .42), .55), 'letter': ((1.0, .74, .30), .7),
+        'kitchen': ((.74, .95, .93), .85), 'kitchen2': ((.70, .92, .90), .5), 'kitchen3': ((.60, .82, .80), .16), 'tubelight': ((.95, 1.0, 1.0), 3.0)}      # the kitchen's tube lights
 TILE = (.095, .30, .05)                                     # under yellow bulbs the green tiles turn yellowish
 
 
@@ -21,6 +23,19 @@ def glow(materials):
         p = m.node_tree.nodes['Principled BSDF']
         p.inputs['Emission Color'].default_value = (*c, 1); p.inputs['Emission Strength'].default_value = s
         m.cycles.emission_sampling = 'NONE'                 # the lamps below do the lighting; the bulbs are only seen
+
+
+def twinkle(materials, frame):
+    """each bulb a little brighter or dimmer, differently in each frame."""
+    for n in ('bulb', 'amber'):
+        t = materials[n].node_tree; p = t.nodes['Principled BSDF']
+        g = t.nodes.get('Twinkle')
+        if g is None:
+            q = t.nodes.new('ShaderNodeNewGeometry'); s = t.nodes.new('ShaderNodeVectorMath'); s.operation = 'SNAP'; s.inputs[1].default_value = (.37, .37, .37)
+            g = t.nodes.new('ShaderNodeTexWhiteNoise'); g.name = 'Twinkle'; g.noise_dimensions = '4D'
+            m = t.nodes.new('ShaderNodeMapRange'); k = p.inputs['Emission Strength'].default_value; m.inputs['To Min'].default_value = k * .55; m.inputs['To Max'].default_value = k * 1.45
+            t.links.new(q.outputs['Position'], s.inputs[0]); t.links.new(s.outputs[0], g.inputs['Vector']); t.links.new(g.outputs['Value'], m.inputs['Value']); t.links.new(m.outputs[0], p.inputs['Emission Strength'])
+        g.inputs['W'].default_value = 3.7 * frame
 
 
 def lights(objects, coll, F1, F2, F3, DECK, PROM, MID):
@@ -85,7 +100,10 @@ def lights(objects, coll, F1, F2, F3, DECK, PROM, MID):
     # the working side: fewer, plainer lamps
     for x, y, z, w in ((30.2, 19.6, 4.3, 45), (20.0, 19.6, 4.3, 45), (15.9, 19.6, 4.3, 45), (-15.0, 19.6, 4.3, 45), (-20.4, 19.6, 4.3, 45), (-30.2, 19.6, 4.3, 45), (20.6, 17.3, 15.4, 40), (16.6, 17.3, 15.4, 40), (13.0, 17.3, 15.4, 40), (-13.6, 17.3, 15.4, 40), (-19.0, 17.3, 15.4, 40), (-8.0, 17.3, 15.4, 40)):
         lamp('POINT', (x, y, z), WARM, w, shadow_soft_size=.35)
-    for z in (5.2, 9.0, 12.1): strip((-9, 21.4, z), (8.6, 21.4, z), (0, -.9, -1), 4, (1.0, .78, .5))
+    for z in (8.45, 11.85): strip((-9.2, 20.68, z), (8.7, 20.68, z), (0, .75, -1), 13, TUBE)          # the kitchen windows, onto the ledges and the water
+    strip((-9, 21.5, 5.3), (8.6, 21.5, 5.3), (0, -.9, -1), 3, TUBE)
+    for x in (16.4, 19.1, 21.8, -16.1, -18.3): strip((x - 1.1, 19.8, 7.7), (x + 1.1, 19.8, 7.7), (0, .8, -1), 7, TUBE)
+    for x in (30.0, 26.5, 20.3, 17.0, -15.4, -19.0, -25.2, -28.9): strip((x - 1.2, 17.75, 4.2), (x + 1.2, 17.75, 4.2), (0, .8, -1), 7, TUBE)
     for s in (-1, 1): strip((s * 24, 20.7, 13.6), (s * 35, 20.7, 9.0), (0, -.7, -1), 4)
 
 
@@ -94,12 +112,12 @@ def dusk(sc):
     bg.inputs['Color'].default_value = (.11, .20, .46, 1); bg.inputs['Strength'].default_value = .42
 
 
-def water():
+def water(shift=0.0, base=(.006, .02, .045)):
     m = bpy.data.materials.new('Night water'); m.use_nodes = True
     n, l = m.node_tree.nodes, m.node_tree.links
-    p = n['Principled BSDF']; p.inputs['Base Color'].default_value = (.006, .02, .045, 1); p.inputs['Roughness'].default_value = .09
+    p = n['Principled BSDF']; p.inputs['Base Color'].default_value = (*base, 1); p.inputs['Roughness'].default_value = .09
     t = n.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value = .9; t.inputs['Detail'].default_value = 3
-    c = n.new('ShaderNodeTexCoord'); v = n.new('ShaderNodeVectorMath'); v.operation = 'MULTIPLY'; v.inputs[1].default_value = (.55, 1.6, 1)
+    c = n.new('ShaderNodeTexCoord'); v = n.new('ShaderNodeVectorMath'); v.operation = 'MULTIPLY_ADD'; v.inputs[1].default_value = (.55, 1.6, 1); v.inputs[2].default_value = (shift, shift * 2.3, shift)
     b = n.new('ShaderNodeBump'); b.inputs['Strength'].default_value = .55; b.inputs['Distance'].default_value = .35
     g = n.new('ShaderNodeNewGeometry')
     l.new(g.outputs['Position'], v.inputs[0]); l.new(v.outputs[0], t.inputs['Vector']); l.new(t.outputs[0], b.inputs['Height']); l.new(b.outputs['Normal'], p.inputs['Normal'])

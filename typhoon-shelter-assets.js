@@ -36,7 +36,8 @@ const TYPHOON_SHELTER_CATEGORIES = Object.freeze([
 const typhoonShelterPart = (sheet, category, label, views, extra = {}) => views.map(([suffix, rect, more = {}]) => Object.freeze({
   id: `${sheet}_${suffix}`,
   sheet: `${sheet}.png`,
-  rect: Object.freeze(rect),
+  rect: rect && Object.freeze(rect),
+  rendered: !!extra.rendered,
   category,
   label: `${label}${more.label ? ` · ${more.label}` : ` · ${suffix}`}`,
   mirror: (more.mirror ?? extra.mirror) !== false,
@@ -87,13 +88,15 @@ const TYPHOON_SHELTER_PARTS = Object.freeze([
   ...typhoonShelterPart('causeway2', 'pier', '防波堤燈塔', [['a', [323, 72, 696, 944]], ['b', [1051, 33, 674, 983]]]),
   ...typhoonShelterPart('causeway3', 'pier', '防波堤吊機', [['a', [365, 12, 651, 1004]], ['b', [1048, 72, 635, 944]]]),
 
-  // The restaurant sheets are three renders, not views of one model: 1 and 3 lie along one
-  // diagonal, 2 along the other. Never mirrored - the 珍寶 signs would read backwards.
   // 渡輪碼頭 (ferry.js): its 香港渡輪 sign faces the camera's right (a) or left (b); never mirrored
   ...typhoonShelterPart('ferryPier', 'pier', '渡輪碼頭', [['a', [153, 332, 881, 688], { facing: 'se' }], ['b', [1058, 340, 837, 680], { facing: 'sw' }]], { mirror: false }),
-  ...typhoonShelterPart('floatingRestaurant1', 'landmark', '珍寶海鮮舫 1', [['a', [314, 39, 1420, 977]]], { mirror: false }),
-  ...typhoonShelterPart('floatingRestaurant2', 'landmark', '珍寶海鮮舫 2', [['a', [384, 12, 1279, 1004]]], { mirror: false }),
-  ...typhoonShelterPart('floatingRestaurant3', 'landmark', '珍寶海鮮舫 3', [['a', [375, 12, 1297, 1003]]], { mirror: false }),
+  // Four views of one 3D model (vehicle-models-draft/jumbo), `facing` the way its entrance looks: c and d show the kitchens
+  // behind. Rendered straight to their textures, day and both night frames (game.py there; no sheet, no crop, no sea light
+  // profile), and never mirrored - the 珍寶 signs would read backwards.
+  ...typhoonShelterPart('floatingRestaurant1', 'landmark', '珍寶海鮮舫', [
+    ['a', null, { facing: 'sw', label: '正面' }], ['b', null, { facing: 'se', label: '正面（另一邊）' }],
+    ['c', null, { facing: 'ne', label: '廚房' }], ['d', null, { facing: 'nw', label: '廚房（另一邊）' }],
+  ], { mirror: false, rendered: true }),
 
   ...typhoonShelterPart('bout1', 'marker', '航標', [['a', [469, 11, 546, 1005], { label: '紅' }], ['b', [1047, 56, 531, 960], { label: '綠' }]]),
   ...typhoonShelterPart('bout2', 'marker', '繫泊浮泡', [['a', [9, 126, 492, 378]], ['b', [533, 84, 482, 420]]]),
@@ -409,8 +412,8 @@ const TYPHOON_SHELTER_OBJECTS = Object.freeze([
   // the shorter, wider section render - not to be mixed with causeway1 in one run
   typhoonShelterObject('causeway1b', '防波堤 (短直段)', 'pier', 'water', { causeway1_b: 'sw' }, 2, 1),
   typhoonShelterObject('causeway3', '防波堤吊機', 'pier', 'water', { causeway3_a: 'sw', causeway3_b: 'se' }, 2, 2),
-  // the three restaurant renders are three models; the entrance is on a long side
-  ...['floatingRestaurant1', 'floatingRestaurant2', 'floatingRestaurant3'].map((s) => typhoonShelterSheetObject(s, 'water', 3, 6)),
+  // the entrance is on a long side: 2 tiles deep, 4 wide
+  typhoonShelterSheetObject('floatingRestaurant1', 'water', 2, 4),
   ...typhoonShelterSingleObjects('bout1', 'water', 1, 1),
   typhoonShelterSheetObject('bout2', 'water', 1, 1),
   typhoonShelterSheetObject('bout3', 'water', 1, 1),
@@ -488,7 +491,7 @@ const TYPHOON_SHELTER_REAL_SIZES = Object.freeze({
   // breakwater heads: as wide as the breakwater (~10 m), the light ~12 m above the water
   causeway2: { lengthM: 12 }, causeway3: { lengthM: 12 },
   // 珍寶海鮮舫 ~76 m
-  floatingRestaurant1: { lengthM: 76 }, floatingRestaurant2: { lengthM: 76 }, floatingRestaurant3: { lengthM: 76 },
+  floatingRestaurant1: { lengthM: 76 },
   bout1_a: { heightM: 5.5 }, bout1_b: { heightM: 5.5 }, bout2: { heightM: 1.6 }, bout3: { heightM: 1.6 },
   shoreAssessories1: { heightM: 2.2 }, shoreAssessories3: { heightM: 2.2 }, shoreAssessories4: { heightM: 2.4 },
   shoreAssessories2_a: { heightM: 5 }, shoreAssessories2_b: { heightM: 5 },

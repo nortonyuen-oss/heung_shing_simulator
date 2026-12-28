@@ -874,32 +874,63 @@
    "width": 1024,
    "height": 1024,
    "anchor": {
-    "x": 512,
-    "y": 905
+    "x": 511,
+    "y": 748
    },
-   "mirrored": false
+   "mirrored": false,
+   "facing": "sw",
+   "night": [
+    "Models/typhoonShelter/ts_floatingRestaurant1_a__lit.png",
+    "Models/typhoonShelter/ts_floatingRestaurant1_a__litb.png"
+   ]
   },
-  "ts_floatingRestaurant2_a": {
-   "file": "Models/typhoonShelter/ts_floatingRestaurant2_a.png",
-   "part": "floatingRestaurant2_a",
-   "width": 1024,
-   "height": 1024,
-   "anchor": {
-    "x": 512,
-    "y": 902
-   },
-   "mirrored": false
-  },
-  "ts_floatingRestaurant3_a": {
-   "file": "Models/typhoonShelter/ts_floatingRestaurant3_a.png",
-   "part": "floatingRestaurant3_a",
+  "ts_floatingRestaurant1_b": {
+   "file": "Models/typhoonShelter/ts_floatingRestaurant1_b.png",
+   "part": "floatingRestaurant1_b",
    "width": 1024,
    "height": 1024,
    "anchor": {
     "x": 513,
-    "y": 902
+    "y": 748
    },
-   "mirrored": false
+   "mirrored": false,
+   "facing": "se",
+   "night": [
+    "Models/typhoonShelter/ts_floatingRestaurant1_b__lit.png",
+    "Models/typhoonShelter/ts_floatingRestaurant1_b__litb.png"
+   ]
+  },
+  "ts_floatingRestaurant1_c": {
+   "file": "Models/typhoonShelter/ts_floatingRestaurant1_c.png",
+   "part": "floatingRestaurant1_c",
+   "width": 1024,
+   "height": 1024,
+   "anchor": {
+    "x": 513,
+    "y": 735
+   },
+   "mirrored": false,
+   "facing": "ne",
+   "night": [
+    "Models/typhoonShelter/ts_floatingRestaurant1_c__lit.png",
+    "Models/typhoonShelter/ts_floatingRestaurant1_c__litb.png"
+   ]
+  },
+  "ts_floatingRestaurant1_d": {
+   "file": "Models/typhoonShelter/ts_floatingRestaurant1_d.png",
+   "part": "floatingRestaurant1_d",
+   "width": 1024,
+   "height": 1024,
+   "anchor": {
+    "x": 511,
+    "y": 735
+   },
+   "mirrored": false,
+   "facing": "nw",
+   "night": [
+    "Models/typhoonShelter/ts_floatingRestaurant1_d__lit.png",
+    "Models/typhoonShelter/ts_floatingRestaurant1_d__litb.png"
+   ]
   },
   "ts_floatingWorkshop_a": {
    "file": "Models/typhoonShelter/ts_floatingWorkshop_a.png",

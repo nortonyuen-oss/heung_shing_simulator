@@ -3,6 +3,7 @@
 Nothing here repeats the show front: tin walls, two glazed galleries, goods hoists, air conditioners, covered stairs.
 Built as if well kept: the photographs show it rusted and patched in its last years."""
 import math
+import random
 
 from mathutils import Vector as V
 
@@ -24,9 +25,20 @@ def tin(b, mat, a, c, d, e, pitch=.22, h=.035):
     b.mesh(mat, vs, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(n)])
 
 
-def slider(f, u0, u1, v0, v1, n=4, d=0.0):
-    """an aluminium sliding window of n panes."""
-    f.box('glass', u0, u1, v0, v1, d - .03, d + .01)
+def slider(f, u0, u1, v0, v1, n=4, d=0.0, kitchen=False):
+    """an aluminium sliding window of n panes. kitchen: white tube lights behind it, and what stands on the worktops."""
+    if not kitchen: f.box('glass', u0, u1, v0, v1, d - .03, d + .01)
+    else:
+        q = random.Random(f'{u0:.2f} {v0:.2f} {f.o.y:.1f}')
+        w, h = (u1 - u0) / n, v1 - v0
+        for i in range(n):
+            a = u0 + w * i
+            f.box(q.choice(('kitchen', 'kitchen', 'kitchen', 'kitchen2')), a, a + w, v0, v1, d - .03, d + .01)
+            if q.random() < .75:                          # pots, shelves, somebody's back
+                c, t = a + w * q.uniform(.15, .6), h * q.uniform(.18, .5)
+                f.box('kitchen3', c, min(a + w, c + w * q.uniform(.25, .5)), v0, v0 + t, d + .01, d + .013)
+        for a, c in ((u0 + .12, u0 + (u1 - u0) * .47), (u0 + (u1 - u0) * .53, u1 - .12)):
+            f.box('tubelight', a, c, v1 - h * .24, v1 - h * .24 + .075, d + .013, d + .02)
     for a in ((u0, u1, v0, v0 + .07), (u0, u1, v1 - .07, v1)): f.box('alu', *a, d, d + .06)
     for i in range(n + 1):
         u = u0 + (u1 - u0) * i / n
@@ -101,7 +113,7 @@ def back(b, F1, F2, F3, DECK, PROM, DEEP):
     b.box('hulltrim', (-32.1, 19.98, .62), (32.1, 20.05, .72))
     g = K(b, DEEP - .28)
     g.box('redwall', -32.7, 32.7, PROM, 5.2, -.1, 0)
-    for u in (-30.5, -27.0, -20.8, -17.6, 14.9, 18.1, 24.5, 28.0): slider(g, u, u + 2.4, 3.0, 4.4, 3)
+    for u in (-30.5, -27.0, -20.8, -17.6, 14.9, 18.1, 24.5, 28.0): slider(g, u, u + 2.4, 3.0, 4.4, 3, kitchen=True)
     for u in (-23.6, 21.6): g.box('dark', u, u + 1.3, F1, 4.4, 0, .03)
     for a, c in ((12.75, 31.9), (-31.9, -12.55)): railing(b, [(c, 19.95, F1), (a, 19.95, F1)], gap=1.25)
     for x in (30.2, 20.0, 15.9, -15.0, -20.4, -30.2): globes(b, x, 19.3, F1, 2.3, n=5)
@@ -119,14 +131,14 @@ def back(b, F1, F2, F3, DECK, PROM, DEEP):
         for v in (15.1, 24.1): f.box(m, *U(v - .06, v + .06), 5.3, 11.75, 0, .07)
         b.box('core', (x(edge), DEEP - .3, 5.3), (x(15.0), DEEP + .1, 9.45))
         for z in (5.4, 8.95): b.plate('shelf', [(x(edge), 18.0, z + .25), (x(15.0), 18.0, z + .25), (x(15.0), 20.3, z), (x(edge), 20.3, z)], (0, 0, -.06))
-        f2 = K(b, DEEP + .12); slider(f2, *U(edge + .2, 14.8), 6.6, 8.2, 3)
+        f2 = K(b, DEEP + .12); slider(f2, *U(edge + .2, 14.8), 6.6, 8.2, 3, kitchen=True)
         railing(b, [(x(15.0), 19.7, 5.45), (x(edge), 19.7, 5.45)], 'low', gap=1.2, h=.9)
         if s > 0:                                         # a pale band with low windows in it
             f.box('whitewall', *U(15.05, 24.15), 6.85, 7.95, 0, .03)
-            for v in (15.3, 18.0, 20.7): slider(f, *U(v, v + 2.3), 7.0, 7.8, 4, .035)
+            for v in (15.3, 18.0, 20.7): slider(f, *U(v, v + 2.3), 7.0, 7.8, 4, .035, True)
         else:
             for v in (14.65, 17.0): pass
-            slider(f, *U(15.2, 17.0), 7.2, 8.45, 4, .02); slider(f, *U(17.35, 19.2), 7.2, 8.45, 4, .02)
+            slider(f, *U(15.2, 17.0), 7.2, 8.45, 4, .02, True); slider(f, *U(17.35, 19.2), 7.2, 8.45, 4, .02, True)
             for a, c in ((19.5, 21.2), (21.5, 24.0)):     # two roller shutters
                 for i in range(18): f.box('whitewall', *U(a, c), 5.45 + .17 * i, 5.57 + .17 * i, 0, .05)
         for v in ((17.4,) if s > 0 else (17.1, 21.35)):   # the red pipes down to the water
@@ -150,7 +162,7 @@ def back(b, F1, F2, F3, DECK, PROM, DEEP):
         b.box('alupanel', (x0, DEEP - .4, z0), (x1, y - .02, zt + .15)); f.box('alupanel', -x1, -x0, z0, zw, -.05, 0)
         cuts = [-x1, -x1 + 1.75] + [-x1 + 1.75 + (x1 - x0 - 4.3) * i / 7 for i in range(1, 8)] + [-x0]
         for a, c in zip(cuts, cuts[1:]):
-            slider(f, a + .06, c - .06, zw, zt, 4 if c - a < 2.2 else 5)
+            slider(f, a + .06, c - .06, zw, zt, 4 if c - a < 2.2 else 5, kitchen=True)
         for i in range(25):
             u = -x1 + (x1 - x0) * i / 24
             f.box('greenframe', u - .025, u + .025, z0, zw - .06, 0, .04)

@@ -1279,14 +1279,12 @@ function syncTyphoonShelterFacilitySprites(scene = typeof activeScene !== 'undef
           return;
         }
       }
-      // the 海鮮舫's art is one view: its long side running down or up the screen - the one that
-      // matches how its footprint lies at this rotation
+      // the 海鮮舫 lies along its footprint, its entrance toward the viewer on the unturned map: a map
+      // turned half round shows the kitchens behind
       if (item.kind === 'floatingRestaurant') {
-        const along = (item.cols || 1) >= (item.rows || 1) ? 'e' : 's';
-        const screen = getTyphoonShelterScreenFacing(along, typeof mapRotation === 'number' ? mapRotation : 0);
         wanted.set(`${plan.id}|${item.key}`, {
           ...base,
-          objectId: screen === 'se' || screen === 'nw' ? 'floatingRestaurant1' : 'floatingRestaurant2',
+          item: { ...item, facing: (item.cols || 1) >= (item.rows || 1) ? 's' : 'e' },
           footprintOverride: { cols: item.cols || 4, rows: item.rows || 3 },
         });
         return;
@@ -1309,7 +1307,7 @@ function syncTyphoonShelterFacilitySprites(scene = typeof activeScene !== 'undef
     let rec = scene.typhoonShelterObjects.get(id);
     const objectId = w.objectId || TYPHOON_SHELTER_WORK_KINDS[w.item.kind].objectId;
     const light = getTyphoonShelterRecordLight({ objectId, light: w.light });
-    // another model for the same work - the 海鮮舫's other view after a map turn: drawn afresh
+    // another model for the same work: drawn afresh
     if (rec && rec.objectId !== objectId) {
       removeTyphoonShelterObject(scene, id);
       rec = null;

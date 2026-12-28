@@ -28,6 +28,7 @@ test('every part has a unique id and a crop inside its source sheet', () => {
   for (const p of TYPHOON_SHELTER_PARTS) {
     assert.ok(!ids.has(p.id), `duplicate part id ${p.id}`);
     ids.add(p.id);
+    if (p.rendered) { assert.equal(p.rect, null, `${p.id}: rendered, so no crop`); continue; }
     const sheet = path.join(ROOT, TYPHOON_SHELTER_SOURCE_DIR, p.sheet);
     assert.ok(fs.existsSync(sheet), `${p.id}: missing sheet ${p.sheet}`);
     const { width, height } = pngSize(sheet);
@@ -223,6 +224,16 @@ test('a logical facing turns with the map, one screen diagonal per step', () => 
   assert.deepEqual(['n', 'e', 's', 'w'].map((f) => getTyphoonShelterScreenFacing(f, 0)), ['ne', 'se', 'sw', 'nw']);
   assert.equal(getTyphoonShelterScreenFacing('e', 1), 'sw');
   assert.equal(getTyphoonShelterScreenFacing('e', 3), 'ne');
+});
+
+test('the 海鮮舫 has a view for every way its entrance can face, and both night frames of each', () => {
+  const meta = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'typhoon-shelter-textures.json'), 'utf8')).textures;
+  for (const f of ['se', 'sw', 'nw', 'ne']) {
+    const view = pickTyphoonShelterTexture('floatingRestaurant1', f);
+    assert.equal(view.match, 'exact', f);
+    assert.equal(meta[`ts_${view.partId}`].night.length, 2, f);
+    meta[`ts_${view.partId}`].night.forEach((file) => assert.ok(fs.existsSync(path.join(ROOT, file)), file));
+  }
 });
 
 test('footprints lie along the facing', () => {

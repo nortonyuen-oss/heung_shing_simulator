@@ -132,6 +132,9 @@ function getTyphoonShelterTextureSize(scene, key) {
   return frame ? { width: frame.width, height: frame.height } : { width: 0, height: 0 };
 }
 
+// The 海鮮舫: four views of 1024 px, each with two night frames - only the side on show is loaded.
+const TYPHOON_SHELTER_ONE_VIEW_AT_A_TIME = new Set(['floatingRestaurant1']);
+
 // Every texture an object could need across the four rotations.
 function getTyphoonShelterObjectTexturePaths(objectId) {
   return getTyphoonShelterObjectTextures(objectId, getTyphoonShelterFacingOverrides()).map((t) => t.texture);
@@ -386,6 +389,13 @@ function positionTyphoonShelterObject(scene, record) {
   if (!drawn || !scene.textures.exists(key)) {
     record.drawable = false;
     record.sprite?.setVisible(false);
+    // a big object's other sides are fetched when the map first turns to them
+    if (choice && TYPHOON_SHELTER_ONE_VIEW_AT_A_TIME.has(record.objectId) && !record.viewsAsked?.has(choice.texture)) {
+      (record.viewsAsked ||= new Set()).add(choice.texture);
+      record.viewLoad = loadTyphoonShelterTextures(scene, [choice.texture]).then((loaded) => {
+        if (loaded && scene.typhoonShelterObjects?.get(record.id) === record) positionTyphoonShelterObject(scene, record);
+      });
+    }
     return false;
   }
   record.drawable = true;
@@ -849,7 +859,8 @@ async function addTyphoonShelterObject(scene, spec) {
   };
   scene.typhoonShelterObjects.set(record.id, record);
   positionTyphoonShelterObject(scene, record); // reserves its tiles before the textures arrive
-  await loadTyphoonShelterTextures(scene, getTyphoonShelterObjectTexturePaths(record.objectId));
+  if (TYPHOON_SHELTER_ONE_VIEW_AT_A_TIME.has(record.objectId)) await record.viewLoad; // asked for as it was positioned
+  else await loadTyphoonShelterTextures(scene, getTyphoonShelterObjectTexturePaths(record.objectId));
   if (scene.typhoonShelterObjects.get(record.id) === record) positionTyphoonShelterObject(scene, record);
   return record;
 }

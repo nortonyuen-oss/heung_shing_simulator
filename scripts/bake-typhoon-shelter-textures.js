@@ -20,6 +20,9 @@
 // The night art is drawn by sea-lighting.js, the same code the calibrator previews with. A
 // mirrored texture uses the profile mirrored, so each view is calibrated once.
 //
+// A part `rendered` straight from a 3D model (the 海鮮舫) has no sheet: its textures, day and night, are left as they are
+// and only recorded.
+//
 // data/typhoon-shelter-textures.json records each texture's size and anchor (the bottom centre
 // of the object - its keel or footing - in texture pixels) for the runtime.
 const fs = require('fs');
@@ -187,9 +190,10 @@ async function main() {
       if (fs.existsSync(file)) { const m = await sharp(file).metadata(); onDiskSize.set(p.id, [m.width, m.height]); }
     }
   }
+  const rendered = new Set(assets.TYPHOON_SHELTER_PARTS.filter((p) => p.rendered).map((p) => `ts_${p.id}`));
   if (!ONLY.length) {
     // a full bake owns the folder: drop textures of parts or light profiles that are gone
-    fs.readdirSync(OUT_DIR).filter((f) => /^ts_.*\.png$/.test(f)).forEach((f) => fs.unlinkSync(path.join(OUT_DIR, f)));
+    fs.readdirSync(OUT_DIR).filter((f) => /^ts_.*\.png$/.test(f) && !rendered.has(f.replace(/(__litb?)?\.png$/, ''))).forEach((f) => fs.unlinkSync(path.join(OUT_DIR, f)));
   }
   const profiles = readLightProfiles();
   const placement = readPlacement();
@@ -204,6 +208,19 @@ async function main() {
   const preview = [];
   let lit = 0;
   for (const p of parts) {
+    if (p.rendered) {
+      const file = assets.getTyphoonShelterTexturePath(p.id);
+      const day = await loadRaw(path.join(ROOT, file));
+      const b = solidBounds(day.data, day.width, day.height);
+      const night = [1, 2].map((n) => assets.getTyphoonShelterTexturePath(p.id, { night: n })).filter((f) => fs.existsSync(path.join(ROOT, f)));
+      meta.textures[`ts_${p.id}`] = {
+        file, part: p.id, width: day.width, height: day.height,
+        anchor: { x: Math.round((b.minX + b.maxX + 1) / 2), y: b.maxY + 1 },
+        mirrored: false, facing: p.facing, ...(night.length ? { night } : {}),
+      };
+      console.log(`${p.id}: ${day.width}x${day.height} (rendered)`);
+      continue;
+    }
     if (!sheets.has(p.sheet)) {
       const img = await loadRaw(path.join(SOURCE_DIR, p.sheet));
       sheets.set(p.sheet, { img, comps: labelComponents(img) });

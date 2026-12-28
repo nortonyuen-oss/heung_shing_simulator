@@ -756,62 +756,82 @@
   "floatingRestaurant1_a": {
    "ground": {
     "left": [
-     157.0,
-     644.6
+     55.8,
+     407.2
     ],
     "front": [
-     668.3,
-     907.9
+     743.7,
+     751.2
     ],
     "right": [
-     867.0,
-     820.5
+     968.2,
+     638.9
     ]
    },
-   "top": 416,
+   "top": 95,
    "facing": "sw",
    "auto": false,
-   "method": "hull"
+   "method": "model"
   },
-  "floatingRestaurant2_a": {
+  "floatingRestaurant1_b": {
    "ground": {
     "left": [
-     192,
-     814
+     55.8,
+     638.9
     ],
     "front": [
-     324,
-     901
+     280.3,
+     751.2
     ],
     "right": [
-     831,
-     621
+     968.2,
+     407.2
     ]
    },
-   "top": 400,
+   "top": 95,
    "facing": "se",
-   "auto": true,
-   "method": "outline"
+   "auto": false,
+   "method": "model"
   },
-  "floatingRestaurant3_a": {
+  "floatingRestaurant1_c": {
    "ground": {
     "left": [
-     188.0,
-     661.3
+     55.8,
+     407.2
     ],
     "front": [
-     665.7,
-     902.5
+     743.7,
+     751.2
     ],
     "right": [
-     837.0,
-     813.5
+     968.2,
+     638.9
     ]
    },
-   "top": 400,
-   "facing": "sw",
+   "top": 131,
+   "facing": "ne",
    "auto": false,
-   "method": "hull"
+   "method": "model"
+  },
+  "floatingRestaurant1_d": {
+   "ground": {
+    "left": [
+     55.8,
+     638.9
+    ],
+    "front": [
+     280.3,
+     751.2
+    ],
+    "right": [
+     968.2,
+     407.2
+    ]
+   },
+   "top": 140,
+   "facing": "nw",
+   "auto": false,
+   "method": "model"
   },
   "floatingWorkshop_a": {
    "ground": {

@@ -53,10 +53,10 @@ def rooms(m, color, strength):
     p.inputs['Emission Color'].default_value = (*color, 1)
 
 
-def glow(M):
+def glow(M, panes=((1.0, .62, .26), .95)):
     for n, c, s in (('bulb', (1.0, .74, .38), 9.0), ('lamp', (1.0, .86, .58), 7.0), ('enamel', (1.0, .78, .45), .30)):
         if n in M: p = M[n].node_tree.nodes['Principled BSDF']; p.inputs['Emission Color'].default_value = (*c, 1); p.inputs['Emission Strength'].default_value = s
-    rooms(M['glass'], (1.0, .62, .26), .95)
+    rooms(M['glass'], *panes)
     for n in ('bulb', 'lamp', 'glass', 'enamel'):
         if n in M: M[n].cycles.emission_sampling = 'NONE'
     ship_night.twinkle({n: M.get(n) or M['bulb'] for n in ('bulb', 'amber')}, 0)

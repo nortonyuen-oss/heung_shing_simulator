@@ -282,7 +282,7 @@ def build(look='grey', pose='port'):
     across(b, 'ceil', UP2, at_h(ROOF, -.06), .06, .2, flip=False); across(b, 'updeck', UP2, ROOF, 0, .24, m=10); b.soft.add('updeck')
     b.box('white', (C - 1.1, -.85, 3.3), (C + 1.1, .85, 5.5)); funnel(b)
     for r in (1, -1): h = Half(b, r); lower(b, h); upper(b, h); top(b, h)
-    B.finish(b, DAY, look, coll, LAMPS, names(b), age=.62, weed=(.03, .22))
+    B.finish(b, DAY, look, coll, LAMPS, names(b), age=.62, weed=(.03, .22), panes=((1.0, .74, .44), .45))
     return coll
 
 

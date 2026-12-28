@@ -16,6 +16,7 @@ const MAIN_SOURCE_FILES = [
   'terrain-original.js',
   'tile-keys.js',
   'weather-effects.js',
+  'sea-water.js',
   'day-night-lighting.js',
   'audio.js',
   'model-assets.js',

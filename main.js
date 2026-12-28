@@ -152,44 +152,11 @@ function setBuildingLightsEnabled(enabled) {
   }
 }
 
-// Sea surface flow (animated shimmer on open-water tiles) — persisted like the other
-// visual toggles above. Kept separate from dynamic lighting/weather effects since it
-// touches terrain tile textures every tick, which is the one of these three most worth
-// disabling on slower machines.
+// The sea's movement: full, simple or off (sea-water.js). Its setting, once on or off.
 const SEA_FLOW_SETTING_KEY = 'citybuilder.seaFlow.v1';
-let seaFlowEnabledCache = null;
 
 function isSeaFlowEnabled() {
-  if (seaFlowEnabledCache !== null) return seaFlowEnabledCache;
-  try {
-    const raw = localStorage.getItem(SEA_FLOW_SETTING_KEY);
-    seaFlowEnabledCache = raw === null ? true : JSON.parse(raw) !== false;
-  } catch {
-    seaFlowEnabledCache = true;
-  }
-  return seaFlowEnabledCache;
-}
-
-function setSeaFlowEnabled(enabled) {
-  seaFlowEnabledCache = !!enabled;
-  try {
-    localStorage.setItem(SEA_FLOW_SETTING_KEY, JSON.stringify(!!enabled));
-  } catch {}
-  if (activeScene) applySeaFlowEnabledState(activeScene);
-}
-
-// Turning the toggle off doesn't wait for tiles to cycle back on their own - snap any
-// currently-animated water tile back to its real static texture immediately.
-function applySeaFlowEnabledState(scene) {
-  if (!scene || isSeaFlowEnabled() || !(scene.activeTerrainSpriteIds instanceof Set)) return;
-  for (const id of scene.activeTerrainSpriteIds) {
-    const row = Math.floor(id / MAP_WIDTH);
-    const col = id % MAP_WIDTH;
-    const tile = getTileSprite(scene, row, col);
-    if (!tile || !tile.texture?.key?.includes('_flow_')) continue;
-    tile.setTexture(resolveTileTextureKey(getTileKey(row, col)));
-    applyTileTextureDisplayScale(tile);
-  }
+  return typeof getSeaWaterLevel !== 'function' || getSeaWaterLevel() !== 'off';
 }
 
 let selectedHouseIndices = {};
@@ -1080,7 +1047,7 @@ function create() {
   // for every subsequent city load), not hardcoded here to this one startup moment.
   resetTileSpritesForNewMap(this);
 
-  if (typeof generateSeaFlowTextures === 'function') generateSeaFlowTextures(this);
+  if (typeof getSeaWaterLevel === 'function' && getSeaWaterLevel() === 'full') installSeaWater(this);
   if (typeof generateRippleRingTexture === 'function') generateRippleRingTexture(this);
 
   // Pre-generate zone overlay textures (RES/COM/IND coloured diamonds)
@@ -3440,6 +3407,7 @@ function getObjectTileDepth(row, col, localDepth = isoToScreen(col, row).y) {
 
 function applyTileVisualStyle(tile, row, col, key) {
   tile.clearTint?.();
+  if (typeof markSeaWaterTile === 'function') markSeaWaterTile(tile, row, col);
   const h = getTileHeight(row, col);
   if (h === 0 || !key.startsWith('hill_')) return;
   // Hills lit by the slope, not darkened by height (地貌, terrain-variation.js): a slope facing the

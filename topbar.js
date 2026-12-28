@@ -217,8 +217,8 @@ function handleMenuAction(action) {
       updateViewMenu();
       break;
     case 'toggle-sea-flow':
-      if (typeof setSeaFlowEnabled === 'function') {
-        setSeaFlowEnabled(!isSeaFlowEnabled());
+      if (typeof setSeaWaterLevel === 'function') {
+        setSeaWaterLevel(SEA_WATER_LEVELS[(SEA_WATER_LEVELS.indexOf(getSeaWaterLevel()) + 1) % SEA_WATER_LEVELS.length]);
       }
       updateViewMenu();
       break;
@@ -357,8 +357,12 @@ function updateViewMenu() {
     ?.classList.toggle('menu-checked', typeof isNightRemoteDarknessEnabled !== 'function' || isNightRemoteDarknessEnabled());
   document.getElementById('menu-yulan-night-tint')
     ?.classList.toggle('menu-checked', typeof isYulanNightTintEnabled !== 'function' || isYulanNightTintEnabled());
-  document.getElementById('menu-sea-flow')
-    ?.classList.toggle('menu-checked', typeof isSeaFlowEnabled !== 'function' || isSeaFlowEnabled());
+  const sea = document.getElementById('menu-sea-flow');
+  if (sea && typeof getSeaWaterLevel === 'function') {
+    const level = getSeaWaterLevel();
+    sea.textContent = t('menu.seaFlow', { level: t(`menu.seaFlow.${level}`) });
+    sea.classList.toggle('menu-checked', level !== 'off');
+  }
   document.getElementById('menu-vessel-wakes')
     ?.classList.toggle('menu-checked', typeof isVesselWakesEnabled !== 'function' || isVesselWakesEnabled());
   document.getElementById('menu-shore-reflections')

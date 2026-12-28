@@ -241,6 +241,7 @@ function addLandscapeGround(scene, container, region, u0, u1, v0, v1, shadeAt = 
             return (grey << 16) | (grey << 8) | grey;
           }));
         }
+        if (key === 'landscape_sea' && typeof isSeaWaterDrawn === 'function' && isSeaWaterDrawn()) image.tintFill = SEA_WATER_OPEN_TINT;
         container.add(image);
       };
       if (corners.some((value) => value < 0.99)) place('landscape_sea', null);

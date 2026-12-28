@@ -360,6 +360,22 @@ function generateSeaFlowTextures(scene, tier = 'moderate', sunBucket = 0) {
   scene.seaFlowGeneratedTiers.add(comboKey);
 }
 
+// The simple sea's pictures let go, the tiles that wore them given their own again: before the next sea
+// state's are made (eight pictures, 3 MB, for each of 25 states and lights, once all kept), and when
+// the sea is still or the full one (sea-water.js), which has none.
+function dropSeaFlowTextures(scene) {
+  if (!scene.seaFlowGeneratedTiers?.size) return;
+  scene.tileSprites?.forEach((tile) => {
+    if (!tile.texture?.key?.startsWith(`${SEA_FLOW_BASE_KEY}_flow_`)) return;
+    tile.setTexture(SEA_FLOW_BASE_KEY);
+    applyTileTextureDisplayScale(tile);
+  });
+  scene.seaFlowGeneratedTiers.forEach((comboKey) => {
+    for (let frame = 0; frame < SEA_FLOW_FRAME_COUNT; frame++) scene.textures.remove(`${SEA_FLOW_BASE_KEY}_flow_${comboKey}_${frame}`);
+  });
+  scene.seaFlowGeneratedTiers = new Set();
+}
+
 // Only walks the small camera-local set updateTerrainViewportCulling() already
 // maintains (a few hundred tiles at most - two thousand zoomed out), so this stays cheap
 // regardless of the 256x256 map size. Each tile's real picture is the one its sprite was last
@@ -368,6 +384,7 @@ function generateSeaFlowTextures(scene, tier = 'moderate', sunBucket = 0) {
 // was some 3 MB of garbage a second on a phone (2026-11-29).
 function updateSeaFlowAnimation(scene, time) {
   if (!scene?.activeTerrainSpriteIds?.size || !isSeaFlowEnabled()) return;
+  if (typeof isSeaWaterDrawn === 'function' && isSeaWaterDrawn()) { watchSeaWaterFrameRate(scene, time); return; }
   const tier = typeof getSeaStateTier === 'function' ? getSeaStateTier() : 'moderate';
   const tierConfig = SEA_FLOW_TIER_CONFIG[tier] || SEA_FLOW_TIER_CONFIG.moderate;
   if (scene.seaFlowNextTickAt === undefined) scene.seaFlowNextTickAt = 0;
@@ -375,7 +392,10 @@ function updateSeaFlowAnimation(scene, time) {
   scene.seaFlowNextTickAt = time + tierConfig.tickMs;
   const sunBucket = getSeaFlowSunsetBucket(scene);
   const comboKey = `${tier}:${sunBucket}`;
-  if (!scene.seaFlowGeneratedTiers?.has(comboKey)) generateSeaFlowTextures(scene, tier, sunBucket);
+  if (!scene.seaFlowGeneratedTiers?.has(comboKey)) {
+    dropSeaFlowTextures(scene);
+    generateSeaFlowTextures(scene, tier, sunBucket);
+  }
   scene.seaFlowFrame = ((scene.seaFlowFrame ?? 0) + 1) % SEA_FLOW_FRAME_COUNT;
   for (const id of scene.activeTerrainSpriteIds) {
     const row = Math.floor(id / MAP_WIDTH);

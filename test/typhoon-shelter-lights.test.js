@@ -185,6 +185,19 @@ test('boats and buoys ride the swell: a pixel or two, more on a rough sea and fo
   }
 });
 
+test('the 海鮮舫 is a ship too: it rises, falls and leans, less than a small boat and more slowly', () => {
+  const { getTyphoonShelterBob, getTyphoonShelterFloatProfile } = require('../typhoon-shelter-sprites.js');
+  const profile = getTyphoonShelterFloatProfile('floatingRestaurant1');
+  const run = (lengthM, p) => {
+    const dy = Array.from({ length: 1000 }, (_, i) => getTyphoonShelterBob(i * 20, 10, 10, 0, lengthM, p));
+    return { heave: Math.max(...dy.map((b) => b.dy)), roll: Math.max(...dy.map((b) => b.roll)), turns: dy.filter((b, i) => i && b.dy * dy[i - 1].dy < 0).length };
+  };
+  const ship = run(profile.lengthM, profile); const boat = run(8, null);
+  assert.ok(ship.heave > 0.5 && ship.heave < boat.heave, `heave ${ship.heave}`);
+  assert.ok(ship.roll > 0.002 && ship.roll < boat.roll, `roll ${ship.roll}`);
+  assert.ok(ship.turns < boat.turns);
+});
+
 test('the swell grows with the wind, several times over in a typhoon; walkways heave less and do not roll', () => {
   const { getTyphoonShelterSwell, getTyphoonShelterBob, getTyphoonShelterFloatProfile, isTyphoonShelterFloater } = require('../typhoon-shelter-sprites.js');
   const calm = getTyphoonShelterSwell({ windKph: 10 }).scale;

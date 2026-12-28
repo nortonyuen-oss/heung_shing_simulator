@@ -518,7 +518,7 @@ const TYPHOON_SHELTER_BOB = Object.freeze({
   swellBySignal: Object.freeze({ signal3: 1.6, signal8: 2.6, signal9: 3.2, signal10: 3.8 }),
 });
 
-// How each floating thing answers the swell: { heave, roll } shares of a boat's. The walkway
+// How each floating thing answers the swell: { heave, roll } shares of a boat's; period, how many times as slow. The walkway
 // sections and landing stages are moored, heavy and joined end to end: they heave less, and do not
 // roll, or the sections would part.
 const TYPHOON_SHELTER_FLOATERS = Object.freeze({
@@ -531,8 +531,9 @@ const TYPHOON_SHELTER_FLOATERS = Object.freeze({
   // the fuel station and the workshop: big moored hulls
   floatingGasStation: Object.freeze({ heave: 0.5, roll: 0.3, lengthM: 12 }),
   floatingWorkshop: Object.freeze({ heave: 0.5, roll: 0.3, lengthM: 11 }),
-  // the 海鮮舫: a 76 m hulk, barely moving
-  floatingRestaurant: Object.freeze({ heave: 0.25, roll: 0, lengthM: 76 }),
+  // the 海鮮舫: a 76 m hull, but a ship all the same (Norton 2026-12-28: 珍寶都係船): it can be seen to
+  // rise and fall and lean a little, slower than the small boats round it
+  floatingRestaurant: Object.freeze({ heave: 1, roll: 0.5, period: 1.7, lengthM: 76 }),
 });
 
 function getTyphoonShelterFloatProfile(objectId) {
@@ -580,7 +581,7 @@ function getTyphoonShelterBob(time, row, col, seed = 0, lengthM = TYPHOON_SHELTE
   const config = (typeof SEA_FLOW_TIER_CONFIG !== 'undefined' && (SEA_FLOW_TIER_CONFIG[tier] || SEA_FLOW_TIER_CONFIG.light))
     || { tickMs: 260, ampScale: 1 };
   const frames = typeof SEA_FLOW_FRAME_COUNT === 'number' ? SEA_FLOW_FRAME_COUNT : 8;
-  const periodMs = config.tickMs * frames * B.periodWaves;
+  const periodMs = config.tickMs * frames * B.periodWaves * (profile?.period || 1);
   const phase = 2 * Math.PI * (time / periodMs + (row + col) / frames + seed * 0.2);
   const size = Math.max(0.55, Math.min(1.4, Math.sqrt(B.refLengthM / Math.max(1, lengthM))));
   const swell = getTyphoonShelterSwell(undefined, tier);

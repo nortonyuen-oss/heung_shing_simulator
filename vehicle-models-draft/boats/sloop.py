@@ -210,13 +210,30 @@ def gear(b):
     for x, y in ((16.2, .75), (16.2, -.75), (2.0, .6)): B.coil(b, x, y, (deck(x) + hump(x) if x > 10 else coam(x)) + .03, .18, 3, .018)
 
 
-LAMPS = []
+LAMPS = [('point', (x, y, 2.05), None, Y.WARM, 9) for x in (5.6,) for y in (-.55, .55)] + [('point', (3.3, 0, 2.25), None, Y.WARM, 8), ('point', (8.9, 0, 3.05), None, Y.WARM, 4)] + [('point', (x, s * (half(x) - .45), deck(x) + .30), None, Y.WARM, 2.0) for x in (8.4, 10.6, 12.8, 16.6) for s in SIDES] \
+    + [('spot', (14.75, s * .55, 2.65), (-.35, -s * .28, 6), Y.WARM, 70) for s in SIDES] + [('spot', (12.0, s * .5, 3.1), (-.3, -s * .5, 1.6), Y.WARM, 16) for s in SIDES] + [('spot', (15.3, 0, 12.5), (3.0, 0, -9), Y.WARM, 60), *[('spot', (lerp(15.02, 13.85, (z - 1.9) / 29.4) + .05, s * h * .75, z - .1), (.25, -s * h * .22, -5), Y.WARM, w) for z, h, w in ((10.04, 2.51, 45), (17.0, 2.20, 45), (24.07, 1.36, 30)) for s in SIDES], ('point', (.35, 0, 1.0), None, Y.WARM, 5)] \
+    + [('point', (23.6, .85, 2.8), None, (1.0, .04, .02), 2), ('point', (23.6, -.85, 2.8), None, (.03, 1.0, .25), 1.6)]
+# washed and polished: a little salt and grey in the corners, her teak silvering, a faint line at the water
+AGE = {'hull': (.5, 1.2, .25, 0), 'boot': (2.0, 3.0, .2, .4), 'white': (.5, 1.5, .25, 0), 'teak': (2.2, 3.0, 0, 0), 'sail': (1.2, 1.6, 0, 0), 'canvas': (1.4, 1.8, 0, 0), 'spar': (.4, 1.2, .25, 0), 'cushion': (1.2, 1.6, 0, 0), 'tube': (1.5, 2.5, 0, 0), 'float': (1.0, 1.8, 0, 0),
+       'steel': (.3, 1.0, .5, 0), 'iron': (.5, 2.0, 1.0, 0), 'glass': (.2, .6, 0, 0), 'motor': (1.2, 1.5, 0, 0), 'flagred': (.7, .8, 0, 0), 'stripe': (1.2, 1.5, 0, 0), 'rope': (1.0, 2.0, 0, 0)}
+
+
+def names():
+    a, c = BOOM; d = (c - a).normalized()
+
+    def boom(x, z):                                                                        # along the round side of the boom
+        def side(s): return lambda u, v: (lambda t: a + d * (x + (u if s > 0 else -u)) + V((0, s * (.17 * math.cos(t) + .030), .235 * math.sin(t))))(math.asin(max(-.95, min(.95, (z + v) / .235))))
+        return side
+    top = lambda x: lambda s: lambda u, v: H.at(H.u(x[s > 0] - s * u, 1.42 + v), 1.42 + v, s, .008)
+    b = boom({1: 3.0, -1: 0}[1], -.085); left = lambda s: (lambda u, v: b(s)(u if s > 0 else u - 4.6, v))
+    q = top((16.05, 17.75))
+    return [('追風  WINDCHASER', .20, 'slate', [left(1), left(-1)]), ('追風 WINDCHASER', .15, 'slate', [q(1), q(-1)])]
 
 
 def build(look='grey', pose='port'):
     K.reset_scene(40); coll = bpy.data.collections.new('Sloop'); bpy.context.scene.collection.children.link(coll); b = B.Batch()
     hull(b); saloon(b); cockpit(b); rig(b); gear(b)
-    B.finish(b, DAY, look, coll, LAMPS, [], age=.25)
+    B.finish(b, DAY, look, coll, LAMPS, names(), age=.18, weed=(.0, .13), panes=((1.0, .66, .34), .45, True), table=AGE)
     return coll
 
 

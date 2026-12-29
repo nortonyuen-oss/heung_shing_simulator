@@ -22,8 +22,8 @@ from yacht import seat
 
 L, TOP = 18.5, 18.6
 
-DAY = {'hull': ((.76, .70, .58), .3), 'boot': ((.012, .03, .035), .5), 'stripe': ((.80, .79, .74), .4), 'white': ((.78, .76, .70), .35), 'roof': ((.70, .67, .60), .6), 'teak': ((.40, .19, .085), .6), 'cap': ((.26, .095, .032), .35), 'caulk': ((.06, .035, .025), .7),
-       'glass': ((.012, .018, .022), .08), 'frame': ((.62, .60, .56), .3), 'canvas': ((.70, .55, .36), .85), 'clear': ((.30, .28, .24), .15), 'sail': ((.80, .77, .68), .85), 'tan': ((.62, .47, .30), .85), 'seam': ((.60, .56, .47), .85), 'spar': ((.72, .70, .64), .35), 'steel': ((.62, .63, .65), .22),
+DAY = {'hull': ((.82, .73, .54), .3), 'boot': ((.012, .03, .035), .5), 'stripe': ((.80, .79, .74), .4), 'white': ((.78, .76, .70), .35), 'roof': ((.70, .67, .60), .6), 'teak': ((.40, .19, .085), .6), 'cap': ((.26, .095, .032), .35), 'caulk': ((.06, .035, .025), .7),
+       'glass': ((.012, .018, .022), .08), 'frame': ((.62, .60, .56), .3), 'canvas': ((.70, .55, .36), .85), 'clear': ((.30, .28, .24), .15), 'sail': ((.85, .80, .66), .85), 'tan': ((.62, .47, .30), .85), 'seam': ((.60, .56, .47), .85), 'spar': ((.72, .70, .64), .35), 'steel': ((.62, .63, .65), .22),
        'iron': ((.04, .04, .045), .45), 'wire': ((.10, .10, .11), .4), 'rope': ((.55, .50, .42), .9), 'line': ((.55, .50, .42), .9), 'cushion': ((.10, .16, .24), .85), 'dinghy': ((.62, .62, .60), .5), 'orange': ((.80, .20, .04), .5), 'float': ((.80, .80, .77), .5), 'flagred': ((.62, .03, .012), .7),
        'lamp': ((.9, .88, .8), .2), 'bulb': ((.9, .88, .8), .15), 'navred': ((.5, .01, .01), .2), 'navgreen': ((.01, .35, .08), .2)}
 
@@ -226,14 +226,26 @@ def gear(b):
     for x, y in ((14.6, .5), (9.9, .9), (2.5, .5)): B.coil(b, x, y, (crown(x) if x < 13.5 else deck(x)) + .04, .20, 3, .018)
 
 
-LAMPS = [('point', (x, y, 2.85), None, Y.WARM, 12) for x in (4.2, 6.4) for y in (-.7, .7)] + [('spot', (x, -.6, 2.35), d, Y.WARM, w) for x, d, w in ((9.2, (-1.2, -1.4, 6), 90), (14.6, (-2.0, -.7, 5.5), 80), (3.6, (.2, -.2, 5), 45))] \
-    + [('point', (1.4, 0, 2.2), None, Y.WARM, 6), ('point', (16.9, .55, 2.35), None, (1.0, .04, .02), 2), ('point', (16.9, -.55, 2.35), None, (.03, 1.0, .25), 1.6)]
+LAMPS = [('point', (x, y, 2.50), None, Y.WARM, 8) for x in (5.6, 6.7) for y in (-.6, .6)] + [('point', (3.4, 0, 2.75), None, Y.WARM, 5), ('point', (1.4, 0, 2.2), None, Y.WARM, 6)] \
+    + [('spot', a, d, Y.WARM, w) for a, d, w in (((9.2, -.6, 2.35), (-1.2, -1.4, 6), 90), ((14.6, -.6, 2.35), (-2.0, -.7, 5.5), 80), ((3.6, -.6, 2.35), (.2, -.2, 5), 45),          # her sails lit from the deck, on both their faces
+        ((8.6, -3.0, 2.2), (-1.0, 1.0, 5.5), 110), ((15.4, -3.8, 1.6), (-1.9, 1.7, 5.2), 125), ((3.6, -2.3, 2.2), (.1, .9, 5), 60))] \
+    + [('point', (16.9, .55, 2.35), None, (1.0, .04, .02), 2), ('point', (16.9, -.55, 2.35), None, (.03, 1.0, .25), 1.6)]
+
+# looked after but lived in: sails and awning greyed by the sun, a little salt in the corners, a brown line at the water
+AGE = {'hull': (.6, 1.3, .3, 0), 'boot': (2.0, 3.0, .2, .4), 'white': (.4, 1.1, .2, 0), 'roof': (.7, 2.2, .1, 0), 'teak': (2.0, 2.6, 0, 0), 'cap': (1.2, 1.6, 0, .4), 'sail': (.8, 1.2, 0, 0), 'tan': (1.4, 1.4, 0, 0), 'canvas': (1.6, 1.8, 0, 0), 'clear': (.4, 1.0, 0, 0), 'spar': (.5, 1.2, .3, 0),
+       'steel': (.3, 1.0, .6, 0), 'iron': (.5, 2.0, 1.0, 0), 'glass': (.2, .6, 0, 0), 'dinghy': (1.2, 2.0, 0, 0), 'cushion': (1.2, 1.4, 0, 0), 'float': (1.0, 1.8, 0, 0), 'flagred': (.8, .9, 0, 0), 'rope': (1.0, 2.0, 0, 0)}
+
+
+def names():
+    quarter = lambda s: lambda u, v: H.at(H.u((1.80 if s > 0 else 1.14) - s * u, 1.325 + v), 1.325 + v, s, .006)
+    aft = lambda y, z: lambda u, v: V((H.stern(z + v * .8) - .012, y - u, z + v * .8))
+    return [('141550', .125, 'slate', [quarter(1), quarter(-1)]), ('海風', .15, 'slate', [aft(.62, 1.38)]), ('SEA BREEZE', .072, 'slate', [aft(.70, 1.262)])]
 
 
 def build(look='grey', pose='port'):
     K.reset_scene(40); coll = bpy.data.collections.new('Ketch'); bpy.context.scene.collection.children.link(coll); b = B.Batch()
     hull(b); trunks(b); canvas(b); masts(b); sails(b); gear(b)
-    B.finish(b, DAY, look, coll, LAMPS, [], age=.4)
+    B.finish(b, DAY, look, coll, LAMPS, names(), age=.21, weed=(.0, .14), panes=((1.0, .66, .34), .60), table=AGE)
     return coll
 
 

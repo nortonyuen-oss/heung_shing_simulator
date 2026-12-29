@@ -20,9 +20,9 @@ from boat_kit import SIDES, V, K, lerp, table
 
 L, TOP = 22.35, 7.6
 
-DAY = {'hull': ((.80, .80, .78), .22), 'boot': ((.012, .022, .06), .4), 'stripe': ((.015, .02, .04), .3), 'white': ((.80, .80, .78), .25), 'shell': ((.80, .80, .78), .22), 'nonslip': ((.66, .65, .61), .7), 'glass': ((.008, .016, .024), .06), 'smoke': ((.10, .03, .03), .12),
-       'teak': ((.36, .15, .07), .6), 'caulk': ((.06, .035, .025), .7), 'tan': ((.52, .33, .19), .7), 'cream': ((.66, .58, .47), .75), 'steel': ((.62, .63, .65), .2), 'iron': ((.05, .05, .055), .4), 'rubber': ((.02, .02, .022), .7), 'tube': ((.50, .52, .53), .55), 'motor': ((.012, .012, .015), .3),
-       'line': ((.55, .53, .48), .9), 'flagred': ((.62, .03, .012), .7), 'orange': ((.80, .16, .03), .6), 'lamp': ((.9, .88, .8), .2), 'bulb': ((.9, .88, .8), .15)}
+DAY = {'hull': ((.80, .80, .78), .22), 'boot': ((.012, .022, .06), .4), 'stripe': ((.015, .02, .04), .3), 'white': ((.80, .80, .78), .25), 'shell': ((.80, .80, .78), .22), 'nonslip': ((.66, .65, .61), .7), 'glass': ((.008, .016, .024), .06), 'smoke': ((.055, .024, .032), .12), 'tint': ((.012, .015, .020), .12),
+       'teak': ((.40, .175, .085), .6), 'caulk': ((.06, .035, .025), .7), 'tan': ((.52, .33, .19), .7), 'cream': ((.66, .58, .47), .75), 'steel': ((.62, .63, .65), .2), 'iron': ((.05, .05, .055), .4), 'rubber': ((.02, .02, .022), .7), 'tube': ((.50, .52, .53), .55), 'motor': ((.012, .012, .015), .3),
+       'beige': ((.60, .47, .36), .6), 'navred': ((.5, .01, .01), .2), 'navgreen': ((.01, .35, .08), .2), 'grip': ((.70, .16, .04), .6), 'flagred': ((.62, .03, .012), .7), 'lamp': ((.9, .88, .8), .2), 'bulb': ((.9, .88, .8), .15)}
 
 NOSE, REAR = 22.07, 2.65                                                                   # the ends of her deck edge; the pulpit goes on to L
 S = lambda x: (x - REAR) / (NOSE - REAR) * NOSE                                            # a place along the deck edge, as the hull's tables count it
@@ -122,7 +122,7 @@ def topsides(b):
         # the cockpit's coamings and the way down to the platform
         xs = np.linspace(2.64, 5.6, 14); w = 2.02
         B.sheet(b, 'white', [[V((x, s * w, deck(x))), V((x, s * (half(x) - .04), deck(x)))] for x in xs], flip=s < 0)
-        B.sheet(b, 'white', [[V((x, s * w, COCKPIT)), V((x, s * w, deck(x)))] for x in xs], flip=s > 0)
+        B.sheet(b, 'beige', [[V((x, s * w, COCKPIT)), V((x, s * w, deck(x)))] for x in xs], flip=s > 0)
         for i, z in enumerate((.80, 1.14, 1.48, 1.82)):
             x = H.stern(z); b.box('white', (x - .30, min(s * 1.42, s * 2.12), z - .34 if i else .46), (x + .25, max(s * 1.42, s * 2.12), z - .02)); b.box('teak', (x - .29, min(s * 1.45, s * 2.09), z - .02), (x + .2, max(s * 1.45, s * 2.09), z))
         b.tube('steel', [V((H.stern(z) - o, s * 1.34, z + h)) for z, o, h in ((.62, .1, .0), (.75, .12, .45), (1.3, .12, .62), (1.95, .1, .62), (2.02, -.2, .55), (2.0, -.35, .1))], .020, 8)
@@ -165,7 +165,7 @@ def house(b):
     for s in SIDES:
         base = [deck(p[0]) - .03 if p[0] > 5.6 else COCKPIT for p in lo]; top = [min(sill, wing(p[0])) for p in lo]
         B.sheet(b, 'white', [[at(i, z, s) for z in np.linspace(base[i], top[i], 5)] for i in range(n + 1)], flip=s > 0)
-        B.sheet(b, 'white', [[at(i, z, s, -.14) for z in np.linspace(base[i], top[i], 3)] for i in range(16)], flip=s < 0); B.sheet(b, 'white', [[at(i, top[i], s, -.14), at(i, top[i], s)] for i in range(16)], flip=s > 0)
+        B.sheet(b, 'beige', [[at(i, z, s, -.14) for z in np.linspace(base[i], top[i], 3)] for i in range(16)], flip=s < 0); B.sheet(b, 'white', [[at(i, top[i], s, -.14), at(i, top[i], s)] for i in range(16)], flip=s > 0)
         B.sheet(b, 'white', [[at(0, z, s, -.14), at(0, z, s)] for z in np.linspace(base[0], top[0], 4)], flip=s < 0)
         # the upper windows and the windscreen: one dark sheet under the arc
         k = [i for i in range(n + 1) if hi[i][0] > 6.9]; B.sheet(b, 'glass', [[at(i, z, s) for z in np.linspace(sill, max(sill, arc(hi[i][0])) + .04, 6)] for i in k], flip=s > 0)
@@ -176,7 +176,7 @@ def house(b):
         patch(b, 'glass', f(U), f(T), np.linspace(5.87, 12.58, 60), lambda x, z: V((x, s * (wall_y(x, z) + .012), z)), -s, 6)
         b.tube('steel', [V((x, s * (wall_y(x, wing(x)) - .02), wing(x) + .06)) for x in np.linspace(4.95, 6.0, 8)], .018, 6)
     # the after end: glass doors in a white frame
-    b.box('white', (5.60, -2.0, COCKPIT), (5.68, 2.0, 3.45)); b.box('glass', (5.585, -1.25, COCKPIT + .08), (5.60, 1.5, 3.12))
+    b.box('beige', (5.60, -2.0, COCKPIT), (5.68, 2.0, 3.45)); b.box('glass', (5.585, -1.25, COCKPIT + .08), (5.60, 1.5, 3.12))
     for y in (-1.25, -.33, .58, 1.5): b.box('steel', (5.57, y - .025, COCKPIT + .05), (5.60, y + .025, 3.15))
     for x in (15.35,): pass
     for s in SIDES: b.tube('iron', [V((15.98, s * .35, sill + .03)), V((15.2, s * .55, 3.47))], .012, 5); b.tube('iron', [V((15.5, s * .52, 3.36)), V((14.9, s * .60, 3.57))], .018, 5)
@@ -209,15 +209,15 @@ def bridge(b):
         A = [i for i in range(n + 1) if 6.45 < P[i][0] < 10.0]; b.tube('steel', [put(i, up(P[i][0]) + .27, .15, s) for i in A], .016, 6)
         for x in (7.4, 8.2, 9.0, 9.8): i = min(A, key=lambda i: abs(P[i][0] - x)); b.tube('steel', [put(i, up(x) - .02, .13, s), put(i, up(x) + .27, .15, s)], .013, 6)
         # the arch, the posts of the hard top
-        b.plate('shell', [(x, s * 2.0 - .09, z) for x, z in ARCH[::-1]], (0, .18, 0))
+        b.plate('shell', [(x, s * 2.0 - .09, z) for x, z in ARCH[::-1]], (0, .18, 0)); cx, cz = 6.1, 4.8; b.plate('beige', [(lerp(cx, x, .86), s * 1.905 - .005, lerp(cz, z, .90)) for x, z in ARCH[::-1]], (0, .01, 0))
         for d in (-.12, 0, .12): b.tube('steel', [(9.43 + d, s * 1.84, 4.44), (9.43 + d, s * 1.80, 5.80)], .024, 8)
         b.tube('white', [(10.04, s * 2.16, 4.42), (10.02, s * 2.14, 6.99)], .012, 6); b.tube('steel', [(10.04, s * 2.17, 4.30), (10.04, s * 2.16, 4.62)], .026, 8)
         # the rail round the boat deck
         R = [i for i in range(4, n + 1) if P[i][0] < 5.3]
         for h in (.28, .55): b.tube('steel', [put(i, up(P[i][0]) + h, .22, s) for i in R if P[i][0] > 4.0], .016, 6)
         for x in (4.05, 4.65, 5.25): i = min(R, key=lambda i: abs(P[i][0] - x)); b.tube('steel', [put(i, up(x) - .02, .22, s), put(i, up(x) + .55, .22, s)], .016, 6)
-        b.ball('lamp', put(min(range(n + 1), key=lambda i: abs(P[i][0] - 10.38)), 4.32, .0, s), .05, 8, 6)
-    b.soft.add('shell')
+        q = put(min(range(n + 1), key=lambda i: abs(P[i][0] - 10.42)), 4.31, .0, s); b.box('white', tuple(q - V((.07, .05, .05))), tuple(q + V((.07, .05, .05)))); b.ball('navred' if s > 0 else 'navgreen', q + V((.05, s * .035, 0)), .045, 10, 7)
+    b.soft.add('shell'); b.soft.add('smoke')
     # the roof forward, the bridge's floor, the boat deck, the ceiling over the cockpit
     foot = lambda v: 10.5 + .88 * max(0, 1 - v * v) ** .5                                  # the roof starts under the foot of the screen
     B.sheet(b, 'shell', [[V((x := lerp(foot(v), 14.33, t), y := v * (fly_y(x) - .08), roof_z(x, y))) for v in np.sin(np.linspace(-1, 1, 25) * math.pi / 2)] for t in np.linspace(0, 1, 24)], flip=True)
@@ -226,6 +226,8 @@ def bridge(b):
     for y in np.arange(-2.0, 2.05, .2): b.box('caulk', (5.4, y - .007, 3.70), (11.2, y + .007, 3.704))
     B.sheet(b, 'white', [[V((x, y * (fly_y(x) - .15), low(x) + .005)) for y in (-1, 0, 1)] for x in np.linspace(2.72, 6.2, 14)], flip=False)
     for s in SIDES: B.sheet(b, 'white', [[V((x, s * (fly_y(x) - .15), low(x) + .005)), V((x, s * min(fly_y(x) - .16, wall_y(x, low(x)) - .06), low(x) + .005))] for x in np.linspace(6.1, 14.25, 50)], flip=s > 0)      # her eaves
+    for x in (3.4, 4.4, 5.2):                                                               # the lamps in the ceiling over the cockpit
+        for y in (-1.3, 0, 1.3): b.lathe('bulb', x, y, [(.05, low(x) - .012), (.05, low(x) + .02)], 10)
     # what is on it: helm and seats forward, a settee and table, a bar
     b.plate('shell', [(10.40, .25, 3.70), (11.0, .25, 3.70), (11.0, .25, 4.56), (10.62, .25, 4.64), (10.36, .25, 4.40)][::-1], (0, 1.25, 0)); b.box('glass', (10.48, .45, 4.48), (10.60, 1.3, 4.58))
     b.tube('iron', [V((10.28 + .05 * math.cos(t), .88 + .19 * math.sin(t), 4.42 + .19 * math.cos(t))) for t in np.linspace(0, 6.283, 17)], .016, 6, caps=False)
@@ -247,7 +249,7 @@ def hard_top(b):
     under = lambda x, v: lerp(LIP(x) + .13, LIP(x), min(1, abs(v) ** 3)); B.sheet(b, 'white', [[V((x, v * WIDE(x) * .985, min(under(x, v), ROOF(x) - .08))) for v in vs] for x in xs])
     for s in SIDES: B.sheet(b, 'shell', [[V((x, s * WIDE(x) * .985, min(LIP(x), ROOF(x) - .08))), V((x, s * (WIDE(x) + .02), LIP(x) + .045)), V((x, s * WIDE(x), LIP(x) + .09))] for x in xs], flip=s < 0)
     for i, x in ((0, xs[0]), (-1, xs[-1])): B.sheet(b, 'shell', [[V((x, v * WIDE(x), min(under(x, v), ROOF(x) - .08))), V((x, v * WIDE(x), lerp(ROOF(x), LIP(x) + .09, abs(v) ** 5)))] for v in vs], flip=i != 0)
-    b.box('smoke', (7.6, -1.0, 6.115), (9.6, 1.0, 6.145))
+    b.box('tint', (7.6, -1.0, 6.115), (9.6, 1.0, 6.145))
     for x in (6.6, 7.6, 8.6, 9.6):
         for y in (-.9, .9): b.lathe('bulb', x, y, [(.05, LIP(x) + .095), (.05, LIP(x) + .13)], 10)
     # aerials: the big dome, the smaller one, the radar over them and the raked mast
@@ -272,7 +274,7 @@ def tender(b, x, z):
     b.box('white', tuple(put(.35, -.2, .2)), tuple(put(.05, .2, .72))); b.tube('iron', [put(.0, .14 * math.cos(t), .78 + .14 * math.sin(t)) for t in np.linspace(0, 6.283, 13)], .012, 5, caps=False)
     b.tube('steel', [put(-1.25, -.4, .4), put(-1.25, -.4, 1.12), put(-1.25, .4, 1.12), put(-1.25, .4, .4)], .02, 6)
     # its outboard, tilted
-    b.tube('motor', [put(-1.48, 0, 1.10), put(-1.52, 0, .92), put(-1.55, 0, .66)], [.12, .18, .13], 12); b.tube('motor', [put(-1.55, 0, .68), put(-1.62, 0, .05)], [.08, .05], 8); b.ball('orange', put(-1.66, 0, .02), .13, 10, 7)
+    b.tube('motor', [put(-1.48, 0, 1.10), put(-1.52, 0, .92), put(-1.55, 0, .66)], [.12, .18, .13], 12); b.tube('motor', [put(-1.55, 0, .68), put(-1.62, 0, .05)], [.08, .05], 8); b.tube('grip', [put(-1.56, 0, .02), put(-1.80, 0, .02)], [.13, .15], 14); b.tube('motor', [put(-1.80, 0, .02), put(-1.803, 0, .02)], .125, 14)
     # the crane that lifts it
     b.lathe('white', 4.72, -1.35, [(.20, 3.95), (.17, 4.3), (.17, 4.55), (0, 4.60)], 14); B.sweep(b, 'white', [V((4.72, -1.35, 4.62)), V((4.70, .75, 4.70))], .20, .18)
 
@@ -285,6 +287,9 @@ def rails(b):
         b.tube('steel', [g(x, .5) for x in np.concatenate([np.linspace(16.05, 21.3, 30), np.linspace(21.4, 22.1, 6)])], .012, 6)
         for x in POSTS: lean = .22 if x > 15.5 else 0; a = g(x - lean, 0); b.tube('steel', [a, V((x, s * rail_y(x), RAIL(x)))], .015, 6)
         b.tube('steel', [V((21.95, s * .10, 2.66)), V((L - .03, s * .02, RAIL(L)))], .015, 6)
+    for s in SIDES:                                                                        # little lamps along the side decks and down the steps
+        for x in (6.2, 7.9, 9.6, 11.3, 13.0): b.ball('bulb', (x, s * (wall_y(x, 2.4) + .012), deck(x) + .16), .028, 8, 6)
+        for z in (.80, 1.14, 1.48, 1.82): b.ball('bulb', (H.stern(z) - .06, s * 1.415, z + .07), .022, 6, 5)
     # the ensign over the stern
     a, c = V((2.62, 0, 2.42)), V((2.07, 0, 3.32)); b.tube('teak', [a, c], [.022, .014], 8); b.ball('steel', c, .025, 8, 6); d = (a - c).normalized()
     rows = [[c + d * (.06 + .52 * t) + V((-.82 * u, .07 * math.sin(5.5 * u) * (.3 + u), -.10 * u * u - .02 * t * u)) for t in np.linspace(0, 1, 5)] for u in np.linspace(0, 1, 14)]
@@ -296,13 +301,26 @@ def rails(b):
             pts = [c + d * (.06 + .52 * t) + V((-.82 * u, .07 * math.sin(5.5 * u) * (.3 + u) + o, -.10 * u * u - .02 * t * u)) for u, t in P]; b.poly('white', pts[::-1] if f else pts)
 
 
-LAMPS = []
+LAMPS = [('point', (x, y, 3.25), None, Y.WARM, 13) for x in (3.5, 4.9) for y in (-1.1, 1.1)] + [('point', (x, s * .95, 5.35), None, Y.WARM, 15) for x in (7.2, 9.3) for s in SIDES] \
+    + [('point', (x, s * (wall_y(x, 2.4) + .20), deck(x) + .30), None, Y.WARM, 2.2) for x in (6.2, 7.9, 9.6, 11.3, 13.0) for s in SIDES] + [('point', (1.0, s * 1.25, 1.05), None, Y.WARM, 7) for s in SIDES] \
+    + [('point', (19.9, 0, 3.05), None, Y.WARM, 6), ('point', (3.5, 0, 5.4), None, Y.WARM, 7), ('point', (10.55, 2.6, 4.32), None, (1.0, .04, .02), 3), ('point', (10.55, -2.6, 4.32), None, (.03, 1.0, .25), 2.2)] + [('spot', (14.95, s * .5, 3.70), (3.0, s * .15, -.75), Y.WARM, 26) for s in SIDES]
+# a yacht is washed and polished: a little salt and grey in the corners, tea-coloured runs under what is bolted on, a faint line at the water
+AGE = {'hull': (.5, 1.2, .25, 0), 'boot': (2.0, 3.0, .2, .5), 'white': (.5, 1.5, .25, 0), 'shell': (.5, 1.2, .22, 0), 'nonslip': (.8, 2.6, .1, 0), 'teak': (2.2, 3.0, 0, 0), 'tan': (1.4, 1.8, 0, 0), 'cream': (1.2, 2.0, 0, 0), 'beige': (.8, 1.6, 0, 0), 'tube': (1.5, 2.5, 0, 0),
+       'steel': (.3, 1.0, .5, 0), 'iron': (.5, 2.0, 1.0, 0), 'glass': (.2, .6, 0, 0), 'smoke': (.3, .8, 0, 0), 'motor': (1.2, 1.5, 0, 0), 'flagred': (.7, .8, 0, 0), 'stripe': (1.2, 1.5, 0, 0)}    # for the small age she is given below, so that her white stays even and glossy
+
+
+def names():
+    num = lambda s: lambda u, v: on((4.08 if s > 0 else 3.20) - s * u, 1.39 + v, s, .012)
+    def badge(s):
+        def put(u, v): x = (6.72 if s > 0 else 6.52) - s * u; z = lerp(low(x), up(x), .56) + v; return V((x, s * (fly_y(x) + .008), z))
+        return put
+    return [('140950', .165, 'slate', [num(1), num(-1)]), ('72', .15, 'slate', [badge(1), badge(-1)])]
 
 
 def build(look='grey', pose='port'):
     K.reset_scene(40); coll = bpy.data.collections.new('Yacht'); bpy.context.scene.collection.children.link(coll); b = B.Batch()
     hull(b); topsides(b); house(b); bridge(b); hard_top(b); rails(b)
-    B.finish(b, DAY, look, coll, LAMPS, [], age=.25, weed=(.0, .1))
+    B.finish(b, DAY, look, coll, LAMPS, names(), age=.16, weed=(.0, .11), panes=((1.0, .66, .34), .40, True), table=AGE)
     return coll
 
 

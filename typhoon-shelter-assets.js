@@ -51,6 +51,10 @@ const TYPHOON_SHELTER_PARTS = Object.freeze([
     .flatMap(([id, label]) => typhoonShelterPart(id, 'boat', label, [
       ['a', null, { facing: 'se' }], ['b', null, { facing: 'nw' }], ['c', null, { facing: 'sw' }], ['d', null, { facing: 'ne' }],
     ], { mirror: false, rendered: true })),
+  // 觀光紅帆船「香城號」 (typhoon-shelter-tour.js), rendered the same way
+  ...typhoonShelterPart('redJunk', 'boat', '紅帆船', [
+    ['a', null, { facing: 'se' }], ['b', null, { facing: 'nw' }], ['c', null, { facing: 'sw' }], ['d', null, { facing: 'ne' }],
+  ], { mirror: false, rendered: true }),
   // Other boats - bow-on (se) and stern-on (nw) renders, unless noted.
   ...typhoonShelterPart('homeBoat1', 'boat', '住家艇 1', [['a', [299, 190, 662, 826], { facing: 'se' }], ['b', [993, 253, 757, 763], { facing: 'nw' }]]),
   ...typhoonShelterPart('homeBoat2', 'boat', '住家艇 2', [['a', [302, 229, 649, 787], { facing: 'se' }], ['b', [984, 194, 761, 822], { facing: 'nw' }]]),
@@ -395,7 +399,7 @@ const TYPHOON_SHELTER_OBJECTS = Object.freeze([
   typhoonShelterObject('causeway2', '防波堤燈塔', 'pier', 'water', { causeway2_a: 'se', causeway2_b: 'se' }, 2, 2, { verified: true }),
 
   ...['fishingBoat1', 'fishingBoat2', 'homeBoat1', 'homeBoat2', 'kaido1', 'speedboat1', 'speedboat2', 'speedboat3', 'speedboat4',
-    'speedboat5', 'sailboat1', 'starFerry']
+    'speedboat5', 'sailboat1', 'starFerry', 'redJunk']
     .map((s) => typhoonShelterSheetObject(s, 'water', 2, 1)),
   ...['sanpan1', 'sanpan2', 'sanpan3', 'sanpan4', 'sanpan5'].map((s) => typhoonShelterSheetObject(s, 'water', 1, 1)),
   typhoonShelterSheetObject('homeBoat3', 'water', 2, 1),
@@ -471,6 +475,7 @@ const TYPHOON_SHELTER_TILE_TOLERANCE = 0.1;
 const TYPHOON_SHELTER_REAL_SIZES = Object.freeze({
   // 圍網燈光船, 刺網漁船, 蝦拖, 拖網漁船: the lengths their models were built to
   fishingBoat1: { lengthM: 26 }, fishingBoat2: { lengthM: 14 }, fishingBoat3: { lengthM: 28 }, fishingBoat4: { lengthM: 32 },
+  redJunk: { lengthM: 19.2 },                                // 觀光紅帆船
   homeBoat1: { lengthM: 15 }, homeBoat2: { lengthM: 15 }, homeBoat3: { lengthM: 14 },
   kaido1: { lengthM: 22 },                                   // 街渡
   speedboat1: { lengthM: 13 }, speedboat2: { lengthM: 18 },  // 遊艇

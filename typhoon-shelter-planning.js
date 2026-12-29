@@ -752,6 +752,7 @@ function renderTyphoonShelterWorksPanel(panel, plan, a, previewing) {
       [tsT('typhoonShelter.fleetNow', '而家'), `停泊 ${f.moored} · 出海 ${f.out + f.away} · 返港 ${f.home}`],
       [tsT('typhoonShelter.catchToday', '最近一晚漁獲'), `${f.tripsToday} 船次 · 約 ${f.catchToday} 噸`],
     );
+    if (f.tour) rows.push([tsT('typhoonShelter.tourJunk', '紅帆船香城號'), { moored: tsT('typhoonShelter.tourMoored', '泊喺度'), out: tsT('typhoonShelter.tourOut', '載客遊海'), away: tsT('typhoonShelter.tourAnchored', '落錨睇風景'), in: tsT('typhoonShelter.tourIn', '返程') }[f.tour]]);
     if (f.moratorium) rows.push([tsT('typhoonShelter.moratorium', '休漁期'), tsT('typhoonShelter.moratoriumNote', '5 月至 8 月：拖網船留港')]);
     if (f.repairing) rows.push([tsT('typhoonShelter.repairing', '維修中'), `${f.repairing} 艘（風災受損）`]);
   }

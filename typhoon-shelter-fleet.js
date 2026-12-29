@@ -12,6 +12,8 @@
 // only runs in the game, called every frame from main.js and once a calendar day from
 // typhoon-shelter-planning.js.
 
+if (typeof module !== 'undefined' && module.exports && typeof planTyphoonShelterCruise === 'undefined') require('./typhoon-shelter-tour.js');
+
 const TYPHOON_SHELTER_FLEET = Object.freeze({
   // the fleet's make-up; fishing boats go out, house boats and sampans stay at their berths
   models: Object.freeze([
@@ -35,6 +37,8 @@ const TYPHOON_SHELTER_FLEET = Object.freeze({
     Object.freeze({ objectId: 'speedboat4', weight: 1, fishing: false, leisure: true, size: 2, trip: 'leisure' }),
     Object.freeze({ objectId: 'speedboat5', weight: 1, fishing: false, leisure: true, size: 2, trip: 'leisure' }),
     Object.freeze({ objectId: 'sailboat1', weight: 1, fishing: false, leisure: true, size: 2, trip: 'leisure' }),
+    // 觀光紅帆船: one in the city, never drawn by lot (typhoon-shelter-tour.js)
+    Object.freeze({ objectId: 'redJunk', weight: 0, fishing: false, tour: true, size: 2, trip: 'tour' }),
   ]),
   // 舢舨: not berthed like the boats - they tie up alongside the landing stages and run between
   // them and the boats: crews out before the boats sail, help unloading when they come in
@@ -52,6 +56,8 @@ const TYPHOON_SHELTER_FLEET = Object.freeze({
     trawler: Object.freeze({ departFrom: 15 * 60, departSpan: 2 * 60, restShare: 0, moratoriumMonths: Object.freeze([5, 6, 7, 8]) }),
     // a yacht's day out: off in the morning, back in the late afternoon, two days in five
     leisure: Object.freeze({ departFrom: 10 * 60, departSpan: 3 * 60, arriveFrom: 16 * 60, arriveSpan: 2 * 60, restShare: 0.6, pleasure: true }),
+    // the sightseeing junk: out before the yachts, under sail all day, home by lamplight after the fishing boats have gone
+    tour: Object.freeze({ departFrom: 9 * 60, departSpan: 30, arriveFrom: 21 * 60, arriveSpan: 30, restShare: 0, pleasure: true, speedTilesPerMinute: 0.3 }),
   }),
   arriveFrom: 27 * 60,         // alongside at the berth, catch landed
   arriveSpan: 2 * 60,
@@ -247,7 +253,7 @@ function isTyphoonShelterBoatModelAvailable(objectId) {
 }
 
 function pickTyphoonShelterBoatModel(seed, id, size, leisure = false) {
-  const models = TYPHOON_SHELTER_FLEET.models.filter((m) => m.size <= size && !!m.leisure === !!leisure && isTyphoonShelterBoatModelAvailable(m.objectId));
+  const models = TYPHOON_SHELTER_FLEET.models.filter((m) => !m.tour && m.size <= size && !!m.leisure === !!leisure && isTyphoonShelterBoatModelAvailable(m.objectId));
   if (!models.length) return null;
   const total = models.reduce((s, m) => s + m.weight, 0);
   let x = tfHash(seed, 'model', id) * total;
@@ -260,13 +266,16 @@ function pickTyphoonShelterBoatModel(seed, id, size, leisure = false) {
  * (or leave), the fleet grows by up to `arrivals` boats, and shrinks (berth-side boats first) when
  * the target drops. `leisureShare` of the target are yachts (TYPHOON_SHELTER_USES): a new boat is a
  * yacht while there are fewer than that, and when the share changes one boat a call makes way for
- * the other kind. Returns a new fleet.
+ * the other kind. `tour`: whether the sightseeing junk lives here - she has a free berth over and
+ * above the target. Returns a new fleet.
  */
-function reconcileTyphoonShelterFleet(fleet, slots, target, { seed = 0, arrivals = Infinity, leisureShare = 0 } = {}) {
+function reconcileTyphoonShelterFleet(fleet, slots, target, { seed = 0, arrivals = Infinity, leisureShare = 0, tour = false } = {}) {
   const bySlot = new Map(slots.map((s) => [s.key, s]));
   const taken = new Set();
   const boats = [];
-  (fleet.boats || []).forEach((b) => {
+  const tourBoat = tour ? (fleet.boats || []).find((b) => isTyphoonShelterTourModel(b.model)) : null;
+  if (tourBoat && bySlot.get(tourBoat.slot)?.size >= 2) taken.add(tourBoat.slot);
+  (fleet.boats || []).filter((b) => !isTyphoonShelterTourModel(b.model)).forEach((b) => {
     const slot = bySlot.get(b.slot);
     const model = TYPHOON_SHELTER_FLEET.models.find((m) => m.objectId === b.model && isTyphoonShelterBoatModelAvailable(m.objectId));
     if (slot && model && model.size <= slot.size && !taken.has(slot.key)) { taken.add(slot.key); boats.push(b); return; }
@@ -299,6 +308,10 @@ function reconcileTyphoonShelterFleet(fleet, slots, target, { seed = 0, arrivals
     taken.add(slot.key);
     nextId += 1;
     added += 1;
+  }
+  if (tour && isTyphoonShelterBoatModelAvailable(TYPHOON_SHELTER_TOUR.objectId)) {
+    const slot = tourBoat && bySlot.get(tourBoat.slot)?.size >= 2 ? tourBoat.slot : slots.find((s) => s.size >= 2 && !taken.has(s.key))?.key;
+    if (slot) boats.push(tourBoat ? { ...tourBoat, slot } : { id: nextId++, model: TYPHOON_SHELTER_TOUR.objectId, slot });
   }
   return { ...fleet, nextId, boats };
 }
@@ -363,7 +376,7 @@ function getTyphoonShelterFleetScheduleCached(plan, geometry, day, moratorium = 
   const key = `${day}|${moratorium}|${geometry.key}|${boats.map((b) => `${b.id}:${b.slot}:${b.model}`).join(',')}`;
   const hit = typhoonShelterScheduleCache.get(plan.id);
   if (hit && hit.key === key) return hit.times;
-  const times = typhoonShelterFleetSchedule(plan, (b) => geometry.routeBySlot.get(b.slot)?.length, day, { moratorium });
+  const times = typhoonShelterFleetSchedule(plan, (b) => getTyphoonShelterBoatRoute(geometry, b, day)?.length, day, { moratorium });
   typhoonShelterScheduleCache.set(plan.id, { key, times });
   return times;
 }
@@ -371,6 +384,11 @@ function getTyphoonShelterFleetScheduleCached(plan, geometry, day, moratorium = 
 // The trip day a moment belongs to: from 06:00 to 06:00, the sky-day and calendar month.
 function getTyphoonShelterTripDay(t) {
   return Math.floor((t - TYPHOON_SHELTER_FLEET.dayStart) / TYPHOON_SHELTER_MINUTES_PER_DAY);
+}
+
+// The junk sails slower than the rest.
+function getTyphoonShelterBoatSpeed(objectId) {
+  return TYPHOON_SHELTER_FLEET.trips[getTyphoonShelterBoatTrip(objectId)].speedTilesPerMinute || TYPHOON_SHELTER_FLEET.speedTilesPerMinute;
 }
 
 function getTyphoonShelterBoatTrip(objectId) {
@@ -415,7 +433,8 @@ function typhoonShelterBoatTrip(boat, day, { seed = 0, storm = null, times = nul
   if (t.rest) return null;
   const dayStart = day * TYPHOON_SHELTER_MINUTES_PER_DAY;
   const departAbs = dayStart + t.depart;
-  const travel = Math.max(0, routeLength) / F.speedTilesPerMinute;
+  const speed = getTyphoonShelterBoatSpeed(boat.model);
+  const travel = Math.max(0, routeLength) / speed;
   // turn for home in time to be alongside at its hour (but not before it has reached the grounds)
   const scheduledBackAbs = Math.max(departAbs + travel, dayStart + t.arrive - travel);
   let backAbs = scheduledBackAbs;
@@ -431,8 +450,8 @@ function typhoonShelterBoatTrip(boat, day, { seed = 0, storm = null, times = nul
     const turn = Math.max(departAbs, w.from) + F.standbyTurnBackMin;
     if (w.from < backAbs && departAbs < until && turn < backAbs) backAbs = turn;
   }
-  const reached = Math.min(Math.max(0, routeLength), (backAbs - departAbs) * F.speedTilesPerMinute);
-  return { departAbs, backAbs, scheduledBackAbs, arriveAbs: backAbs + reached / F.speedTilesPerMinute };
+  const reached = Math.min(Math.max(0, routeLength), (backAbs - departAbs) * speed);
+  return { departAbs, backAbs, scheduledBackAbs, arriveAbs: backAbs + reached / speed };
 }
 
 /**
@@ -445,7 +464,7 @@ function typhoonShelterBoatState(boat, routeLength, env, { seed = 0, storm = nul
   const day = getTyphoonShelterTripDay(env);
   const trip = typhoonShelterBoatTrip(boat, day, { seed, storm, times, routeLength });
   if (!trip || env < trip.departAbs) return { mode: 'moored', distance: 0 };
-  const speed = TYPHOON_SHELTER_FLEET.speedTilesPerMinute;
+  const speed = getTyphoonShelterBoatSpeed(boat.model);
   const { departAbs, backAbs } = trip;
   // turned for home: back the way it went
   if (env >= backAbs) {
@@ -467,9 +486,25 @@ function isTyphoonShelterLeisureModel(objectId) {
   return !!TYPHOON_SHELTER_FLEET.models.find((m) => m.objectId === objectId)?.leisure;
 }
 
-// Boats that go out: the fishing boats at night, the yachts for the day.
+// Boats that go out: the fishing boats at night, the yachts and the sightseeing junk for the day.
 function isTyphoonShelterSailingModel(objectId) {
-  return isTyphoonShelterFishingModel(objectId) || isTyphoonShelterLeisureModel(objectId);
+  return isTyphoonShelterFishingModel(objectId) || isTyphoonShelterLeisureModel(objectId) || isTyphoonShelterTourModel(objectId);
+}
+
+// The boats held to the hands and the fish markets (typhoon-shelter-fishery.js): not the yachts, nor the junk.
+function isTyphoonShelterWorkingModel(objectId) {
+  return !isTyphoonShelterLeisureModel(objectId) && !isTyphoonShelterTourModel(objectId);
+}
+
+// A boat's way out: { route, length } or null. The junk's goes on along the shore, planned anew each trip day.
+function getTyphoonShelterBoatRoute(geometry, boat, day) {
+  const out = geometry.routeBySlot.get(boat.slot) || null;
+  if (!isTyphoonShelterTourModel(boat.model)) return out;
+  if (geometry.tour?.day !== day || geometry.tour.slot !== boat.slot) {
+    geometry.tour = { day, slot: boat.slot, route: typhoonShelterTourRoute(geometry, boat.slot, typeof MAP_WIDTH === 'number' ? { width: MAP_WIDTH, height: MAP_HEIGHT } : geometry.size) };
+  }
+  // no sea to sail: she stays at her berth (a route of no length)
+  return geometry.tour.route || (out && { route: out.route, length: 0 });
 }
 
 function normalizeTyphoonShelterFleet(raw) {
@@ -517,7 +552,7 @@ function getTyphoonShelterFleetGeometry(plan, analysis) {
     const route = typhoonShelterRouteFor(routes, s);
     return [s.key, route ? { route, length: typhoonShelterRouteLength(route) } : null];
   }));
-  const geometry = { key, slots, routes, routeBySlot, lanes: mooring.lanes, blocked: typhoonShelterBlockedTiles(items), basin: analysis.basin };
+  const geometry = { key, slots, routes, routeBySlot, lanes: mooring.lanes, blocked: typhoonShelterBlockedTiles(items), basin: analysis.basin, isSea };
   typhoonShelterFleetCache.set(plan.id, geometry);
   return geometry;
 }
@@ -530,6 +565,7 @@ function updateTyphoonShelterFleets(state, analyses, summaries) {
   let changed = false;
   const markets = typeof getTyphoonShelterMarketsByShelter === 'function' ? getTyphoonShelterMarketsByShelter() : null;
   const monthIndex = typeof city !== 'undefined' ? (Number(city.year) || 0) * 12 + (Number(city.month) || 0) : 0;
+  const tourHome = pickTyphoonShelterTourHome(state.shelters, summaries);
   const shelters = state.shelters.map((plan) => {
     const summary = summaries.get(plan.id);
     const analysis = analyses.get(plan.id);
@@ -547,12 +583,12 @@ function updateTyphoonShelterFleets(state, analyses, summaries) {
     // the yachts' share of the berths (plan.use); the rest held to the hands and the markets (Phase 5)
     // - below today's boats for want of them, one a month
     const leisureSlots = Math.round(berthTarget * getTyphoonShelterLeisureShare(plan, markets?.get(plan.id)?.clubs || 0));
-    const workFleet = { ...fleet, boats: (fleet.boats || []).filter((b) => !isTyphoonShelterLeisureModel(b.model)) };
+    const workFleet = { ...fleet, boats: (fleet.boats || []).filter((b) => isTyphoonShelterWorkingModel(b.model)) };
     const target = markets && summary?.operational && typeof getTyphoonShelterFleetCaps === 'function'
       ? getTyphoonShelterFleetCaps({ ...plan, fleet: workFleet }, berthTarget - leisureSlots, markets).target + leisureSlots
       : berthTarget;
     const arrivals = Math.max(1, Math.ceil(berthTarget / TYPHOON_SHELTER_FLEET.arrivalsPerDayShare));
-    const next = reconcileTyphoonShelterFleet(fleet, slots, target, { seed: plan.seed, arrivals, leisureShare: target > 0 ? leisureSlots / target : 0 });
+    const next = reconcileTyphoonShelterFleet(fleet, slots, target, { seed: plan.seed, arrivals, leisureShare: target > 0 ? leisureSlots / target : 0, tour: plan.id === tourHome });
     if (JSON.stringify(next.boats) === JSON.stringify(fleet.boats) && plan.fleet) return plan;
     changed = true;
     // a boat let go for want of hands or a market: the month's one
@@ -568,7 +604,7 @@ function updateTyphoonShelterFleets(state, analyses, summaries) {
 // (typhoon-shelter-storm.js).
 function summarizeTyphoonShelterFleet(plan, analysis, env = getTyphoonShelterFleetClock(), storm = typeof getTyphoonShelterStorm === 'function' ? getTyphoonShelterStorm() : null) {
   const fleet = plan.fleet;
-  const out = { boats: 0, fishing: 0, yachts: 0, out: 0, away: 0, home: 0, moored: 0, repairing: 0, held: false, moratorium: false, tripsToday: 0, catchToday: 0 };
+  const out = { boats: 0, fishing: 0, yachts: 0, tour: null, out: 0, away: 0, home: 0, moored: 0, repairing: 0, held: false, moratorium: false, tripsToday: 0, catchToday: 0 };
   if (!fleet || !analysis) return out;
   const geometry = getTyphoonShelterFleetGeometry(plan, analysis);
   const day = getTyphoonShelterTripDay(env);
@@ -585,8 +621,9 @@ function summarizeTyphoonShelterFleet(plan, analysis, env = getTyphoonShelterFle
     const fishing = isTyphoonShelterFishingModel(b.model);
     if (fishing) out.fishing += 1;
     if (isTyphoonShelterLeisureModel(b.model)) out.yachts += 1;
-    const rl = geometry.routeBySlot.get(b.slot)?.length || 0;
+    const rl = getTyphoonShelterBoatRoute(geometry, b, day)?.length || 0;
     const st = typhoonShelterBoatState(b, rl, env, { seed: plan.seed, storm, fishing: isTyphoonShelterSailingModel(b.model), times: schedule.get(b.id) });
+    if (isTyphoonShelterTourModel(b.model)) out.tour = st.mode;
     if (Number(b.repairUntil) > env) out.repairing += 1;
     // (a boat still inbound from last night, past 06:00, is counted moored: arrivals end by 05:00)
     if (st.mode === 'out') out.out += 1;
@@ -826,7 +863,8 @@ function updateTyphoonShelterBoats(scene) {
     if (!analysis) return;
     const geometry = getTyphoonShelterFleetGeometry(plan, analysis);
     const slotByKey = new Map(geometry.slots.map((s) => [s.key, s]));
-    const schedule = getTyphoonShelterFleetScheduleCached(plan, geometry, getTyphoonShelterTripDay(env));
+    const tripDay = getTyphoonShelterTripDay(env);
+    const schedule = getTyphoonShelterFleetScheduleCached(plan, geometry, tripDay);
     const mooredAt = (slot, seedId) => {
       // lie along the berth, bow chosen per boat
       const flip = tfHash(plan.seed, 'bow', seedId) < 0.5;
@@ -840,11 +878,12 @@ function updateTyphoonShelterBoats(scene) {
     };
     (plan.fleet?.boats || []).forEach((boat) => {
       const slot = slotByKey.get(boat.slot);
-      const r = geometry.routeBySlot.get(boat.slot);
+      const r = getTyphoonShelterBoatRoute(geometry, boat, tripDay);
       if (!slot || !r) return;
       const st = typhoonShelterBoatState(boat, r.length, env, { seed: plan.seed, storm, fishing: isTyphoonShelterSailingModel(boat.model), times: schedule.get(boat.id) });
       const id = `${plan.id}|${boat.id}`;
-      if (st.mode === 'away') return;
+      // out at the fishing grounds, off the map - but the junk lies at anchor in sight
+      if (st.mode === 'away' && !isTyphoonShelterTourModel(boat.model)) return;
       live.add(id);
       const point = st.mode === 'moored' ? mooredAt(slot, boat.id) : along(r.route, st.mode, st.distance);
       drawTyphoonShelterBoat(scene, id, boat.model, point, rotation, facings);
@@ -1013,6 +1052,9 @@ const typhoonShelterFleetApi = {
   TYPHOON_SHELTER_USES,
   getTyphoonShelterLeisureShare,
   isTyphoonShelterSailingModel,
+  isTyphoonShelterWorkingModel,
+  getTyphoonShelterBoatSpeed,
+  getTyphoonShelterBoatRoute,
   normalizeTyphoonShelterFleet,
   isTyphoonShelterFishingWeatherBad,
   updateTyphoonShelterFleets,

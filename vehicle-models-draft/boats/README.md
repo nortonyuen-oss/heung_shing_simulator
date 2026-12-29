@@ -9,15 +9,16 @@ True to scale, metres; X from the stern (0) to the bow, Z above the water. Built
 | `shrimp.py` | 蝦拖 shrimp trawler | 28 m | 17.6 m | a photograph square to her side, scaled by the men on deck |
 | `trawler.py` | 拖網漁船（單拖／雙拖） stern and pair trawler | 32 m | 14.6 m | three-quarter photographs of steel boats and two from astern; the length is an estimate |
 | `starferry.py` | 天星小輪 Star Ferry (1950s-60s boats) | 36.8 m, 9.2 m broad | 11.3 m | three photographs whose cameras were worked back together, scaled by her life rings (76 cm); below the water is an estimate. `starferry_lines.py OUT.png` draws her lines |
+| `junk.py` | 三桅紅帆船 three-masted red-sailed junk | 19.2 m (24.5 m over the sails) | 12.7 m | two photographs whose cameras were worked back together, scaled by the published length of the real boat; her port side, the front of the bow and the inside of the canopy are estimates. `junk_lines.py OUT.png` draws her lines |
 
 `python shrimp.py --look grey|day|night --pose port|work --out DIR --save` (port: arms hoisted, as she lies in the shelter; work: arms and nets down). The others take the same switches.
 
 - `boat_kit.py`: the hull (lofted from tables), rails, houses, windows, spars, rigging, nets, lamps.
 - `boat_look.py`: colour. Rust, weed at the waterline and salt (on `../jumbo/ship_age.py`), her names, lit windows, lamps and the green water under them.
-- `game.py BOAT OUT`: the game's pictures (the Star Ferry, the same from either end, needs only `--views a,c`: `ts_starFerry_a|c`), `Models/typhoonShelter/ts_fishingBoat<n>_<a|b|c|d>[__lit|__litb].png`: four true sides, cut at the waterline, and two night
+- `game.py BOAT OUT`: the game's pictures (the Star Ferry, the same from either end, needs only `--views a,c`: `ts_starFerry_a|c`; the junk is `ts_redJunk_a|b|c|d`), `Models/typhoonShelter/ts_fishingBoat<n>_<a|b|c|d>[__lit|__litb].png`: four true sides, cut at the waterline, and two night
   frames of each between which the lamps twinkle. `fishingBoat<n>.json` beside them gives the ground corners for `data/typhoon-shelter-placement.json`; then
   `node scripts/bake-typhoon-shelter-textures.js --only <parts>` records them.
 - `sheet.py`: all the views on one page.
-- `out/`: the finished models, true to scale (`.blend`, `.glb`; the names on the hulls are 永順發, 海利, 好順利, 香城漁 32 and 星HEUNG SHING STAR香).
+- `out/`: the finished models, true to scale (`.blend`, `.glb`; the names on the hulls are 永順發, 海利, 好順利, 香城漁 32, 星HEUNG SHING STAR香 and 香城號).
 
 The reference photographs are other people's work and are not kept here.

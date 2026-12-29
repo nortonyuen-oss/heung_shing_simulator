@@ -2635,6 +2635,86 @@
    "facing": "sw",
    "auto": true,
    "method": "square"
+  },
+  "redJunk_a": {
+   "ground": {
+    "left": [
+     26.8,
+     136.9
+    ],
+    "front": [
+     184.8,
+     215.9
+    ],
+    "right": [
+     229.2,
+     193.7
+    ]
+   },
+   "top": 44,
+   "facing": "se",
+   "auto": false,
+   "method": "model"
+  },
+  "redJunk_b": {
+   "ground": {
+    "left": [
+     26.8,
+     136.9
+    ],
+    "front": [
+     184.8,
+     215.9
+    ],
+    "right": [
+     229.2,
+     193.7
+    ]
+   },
+   "top": 27,
+   "facing": "nw",
+   "auto": false,
+   "method": "model"
+  },
+  "redJunk_c": {
+   "ground": {
+    "left": [
+     26.8,
+     193.7
+    ],
+    "front": [
+     71.2,
+     215.9
+    ],
+    "right": [
+     229.2,
+     136.9
+    ]
+   },
+   "top": 42,
+   "facing": "sw",
+   "auto": false,
+   "method": "model"
+  },
+  "redJunk_d": {
+   "ground": {
+    "left": [
+     26.8,
+     193.7
+    ],
+    "front": [
+     71.2,
+     215.9
+    ],
+    "right": [
+     229.2,
+     136.9
+    ]
+   },
+   "top": 27,
+   "facing": "ne",
+   "auto": false,
+   "method": "model"
   }
  },
  "objects": {

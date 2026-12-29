@@ -1,4 +1,4 @@
-"""The game's pictures of a boat: python game.py seiner|gillnetter|shrimp|trawler|starferry OUT [--samples 64] [--views a,b,c,d]
+"""The game's pictures of a boat: python game.py seiner|gillnetter|shrimp|trawler|starferry|junk OUT [--samples 64] [--views a,b,c,d]
 
 Four views at the game's angle (30 degrees down, along the map's diagonals), all rendered, none mirrored (her name would read
 backwards): day, and two night frames in which every lamp is a little brighter or dimmer and the water has moved. She is cut
@@ -25,7 +25,7 @@ night = Y.ship_night
 
 # boat: her name in the game, beam, picture size (px), metres across it, how far above the water its middle is
 BOATS = {'seiner': ('fishingBoat1', 6.5, 512, 34.0, 3.2), 'gillnetter': ('fishingBoat2', 4.36, 256, 19.0, 2.6), 'shrimp': ('fishingBoat3', 6.84, 512, 35.0, 6.0), 'trawler': ('fishingBoat4', 7.36, 512, 38.0, 4.8),
-         'starferry': ('starFerry', 9.2, 512, 43.0, 4.2)}
+         'starferry': ('starFerry', 9.2, 512, 43.0, 4.2), 'junk': ('redJunk', 5.4, 256, 22.0, 3.7)}
 VIEWS = {'a': ((1, -1), 'se'), 'b': ((-1, 1), 'nw'), 'c': ((1, 1), 'sw'), 'd': ((-1, -1), 'ne')}      # where the camera stands; the way her bow points on the screen
 REACH = 6.0                                                  # metres of lit water kept round the hull
 

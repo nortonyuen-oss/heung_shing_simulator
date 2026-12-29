@@ -1872,6 +1872,70 @@
    "mirrored": true,
    "facing": "sw"
   },
+  "ts_redJunk_a": {
+   "file": "Models/typhoonShelter/ts_redJunk_a.png",
+   "part": "redJunk_a",
+   "width": 256,
+   "height": 256,
+   "anchor": {
+    "x": 126,
+    "y": 197
+   },
+   "mirrored": false,
+   "facing": "se",
+   "night": [
+    "Models/typhoonShelter/ts_redJunk_a__lit.png",
+    "Models/typhoonShelter/ts_redJunk_a__litb.png"
+   ]
+  },
+  "ts_redJunk_b": {
+   "file": "Models/typhoonShelter/ts_redJunk_b.png",
+   "part": "redJunk_b",
+   "width": 256,
+   "height": 256,
+   "anchor": {
+    "x": 130,
+    "y": 200
+   },
+   "mirrored": false,
+   "facing": "nw",
+   "night": [
+    "Models/typhoonShelter/ts_redJunk_b__lit.png",
+    "Models/typhoonShelter/ts_redJunk_b__litb.png"
+   ]
+  },
+  "ts_redJunk_c": {
+   "file": "Models/typhoonShelter/ts_redJunk_c.png",
+   "part": "redJunk_c",
+   "width": 256,
+   "height": 256,
+   "anchor": {
+    "x": 130,
+    "y": 197
+   },
+   "mirrored": false,
+   "facing": "sw",
+   "night": [
+    "Models/typhoonShelter/ts_redJunk_c__lit.png",
+    "Models/typhoonShelter/ts_redJunk_c__litb.png"
+   ]
+  },
+  "ts_redJunk_d": {
+   "file": "Models/typhoonShelter/ts_redJunk_d.png",
+   "part": "redJunk_d",
+   "width": 256,
+   "height": 256,
+   "anchor": {
+    "x": 126,
+    "y": 200
+   },
+   "mirrored": false,
+   "facing": "ne",
+   "night": [
+    "Models/typhoonShelter/ts_redJunk_d__lit.png",
+    "Models/typhoonShelter/ts_redJunk_d__litb.png"
+   ]
+  },
   "ts_sailboat1_a": {
    "file": "Models/typhoonShelter/ts_sailboat1_a.png",
    "part": "sailboat1_a",

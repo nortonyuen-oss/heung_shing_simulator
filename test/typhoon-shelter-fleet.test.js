@@ -307,7 +307,9 @@ test('the fleet leaves the reserved berths free for storm visitors', () => {
   const summaries = new Map([['reserve', { operational: true, berths: { total: usable + 10, reserved: 3, daily: usable + 7 } }]]);
   let state = { shelters: [p] };
   for (let day = 0; day < 20; day++) state = { shelters: fleet.updateTyphoonShelterFleets(state, new Map([['reserve', analysis]]), summaries) || state.shelters };
-  assert.equal(state.shelters[0].fleet.boats.length, usable - 3);
+  // (the sightseeing junk's berth is over and above them)
+  assert.equal(state.shelters[0].fleet.boats.filter((b) => b.model !== 'redJunk').length, usable - 3);
+  assert.equal(state.shelters[0].fleet.boats.length, usable - 2);
   // and nothing grows while a storm keeps the boats in
   const stormy = { shelters: [{ ...p, fleet: { nextId: 1, boats: [] } }], storm: { holds: [{ from: 0, until: null }], standbys: [], visitors: [] } };
   globalThis.isTyphoonShelterStormFreeze = require('../typhoon-shelter-storm.js').isTyphoonShelterStormFreeze;

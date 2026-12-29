@@ -631,7 +631,7 @@ function getTyphoonShelterLabourGap() {
 // The fishing boats' share of a working (non-yacht) fleet: the house boats make up the rest.
 const TYPHOON_SHELTER_FISHING_SHARE = (() => {
   if (typeof TYPHOON_SHELTER_FLEET === 'undefined') return 0.82;
-  const working = TYPHOON_SHELTER_FLEET.models.filter((m) => !m.leisure);
+  const working = TYPHOON_SHELTER_FLEET.models.filter((m) => !m.leisure && !m.tour);
   const all = working.reduce((s, m) => s + m.weight, 0);
   return working.filter((m) => m.fishing).reduce((s, m) => s + m.weight, 0) / Math.max(1, all);
 })();
@@ -866,7 +866,7 @@ function typhoonShelterFisheryRows(plan) {
     const berthTarget = Math.max(0, Math.min(summary.berths.daily, boatBerths - summary.berths.reserved));
     // the working fleet's caps: the yachts' berths aside (plan.use)
     const leisureSlots = Math.round(berthTarget * (typeof getTyphoonShelterLeisureShare === 'function' ? getTyphoonShelterLeisureShare(plan, markets.get(plan.id)?.clubs || 0) : 0));
-    const workPlan = { ...plan, fleet: { ...(plan.fleet || {}), boats: (plan.fleet?.boats || []).filter((b) => !(typeof isTyphoonShelterLeisureModel === 'function' && isTyphoonShelterLeisureModel(b.model))) } };
+    const workPlan = { ...plan, fleet: { ...(plan.fleet || {}), boats: (plan.fleet?.boats || []).filter((b) => typeof isTyphoonShelterWorkingModel !== 'function' || isTyphoonShelterWorkingModel(b.model)) } };
     const caps = getTyphoonShelterFleetCaps(workPlan, berthTarget - leisureSlots, markets);
     const label = { berths: say('typhoonShelter.fishery.capBerths', '泊位'), labour: say('typhoonShelter.fishery.capLabour', '人手'), market: say('typhoonShelter.fishery.capMarket', '魚市場') };
     const fmt = (k) => (Number.isFinite(caps.caps[k]) ? caps.caps[k] : '∞');

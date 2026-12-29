@@ -1,3 +1,30 @@
+# Heung Shing Simulator v6.12.0 — 【揚帆出海】
+
+- 廣東話：【揚帆出海】
+- 台灣中文：【揚帆出海】
+- English: 【Setting Sail】
+- 日本語：【帆を上げて】
+
+## 揚帆出海：海上來客，橋底行船
+
+- **超級遊艇「雲海」會嚟探你個城市：60 米長，隔一兩個月由外海駛入，過一兩晚先走，入夜成隻船著晒燈。避風塘用途容許遊艇、又有大位，佢可能會入塘泊；唔係就喺海中心拋錨。打風佢唔會嚟。**
+- 有橋跨過嘅內海都可以做避風塘喇：船喺天橋同懸索橋底過，橋下面嘅水面照樣劃得入避風塘。記住先起橋、後劃避風塘。地面低橋同海上鐵路高架橋就過唔到。
+- 觀光紅帆船「香城號」日頭沿住海岸慢駛，掛燈先返；全城一艘，要有個夠位嘅避風塘先會出現。
+- 遊艇同帆船換晒新樣，跟返真船尺寸：22 米飛橋遊艇有白色同深藍色，仲有雙桅「海風」同單桅「追風」。「追風」支桅高 31 米，過唔到橋底，所以唔會泊喺要過橋嘅位。
+- 夜晚得漁船嘅漁火會閃，珍寶、遊艇同小輪嘅燈都係定定哋著住。晴天黃昏，海面會返晒金光；「海面」揀「細緻」先睇到。
+
+**台灣中文：** 超級遊艇「雲海」會來拜訪你的城市：全長 60 公尺，每隔一兩個月從外海駛入，停留一兩晚才離開，入夜後整艘船燈火通明。避風塘的用途容許遊艇、又有大泊位時，它可能會入港停泊；否則就在海中心下錨。颱風天它不會來。有橋橫跨的內海也能當避風塘了：船從高架橋與懸索橋下通過，橋下的水面同樣可以劃入避風塘。記得先建橋，再規劃避風塘。地面低橋與海上鐵路高架橋則無法通過。觀光紅帆船「香城號」白天沿著海岸慢慢航行，點燈後才返航；全市一艘，要有泊位足夠的避風塘才會出現。遊艇與帆船全部換上新樣貌，依照真船尺寸：22 公尺飛橋遊艇有白色與深藍色，還有雙桅「海風」與單桅「追風」。「追風」的桅杆高 31 公尺，過不了橋下，所以不會停在需要過橋的泊位。夜裡只有漁船的漁火會閃爍，珍寶、遊艇與小輪的燈光都穩定亮著。晴天的黃昏，海面會泛起金光；「海面」選「細緻」才看得到。
+
+**English:** The superyacht Sea of Clouds calls at your city: 60 m long, she sails in from the open sea every month or two, stays a night or two with all her lights on, and leaves. She may berth in a typhoon shelter whose use allows yachts, if it has the room; otherwise she anchors out at sea. She stays away in a typhoon. An inner sea with a bridge across it can now be a typhoon shelter: boats pass under flyovers and suspension bridges, and the water beneath them can be part of the shelter. Build the bridge first, then lay out the shelter. Low bridges and railway viaducts over the sea still bar the way. The red-sailed junk Heung Shing takes sightseers along the shore by day and comes home by lamplight. The city has one, once a typhoon shelter has the berths for her. The yachts and sailing boats are redrawn from 3D models at their real sizes: a 22 m flybridge yacht in white or dark blue, the two-masted Sea Breeze and the single-masted Windchaser. Windchaser's mast stands 31 m high and will not go under a bridge, so she never takes a berth behind one. At night only the fishing boats' lamps twinkle; the Jumbo, the yachts and the ferry keep a steady light. On a clear evening the sunset glitters on the water again, with Sea set to full.
+
+**日本語:** 超大型ヨット「雲海」が街を訪れます。全長60m、1〜2か月ごとに外海から入ってきて、1〜2泊して去ります。夜は船全体に灯りがともります。ヨットを受け入れる避難港に大きな空きがあれば入港することもあり、なければ沖合に錨を下ろします。台風のときは来ません。橋がかかる内海も避難港にできるようになりました。船は高架橋や吊り橋の下を通り、橋の下の水面も避難港に含められます。先に橋を架け、そのあとで避難港を計画してください。低い橋と海上の鉄道高架橋の下は通れません。赤い帆の観光船「香城號」は、昼は海岸沿いをゆっくり進み、灯りをともして帰港します。市内に1隻だけで、泊地に余裕のある避難港ができると現れます。ヨットと帆船を3Dモデルから実船の大きさで描き直しました。22mのフライブリッジヨットは白と紺の2色、さらに2本マストの「海風」と1本マストの「追風」。「追風」のマストは高さ31mで橋の下を通れないため、橋の奥の泊地には入りません。夜にまたたくのは漁船の漁火だけになり、珍寶、ヨット、フェリーの灯りは静かにともります。晴れた夕方には海面が再び金色に輝きます（「海面」を「精細」にすると見られます）。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.11.0 — 【人船並處】
 
 - 廣東話：【人船並處】

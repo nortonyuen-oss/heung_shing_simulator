@@ -1,7 +1,7 @@
 {
   "name": "city-builder",
-  "version": "6.11.0",
-  "releaseTheme": "【人船並處】",
+  "version": "6.12.0",
+  "releaseTheme": "【揚帆出海】",
   "description": "Hong Kong city builder for desktop and browsers, with local and portable city saves",
   "author": "The City of Heung Shing",
   "repository": {
@@ -144,9 +144,9 @@
   },
   "license": "SEE LICENSE IN LICENSE",
   "releaseThemes": {
-    "zh-HK": "【人船並處】",
-    "zh-TW": "【人船並處】",
-    "en": "【People and Boats, Side by Side】",
-    "ja": "【人と船、ともに】"
+    "zh-HK": "【揚帆出海】",
+    "zh-TW": "【揚帆出海】",
+    "en": "【Setting Sail】",
+    "ja": "【帆を上げて】"
   }
 }

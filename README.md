@@ -1,6 +1,6 @@
-# 香城模擬器 (Heung Shing Simulator) v6.11.0 — 【人船並處】
+# 香城模擬器 (Heung Shing Simulator) v6.12.0 — 【揚帆出海】
 
-香城模擬器 (Heung Shing Simulator) v6.11.0 — 【人船並處】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
+香城模擬器 (Heung Shing Simulator) v6.12.0 — 【揚帆出海】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
 
 Website and downloads: https://nortonyuen-oss.github.io/heung_shing_simulator/
 
@@ -9,6 +9,10 @@ Read public posts and replies on the website; sign in to GitHub to confirm a new
 post or reply. Website messages are tracked with the `website-feedback` issue label.
 
 ![The Heung Shing skyline at night, zoomed out: dense lights, the airport and the harbour](docs/assets/gameplay/nightSkyline.webp)
+
+## New in v6.12.0 — 【揚帆出海】 / 【Setting Sail】
+
+The superyacht Sea of Clouds calls at your city: 60 m long, she sails in from the open sea every month or two, stays a night or two with all her lights on, and leaves. She may berth in a typhoon shelter whose use allows yachts, if it has the room; otherwise she anchors out at sea. She stays away in a typhoon. An inner sea with a bridge across it can now be a typhoon shelter: boats pass under flyovers and suspension bridges, and the water beneath them can be part of the shelter. Build the bridge first, then lay out the shelter. Low bridges and railway viaducts over the sea still bar the way. The red-sailed junk Heung Shing takes sightseers along the shore by day and comes home by lamplight. The city has one, once a typhoon shelter has the berths for her. The yachts and sailing boats are redrawn from 3D models at their real sizes: a 22 m flybridge yacht in white or dark blue, the two-masted Sea Breeze and the single-masted Windchaser. Windchaser's mast stands 31 m high and will not go under a bridge, so she never takes a berth behind one. At night only the fishing boats' lamps twinkle; the Jumbo, the yachts and the ferry keep a steady light. On a clear evening the sunset glitters on the water again, with Sea set to full.
 
 ## New in v6.11.0 — 【人船並處】 / 【People and Boats, Side by Side】
 

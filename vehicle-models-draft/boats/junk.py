@@ -23,7 +23,7 @@ L, TOP = 19.2, 12.7
 
 DAY = {'hull': ((.055, .026, .014), .7), 'wale': ((.013, .010, .009), .65), 'red': ((.36, .040, .016), .6), 'boot': ((.018, .014, .013), .7), 'plank': ((.12, .052, .022), .7), 'inner': ((.10, .045, .02), .75), 'cap': ((.20, .10, .045), .65), 'dark': ((.016, .012, .010), .65),
        'deck': ((.22, .12, .06), .8), 'canopy': ((.50, .26, .19), .75), 'house': ((.12, .055, .025), .65), 'frame': ((.10, .045, .02), .6), 'glass': ((.02, .03, .035), .1), 'mast': ((.030, .020, .015), .55), 'spar': ((.10, .05, .025), .7), 'bamboo': ((.36, .25, .12), .6),
-       'sail': ((.60, .070, .026), .85), 'bunt': ((.42, .034, .015), .85), 'patch': ((.42, .038, .018), .9), 'patch2': ((.64, .125, .055), .9), 'sign': ((.05, .02, .012), .5), 'flap': ((.62, .56, .46), .85), 'rope': ((.10, .08, .06), .9), 'line': ((.50, .45, .36), .9), 'wire': ((.03, .03, .03), .6), 'iron': ((.05, .045, .04), .55), 'steel': ((.4, .4, .4), .4), 'rubber': ((.012, .012, .012), .85),
+       'sail': ((.60, .070, .026), .85), 'bunt': ((.42, .034, .015), .85), 'patch': ((.40, .040, .020), .9), 'patch2': ((.72, .20, .095), .9), 'sign': ((.05, .02, .012), .5), 'flap': ((.62, .56, .46), .85), 'rope': ((.10, .08, .06), .9), 'line': ((.50, .45, .36), .9), 'wire': ((.03, .03, .03), .6), 'iron': ((.05, .045, .04), .55), 'steel': ((.4, .4, .4), .4), 'rubber': ((.012, .012, .012), .85),
        'float': ((.78, .17, .03), .5), 'white': ((.78, .77, .72), .5), 'seat': ((.26, .13, .06), .6), 'sack': ((.46, .36, .22), .9), 'lamp': ((.85, .85, .8), .2), 'bulb': ((.9, .85, .7), .15)}
 
 H = B.Hull(stern=[(-1.2, 4.1), (0, 3.22), (1.0, 2.42), (1.55, 1.62), (1.95, 1.22), (2.6, .30), (2.85, 0), (4, -.05)], stem=[(-1.2, 15.9), (0, 17.07), (1.04, 17.63), (1.7, 18.12), (2.5, 18.8), (3.2, 19.2)],
@@ -213,7 +213,7 @@ def sails(b):
             for s in np.linspace(0, 1, 9)[1:-1]:
                 for o in (-.008, .020): b.tube('bunt', [at(i, s, t) + V((0, o, 0)) for t in np.linspace(.02, .98, 9)], .007 * k ** .5, 4, caps=False)
         for i, s0, s1, t0, t1, m in PATCHES[name]:
-            for o, f in ((-.016, False), (.028, True)): B.sheet(b, m, [[at(i, s + .025 * (t - t0) / (t1 - t0) * (1 if i else -1), t + .05 * (s - s0) / (s1 - s0)) + V((0, o, 0)) for t in np.linspace(t0, t1, 5)] for s in np.linspace(s0, s1, 7)], flip=f)
+            for o, f in ((-.021, False), (.009, True)): B.sheet(b, m, [[at(i, s + .025 * (t - t0) / (t1 - t0) * (1 if i else -1), t + .05 * (s - s0) / (s1 - s0)) + V((0, o, 0)) for t in np.linspace(t0, t1, 14)] for s in np.linspace(s0, s1, 18)], flip=f)
         for i, (a, c) in enumerate(rows):                                                 # yard, battens and boom, on the side away from the mast
             p, q = V((a[0], y0, a[1])), V((c[0], y0, c[1])); d = (q - p).normalized(); r = (.085 if i in (0, 3) else .048) * (1 if name == 'main' else .72)
             path = [at(min(i, 2), s, 0 if i < 3 else 1) - V((0, .03 + r, 0)) for s in np.linspace(0, 1, 13)]; path[0] -= d * .16 * k + V((0, 0, 0)); path[-1] += d * .12 * k
@@ -285,14 +285,13 @@ def build(look='grey', pose='port'):
 
 def sailcloth(look):
     """her sails: bleached toward the head and along the seams, tide-marked at the foot; by night the side cloths glow from within."""
-    for n in ('sail', 'patch', 'patch2'):
-        m = bpy.data.materials[n]; q = Y.ship_age.Nodes(m); p = m.node_tree.nodes['Principled BSDF']; was = p.inputs['Base Color'].links[0].from_socket; mul = lambda a, c: q.math('MULTIPLY', a, c)
-        sun = q.ramp(q.math('ADD', q.z, mul(q.math('SUBTRACT', q.noise(.45, (1, 1, .7), 4, off=91), .5), 7.0)), 4.5, 11.0)
-        out = q.mix(mul(sun, .42), was, (.74, .20, .085))
-        out = q.mix(mul(q.ramp(q.noise(1.0, (4.5, 1, .30), 5, .65, off=71), .50, .74), .55), out, (.20, .022, .012))             # rain and tar run down it
-        out = q.mix(mul(q.ramp(q.noise(1.0, (6.5, 1, .22), 4, .6, off=83), .56, .76), .50), out, (.78, .30, .15))              # and salt dries pale
-        out = q.mix(mul(q.ramp(q.noise(.8, detail=7, rough=.7, off=95), .58, .70), .45), out, (.16, .03, .02))                  # mildew where it is stowed wet
-        q.l.new(out, p.inputs['Base Color'])
+    m = bpy.data.materials['sail']; q = Y.ship_age.Nodes(m); p = m.node_tree.nodes['Principled BSDF']; was = p.inputs['Base Color'].links[0].from_socket; mul = lambda a, c: q.math('MULTIPLY', a, c)
+    sun = q.ramp(q.math('ADD', q.z, mul(q.math('SUBTRACT', q.noise(.45, (1, 1, .7), 4, off=91), .5), 7.0)), 4.5, 11.0)
+    out = q.mix(mul(sun, .42), was, (.74, .20, .085))
+    out = q.mix(mul(q.ramp(q.noise(1.0, (4.5, 1, .30), 5, .65, off=71), .50, .74), .55), out, (.20, .022, .012))             # rain and tar run down it
+    out = q.mix(mul(q.ramp(q.noise(1.0, (6.5, 1, .22), 4, .6, off=83), .56, .76), .50), out, (.78, .30, .15))              # and salt dries pale
+    out = q.mix(mul(q.ramp(q.noise(.8, detail=7, rough=.7, off=95), .58, .70), .45), out, (.16, .03, .02))                  # mildew where it is stowed wet
+    q.l.new(out, p.inputs['Base Color'])
     if look == 'night':
         p = bpy.data.materials['flap'].node_tree.nodes['Principled BSDF']; p.inputs['Emission Color'].default_value = (1.0, .62, .28, 1); p.inputs['Emission Strength'].default_value = .16
 

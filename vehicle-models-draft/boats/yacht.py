@@ -261,8 +261,8 @@ def hard_top(b):
     tender(b, 3.52, 3.95)
 
 
-def tender(b, x, z):
-    put = lambda a, c, h: V((x + c, -a, z + h))                                            # a: from her middle toward her bow, which points to starboard
+def tender(b, x, z, y=0.0, crane=True):
+    put = lambda a, c, h: V((x + c, y - a, z + h))                                            # a: from her middle toward her bow, which points to starboard
     for s in SIDES:
         P = [(-1.62, .60, .30), (-1.3, .60, .30), (0, .60, .30), (.7, .56, .33), (1.2, .40, .40), (1.52, .17, .46), (1.60, 0, .48)]
         b.tube('tube', [put(a, s * c, h) for a, c, h in P], [.06, .22, .235, .235, .22, .20, .195], 14); b.tube('tube', [put(-1.62, s * .6, .30), put(-1.75, s * .6, .30)], [.06, .01], 10)
@@ -275,6 +275,7 @@ def tender(b, x, z):
     b.tube('steel', [put(-1.25, -.4, .4), put(-1.25, -.4, 1.12), put(-1.25, .4, 1.12), put(-1.25, .4, .4)], .02, 6)
     # its outboard, tilted
     b.tube('motor', [put(-1.48, 0, 1.10), put(-1.52, 0, .92), put(-1.55, 0, .66)], [.12, .18, .13], 12); b.tube('motor', [put(-1.55, 0, .68), put(-1.62, 0, .05)], [.08, .05], 8); b.tube('grip', [put(-1.56, 0, .02), put(-1.80, 0, .02)], [.13, .15], 14); b.tube('motor', [put(-1.80, 0, .02), put(-1.803, 0, .02)], .125, 14)
+    if not crane: return
     # the crane that lifts it
     b.lathe('white', 4.72, -1.35, [(.20, 3.95), (.17, 4.3), (.17, 4.55), (0, 4.60)], 14); B.sweep(b, 'white', [V((4.72, -1.35, 4.62)), V((4.70, .75, 4.70))], .20, .18)
 

@@ -225,9 +225,8 @@ def names():
         def side(s): return lambda u, v: (lambda t: a + d * (x + (u if s > 0 else -u)) + V((0, s * (.17 * math.cos(t) + .030), .235 * math.sin(t))))(math.asin(max(-.95, min(.95, (z + v) / .235))))
         return side
     top = lambda x: lambda s: lambda u, v: H.at(H.u(x[s > 0] - s * u, 1.42 + v), 1.42 + v, s, .008)
-    b = boom({1: 3.0, -1: 0}[1], -.085); left = lambda s: (lambda u, v: b(s)(u if s > 0 else u - 4.6, v))
-    q = top((16.05, 17.75))
-    return [('追風  WINDCHASER', .20, 'slate', [left(1), left(-1)]), ('追風 WINDCHASER', .15, 'slate', [q(1), q(-1)])]
+    b, q = boom(5.6, .015), top((16.45, 16.45))
+    return [('追風  WINDCHASER', .20, 'slate', [b(1), b(-1)]), ('追風 WINDCHASER', .15, 'slate', [q(1), q(-1)])]
 
 
 def build(look='grey', pose='port'):

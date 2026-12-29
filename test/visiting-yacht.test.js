@@ -70,3 +70,39 @@ test('under a high bridge a ship goes straight across, between the towers', () =
   assert.equal(under.length, 1);
   assert.ok(![20, 40].includes(under[0][1]));
 });
+
+test('the tanker: at her true size she anchors only out at sea, with more room than the yacht, and is saved as herself', () => {
+  const { VISITING_TANKER: T, visitingShipOf } = yacht;
+  const { TYPHOON_SHELTER_REAL_SIZES, TYPHOON_SHELTER_TILE_M } = require('../typhoon-shelter-assets.js');
+  const half = TYPHOON_SHELTER_REAL_SIZES[T.objectId].lengthM / TYPHOON_SHELTER_TILE_M / 2;
+  assert.ok(half > 4 && half < 4.5, 'eight and a half tiles long');
+  assert.ok(T.roomTiles > half + 2 && T.laneTiles > half && T.edgeTiles > half && T.offMapTiles > half && T.wayRoomTiles > half);
+  const places = findVisitingYachtAnchorages(isSea, new Set(), { ...SIZE, ship: T });
+  assert.ok(places.length >= T.minAnchorages);
+  places.forEach(([r]) => assert.ok(r - 11 >= T.roomTiles));
+  const way = planSeaPassage({ start: places[0], isSea, ...SIZE, roomTiles: T.wayRoomTiles });
+  const visit = createVisitingYachtVisit(way, { ...SIZE, start: 5 * DAY + 14 * 60, seed: 3, place: { ship: 'tanker' } });
+  const [r, c] = visit.route[0];
+  assert.equal(Math.max(-r, -c, r - 59, c - 59), T.offMapTiles, 'she comes from right off the map');
+  assert.deepEqual(normalizeVisitingYacht(JSON.parse(JSON.stringify({ visit }))), { visit });
+  assert.equal(visitingShipOf(visit), T);
+  assert.equal(visitingShipOf({ ...visit, ship: undefined }), Y);
+});
+
+test('a city with no shelter: she is drawn only once her size and night pictures have been read', () => {
+  const drawn = []; let loads = 0; const parts = {};
+  Object.assign(globalThis, {
+    city: { typhoonShelters: { superyacht: { visit: { start: 0, leaveAt: 9 * DAY, route: [[0, 5], [30, 5]] } } } },
+    getTyphoonShelterFleetClock: () => DAY, getTyphoonShelterPlacement: () => ({ parts }), loadTyphoonShelterPlacement: () => { loads += 1; },
+    drawTyphoonShelterBoat: (_s, _id, objectId) => drawn.push(objectId),
+  });
+  try {
+    yacht.updateVisitingYacht({});
+    assert.deepEqual([loads, drawn], [1, []]);
+    parts.superYacht1_a = {};
+    yacht.updateVisitingYacht({});
+    assert.deepEqual([loads, drawn], [1, ['superYacht1']]);
+  } finally {
+    ['city', 'getTyphoonShelterFleetClock', 'getTyphoonShelterPlacement', 'loadTyphoonShelterPlacement', 'drawTyphoonShelterBoat'].forEach((k) => { delete globalThis[k]; });
+  }
+});

@@ -3526,6 +3526,51 @@ const SITE_VEHICLES = [
   ]
  },
  {
+  "id": "boat_tanker",
+  "category": "boat",
+  "group": "cargo",
+  "name": {
+   "zhHant": "舊式油輪「香城之光」",
+   "en": "Old oil tanker Light of Heung Shing",
+   "ja": "古い石油タンカー「香城之光」",
+   "zhTW": "舊式油輪「香城之光」"
+  },
+  "desc": {
+   "zhHant": "五十年代款式嘅油輪，駕駛樓喺船中間，機房同煙囪喺船尾。間中到訪，喺海中心拋錨過夜，約 8 格半長。",
+   "en": "A tanker of the 1950s, her bridge amidships and her engines and funnel aft. She calls now and then and anchors overnight out at sea, eight and a half tiles long.",
+   "ja": "1950年代型のタンカー。船橋は中央、機関と煙突は船尾にある。ときどき来訪し、沖合に錨を下ろして夜を過ごす。長さは約8マス半。",
+   "zhTW": "五〇年代款式的油輪，駕駛樓在船身中間，機艙與煙囪在船尾。偶爾到訪，在海中央下錨過夜，約 8 格半長。"
+  },
+  "liveries": [
+   {
+    "name": null,
+    "picture": "assets/vehicles/boat_tanker.webp",
+    "model": "assets/vehicles/boat_tanker.glb",
+    "size": {
+     "length": 170.7,
+     "width": 21.6,
+     "height": 24.4
+    },
+    "span": {
+     "length": 170.72,
+     "width": 23.83,
+     "height": 24.4
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     87.69,
+     -7.2,
+     0.15
+    ],
+    "bytes": 730704,
+    "source": "e729e2b1f534"
+   }
+  ]
+ },
+ {
   "id": "boat_seiner",
   "category": "boat",
   "group": "fishing",

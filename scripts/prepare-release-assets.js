@@ -42,7 +42,7 @@ const KEEP_CANVAS_SCALE_PREFIXES = ['traffic/'];
 
 // Zone folders whose one model is shown landmark-sized (中銀, the tallest tower: some 500 px wide at zoom 1 on 5x5), and the
 // 珍寶海鮮舫 (76 m, some 250 px wide at zoom 1; one view of it is loaded at a time).
-const LANDMARK_PREFIXES = ['commercial/9x9/', 'typhoonShelter/ts_floatingRestaurant', 'typhoonShelter/ts_superYacht'];
+const LANDMARK_PREFIXES = ['commercial/9x9/', 'typhoonShelter/ts_floatingRestaurant', 'typhoonShelter/ts_superYacht', 'typhoonShelter/ts_oilTanker'];
 
 function maxDimensionFor(relativeFromModels) {
   const top = relativeFromModels.split('/')[0];

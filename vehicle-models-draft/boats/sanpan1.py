@@ -29,6 +29,10 @@ OFF = .10                                                     # the hatches lie 
 DAY = {'hull': ((.62, .63, .60), .45), 'boot': ((.30, .33, .30), .6), 'inside': ((.055, .30, .70), .5), 'lip': ((.09, .36, .74), .5), 'edge': ((.72, .73, .70), .5), 'hatch': ((.12, .42, .78), .5), 'pvc': ((.42, .60, .74), .4), 'cloth': ((.20, .45, .62), .9), 'oldspar': ((.36, .34, .30), .85),
        'steel': ((.55, .56, .56), .3), 'iron': ((.05, .05, .05), .6), 'brass': ((.50, .40, .22), .35), 'rubber': ((.02, .02, .021), .8), 'rope': ((.05, .05, .06), .9), 'white': ((.75, .75, .72), .5), 'motor': ((.05, .07, .10), .35), 'motorleg': ((.10, .11, .12), .45), 'trim': ((.5, .5, .5), .4), 'bulb': ((.9, .85, .7), .3), 'glass': ((.05, .06, .07), .1), 'seam': ((.05, .06, .07), .8)}
 
+# her fictional number, and one steady lamp by night
+LAMPS = [('point', (1.02, .02, 1.90), None, Y.WARM, 9), ('spot', (1.05, .02, 1.74), (.35, 0, -1), Y.WARM, 44)]
+def names(): return [Y.at_bow(H, 'HS 20718', 5.55, .40, .13, 'slate')]
+
 
 def build(look='grey', pose='port'):
     K.reset_scene(40); coll = bpy.data.collections.new('Sanpan 1'); bpy.context.scene.collection.children.link(coll); b = B.Batch()
@@ -47,7 +51,7 @@ def build(look='grey', pose='port'):
     at = S.outboard(b, -.03, .02, .60, 1.05, wrap='cloth', tilt=.10); b.tube('rope', [at(.165 + .16 * math.cos(t), .115 * math.sin(t), .105) for t in np.linspace(0, 2 * math.pi, 15)], .014, 5, caps=False)
     B.rope(b, at(.02, .05, .10), (.98, .05, FLOOR + .10), .10, .011)
     b.ball('bulb', (.99, .02, 1.79), .035, 8, 6); b.tube('iron', [(.99, .02, 1.72), (.99, .02, 1.765)], .03, 8)
-    B.finish(b, DAY, look, coll)
+    B.finish(b, DAY, look, coll, LAMPS, names(), age=.42, weed=(.0, .10), table=S.AGE, wet=('hull', 'boot'))
     return coll
 
 

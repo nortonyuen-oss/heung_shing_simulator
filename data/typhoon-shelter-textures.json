@@ -1192,6 +1192,66 @@
     "Models/typhoonShelter/ts_kaido1_b_m__lit.png"
    ]
   },
+  "ts_oilTanker1_a": {
+   "file": "Models/typhoonShelter/ts_oilTanker1_a.png",
+   "part": "oilTanker1_a",
+   "width": 1024,
+   "height": 1024,
+   "anchor": {
+    "x": 511,
+    "y": 772
+   },
+   "mirrored": false,
+   "facing": "se",
+   "night": [
+    "Models/typhoonShelter/ts_oilTanker1_a__lit.png"
+   ]
+  },
+  "ts_oilTanker1_b": {
+   "file": "Models/typhoonShelter/ts_oilTanker1_b.png",
+   "part": "oilTanker1_b",
+   "width": 1024,
+   "height": 1024,
+   "anchor": {
+    "x": 514,
+    "y": 773
+   },
+   "mirrored": false,
+   "facing": "nw",
+   "night": [
+    "Models/typhoonShelter/ts_oilTanker1_b__lit.png"
+   ]
+  },
+  "ts_oilTanker1_c": {
+   "file": "Models/typhoonShelter/ts_oilTanker1_c.png",
+   "part": "oilTanker1_c",
+   "width": 1024,
+   "height": 1024,
+   "anchor": {
+    "x": 514,
+    "y": 772
+   },
+   "mirrored": false,
+   "facing": "sw",
+   "night": [
+    "Models/typhoonShelter/ts_oilTanker1_c__lit.png"
+   ]
+  },
+  "ts_oilTanker1_d": {
+   "file": "Models/typhoonShelter/ts_oilTanker1_d.png",
+   "part": "oilTanker1_d",
+   "width": 1024,
+   "height": 1024,
+   "anchor": {
+    "x": 511,
+    "y": 773
+   },
+   "mirrored": false,
+   "facing": "ne",
+   "night": [
+    "Models/typhoonShelter/ts_oilTanker1_d__lit.png"
+   ]
+  },
   "ts_pierAssessories_bollardDouble": {
    "file": "Models/typhoonShelter/ts_pierAssessories_bollardDouble.png",
    "part": "pierAssessories_bollardDouble",

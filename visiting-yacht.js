@@ -6,6 +6,9 @@
 // She is worked out from the clock like the shelters' boats: a save holds her visit (city.typhoonShelters.superyacht) - when
 // she came, her way in and when she leaves. Her way is planned once, as she comes; her pictures (1024 px, one a heading) are
 // loaded one at a time as they are wanted and let go when she has gone.
+//
+// Now and then it is an old tanker instead, 「香城之光 LIGHT OF HEUNG SHING」 (visit.ship 'tanker'): 170.7 m at her true size,
+// eight and a half tiles, so only ever at anchor out at sea, with that much more room, and never under a bridge.
 
 const VISITING_YACHT = Object.freeze({
   objectId: 'superYacht1',
@@ -13,17 +16,25 @@ const VISITING_YACHT = Object.freeze({
   arriveFrom: 12 * 60, arriveUntil: 17 * 60,     // she comes in of an afternoon
   leaveFrom: 9 * 60, leaveSpan: 3 * 60,          // and is off in the forenoon, the next day or the one after
   secondNight: 0.35,
-  gapDays: Object.freeze([1, 2]),                // sky-days (a calendar month each: game-clock.js) from one visit to the next
+  gapDays: Object.freeze([0.6, 1.4]),            // sky-days (a calendar month each: game-clock.js) from one visit to the next
   roomTiles: 5,                                  // her anchorage: this far off everything
   farTiles: 11,                                  // and no further off the city than need be
   laneTiles: 2,                                  // clear of the ferries', liners', container ships' and shelters' ways
   edgeTiles: 7,
   minAnchorages: 12,                             // a sea with fewer such places is too small for her
   offMapTiles: 3,
+  wayRoomTiles: 3,                               // how far off the shore she keeps on her way, where she can
   leisureShare: 0.4,                             // a shelter given over this far to yachts takes her (TYPHOON_SHELTER_USES)
   shelterShare: 0.6,                             // where one can, how often she goes there
 });
+// The tanker: what differs. She needs half her own length and a berth's room besides, whichever way she lies.
+const VISITING_TANKER = Object.freeze({
+  ...VISITING_YACHT, objectId: 'oilTanker1', roomTiles: 7, farTiles: 15, laneTiles: 6, edgeTiles: 9, offMapTiles: 6, wayRoomTiles: 6,
+  callShare: 0.5,                                // how many of the calls are hers
+});
 const VISITING_YACHT_DAY = 24 * 60;
+
+const visitingShipOf = (visit) => (visit?.ship === 'tanker' ? VISITING_TANKER : VISITING_YACHT);
 
 const vyKey = (r, c) => `${r}:${c}`;
 const vyParse = (k) => k.split(':').map(Number);
@@ -57,8 +68,8 @@ function simplifyVisitingYachtRoute(route) {
  * edge - the places not too far off the shore where there are any. Empty when the sea is too small.
  * @param {(r, c) => boolean} isSea  @param {Set<string>} lanes tiles the other ships pass
  */
-function findVisitingYachtAnchorages(isSea, lanes, { width, height, room = null }) {
-  const Y = VISITING_YACHT;
+function findVisitingYachtAnchorages(isSea, lanes, { width, height, room = null, ship = VISITING_YACHT }) {
+  const Y = ship;
   const off = room || vyPassage.measureSeaRoom(isSea, width, height);
   const busy = new Set();
   lanes.forEach((k) => {
@@ -106,7 +117,7 @@ function findVisitingYachtBerth(slots, occupied = new Set(), hasRoute = () => tr
 
 /** Her visit from the anchorage back: `way` runs from it to the map's edge. */
 function createVisitingYachtVisit(way, { width, height, start, seed = 0, place = {} }) {
-  const Y = VISITING_YACHT;
+  const Y = visitingShipOf(place);
   const [er, ec] = way[way.length - 1];
   const [dr, dc] = er === 0 ? [-1, 0] : er === height - 1 ? [1, 0] : ec === 0 ? [0, -1] : [0, 1];
   const route = simplifyVisitingYachtRoute(way.concat([[er + dr * Y.offMapTiles, ec + dc * Y.offMapTiles]])).reverse();
@@ -155,7 +166,7 @@ function normalizeVisitingYacht(raw) {
   const v = raw.visit;
   const visit = v && Number.isFinite(v.start) && Number.isFinite(v.leaveAt) && Array.isArray(v.route) && v.route.length > 1 && v.route.length <= 200 && v.route.every(point)
     ? {
-      start: v.start, leaveAt: v.leaveAt, route: v.route.map(([r, c]) => [r, c]),
+      start: v.start, leaveAt: v.leaveAt, route: v.route.map(([r, c]) => [r, c]), ...(v.ship === 'tanker' ? { ship: 'tanker' } : {}),
       ...(['n', 'e', 's', 'w'].includes(v.dir) ? { dir: v.dir } : {}),
       ...(typeof v.shelterId === 'string' && Array.isArray(v.slots) && v.slots.length === 2
         ? { shelterId: v.shelterId.slice(0, 16), slots: v.slots.map((s) => String(s).slice(0, 16)) } : {}),
@@ -196,8 +207,15 @@ function getVisitingYachtBusyWater(scene, geometries) {
   return lanes;
 }
 
-// A new visit from now, or null: a berth in a shelter that takes yachts, or an anchorage at sea.
+// A new visit from now, or null: the yacht's, to a berth in a shelter that takes yachts or an anchorage at sea; or the
+// tanker's, to an anchorage. Where the one finds no place the other may.
 function planVisitingYachtVisit(scene, env) {
+  const tanker = vyHash(Math.round(env), 'ship') < VISITING_TANKER.callShare;
+  return planVisitingShipVisit(scene, env, tanker ? VISITING_TANKER : VISITING_YACHT) || planVisitingShipVisit(scene, env, tanker ? VISITING_YACHT : VISITING_TANKER);
+}
+
+function planVisitingShipVisit(scene, env, ship) {
+  const yacht = ship === VISITING_YACHT;
   const state = getTyphoonShelterState();
   const analyses = getTyphoonShelterAnalyses();
   const width = MAP_WIDTH; const height = MAP_HEIGHT;
@@ -217,7 +235,7 @@ function planVisitingYachtVisit(scene, env) {
   const span = once((r, c) => typhoonShelterSpanAt(r, c));
   const open = once((r, c) => typhoonShelterBaseKind(r, c) === 'water' && !taken.has(vyKey(r, c)) && !(typeof getFerryPierAt === 'function' && getFerryPierAt(r, c)));
 
-  const berths = built.filter((p) => p.status === 'operational' && (TYPHOON_SHELTER_USES[p.use] || TYPHOON_SHELTER_USES.fishing).leisure >= VISITING_YACHT.leisureShare)
+  const berths = (yacht ? built : []).filter((p) => p.status === 'operational' && (TYPHOON_SHELTER_USES[p.use] || TYPHOON_SHELTER_USES.fishing).leisure >= VISITING_YACHT.leisureShare)
     .map((plan) => {
       const geometry = geometryOf.get(plan.id);
       const occupied = new Set((plan.fleet?.boats || []).map((b) => b.slot));
@@ -238,7 +256,7 @@ function planVisitingYachtVisit(scene, env) {
 
   // at sea: off the bridges, the piers and the quays as off the shore
   const quiet = (r, c) => open(r, c) && !span(r, c) && !(typeof isNearFerryPier === 'function' && isNearFerryPier(r, c));
-  const places = findVisitingYachtAnchorages(quiet, getVisitingYachtBusyWater(scene, [...geometryOf.values()]), { width, height });
+  const places = findVisitingYachtAnchorages(quiet, getVisitingYachtBusyWater(scene, [...geometryOf.values()]), { width, height, ship });
   // nearest the middle of the city: the quarter of them she has the best view from
   const homes = Object.keys(typeof buildingData !== 'undefined' ? buildingData : {}).map(vyParse);
   const mean = (i) => homes.reduce((s, p) => s + p[i], 0) / homes.length;
@@ -246,8 +264,8 @@ function planVisitingYachtVisit(scene, env) {
   places.sort((a, b) => Math.hypot(a[0] - mr, a[1] - mc) - Math.hypot(b[0] - mr, b[1] - mc));
   for (let i = 0; i < 4 && places.length; i++) {
     const place = places[Math.floor(vyHash(seed, 'place', i) * Math.ceil(places.length / 4))];
-    const way = vyPassage.planSeaPassage({ start: place, isSea: open, span, width, height, roomTiles: 3 });
-    if (way) return createVisitingYachtVisit(way, { width, height, start: env, seed });
+    const way = vyPassage.planSeaPassage({ start: place, isSea: yacht ? open : (r, c) => open(r, c) && !span(r, c), span, width, height, roomTiles: ship.wayRoomTiles, turnCost: yacht ? 4 : 12 });
+    if (way) return createVisitingYachtVisit(way, { width, height, start: env, seed, place: yacht ? {} : { ship: 'tanker' } });
   }
   return null;
 }
@@ -296,6 +314,7 @@ function runVisitingYachtDaily(scene) {
   if (typeof showToast !== 'function') return;
   const shelter = visit.shelterId && getTyphoonShelterState().shelters.find((p) => p.id === visit.shelterId);
   const say = (key, fallback, vars) => (typeof tsT === 'function' ? tsT(key, fallback, vars) : fallback);
+  if (visit.ship === 'tanker') { showToast(say('visitingTanker.sea', '舊式油輪「香城之光」到訪，將會喺海中心拋錨。'), 'info'); return; }
   showToast(shelter
     ? say('visitingYacht.shelter', `超級遊艇「雲海」到訪，將會停泊喺「${shelter.name}」。`, { name: shelter.name })
     : say('visitingYacht.sea', '超級遊艇「雲海」到訪，將會喺海中心拋錨。'), 'info');
@@ -327,24 +346,30 @@ function updateVisitingYacht(scene) {
   if (!state || state.mode === 'gone') { clearVisitingYacht(scene); return; }
   if (!scene.visitingYachtSprites) scene.visitingYachtSprites = new Map();
   scene.typhoonShelterSeaLit = typeof isTyphoonShelterSeaLit === 'function' && isTyphoonShelterSeaLit(scene);
-  drawTyphoonShelterBoat(scene, 'superyacht', VISITING_YACHT.objectId, visitingYachtPoint(visit, state),
+  // Her size and her night pictures are in the shelters' data, which a city with no shelter has not read yet.
+  if (typeof loadTyphoonShelterPlacement === 'function' && !getTyphoonShelterPlacement().parts[`${visitingShipOf(visit).objectId}_a`]) { loadTyphoonShelterPlacement(); return; }
+  // (the one gone and the other come between two frames: a save loaded, a clock set)
+  const { objectId } = visitingShipOf(visit);
+  if (scene.visitingYachtObjectId && scene.visitingYachtObjectId !== objectId) { clearVisitingYacht(scene, true); scene.visitingYachtSprites = new Map(); }
+  scene.visitingYachtObjectId = objectId;
+  drawTyphoonShelterBoat(scene, 'superyacht', objectId, visitingYachtPoint(visit, state),
     typeof mapRotation === 'number' ? mapRotation : 0, typeof getTyphoonShelterFacingOverrides === 'function' ? getTyphoonShelterFacingOverrides() : {}, scene.visitingYachtSprites);
 }
 
-function clearVisitingYacht(scene) {
+function clearVisitingYacht(scene, atOnce = false) {
   if (scene?.visitingYachtSprites) {
     scene.visitingYachtSprites.forEach((rec) => rec.sprite?.destroy());
     scene.visitingYachtSprites = null;
     // (a picture still on its way when she goes comes in after her)
-    scene.visitingYachtReleaseUntil = (scene.time?.now || 0) + 30000;
+    scene.visitingYachtReleaseUntil = atOnce ? 1 : (scene.time?.now || 0) + 30000;
   }
   if (!scene?.visitingYachtReleaseUntil) return;
   if ((scene.time?.now || 0) > scene.visitingYachtReleaseUntil) scene.visitingYachtReleaseUntil = 0;
-  if (typeof releaseTyphoonShelterObjectTextures === 'function') releaseTyphoonShelterObjectTextures(scene, VISITING_YACHT.objectId);
+  if (typeof releaseTyphoonShelterObjectTextures === 'function') releaseTyphoonShelterObjectTextures(scene, scene.visitingYachtObjectId || VISITING_YACHT.objectId);
 }
 
 const visitingYachtApi = {
-  VISITING_YACHT, findVisitingYachtAnchorages, findVisitingYachtBerth, createVisitingYachtVisit, visitingYachtState, visitingYachtPoint,
+  VISITING_YACHT, VISITING_TANKER, visitingShipOf, planVisitingShipVisit, findVisitingYachtAnchorages, findVisitingYachtBerth, createVisitingYachtVisit, visitingYachtState, visitingYachtPoint,
   normalizeVisitingYacht, simplifyVisitingYachtRoute, isVisitingYachtBerth, runVisitingYachtDaily, updateVisitingYacht, clearVisitingYacht,
   getVisitingYachtBridgeTiles, planVisitingYachtVisit,
 };

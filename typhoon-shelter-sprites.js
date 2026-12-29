@@ -152,9 +152,9 @@ function getTyphoonShelterTextureSize(scene, key) {
   return frame ? { width: frame.width, height: frame.height } : { width: 0, height: 0 };
 }
 
-// The 海鮮舫 and the visiting superyacht: four views of 1024 px, each with its night picture - only the side on show is
+// The 海鮮舫 and the visiting superyacht and tanker: four views of 1024 px, each with its night picture - only the side on show is
 // loaded.
-const TYPHOON_SHELTER_ONE_VIEW_AT_A_TIME = new Set(['floatingRestaurant1', 'superYacht1']);
+const TYPHOON_SHELTER_ONE_VIEW_AT_A_TIME = new Set(['floatingRestaurant1', 'superYacht1', 'oilTanker1']);
 
 // Every texture an object could need across the four rotations.
 function getTyphoonShelterObjectTexturePaths(objectId) {

@@ -2923,6 +2923,86 @@
    "facing": "ne",
    "auto": false,
    "method": "model"
+  },
+  "oilTanker1_a": {
+   "ground": {
+    "left": [
+     22.7,
+     377.1
+    ],
+    "front": [
+     892.6,
+     812.1
+    ],
+    "right": [
+     1001.3,
+     757.7
+    ]
+   },
+   "top": 264,
+   "facing": "se",
+   "auto": false,
+   "method": "model"
+  },
+  "oilTanker1_b": {
+   "ground": {
+    "left": [
+     22.7,
+     377.1
+    ],
+    "front": [
+     892.6,
+     812.1
+    ],
+    "right": [
+     1001.3,
+     757.7
+    ]
+   },
+   "top": 268,
+   "facing": "nw",
+   "auto": false,
+   "method": "model"
+  },
+  "oilTanker1_c": {
+   "ground": {
+    "left": [
+     22.7,
+     757.7
+    ],
+    "front": [
+     131.4,
+     812.1
+    ],
+    "right": [
+     1001.3,
+     377.1
+    ]
+   },
+   "top": 264,
+   "facing": "sw",
+   "auto": false,
+   "method": "model"
+  },
+  "oilTanker1_d": {
+   "ground": {
+    "left": [
+     22.7,
+     757.7
+    ],
+    "front": [
+     131.4,
+     812.1
+    ],
+    "right": [
+     1001.3,
+     377.1
+    ]
+   },
+   "top": 268,
+   "facing": "ne",
+   "auto": false,
+   "method": "model"
   }
  },
  "objects": {

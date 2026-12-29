@@ -32,7 +32,7 @@ test('every vehicle has its name, blurb and figures, and every livery its pictur
   assert.ok(count('bus') >= 10, 'expected the game\'s bus designs');
   assert.deepEqual([count('tram'), count('metro'), count('lightrail')], [4, 12, 8]);
   assert.ok(count('other') >= 20);
-  assert.equal(count('boat'), 12);
+  assert.equal(count('boat'), 13);
   assert.equal(new Set(buses.map((bus) => bus.id)).size, buses.length, 'one entry a design');
   for (const bus of buses) {
     for (const lang of ['zhHant', 'zhTW', 'en', 'ja']) {
@@ -70,7 +70,7 @@ test('the boats: their lengths and the ferry\'s figures are the game\'s, their p
   const { TYPHOON_SHELTER_REAL_SIZES } = require('../typhoon-shelter-assets.js');
   const { FERRY } = require('../ferry.js');
   const ART = { boat_star_ferry: 'starFerry', boat_jumbo: 'floatingRestaurant1', boat_seiner: 'fishingBoat1', boat_gillnetter: 'fishingBoat2', boat_shrimp: 'fishingBoat3', boat_trawler: 'fishingBoat4',
-    boat_junk: 'redJunk', boat_ketch: 'sailboat1', boat_sloop: 'sailboat2', boat_motor_yacht: 'speedboat1', boat_superyacht: 'superYacht1' };
+    boat_junk: 'redJunk', boat_ketch: 'sailboat1', boat_sloop: 'sailboat2', boat_motor_yacht: 'speedboat1', boat_superyacht: 'superYacht1', boat_tanker: 'oilTanker1' };
   for (const boat of buses.filter((v) => v.category === 'boat')) {
     for (const livery of boat.liveries) {
       const metres = boat.id === 'boat_container_ship' ? 334 : TYPHOON_SHELTER_REAL_SIZES[ART[boat.id]].lengthM;   // (the port's own ship, not a shelter boat)

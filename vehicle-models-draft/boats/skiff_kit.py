@@ -7,7 +7,13 @@ import numpy as np
 from mathutils import Vector as V
 
 import boat_kit as B
+import boat_look as Y
 from boat_kit import SIDES, lerp
+
+# faded, grimy glass fibre: shares of boat_look.AGE's kind
+AGE = {**Y.AGE, 'hull': (.5, 1.2, .35, .5), 'boot': (1.5, 2.4, .2, .4), 'band': (.5, 1.1, .2, .1), 'inside': (.9, 1.7, .10, .25), 'lip': (.8, 1.4, .10, .25), 'edge': (.7, 1.5, .10, .3), 'hatch': (.9, 1.5, .10, .25), 'chest': (.5, 1.4, .10, 0), 'chestlid': (.5, 1.4, .10, 0), 'shell': (.4, 1.3, .15, 0),
+       'board': (1.2, .9, .0, .35), 'crate': (.6, 1.4, 0, 0), 'greenbox': (.7, 1.0, 0, .1), 'cloth': (1.0, 1.4, 0, 0), 'motor': (.6, .9, .2, 0), 'motorleg': (.7, 1.2, .5, .2), 'pvc': (.6, 1.3, 0, 0), 'float': (1.2, 1.2, 0, 0), 'canyellow': (.6, 1.0, 0, 0), 'cangreen': (.6, 1.0, 0, 0), 'strap': (1.0, 1.6, 0, 0),
+       'oldspar': (.8, 1.4, 0, .2), 'steel': (.3, .9, .5, 0), 'iron': (.3, .8, 1.0, 0), 'rubber': (.9, 1.2, 0, 0), 'pad': (.8, 1.2, 0, 0)}
 
 
 def shell(b, H, floor, x1, lip=.09, t=.10, inner='inside', cap='lip', nose=None, bay=.34, crown=.03):

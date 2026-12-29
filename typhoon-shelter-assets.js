@@ -70,6 +70,10 @@ const TYPHOON_SHELTER_PARTS = Object.freeze([
   ...typhoonShelterPart('superYacht1', 'boat', '超級遊艇「雲海」', [
     ['a', null, { facing: 'se' }], ['b', null, { facing: 'nw' }], ['c', null, { facing: 'sw' }], ['d', null, { facing: 'ne' }],
   ], { mirror: false, rendered: true }),
+  // 舊式油輪「香城之光」, who calls as well: vehicle-models-draft/boats/tanker.py
+  ...typhoonShelterPart('oilTanker1', 'boat', '舊式油輪「香城之光」', [
+    ['a', null, { facing: 'se' }], ['b', null, { facing: 'nw' }], ['c', null, { facing: 'sw' }], ['d', null, { facing: 'ne' }],
+  ], { mirror: false, rendered: true }),
   // 渡海小輪 (ferry.js), rendered from vehicle-models-draft/boats/starferry.py: she is the same seen from either end, so
   // one view per diagonal serves both headings on it
   ...typhoonShelterPart('starFerry', 'boat', '天星小輪', [['a', null, { facing: 'se' }], ['c', null, { facing: 'sw' }]], { mirror: false, rendered: true }),
@@ -410,6 +414,7 @@ const TYPHOON_SHELTER_OBJECTS = Object.freeze([
     'speedboat5', 'sailboat1', 'sailboat2', 'starFerry', 'redJunk']
     .map((s) => typhoonShelterSheetObject(s, 'water', 2, 1)),
   typhoonShelterSheetObject('superYacht1', 'water', 3, 1),
+  typhoonShelterSheetObject('oilTanker1', 'water', 9, 2),
   ...['sanpan1', 'sanpan2', 'sanpan3', 'sanpan4', 'sanpan5'].map((s) => typhoonShelterSheetObject(s, 'water', 1, 1)),
   typhoonShelterSheetObject('homeBoat3', 'water', 2, 1),
   typhoonShelterSheetObject('floatingHome', 'water', 1, 1),
@@ -491,6 +496,7 @@ const TYPHOON_SHELTER_REAL_SIZES = Object.freeze({
   starFerry: { lengthM: 36.8 }, ferryPier: { lengthM: 28 },  // 渡海小輪 (the pier straddles its 2 x 2 lot's shoreline)
   speedboat4: { lengthM: 7 }, speedboat5: { lengthM: 12 },
   superYacht1: { lengthM: 60 },
+  oilTanker1: { lengthM: 170.7 },
   sailboat1: { lengthM: 18.5 }, sailboat2: { lengthM: 24.6 },  // 帆船: the ketch and the sloop
   sanpan1: { lengthM: 8 }, sanpan2: { lengthM: 8 }, sanpan3: { lengthM: 8 }, sanpan4: { lengthM: 9 }, sanpan5: { lengthM: 7 },
   floatingHome: { lengthM: 10 }, floatingChef: { lengthM: 14 }, floatingGasStation: { lengthM: 12 }, floatingWorkshop: { lengthM: 11 },

@@ -53,6 +53,10 @@ def console(b, y=.0):
     b.box('iron', (4.52, y - .47, z + .40), (4.76, y - .39, z + .66)); b.tube('iron', [(4.62, y - .47, z + .54), (4.62, y - .51, z + .54)], .075, 14); b.tube('iron', [(4.62, y - .495, z + .54), (4.52, y - .50, z + .80)], [.020, .016], 7); b.tube('iron', [(4.515, y - .54, z + .81), (4.515, y - .43, z + .81)], .024, 9); b.tube('dark', [(4.50, y - .398, z + .30), (4.50, y - .405, z + .30)], .03, 12)
     b.tube('rope', [(4.60, y - .41, z + .42), (4.56, y - .46, z + .22), (4.40, y - .44, z + .10), (4.30, y - .30, z + .03)], .010, 5)
 
+# her fictional number, and one steady lamp by night
+LAMPS = [('point', (.12, .74, 1.86), None, Y.WARM, 9), ('spot', (.16, .74, 1.66), (.6, -.3, -1), Y.WARM, 44), ('spot', (4.30, 0, 1.12), (.55, 0, -1), Y.WARM, 7)]
+def names(): return [Y.at_bow(H, 'HS 50927', 5.35, .36, .13, 'pale')]
+
 
 def build(look='grey', pose='port'):
     K.reset_scene(40); coll = bpy.data.collections.new('Speedboat 4'); bpy.context.scene.collection.children.link(coll); b = B.Batch()
@@ -78,7 +82,7 @@ def build(look='grey', pose='port'):
     b.tube('steel', [(.10, .74, r0), (.10, .74, r0 + .95)], .012, 7); b.ball('bulb', (.10, .74, r0 + .98), .030, 9, 7)
     S.tyre(b, H, 3.1, -1, .20, .09, .06); S.tyre(b, H, .42, -1, .20, .09, .04)
     at = S.outboard(b, -.03, 0, r0 - .02, 1.32); b.tube('rope', [at(-.02, .10, .20), (.25, .16, r0 + .10), (.40, .30, r0 - .10), (.52, .30, z + .12)], .020, 6)
-    B.finish(b, DAY, look, coll)
+    B.finish(b, DAY, look, coll, LAMPS, names(), age=.42, weed=(.0, .10), table=S.AGE, wet=('hull', 'boot'))
     return coll
 
 

@@ -1,4 +1,4 @@
-"""The game's pictures of a boat: python game.py seiner|gillnetter|shrimp|trawler|starferry|junk|yacht|yacht:navy|containership:full|half|empty|tanker OUT [--samples 64] [--views a,b,c,d]
+"""The game's pictures of a boat: python game.py seiner|gillnetter|shrimp|trawler|starferry|junk|yacht|yacht:navy|containership:full|half|empty|tanker OUT [--samples 64] [--views a,b,c,d] [--looks day,night] [--scale 1]
 
 Four views at the game's angle (30 degrees down, along the map's diagonals), all rendered, none mirrored (her name would read
 backwards): day, and night - for a fishing boat two frames in which every lamp is a little brighter or dimmer and the water has
@@ -29,7 +29,7 @@ BOATS = {'seiner': ('fishingBoat1', 6.5, 512, 34.0, 3.2), 'gillnetter': ('fishin
          'starferry': ('starFerry', 9.2, 512, 43.0, 4.2), 'junk': ('redJunk', 5.4, 256, 22.0, 3.7),
          'yacht': ('speedboat1', 5.49, 256, 24.5, 2.4), 'yacht:navy': ('speedboat2', 5.49, 256, 24.5, 2.4),   # after the colon: her pose
          **{f'containership:{p}': (f'cargoShip01-{f}', 48.4, (512, 384), 284.0, 22.0) for p, f in (('full', 'FullLoad'), ('half', 'HalfLoad'), ('empty', 'Empty'))},
-         'tanker': ('oilTanker1', 21.6, (512, 384), 144.0, 9.0),
+         'tanker': ('oilTanker1', 21.6, 1024, 144.0, 9.0),
          'superyacht': ('superYacht1', 11.0, 1024, 60.0, 7.6),
          'ketch': ('sailboat1', 4.7, 256, 26.0, 7.4), 'sloop': ('sailboat2', 6.32, (256, 512), 25.6, 12.6)}   # tall masts: a picture higher than it is broad
 VIEWS = {'a': ((1, -1), 'se'), 'b': ((-1, 1), 'nw'), 'c': ((1, 1), 'sw'), 'd': ((-1, -1), 'ne')}      # where the camera stands; the way her bow points on the screen
@@ -54,9 +54,9 @@ def steady(lit, other):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('boat'); ap.add_argument('out'); ap.add_argument('--samples', type=int, default=64); ap.add_argument('--views', default='a,b,c,d')
+    ap = argparse.ArgumentParser(); ap.add_argument('boat'); ap.add_argument('out'); ap.add_argument('--samples', type=int, default=64); ap.add_argument('--views', default='a,b,c,d'); ap.add_argument('--looks', default='day,night'); ap.add_argument('--scale', type=int, default=1)
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
-    n, beam, size, ACROSS, mid = BOATS[a.boat]; WPX, HPX = size if isinstance(size, tuple) else (size, size); PM = WPX / ACROSS; name, _, pose = a.boat.partition(':'); mod = importlib.import_module(name); L = mod.L
+    n, beam, size, ACROSS, mid = BOATS[a.boat]; WPX, HPX = size if isinstance(size, tuple) else (size, size); WPX, HPX = WPX * a.scale, HPX * a.scale; PM = WPX / ACROSS; name, _, pose = a.boat.partition(':'); mod = importlib.import_module(name); L = mod.L
     far, sea_r, reach = max(200, L * 1.2), max(300, L * 2.5), max(REACH, L / 25)
     out = lambda v, s='': os.path.join(a.out, f'ts_{n}_{v}{s}.png')
     meta = {}
@@ -83,7 +83,7 @@ def main():
         sc = bpy.context.scene; sc.cycles.samples = samples; sc.render.filepath = path; bpy.ops.render.render(write_still=True)
         return np.asarray(Image.open(path).convert('RGBA')).astype(np.float32) / 255
 
-    for look in ('day', 'night'):
+    for look in a.looks.split(','):
         mod.build(look, pose or 'port'); sc = bpy.context.scene
         sc.render.resolution_x, sc.render.resolution_y = WPX, HPX; sc.render.film_transparent = True; sc.cycles.max_bounces = 4; sc.render.filter_size = 1.2
         cut = plane('Waterline', holdout(), sea_r)

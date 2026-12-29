@@ -21,9 +21,9 @@ from boat_kit import SIDES, V, K, lerp, table
 
 L, TOP = 19.2, 12.7
 
-DAY = {'hull': ((.055, .026, .014), .7), 'wale': ((.013, .010, .009), .65), 'red': ((.33, .035, .014), .6), 'boot': ((.018, .014, .013), .7), 'plank': ((.12, .052, .022), .7), 'inner': ((.10, .045, .02), .75), 'cap': ((.20, .10, .045), .65), 'dark': ((.016, .012, .010), .65),
+DAY = {'hull': ((.055, .026, .014), .7), 'wale': ((.013, .010, .009), .65), 'red': ((.36, .040, .016), .6), 'boot': ((.018, .014, .013), .7), 'plank': ((.12, .052, .022), .7), 'inner': ((.10, .045, .02), .75), 'cap': ((.20, .10, .045), .65), 'dark': ((.016, .012, .010), .65),
        'deck': ((.22, .12, .06), .8), 'canopy': ((.50, .26, .19), .75), 'house': ((.12, .055, .025), .65), 'frame': ((.10, .045, .02), .6), 'glass': ((.02, .03, .035), .1), 'mast': ((.030, .020, .015), .55), 'spar': ((.10, .05, .025), .7), 'bamboo': ((.36, .25, .12), .6),
-       'sail': ((.52, .045, .015), .85), 'bunt': ((.36, .025, .012), .85), 'flap': ((.62, .56, .46), .85), 'rope': ((.10, .08, .06), .9), 'line': ((.50, .45, .36), .9), 'wire': ((.03, .03, .03), .6), 'iron': ((.05, .045, .04), .55), 'steel': ((.4, .4, .4), .4), 'rubber': ((.012, .012, .012), .85),
+       'sail': ((.60, .070, .026), .85), 'bunt': ((.42, .034, .015), .85), 'patch': ((.42, .038, .018), .9), 'patch2': ((.64, .125, .055), .9), 'sign': ((.05, .02, .012), .5), 'flap': ((.62, .56, .46), .85), 'rope': ((.10, .08, .06), .9), 'line': ((.50, .45, .36), .9), 'wire': ((.03, .03, .03), .6), 'iron': ((.05, .045, .04), .55), 'steel': ((.4, .4, .4), .4), 'rubber': ((.012, .012, .012), .85),
        'float': ((.78, .17, .03), .5), 'white': ((.78, .77, .72), .5), 'seat': ((.26, .13, .06), .6), 'sack': ((.46, .36, .22), .9), 'lamp': ((.85, .85, .8), .2), 'bulb': ((.9, .85, .7), .15)}
 
 H = B.Hull(stern=[(-1.2, 4.1), (0, 3.22), (1.0, 2.42), (1.55, 1.62), (1.95, 1.22), (2.6, .30), (2.85, 0), (4, -.05)], stem=[(-1.2, 15.9), (0, 17.07), (1.04, 17.63), (1.7, 18.12), (2.5, 18.8), (3.2, 19.2)],
@@ -49,6 +49,8 @@ MASTS = {'main': ((12.18, 0, 0), (11.65, 0, 12.6), .20, .11), 'fore': ((17.25, 0
 SAILS = {'main': [((9.50, 11.6), (12.70, 8.90)), ((7.00, 9.10), (13.03, 7.75)), ((6.00, 6.60), (13.45, 6.40)), ((5.25, 4.18), (14.05, 4.12))],
          'fore': [((16.60, 8.72), (18.15, 6.98)), ((15.30, 7.02), (18.48, 6.24)), ((14.75, 5.34), (18.83, 5.16)), ((14.47, 3.74), (19.80, 4.08))],
          'mizzen': [((-.30, 8.02), (1.35, 6.25)), ((-1.27, 6.82), (1.48, 6.02)), ((-1.50, 5.68), (1.68, 5.52)), ((-1.80, 4.52), (2.00, 4.72))]}
+PATCHES = {'main': [(0, .24, .33, .50, .74, 'patch'), (1, .55, .66, .22, .40, 'patch2'), (2, .74, .83, .32, .50, 'patch'), (2, .22, .29, .55, .80, 'patch2')],
+           'fore': [(0, .34, .46, .52, .76, 'patch2'), (2, .24, .36, .28, .48, 'patch')], 'mizzen': [(1, .18, .32, .32, .60, 'patch')]}   # mends: panel, from the leech, down, cloth
 SIDE = {'main': -.30, 'fore': -.24, 'mizzen': -.19}                                       # they hang to starboard of the masts
 RINGS = ((1.55, 3.27), (-.75, 3.27))
 TYRES = ((6.15, .72, .37), (6.95, .65, .37), (8.6, .62, .34), (10.65, .60, .37), (11.4, .63, .37), (13.35, .98, .43), (15.75, 1.42, .43))
@@ -135,6 +137,7 @@ def works(b):
         for k in range(24):
             w0, w1 = 2 * math.pi * k / 24, 2 * math.pi * (k + 1) / 24
             b.tube('white' if k % 6 == 0 else 'float', [(x - .12, y + .315 * math.cos(w), h + .315 * math.sin(w)) for w in (w0, w1)], .065, 8)
+    b.box('sign', (-.115, -.30, 2.97), (-.07, 1.10, 3.49)); b.box('cap', (-.122, -.33, 2.94), (-.065, 1.13, 2.975)); b.box('cap', (-.122, -.33, 3.485), (-.065, 1.13, 3.52))
     for y in (-1.7, 1.7): B.sweep(b, 'plank', [(x + .02, y, 3.5), (x + .02, y, 3.95)], .08, .08, up=V((1, 0, 0)))
 
 
@@ -180,6 +183,7 @@ def masts(b):
     for n, (a, c, r0, r1) in MASTS.items():
         a, c = V(a), V(c); b.tube('mast', [a, a.lerp(c, .55), c], [r0, lerp(r0, r1, .4), r1], 14); b.tube('iron', [c - V((0, 0, .22)), c - V((0, 0, .10))], r1 * 1.5, 12); b.lathe('iron', c.x, 0, [(r1 * 1.2, c.z), (r1 * 1.5, c.z + .05), (r1 * .5, c.z + .14)], 10)
         for s in SIDES: B.block(b, c + V((.05, s * r1 * 2.2, -.30)), .07)
+        b.ball('bulb', c + V((0, 0, .20)), .075, 10, 7)
     # partners where they come through
     b.lathe('cap', 12.02, 0, [(.36, 3.12), (.36, 3.29), (.24, 3.33)], 16); b.box('cap', (17.0, -.35, 1.72), (17.6, .35, 1.9))
 
@@ -205,6 +209,11 @@ def sails(b):
             g = [[at(i, s, t) for t in np.linspace(0, 1, m + 1)] for s in np.linspace(0, 1, n + 1)]
             B.sheet(b, 'sail', g); B.sheet(b, 'sail', [[p - V((0, .012, 0)) for p in r] for r in g], flip=True)
         b.soft.add('sail')
+        for i in range(len(rows) - 1):                                                    # the seams between its cloths, the mends, a darker tabling round the edges
+            for s in np.linspace(0, 1, 9)[1:-1]:
+                for o in (-.008, .020): b.tube('bunt', [at(i, s, t) + V((0, o, 0)) for t in np.linspace(.02, .98, 9)], .007 * k ** .5, 4, caps=False)
+        for i, s0, s1, t0, t1, m in PATCHES[name]:
+            for o, f in ((-.016, False), (.028, True)): B.sheet(b, m, [[at(i, s + .025 * (t - t0) / (t1 - t0) * (1 if i else -1), t + .05 * (s - s0) / (s1 - s0)) + V((0, o, 0)) for t in np.linspace(t0, t1, 5)] for s in np.linspace(s0, s1, 7)], flip=f)
         for i, (a, c) in enumerate(rows):                                                 # yard, battens and boom, on the side away from the mast
             p, q = V((a[0], y0, a[1])), V((c[0], y0, c[1])); d = (q - p).normalized(); r = (.085 if i in (0, 3) else .048) * (1 if name == 'main' else .72)
             path = [at(min(i, 2), s, 0 if i < 3 else 1) - V((0, .03 + r, 0)) for s in np.linspace(0, 1, 13)]; path[0] -= d * .16 * k + V((0, 0, 0)); path[-1] += d * .12 * k
@@ -260,14 +269,32 @@ def gear(b):
         B.coil(b, 5.2, s * 1.2, poop(5), .25, 3, .025)
 
 
-LAMPS = []
+# by night: bulbs under the canopy, warm windows aft, and the lamps on the canopy turned up to her sails
+LAMPS = [('point', (x, s * 1.0, 2.72), None, Y.WARM, 18) for x in (6.2, 8.4, 10.6, 12.9) for s in SIDES] + [('spot', (x, s * 1.75, 3.45), (tx - x, SIDE['main'] - s * 1.75, 5.4), Y.WARM, 130) for x, tx in ((6.6, 8.2), (9.6, 10.0), (12.4, 11.6)) for s in SIDES] \
+    + [('spot', (15.3, s * 1.5, 2.6), (1.7, -.24 - s * 1.5, 3.9), Y.WARM, 62) for s in SIDES] + [('spot', (.5, s * 1.6, 3.75), (-.5, -.19 - s * 1.6, 2.4), Y.WARM, 20) for s in SIDES] \
+    + [*[('point', (x, s * 3.1, 2.0), None, Y.AMBER, 15) for x in (7.6, 11.0, 14.2) for s in SIDES], ('point', (3.4, 0, 3.75), None, Y.WARM, 12), ('point', (-.75, .4, 3.75), None, Y.AMBER, 7), ('point', (16.2, 0, 3.4), None, Y.AMBER, 12)]
 
 
 def build(look='grey', pose='port'):
     sc = K.reset_scene(48); coll = bpy.data.collections.new('Junk'); sc.collection.children.link(coll)
     b = B.Batch(); hull(b); works(b); canopy(b); cabin(b); masts(b); sails(b); gear(b)
-    B.finish(b, DAY, look, coll, LAMPS, [], weed=(.03, .22))
+    B.finish(b, DAY, look, coll, LAMPS, [('香城號', .34, 'gold', [lambda u, v: V((-.121, .40 - u, 3.23 + v))]), Y.at_bow(H, '香城號', 16.85, 2.02, .24, 'gold')], age=.85, weed=(.03, .24), panes=((1.0, .64, .30), .42))
+    if look != 'grey': sailcloth(look)
     return coll
+
+
+def sailcloth(look):
+    """her sails: bleached toward the head and along the seams, tide-marked at the foot; by night the side cloths glow from within."""
+    for n in ('sail', 'patch', 'patch2'):
+        m = bpy.data.materials[n]; q = Y.ship_age.Nodes(m); p = m.node_tree.nodes['Principled BSDF']; was = p.inputs['Base Color'].links[0].from_socket; mul = lambda a, c: q.math('MULTIPLY', a, c)
+        sun = q.ramp(q.math('ADD', q.z, mul(q.math('SUBTRACT', q.noise(.45, (1, 1, .7), 4, off=91), .5), 7.0)), 4.5, 11.0)
+        out = q.mix(mul(sun, .42), was, (.74, .20, .085))
+        out = q.mix(mul(q.ramp(q.noise(1.0, (4.5, 1, .30), 5, .65, off=71), .50, .74), .55), out, (.20, .022, .012))             # rain and tar run down it
+        out = q.mix(mul(q.ramp(q.noise(1.0, (6.5, 1, .22), 4, .6, off=83), .56, .76), .50), out, (.78, .30, .15))              # and salt dries pale
+        out = q.mix(mul(q.ramp(q.noise(.8, detail=7, rough=.7, off=95), .58, .70), .45), out, (.16, .03, .02))                  # mildew where it is stowed wet
+        q.l.new(out, p.inputs['Base Color'])
+    if look == 'night':
+        p = bpy.data.materials['flap'].node_tree.nodes['Principled BSDF']; p.inputs['Emission Color'].default_value = (1.0, .62, .28, 1); p.inputs['Emission Strength'].default_value = .16
 
 
 if __name__ == '__main__':

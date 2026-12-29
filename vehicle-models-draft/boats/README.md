@@ -10,6 +10,7 @@ True to scale, metres; X from the stern (0) to the bow, Z above the water. Built
 | `trawler.py` | 拖網漁船（單拖／雙拖） stern and pair trawler | 32 m | 14.6 m | three-quarter photographs of steel boats and two from astern; the length is an estimate |
 | `starferry.py` | 天星小輪 Star Ferry (1950s-60s boats) | 36.8 m, 9.2 m broad | 11.3 m | three photographs whose cameras were worked back together, scaled by her life rings (76 cm); below the water is an estimate. `starferry_lines.py OUT.png` draws her lines |
 | `junk.py` | 三桅紅帆船 three-masted red-sailed junk | 19.2 m (24.5 m over the sails) | 12.7 m | two photographs whose cameras were worked back together, scaled by the published length of the real boat; her port side, the front of the bow and the inside of the canopy are estimates. `junk_lines.py OUT.png` draws her lines |
+| `yacht.py` | 機動遊艇 flybridge motor yacht (72 ft, about 2012) | 22.35 m, 5.49 m broad | 7.6 m | one photograph of her port side whose camera was worked back from what she has on both sides and her published size, to within two pixels; the starboard side is the port side mirrored; the transom, the flying bridge from above and what is under water are estimates. `yacht_lines.py OUT.png` draws her lines |
 
 `python shrimp.py --look grey|day|night --pose port|work --out DIR --save` (port: arms hoisted, as she lies in the shelter; work: arms and nets down). The others take the same switches.
 

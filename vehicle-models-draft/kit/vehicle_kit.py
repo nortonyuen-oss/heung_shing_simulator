@@ -437,11 +437,12 @@ FONTS = {'zh': '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc', 'sans': '/usr/sha
          'script': os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts', 'sign-script.ttf'), 'kai': os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts', 'sign-kai.ttf')}
 
 
-def letters(string, font, height, place, mat, coll, name, weight=0.0, width=None):
+def letters(string, font, height, place, mat, coll, name, weight=0.0, width=None, fine=None, solid=False):
     """a line of lettering `height` metres tall (its capitals), centred; place(u, v) -> the point for u to the reader's right, v up."""
     cu = bpy.data.curves.new(name, 'FONT')
     cu.body = string
     if font in ('kai', 'script'): cu.resolution_u = 3        # many curves to a character
+    if fine: cu.resolution_u = fine
     cu.font = bpy.data.fonts.load(FONTS.get(font, font), check_existing=True)
     tmp = bpy.data.objects.new(name, cu)
     bpy.context.scene.collection.objects.link(tmp)
@@ -450,6 +451,17 @@ def letters(string, font, height, place, mat, coll, name, weight=0.0, width=None
         tmp.update_tag(); bpy.context.view_layer.update()
         me = bpy.data.meshes.new_from_object(tmp.evaluated_get(bpy.context.evaluated_depsgraph_get()))
         return me, max(v.co.y for v in me.vertices) - min(v.co.y for v in me.vertices)
+    if solid:                                                # thickened as one shape: the font's own offset leaves holes where thick strokes meet
+        from shapely.geometry import Polygon
+        from shapely.ops import unary_union
+        thin = mesh(0)[0]; f = [Polygon([thin.vertices[i].co.xy for i in p.vertices]) for p in thin.polygons]; bpy.data.meshes.remove(thin)
+        shape = unary_union([q.buffer(1e-5) for q in f if q.area > 0]).buffer(weight, join_style=2, mitre_limit=1.6).simplify(.002)
+        out = bpy.data.curves.new(name, 'CURVE'); out.dimensions, out.fill_mode = '2D', 'BOTH'
+        for q in getattr(shape, 'geoms', [shape]):
+            for ring in (q.exterior, *q.interiors):
+                pts = list(ring.coords)[:-1]; sp = out.splines.new('POLY'); sp.points.add(len(pts) - 1); sp.use_cyclic_u = True
+                for k, (x, y) in enumerate(pts): sp.points[k].co = (x, y, 0, 1)
+        bpy.data.objects.remove(tmp); cu, tmp = out, bpy.data.objects.new(name, out); bpy.context.scene.collection.objects.link(tmp); weight = 0.0
     me, tall = mesh(weight)
     if weight and tall > mesh(0)[1] + 2.5 * abs(weight) + 0.02:     # a busy character's thickened stroke shot out: leave it thin
         me = mesh(0)[0]

@@ -24,7 +24,7 @@ import vehicle_kit as K
 L, BEAM, DECK, HATCH, KEEL = 334.0, 48.4, 11.1, 12.9, -15.5
 B.REACH = 420
 DAY = {'hull': ((.012, .085, .045), .45), 'boot': ((.16, .035, .022), .6), 'deck': ((.10, .13, .11), .8), 'hatch': ((.20, .22, .21), .7), 'lash': ((.34, .35, .34), .6), 'white': ((.78, .79, .76), .4), 'green': ((.012, .11, .06), .45),
-       'box': ((.018, .24, .085), .5), 'glass': ((.02, .03, .035), .12), 'frame': ((.6, .61, .58), .5), 'dark': ((.012, .014, .014), .8), 'steel': ((.55, .56, .55), .35), 'iron': ((.05, .05, .05), .6), 'pipe': ((.62, .63, .60), .5),
+       'box': ((.014, .20, .070), .5), 'box2': ((.010, .115, .055), .5), 'boxblue': ((.018, .075, .20), .5), 'boxrust': ((.26, .055, .022), .55), 'boxgrey': ((.40, .41, .40), .5), 'boxsand': ((.42, .27, .09), .5), 'mark': ((.72, .74, .70), .5), 'glass': ((.02, .03, .035), .12), 'frame': ((.6, .61, .58), .5), 'dark': ((.012, .014, .014), .8), 'steel': ((.55, .56, .55), .35), 'iron': ((.05, .05, .05), .6), 'pipe': ((.62, .63, .60), .5),
        'float': ((.80, .16, .03), .5), 'floor': ((.05, .20, .09), .8), 'wire': ((.06, .06, .06), .5), 'lamp': ((.85, .85, .8), .3), 'bulb': ((.9, .85, .7), .3), 'navred': ((.5, .02, .02), .3), 'navgreen': ((.02, .4, .1), .3), 'gear': ((.22, .24, .23), .6)}
 RISE = {'port': 0.0, 'full': 0.0, 'half': 2.4, 'empty': 5.2}      # how much higher she floats
 
@@ -117,20 +117,39 @@ def rail_(b, x, w, z):
     for d in (-.52, .52): b.tube('lash', [(x + d, -w + .3, z + 1.0), (x + d, w - .3, z + 1.0)], .045, 5)
 
 
-def boxes(b, pose):
-    """her containers, each one a box."""
+PAINTS = [('box', .60), ('box2', .13), ('boxblue', .08), ('boxrust', .08), ('boxgrey', .06), ('boxsand', .05)]     # her line's green, and boxes carried for others
+
+
+def boxes(b, pose, marks):
+    """her containers, each one a box; her line's name on the green ones that show their sides. marks: {length: lettering}."""
     R = random.Random(7); n = 0
     for i, (x, lo, hi, rows, kind) in enumerate(BAYS):
-        long = [(0, BOX40)] if kind == 0 else [(0, BOX20)] if kind == 2 else [(0, BOX20), (BOX40 - BOX20, BOX20)]
+        long = [(0, BOX40)] if kind == 0 else [(0, BOX20)] if kind == 2 else [(0, BOX20), (BOX40 - BOX20, BOX20)]; high = []
         for r in range(rows):
-            y = (r - (rows - 1) / 2) * ROW; edge = min(r, rows - 1 - r)
-            t = hi if edge else lo
+            edge = min(r, rows - 1 - r); t = hi if edge else lo
             if kind == 2: t = (6, 8, 9)[min(edge, 2)]
-            if pose == 'empty': t = 0
-            if pose == 'half': t = half(i, edge, r, t)
-            for k in range(t):
-                for dx, ln in long: z = HATCH + k * TIER; b.box('box', (x + dx + .03, y - WIDE / 2, z), (x + dx + ln - .03, y + WIDE / 2, z + TIER - .11)); n += 1
+            high.append(0 if pose == 'empty' else half(i, edge, r, t) if pose == 'half' else t)
+        for r in range(rows):
+            y = (r - (rows - 1) / 2) * ROW
+            for k in range(high[r]):
+                for dx, ln in long:
+                    z = HATCH + k * TIER; u = R.random(); c = 'box'
+                    for m, w in PAINTS:
+                        c = m
+                        if u < w: break
+                        u -= w
+                    b.box(c, (x + dx + .03, y - WIDE / 2, z), (x + dx + ln - .03, y + WIDE / 2, z + TIER - .11)); n += 1
+                    if c not in ('box', 'box2') or not marks: continue
+                    for s, q in ((-1, r - 1), (1, r + 1)):
+                        if 0 <= q < rows and high[q] > k: continue
+                        vs, fs = marks[ln]; b.mesh('mark', [V((x + dx + ln / 2 - s * p[0], y + s * (WIDE / 2 + .03), z + TIER / 2 - .05 + p[1])) for p in vs], fs)
     return n
+
+
+def flat(text, font, height, width):
+    """a line of lettering as points and faces on a level sheet."""
+    o = K.letters(text, font, height, lambda u, v: V((u, v, 0)), bpy.data.materials.get('Flat') or bpy.data.materials.new('Flat'), bpy.context.scene.collection, 'Flat', weight=.015 if font == ZH else 0, width=width, fine=2, solid=font == ZH)
+    out = [(v.co.x, v.co.y) for v in o.data.vertices], [tuple(p.vertices) for p in o.data.polygons]; bpy.data.objects.remove(o); return out
 
 
 def half(i, edge, r, t):
@@ -242,13 +261,31 @@ def fore(b):
     b.tube('pipe', [(.3, 0, DECK), (-.5, 0, DECK + 4.4)], .07, 6)
 
 
-LAMPS = []
+ZH, EN = Y.ZH, '/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf'
+FLOOD, WARM = (1.0, .86, .62), (1.0, .72, .40)
+LAMPS = [('spot', (200.4, y, 56), (2.6 * d, 0, -1), FLOOD, 15000) for y in (-9, 9) for d in SIDES] + [('spot', (64, y, 53), (2.4 * d, 0, -1), FLOOD, 8000) for y in (-9, 9) for d in SIDES] + [('spot', (306.0, 0, 35), (1, 0, -1.5), FLOOD, 5000)] \
+    + [('spot', (64.6, s * 33, 20), (0, -s * .6, .9), WARM, 2600) for s in SIDES] + [('point', (199.4, s * 24.6, 21.8), None, WARM, 380) for s in SIDES] + [('point', (200, s * 29, 35), None, WARM, 500) for s in SIDES] \
+    + [('point', (x, s * 26.6, HATCH + 3.4), None, WARM, 170) for x, _ in LASH[1:-1:2] for s in SIDES] + [('spot', (-9, y, 24), (1.2, 0, -.9), WARM, 1300) for y in (-12, 12)]
+# steel paint after a few years at sea: rust from the seams, salt, the grey of the funnels' soot
+AGE = {'hull': (.30, .60, .42, .10), 'boot': (.45, .8, .55, .3), 'white': (.10, .65, .38, 0), 'deck': (.3, .9, .45, .2), 'hatch': (.3, .85, .5, .2), 'lash': (.2, .7, .55, .1), 'gear': (.3, .7, .5, .1), 'green': (.3, .6, .1, 0), 'floor': (.3, .8, .3, .1),
+       'box': (.35, .55, .22, .05), 'box2': (.35, .55, .25, .05), 'boxblue': (.4, .55, .25, .05), 'boxrust': (.4, .6, .2, .05), 'boxgrey': (.2, .7, .35, .05), 'boxsand': (.35, .6, .3, .05), 'mark': (.1, .4, .05, 0), 'float': (.4, .5, 0, 0), 'steel': (.1, .6, .3, 0), 'pipe': (.1, .5, .4, 0), 'glass': (.05, .25, 0, 0), 'frame': (.1, .5, .2, 0)}
+
+
+def names(coll):
+    """painted on her: the line's name along her sides, on both bows and across her stern."""
+    m = K.material('Paint hull', (.76, .77, .73), .55); side = lambda s, x0, z0: lambda u, v: H.at(H.u(x0 - s * u, z0 + v), z0 + v, s, .05); back = lambda y0, z0: lambda u, v: V((H.stern(z0 + v) - .06, y0 - u, z0 + v))
+    for s in SIDES:
+        K.letters('HEUNG SHING', EN, 8.2, side(s, 151, 5.6), m, coll, f'Side {s}', width=118); K.letters('香城海運', ZH, 2.6, side(s, 291, 8.6), m, coll, f'Bow {s}', weight=.018, width=12.4, solid=True); K.letters('HEUNG SHING LINE', EN, 1.15, side(s, 291, 6.1), m, coll, f'Bow line {s}', width=14.6)
+        for x in (13.5, 165, 300):                           # draught marks
+            for k in range(8): z = .5 + k * .8; K.solid(f'Mark {s}{x}{k}', (.5, .06, .3), H.at(H.u(x, z), z, s, .03), m, coll)
+    K.letters('香城海運', ZH, 2.5, back(0, 8.9), m, coll, 'Stern', weight=.018, width=12.4, solid=True); K.letters('HEUNG SHING LINE', EN, 1.2, back(0, 6.3), m, coll, 'Stern line', width=15.6)
 
 
 def build(look='grey', pose='full'):
     K.reset_scene(40); coll = bpy.data.collections.new('Containership'); bpy.context.scene.collection.children.link(coll); b = B.Batch(); DAY.setdefault('rope_', ((.32, .28, .20), .9))
-    hull(b, 0); deck(b); casing(b); bridge(b); fore(b); print('containers', boxes(b, pose))
-    B.finish(b, DAY, look, coll, LAMPS, [], age=.4, weed=(-.4, .5))
+    hull(b, 0); deck(b); casing(b); bridge(b); fore(b); marks = look != 'grey' and {BOX40: flat('香城海運', ZH, 1.25, 6.2), BOX20: flat('HEUNG SHING', EN, .72, 4.6)}; print('containers', boxes(b, pose, marks))
+    if look != 'grey': names(coll)
+    B.finish(b, DAY, look, coll, LAMPS, [], age=.62, weed=(-.6, .7), panes=((1.0, .70, .38), .9), table=AGE)
     if RISE[pose]:
         for o in coll.objects: o.location.z += RISE[pose]
     return coll

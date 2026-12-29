@@ -43,7 +43,7 @@ def astern(H, text, z0, height, paint='pale'):
 def letter(names, coll):
     for i, (text, height, paint, places) in enumerate(names):
         m = bpy.data.materials.get('Paint ' + paint) or K.material('Paint ' + paint, PAINT[paint], .6)
-        for k, place in enumerate(places): K.letters(text, ZH, height, place, m, coll, f'Name {i}{k}', weight=.012)
+        for k, place in enumerate(places): K.letters(text, ZH, height, place, m, coll, f'Name {i}{k}', weight=.012, solid=True)
 
 
 # ── night ──

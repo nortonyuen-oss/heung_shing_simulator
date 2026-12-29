@@ -3387,5 +3387,528 @@ const SITE_VEHICLES = [
     "source": "b5ce72e4e2b5"
    }
   ]
+ },
+ {
+  "id": "boat_star_ferry",
+  "category": "boat",
+  "group": "harbour",
+  "name": {
+   "zhHant": "天星小輪",
+   "en": "Star Ferry",
+   "ja": "スターフェリー",
+   "zhTW": "天星小輪"
+  },
+  "desc": {
+   "zhHant": "五六十年代款式嘅綠白雙層渡海小輪，兩頭一樣尖，去到對岸唔使掉頭。入夜甲板掛起一串串燈泡。",
+   "en": "The green and white double-decker of the 1950s and 60s, the same at both ends, so she never turns round. Strings of bulbs light her decks at night.",
+   "ja": "1950〜60年代型の緑と白の2層渡し船。前後が同じ形なので、対岸で向きを変えずに折り返す。夜は甲板に電球が連なる。",
+   "zhTW": "五、六〇年代款式的綠白雙層渡海小輪，兩端一樣尖，到對岸不必掉頭。入夜後甲板掛起一串串燈泡。"
+  },
+  "liveries": [
+   {
+    "name": null,
+    "picture": "assets/vehicles/boat_star_ferry.webp",
+    "model": "assets/vehicles/boat_star_ferry.glb",
+    "size": {
+     "length": 36.8,
+     "width": 9.2,
+     "height": 11.3
+    },
+    "span": {
+     "length": 36.82,
+     "width": 9.34,
+     "height": 11.3
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     18.42,
+     -1.2,
+     0
+    ],
+    "bytes": 1085012,
+    "source": "d35efc94dbef"
+   }
+  ],
+  "capacity": 400,
+  "price": 900
+ },
+ {
+  "id": "boat_jumbo",
+  "category": "boat",
+  "group": "harbour",
+  "name": {
+   "zhHant": "珍寶海鮮舫",
+   "en": "Jumbo Floating Restaurant",
+   "ja": "珍寶（ジャンボ）海上レストラン",
+   "zhTW": "珍寶海鮮舫"
+  },
+  "desc": {
+   "zhHant": "三層高嘅海上酒家，金龍紅柱，頂樓仲有座塔。海面邊度都泊得，後面係廚房，入夜成隻船金碧輝煌。",
+   "en": "Three floors of restaurant afloat, all gold and red, with a pagoda on the roof and the kitchens behind. Moor her anywhere at sea; at night she blazes with light.",
+   "ja": "金と赤に飾られた3階建ての海上レストラン。屋上には塔、裏には厨房。海のどこにでも停泊でき、夜はまばゆく輝く。",
+   "zhTW": "三層樓高的海上餐廳，金碧紅柱，頂樓還有一座塔。海面哪裡都能停泊，後面是廚房，入夜後整艘船金碧輝煌。"
+  },
+  "liveries": [
+   {
+    "name": null,
+    "picture": "assets/vehicles/boat_jumbo.webp",
+    "model": "assets/vehicles/boat_jumbo.glb",
+    "size": {
+     "length": 75.7,
+     "width": 20.6,
+     "height": 31.55
+    },
+    "span": {
+     "length": 79.53,
+     "width": 27.07,
+     "height": 31.55
+    },
+    "front": [
+     0,
+     1
+    ],
+    "centre": [
+     0,
+     -1.2,
+     -8.87
+    ],
+    "bytes": 4835096,
+    "source": "e1f263506290"
+   }
+  ]
+ },
+ {
+  "id": "boat_seiner",
+  "category": "boat",
+  "group": "fishing",
+  "name": {
+   "zhHant": "圍網燈光船",
+   "en": "Light purse seiner",
+   "ja": "灯船巻き網船",
+   "zhTW": "圍網燈光船"
+  },
+  "desc": {
+   "zhHant": "傍晚出海，著起成排集魚燈引魚入網，照到海水發綠，天光前返港。",
+   "en": "Out at dusk, she draws the fish with rows of lamps that turn the water green, and is home before dawn.",
+   "ja": "夕方に出漁し、並んだ集魚灯で魚を集める。海は緑に光り、夜明け前に帰港する。",
+   "zhTW": "傍晚出海，點亮成排集魚燈引魚入網，把海水照成綠色，天亮前返港。"
+  },
+  "liveries": [
+   {
+    "name": null,
+    "picture": "assets/vehicles/boat_seiner.webp",
+    "model": "assets/vehicles/boat_seiner.glb",
+    "size": {
+     "length": 26,
+     "width": 6.5,
+     "height": 10.2
+    },
+    "span": {
+     "length": 26.4,
+     "width": 7.04,
+     "height": 10.2
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     12.96,
+     -1.2,
+     0
+    ],
+    "bytes": 670928,
+    "source": "6f0f6c69467a"
+   }
+  ]
+ },
+ {
+  "id": "boat_gillnetter",
+  "category": "boat",
+  "group": "fishing",
+  "name": {
+   "zhHant": "刺網漁船",
+   "en": "Gill netter",
+   "ja": "刺し網漁船",
+   "zhTW": "刺網漁船"
+  },
+  "desc": {
+   "zhHant": "最細隻嘅漁船，14 米，甲板堆滿漁網同膠桶。傍晚落網，天光前返。",
+   "en": "The smallest of the fishing boats at 14 m, her deck piled with nets and barrels. She sets her nets at dusk and is back before dawn.",
+   "ja": "いちばん小さい14mの漁船。甲板には網と樽が積まれている。夕方に網を入れ、夜明け前に戻る。",
+   "zhTW": "最小的漁船，14 公尺，甲板堆滿漁網與塑膠桶。傍晚下網，天亮前返港。"
+  },
+  "liveries": [
+   {
+    "name": null,
+    "picture": "assets/vehicles/boat_gillnetter.webp",
+    "model": "assets/vehicles/boat_gillnetter.glb",
+    "size": {
+     "length": 14,
+     "width": 4.36,
+     "height": 7.54
+    },
+    "span": {
+     "length": 14.65,
+     "width": 4.95,
+     "height": 7.54
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     7.15,
+     -1,
+     0
+    ],
+    "bytes": 1068120,
+    "source": "b3819711b217"
+   }
+  ]
+ },
+ {
+  "id": "boat_shrimp",
+  "category": "boat",
+  "group": "fishing",
+  "name": {
+   "zhHant": "蝦拖",
+   "en": "Shrimp trawler",
+   "ja": "エビ漁船",
+   "zhTW": "蝦拖"
+  },
+  "desc": {
+   "zhHant": "兩邊長長嘅吊臂掛住拖網，入港就豎起。下晝出海，5 至 8 月休漁期留喺港。",
+   "en": "Her nets hang from two long arms, hoisted when she comes into port. She sails in the afternoon and stays in for the fishing moratorium, May to August.",
+   "ja": "左右の長い腕に網を吊り、港では腕を立てておく。午後に出漁し、5〜8月の休漁期は港にとどまる。",
+   "zhTW": "兩側長長的吊臂掛著拖網，入港時豎起。下午出海，5 至 8 月休漁期留在港內。"
+  },
+  "liveries": [
+   {
+    "name": null,
+    "picture": "assets/vehicles/boat_shrimp.webp",
+    "model": "assets/vehicles/boat_shrimp.glb",
+    "size": {
+     "length": 28,
+     "width": 6.84,
+     "height": 18.1
+    },
+    "span": {
+     "length": 28.28,
+     "width": 10.71,
+     "height": 18.1
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     13.95,
+     -1.2,
+     0
+    ],
+    "bytes": 756232,
+    "source": "80b3a03b13d3"
+   }
+  ]
+ },
+ {
+  "id": "boat_trawler",
+  "category": "boat",
+  "group": "fishing",
+  "name": {
+   "zhHant": "拖網漁船",
+   "en": "Stern trawler",
+   "ja": "底引き網漁船",
+   "zhTW": "拖網漁船"
+  },
+  "desc": {
+   "zhHant": "最大隻嘅漁船，32 米鋼船身，船尾有網架。下晝出海，休漁期留港。",
+   "en": "The largest of the fishing boats: a 32 m steel hull with a net gantry at the stern. She sails in the afternoon and keeps to port in the moratorium.",
+   "ja": "最も大きい漁船。32mの鋼船で、船尾に網を引くやぐらがある。午後に出漁し、休漁期は港にいる。",
+   "zhTW": "最大的漁船，32 公尺鋼製船身，船尾有網架。下午出海，休漁期留港。"
+  },
+  "liveries": [
+   {
+    "name": null,
+    "picture": "assets/vehicles/boat_trawler.webp",
+    "model": "assets/vehicles/boat_trawler.glb",
+    "size": {
+     "length": 32,
+     "width": 7.36,
+     "height": 14.6
+    },
+    "span": {
+     "length": 33.09,
+     "width": 8.22,
+     "height": 14.6
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     16.21,
+     -1.2,
+     0
+    ],
+    "bytes": 685688,
+    "source": "5c9ae27ee3aa"
+   }
+  ]
+ },
+ {
+  "id": "boat_junk",
+  "category": "boat",
+  "group": "sail",
+  "name": {
+   "zhHant": "紅帆船「香城號」",
+   "en": "Red-sailed junk Heung Shing",
+   "ja": "赤い帆の「香城號」",
+   "zhTW": "紅帆船「香城號」"
+  },
+  "desc": {
+   "zhHant": "三桅紅帆觀光船，帆上仲有補丁。日頭沿岸慢駛，掛燈先返，全城得一艘。",
+   "en": "A three-masted sightseeing junk, her red sails patched. She tours the shore by day and comes home by lamplight; the city has just the one.",
+   "ja": "継ぎの当たった赤い帆を張る3本マストの観光船。昼は海岸を巡り、灯りをともして帰る。市内に1隻だけ。",
+   "zhTW": "三桅紅帆觀光船，帆上還有補丁。白天沿岸慢駛，點燈後才返航，全市只有一艘。"
+  },
+  "liveries": [
+   {
+    "name": null,
+    "picture": "assets/vehicles/boat_junk.webp",
+    "model": "assets/vehicles/boat_junk.glb",
+    "size": {
+     "length": 19.2,
+     "width": 5.4,
+     "height": 12.88
+    },
+    "span": {
+     "length": 21.76,
+     "width": 6.04,
+     "height": 12.88
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     9,
+     -1.9,
+     0
+    ],
+    "bytes": 862800,
+    "source": "1713498fdb8a"
+   }
+  ]
+ },
+ {
+  "id": "boat_ketch",
+  "category": "boat",
+  "group": "sail",
+  "name": {
+   "zhHant": "雙桅帆船「海風」",
+   "en": "Two-masted ketch Sea Breeze",
+   "ja": "2本マストの帆船「海風」",
+   "zhTW": "雙桅帆船「海風」"
+  },
+  "desc": {
+   "zhHant": "白船身、柚木甲板，張起全部帆出海。",
+   "en": "A white hull, teak decks and every sail set.",
+   "ja": "白い船体にチークの甲板。すべての帆を張って走る。",
+   "zhTW": "白色船身、柚木甲板，張滿帆出海。"
+  },
+  "liveries": [
+   {
+    "name": null,
+    "picture": "assets/vehicles/boat_ketch.webp",
+    "model": "assets/vehicles/boat_ketch.glb",
+    "size": {
+     "length": 18.5,
+     "width": 4.7,
+     "height": 19.55
+    },
+    "span": {
+     "length": 19.86,
+     "width": 4.75,
+     "height": 19.55
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     9.93,
+     -2.35,
+     0
+    ],
+    "bytes": 568860,
+    "source": "d1e6e8eca9cc"
+   }
+  ]
+ },
+ {
+  "id": "boat_sloop",
+  "category": "boat",
+  "group": "sail",
+  "name": {
+   "zhHant": "單桅帆船「追風」",
+   "en": "Single-masted sloop Windchaser",
+   "ja": "1本マストの帆船「追風」",
+   "zhTW": "單桅帆船「追風」"
+  },
+  "desc": {
+   "zhHant": "支桅離水 31 米，過唔到橋底，所以唔會泊喺要過橋嘅避風塘泊位。",
+   "en": "Her mast stands 31 m above the water and will not go under a bridge, so she never berths behind one.",
+   "ja": "マストは水面から31m。橋の下を通れないため、橋の奥の泊地には入らない。",
+   "zhTW": "桅杆離水 31 公尺，無法從橋下通過，所以不會停在需要過橋的泊位。"
+  },
+  "liveries": [
+   {
+    "name": null,
+    "picture": "assets/vehicles/boat_sloop.webp",
+    "model": "assets/vehicles/boat_sloop.glb",
+    "size": {
+     "length": 24.6,
+     "width": 6.32,
+     "height": 31.32
+    },
+    "span": {
+     "length": 27.75,
+     "width": 6.33,
+     "height": 31.32
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     12.48,
+     -3.34,
+     0
+    ],
+    "bytes": 686788,
+    "source": "9ca142d6be76"
+   }
+  ]
+ },
+ {
+  "id": "boat_motor_yacht",
+  "category": "boat",
+  "group": "yacht",
+  "name": {
+   "zhHant": "飛橋遊艇",
+   "en": "Flybridge motor yacht",
+   "ja": "フライブリッジヨット",
+   "zhTW": "飛橋遊艇"
+  },
+  "desc": {
+   "zhHant": "22 米飛橋遊艇，有白色同深藍色。避風塘用途容許遊艇就會見到。",
+   "en": "A 22 m flybridge yacht in white or dark blue, seen in typhoon shelters whose use allows yachts.",
+   "ja": "22mのフライブリッジヨット。白と紺の2色。ヨットを受け入れる避難港で見られる。",
+   "zhTW": "22 公尺飛橋遊艇，有白色與深藍色。避風塘用途容許遊艇時就會看到。"
+  },
+  "liveries": [
+   {
+    "name": "白 White",
+    "picture": "assets/vehicles/boat_motor_yacht_white.webp",
+    "model": "assets/vehicles/boat_motor_yacht_white.glb",
+    "size": {
+     "length": 22.35,
+     "width": 5.49,
+     "height": 7.64
+    },
+    "span": {
+     "length": 22.36,
+     "width": 5.47,
+     "height": 7.64
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     11.18,
+     -1.2,
+     0
+    ],
+    "bytes": 414292,
+    "source": "c44f1e49c919"
+   },
+   {
+    "name": "深藍 Navy",
+    "picture": "assets/vehicles/boat_motor_yacht_navy.webp",
+    "model": "assets/vehicles/boat_motor_yacht_navy.glb",
+    "size": {
+     "length": 22.35,
+     "width": 5.49,
+     "height": 7.64
+    },
+    "span": {
+     "length": 22.36,
+     "width": 5.47,
+     "height": 7.64
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     11.18,
+     -1.2,
+     0
+    ],
+    "bytes": 392284,
+    "source": "517f3a47553e"
+   }
+  ]
+ },
+ {
+  "id": "boat_superyacht",
+  "category": "boat",
+  "group": "yacht",
+  "name": {
+   "zhHant": "超級遊艇「雲海」",
+   "en": "Superyacht Sea of Clouds",
+   "ja": "超大型ヨット「雲海」",
+   "zhTW": "超級遊艇「雲海」"
+  },
+  "desc": {
+   "zhHant": "60 米長嘅訪客，隔一兩個月先嚟一次，過一兩晚就走。船頭甲板有曬太陽位，上層仲有個浸浴池。",
+   "en": "A 60 m visitor who calls every month or two and stays a night or two, with a sun deck forward and a pool up top.",
+   "ja": "全長60mの来訪者。1〜2か月に一度やって来て、1〜2泊して去る。船首にサンデッキ、上の甲板にはプールがある。",
+   "zhTW": "60 公尺長的訪客，每隔一兩個月才來一次，停留一兩晚就離開。船頭甲板可以曬太陽，上層還有一座浸浴池。"
+  },
+  "liveries": [
+   {
+    "name": null,
+    "picture": "assets/vehicles/boat_superyacht.webp",
+    "model": "assets/vehicles/boat_superyacht.glb",
+    "size": {
+     "length": 60,
+     "width": 11,
+     "height": 19.25
+    },
+    "span": {
+     "length": 59.52,
+     "width": 11.58,
+     "height": 19.25
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     30.26,
+     -2.9,
+     0
+    ],
+    "bytes": 593116,
+    "source": "44dc22c9cd1f"
+   }
+  ]
  }
 ];

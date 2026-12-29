@@ -1,8 +1,9 @@
-// 素材大典 (encyclopedia.html): the game's buses, trams, metro trains, light rail cars and other vehicles, a tab each, every one
+// 素材大典 (encyclopedia.html): the game's buses, trams, metro trains, light rail cars, boats and other vehicles, a tab each, every one
 // turnable in 3D. The list and the figures come from encyclopedia-data.js (scripts/encyclopedia/build.mjs); three.js loads only
 // when the browser has WebGL, and the vehicle's picture from the game stands in until its model is in - and for good if it never is.
 // Like the homepage's box: a desktop drag turns it any way, on a phone a drag turns it sideways only (an up/down swipe still
-// scrolls the page). Every vehicle of a tab is drawn at one scale, so a 9 m bus looks shorter than a 12 m one.
+// scrolls the page). Every vehicle of a tab is drawn at one scale, so a 9 m bus looks shorter than a 12 m one -
+// but for the boats, 14 to 76 m long: each fills the stage, afloat on a patch of sea.
 (() => {
   'use strict';
   const show = document.querySelector('[data-busdex]');
@@ -23,7 +24,7 @@
   // and its height above the road (degrees)
   const VIEWS = { front: [0, 6], side: [-90, 4], rear: [180, 6], reset: [-36, 14] };
   const PITCH = [1, 62];
-  const CATEGORIES = ['bus', 'tram', 'metro', 'lightrail', 'other'].filter((id) => SITE_VEHICLES.some((v) => v.category === id));
+  const CATEGORIES = ['bus', 'tram', 'metro', 'lightrail', 'boat', 'other'].filter((id) => SITE_VEHICLES.some((v) => v.category === id));
   // one scale for every vehicle of a tab: the camera's distance fits the longest of them side on, whichever is shown
   const FIT = Object.fromEntries(CATEGORIES.map((id) => {
     const sizes = SITE_VEHICLES.filter((v) => v.category === id).flatMap((v) => v.liveries).map((l) => l.size).filter(Boolean);
@@ -31,7 +32,8 @@
     return [id, { length: most('length', 4) + 0.2, width: most('width', 1.8), height: most('height', 1.5) }];
   }));
   // the saloon lights at night: how high they hang (m), a row a deck; the small traffic has none
-  const DECKS = { bus: [1.75, 3.6], tram: [1.6, 3.3], metro: [2.6], lightrail: [2.5], other: [] };
+  const DECKS = { bus: [1.75, 3.6], tram: [1.6, 3.3], metro: [2.6], lightrail: [2.5], boat: [], other: [] };
+  const SEA = { day: 0x2f6f78, night: 0x0c2230 };
   const CACHE = 5;
 
   const lang = () => (typeof siteCurrentLanguage === 'string' ? siteCurrentLanguage : 'zh-HK');
@@ -55,7 +57,7 @@
 
   const liveryName = (livery, index) => (livery.part ? tr(`parts.${livery.part}`) : livery.name || String(index + 1));
   const cardStats = (v) => (v.category === 'bus' ? tr('cardStats', { capacity: v.capacity, speed: v.topSpeed })
-    : v.year ? tr('cardYear', { capacity: v.capacity, year: v.year }) : v.capacity ? tr('capacityValue', { n: v.capacity }) : v.make || '');
+    : v.year ? tr('cardYear', { capacity: v.capacity, year: v.year }) : v.category === 'boat' ? tr('cardLength', { l: v.liveries[0].size.length }) : v.capacity ? tr('capacityValue', { n: v.capacity }) : v.make || '');
 
   // ── the tabs ──────────────────────────────────────────────────────────────────
   function renderTabs() {
@@ -165,10 +167,16 @@
     if (bus.price) row(tr('price'), `$${Number(bus.price).toLocaleString()}`);
     if (bus.year) row(tr('year'), tr('yearValue', { n: bus.year }));
     if (bus.axles) row(tr('body'), tr('bodyValue', { length: bus.lengthMetres, axles: bus.axles, decks: bus.decks }));
-    if (livery.size) row(tr('size'), tr(['bus', 'other'].includes(bus.category) ? 'sizeValue' : 'sizeValueRail', { l: livery.size.length.toFixed(2), w: livery.size.width.toFixed(2), h: livery.size.height.toFixed(2) }));
+    if (livery.size) row(tr('size'), tr(bus.category === 'boat' ? 'sizeValueBoat' : ['bus', 'other'].includes(bus.category) ? 'sizeValue' : 'sizeValueRail', { l: livery.size.length.toFixed(2), w: livery.size.width.toFixed(2), h: livery.size.height.toFixed(2) }));
     info.append(specs);
     stage.setAttribute('aria-label', tr('stageLabel', { name: pick(bus.name) }));
     hint.textContent = tr(touch ? 'hintTouch' : 'hint');
+    // a boat has a bow and a stern, and no scale to share
+    const afloat = bus.category === 'boat';
+    const word = (node, key) => { node.dataset.i18n = `encyclopediaPage.${key}`; node.textContent = tr(key); };
+    word(controls.querySelector('[data-busdex-view="front"]'), afloat ? 'bow' : 'front');
+    word(controls.querySelector('[data-busdex-view="rear"]'), afloat ? 'stern' : 'rear');
+    word(document.querySelector('.busdex-scale'), afloat ? 'scaleNoteBoat' : 'scaleNote');
   }
 
   function choose(bus, liveryIndex) {
@@ -273,6 +281,7 @@
       return lamp;
     }));
     let category = CATEGORIES[0];
+    let fitted = FIT[category];
     const camera = new T.PerspectiveCamera(26, 1.6, 0.5, 200);
     const target = new T.Vector3();
 
@@ -292,6 +301,19 @@
     blob.visible = false;
     scene.add(blob);
 
+    // and the patch of sea a boat floats on, fading out round her; what is under the water shows faintly through it
+    const seaCanvas = document.createElement('canvas');
+    seaCanvas.width = seaCanvas.height = 128;
+    const seaContext = seaCanvas.getContext('2d');
+    const patch = seaContext.createRadialGradient(64, 64, 0, 64, 64, 64);
+    [[0, 0.94], [0.6, 0.9], [0.8, 0.5], [1, 0]].forEach(([at, a]) => patch.addColorStop(at, `rgba(255,255,255,${a})`));
+    seaContext.fillStyle = patch;
+    seaContext.fillRect(0, 0, 128, 128);
+    const sea = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: new T.CanvasTexture(seaCanvas), color: SEA.day, transparent: true, depthWrite: false, toneMapped: false }));
+    sea.rotation.x = -Math.PI / 2;
+    sea.visible = false;
+    scene.add(sea);
+
     const loader = new T.GLTFLoader();
     loader.setMeshoptDecoder(T.MeshoptDecoder);
     const cache = new Map();
@@ -308,11 +330,12 @@
       const width = stage.clientWidth || 1, height = stage.clientHeight || 1;
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
-      const size = FIT[category];
+      const size = fitted;
       target.set(0, size.height * 0.42, 0);
       const vertical = (camera.fov * Math.PI) / 360;
       const horizontal = Math.atan(Math.tan(vertical) * camera.aspect);
       distance = Math.max((size.length / 2) / Math.tan(horizontal), (size.height * 0.62) / Math.tan(vertical)) * 1.06 + size.width / 2;
+      camera.far = Math.max(200, distance * 2 + size.length);
       camera.updateProjectionMatrix();
       request();
     }
@@ -415,17 +438,30 @@
       sky.color.set(night ? 0x6f86c8 : 0xbfd3ff);
       const length = current?.userData.length || 12;
       saloon.forEach((lamp) => {
+        const { span } = shown || {};
+        if (category === 'boat' && span) {                 // her own lights on her sides, from just off them
+          lamp.intensity = night ? Math.sqrt(span.length) * 3 : 0;
+          lamp.distance = span.length * 0.6;
+          lamp.position.set(lamp.userData.along * span.length * 0.3, span.height * 0.3, (lamp.userData.deck ? 1 : -1) * span.width);
+          return;
+        }
         const height = DECKS[category][lamp.userData.deck];
         lamp.intensity = night && height ? 3.2 : 0;
+        lamp.distance = 4.2;
         lamp.position.set(lamp.userData.along * length * 0.27, height || 0, 0);
       });
       if (current) current.traverse((node) => {
         (Array.isArray(node.material) ? node.material : node.material ? [node.material] : []).forEach((material) => {
           if (!material.emissive || material.emissive.getHex() === 0) return;
+          if (material.userData.night != null) {            // a boat's lamps: out by day
+            material.emissiveIntensity = night ? material.userData.night : 0;
+            return;
+          }
           material.userData.dayGlow ??= material.emissiveIntensity;
           material.emissiveIntensity = material.userData.dayGlow * (night ? 4 : 1);
         });
       });
+      sea.material.color.set(night ? SEA.night : SEA.day);
       stage.classList.toggle('is-night', night);
       request();
     }
@@ -457,7 +493,7 @@
           const model = gltf.scene;
           const box = new T.Box3().setFromObject(model);
           const centre = box.getCenter(new T.Vector3());
-          model.position.set(-centre.x, -box.min.y, -centre.z);
+          model.position.set(-centre.x, livery.span ? 0 : -box.min.y, -centre.z);     // (a boat's y = 0 is the waterline)
           const pivot = new T.Group();
           pivot.add(model);
           const [fx, fz] = livery.front || [1, 0];
@@ -487,11 +523,13 @@
     return {
       show(livery, kind) {
         shown = livery;
-        if (kind !== category) {              // another tab, another scale
+        const size = livery.span || FIT[kind];
+        if (kind !== category || size !== fitted) {              // another tab, another scale; another boat, hers
           category = kind;
+          fitted = size;
           if (current) scene.remove(current);
           current = null;
-          blob.visible = false;
+          blob.visible = sea.visible = false;
           stage.classList.remove('is-live');
           fit();
         }
@@ -502,7 +540,9 @@
           scene.add(model);
           const size = livery.size || { length: 12, width: 2.5 };
           blob.scale.set(size.length * 1.18, Math.min(size.width, 3.2) * 2.1, 1);
-          blob.visible = true;
+          blob.visible = !livery.span;
+          sea.visible = !!livery.span;
+          if (livery.span) sea.scale.setScalar(Math.hypot(livery.span.length, livery.span.width) * 1.5);
           light();
           stage.classList.add('is-live');
           controls.hidden = false;
@@ -515,7 +555,7 @@
         shown = null;
         if (current) scene.remove(current);
         current = null;
-        blob.visible = false;
+        blob.visible = sea.visible = false;
         request();
       },
     };

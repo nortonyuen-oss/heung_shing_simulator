@@ -80,3 +80,37 @@ export const OTHERS = [
   other('icecream', 'icecream_van', 'icecream/iceCream', 'icecream/out/softee/icecream_softee', 'Ford Transit', T('雪糕車', 'Ice cream van', 'アイスクリームカー', '冰淇淋車'),
     T('聽到首歌就知佢嚟咗。', 'You hear the tune before you see it.', 'あの曲が聞こえたら、すぐそこまで来ている。', '聽到那首歌就知道它來了。')),
 ];
+
+// the boats: [length, beam] in metres as each was modelled (vehicle-models-draft/boats/README.md), the height is the model's own
+// above the water. `lighten`: detail smaller than this share of her is left out (the Jumbo's carvings). What glows after dark (boat_look.py, ship_night.py), by the material's name: colour and strength.
+const B = `${V}/boats/out`;
+const LAMPS = { bulb: [[1, .74, .38], 5], lamp: [[1, .86, .58], 4], enamel: [[1, .78, .45], .4], navred: [[1, .03, .015], 4], navgreen: [[.02, 1, .22], 3], glass: [[1, .62, .26], .8] };
+const YACHT_LAMPS = { ...LAMPS, glass: [[1, .70, .38], .8], pane: [[1, .70, .38], .8], pool: [[.10, .65, .85], .9], soffit: [[1, .72, .42], .5] };
+const JUMBO_LAMPS = { bulb: [[1, .62, .15], 2.6], globe: [[1, .74, .36], 2], amber: [[1, .46, .08], 1.7], glowred: [[1, .12, .03], 2.4], jumbo: [[.22, 1, .27], 1.5], zhen: [[1, .30, .26], 1.9], zhenedge: [[1, .03, .05], 1.5],
+  blind: [[1, .70, .36], .5], pane: [[1, .60, .24], .5], glass: [[1, .50, .14], .3], cap: [[1, .74, .42], .55], letter: [[1, .74, .30], .7], kitchen: [[.74, .95, .93], .85], kitchen2: [[.70, .92, .90], .5], kitchen3: [[.60, .82, .80], .2], tubelight: [[.95, 1, 1], 3] };
+const boat = (group, id, liveries, size, name, desc, more = {}) => ({ group, id, size, name, desc, lamps: LAMPS, ...more,
+  liveries: liveries.map(([base, sprite, model, label]) => ({ base, name: label || null, picture: `Models/typhoonShelter/ts_${sprite}_a.png`, model: model.includes('/') ? model : `${B}/${model}.glb` })) });
+export const BOATS = [
+  boat('harbour', 'boat_star_ferry', [['boat_star_ferry', 'starFerry', 'starferry_day']], [36.8, 9.2], T('天星小輪', 'Star Ferry', 'スターフェリー'),
+    T('五六十年代款式嘅綠白雙層渡海小輪，兩頭一樣尖，去到對岸唔使掉頭。入夜甲板掛起一串串燈泡。', 'The green and white double-decker of the 1950s and 60s, the same at both ends, so she never turns round. Strings of bulbs light her decks at night.', '1950〜60年代型の緑と白の2層渡し船。前後が同じ形なので、対岸で向きを変えずに折り返す。夜は甲板に電球が連なる。', '五、六〇年代款式的綠白雙層渡海小輪，兩端一樣尖，到對岸不必掉頭。入夜後甲板掛起一串串燈泡。'), { ferry: true }),
+  boat('harbour', 'boat_jumbo', [['boat_jumbo', 'floatingRestaurant1', `${V}/jumbo/out/jumbo_day.glb`]], [75.7, 20.6], T('珍寶海鮮舫', 'Jumbo Floating Restaurant', '珍寶（ジャンボ）海上レストラン', '珍寶海鮮舫'),
+    T('三層高嘅海上酒家，金龍紅柱，頂樓仲有座塔。海面邊度都泊得，後面係廚房，入夜成隻船金碧輝煌。', 'Three floors of restaurant afloat, all gold and red, with a pagoda on the roof and the kitchens behind. Moor her anywhere at sea; at night she blazes with light.', '金と赤に飾られた3階建ての海上レストラン。屋上には塔、裏には厨房。海のどこにでも停泊でき、夜はまばゆく輝く。', '三層樓高的海上餐廳，金碧紅柱，頂樓還有一座塔。海面哪裡都能停泊，後面是廚房，入夜後整艘船金碧輝煌。'), { lamps: JUMBO_LAMPS, front: [0, 1], lighten: 0.0004 }),
+  boat('fishing', 'boat_seiner', [['boat_seiner', 'fishingBoat1', 'seiner_day']], [26, 6.5], T('圍網燈光船', 'Light purse seiner', '灯船巻き網船'),
+    T('傍晚出海，著起成排集魚燈引魚入網，照到海水發綠，天光前返港。', 'Out at dusk, she draws the fish with rows of lamps that turn the water green, and is home before dawn.', '夕方に出漁し、並んだ集魚灯で魚を集める。海は緑に光り、夜明け前に帰港する。', '傍晚出海，點亮成排集魚燈引魚入網，把海水照成綠色，天亮前返港。')),
+  boat('fishing', 'boat_gillnetter', [['boat_gillnetter', 'fishingBoat2', 'gillnetter_day']], [14, 4.36], T('刺網漁船', 'Gill netter', '刺し網漁船'),
+    T('最細隻嘅漁船，14 米，甲板堆滿漁網同膠桶。傍晚落網，天光前返。', 'The smallest of the fishing boats at 14 m, her deck piled with nets and barrels. She sets her nets at dusk and is back before dawn.', 'いちばん小さい14mの漁船。甲板には網と樽が積まれている。夕方に網を入れ、夜明け前に戻る。', '最小的漁船，14 公尺，甲板堆滿漁網與塑膠桶。傍晚下網，天亮前返港。')),
+  boat('fishing', 'boat_shrimp', [['boat_shrimp', 'fishingBoat3', 'shrimp_day']], [28, 6.84], T('蝦拖', 'Shrimp trawler', 'エビ漁船'),
+    T('兩邊長長嘅吊臂掛住拖網，入港就豎起。下晝出海，5 至 8 月休漁期留喺港。', 'Her nets hang from two long arms, hoisted when she comes into port. She sails in the afternoon and stays in for the fishing moratorium, May to August.', '左右の長い腕に網を吊り、港では腕を立てておく。午後に出漁し、5〜8月の休漁期は港にとどまる。', '兩側長長的吊臂掛著拖網，入港時豎起。下午出海，5 至 8 月休漁期留在港內。')),
+  boat('fishing', 'boat_trawler', [['boat_trawler', 'fishingBoat4', 'trawler_day']], [32, 7.36], T('拖網漁船', 'Stern trawler', '底引き網漁船'),
+    T('最大隻嘅漁船，32 米鋼船身，船尾有網架。下晝出海，休漁期留港。', 'The largest of the fishing boats: a 32 m steel hull with a net gantry at the stern. She sails in the afternoon and keeps to port in the moratorium.', '最も大きい漁船。32mの鋼船で、船尾に網を引くやぐらがある。午後に出漁し、休漁期は港にいる。', '最大的漁船，32 公尺鋼製船身，船尾有網架。下午出海，休漁期留港。')),
+  boat('sail', 'boat_junk', [['boat_junk', 'redJunk', 'junk_day']], [19.2, 5.4], T('紅帆船「香城號」', 'Red-sailed junk Heung Shing', '赤い帆の「香城號」'),
+    T('三桅紅帆觀光船，帆上仲有補丁。日頭沿岸慢駛，掛燈先返，全城得一艘。', 'A three-masted sightseeing junk, her red sails patched. She tours the shore by day and comes home by lamplight; the city has just the one.', '継ぎの当たった赤い帆を張る3本マストの観光船。昼は海岸を巡り、灯りをともして帰る。市内に1隻だけ。', '三桅紅帆觀光船，帆上還有補丁。白天沿岸慢駛，點燈後才返航，全市只有一艘。')),
+  boat('sail', 'boat_ketch', [['boat_ketch', 'sailboat1', 'ketch_day']], [18.5, 4.7], T('雙桅帆船「海風」', 'Two-masted ketch Sea Breeze', '2本マストの帆船「海風」'),
+    T('白船身、柚木甲板，張起全部帆出海。', 'A white hull, teak decks and every sail set.', '白い船体にチークの甲板。すべての帆を張って走る。', '白色船身、柚木甲板，張滿帆出海。')),
+  boat('sail', 'boat_sloop', [['boat_sloop', 'sailboat2', 'sloop_day']], [24.6, 6.32], T('單桅帆船「追風」', 'Single-masted sloop Windchaser', '1本マストの帆船「追風」'),
+    T('支桅離水 31 米，過唔到橋底，所以唔會泊喺要過橋嘅避風塘泊位。', 'Her mast stands 31 m above the water and will not go under a bridge, so she never berths behind one.', 'マストは水面から31m。橋の下を通れないため、橋の奥の泊地には入らない。', '桅杆離水 31 公尺，無法從橋下通過，所以不會停在需要過橋的泊位。')),
+  boat('yacht', 'boat_motor_yacht', [['boat_motor_yacht_white', 'speedboat1', 'yacht_day', '白 White'], ['boat_motor_yacht_navy', 'speedboat2', 'yacht_day_navy', '深藍 Navy']], [22.35, 5.49], T('飛橋遊艇', 'Flybridge motor yacht', 'フライブリッジヨット'),
+    T('22 米飛橋遊艇，有白色同深藍色。避風塘用途容許遊艇就會見到。', 'A 22 m flybridge yacht in white or dark blue, seen in typhoon shelters whose use allows yachts.', '22mのフライブリッジヨット。白と紺の2色。ヨットを受け入れる避難港で見られる。', '22 公尺飛橋遊艇，有白色與深藍色。避風塘用途容許遊艇時就會看到。'), { lamps: YACHT_LAMPS }),
+  boat('yacht', 'boat_superyacht', [['boat_superyacht', 'superYacht1', 'superyacht_day']], [60, 11], T('超級遊艇「雲海」', 'Superyacht Sea of Clouds', '超大型ヨット「雲海」'),
+    T('60 米長嘅訪客，隔一兩個月先嚟一次，過一兩晚就走。船頭甲板有曬太陽位，上層仲有個浸浴池。', 'A 60 m visitor who calls every month or two and stays a night or two, with a sun deck forward and a pool up top.', '全長60mの来訪者。1〜2か月に一度やって来て、1〜2泊して去る。船首にサンデッキ、上の甲板にはプールがある。', '60 公尺長的訪客，每隔一兩個月才來一次，停留一兩晚就離開。船頭甲板可以曬太陽，上層還有一座浸浴池。'), { lamps: YACHT_LAMPS }),
+];

@@ -444,7 +444,12 @@ def run(build, name, L, W, H, near, here):
         stem = os.path.join(a.out, f'{name}_{a.look}' + ('' if a.pose == 'port' else '_' + a.pose))
         bpy.ops.wm.save_as_mainfile(filepath=stem + '.blend', compress=True)
         for o in coll.objects: o.select_set(True)
+        cut = []                                            # a .glb cannot carry the worn paint, worked out in the shader: the plain colours for it
+        for m in bpy.data.materials:
+            p = m.node_tree and m.node_tree.nodes.get('Principled BSDF')
+            for l in list(p.inputs['Base Color'].links) if p else (): cut.append((m, l.from_socket, l.to_socket)); m.node_tree.links.remove(l)
         bpy.ops.export_scene.gltf(filepath=stem + '.glb', use_selection=True, export_draco_mesh_compression_enable=False)
+        for m, p, i in cut: m.node_tree.links.new(p, i)
     if a.only != 'none': shoot(a.out, a.look, {**views(L, W, H), **near}, a.only.split(',') if a.only else None, a.samples, a.scale)
 
 

@@ -26,10 +26,10 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { Logger, NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { dedup, flatten, getBounds, instance, join, meshopt, prune, resample, sparse, textureCompress, weld } from '@gltf-transform/functions';
-import { MeshoptEncoder } from 'meshoptimizer';
+import { dedup, flatten, getBounds, instance, join, meshopt, prune, resample, simplify, sparse, textureCompress, weld } from '@gltf-transform/functions';
+import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
-import { LIGHT_RAIL_MODELS, METRO_MODELS, OTHERS, TRAMS, lightRailModel, lightRailPicture, metroPicture } from './catalog.mjs';
+import { BOATS, LIGHT_RAIL_MODELS, METRO_MODELS, OTHERS, TRAMS, lightRailModel, lightRailPicture, metroPicture } from './catalog.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -112,6 +112,8 @@ function declared(file, ...names) {
   return context;
 }
 
+const declaredFerry = () => createRequire(import.meta.url)(path.join(ROOT, 'ferry.js'));
+
 let toTaiwan = null;
 function taiwanese(text) {
   if (!toTaiwan) {
@@ -158,12 +160,13 @@ if (fs.existsSync(path.join(DOCS, 'encyclopedia-data.js'))) {
 }
 
 // the model for the web, and what the page needs to know of it: its size in metres, and which way its front faces
-async function buildModel(source, target) {
+// (`boat`: { size, lamps, front } of catalog.mjs BOATS - her own length and beam, not her gear's; what glows at night)
+async function buildModel(source, target, boat = null) {
   const bytes = read(source, null);
-  const made = crypto.createHash('sha1').update(bytes).digest('hex').slice(0, 12);
+  const made = crypto.createHash('sha1').update(bytes).update(boat ? JSON.stringify(boat) : '').digest('hex').slice(0, 12);
   const last = before.get(`assets/vehicles/${path.basename(target)}`);
   if (!FORCE && last?.source === made && fs.existsSync(target) && fs.statSync(target).size === last.bytes) {
-    return { size: last.size, front: last.front, centre: last.centre, bytes: last.bytes, source: made };
+    return { size: last.size, ...(last.span ? { span: last.span } : {}), front: last.front, centre: last.centre, bytes: last.bytes, source: made };
   }
   const document = (await io.readBinary(new Uint8Array(bytes))).setLogger(quiet);
   const scene = document.getRoot().getDefaultScene() || document.getRoot().listScenes()[0];
@@ -182,14 +185,28 @@ async function buildModel(source, target) {
       return out; });
     if (values.length) { const mid = (min[lengthAxis] + max[lengthAxis]) / 2; front = values.reduce((s, v) => s + v, 0) / values.length > mid ? 1 : -1; break; }
   }
-  await MeshoptEncoder.ready;
+  // a lamp glows by its material: the viewer turns `night` up after dark (encyclopedia.js)
+  if (boat) document.getRoot().listMaterials().forEach((m) => {
+    const lamp = boat.lamps[m.getName()];
+    if (lamp) m.setEmissiveFactor(lamp[0]).setExtras({ night: lamp[1] });
+  });
+  await Promise.all([MeshoptEncoder.ready, MeshoptSimplifier.ready]);
   await document.transform(
-    dedup(), instance({ min: 5 }), flatten(), join(), weld(), resample(), prune(), sparse({ ratio: 0.2 }),
+    dedup(), instance({ min: 5 }), flatten(), join(), weld(), ...(boat?.lighten ? [simplify({ simplifier: MeshoptSimplifier, ratio: 0, error: boat.lighten })] : []), resample(), prune(), sparse({ ratio: 0.2 }),
     textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [1024, 1024] }),
     meshopt({ encoder: MeshoptEncoder, level: 'medium' }),
   );
   fs.writeFileSync(target, await io.writeBinary(document));
   const round = (v) => Math.round(v * 100) / 100;
+  // a boat floats at y = 0: her height is above the water; `span` is all of her, sails and gear, for the camera
+  if (boat) return {
+    size: { length: boat.size[0], width: boat.size[1], height: round(max[1]) },
+    span: { length: round(size[lengthAxis]), width: round(size[2 - lengthAxis]), height: round(max[1]) },
+    front: boat.front || [1, 0],
+    centre: [round((min[0] + max[0]) / 2), round(min[1]), round((min[2] + max[2]) / 2)],
+    bytes: fs.statSync(target).size,
+    source: made,
+  };
   return {
     size: { length: round(size[lengthAxis]), width: round(size[2 - lengthAxis]), height: round(size[1]) },
     front: lengthAxis === 0 ? [front, 0] : [0, front],
@@ -225,14 +242,14 @@ async function main() {
   fs.mkdirSync(OUT, { recursive: true });
   const wanted = new Set();
   // a livery's picture and model, made under `base`
-  const filed = async (livery, base, sprite, model) => {
+  const filed = async (livery, base, sprite, model, boat) => {
     if (sprite && exists(sprite)) {
       await sharp(read(sprite, null)).trim({ threshold: 0 }).webp({ quality: 86, alphaQuality: 90, effort: 6 }).toFile(path.join(OUT, `${base}.webp`));
       livery.picture = `assets/vehicles/${base}.webp`;
       wanted.add(`${base}.webp`);
     }
     if (model && exists(model)) {
-      Object.assign(livery, { model: `assets/vehicles/${base}.glb` }, await buildModel(model, path.join(OUT, `${base}.glb`)));
+      Object.assign(livery, { model: `assets/vehicles/${base}.glb` }, await buildModel(model, path.join(OUT, `${base}.glb`), boat));
       wanted.add(`${base}.glb`);
       console.log(`${base}: ${(livery.bytes / 1024).toFixed(0)} KB, ${livery.size.length} x ${livery.size.width} x ${livery.size.height} m`);
     } else console.log(`${base}: picture only`);
@@ -285,6 +302,12 @@ async function main() {
   }
   for (const v of OTHERS) {
     buses.push({ id: v.id, category: 'other', group: v.group, name: inAll(v.name), desc: inAll(v.desc), make: v.make, liveries: [await filed({}, v.id, v.picture, v.model)] });
+  }
+  const { FERRY } = declaredFerry();
+  for (const b of BOATS) {
+    const liveries = [];
+    for (const l of b.liveries) liveries.push(await filed({ name: l.name }, l.base, l.picture, l.model, { size: b.size, lamps: b.lamps, front: b.front, lighten: b.lighten }));
+    buses.push({ id: b.id, category: 'boat', group: b.group, name: inAll(b.name), desc: inAll(b.desc), liveries, ...(b.ferry ? { capacity: FERRY.capacity, price: FERRY.vesselPrice } : {}) });
   }
   for (const old of fs.readdirSync(OUT)) if (!wanted.has(old)) fs.rmSync(path.join(OUT, old));
   const viewer = await buildViewer();

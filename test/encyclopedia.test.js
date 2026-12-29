@@ -32,13 +32,14 @@ test('every vehicle has its name, blurb and figures, and every livery its pictur
   assert.ok(count('bus') >= 10, 'expected the game\'s bus designs');
   assert.deepEqual([count('tram'), count('metro'), count('lightrail')], [4, 12, 8]);
   assert.ok(count('other') >= 20);
+  assert.equal(count('boat'), 11);
   assert.equal(new Set(buses.map((bus) => bus.id)).size, buses.length, 'one entry a design');
   for (const bus of buses) {
     for (const lang of ['zhHant', 'zhTW', 'en', 'ja']) {
       assert.ok(bus.name[lang], `${bus.id}: no ${lang} name`);
       assert.ok(bus.desc[lang], `${bus.id}: no ${lang} blurb`);
     }
-    const figures = { bus: ['capacity', 'topSpeed', 'price', 'lengthMetres', 'axles', 'decks'], tram: ['capacity', 'price'], other: [] }[bus.category] || ['capacity', 'price', 'year'];
+    const figures = { bus: ['capacity', 'topSpeed', 'price', 'lengthMetres', 'axles', 'decks'], tram: ['capacity', 'price'], boat: [], other: [] }[bus.category] || ['capacity', 'price', 'year'];
     if (bus.category === 'other') assert.ok(bus.make, `${bus.id}: make`);
     for (const key of figures) assert.ok(Number(bus[key]) > 0, `${bus.id}: ${key}`);
     assert.ok(bus.liveries.length >= 1, `${bus.id}: no livery`);
@@ -64,18 +65,37 @@ test('the trams\', trains\' and light rail cars\' figures are the game\'s', () =
   assert.deepEqual(plain('tram'), liveries.map((id) => [`tram_${id}`, TRAM_SERVICE.tramCapacity, TRAM_SERVICE.tramPrice, null]));
 });
 
-test('every model is a compressed glTF the viewer can place: its size, its front, under 2.25 MB', () => {
+test('the boats: their lengths and the ferry\'s figures are the game\'s, their paint and lamps came with them', () => {
+  const { buses } = loadData();
+  const { TYPHOON_SHELTER_REAL_SIZES } = require('../typhoon-shelter-assets.js');
+  const { FERRY } = require('../ferry.js');
+  const ART = { boat_star_ferry: 'starFerry', boat_jumbo: 'floatingRestaurant1', boat_seiner: 'fishingBoat1', boat_gillnetter: 'fishingBoat2', boat_shrimp: 'fishingBoat3', boat_trawler: 'fishingBoat4',
+    boat_junk: 'redJunk', boat_ketch: 'sailboat1', boat_sloop: 'sailboat2', boat_motor_yacht: 'speedboat1', boat_superyacht: 'superYacht1' };
+  for (const boat of buses.filter((v) => v.category === 'boat')) {
+    for (const livery of boat.liveries) {
+      assert.ok(Math.abs(livery.size.length - TYPHOON_SHELTER_REAL_SIZES[ART[boat.id]].lengthM) < 0.5, `${boat.id}: ${livery.size.length} m`);
+      const bytes = fs.readFileSync(path.join(DOCS, livery.model));
+      const { materials } = JSON.parse(bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12)));
+      assert.ok(new Set(materials.map((m) => String(m.pbrMetallicRoughness?.baseColorFactor))).size > 12, `${boat.id}: painted`);
+      assert.ok(materials.some((m) => m.extras?.night > 0 && m.emissiveFactor), `${boat.id}: no lamps`);
+    }
+  }
+  const ferry = buses.find((v) => v.id === 'boat_star_ferry');
+  assert.deepEqual([ferry.capacity, ferry.price], [FERRY.capacity, FERRY.vesselPrice]);
+});
+
+test('every model is a compressed glTF the viewer can place: its size, its front, under 2.25 MB (the Jumbo 5)', () => {
   const { buses, viewer } = loadData();
   const models = buses.flatMap((bus) => bus.liveries.map((livery) => ({ ...livery, category: bus.category }))).filter((livery) => livery.model);
   assert.equal(models.length, buses.flatMap((bus) => bus.liveries).length, 'every one is a 3D model');
   // length, width, height: [least, most] m
-  const RANGE = { bus: [[8, 13.5], [2, 3.5], [3.5, 5]], tram: [[8, 10], [2, 2.6], [4, 6.2]], metro: [[22, 26], [3, 3.4], [3.6, 6]], lightrail: [[19, 21], [2.6, 2.9], [3.6, 5.6]], other: [[4, 7.5], [1.7, 2.7], [1.4, 3.2]] };
+  const RANGE = { bus: [[8, 13.5], [2, 3.5], [3.5, 5]], tram: [[8, 10], [2, 2.6], [4, 6.2]], metro: [[22, 26], [3, 3.4], [3.6, 6]], lightrail: [[19, 21], [2.6, 2.9], [3.6, 5.6]], boat: [[13, 77], [4, 21], [7, 32]], other: [[4, 7.5], [1.7, 2.7], [1.4, 3.2]] };
   for (const livery of models) {
     const file = path.join(DOCS, livery.model);
     const bytes = fs.readFileSync(file);
     assert.equal(bytes.toString('latin1', 0, 4), 'glTF', `${livery.model}: not a .glb`);
     assert.equal(bytes.length, livery.bytes, `${livery.model}: re-run scripts/encyclopedia/build.mjs`);
-    assert.ok(bytes.length < 2.25 * 1024 * 1024, `${livery.model}: ${bytes.length} bytes`);
+    assert.ok(bytes.length < (/boat_jumbo/.test(livery.model) ? 5 : 2.25) * 1024 * 1024, `${livery.model}: ${bytes.length} bytes`);
     const json = JSON.parse(bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12)));
     assert.ok((json.extensionsUsed || []).includes('EXT_meshopt_compression'), `${livery.model}: not meshopt-compressed`);
     const { length, width, height } = livery.size;

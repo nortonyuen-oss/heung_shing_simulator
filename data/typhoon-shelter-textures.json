@@ -880,8 +880,7 @@
    "mirrored": false,
    "facing": "sw",
    "night": [
-    "Models/typhoonShelter/ts_floatingRestaurant1_a__lit.png",
-    "Models/typhoonShelter/ts_floatingRestaurant1_a__litb.png"
+    "Models/typhoonShelter/ts_floatingRestaurant1_a__lit.png"
    ]
   },
   "ts_floatingRestaurant1_b": {
@@ -896,8 +895,7 @@
    "mirrored": false,
    "facing": "se",
    "night": [
-    "Models/typhoonShelter/ts_floatingRestaurant1_b__lit.png",
-    "Models/typhoonShelter/ts_floatingRestaurant1_b__litb.png"
+    "Models/typhoonShelter/ts_floatingRestaurant1_b__lit.png"
    ]
   },
   "ts_floatingRestaurant1_c": {
@@ -912,8 +910,7 @@
    "mirrored": false,
    "facing": "ne",
    "night": [
-    "Models/typhoonShelter/ts_floatingRestaurant1_c__lit.png",
-    "Models/typhoonShelter/ts_floatingRestaurant1_c__litb.png"
+    "Models/typhoonShelter/ts_floatingRestaurant1_c__lit.png"
    ]
   },
   "ts_floatingRestaurant1_d": {
@@ -928,8 +925,7 @@
    "mirrored": false,
    "facing": "nw",
    "night": [
-    "Models/typhoonShelter/ts_floatingRestaurant1_d__lit.png",
-    "Models/typhoonShelter/ts_floatingRestaurant1_d__litb.png"
+    "Models/typhoonShelter/ts_floatingRestaurant1_d__lit.png"
    ]
   },
   "ts_floatingWorkshop_a": {

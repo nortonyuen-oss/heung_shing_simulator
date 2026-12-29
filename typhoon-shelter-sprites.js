@@ -67,12 +67,19 @@ function isTyphoonShelterSeaLit(scene) {
   return typeof streetLampsShouldBeLit === 'function' && streetLampsShouldBeLit(scene);
 }
 
+// Which of its night frames it shows now: a boat with two twinkles; one with a single night picture
+// (the 海鮮舫) is lit steadily.
+function getTyphoonShelterTwinkleFrame(scene, choice, seed = 0) {
+  const frames = typhoonShelterNightArt.get(choice?.texture)?.length || 1;
+  return frames < 2 ? 0 : Math.floor(((scene.time?.now || 0) + seed * 1300) / 650) % frames;
+}
+
 // The night frame a choice is drawn with right now, loaded if need be: the choice itself by day, or
 // until its night art has loaded. `seed` staggers the twinkle from one boat to the next.
 const typhoonShelterNightRequested = new Set();
 function getTyphoonShelterLitChoice(scene, choice, seed = 0) {
   if (!scene.typhoonShelterSeaLit) return choice;
-  const frame = Math.floor(((scene.time?.now || 0) + seed * 1300) / 650) % 2;
+  const frame = getTyphoonShelterTwinkleFrame(scene, choice, seed);
   const path = getTyphoonShelterNightTexture(choice, frame);
   if (!path) return choice;
   if (!scene.textures.exists(getTyphoonShelterTextureKey(path))) {
@@ -631,7 +638,7 @@ function updateTyphoonShelterBobbing(scene, time) {
     if (record.bobSeed === undefined) record.bobSeed = getTyphoonShelterRecordSeed(record.id);
     // 漁火: the night frame follows the lights and the twinkle; redrawn when it changes
     const frame = lit && getTyphoonShelterNightTexture(record.choice, 0)
-      ? Math.floor(((scene.time?.now || 0) + record.bobSeed * 1300) / 650) % 2 : null;
+      ? getTyphoonShelterTwinkleFrame(scene, record.choice, record.bobSeed) : null;
     if (frame !== (record.nightFrame ?? null) || (frame != null && record.nightKeyMissing)) {
       record.nightFrame = frame;
       positionTyphoonShelterObject(scene, record);

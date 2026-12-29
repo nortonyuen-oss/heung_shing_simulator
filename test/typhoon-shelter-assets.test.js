@@ -226,12 +226,12 @@ test('a logical facing turns with the map, one screen diagonal per step', () => 
   assert.equal(getTyphoonShelterScreenFacing('e', 3), 'ne');
 });
 
-test('the 海鮮舫 has a view for every way its entrance can face, and both night frames of each', () => {
+test('the 海鮮舫 has a view for every way its entrance can face, and one steady night picture of each', () => {
   const meta = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'typhoon-shelter-textures.json'), 'utf8')).textures;
   for (const f of ['se', 'sw', 'nw', 'ne']) {
     const view = pickTyphoonShelterTexture('floatingRestaurant1', f);
     assert.equal(view.match, 'exact', f);
-    assert.equal(meta[`ts_${view.partId}`].night.length, 2, f);
+    assert.equal(meta[`ts_${view.partId}`].night.length, 1, `${f}: she must not flicker`);
     meta[`ts_${view.partId}`].night.forEach((file) => assert.ok(fs.existsSync(path.join(ROOT, file)), file));
   }
 });

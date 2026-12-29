@@ -65,3 +65,20 @@ test('open sea, shores and the map\'s rim are marked for the shader, and land is
   assert.equal(mark('ground_full', 5, 5, true, 4), false); // reclaimed
   assert.equal(mark('water_full', 5, 5, false, 4), false); // the full sea switched off
 });
+
+test('a clear evening\'s sea glitters until the sun is down; no other hour or weather does', () => {
+  const sea = load();
+  let clear = true;
+  Object.assign(sea, { getAstronomyVisualDay: () => ({ sunsetMinutes: 1080 }), isClearSkyCondition: () => clear });
+  assert.deepEqual({ ...sea.getSeaWaterSun(720) }, { glitter: 0, sheen: 0, low: 0 });
+  const golden = sea.getSeaWaterSun(1080 - 35);
+  assert.equal(golden.glitter, 1);
+  assert.ok(golden.low < 0.5, 'a white sun first');
+  const last = sea.getSeaWaterSun(1080);
+  assert.ok(last.glitter === 1 && last.low === 1 && last.sheen > 0.9);
+  const after = sea.getSeaWaterSun(1080 + 20);
+  assert.ok(after.glitter === 0 && after.sheen > 0.3, 'the sky stays on the water a while');
+  assert.equal(sea.getSeaWaterSun(1080 + 60).sheen, 0);
+  clear = false;
+  assert.equal(sea.getSeaWaterSun(1080 - 20).glitter, 0);
+});

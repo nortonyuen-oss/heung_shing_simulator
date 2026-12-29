@@ -11,8 +11,8 @@ python sheet.py DIR grey|day|night sheet.png "title"
 - `ship_back.py`: the working side. `ship_kit.py`: mesh tools. `ship_night.py`: what glows, the lamps, the water and the haze.
 - `ship_age.py`: fading, soot, rain streaks, rust and weed, to sit with the game's buildings; `--age 0` leaves the paint
   new, `--age 1` is the look used. Worked out in the shader: a `.glb` carries the plain colours only.
-- `game.py DIR`: the game's pictures, `Models/typhoonShelter/ts_floatingRestaurant1_<a|b|c|d>[__lit|__litb].png`: four sides at the
-  game's angle, day and two night frames (bulbs twinkle, reflections move, the light on the water is in the picture).
+- `game.py DIR`: the game's pictures, `Models/typhoonShelter/ts_floatingRestaurant1_<a|b|c|d>[__lit].png`: four sides at the
+  game's angle, day and night (one steady night picture: she does not twinkle; the light on the water is in it).
   `views.json` beside them gives the ground corners for `data/typhoon-shelter-placement.json`; then
   `node scripts/bake-typhoon-shelter-textures.js --only floatingRestaurant1_a,floatingRestaurant1_b,floatingRestaurant1_c,floatingRestaurant1_d` records them.
 - `out/`: `jumbo_day.blend`, `jumbo_night.blend` and `jumbo_day.glb`, all true scale.

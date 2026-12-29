@@ -28,6 +28,7 @@ const SEA_WATER_FRAGMENT = Object.freeze({
 varying vec2 outSeaScreen;
 uniform vec4 uSea;       // the map point at the screen's corner (x, y), map px a screen px, seconds
 uniform vec4 uSeaState;  // roughness, night, sunset, rain
+uniform vec4 uSeaSun;    // a low sun: the middle of its path on the screen (px), 1 / the path's half width, how it glitters, how low
 float seaHash (vec2 p) { p = fract(p * vec2(0.1031, 0.1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float seaNoise (vec2 p)
 {
@@ -48,6 +49,17 @@ float seaRain (vec2 p, float t, float rain)
         rings += ring * step(seaHash(cell + n * 0.7 + 11.0), rain);
     }
     return min(rings, 1.0);
+}
+// points of sunlight, each a facet that catches the sun for a moment: one to a cell of the sea, never two in step
+float seaSpark (vec2 p, float t, float cell, float share)
+{
+    vec2 g = p / cell; vec2 at = floor(g); float one = seaHash(at + 5.3); float two = seaHash(at + 41.7);
+    vec2 away = (fract(g) - 0.2 - 0.6 * vec2(two, seaHash(at + 23.1))) * cell / uSea.z;
+    float lit = max(0.0, sin(t * (1.3 + 2.2 * one) + 40.0 * two)); lit *= lit; lit *= lit;
+    float size = 0.8 + 0.9 * one;
+    float x = abs(away.x); float y = abs(away.y) * 0.5;
+    float point = exp(-(x * x * 0.55 + y * y * 1.5) / (size * size)) + 0.45 * step(0.75, one) * (exp(-y * 1.7) * exp(-x * 0.38) + exp(-x * 1.7) * exp(-y * 0.55));
+    return point * lit * step(seaHash(at + 77.7), share);
 }
 vec4 seaWater (vec4 color, float open)
 {
@@ -81,12 +93,33 @@ vec4 seaWater (vec4 color, float open)
     // the picture's own colour, its painted ripples smoothed away
     vec3 base = mix(vec3(0.268, 0.452, 0.437), color.rgb / max(color.a, 0.01), 0.22);
     vec3 deep = base * vec3(0.72, 0.82, 0.88);
-    vec3 sky = mix(vec3(0.62, 0.78, 0.80), vec3(0.98, 0.72, 0.46), uSeaState.z);
+    vec3 sky = mix(vec3(0.62, 0.78, 0.80), vec3(0.98, 0.70, 0.54), uSeaState.z);
     sky = mix(sky, vec3(0.62, 0.80, 1.0), night);
+    float dusk = uSeaState.z * (1.0 - night); deep = mix(deep, vec3(0.13, 0.24, 0.34), 0.6 * dusk);
     vec3 sea = mix(deep, base * 1.05, clamp(0.42 + (height - 0.36) * 1.5 * swing, 0.0, 1.0));
     float shine = clamp(slope * 2.3 * swing, 0.0, 1.0);
     sea = mix(sea, sky, shine * shine * (0.62 + 0.38 * night));
+    // the evening sky on every slope that faces it
+    sea = mix(sea, sky, 0.42 * dusk * smoothstep(-0.05, 0.55, slope * 2.3 * swing));
     sea *= 0.95 + 0.10 * patchy;
+    if (uSeaSun.z > 0.0)
+    {
+        // 波光粼粼: a path of broken light under the sun, and sparks of it over the rest of the sea
+        vec3 sun = mix(vec3(1.0, 0.95, 0.82), vec3(1.0, 0.75, 0.52), uSeaSun.w);
+        float side = (outSeaScreen.x - uSeaSun.x) * uSeaSun.y + 0.5 * (patchy - 0.5); float path = exp(-side * side);
+        float zoomed = max(1.0, uSea.z);
+        float dashes = seaNoise(p * vec2(0.085, 0.17) / zoomed + vec2(t * 0.35, -t * 0.9));
+        float face = slope * 2.0 * swing + dashes * 0.75 + 0.42 * path;
+        // (close to, the light on a wave is broken again by its own ripples)
+        face += 0.30 * clamp(1.4 - uSea.z, 0.0, 0.8) * (seaNoise(p * vec2(0.30, 0.75) + vec2(t * 0.6, -t * 1.6)) - 0.55);
+        float glow = smoothstep(0.80, 1.36, face);
+        // (white hot in the middle of the path)
+        vec3 hot = mix(sun, vec3(1.0, 0.98, 0.90), smoothstep(0.35, 1.0, glow) * path * (0.90 - 0.25 * uSeaSun.w));
+        sea = mix(sea, hot, uSeaSun.z * clamp(glow * (0.25 + 0.75 * path), 0.0, 0.94));
+        float cell = 9.0 * exp2(floor(log2(zoomed) + 0.5));
+        float sparks = seaSpark(p, t, cell, 0.10 + 0.55 * path) + 1.3 * seaSpark(p + 131.0, t * 1.17, cell * 1.8, 0.22 + 0.60 * path);
+        sea += mix(vec3(1.0), sun, 0.55) * uSeaSun.z * min(1.4, sparks) * (0.55 + 0.45 * path);
+    }
     // crests that break, drift with the wind and fade
     vec2 c = vec2(p.x * 0.0065 + p.y * 0.002, p.y * 0.030 - t * 0.16);
     c.y += 0.55 * seaNoise(p * 0.012 + vec2(0.0, -t * 0.05));
@@ -188,6 +221,20 @@ function installSeaWater(scene) {
   return true;
 }
 
+// The sun's path on the sea, in shares of the picture's width: under the side the evening light comes from (day-night-lighting.js).
+const SEA_WATER_SUN_PATH = Object.freeze({ x: 0.64, halfWidth: 0.21 });
+
+// 波光粼粼, a clear evening's sea: { glitter: the sun broken up on the water, from an hour and a half before sunset until it
+// has set; sheen: the evening sky on the waves, which outlasts it; low: 0 a white sun .. 1 an orange one }, each 0..1.
+function getSeaWaterSun(minutes = typeof getGameTimeOfDayMinutes === 'function' ? getGameTimeOfDayMinutes() : 12 * 60) {
+  const none = { glitter: 0, sheen: 0, low: 0 };
+  if (typeof isDynamicLightingEnabled === 'function' && !isDynamicLightingEnabled()) return none;
+  if (typeof isClearSkyCondition !== 'function' || !isClearSkyCondition() || typeof getAstronomyVisualDay !== 'function') return none;
+  const after = minutes - (Number(getAstronomyVisualDay().sunsetMinutes) || 18 * 60);
+  const rise = (from, to) => { const x = Math.max(0, Math.min(1, (after - from) / (to - from))); return x * x * (3 - 2 * x); };
+  return { glitter: rise(-90, -40) * (1 - rise(0, 16)), sheen: rise(-55, -5) * (1 - rise(10, 45)), low: rise(-60, 0) };
+}
+
 // Each camera, before it draws: where on the map its corner is, the time and the weather.
 function aimSeaWater(renderer, scene, camera) {
   renderer.pipelines.flush();
@@ -200,12 +247,13 @@ function aimSeaWater(renderer, scene, camera) {
   // (eased: a signal hoisted does not change the sea in a frame)
   scene.seaWaterRoughness = scene.seaWaterRoughness === undefined ? rough : scene.seaWaterRoughness + (rough - scene.seaWaterRoughness) * 0.01;
   const night = Math.min(1, (scene.groundNightOverlay?.alpha || 0) / 0.6);
-  const sunset = typeof getSeaFlowSunsetBucket === 'function' ? getSeaFlowSunsetBucket(scene) / SEA_FLOW_SUNSET_BUCKET_MAX : 0;
+  const sun = getSeaWaterSun();
   const raining = typeof isWeatherEffectsEnabled === 'function' && isWeatherEffectsEnabled() && typeof getRainEffectTier === 'function';
   const rain = raining ? SEA_WATER_RAIN[getRainEffectTier()] || 0 : 0;
   for (const { shader } of seaWaterShaders) {
     shader.set4f('uSea', x, y, px, seconds);
-    shader.set4f('uSeaState', scene.seaWaterRoughness, night, sunset, rain);
+    shader.set4f('uSeaState', scene.seaWaterRoughness, night, sun.sheen, rain);
+    shader.set4f('uSeaSun', renderer.width * SEA_WATER_SUN_PATH.x, 1 / (renderer.width * SEA_WATER_SUN_PATH.halfWidth), sun.glitter, sun.low);
   }
 }
 

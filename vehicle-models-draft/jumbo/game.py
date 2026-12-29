@@ -1,7 +1,7 @@
 """The game's pictures of the ship: python game.py OUT [--only a,b] [--samples 40]
 
-Four views at the game's angle (30 degrees down, along the map's diagonals), on 1024 px squares: day, and two night frames
-whose bulbs twinkle and whose reflections move. The hull is cut at the waterline; the night frames carry the light on the
+Four views at the game's angle (30 degrees down, along the map's diagonals), on 1024 px squares: day, and night:
+two halves of her bulbs lit in turn, then put together (steady()), as she must not flicker (2026-12-29). The hull is cut at the waterline; the night frames carry the light on the
 water in front of the ship. Writes ts_floatingRestaurant1_<view>[__lit|__litb].png and views.json (where the ship meets the
 water, in pixels). A night frame needs the day picture of its view in OUT."""
 import argparse
@@ -24,6 +24,13 @@ SIZE, ACROSS = 1024, 80.0                                    # pixels, metres
 VIEWS = {'a': ((1, -1), 'sw'), 'b': ((-1, -1), 'se'), 'c': ((-1, 1), 'ne'), 'd': ((1, 1), 'nw')}
 HULL = (-38.0, -3.4, 38.0, 21.4)                             # the ship on the water: x0, y0, x1, y1
 CENTRE = V((0, (HULL[1] + HULL[3]) / 2, 0))
+
+
+def steady(lit, other):
+    """One night picture of the two: each point as bright as the brighter; the second file is removed."""
+    a, b = (np.asarray(Image.open(f).convert('RGBA')).astype(np.float32) / 255 for f in (lit, other))
+    al = np.maximum(a[..., 3], b[..., 3]); c = np.maximum(a[..., :3] * a[..., 3:], b[..., :3] * b[..., 3:]) / np.maximum(al, 1e-4)[..., None]
+    Image.fromarray((np.dstack([np.clip(c, 0, 1), al]) * 255 + .5).astype(np.uint8)).save(lit, optimize=True); os.remove(other)
 
 
 def camera(at):
@@ -110,6 +117,7 @@ def main():
                 C = (ship[..., :3] * A[..., None] + rgb * (al * (1 - A))[..., None]) / np.maximum(T[..., None], 1e-4)
                 Image.fromarray((np.dstack([np.clip(C, 0, 1), T]) * 255 + .5).astype(np.uint8)).save(out(v, s), optimize=True)
                 near(out(v), out(v, s))
+            steady(out(v, '__lit'), out(v, '__litb'))
     if os.path.exists(os.path.join(a.out, 'water.png')): os.remove(os.path.join(a.out, 'water.png'))
     json.dump(views, open(os.path.join(a.out, 'views.json'), 'w'), indent=1); print(json.dumps(views))
 

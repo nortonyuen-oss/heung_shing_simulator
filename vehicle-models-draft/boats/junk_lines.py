@@ -55,7 +55,7 @@ for n, (a, c, r0, r1) in MASTS.items():
 line(side, [(x, 0, H.rail(x)) for x in xs(0, 19.1)], 3)
 line(side, [(H.stern(z), 0, z) for z in xs(-1.2, 2.85)], 3); line(side, [(H.stem(z), 0, z) for z in xs(-1.2, 2.86)] + [(19.12, 0, 3.24)], 3); line(side, [(4.1, 0, -1.2), (15.9, 0, -1.2)], 3)
 line(side, [(-1.9, 0, 0), (20, 0, 0)], 1, SEA)
-for f, a, b, w in ((J.wale, .4, 18.4, 2), (lambda x: J.wale(x) - .28, .9, 18.1, 2), (J.red, 1.62, 17.4, 3), (J.low, 3.3, 17.3, 2)): line(side, at(f, a, b), w, INK if f is not J.red else RED)
+for f, a, b, w in ((J.wale, 0, 19.2, 2), (lambda x: J.wale(x) - .28, 0, 19.2, 2), (J.red, 1.2, 19.2, 3), (J.low, 3, 19.2, 2)): line(side, at(f, a, b), w, INK if f is not J.red else RED)
 line(side, [(x, 0, J.bulwark(x)) for x in xs(0, .839, 8)] + [(x, 0, J.bulwark(x)) for x in xs(.841, 5.95)] + [(5.95, 0, H.rail(5.95))], 2)
 for k in (.33, .66): line(side, [(x, 0, lerp(H.rail(x), J.bulwark(x), k)) for x in xs(.85, 5.95)], 1, FINE)
 for h in (0, .09): line(side, [(x, 0, J.hand(x) + h - .05) for x in xs(0, 11.45)], 2)
@@ -69,7 +69,7 @@ for x0, x1, f in ((6.98, 11.4, J.hand), (12.55, 13.9, lambda x: 2.42)): line(sid
 for x in (5.95, 7.7, 9.55, 11.5): box(side, x - .17, 0, J.edge(x) + .18, x + .17, 0, J.edge(x) + .29, 1)
 for x, z, r in J.TYRES: ring(side, (x, 0, z), r, 'xz', 2, fill='white'); ring(side, (x, 0, z), r * .56, 'xz')
 box(side, J.BEAM - .13, 0, 2.56, J.BEAM + .13, 0, 2.80); ring(side, (J.BEAM + .05, 0, 2.63), .36, 'xz', 2, fill='white'); ring(side, (J.BEAM + .05, 0, 2.63), .2, 'xz')
-for a, c in (((11.65, 12.45), (10.6, 1.05)), ((11.65, 12.45), (13, 1.3)), ((17.75, 9.45), (19.1, 3.22)), ((17.75, 9.45), (16.6, 2.3)), ((1.02, 7.8), (2.3, 3.0)), ((5.25, 4.18), (4.6, 3.0)), ((-1.8, 4.52), (0, 3.95)), ((14.47, 3.74), (13.4, 3.2))): line(side, [(a[0], 0, a[1]), (c[0], 0, c[1])], 1, FINE)
+for a, c in (((11.65, 12.45), (11.75, 1.1)), ((11.65, 12.45), (14.3, 1.5)), ((17.75, 9.45), (19.1, 3.22)), ((17.75, 9.45), (16.6, 2.3)), ((1.02, 7.8), (2.3, 3.0)), ((5.25, 4.18), (4.6, 3.0)), ((-1.8, 4.52), (0, 3.95)), ((14.47, 3.74), (13.4, 3.2))): line(side, [(a[0], 0, a[1]), (c[0], 0, c[1])], 1, FINE)
 # ── from above ──
 P = [tuple(H.at(u, H.zr(u))) for u in np.linspace(0, 1, 90)]; mirror(top, P, 3)
 for x in (0, 1): p = H.at(x, H.zr(x)); line(top, [(p.x, -p.y, 0), (p.x, p.y, 0)], 3)

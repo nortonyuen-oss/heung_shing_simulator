@@ -69,8 +69,12 @@ def side_y(x):
 def along(f, x0, x1, side, out=0.0, n=60):
     """points on her planking along the line f."""
     P = []
-    for x in np.linspace(x0, x1, n): z = f(x); P.append(H.at(min(max(H.u(x, z), 0), 1), z, side, out))
-    return P
+    for x in np.linspace(x0, x1, n):                                                       # it ends on the corner of her transom and of her bow
+        z = f(x); u = H.u(x, z)
+        if u <= 0: P = [H.at(0, z, side, out)]; continue
+        P.append(H.at(min(u, 1), z, side, out))
+        if u >= 1: break
+    return [p for i, p in enumerate(P) if not i or (p - P[i - 1]).length > .03]
 
 
 def over(f, x0, x1, side, out=0.0, n=40):
@@ -89,15 +93,15 @@ def hull(b):
     z = np.linspace(H.keel, H.zr(0), 26); B.sheet(b, 'wale', [[H.at(0, h, -1) for h in z], [H.at(0, h, 1) for h in z]])
     z = np.linspace(H.keel, H.zr(1), 20); B.sheet(b, 'wale', [[H.at(1, h, -1) for h in z], [H.at(1, h, 1) for h in z]], flip=True)
     for s in SIDES:
-        B.sweep(b, 'cap', H.edge(s, 5.9, 18.95, .03, 0), .24, .09); B.sweep(b, 'wale', H.edge(s, 0, 6.1, .0, .03), .12, .14)
-        B.sweep(b, 'plank', along(wale, .55, 18.3, s, .04), .10, .13); B.sweep(b, 'wale', along(lambda x: wale(x) - .28, .9, 18.0, s, .035), .10, .15)
-        B.sweep(b, 'cap', along(lambda x: red(x) + .05, 1.62, 17.4, s, .03), .07, .09)
+        B.sweep(b, 'cap', H.edge(s, 5.9, 19.2, .03, 0), .24, .09); B.sweep(b, 'wale', H.edge(s, 0, 6.1, .0, .03), .12, .14)
+        B.sweep(b, 'plank', along(wale, 0, 19.2, s, .04), .10, .13); B.sweep(b, 'wale', along(lambda x: wale(x) - .28, 0, 19.2, s, .035), .10, .15)
+        B.sweep(b, 'cap', along(lambda x: red(x) + .05, 1.2, 19.2, s, .03), .07, .09)
         for x in np.arange(1.2, 17.8, .55): z = wale(x) - .11; q = H.at(H.u(x, z), z, s, .0); b.ball('iron', q, .035, 6, 4)
         # her stern's corner timbers, and the bow's: two heavy planks either side of the flat face
         B.sweep(b, 'wale', [H.at(0, z, s, -.02) - V((.03, 0, 0)) for z in np.linspace(-1.1, 2.8, 24)], .14, .12, up=V((1, 0, 0)))
         B.sweep(b, 'wale', [H.at(1, z, s, .01) + V((.03, 0, 0)) for z in np.linspace(-.6, 2.86, 16)], .12, .12, up=V((1, 0, 0)))
     for y in (-1.35, -.48, .48, 1.35): B.sweep(b, 'hull', [V((H.stern(z) - .03, y * lerp(.86, 1, z / 2.7), z)) for z in np.linspace(-.5, 2.62, 20)], .11, .10, up=V((1, 0, 0)))
-    B.sheet(b, 'hull', [[V((H.stern(z) - .035, y, z)) for z in np.linspace(1.98, 2.62, 6)] for y in np.linspace(-1.9, 1.9, 9)])
+    B.sheet(b, 'hull', [[V((H.stern(z) - .035, y, z)) for z in np.linspace(1.98, 2.62, 6)] for y in np.linspace(-1.78, 1.78, 9)])
     # the rudder, under water, its post up through the counter
     b.plate('wale', [(3.0, -.05, .15), (4.05, -.05, -1.15), (4.0, -.05, -1.9), (2.5, -.05, -1.9), (2.35, -.05, -.4)], (0, .10, 0)); b.tube('wale', [(3.45, 0, -1.1), (1.35, 0, 2.3)], .10, 8)
     H.deck(b, 'deck', .15, 5.95, poop, .10, 24); H.deck(b, 'deck', 5.9, 18.9, waist, .10, 50); H.lining(b, 'inner', 5.9, 19.0, waist, .10); H.bulkhead(b, 'inner', 5.95, .8, 1.95, .10, 1)
@@ -116,7 +120,7 @@ def works(b):
         for x in (.86, 2.0, 3.1, 4.3, 5.2): B.sweep(b, 'plank', [V((x, s * (side_y(x) - .05), z)) for z in (bulwark(x), hand(x))], .09, .09, up=V((0, 1, 0)))
         B.spar(b, 'plank', (5.98, s * (side_y(6) - .05), hand(6) - .04), (6.85, s * 2.12, 1.30), .08)
         # the wings: her sides carried up over the rail to the tip
-        xs = np.linspace(14.6, 19.1, 30); at = lambda x, t, o: H.at(x / L, H.zr(x / L), s, o) + V((0, 0, wing(x) * t))
+        xs = np.linspace(14.6, L, 30); at = lambda x, t, o: H.at(x / L, H.zr(x / L), s, o) + V((0, 0, wing(x) * t))
         for o, m in ((0, 'dark'), (-.06, 'inner')): B.sheet(b, m, [[at(x, t, o) for t in np.linspace(-.02, 1, 4)] for x in xs], flip=(s < 0) != (o < 0))
         B.sweep(b, 'dark', [at(x, 1, -.03) + V((0, 0, .02)) for x in xs], .12, .07)
     q = H.at(1, H.zr(1), 1); B.sheet(b, 'dark', [[V((q.x + .02, y, q.z + h)) for h in (-.05, .36)] for y in (-.64, .64)], flip=False); B.sheet(b, 'inner', [[V((q.x - .05, y, q.z + h)) for h in (-.05, .36)] for y in (-.64, .64)], flip=True); b.box('dark', (q.x - .08, -.70, q.z + .32), (q.x + .06, .70, q.z + .40))
@@ -228,7 +232,7 @@ def sails(b):
     # standing rigging: shrouds to the rail, stays fore and aft
     top = V(MASTS['main'][1]) - V((0, 0, .15))
     for s in SIDES:
-        for x in (10.6, 11.2, 13.0): B.rope(b, top, (x, s * (side_y(x) - .06), H.rail(x) + .1), r=.016)
+        for x in (11.75, 12.2, 14.3): B.rope(b, top, (x, s * (side_y(x) - .06), H.rail(x) + .1), r=.016)
         B.rope(b, V(MASTS['fore'][1]) - V((0, 0, .15)), (16.6, s * (side_y(16.6) - .06), H.rail(16.6) + .15), r=.013); B.rope(b, V(MASTS['mizzen'][1]) - V((0, 0, .1)), (2.3, s * (side_y(2.3) - .08), hand(2.3)), r=.012)
     B.rope(b, V(MASTS['fore'][1]) - V((0, 0, .15)), (19.1, 0, 3.22), r=.014); B.rope(b, top, (17.25, 0, 3.0), r=.014)
 
@@ -267,4 +271,4 @@ def build(look='grey', pose='port'):
 
 
 if __name__ == '__main__':
-    B.run(build, 'junk', L, 7, TOP, {'near': ((.75, -.62, .42), 11, (15.5, 0, 2.4), (1600, 1100)), 'aft': ((-.75, -.62, .42), 11, (2.5, 0, 3), (1600, 1100))}, HERE)
+    B.run(build, 'junk', L, 7, TOP, {'port': ((0, 1, 0), 24.5, (9, 0, 6), (2400, 1450)), 'starboard': ((0, -1, 0), 24.5, (9, 0, 6), (2400, 1450)), 'top': ((0, 0, 1), 24.5, (9, 0, 0), (2400, 880)), 'near': ((.75, -.62, .42), 11, (15.5, 0, 2.4), (1600, 1100)), 'aft': ((-.75, -.62, .42), 11, (2.5, 0, 3), (1600, 1100))}, HERE)

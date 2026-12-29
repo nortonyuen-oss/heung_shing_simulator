@@ -54,7 +54,7 @@ def console(b, y=.0):
     b.tube('rope', [(4.60, y - .41, z + .42), (4.56, y - .46, z + .22), (4.40, y - .44, z + .10), (4.30, y - .30, z + .03)], .010, 5)
 
 # her fictional number, and one steady lamp by night
-LAMPS = [('point', (.12, .74, 1.86), None, Y.WARM, 9), ('spot', (.16, .74, 1.66), (.6, -.3, -1), Y.WARM, 44), ('spot', (4.30, 0, 1.12), (.55, 0, -1), Y.WARM, 7)]
+LAMPS = [('point', (.12, .74, 1.86), None, Y.WARM, 7), ('spot', (.30, .55, 2.30), (.75, -.30, -1), Y.WARM, 40), ('spot', (4.30, 0, 1.12), (.55, 0, -1), Y.WARM, 7)]
 def names(): return [Y.at_bow(H, 'HS 50927', 5.35, .36, .13, 'pale')]
 
 

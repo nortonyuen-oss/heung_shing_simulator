@@ -10,14 +10,15 @@
 
 const VESSEL_ROUTE_METADATA_VALUE = Object.freeze({
   schemaVersion: 1,
-  // 2026-12-29: the 334 m ship, 6 tiles long, her sprite's origin at the middle of her waterline (vessel-visuals.js). The land
-  // ends half a tile out from the last tile's middle and she is 0.87 of a tile broad: alongside, amidships at the quay's middle.
-  calibrationId: 'vessel-berth-2026-12-29-v12',
+  // 2026-12-29: the 334 m ship at her true size, her sprite's origin at the middle of her waterline (vessel-visuals.js). The
+  // land ends half a tile out from the last tile's middle and she is 2.42 tiles broad: alongside, amidships at the quay's
+  // middle - from where vessel-visuals.js moves her along it, off what land there is past its ends.
+  calibrationId: 'vessel-berth-2026-12-29-v13',
   berthAnchorsByVisualVariant: Object.freeze({
-    ll: Object.freeze({ alongFromQuayCenterTiles: 0, normalFromQuayTiles: 1.02 }),
-    lr: Object.freeze({ alongFromQuayCenterTiles: 0, normalFromQuayTiles: 1.02 }),
-    ul: Object.freeze({ alongFromQuayCenterTiles: 0, normalFromQuayTiles: 1.02 }),
-    ur: Object.freeze({ alongFromQuayCenterTiles: 0, normalFromQuayTiles: 1.02 }),
+    ll: Object.freeze({ alongFromQuayCenterTiles: 0, normalFromQuayTiles: 1.83 }),
+    lr: Object.freeze({ alongFromQuayCenterTiles: 0, normalFromQuayTiles: 1.83 }),
+    ul: Object.freeze({ alongFromQuayCenterTiles: 0, normalFromQuayTiles: 1.83 }),
+    ur: Object.freeze({ alongFromQuayCenterTiles: 0, normalFromQuayTiles: 1.83 }),
   }),
   depthRulesByVisualVariant: Object.freeze({
     // LL and LR both sit close enough to the quay that ordinary world-Y
@@ -42,18 +43,6 @@ const VESSEL_ROUTE_METADATA_VALUE = Object.freeze({
       nearBerthMode: 'front-of-port',
       portDepthOffset: 1,
     }),
-  }),
-  parallelApproach: Object.freeze({
-    // Keep only the final three inbound tiles (and the same first three
-    // outbound tiles) parallel to the quay at berth clearance. Farther out,
-    // the route may cross the quay's infinite normal plane to get around the
-    // real coastline; treating that plane as a whole-map wall can make an
-    // otherwise valid harbor completely unreachable.
-    legTiles: 3.0,
-    // Quadratic approach control keeps the curve outside the berth normal
-    // while making its final tangent parallel to the quay.
-    curveTangentLeadTiles: 0.35,
-    curveSamples: 6,
   }),
 });
 

@@ -28,7 +28,7 @@ night = Y.ship_night
 BOATS = {'seiner': ('fishingBoat1', 6.5, 512, 34.0, 3.2), 'gillnetter': ('fishingBoat2', 4.36, 256, 19.0, 2.6), 'shrimp': ('fishingBoat3', 6.84, 512, 35.0, 6.0), 'trawler': ('fishingBoat4', 7.36, 512, 38.0, 4.8),
          'starferry': ('starFerry', 9.2, 512, 43.0, 4.2), 'junk': ('redJunk', 5.4, 256, 22.0, 3.7),
          'yacht': ('speedboat1', 5.49, 256, 24.5, 2.4), 'yacht:navy': ('speedboat2', 5.49, 256, 24.5, 2.4),   # after the colon: her pose
-         **{f'containership:{p}': (f'cargoShip01-{f}', 48.4, (512, 384), 284.0, 22.0) for p, f in (('full', 'FullLoad'), ('half', 'HalfLoad'), ('empty', 'Empty'))},
+         **{f'containership:{p}': (f'cargoShip01-{f}', 48.4, 1024, 284.0, 22.0) for p, f in (('full', 'FullLoad'), ('half', 'HalfLoad'), ('empty', 'Empty'))},
          'tanker': ('oilTanker1', 21.6, 1024, 144.0, 9.0),
          'superyacht': ('superYacht1', 11.0, 1024, 60.0, 7.6),
          'ketch': ('sailboat1', 4.7, 256, 26.0, 7.4), 'sloop': ('sailboat2', 6.32, (256, 512), 25.6, 12.6)}   # tall masts: a picture higher than it is broad

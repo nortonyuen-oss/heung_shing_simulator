@@ -276,6 +276,14 @@ function setVisitingYacht(superyacht) {
   if (typeof markTyphoonShelterBridgeOpeningsStale === 'function') markTyphoonShelterBridgeOpeningsStale();
 }
 
+// Where she lies at anchor out at sea, for the container ships to keep clear of (vessel-visuals.js getVesselSeaMap): or null.
+function getVisitingYachtAnchorage() {
+  const visit = getVisitingYacht()?.visit;
+  if (!visit || visit.shelterId) return null;
+  const [row, col] = visit.route[visit.route.length - 1].map(Math.round);
+  return { row, col, rows: 1, cols: 1, margin: visit.ship === 'tanker' ? 6 : 4 };
+}
+
 // Her place is no more: her shelter pulled down or laid out anew, or the sea where she lies filled in.
 function isVisitingYachtPlaceGone(visit) {
   if (visit.shelterId) {
@@ -311,6 +319,7 @@ function runVisitingYachtDaily(scene) {
   const visit = planVisitingYachtVisit(scene, env);
   if (!visit) { setVisitingYacht({ next: gap() }); return; }
   setVisitingYacht({ visit });
+  if (typeof forgetVesselPortRoutes === 'function') forgetVesselPortRoutes(scene);
   if (typeof showToast !== 'function') return;
   const shelter = visit.shelterId && getTyphoonShelterState().shelters.find((p) => p.id === visit.shelterId);
   const say = (key, fallback, vars) => (typeof tsT === 'function' ? tsT(key, fallback, vars) : fallback);
@@ -371,7 +380,7 @@ function clearVisitingYacht(scene, atOnce = false) {
 const visitingYachtApi = {
   VISITING_YACHT, VISITING_TANKER, visitingShipOf, planVisitingShipVisit, findVisitingYachtAnchorages, findVisitingYachtBerth, createVisitingYachtVisit, visitingYachtState, visitingYachtPoint,
   normalizeVisitingYacht, simplifyVisitingYachtRoute, isVisitingYachtBerth, runVisitingYachtDaily, updateVisitingYacht, clearVisitingYacht,
-  getVisitingYachtBridgeTiles, planVisitingYachtVisit,
+  getVisitingYachtBridgeTiles, getVisitingYachtAnchorage, planVisitingYachtVisit,
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = visitingYachtApi;
 if (typeof globalThis !== 'undefined') Object.assign(globalThis, visitingYachtApi);

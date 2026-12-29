@@ -34,9 +34,10 @@ function measureSeaRoom(isSea, width, height) {
 
 /**
  * The way from `start` [row, col] to the nearest tile `isGoal` accepts (the map's edge, when none is given): [[r, c], ...],
- * or null when there is none. `roomTiles`: the distance off the shore she keeps where she can.
+ * or null when there is none. `roomTiles`: the distance off the shore she keeps where she can. `startHeadings`: the only
+ * ways she may set off (0 to 3: n, e, s, w). `stepCost(r, c, heading)`: what more it costs her to be there, whole numbers.
  */
-function planSeaPassage({ start, isSea, span = null, isGoal = null, width, height, turnCost = 4, roomTiles = 2, room = null }) {
+function planSeaPassage({ start, isSea, span = null, isGoal = null, width, height, turnCost = 4, roomTiles = 2, room = null, startHeadings = null, stepCost = null }) {
   if (!start || !isSea(start[0], start[1])) return null;
   const goal = isGoal || ((r, c) => r === 0 || c === 0 || r === height - 1 || c === width - 1);
   const off = room || measureSeaRoom(isSea, width, height);
@@ -46,7 +47,7 @@ function planSeaPassage({ start, isSea, span = null, isGoal = null, width, heigh
   const buckets = [];
   const push = (cost, s) => { (buckets[cost] || (buckets[cost] = [])).push(s); };
   const s0 = start[0] * width + start[1];
-  for (let d = 0; d < 4; d++) { best[s0 * 4 + d] = 0; push(0, s0 * 4 + d); }
+  for (const d of startHeadings || [0, 1, 2, 3]) { best[s0 * 4 + d] = 0; push(0, s0 * 4 + d); }
   let end = -1;
   // the costs are small whole numbers: one list for each
   for (let cost = 0; cost < buckets.length && end < 0; cost++) {
@@ -58,12 +59,12 @@ function planSeaPassage({ start, isSea, span = null, isGoal = null, width, heigh
       const i = s >> 2; const d = s & 3; const r = Math.floor(i / width); const c = i % width;
       if (goal(r, c)) { end = s; break; }
       for (let nd = 0; nd < 4; nd++) {
-        if (((nd + 2) & 3) === d && i !== s0) continue;
+        if (i === s0 && startHeadings ? nd !== d : ((nd + 2) & 3) === d && i !== s0) continue;
         const nr = r + steps[nd][0]; const nc = c + steps[nd][1];
         if (nr < 0 || nc < 0 || nr >= height || nc >= width || !isSea(nr, nc) || !canSailBetweenTiles(span, r, c, nr, nc)) continue;
         const ni = nr * width + nc; const n = ni * 4 + nd;
         const short = off[ni] < 0 ? 0 : Math.max(0, roomTiles - off[ni]);
-        const next = cost + 1 + 2 * short + (nd === d ? 0 : turnCost);
+        const next = cost + 1 + 2 * short + (nd === d ? 0 : turnCost) + (stepCost ? stepCost(nr, nc, nd) : 0);
         if (best[n] >= 0 && best[n] <= next) continue;
         best[n] = next; from[n] = s; push(next, n);
       }

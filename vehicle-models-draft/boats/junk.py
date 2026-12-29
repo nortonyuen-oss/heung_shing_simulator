@@ -104,7 +104,7 @@ def hull(b):
     B.sheet(b, 'hull', [[V((H.stern(z) - .035, y, z)) for z in np.linspace(1.98, 2.62, 6)] for y in np.linspace(-1.78, 1.78, 9)])
     # the rudder, under water, its post up through the counter
     b.plate('wale', [(3.0, -.05, .15), (4.05, -.05, -1.15), (4.0, -.05, -1.9), (2.5, -.05, -1.9), (2.35, -.05, -.4)], (0, .10, 0)); b.tube('wale', [(3.45, 0, -1.1), (1.35, 0, 2.3)], .10, 8)
-    H.deck(b, 'deck', .15, 5.95, poop, .10, 24); H.deck(b, 'deck', 5.9, 18.9, waist, .10, 50); H.lining(b, 'inner', 5.9, 19.0, waist, .10); H.bulkhead(b, 'inner', 5.95, .8, 1.95, .10, 1)
+    H.deck(b, 'deck', .15, 5.95, poop, .10, 24); H.deck(b, 'deck', 5.9, 18.1, waist, .10, 50); H.lining(b, 'inner', 5.9, 19.0, waist, .10); H.bulkhead(b, 'inner', 5.95, .8, 1.95, .10, 1)
 
 
 def works(b):

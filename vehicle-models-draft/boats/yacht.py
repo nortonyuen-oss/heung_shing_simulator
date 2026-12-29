@@ -120,7 +120,7 @@ def topsides(b):
     H.deck(b, 'nonslip', 5.55, 21.85, deck, .04, 60)
     for s in SIDES:
         # the cockpit's coamings and the way down to the platform
-        xs = np.linspace(2.75, 5.6, 14); w = 2.02
+        xs = np.linspace(2.64, 5.6, 14); w = 2.02
         B.sheet(b, 'white', [[V((x, s * w, deck(x))), V((x, s * (half(x) - .04), deck(x)))] for x in xs], flip=s < 0)
         B.sheet(b, 'white', [[V((x, s * w, COCKPIT)), V((x, s * w, deck(x)))] for x in xs], flip=s > 0)
         for i, z in enumerate((.80, 1.14, 1.48, 1.82)):
@@ -266,6 +266,7 @@ def tender(b, x, z):
         b.tube('tube', [put(a, s * c, h) for a, c, h in P], [.06, .22, .235, .235, .22, .20, .195], 14); b.tube('tube', [put(-1.62, s * .6, .30), put(-1.75, s * .6, .30)], [.06, .01], 10)
         b.tube('iron', [put(a, s * (c + .225), h) for a, c, h in P[1:5]], .025, 6)
         b.box('teak', tuple(put(-.85, s * .3, -.20) + V((-.05, -.05, 0))), tuple(put(-.85, s * .3, .05) + V((.05, .05, 0)))); b.box('teak', tuple(put(.75, s * .3, -.12) + V((-.05, -.05, 0))), tuple(put(.75, s * .3, .12) + V((.05, .05, 0))))
+    b.ball('tube', put(1.55, 0, .475), .205, 14, 10)
     B.sheet(b, 'white', [[put(a, -w, .22 + r), put(a, -w * .5, .06 + r), put(a, 0, -.04 + r), put(a, w * .5, .06 + r), put(a, w, .22 + r)] for a, w, r in ((-1.35, .5, 0), (.3, .5, 0), (.9, .42, .06), (1.3, .25, .16), (1.5, .04, .3))])
     b.box('cream', tuple(put(-.35, -.42, .24)), tuple(put(-.75, .42, .46))); b.box('white', tuple(put(-1.30, -.45, .1)), tuple(put(-1.36, .45, .5))); b.box('nonslip', tuple(put(1.0, -.45, .20)), tuple(put(-1.3, .45, .23)))
     b.box('white', tuple(put(.35, -.2, .2)), tuple(put(.05, .2, .72))); b.tube('iron', [put(.0, .14 * math.cos(t), .78 + .14 * math.sin(t)) for t in np.linspace(0, 6.283, 13)], .012, 5, caps=False)

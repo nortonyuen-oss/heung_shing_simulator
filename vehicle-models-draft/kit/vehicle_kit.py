@@ -500,7 +500,7 @@ def stage(length, ground):
 def shoot(path, look, scale, target, size=(1500, 700), persp=None):
     """one picture: orthographic at `scale` metres across, or in perspective with a `persp` mm lens."""
     sc = bpy.context.scene
-    cd = bpy.data.cameras.new('Cam'); cam = bpy.data.objects.new('Cam', cd); sc.collection.objects.link(cam)
+    cd = bpy.data.cameras.new('Cam'); cd.clip_end = 3000; cam = bpy.data.objects.new('Cam', cd); sc.collection.objects.link(cam)
     look = Vector(look).normalized()
     if persp:
         cd.lens = persp

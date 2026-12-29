@@ -21,6 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE]
 import boat_kit as B
 
 SS = 2
+REACH, FAR, STEP = 60, 200, .035                          # where the camera stands, what counts as nothing there, how deep a step is drawn (metres)
 FONT = '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc'
 TINT = {'glass': (214, 224, 232), 'clear': (232, 238, 242), 'tint': (214, 224, 232), 'smoke': (214, 224, 232)}
 
@@ -54,9 +55,9 @@ def read(path, size):
 def measure(obs, way, at, wide, size, mats):
     """depth, normals and material over the picture, one ray a pixel."""
     sc = bpy.context.scene; cam = bpy.data.objects.new('Lines', bpy.data.cameras.new('Lines')); sc.collection.objects.link(cam); sc.camera = cam
-    way = V(way); cam.data.type = 'ORTHO'; cam.data.clip_end = 500; w, h = size; cam.data.ortho_scale = wide * max(1, h / w)
+    way = V(way); cam.data.type = 'ORTHO'; cam.data.clip_end = 3000; w, h = size; cam.data.ortho_scale = wide * max(1, h / w)
     q = (-way).to_track_quat('-Z', 'Y') if abs(way.z) < .9 else V((0, 0, -1)).to_track_quat('-Z', 'Y')
-    cam.rotation_euler = q.to_euler(); cam.location = V(at) + way * 60
+    cam.rotation_euler = q.to_euler(); cam.location = V(at) + way * REACH
     sc.render.resolution_x, sc.render.resolution_y = w, h; sc.render.resolution_percentage = 100; sc.cycles.samples = 1; sc.render.filter_size = .01; sc.cycles.use_denoising = False
     sc.world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0
     sc.render.image_settings.file_format = 'OPEN_EXR'; sc.render.image_settings.color_depth = '32'; sc.view_layers[0].use_pass_combined = True
@@ -65,17 +66,17 @@ def measure(obs, way, at, wide, size, mats):
         for k, m in enumerate(mats):
             for o in obs: o.data.materials.clear(); o.data.materials.append(m)
             sc.render.filepath = f'{d}/{k}.exr'; bpy.ops.render.render(write_still=True); out.append(read(sc.render.filepath, size))
-    z = out[0][..., 0].copy(); z[z <= 0] = 200
+    z = out[0][..., 0].copy(); z[z <= 0] = FAR
     return z, out[1] * 2 - 1, np.rint(out[2][..., 0]).astype(int)
 
 
 def draw(z, n, k, names, px):
     """the drawn picture: px, pixels a metre."""
-    ink = np.zeros(z.shape); fine = np.zeros(z.shape)
+    far = FAR - 50; ink = np.zeros(z.shape); fine = np.zeros(z.shape)
     for ax in (0, 1):
         a = lambda A, i: np.roll(A, -i, ax)
-        jump = np.abs(a(z, 1) - z); bend = np.abs(a(z, 1) - 2 * z + a(z, -1)); cut = (bend > .035) & (jump > .035)
-        out = (a(z, 1) > 150) != (z > 150); same = ~out & (z < 150)
+        jump = np.abs(a(z, 1) - z); bend = np.abs(a(z, 1) - 2 * z + a(z, -1)); cut = (bend > STEP) & (jump > STEP) & ((bend > .6 * jump) | (STEP < .05))
+        out = (a(z, 1) > far) != (z > far); same = ~out & (z < far)
         turn = same & ((a(n, 1) * n).sum(-1) < math.cos(math.radians(24))); mat = same & (a(k, 1) != k)
         for m, t in ((cut | out, ink), (turn | mat, fine)):
             m = m.copy(); m[-2:], m[:2] = False, False; m[:, -2:], m[:, :2] = False, False; t[m] = 1
@@ -88,8 +89,10 @@ def draw(z, n, k, names, px):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('boat'); ap.add_argument('out'); ap.add_argument('title'); ap.add_argument('--dims'); ap.add_argument('--note', default='1:1 實際尺寸（米），按相片反推鏡頭量度'); ap.add_argument('--scale', type=int, default=62)
+    ap = argparse.ArgumentParser(); ap.add_argument('boat'); ap.add_argument('out'); ap.add_argument('title'); ap.add_argument('--dims'); ap.add_argument('--ship', action='store_true'); ap.add_argument('--note', default='1:1 實際尺寸（米），按相片反推鏡頭量度'); ap.add_argument('--scale', type=int, default=62)
     ap.add_argument('--box', default='-1,21,-3,3,-2.6,20'); a = ap.parse_args()                     # x, y and z the views reach over
+    global REACH, FAR, STEP
+    if a.ship: REACH, FAR, STEP = 400, 900, .10
     M = importlib.import_module(a.boat); coll = M.build('grey'); obs = [o for o in coll.objects if o.type == 'MESH']; names = [o.data.materials[0].name.split('.')[0] for o in obs]
     x0, x1, y0, y1, z0, z1 = map(float, a.box.split(',')); K = a.scale; px = K * SS; G = 60
     mats = [flat('Depth', depth), flat('Normal', normal), flat('Which', which(obs))]; c = ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)

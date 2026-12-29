@@ -500,13 +500,16 @@ def views(L, W, H):
         'a_stern_port': ((-.75, .62, .42), k, c, (1600, 1100)), 'a_stern_starboard': ((-.75, -.62, .42), k, c, (1600, 1100))}
 
 
+REACH = 40                                                # how far off the camera stands; a ship needs more
+
+
 def shoot(out, look, VIEWS, only=None, samples=40, scale=1.0, length=40):
     sc = bpy.context.scene
     sc.cycles.samples = samples; sc.cycles.max_bounces = 4
     import boat_look as Y
     ground = K.material('Water', (.30, .33, .35), .35) if look == 'grey' else Y.ship_night.water(0, Y.SEA) if look == 'night' else Y.ship_night.water(0, (.025, .085, .085))
     stage = K.stage(length, ground)
-    stage.objects['Floor'].scale = (5, 5, 1)
+    stage.objects['Floor'].scale = (REACH / 8, REACH / 8, 1)
     sun, fill = stage.objects['Sun'], stage.objects['Fill']
     sun.data.energy = 2.8; sun.data.angle = math.radians(4)
     if look == 'night': sun.hide_render = fill.hide_render = stage.objects['Back'].hide_render = True
@@ -516,5 +519,5 @@ def shoot(out, look, VIEWS, only=None, samples=40, scale=1.0, length=40):
         way = V(d).normalized(); r = UP.cross(way) if abs(way.z) < .99 else V((1, 0, 0))
         sun.rotation_euler = (r.normalized() * .6 - V((way.x, way.y, 0)) * .6 + V((0, 0, -1.0))).to_track_quat('-Z', 'Y').to_euler()   # over the viewer's left shoulder
         fill.rotation_euler = (-r.normalized() * .8 - V((way.x, way.y, 0)) * .5 + V((0, 0, -.5))).to_track_quat('-Z', 'Y').to_euler()
-        K.shoot(os.path.join(out, f'{look}_{n}.png'), d, w, V(t) + way * 40 if n != 'top' else V((t[0], t[1], 45)), tuple(round(s * scale) for s in size))
+        K.shoot(os.path.join(out, f'{look}_{n}.png'), d, w, V(t) + way * REACH if n != 'top' else V((t[0], t[1], max(45, REACH / 4))), tuple(round(s * scale) for s in size))
         if look == 'night': Y.ship_night.bloom(os.path.join(out, f'night_{n}.png'), scale)

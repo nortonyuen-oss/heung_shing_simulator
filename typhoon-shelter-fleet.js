@@ -31,9 +31,8 @@ const TYPHOON_SHELTER_FLEET = Object.freeze({
     Object.freeze({ objectId: 'floatingHome', weight: 1, fishing: false, home: true, size: 2 }),
     // 遊艇: pleasure craft, in a shelter given over partly to them (TYPHOON_SHELTER_USES) - out for the
     // day now and then, never fishing; drawn only as that share of the berths asks for them
-    Object.freeze({ objectId: 'speedboat1', weight: 1, fishing: false, leisure: true, size: 2, trip: 'leisure' }),
+    Object.freeze({ objectId: 'speedboat1', weight: 2, fishing: false, leisure: true, size: 2, trip: 'leisure' }),
     Object.freeze({ objectId: 'speedboat2', weight: 1, fishing: false, leisure: true, size: 2, trip: 'leisure' }),
-    Object.freeze({ objectId: 'speedboat3', weight: 1, fishing: false, leisure: true, size: 2, trip: 'leisure' }),
     Object.freeze({ objectId: 'speedboat4', weight: 1, fishing: false, leisure: true, size: 2, trip: 'leisure' }),
     Object.freeze({ objectId: 'speedboat5', weight: 1, fishing: false, leisure: true, size: 2, trip: 'leisure' }),
     Object.freeze({ objectId: 'sailboat1', weight: 1, fishing: false, leisure: true, size: 2, trip: 'leisure' }),
@@ -510,10 +509,12 @@ function getTyphoonShelterBoatRoute(geometry, boat, day) {
 function normalizeTyphoonShelterFleet(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const models = TYPHOON_SHELTER_FLEET.models.map((m) => m.objectId);
+  // 遊艇 3 of saves before 2026-12-29 is the white 飛橋遊艇 now
+  const modelNow = (id) => (id === 'speedboat3' ? 'speedboat1' : id);
   const boats = (Array.isArray(raw.boats) ? raw.boats : [])
-    .filter((b) => Number.isInteger(b?.id) && models.includes(b.model) && typeof b.slot === 'string')
+    .filter((b) => Number.isInteger(b?.id) && models.includes(modelNow(b.model)) && typeof b.slot === 'string')
     .slice(0, 500)
-    .map((b) => ({ id: b.id, model: b.model, slot: b.slot.slice(0, 16), ...(Number.isFinite(b.repairUntil) ? { repairUntil: b.repairUntil } : {}) }));
+    .map((b) => ({ id: b.id, model: modelNow(b.model), slot: b.slot.slice(0, 16), ...(Number.isFinite(b.repairUntil) ? { repairUntil: b.repairUntil } : {}) }));
   // (a Phase 3 save's one-day `hold` is dropped: the storm's times now live in the storm record)
   return { nextId: Math.max(Number(raw.nextId) || 1, ...boats.map((b) => b.id + 1), 1), boats };
 }

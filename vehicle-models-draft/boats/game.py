@@ -1,4 +1,4 @@
-"""The game's pictures of a boat: python game.py seiner|gillnetter|shrimp|trawler|starferry|junk OUT [--samples 64] [--views a,b,c,d]
+"""The game's pictures of a boat: python game.py seiner|gillnetter|shrimp|trawler|starferry|junk|yacht|yacht:navy OUT [--samples 64] [--views a,b,c,d]
 
 Four views at the game's angle (30 degrees down, along the map's diagonals), all rendered, none mirrored (her name would read
 backwards): day, and two night frames in which every lamp is a little brighter or dimmer and the water has moved. She is cut
@@ -25,7 +25,8 @@ night = Y.ship_night
 
 # boat: her name in the game, beam, picture size (px), metres across it, how far above the water its middle is
 BOATS = {'seiner': ('fishingBoat1', 6.5, 512, 34.0, 3.2), 'gillnetter': ('fishingBoat2', 4.36, 256, 19.0, 2.6), 'shrimp': ('fishingBoat3', 6.84, 512, 35.0, 6.0), 'trawler': ('fishingBoat4', 7.36, 512, 38.0, 4.8),
-         'starferry': ('starFerry', 9.2, 512, 43.0, 4.2), 'junk': ('redJunk', 5.4, 256, 22.0, 3.7)}
+         'starferry': ('starFerry', 9.2, 512, 43.0, 4.2), 'junk': ('redJunk', 5.4, 256, 22.0, 3.7),
+         'yacht': ('speedboat1', 5.49, 256, 24.5, 2.4), 'yacht:navy': ('speedboat2', 5.49, 256, 24.5, 2.4)}   # after the colon: her pose
 VIEWS = {'a': ((1, -1), 'se'), 'b': ((-1, 1), 'nw'), 'c': ((1, 1), 'sw'), 'd': ((-1, -1), 'ne')}      # where the camera stands; the way her bow points on the screen
 REACH = 6.0                                                  # metres of lit water kept round the hull
 
@@ -43,7 +44,7 @@ def holdout():
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('boat'); ap.add_argument('out'); ap.add_argument('--samples', type=int, default=64); ap.add_argument('--views', default='a,b,c,d')
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
-    n, beam, SIZE, ACROSS, mid = BOATS[a.boat]; mod = importlib.import_module(a.boat); L = mod.L
+    n, beam, SIZE, ACROSS, mid = BOATS[a.boat]; name, _, pose = a.boat.partition(':'); mod = importlib.import_module(name); L = mod.L
     out = lambda v, s='': os.path.join(a.out, f'ts_{n}_{v}{s}.png')
     meta = {}
 
@@ -70,7 +71,7 @@ def main():
         return np.asarray(Image.open(path).convert('RGBA')).astype(np.float32) / 255
 
     for look in ('day', 'night'):
-        mod.build(look); sc = bpy.context.scene
+        mod.build(look, pose or 'port'); sc = bpy.context.scene
         sc.render.resolution_x = sc.render.resolution_y = SIZE; sc.render.film_transparent = True; sc.cycles.max_bounces = 4; sc.render.filter_size = 1.2
         cut = plane('Waterline', holdout())
         if look == 'day':

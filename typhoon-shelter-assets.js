@@ -12,7 +12,7 @@
 //
 // Mirroring is decided here, in the bake, never with setFlipX at runtime: every derived texture
 // (night frames, anchors, the release atlas/trim) then works per texture like the street props.
-// Parts with readable lettering (the 珍寶 restaurants, the fishing boats' names) are not mirrored.
+// Parts with readable lettering (the 珍寶 restaurants, the boats' names and numbers) are not mirrored.
 //
 // Boats carry `facing`: the screen direction the bow points in that view (the way
 // getVesselTextureDirection names directions). A mirrored texture faces the mirrored direction.
@@ -59,10 +59,11 @@ const TYPHOON_SHELTER_PARTS = Object.freeze([
   ...typhoonShelterPart('homeBoat1', 'boat', '住家艇 1', [['a', [299, 190, 662, 826], { facing: 'se' }], ['b', [993, 253, 757, 763], { facing: 'nw' }]]),
   ...typhoonShelterPart('homeBoat2', 'boat', '住家艇 2', [['a', [302, 229, 649, 787], { facing: 'se' }], ['b', [984, 194, 761, 822], { facing: 'nw' }]]),
   ...typhoonShelterPart('kaido1', 'boat', '街渡', [['a', [279, 174, 659, 842], { facing: 'se' }], ['b', [970, 198, 798, 817], { facing: 'nw' }]]),
-  ...typhoonShelterPart('speedboat1', 'boat', '遊艇 1', [['a', [286, 124, 723, 892], { facing: 'se' }], ['b', [1041, 401, 720, 614], { facing: 'nw' }]]),
-  ...typhoonShelterPart('speedboat2', 'boat', '遊艇 2', [['a', [238, 280, 766, 736], { facing: 'se' }], ['b', [1036, 445, 773, 570], { facing: 'nw' }]]),
+  // 飛橋遊艇, white and dark blue: rendered from vehicle-models-draft/boats/yacht.py, every side as it is
+  ...[['speedboat1', '遊艇 1 (白色飛橋)'], ['speedboat2', '遊艇 2 (深藍飛橋)']].flatMap(([id, label]) => typhoonShelterPart(id, 'boat', label, [
+    ['a', null, { facing: 'se' }], ['b', null, { facing: 'nw' }], ['c', null, { facing: 'sw' }], ['d', null, { facing: 'ne' }],
+  ], { mirror: false, rendered: true })),
   // 2026-10-09: both renders stern-on (bow away), one to each side - no bow-on headings yet
-  ...typhoonShelterPart('speedboat3', 'boat', '遊艇 3 (飛橋)', [['a', [331, 6, 673, 502], { facing: 'nw' }], ['b', [1028, 38, 689, 470], { facing: 'ne' }]]),
   ...typhoonShelterPart('speedboat4', 'boat', '遊艇 4 (快艇)', [['a', [294, 86, 710, 422], { facing: 'nw' }], ['b', [1028, 70, 726, 438], { facing: 'ne' }]]),
   ...typhoonShelterPart('speedboat5', 'boat', '遊艇 5', [['a', [286, 45, 719, 463], { facing: 'nw' }], ['b', [1029, 45, 733, 463], { facing: 'ne' }]]),
   // 渡海小輪 (ferry.js), rendered from vehicle-models-draft/boats/starferry.py: she is the same seen from either end, so
@@ -398,7 +399,7 @@ const TYPHOON_SHELTER_OBJECTS = Object.freeze([
   // landing steps on the front-right face in both renders
   typhoonShelterObject('causeway2', '防波堤燈塔', 'pier', 'water', { causeway2_a: 'se', causeway2_b: 'se' }, 2, 2, { verified: true }),
 
-  ...['fishingBoat1', 'fishingBoat2', 'homeBoat1', 'homeBoat2', 'kaido1', 'speedboat1', 'speedboat2', 'speedboat3', 'speedboat4',
+  ...['fishingBoat1', 'fishingBoat2', 'homeBoat1', 'homeBoat2', 'kaido1', 'speedboat1', 'speedboat2', 'speedboat4',
     'speedboat5', 'sailboat1', 'starFerry', 'redJunk']
     .map((s) => typhoonShelterSheetObject(s, 'water', 2, 1)),
   ...['sanpan1', 'sanpan2', 'sanpan3', 'sanpan4', 'sanpan5'].map((s) => typhoonShelterSheetObject(s, 'water', 1, 1)),
@@ -478,9 +479,9 @@ const TYPHOON_SHELTER_REAL_SIZES = Object.freeze({
   redJunk: { lengthM: 19.2 },                                // 觀光紅帆船
   homeBoat1: { lengthM: 15 }, homeBoat2: { lengthM: 15 }, homeBoat3: { lengthM: 14 },
   kaido1: { lengthM: 22 },                                   // 街渡
-  speedboat1: { lengthM: 13 }, speedboat2: { lengthM: 18 },  // 遊艇
+  speedboat1: { lengthM: 22.35 }, speedboat2: { lengthM: 22.35 },  // 遊艇
   starFerry: { lengthM: 36.8 }, ferryPier: { lengthM: 28 },  // 渡海小輪 (the pier straddles its 2 x 2 lot's shoreline)
-  speedboat3: { lengthM: 15 }, speedboat4: { lengthM: 7 }, speedboat5: { lengthM: 12 }, sailboat1: { lengthM: 12 },
+  speedboat4: { lengthM: 7 }, speedboat5: { lengthM: 12 }, sailboat1: { lengthM: 12 },
   sanpan1: { lengthM: 8 }, sanpan2: { lengthM: 8 }, sanpan3: { lengthM: 8 }, sanpan4: { lengthM: 9 }, sanpan5: { lengthM: 7 },
   floatingHome: { lengthM: 10 }, floatingChef: { lengthM: 14 }, floatingGasStation: { lengthM: 12 }, floatingWorkshop: { lengthM: 11 },
   // floatingPier2 is a walkway section: real floating walkways are 2-4 m wide, the art is 2:1, so a

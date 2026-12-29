@@ -357,6 +357,11 @@ test('the sampans tie up at the landing stages and run crews out and catches in'
   assert.equal(planTyphoonShelterTenderRuns([east], boats, () => ({ route: way.route, length: 99 }))[0].length, 0);
 });
 
+test('a save from before the modelled yachts keeps its 遊艇 3 at her berth, as the white one', () => {
+  const saved = { nextId: 4, boats: [{ id: 1, model: 'speedboat3', slot: 's0' }, { id: 2, model: 'speedboat2', slot: 's1' }, { id: 3, model: 'noSuchBoat', slot: 's2' }] };
+  assert.deepEqual(fleet.normalizeTyphoonShelterFleet(saved).boats, [{ id: 1, model: 'speedboat1', slot: 's0' }, { id: 2, model: 'speedboat2', slot: 's1' }]);
+});
+
 test('a shelter given partly to yachts: its share of the fleet, a boat a day changing over, out for the day', () => {
   const { isTyphoonShelterLeisureModel, typhoonShelterFleetSchedule, TYPHOON_SHELTER_USES, getTyphoonShelterLeisureShare } = fleet;
   const slots = Array.from({ length: 20 }, (_, i) => ({ key: `s${i}`, size: 2 }));

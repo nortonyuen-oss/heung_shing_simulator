@@ -1,6 +1,6 @@
 """機動遊艇 flybridge motor yacht, true to scale (metres).
 
-python yacht.py [--look grey|day|night] [--out DIR] [--only view,view] [--samples 40] [--save]
+python yacht.py [--look grey|day|night] [--pose port|navy] [--out DIR] [--only view,view] [--samples 40] [--save]
 
 A 72 ft boat of the kind built about 2012, measured from one photograph taken almost square to her port side: the camera
 was worked back from what she has on both sides (hard top posts, arch, swimming platform, cockpit rails, the bow rail all
@@ -309,18 +309,23 @@ AGE = {'hull': (.5, 1.2, .25, 0), 'boot': (2.0, 3.0, .2, .5), 'white': (.5, 1.5,
        'steel': (.3, 1.0, .5, 0), 'iron': (.5, 2.0, 1.0, 0), 'glass': (.2, .6, 0, 0), 'smoke': (.3, .8, 0, 0), 'motor': (1.2, 1.5, 0, 0), 'flagred': (.7, .8, 0, 0), 'stripe': (1.2, 1.5, 0, 0)}    # for the small age she is given below, so that her white stays even and glossy
 
 
-def names():
+# pose 'navy': the same boat with a dark blue hull, a white line at the water and no number (140950 is the white one's)
+NAVY = {'hull': ((.010, .024, .075), .16), 'boot': ((.16, .018, .014), .45), 'stripe': ((.74, .74, .70), .3)}
+
+
+def names(number=True):
     num = lambda s: lambda u, v: on((4.08 if s > 0 else 3.20) - s * u, 1.39 + v, s, .012)
     def badge(s):
         def put(u, v): x = (6.72 if s > 0 else 6.52) - s * u; z = lerp(low(x), up(x), .56) + v; return V((x, s * (fly_y(x) + .008), z))
         return put
-    return [('140950', .165, 'slate', [num(1), num(-1)]), ('72', .15, 'slate', [badge(1), badge(-1)])]
+    return [('140950', .165, 'slate', [num(1), num(-1)])] * number + [('72', .15, 'slate', [badge(1), badge(-1)])]
 
 
 def build(look='grey', pose='port'):
     K.reset_scene(40); coll = bpy.data.collections.new('Yacht'); bpy.context.scene.collection.children.link(coll); b = B.Batch()
     hull(b); topsides(b); house(b); bridge(b); hard_top(b); rails(b)
-    B.finish(b, DAY, look, coll, LAMPS, names(), age=.16, weed=(.0, .11), panes=((1.0, .66, .34), .40, True), table=AGE)
+    navy = pose == 'navy'
+    B.finish(b, {**DAY, **NAVY} if navy else DAY, look, coll, LAMPS, names(not navy), age=.16, weed=(.0, .11), panes=((1.0, .66, .34), .40, True), table=AGE)
     return coll
 
 

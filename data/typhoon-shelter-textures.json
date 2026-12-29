@@ -2539,11 +2539,11 @@
   "ts_speedboat1_a": {
    "file": "Models/typhoonShelter/ts_speedboat1_a.png",
    "part": "speedboat1_a",
-   "width": 512,
-   "height": 1024,
+   "width": 256,
+   "height": 256,
    "anchor": {
-    "x": 257,
-    "y": 924
+    "x": 122,
+    "y": 179
    },
    "mirrored": false,
    "facing": "se",
@@ -2552,30 +2552,14 @@
     "Models/typhoonShelter/ts_speedboat1_a__litb.png"
    ]
   },
-  "ts_speedboat1_a_m": {
-   "file": "Models/typhoonShelter/ts_speedboat1_a_m.png",
-   "part": "speedboat1_a",
-   "width": 512,
-   "height": 1024,
-   "anchor": {
-    "x": 255,
-    "y": 924
-   },
-   "mirrored": true,
-   "facing": "sw",
-   "night": [
-    "Models/typhoonShelter/ts_speedboat1_a_m__lit.png",
-    "Models/typhoonShelter/ts_speedboat1_a_m__litb.png"
-   ]
-  },
   "ts_speedboat1_b": {
    "file": "Models/typhoonShelter/ts_speedboat1_b.png",
    "part": "speedboat1_b",
-   "width": 512,
-   "height": 512,
+   "width": 256,
+   "height": 256,
    "anchor": {
-    "x": 257,
-    "y": 429
+    "x": 135,
+    "y": 197
    },
    "mirrored": false,
    "facing": "nw",
@@ -2584,30 +2568,46 @@
     "Models/typhoonShelter/ts_speedboat1_b__litb.png"
    ]
   },
-  "ts_speedboat1_b_m": {
-   "file": "Models/typhoonShelter/ts_speedboat1_b_m.png",
-   "part": "speedboat1_b",
-   "width": 512,
-   "height": 512,
+  "ts_speedboat1_c": {
+   "file": "Models/typhoonShelter/ts_speedboat1_c.png",
+   "part": "speedboat1_c",
+   "width": 256,
+   "height": 256,
    "anchor": {
-    "x": 255,
-    "y": 429
+    "x": 135,
+    "y": 179
    },
-   "mirrored": true,
+   "mirrored": false,
+   "facing": "sw",
+   "night": [
+    "Models/typhoonShelter/ts_speedboat1_c__lit.png",
+    "Models/typhoonShelter/ts_speedboat1_c__litb.png"
+   ]
+  },
+  "ts_speedboat1_d": {
+   "file": "Models/typhoonShelter/ts_speedboat1_d.png",
+   "part": "speedboat1_d",
+   "width": 256,
+   "height": 256,
+   "anchor": {
+    "x": 122,
+    "y": 197
+   },
+   "mirrored": false,
    "facing": "ne",
    "night": [
-    "Models/typhoonShelter/ts_speedboat1_b_m__lit.png",
-    "Models/typhoonShelter/ts_speedboat1_b_m__litb.png"
+    "Models/typhoonShelter/ts_speedboat1_d__lit.png",
+    "Models/typhoonShelter/ts_speedboat1_d__litb.png"
    ]
   },
   "ts_speedboat2_a": {
    "file": "Models/typhoonShelter/ts_speedboat2_a.png",
    "part": "speedboat2_a",
-   "width": 512,
-   "height": 512,
+   "width": 256,
+   "height": 256,
    "anchor": {
-    "x": 256,
-    "y": 416
+    "x": 122,
+    "y": 179
    },
    "mirrored": false,
    "facing": "se",
@@ -2616,30 +2616,14 @@
     "Models/typhoonShelter/ts_speedboat2_a__litb.png"
    ]
   },
-  "ts_speedboat2_a_m": {
-   "file": "Models/typhoonShelter/ts_speedboat2_a_m.png",
-   "part": "speedboat2_a",
-   "width": 512,
-   "height": 512,
-   "anchor": {
-    "x": 256,
-    "y": 416
-   },
-   "mirrored": true,
-   "facing": "sw",
-   "night": [
-    "Models/typhoonShelter/ts_speedboat2_a_m__lit.png",
-    "Models/typhoonShelter/ts_speedboat2_a_m__litb.png"
-   ]
-  },
   "ts_speedboat2_b": {
    "file": "Models/typhoonShelter/ts_speedboat2_b.png",
    "part": "speedboat2_b",
-   "width": 512,
-   "height": 512,
+   "width": 256,
+   "height": 256,
    "anchor": {
-    "x": 257,
-    "y": 445
+    "x": 135,
+    "y": 197
    },
    "mirrored": false,
    "facing": "nw",
@@ -2648,69 +2632,37 @@
     "Models/typhoonShelter/ts_speedboat2_b__litb.png"
    ]
   },
-  "ts_speedboat2_b_m": {
-   "file": "Models/typhoonShelter/ts_speedboat2_b_m.png",
-   "part": "speedboat2_b",
-   "width": 512,
-   "height": 512,
+  "ts_speedboat2_c": {
+   "file": "Models/typhoonShelter/ts_speedboat2_c.png",
+   "part": "speedboat2_c",
+   "width": 256,
+   "height": 256,
    "anchor": {
-    "x": 255,
-    "y": 445
+    "x": 135,
+    "y": 179
    },
-   "mirrored": true,
-   "facing": "ne",
+   "mirrored": false,
+   "facing": "sw",
    "night": [
-    "Models/typhoonShelter/ts_speedboat2_b_m__lit.png",
-    "Models/typhoonShelter/ts_speedboat2_b_m__litb.png"
+    "Models/typhoonShelter/ts_speedboat2_c__lit.png",
+    "Models/typhoonShelter/ts_speedboat2_c__litb.png"
    ]
   },
-  "ts_speedboat3_a": {
-   "file": "Models/typhoonShelter/ts_speedboat3_a.png",
-   "part": "speedboat3_a",
-   "width": 512,
-   "height": 512,
+  "ts_speedboat2_d": {
+   "file": "Models/typhoonShelter/ts_speedboat2_d.png",
+   "part": "speedboat2_d",
+   "width": 256,
+   "height": 256,
    "anchor": {
-    "x": 257,
-    "y": 451
+    "x": 122,
+    "y": 197
    },
    "mirrored": false,
-   "facing": "nw"
-  },
-  "ts_speedboat3_a_m": {
-   "file": "Models/typhoonShelter/ts_speedboat3_a_m.png",
-   "part": "speedboat3_a",
-   "width": 512,
-   "height": 512,
-   "anchor": {
-    "x": 255,
-    "y": 451
-   },
-   "mirrored": true,
-   "facing": "ne"
-  },
-  "ts_speedboat3_b": {
-   "file": "Models/typhoonShelter/ts_speedboat3_b.png",
-   "part": "speedboat3_b",
-   "width": 512,
-   "height": 512,
-   "anchor": {
-    "x": 257,
-    "y": 455
-   },
-   "mirrored": false,
-   "facing": "ne"
-  },
-  "ts_speedboat3_b_m": {
-   "file": "Models/typhoonShelter/ts_speedboat3_b_m.png",
-   "part": "speedboat3_b",
-   "width": 512,
-   "height": 512,
-   "anchor": {
-    "x": 255,
-    "y": 455
-   },
-   "mirrored": true,
-   "facing": "nw"
+   "facing": "ne",
+   "night": [
+    "Models/typhoonShelter/ts_speedboat2_d__lit.png",
+    "Models/typhoonShelter/ts_speedboat2_d__litb.png"
+   ]
   },
   "ts_speedboat4_a": {
    "file": "Models/typhoonShelter/ts_speedboat4_a.png",

@@ -24,7 +24,7 @@ def shell(b, H, floor, x1, lip=.09, t=.10, inner='inside', cap='lip', nose=None,
     def deck(t, k):                                       # k: from the after edge (0) to the tip (1); its rim tucked under the lip
         x = lerp(x1 + bay * (1 - abs(t) ** 4), H.L, k); w = inn(x, 1).y; y = t * lerp(w1, w + .012, min(1, k * 40)); c = max(0, 1 - (y / (w + .02)) ** 2); return V((x, y, H.rail(x) + .008 + crown * c * (1 - k ** 3)))
     rows = [[deck(t, k) for t in T] for k in np.linspace(0, 1, 28)]
-    B.sheet(b, nose, rows, flip=True); lo = [V((x1 + bay * .72 * (1 - abs(t) ** 4), t * wf, floor)) for t in T]; B.sheet(b, inner, [lo, [a.lerp(c, .5) for a, c in zip(lo, rows[0])], rows[0]], flip=True); B.sheet(b, inner, [[V((x1, p.y, floor)) for p in lo], lo], flip=True)
+    B.sheet(b, nose, rows, flip=True); lo = [V((x1 + min(bay * .72, H.stem(floor) - .10 - x1) * (1 - abs(t) ** 4), t * wf, floor)) for t in T]; B.sheet(b, inner, [lo, [a.lerp(c, .5) for a, c in zip(lo, rows[0])], rows[0]], flip=True); B.sheet(b, inner, [[V((x1, p.y, floor)) for p in lo], lo], flip=True)
 
 
 def hatch(b, x0, x1, w0, w1, y, z, h=.07, mat='hatch', r=.05):

@@ -40,7 +40,7 @@ def build(look='grey', pose='port'):
     # the bar that locks two hatches, and its padlock
     b.tube('steel', [(3.52, OFF - .02, top + .02), (3.6, OFF - .02, top + .035), (4.92, OFF - .02, top + .03)], .012, 6); b.box('brass', (4.90, OFF - .05, top - .055), (4.935, OFF + .01, top + .0)); b.tube('steel', [(4.918, OFF - .038, top), (4.918, OFF - .036, top + .035), (4.918, OFF - .004, top + .035), (4.918, OFF - .002, top)], .006, 5); b.box('steel', (3.47, OFF - .05, top), (3.55, OFF + .01, top + .012))
     # a wire along the floor, round the hatches to the bow; the bow post; scuppers
-    P = [(1.86, .66), (2.6, .665), (3.0, .60), (3.6, .62), (4.6, .60), (5.0, .55), (5.75, .50), (5.98, .32), (6.02, .10)]; b.tube('rope', [V((x, y, FLOOR + .015)) for x, y in P], .008, 5)
+    P = [(1.86, .66), (2.6, .665), (3.0, .60), (3.6, .62), (4.6, .60), (5.0, .52), (5.5, .42), (5.78, .33), (5.98, .12)]; b.tube('rope', [V((x, y, FLOOR + .015)) for x, y in P], .008, 5)
     for s in SIDES: b.tube('steel', [(6.02, s * .05, FLOOR), (6.02, s * .05, FLOOR + .15)], .018, 8); b.box('iron', (2.3, s * (H.half(H.u(2.3, FLOOR + .05), FLOOR + .05) - .105), FLOOR + .02), (2.38, s * (H.half(H.u(2.3, FLOOR + .05), FLOOR + .05) - .085), FLOOR + .08))
     b.tube('steel', [(6.02, -.13, FLOOR + .10), (6.02, .13, FLOOR + .10)], .013, 7); b.box('steel', (5.97, -.10, FLOOR), (6.07, .10, FLOOR + .012)); B.rope(b, (6.02, .0, FLOOR + .10), (L - .06, 0, H.rail(L) + .05), r=.02)
     # the outboard under its cloth, tied at the neck

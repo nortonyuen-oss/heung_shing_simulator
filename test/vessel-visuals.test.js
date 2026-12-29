@@ -88,11 +88,14 @@ test('vessel registry has empty, half and full variants in every direction', asy
     const directions = vessels.VESSEL_ASSET_REGISTRY[cargoState];
     assert.deepEqual(Object.keys(directions), [...vessels.VESSEL_DIRECTIONS]);
     for (const direction of vessels.VESSEL_DIRECTIONS) {
-      const filePath = path.join(ROOT, directions[direction].path);
-      assert.ok(fs.existsSync(filePath), directions[direction].path);
-      const metadata = await sharp(filePath).metadata();
-      assert.deepEqual([metadata.width, metadata.height], [256, 256]);
-      assert.equal(metadata.hasAlpha, true);
+      // by day and with her lights on
+      for (const file of [directions[direction].path, directions[direction].nightPath]) {
+        const filePath = path.join(ROOT, file);
+        assert.ok(fs.existsSync(filePath), file);
+        const metadata = await sharp(filePath).metadata();
+        assert.deepEqual([metadata.width, metadata.height], [512, 384], file);
+        assert.equal(metadata.hasAlpha, true);
+      }
     }
   }
 });
@@ -155,24 +158,24 @@ test('vessel dock point uses the recorded visual anchor for every quay direction
   try {
     const portEntry = { row: 4, col: 4, record: { footprintCols: 4, footprintRows: 4 } };
     const north = vessels.getVesselDockPoint(portEntry, 'n', { offset: 1, center: { row: 3, col: 5 } });
-    assertClose(north.row, 2.1961, 'north/ur row');
-    assertClose(north.col, 4.3718, 'north/ur col');
+    assertClose(north.row, 2.98, 'north/ur row');
+    assertClose(north.col, 5.5, 'north/ur col');
 
     const west = vessels.getVesselDockPoint(portEntry, 'w', { offset: 1, center: { row: 5, col: 3 } });
-    assertClose(west.row, 4.7771, 'west/ul row');
-    assertClose(west.col, 2.1519, 'west/ul col');
+    assertClose(west.row, 5.5, 'west/ul row');
+    assertClose(west.col, 2.98, 'west/ul col');
 
     const south = vessels.getVesselDockPoint(portEntry, 's', { offset: 1, center: { row: 8, col: 5 } });
-    assertClose(south.row, 7.2061, 'south/ll row');
-    assertClose(south.col, 4.9725, 'south/ll col');
+    assertClose(south.row, 8.02, 'south/ll row');
+    assertClose(south.col, 5.5, 'south/ll col');
 
     const east = vessels.getVesselDockPoint(portEntry, 'e', { offset: 1, center: { row: 5, col: 8 } });
-    assertClose(east.row, 4.6162, 'east/lr row');
-    assertClose(east.col, 7.1418, 'east/lr col');
+    assertClose(east.row, 5.5, 'east/lr row');
+    assertClose(east.col, 8.02, 'east/lr col');
 
     const bufferedNorth = vessels.getVesselDockPoint(portEntry, 'n', { offset: 2, center: { row: 2, col: 5 } });
-    assertClose(bufferedNorth.row, 1.1961, 'buffered north row');
-    assertClose(bufferedNorth.col, 4.3718, 'buffered north col');
+    assertClose(bufferedNorth.row, 1.98, 'buffered north row');
+    assertClose(bufferedNorth.col, 5.5, 'buffered north col');
   } finally {
     Object.entries(originalGlobals).forEach(([key, value]) => {
       if (value === undefined) delete global[key];
@@ -182,12 +185,12 @@ test('vessel dock point uses the recorded visual anchor for every quay direction
 });
 
 test('route metadata preserves all four recorded quay-relative anchors exactly', () => {
-  assert.equal(vesselRouteMetadata.calibrationId, 'vessel-berth-2026-08-07-v11');
+  assert.equal(vesselRouteMetadata.calibrationId, 'vessel-berth-2026-12-29-v12');
   assert.deepEqual(vesselRouteMetadata.berthAnchorsByVisualVariant, {
-    ll: { alongFromQuayCenterTiles: 0.5275, normalFromQuayTiles: 0.2061 },
-    lr: { alongFromQuayCenterTiles: -0.8838, normalFromQuayTiles: 0.1418 },
-    ul: { alongFromQuayCenterTiles: 0.7229, normalFromQuayTiles: 1.8481 },
-    ur: { alongFromQuayCenterTiles: -1.1282, normalFromQuayTiles: 1.8039 },
+    ll: { alongFromQuayCenterTiles: 0, normalFromQuayTiles: 1.02 },
+    lr: { alongFromQuayCenterTiles: 0, normalFromQuayTiles: 1.02 },
+    ul: { alongFromQuayCenterTiles: 0, normalFromQuayTiles: 1.02 },
+    ur: { alongFromQuayCenterTiles: 0, normalFromQuayTiles: 1.02 },
   });
   assert.deepEqual(vesselRouteMetadata.depthRulesByVisualVariant, {
     ll: { nearBerthMode: 'front-of-port', portDepthOffset: 1 },
@@ -195,35 +198,34 @@ test('route metadata preserves all four recorded quay-relative anchors exactly',
   });
 });
 
-test('LL and LR vessels render in front of their port only across the near-berth parallel leg', () => {
+test('LL and LR vessels render in front of their port along the whole quay, and never where they pass behind it', () => {
   const originalGetWorldDepth = global.getWorldDepth;
   try {
     global.getWorldDepth = (_layer, localDepth) => 200000 + localDepth;
     const event = {
       portSprite: { depth: 200500 },
-      route: {
-        berth: { row: 10, col: 20 },
-        parallelApproach: { row: 10, col: 19 },
-        berthAnchor: { nearBerthDepthMode: 'front-of-port', portDepthOffset: 1 },
-      },
+      route: { side: 's', berth: { row: 10, col: 20 }, berthAnchor: { nearBerthDepthMode: 'front-of-port', portDepthOffset: 1 } },
     };
-    const world = { depthY: 400 };
-    assert.equal(
-      vessels.getVesselRenderDepth(event, world, { row: 10, col: 20 }),
-      200501,
-    );
-    assert.equal(
-      vessels.getVesselRenderDepth(event, world, { row: 10, col: 19.5 }),
-      200501,
-    );
-    assert.equal(
-      vessels.getVesselRenderDepth(event, world, { row: 10, col: 18.5 }),
-      200400,
-    );
+    const depthAt = (row, col) => vessels.getVesselRenderDepth(event, { depthY: 400 }, { row, col });
+    assert.equal(depthAt(10, 20), 200501, 'alongside');
+    assert.equal(depthAt(10, 14), 200501, 'her stern still off the end of the quay');
+    assert.equal(depthAt(12, 17), 200501, 'coming in, further out');
+    assert.equal(depthAt(10, 12), 200400, 'clear of it: the ordinary order');
+    assert.equal(depthAt(7, 15), 200400, 'round the end of the quay, behind the port');
   } finally {
     if (originalGetWorldDepth === undefined) delete global.getWorldDepth;
     else global.getWorldDepth = originalGetWorldDepth;
   }
+});
+
+test('a ship 6 tiles long keeps off the shore where there is room, and comes in from well outside the view', () => {
+  // a channel 9 tiles wide with a straight way along its shore: she takes the middle of it
+  const map = Array.from({ length: 9 }, () => Array(20).fill(1)).concat(Array.from({ length: 6 }, () => Array(20).fill(0)));
+  const route = vessels.findOceanRoute(map, { row: 8, col: 18 }, 1, (r, c) => r > 0 && c <= 6, 100000, null, (_r, c) => c <= 3);
+  assert.equal(route.at(-1).col, 3, 'on until she is well outside');
+  assert.ok(route.at(-1).row <= 6, `three tiles off the shore: row ${route.at(-1).row}`);
+  // the map ends before that: she comes in at its edge
+  assert.equal(vessels.findOceanRoute(map, { row: 8, col: 18 }, 1, (r, c) => r > 0 && c <= 6, 100000, null, () => false).at(-1).col, 0);
 });
 
 test('ul (side "n") berth anchor deliberately keeps ordinary world sorting, not front-of-port', () => {
@@ -855,19 +857,68 @@ test('desktop release pipeline discovers vessel PNG sources without an allowlist
   assert.ok(fs.readdirSync(path.join(ROOT, 'Models/vessels')).some((name) => name.endsWith('.png')));
 });
 
-test('浪花 follows the hull as drawn: the packaged art moves it off the vessel point, the ship stays put', () => {
-  const { getVesselDrawnHullOffset } = require('../vessel-visuals.js');
-  // the full-load NW ship: trimmed 50 px off the top, padded 90 px back on top (model-assets.json)
-  globalThis.getModelTexturePixelMapping = () => ({ resize: 1, offsetX: 0, offsetY: 40 });
+test('the hull lies on the vessel point whichever way the art is packaged, always 6 tiles long', () => {
+  const { fitVesselSpriteToHull, getVesselDrawnHullOffset, VESSEL_VISUAL_CONFIG } = vessels;
+  const made = (width, height) => ({
+    texture: { key: 'vessel_full_nw' }, frame: { width, height },
+    setOrigin(x, y) { this.originX = x; this.originY = y; return this; },
+    setScale(k) { this.scaleX = k; this.scaleY = k; return this; },
+  });
+  // 6 tiles along a tile's side, 50 px across the screen each; her hull is 425.8 px across the source picture
+  assert.ok(Math.abs(425.8 * VESSEL_VISUAL_CONFIG.vesselScale - VESSEL_VISUAL_CONFIG.vesselLengthTiles * 50) < 1e-9);
   try {
-    const sprite = { texture: { key: 'vessel_full_nw' }, frame: { width: 256, height: 256 }, originX: 0.5, originY: 0.5, scaleX: 0.78, scaleY: 0.78 };
-    const offset = getVesselDrawnHullOffset(sprite);
-    assert.equal(offset.x, 0);
-    assert.ok(Math.abs(offset.y - 40 * 0.78) < 1e-9, 'the hull is drawn 31 px below the point: the wake moves with it');
-    globalThis.getModelTexturePixelMapping = () => ({ resize: 1, offsetX: 0, offsetY: 0 });
-    assert.deepEqual(getVesselDrawnHullOffset(sprite), { x: 0, y: 0 }, 'source art: hull on the point');
-    assert.deepEqual(getVesselDrawnHullOffset({ ...sprite, texture: { key: 'not_a_ship' } }), { x: 0, y: 0 });
+    // the source art; and a packaged copy trimmed, shrunk to fit 512 x 256 and padded
+    for (const [mapping, w, h] of [[{ resize: 1, offsetX: 0, offsetY: 0 }, 512, 384], [{ resize: 0.84, offsetX: 40, offsetY: -30 }, 512, 256]]) {
+      globalThis.getModelTexturePixelMapping = () => mapping;
+      const sprite = made(w, h);
+      fitVesselSpriteToHull(sprite);
+      const offset = getVesselDrawnHullOffset(sprite);
+      assert.ok(Math.hypot(offset.x, offset.y) < 1e-9);
+      assert.ok(Math.abs(sprite.scaleX * mapping.resize - VESSEL_VISUAL_CONFIG.vesselScale) < 1e-9);
+    }
+    assert.deepEqual(getVesselDrawnHullOffset({ ...made(512, 384), texture: { key: 'not_a_ship' } }), { x: 0, y: 0 });
   } finally {
     delete globalThis.getModelTexturePixelMapping;
+  }
+});
+
+test('by night she wears her lit picture once it has loaded, one at a time; it and then all her pictures are let go', () => {
+  const loaded = new Set(); const removed = []; let complete = null; const asked = [];
+  const scene = {
+    textures: { exists: (k) => loaded.has(k), remove: (k) => { loaded.delete(k); removed.push(k); } },
+    load: { isLoading: () => !!complete, image: (k) => asked.push(k), once: (_e, f) => { complete = f; }, start() {} },
+  };
+  const state = vessels.setupVesselVisuals(scene);
+  const event = { cargoState: 'full', direction: 'ne' };
+  let lit = false;
+  globalThis.streetLampsShouldBeLit = () => lit;
+  try {
+    assert.equal(vessels.chooseVesselTexture(scene, event), 'vessel_full_ne');
+    assert.equal(asked.length, 0, 'nothing of the night by day');
+    lit = true;
+    assert.equal(vessels.chooseVesselTexture(scene, event), 'vessel_full_ne', "the day's until the night's is there");
+    vessels.chooseVesselTexture(scene, event);
+    assert.deepEqual(asked, ['vessel_full_ne__lit'], 'asked for once');
+    loaded.add('vessel_full_ne__lit'); complete(); complete = null;
+    assert.equal(vessels.chooseVesselTexture(scene, event), 'vessel_full_ne__lit');
+    const sprite = { texture: { key: 'vessel_full_ne__lit' } };
+    state.portStates.set('5:5', { event: { ...event, sprite } });
+    vessels.releaseVesselTextures(scene, state, 1000, true);
+    lit = false;
+    vessels.releaseVesselTextures(scene, state, 2000, true);
+    assert.deepEqual(removed, [], 'still on show');
+    sprite.texture.key = 'vessel_full_ne';
+    vessels.releaseVesselTextures(scene, state, 3000, true);
+    assert.deepEqual(removed, ['vessel_full_ne__lit']);
+    // no port in view and no ship under way: after a minute the rest goes too
+    state.portStates.get('5:5').event = null; state.bundleStatus = 'ready'; loaded.add('vessel_full_ne').add('vessel_empty_sw');
+    vessels.releaseVesselTextures(scene, state, 4000, false);
+    vessels.releaseVesselTextures(scene, state, 60000, false);
+    assert.equal(state.bundleStatus, 'ready');
+    vessels.releaseVesselTextures(scene, state, 64001, false);
+    assert.equal(state.bundleStatus, 'unloaded');
+    assert.equal(loaded.size, 0);
+  } finally {
+    delete globalThis.streetLampsShouldBeLit;
   }
 });

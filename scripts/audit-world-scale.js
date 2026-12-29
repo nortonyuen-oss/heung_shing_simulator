@@ -95,7 +95,7 @@ function objectAdvice(file) {
   }
   if (/\/aircraft\//.test(file)) return { ...metric(38, '長'), proposed: '機長38m、翼展36m（1.9×1.8格）', metres: { length: 38, width: 36 }, reason: '暫以窄體客機設計尺寸；兩塗裝未確認具體機型。不可跟縮小機場按相對比例縮飛機；寬體機須獨立定型號及尺寸。' };
   if (/\/vessels\//.test(file)) return /cargoShip/.test(base)
-    ? { ...metric(140, '長'), proposed: '船身140×22m（7×1.1格），水道另計', metres: { length: 140, width: 22 }, reason: '按圖中小型貨櫃船作支線船設計，非巨型遠洋船；20／40呎貨櫃是覆量基準，三個載貨狀態同船長。' }
+    ? { ...metric(334, '長'), proposed: '按設計縮至6格長（用戶指定，與6×6貨櫃碼頭同長）', metres: { length: 334, width: 48.4 }, reason: '12,000 TEU遠洋貨櫃船，3D模型按真比例；遊戲內刻意縮小，三個載貨狀態同船長。' }
     : { ...metric(/ferryPier/.test(base) ? 28 : 30, '長'), reason: '碼頭28m／渡輪30m作本地渡輪基準；雙視圖需分件，不當整張圖一艘船。' };
   if (/\/traffic\//.test(file)) {
     if (/lightPost/.test(file)) return metric(8, '高');

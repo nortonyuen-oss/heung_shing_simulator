@@ -1,4 +1,4 @@
-"""The game's pictures of a boat: python game.py seiner|gillnetter|shrimp|trawler|starferry|junk|yacht|yacht:navy OUT [--samples 64] [--views a,b,c,d]
+"""The game's pictures of a boat: python game.py seiner|gillnetter|shrimp|trawler|starferry|junk|yacht|yacht:navy|containership:full|half|empty|tanker OUT [--samples 64] [--views a,b,c,d]
 
 Four views at the game's angle (30 degrees down, along the map's diagonals), all rendered, none mirrored (her name would read
 backwards): day, and night - for a fishing boat two frames in which every lamp is a little brighter or dimmer and the water has
@@ -28,14 +28,16 @@ night = Y.ship_night
 BOATS = {'seiner': ('fishingBoat1', 6.5, 512, 34.0, 3.2), 'gillnetter': ('fishingBoat2', 4.36, 256, 19.0, 2.6), 'shrimp': ('fishingBoat3', 6.84, 512, 35.0, 6.0), 'trawler': ('fishingBoat4', 7.36, 512, 38.0, 4.8),
          'starferry': ('starFerry', 9.2, 512, 43.0, 4.2), 'junk': ('redJunk', 5.4, 256, 22.0, 3.7),
          'yacht': ('speedboat1', 5.49, 256, 24.5, 2.4), 'yacht:navy': ('speedboat2', 5.49, 256, 24.5, 2.4),   # after the colon: her pose
+         **{f'containership:{p}': (f'cargoShip01-{f}', 48.4, (512, 384), 284.0, 22.0) for p, f in (('full', 'FullLoad'), ('half', 'HalfLoad'), ('empty', 'Empty'))},
+         'tanker': ('oilTanker1', 21.6, (512, 384), 144.0, 9.0),
          'superyacht': ('superYacht1', 11.0, 1024, 60.0, 7.6),
          'ketch': ('sailboat1', 4.7, 256, 26.0, 7.4), 'sloop': ('sailboat2', 6.32, (256, 512), 25.6, 12.6)}   # tall masts: a picture higher than it is broad
 VIEWS = {'a': ((1, -1), 'se'), 'b': ((-1, 1), 'nw'), 'c': ((1, 1), 'sw'), 'd': ((-1, -1), 'ne')}      # where the camera stands; the way her bow points on the screen
-REACH = 6.0                                                  # metres of lit water kept round the hull
+REACH = 6.0                                                  # metres of lit water kept round the hull (a ship: a twenty-fifth of her length)
 
 
-def plane(name, mat):
-    me = bpy.data.meshes.new(name); me.from_pydata([(-300, -300, 0), (300, -300, 0), (300, 300, 0), (-300, 300, 0)], [], [(0, 1, 2, 3)]); me.materials.append(mat)
+def plane(name, mat, r=300):
+    me = bpy.data.meshes.new(name); me.from_pydata([(-r, -r, 0), (r, -r, 0), (r, r, 0), (-r, r, 0)], [], [(0, 1, 2, 3)]); me.materials.append(mat)
     o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); return o
 
 
@@ -55,14 +57,15 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('boat'); ap.add_argument('out'); ap.add_argument('--samples', type=int, default=64); ap.add_argument('--views', default='a,b,c,d')
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     n, beam, size, ACROSS, mid = BOATS[a.boat]; WPX, HPX = size if isinstance(size, tuple) else (size, size); PM = WPX / ACROSS; name, _, pose = a.boat.partition(':'); mod = importlib.import_module(name); L = mod.L
+    far, sea_r, reach = max(200, L * 1.2), max(300, L * 2.5), max(REACH, L / 25)
     out = lambda v, s='': os.path.join(a.out, f'ts_{n}_{v}{s}.png')
     meta = {}
 
     def camera(at):
         look = V((at[0], at[1], math.sqrt(2) * math.tan(math.radians(30)))).normalized()
         cd = bpy.data.cameras.new('Game'); o = bpy.data.objects.new('Game', cd); bpy.context.scene.collection.objects.link(o)
-        cd.type = 'ORTHO'; cd.sensor_fit = 'HORIZONTAL'; cd.ortho_scale = ACROSS; cd.clip_end = 1000
-        o.rotation_euler = (-look).to_track_quat('-Z', 'Y').to_euler(); o.location = V((L / 2, 0, mid)) + look * 200
+        cd.type = 'ORTHO'; cd.sensor_fit = 'HORIZONTAL'; cd.ortho_scale = ACROSS; cd.clip_end = 5 * far
+        o.rotation_euler = (-look).to_track_quat('-Z', 'Y').to_euler(); o.location = V((L / 2, 0, mid)) + look * far
         bpy.context.view_layer.update(); return o
 
     def pixel(cam, p):
@@ -83,12 +86,12 @@ def main():
     for look in ('day', 'night'):
         mod.build(look, pose or 'port'); sc = bpy.context.scene
         sc.render.resolution_x, sc.render.resolution_y = WPX, HPX; sc.render.film_transparent = True; sc.cycles.max_bounces = 4; sc.render.filter_size = 1.2
-        cut = plane('Waterline', holdout())
+        cut = plane('Waterline', holdout(), sea_r)
         if look == 'day':
             st = B.K.stage(60, B.K.material('Unused', (.3, .3, .3))); bpy.data.objects.remove(st.objects['Floor']); sun = st.objects['Sun']; fill = st.objects['Fill']
             sun.data.energy = 3.2; sun.data.angle = math.radians(3)
         else:
-            sea = [plane(f'Sea {k}', night.water(5.0 * k, Y.SEA)) for k in (0, 1)]
+            sea = [plane(f'Sea {k}', night.water(5.0 * k, Y.SEA), sea_r) for k in (0, 1)]
             bg = sc.world.node_tree.nodes['Background']; sky = bg.inputs['Strength'].default_value
         for v in a.views.split(','):
             at, facing = VIEWS[v]; cam = sc.camera = camera(at)
@@ -102,7 +105,7 @@ def main():
                 if edge > .02: print('CUT OFF at the picture\'s edge:', v)
                 meta[f'{n}_{v}'] = {'facing': facing, 'left': c[0], 'front': max(c[1:3], key=lambda p: p[1]), 'right': c[3], 'top': int(on[0])}
                 continue
-            d = offing(cam); k = np.clip((REACH - d) / (REACH - .5), 0, 1); k = k * k * (3 - 2 * k)
+            d = offing(cam); k = np.clip((reach - d) / (reach - .5), 0, 1); k = k * k * (3 - 2 * k)
             fade = lambda q: np.clip(np.minimum(np.arange(q), np.arange(q)[::-1]) / (WPX * .05), 0, 1); k *= fade(HPX)[:, None] * fade(WPX)[None]
             for i, s in enumerate(('__lit', '__litb')):
                 Y.flicker(i)

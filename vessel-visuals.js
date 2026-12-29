@@ -10,8 +10,7 @@
 //      container_port whose building sprite is actually near the camera
 //      view. Off-screen ports cost one Map lookup per frame, nothing more.
 // What's new in this version: the previous prototype berthed ships at the
-// harbor's nearest whole water tile, which - given the ~3.2-tile-long hull -
-// let the bow/hull overlap the port's land tiles. Docking position is now a
+// harbor's nearest whole water tile, which let the bow/hull overlap the port's land tiles. Docking position is now a
 // fractional-tile point tuned so the hull clears the shore with a small
 // visible gap instead of sitting flush against it (see VESSEL_DOCK_OFFSET_TILES).
 
@@ -27,11 +26,16 @@ const VESSEL_VISUAL_CONFIG = Object.freeze({
   weatherRecoveryMaxMs: 30000,
   cargoStepMinMs: 5000,
   cargoStepMaxMs: 7000,
-  // A cardinal logical tile spans roughly 56 screen pixels in this isometric
-  // projection; 0.78 makes the ~235px visible hull about 3.2 tiles long.
-  vesselScale: 0.78,
+  // 「香城海運 HEUNG SHING LINE」 (Norton 2026-12-29: 用6格): a 334 m ship, shown 6 tiles long - the length of the port's own
+  // quay - and not the 17 her metres would make her. Her pictures (vehicle-models-draft/boats/game.py) have 512 px across
+  // 284 m, so her hull runs 425.8 px across the picture; a tile's side runs 50 across the screen.
+  vesselLengthTiles: 6,
+  vesselScale: (6 * 50) / 425.8,
   vesselSpeedTilesPerSecond: 0.52,
-  routeConflictTiles: 3,
+  routeConflictTiles: 6.5,   // two of her length do not lie bow to stern at neighbouring quays
+  spawnPaddingTiles: 2,      // she comes in from this far outside the view: half of her is ahead of her middle
+  frontOfPortTiles: 7,       // half of her and half of the quay, and one
+  releaseIdleMs: 60000,
   maxDeltaMs: 1000,
   maxLoadAttempts: 2,
 });
@@ -43,7 +47,7 @@ const VESSEL_VISUAL_CONFIG = Object.freeze({
 // bounding box) against the underlying map tiles. 's'-side ports (harbor_ll)
 // docked cleanly at the tight original spacing; 'e'/'w'-side ports
 // (harbor_lr/harbor_ul) had at least one whose coastline curves in close
-// enough to a corner of the ~3.2-tile hull's bounding box that 0.82 left a
+// enough to a corner of the hull's bounding box that 0.82 left a
 // 1px sliver of land visible - this only pushes the berth further outward,
 // not sideways, so clearing that corner needed more clearance. 'n'
 // (harbor_ur) has no real test case in that save; it keeps the tight
@@ -93,6 +97,9 @@ const VESSEL_ASSET_REGISTRY = Object.freeze(Object.fromEntries(
       Object.freeze({
         key: `vessel_${cargoState}_${direction}`,
         path: `Models/vessels/cargoShip01-${VESSEL_CARGO_FILE_LABELS[cargoState]}-${direction.toUpperCase()}_fixed.png`,
+        // her lights on: loaded one at a time, as she shows that side of a night (chooseVesselTexture)
+        nightKey: `vessel_${cargoState}_${direction}__lit`,
+        nightPath: `Models/vessels/cargoShip01-${VESSEL_CARGO_FILE_LABELS[cargoState]}-${direction.toUpperCase()}_fixed__lit.png`,
       }),
     ]))),
   ]),
@@ -237,6 +244,8 @@ function getVesselVisualState(scene) {
       portStates: new Map(),
       bundleStatus: 'unloaded', // 'unloaded' | 'loading' | 'ready' | 'failed'
       bundleAttempts: 0,
+      nightAttempts: new Map(),   // night picture -> times asked for
+      nightLoading: false,
       loaderActive: false,
       loaderWaiting: false,
       nextId: 1,
@@ -553,6 +562,19 @@ function countVesselAdjacentLand(map, row, col, waterValue) {
     .reduce((count, [dr, dc]) => count + (map[row + dr]?.[col + dc] === waterValue ? 0 : 1), 0);
 }
 
+// Room for a hull this long to swing: the land (or a moored 海鮮舫) two and three tiles off. The map's edge is no land.
+const VESSEL_ROOM_OFFSETS = Object.freeze([
+  [-2, 0], [2, 0], [0, -2], [0, 2], [-3, 0], [3, 0], [0, -3], [0, 3], [-2, -2], [-2, 2], [2, -2], [2, 2],
+]);
+function countVesselNearbyLand(map, row, col, waterValue) {
+  let count = 0;
+  for (const [dr, dc] of VESSEL_ROOM_OFFSETS) {
+    const tile = map[row + dr]?.[col + dc];
+    if (tile !== waterValue && tile !== undefined) count++;
+  }
+  return count;
+}
+
 class VesselMinHeap {
   constructor() {
     this.items = [];
@@ -607,6 +629,7 @@ function findOceanRoute(
   isOutsideView,
   maxVisited = 100000,
   isAllowedPoint = null,
+  isWellOutsideView = isOutsideView,
 ) {
   const height = map.length;
   const width = map[0]?.length ?? 0;
@@ -640,7 +663,8 @@ function findOceanRoute(
       if (map[nextRow]?.[nextCol] !== waterValue) continue;
       if (isAllowedPoint && !isAllowedPoint(nextRow, nextCol)) continue;
       const nextIndex = toIndex(nextRow, nextCol);
-      const nextCost = current.cost + 1 + countVesselAdjacentLand(map, nextRow, nextCol, waterValue) * 0.35;
+      const nextCost = current.cost + 1 + countVesselAdjacentLand(map, nextRow, nextCol, waterValue) * 0.35
+        + countVesselNearbyLand(map, nextRow, nextCol, waterValue) * 0.15;
       if (nextCost >= costs[nextIndex]) continue;
       costs[nextIndex] = nextCost;
       parents[nextIndex] = current.index;
@@ -656,9 +680,10 @@ function findOceanRoute(
     cursor = parents[cursor];
   }
   path.reverse();
-  const firstOutsideIndex = path.findIndex((point) => isOutsideView(point.row, point.col));
-  if (firstOutsideIndex < 0) return null;
-  return path.slice(0, firstOutsideIndex + 1);
+  if (!path.some((point) => isOutsideView(point.row, point.col))) return null;
+  // (the map may end before she is well outside: then its edge is where she comes in)
+  const outsideIndex = path.findIndex((point) => isWellOutsideView(point.row, point.col));
+  return outsideIndex < 0 ? path : path.slice(0, outsideIndex + 1);
 }
 
 function simplifyVesselTrack(points) {
@@ -789,6 +814,9 @@ function findVesselShipRouteOn(seaMap, scene, portEntry, rect) {
   const isOutsideView = (row, col) => (
     !vesselPointInRect(getVesselWaterSurfacePoint(scene, row, col), rect)
   );
+  const padX = VESSEL_VISUAL_CONFIG.spawnPaddingTiles * (typeof TILE_WIDTH === 'number' ? TILE_WIDTH : 100);
+  const wideRect = { x: rect.x - padX, y: rect.y - padX / 2, width: rect.width + padX * 2, height: rect.height + padX };
+  const isWellOutsideView = (row, col) => !vesselPointInRect(getVesselWaterSurfacePoint(scene, row, col), wideRect);
   const routes = berthCandidates.flatMap((candidate) => {
     const berthAnchor = getVesselBerthAnchor(portEntry, side, candidate);
     const clearanceEntry = getVesselRouteClearanceEntry(
@@ -810,6 +838,8 @@ function findVesselShipRouteOn(seaMap, scene, portEntry, rect) {
       waterValue,
       isOutsideView,
       typeof isWorldGameActive === 'function' && isWorldGameActive() ? 8192 : Math.max(1000, mapData.length * (mapData[0]?.length ?? 0)),
+      null,
+      isWellOutsideView,
     );
     if (!portToOutside) return [];
     const inbound = portToOutside.slice().reverse();
@@ -862,37 +892,98 @@ function getVesselTextureKey(cargoState, direction) {
     ?? VESSEL_ASSET_REGISTRY.empty.ne.key;
 }
 
-// Where the hull's centre is actually drawn, relative to the sprite's position, in world pixels.
-// The ships stay exactly where they were calibrated (origin 0.5, 0.5 on the loaded texture); but the
-// packaged art is trimmed and padded to a power of two (scripts/prepare-release-assets.js), which
-// moves the hull within the canvas - the full-load NW ship 40 px down - so the hull is drawn off the
-// vessel's logical point by this much. The wake follows the hull as drawn (Norton 2026-10-31:
-// 浪花要根據校正好的船身位置調整). The source art has its hull centred on the 256 x 256 canvas.
-const VESSEL_SOURCE_HULL_CENTRE = Object.freeze({ x: 128, y: 128 });
+// The middle of her hull at the waterline, on every one of her pictures (game.py: 22 m above it is the picture's middle).
+// The sprite's origin is put there, on the source art and on the packaged copy (trimmed, resized and padded:
+// scripts/prepare-release-assets.js) alike: so her hull lies on the vessel's logical point, and her wake with it.
+const VESSEL_SOURCE_HULL_CENTRE = Object.freeze({ x: 256, y: 226.35 });
 const VESSEL_TEXTURE_PATHS = new Map(Object.values(VESSEL_ASSET_REGISTRY)
-  .flatMap((byDirection) => Object.values(byDirection).map((asset) => [asset.key, asset.path])));
+  .flatMap((byDirection) => Object.values(byDirection)
+    .flatMap((asset) => [[asset.key, asset.path], [asset.nightKey, asset.nightPath]])));
 
-function getVesselDrawnHullOffset(sprite) {
+function getVesselHullMapping(sprite) {
   const frame = sprite?.frame;
   const path = VESSEL_TEXTURE_PATHS.get(sprite?.texture?.key);
-  if (!frame || !path || typeof getModelTexturePixelMapping !== 'function') return { x: 0, y: 0 };
-  const mapping = getModelTexturePixelMapping(path, frame);
-  const hullX = VESSEL_SOURCE_HULL_CENTRE.x * mapping.resize + mapping.offsetX;
-  const hullY = VESSEL_SOURCE_HULL_CENTRE.y * mapping.resize + mapping.offsetY;
+  if (!frame || !path) return null;
+  const mapping = typeof getModelTexturePixelMapping === 'function'
+    ? getModelTexturePixelMapping(path, frame) : { resize: 1, offsetX: 0, offsetY: 0 };
   return {
-    x: (hullX - (sprite.originX ?? 0.5) * frame.width) * (sprite.scaleX ?? 1),
-    y: (hullY - (sprite.originY ?? 0.5) * frame.height) * (sprite.scaleY ?? 1),
+    resize: mapping.resize,
+    x: VESSEL_SOURCE_HULL_CENTRE.x * mapping.resize + mapping.offsetX,
+    y: VESSEL_SOURCE_HULL_CENTRE.y * mapping.resize + mapping.offsetY,
+  };
+}
+
+function fitVesselSpriteToHull(sprite) {
+  const hull = getVesselHullMapping(sprite);
+  if (!hull) return;
+  sprite.setOrigin(hull.x / sprite.frame.width, hull.y / sprite.frame.height);
+  sprite.setScale(VESSEL_VISUAL_CONFIG.vesselScale / hull.resize);
+}
+
+// Where the hull's centre is drawn, relative to the sprite's position, in world pixels: nought, once it is fitted.
+function getVesselDrawnHullOffset(sprite) {
+  const hull = getVesselHullMapping(sprite);
+  if (!hull) return { x: 0, y: 0 };
+  return {
+    x: (hull.x - (sprite.originX ?? 0.5) * sprite.frame.width) * (sprite.scaleX ?? 1),
+    y: (hull.y - (sprite.originY ?? 0.5) * sprite.frame.height) * (sprite.scaleY ?? 1),
   };
 }
 
 function setVesselSpriteTexture(sprite, key) {
   if (!sprite || sprite.texture?.key === key) return;
   sprite.setTexture(key);
+  fitVesselSpriteToHull(sprite);
+}
+
+function requestVesselNightTexture(scene, state, asset) {
+  const tries = state.nightAttempts.get(asset.nightKey) || 0;
+  if (state.nightLoading || tries >= VESSEL_VISUAL_CONFIG.maxLoadAttempts || !scene.load || scene.load.isLoading?.()) return;
+  state.nightLoading = true;
+  state.nightAttempts.set(asset.nightKey, tries + 1);
+  scene.load.image(asset.nightKey, typeof resolveModelAssetPath === 'function' ? resolveModelAssetPath(asset.nightPath) : asset.nightPath);
+  scene.load.once('complete', () => { state.nightLoading = false; });
+  scene.load.start();
+}
+
+// The picture she shows now: lit while the street lamps are (the day's until the night's has loaded). A single night
+// picture, so her lights burn steadily.
+function chooseVesselTexture(scene, event) {
+  const key = getVesselTextureKey(event.cargoState, event.direction);
+  if (typeof streetLampsShouldBeLit !== 'function' || !streetLampsShouldBeLit(scene)) return key;
+  const asset = VESSEL_ASSET_REGISTRY[event.cargoState]?.[event.direction];
+  if (!asset) return key;
+  if (scene.textures.exists(asset.nightKey)) return asset.nightKey;
+  requestVesselNightTexture(scene, getVesselVisualState(scene), asset);
+  return key;
+}
+
+// Lets go of the pictures not wanted: the night ones by day, and all of them once no port has been in view and no ship
+// under way for a while. They are fetched again when wanted.
+function releaseVesselTextures(scene, state, now, portNear) {
+  if (!scene.textures?.remove || state.nightLoading || state.loaderActive) return;
+  const shown = new Set();
+  state.portStates.forEach((port) => { if (port.event?.sprite?.texture) shown.add(port.event.sprite.texture.key); });
+  const busy = portNear || shown.size > 0;
+  if (busy || state.idleSince === undefined) state.idleSince = busy ? undefined : now;
+  const idle = !busy && now - state.idleSince > VESSEL_VISUAL_CONFIG.releaseIdleMs;
+  const lit = typeof streetLampsShouldBeLit === 'function' && streetLampsShouldBeLit(scene);
+  if (state.nightAttempts.size && (idle || !lit)) {
+    state.nightAttempts.forEach((tries, key) => {
+      if (shown.has(key)) return;
+      if (scene.textures.exists(key)) scene.textures.remove(key);
+      state.nightAttempts.delete(key);
+    });
+  }
+  if (idle && state.bundleStatus === 'ready') {
+    getVesselBundleAssets().forEach((asset) => { if (scene.textures.exists(asset.key)) scene.textures.remove(asset.key); });
+    state.bundleStatus = 'unloaded';
+    state.bundleAttempts = 0;
+  }
 }
 
 function setVesselCargoState(event, cargoState) {
-  event.cargoState = cargoState;
-  setVesselSpriteTexture(event.sprite, getVesselTextureKey(event.cargoState, event.direction));
+  event.cargoState = cargoState;      // shown by the next setVesselVisual
 }
 
 function getVesselRenderDepth(event, world, logicalPoint) {
@@ -900,17 +991,14 @@ function getVesselRenderDepth(event, world, logicalPoint) {
   const worldDepth = getWorldDepth('object', world?.depthY);
   const anchor = event?.route?.berthAnchor;
   if (anchor?.nearBerthDepthMode !== 'front-of-port') return worldDepth;
+  // in front of the quay she draws over the port's picture from the moment her bow comes up to it until her stern is
+  // clear; never where her way takes her round behind it
   const berth = event.route?.berth;
-  const parallelApproach = event.route?.parallelApproach;
   if (!berth || !logicalPoint) return worldDepth;
-  const berthLegTiles = parallelApproach
-    ? Math.hypot(berth.row - parallelApproach.row, berth.col - parallelApproach.col)
-    : 0;
-  const distanceToBerth = Math.hypot(
-    logicalPoint.row - berth.row,
-    logicalPoint.col - berth.col,
-  );
-  if (distanceToBerth > berthLegTiles + 0.0001) return worldDepth;
+  const dr = logicalPoint.row - berth.row;
+  const dc = logicalPoint.col - berth.col;
+  const outward = { n: -dr, s: dr, e: dc, w: -dc }[event.route.side] ?? 0;
+  if (outward < -0.05 || Math.hypot(dr, dc) > VESSEL_VISUAL_CONFIG.frontOfPortTiles) return worldDepth;
   const portDepth = Number(event.portSprite?.depth);
   if (!Number.isFinite(portDepth)) return worldDepth;
   return Math.max(worldDepth, portDepth + (Number(anchor.portDepthOffset) || 1));
@@ -926,16 +1014,15 @@ function setVesselVisual(scene, event, logicalPoint, forcedDirection = null, sid
     event.direction,
   );
   event.direction = direction;
-  setVesselSpriteTexture(event.sprite, getVesselTextureKey(event.cargoState, direction));
+  setVesselSpriteTexture(event.sprite, chooseVesselTexture(scene, event));
   event.sprite.setPosition(world.x, world.y);
   const depth = getVesselRenderDepth(event, world, logicalPoint);
   if (Number.isFinite(depth)) event.sprite.setDepth(depth);
   event.lastWorld = world;
   event.lastLogical = logicalPoint;
-  // 船尾浪花 (water-effects.js): its length off the drawn hull, which lies along a diagonal
+  // 船尾浪花 (water-effects.js)
   if (typeof trackVesselWake === 'function') {
-    const lengthTiles = (Number(event.sprite.displayWidth) || TILE_WIDTH) / (TILE_WIDTH / 2) / 1.2;
-    trackVesselWake(scene, event, logicalPoint.col, logicalPoint.row, lengthTiles, event.sprite.visible !== false, null,
+    trackVesselWake(scene, event, logicalPoint.col, logicalPoint.row, VESSEL_VISUAL_CONFIG.vesselLengthTiles, event.sprite.visible !== false, null,
       getVesselDrawnHullOffset(event.sprite));
   }
 }
@@ -1058,6 +1145,7 @@ function spawnVessel(scene, state, portState, portEntry, route, random = Math.ra
   if (typeof addToRenderLayer === 'function') addToRenderLayer(scene, sprite, 'objectLayer');
   sprite.setOrigin(0.5, 0.5);
   sprite.setScale(VESSEL_VISUAL_CONFIG.vesselScale);
+  fitVesselSpriteToHull(sprite);
   if (scene.worldMask) sprite.setMask(scene.worldMask);
   const event = {
     id: `vessel_${state.nextId++}`,
@@ -1274,13 +1362,14 @@ function updateVesselVisuals(time, delta) {
   const spawnRect = getVesselCameraRect(scene, 0);
   const canStart = camera.zoom >= VESSEL_VISUAL_CONFIG.zoomMin && !paused;
   const allPorts = getVesselPortEntries();
+  const eligiblePorts = canStart && allPorts.length
+    ? allPorts.filter((entry) => vesselFacilityIsNearView(scene, entry, rect))
+    : [];
+  releaseVesselTextures(scene, state, Number(time) || 0, eligiblePorts.length > 0);
   // No container_port anywhere in the city yet, or none of them are near the
   // camera: skip everything below, including the allPorts.forEach() port-
   // state bookkeeping in updateVesselPorts (nothing to book-keep).
   if (!allPorts.length) return;
-  const eligiblePorts = canStart
-    ? allPorts.filter((entry) => vesselFacilityIsNearView(scene, entry, rect))
-    : [];
   if (eligiblePorts.length) requestVesselBundle(scene);
   updateVesselPorts(scene, state, scaledDelta, eligiblePorts, spawnRect, allPorts);
 }
@@ -1288,6 +1377,9 @@ function updateVesselVisuals(time, delta) {
 const vesselVisualTestApi = {
   VESSEL_VISUAL_CONFIG,
   getVesselDrawnHullOffset,
+  fitVesselSpriteToHull,
+  chooseVesselTexture,
+  releaseVesselTextures,
   VESSEL_AUDIO_CONFIG,
   VESSEL_DIRECTIONS,
   VESSEL_CARGO_STATES,

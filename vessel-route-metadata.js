@@ -10,29 +10,19 @@
 
 const VESSEL_ROUTE_METADATA_VALUE = Object.freeze({
   schemaVersion: 1,
-  calibrationId: 'vessel-berth-2026-08-07-v11',
+  // 2026-12-29: the 334 m ship, 6 tiles long, her sprite's origin at the middle of her waterline (vessel-visuals.js). The land
+  // ends half a tile out from the last tile's middle and she is 0.87 of a tile broad: alongside, amidships at the quay's middle.
+  calibrationId: 'vessel-berth-2026-12-29-v12',
   berthAnchorsByVisualVariant: Object.freeze({
-    ll: Object.freeze({
-      alongFromQuayCenterTiles: 0.5275,
-      normalFromQuayTiles: 0.2061,
-    }),
-    lr: Object.freeze({
-      alongFromQuayCenterTiles: -0.8838,
-      normalFromQuayTiles: 0.1418,
-    }),
-    ul: Object.freeze({
-      alongFromQuayCenterTiles: 0.7229,
-      normalFromQuayTiles: 1.8481,
-    }),
-    ur: Object.freeze({
-      alongFromQuayCenterTiles: -1.1282,
-      normalFromQuayTiles: 1.8039,
-    }),
+    ll: Object.freeze({ alongFromQuayCenterTiles: 0, normalFromQuayTiles: 1.02 }),
+    lr: Object.freeze({ alongFromQuayCenterTiles: 0, normalFromQuayTiles: 1.02 }),
+    ul: Object.freeze({ alongFromQuayCenterTiles: 0, normalFromQuayTiles: 1.02 }),
+    ur: Object.freeze({ alongFromQuayCenterTiles: 0, normalFromQuayTiles: 1.02 }),
   }),
   depthRulesByVisualVariant: Object.freeze({
     // LL and LR both sit close enough to the quay that ordinary world-Y
-    // sorting can tuck the vessel below the large harbor artwork. Keep only
-    // their near-berth three-tile legs in front; UL/UR retain world sorting.
+    // sorting can tuck the vessel below the large harbor artwork. Off the
+    // quay they draw in front (getVesselRenderDepth); UL/UR retain world sorting.
     //
     // Tried adding UL here too on 2026-08-02 after its recalibration moved
     // it closer to the quay (thinking it had hit the same problem LL/LR

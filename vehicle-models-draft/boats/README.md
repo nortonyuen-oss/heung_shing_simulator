@@ -21,12 +21,12 @@ True to scale, metres; X from the stern (0) to the bow, Z above the water. Built
 
 - `boat_kit.py`: the hull (lofted from tables), rails, houses, windows, spars, rigging, nets, lamps.
 - `boat_look.py`: colour. Rust, weed at the waterline and salt (on `../jumbo/ship_age.py`), her names, lit windows, lamps and the green water under them.
-- `game.py BOAT OUT`: the game's pictures (the Star Ferry, the same from either end, needs only `--views a,c`: `ts_starFerry_a|c`; the junk is `ts_redJunk_a|b|c|d`; `yacht` and `yacht:navy`, the white and the dark blue one, are `ts_speedboat1|2_a|b|c|d`; `ketch` and `sloop` are `ts_sailboat1|2_a|b|c|d`; `superyacht` is `ts_superYacht1_a|b|c|d`), `Models/typhoonShelter/ts_fishingBoat<n>_<a|b|c|d>[__lit|__litb].png`: four true sides, cut at the waterline, and by night: two
+- `game.py BOAT OUT`: the game's pictures (the Star Ferry, the same from either end, needs only `--views a,c`: `ts_starFerry_a|c`; the junk is `ts_redJunk_a|b|c|d`; `yacht` and `yacht:navy`, the white and the dark blue one, are `ts_speedboat1|2_a|b|c|d`; `ketch` and `sloop` are `ts_sailboat1|2_a|b|c|d`; `superyacht` is `ts_superYacht1_a|b|c|d`; `containership:full|half|empty` is `cargoShip01-FullLoad|HalfLoad|Empty`, kept as `Models/vessels/<name>-SE|NW|SW|NE_fixed[__lit].png` for a|b|c|d: `vessel-visuals.js`), `Models/typhoonShelter/ts_fishingBoat<n>_<a|b|c|d>[__lit|__litb].png`: four true sides, cut at the waterline, and by night: two
   frames of each fishing boat between which the lamps twinkle, one steady picture of every other boat. `fishingBoat<n>.json` beside them gives the ground corners for `data/typhoon-shelter-placement.json`; then
   `node scripts/bake-typhoon-shelter-textures.js --only <parts>` records them.
 - `lines.py BOAT OUT.png TITLE [--dims BOAT_dims.json]`: her line drawing straight from the model, hidden lines left out (`--ship` for one of hundreds of metres).
 - `sheet.py`: all the views on one page.
 - `out/*_day.glb` carry the plain colours only (the worn paint is worked out in the shader); the site's 素材大典 shows them: `scripts/encyclopedia/catalog.mjs` BOATS.
-- `out/`: the finished models, true to scale (`.blend`, `.glb`; the names on the hulls are 永順發, 海利, 好順利, 香城漁 32, 星HEUNG SHING STAR香 and 香城號).
+- `out/`: the finished models, true to scale (`.blend`, `.glb`; the names on the hulls are 永順發, 海利, 好順利, 香城漁 32, 星HEUNG SHING STAR香, 香城號 and, on the container ship, HEUNG SHING and 香城海運 HEUNG SHING LINE).
 
 The reference photographs are other people's work and are not kept here.

@@ -315,6 +315,8 @@ function updateGameFrame(time, delta) {
   updateVesselVisuals.call(this, time, delta);
   // 避風塘 boats: their positions follow the environment clock (typhoon-shelter-fleet.js)
   if (typeof updateTyphoonShelterBoats === 'function') updateTyphoonShelterBoats(this);
+  // 超級遊艇「雲海」 while she calls at the city (visiting-yacht.js)
+  if (typeof updateVisitingYacht === 'function') updateVisitingYacht(this);
   if (typeof updateFerries === 'function') updateFerries(this);
   // 郵輪碼頭: the terminals turned to the sea, and the cruise ships on their timetable (cruise-terminal.js)
   if (typeof updateCruiseShips === 'function') updateCruiseShips(this);

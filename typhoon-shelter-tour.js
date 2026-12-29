@@ -16,12 +16,16 @@ const TYPHOON_SHELTER_TOUR = Object.freeze({
   turnCost: 5,             // she holds a course: a turn costs as much as this many tiles
 });
 
+const tsTourCanSail = typeof canSailBetweenTiles === 'function' ? canSailBetweenTiles
+  : (typeof require === 'function' ? require('./sea-passage.js').canSailBetweenTiles : () => true);
+
 /**
  * Her cruise from `start` (the sea tile outside the entrance): the tiles she passes, [[r, c], ...], along the shore
  * with few turns, to the furthest place within `maxTiles`. Empty when there is no sea to sail.
  * @param {(r, c) => boolean} isSea open sea a boat may cross
+ * `span` (sea-passage.js): the high bridges she may pass under
  */
-function planTyphoonShelterCruise(start, isSea, { width, height, maxTiles = TYPHOON_SHELTER_TOUR.cruiseTiles } = {}) {
+function planTyphoonShelterCruise(start, isSea, { width, height, maxTiles = TYPHOON_SHELTER_TOUR.cruiseTiles, span = null } = {}) {
   const T = TYPHOON_SHELTER_TOUR;
   if (!start || !(width > 0) || !(height > 0) || !isSea(start[0], start[1])) return [];
   // only the water within reach is looked at
@@ -72,7 +76,7 @@ function planTyphoonShelterCruise(start, isSea, { width, height, maxTiles = TYPH
         const nr = r + steps[nd][0]; const nc = c + steps[nd][1];
         if (nr < 0 || nc < 0 || nr >= H || nc >= W) continue;
         const ni = nr * W + nc;
-        if (shore[ni] === 0) continue;
+        if (shore[ni] === 0 || !tsTourCanSail(span, r0 + r, c0 + c, r0 + nr, c0 + nc)) continue;
         const n = ni * 4 + nd; const next = cost + costOf(ni) + (nd === d ? 0 : T.turnCost);
         if (best[n] >= 0 && best[n] <= next) continue;
         best[n] = next; from[n] = s; len[n] = len[s] + 1; push(next, n);
@@ -90,7 +94,7 @@ function typhoonShelterTourRoute(geometry, slotKey, { width, height } = {}) {
   if (!out || !geometry.isSea) return null;
   const at = out.route.findIndex(([r, c], i) => i > 0 && geometry.isSea(r, c) && !geometry.basin.has(`${r}:${c}`));
   if (at < 0) return null;
-  const cruise = planTyphoonShelterCruise(out.route[at], geometry.isSea, { width, height });
+  const cruise = planTyphoonShelterCruise(out.route[at], geometry.isSea, { width, height, span: geometry.span });
   if (!cruise.length) return null;
   const route = out.route.slice(0, at).concat(cruise);
   return { route, length: typhoonShelterRouteLength(route) };

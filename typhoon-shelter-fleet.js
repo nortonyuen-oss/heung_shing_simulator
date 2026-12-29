@@ -36,7 +36,7 @@ const TYPHOON_SHELTER_FLEET = Object.freeze({
     Object.freeze({ objectId: 'speedboat4', weight: 1, fishing: false, leisure: true, size: 2, trip: 'leisure' }),
     Object.freeze({ objectId: 'speedboat5', weight: 1, fishing: false, leisure: true, size: 2, trip: 'leisure' }),
     Object.freeze({ objectId: 'sailboat1', weight: 1, fishing: false, leisure: true, size: 2, trip: 'leisure' }),
-    Object.freeze({ objectId: 'sailboat2', weight: 1, fishing: false, leisure: true, size: 2, trip: 'leisure' }),
+    Object.freeze({ objectId: 'sailboat2', weight: 1, fishing: false, leisure: true, size: 2, trip: 'leisure', airM: 31.3 }),
     // 觀光紅帆船: one in the city, never drawn by lot (typhoon-shelter-tour.js)
     Object.freeze({ objectId: 'redJunk', weight: 0, fishing: false, tour: true, size: 2, trip: 'tour' }),
   ]),
@@ -63,6 +63,10 @@ const TYPHOON_SHELTER_FLEET = Object.freeze({
   arriveSpan: 2 * 60,
   speedTilesPerMinute: 0.5,    // ~1.5 tiles a second on screen at 1x
   offshoreTiles: 30,           // how far out a boat is still drawn before it is "at the grounds"
+  // ...and further where its way to sea lies under a high bridge within reach: until it is well past it
+  bridgeReachTiles: 80,
+  pastBridgeTiles: 12,
+  bridgeAirM: 22,              // the air under a high bridge: a taller mast (airM) does not berth behind one
   catchTonnesPerTrip: 1.5,
   arrivalsPerDayShare: 5,      // a new shelter fills in about this many calendar days
   standbyTurnBackMin: 120,     // 一號: a boat out turns for home within this many minutes
@@ -117,6 +121,13 @@ function getTyphoonShelterFleetClock() {
 const TF_DIRS = Object.freeze({ n: [-1, 0], e: [0, 1], s: [1, 0], w: [0, -1] });
 const tfKey = (r, c) => `${r}:${c}`;
 const tfParse = (k) => k.split(':').map(Number);
+const tfCanSail = typeof canSailBetweenTiles === 'function' ? canSailBetweenTiles
+  : (typeof require === 'function' ? require('./sea-passage.js').canSailBetweenTiles : () => true);
+
+// Whether a model can lie in a berth: long enough, and no bridge on its way out too low for its mast.
+function typhoonShelterModelFits(model, slot) {
+  return !!model && !!slot && model.size <= slot.size && !(model.airM > (slot.airM ?? Infinity));
+}
 
 function tfHash(...parts) {
   let h = 0x811c9dc5;
@@ -151,8 +162,11 @@ function computeTyphoonShelterBerths(analysis, worksItems = []) {
  * a run straight out to sea down the distance-to-the-map-edge gradient, clear of the shelter's own
  * works (its breakwater, its entrance buoys).
  * @param {(r, c) => boolean} isSea open sea a boat may cross (not land, not any shelter's works)
+ * `passage(start, isOpen)`: the way from a tile outside an entrance to the map's edge, given where a high bridge stands
+ * over the water: a run whose way lies under one follows it, past the bridge, instead (Norton 2026-12-29: 船在橋底過).
  */
-function planTyphoonShelterRoutes(analysis, worksItems, isSea, { offshoreTiles = TYPHOON_SHELTER_FLEET.offshoreTiles, width, height, lanes = null } = {}) {
+function planTyphoonShelterRoutes(analysis, worksItems, isSea, { offshoreTiles = TYPHOON_SHELTER_FLEET.offshoreTiles, width, height, lanes = null, passage = null } = {}) {
+  const span = analysis.span || null;
   const laneSet = lanes || planTyphoonShelterMooring(analysis, worksItems).lanes;
   const blocked = typhoonShelterBlockedTiles(worksItems);
   const openSea = (r, c) => isSea(r, c) && !blocked.has(tfKey(r, c));
@@ -168,7 +182,7 @@ function planTyphoonShelterRoutes(analysis, worksItems, isSea, { offshoreTiles =
     const [r, c] = tfParse(k);
     Object.values(TF_DIRS).forEach(([dr, dc]) => {
       const n = tfKey(r + dr, c + dc);
-      if (parent.has(n) || !laneSet.has(n)) return;
+      if (parent.has(n) || !laneSet.has(n) || !tfCanSail(span, r, c, r + dr, c + dc)) return;
       parent.set(n, k);
       depth.set(n, depth.get(k) + 1);
       exitOf.set(n, exitOf.get(k));
@@ -181,6 +195,13 @@ function planTyphoonShelterRoutes(analysis, worksItems, isSea, { offshoreTiles =
     const mid = tfParse(e.tiles[Math.floor(e.tiles.length / 2)]);
     const run = [];
     let [r, c] = [mid[0] + out[0], mid[1] + out[1]];
+    const under = passage && span ? passage([r, c], (rr, cc) => openSea(rr, cc) && !analysis.basin.has(tfKey(rr, cc))) : null;
+    if (under) {
+      const last = under.reduce((at, [rr, cc], i) => (span(rr, cc) ? i : at), -1);
+      if (last >= 0 && last < TYPHOON_SHELTER_FLEET.bridgeReachTiles) {
+        return under.slice(0, Math.max(offshoreTiles, last + TYPHOON_SHELTER_FLEET.pastBridgeTiles));
+      }
+    }
     const seen = new Set();
     const edgeDist = (rr, cc) => Math.min(rr, cc, (height ?? Infinity) - 1 - rr, (width ?? Infinity) - 1 - cc);
     for (let i = 0; i < offshoreTiles && openSea(r, c) && !seen.has(tfKey(r, c)); i++) {
@@ -189,7 +210,7 @@ function planTyphoonShelterRoutes(analysis, worksItems, isSea, { offshoreTiles =
       // keep heading out; bend toward the nearer map edge when the way ahead is blocked
       const options = Object.values(TF_DIRS)
         .map(([dr, dc]) => [r + dr, c + dc, dr, dc])
-        .filter(([nr, nc]) => openSea(nr, nc) && !seen.has(tfKey(nr, nc)) && !analysis.basin.has(tfKey(nr, nc)));
+        .filter(([nr, nc]) => openSea(nr, nc) && tfCanSail(span, r, c, nr, nc) && !seen.has(tfKey(nr, nc)) && !analysis.basin.has(tfKey(nr, nc)));
       if (!options.length) break;
       options.sort((x, y) => (y[2] === out[0] && y[3] === out[1]) - (x[2] === out[0] && x[3] === out[1])
         || edgeDist(x[0], x[1]) - edgeDist(y[0], y[1]));
@@ -252,8 +273,8 @@ function isTyphoonShelterBoatModelAvailable(objectId) {
   return getTyphoonShelterObjectTextures(objectId, getTyphoonShelterFacingOverrides()).length > 0;
 }
 
-function pickTyphoonShelterBoatModel(seed, id, size, leisure = false) {
-  const models = TYPHOON_SHELTER_FLEET.models.filter((m) => !m.tour && m.size <= size && !!m.leisure === !!leisure && isTyphoonShelterBoatModelAvailable(m.objectId));
+function pickTyphoonShelterBoatModel(seed, id, size, leisure = false, airM = Infinity) {
+  const models = TYPHOON_SHELTER_FLEET.models.filter((m) => !m.tour && m.size <= size && !(m.airM > airM) && !!m.leisure === !!leisure && isTyphoonShelterBoatModelAvailable(m.objectId));
   if (!models.length) return null;
   const total = models.reduce((s, m) => s + m.weight, 0);
   let x = tfHash(seed, 'model', id) * total;
@@ -278,8 +299,8 @@ function reconcileTyphoonShelterFleet(fleet, slots, target, { seed = 0, arrivals
   (fleet.boats || []).filter((b) => !isTyphoonShelterTourModel(b.model)).forEach((b) => {
     const slot = bySlot.get(b.slot);
     const model = TYPHOON_SHELTER_FLEET.models.find((m) => m.objectId === b.model && isTyphoonShelterBoatModelAvailable(m.objectId));
-    if (slot && model && model.size <= slot.size && !taken.has(slot.key)) { taken.add(slot.key); boats.push(b); return; }
-    const free = slots.find((s) => !taken.has(s.key) && model && model.size <= s.size);
+    if (typhoonShelterModelFits(model, slot) && !taken.has(slot.key)) { taken.add(slot.key); boats.push(b); return; }
+    const free = slots.find((s) => !taken.has(s.key) && typhoonShelterModelFits(model, s));
     if (free) { taken.add(free.key); boats.push({ ...b, slot: free.key }); }
   });
   while (boats.length > target) boats.pop();
@@ -301,8 +322,8 @@ function reconcileTyphoonShelterFleet(fleet, slots, target, { seed = 0, arrivals
   for (const slot of slots) {
     if (boats.length >= target || added >= arrivals) break;
     if (taken.has(slot.key)) continue;
-    const model = pickTyphoonShelterBoatModel(seed, nextId, slot.size, leisureCount() < wantLeisure)
-      || pickTyphoonShelterBoatModel(seed, nextId, slot.size, false);
+    const model = pickTyphoonShelterBoatModel(seed, nextId, slot.size, leisureCount() < wantLeisure, slot.airM)
+      || pickTyphoonShelterBoatModel(seed, nextId, slot.size, false, slot.airM);
     if (!model) continue;
     boats.push({ id: nextId, model: model.objectId, slot: slot.key });
     taken.add(slot.key);
@@ -530,13 +551,15 @@ function isTyphoonShelterFishingWeatherBad(weather = typeof city !== 'undefined'
   return ['signal3', 'signal8', 'signal9', 'signal10'].includes(weather.typhoonStage) || weather.rainWarning === 'black';
 }
 
+let typhoonShelterOpeningsStale = false;    // the boats' ways under the bridges changed: the piers are to follow
 const typhoonShelterFleetCache = new Map(); // shelter id -> { key, slots, routes, lengths }
 
 function getTyphoonShelterFleetGeometry(plan, analysis) {
   const items = plan.works?.items || [];
   // logical tiles only: rotation does not move berths or routes
   const moorings = typeof city !== 'undefined' && city.typhoonShelters?.moorings;
-  const key = `${plan.basin}|${JSON.stringify(plan.entrances)}|${items.length}${moorings ? `|${JSON.stringify(moorings)}` : ''}`;
+  const bridges = typeof bridgeMap !== 'undefined' ? bridgeMap.size : 0;   // (one built or pulled down since)
+  const key = `${plan.basin}|${JSON.stringify(plan.entrances)}|${items.length}${moorings ? `|${JSON.stringify(moorings)}` : ''}|${bridges}`;
   const cached = typhoonShelterFleetCache.get(plan.id);
   if (cached && cached.key === key) return cached;
   const mooring = planTyphoonShelterMooring(analysis, items);
@@ -546,15 +569,31 @@ function getTyphoonShelterFleetGeometry(plan, analysis) {
     getTyphoonShelterAnalyses().forEach((a) => { a.basin.forEach((k) => taken.add(k)); a.ring.forEach((k) => taken.add(k)); });
   }
   analysis.entrances.forEach((e) => e.tiles.forEach((k) => taken.delete(k)));
+  // the high bridges over the water, if there are any: the boats pass under them
+  const span = analysis.span && typeof hasHighBridgeOverWater === 'function' && hasHighBridgeOverWater() ? analysis.span : null;
   const isSea = (r, c) => isInsideMap(r, c) && mapData[r][c] === WATER
-    && !(typeof isBridgeTile === 'function' && isBridgeTile(r, c)) && !taken.has(`${r}:${c}`)
+    && (!(typeof isBridgeTile === 'function' && isBridgeTile(r, c)) || (!!span?.(r, c) && !span(r, c).tower)) && !taken.has(`${r}:${c}`)
     && !(moorings && isSeaMooringTile(r, c));
-  const routes = planTyphoonShelterRoutes(analysis, items, isSea, { width: MAP_WIDTH, height: MAP_HEIGHT, lanes: mooring.lanes });
+  const passage = span && typeof planSeaPassage === 'function'
+    ? (start, isOpen) => planSeaPassage({ start, isSea: isOpen, span, width: MAP_WIDTH, height: MAP_HEIGHT }) : null;
+  const routes = planTyphoonShelterRoutes(analysis, items, isSea, { width: MAP_WIDTH, height: MAP_HEIGHT, lanes: mooring.lanes, passage });
   const routeBySlot = new Map(slots.map((s) => {
     const route = typhoonShelterRouteFor(routes, s);
+    if (route && span && route.some(([r, c]) => span(Math.round(r), Math.round(c)))) s.airM = TYPHOON_SHELTER_FLEET.bridgeAirM;
     return [s.key, route ? { route, length: typhoonShelterRouteLength(route) } : null];
   }));
-  const geometry = { key, slots, routes, routeBySlot, lanes: mooring.lanes, blocked: typhoonShelterBlockedTiles(items), basin: analysis.basin, isSea };
+  // where the boats cross under a bridge: no pier of a 天橋 stands there (road-flyovers.js)
+  const openings = new Set();
+  const blocked = typhoonShelterBlockedTiles(items);
+  if (span) {
+    const crossing = (k) => { const at = span(...tfParse(k)); if (at && !at.tower) openings.add(k); };
+    mooring.lanes.forEach(crossing);
+    routes.seaRuns.forEach((run) => run.forEach(([r, c]) => crossing(tfKey(r, c))));
+    analysis.entrances.forEach((e) => e.tiles.forEach(crossing));
+    analysis.basin.forEach((k) => { if (span(...tfParse(k))?.tower) blocked.add(k); });
+  }
+  const geometry = { key, slots, routes, routeBySlot, lanes: mooring.lanes, blocked, basin: analysis.basin, isSea, span, openings };
+  typhoonShelterOpeningsStale = true;
   typhoonShelterFleetCache.set(plan.id, geometry);
   return geometry;
 }
@@ -573,12 +612,14 @@ function updateTyphoonShelterFleets(state, analyses, summaries) {
     const analysis = analyses.get(plan.id);
     if (!analysis || !plan.works?.approved || frozen(plan.id)) return plan;
     const geometry = getTyphoonShelterFleetGeometry(plan, analysis);
-    const slots = geometry.slots.filter((s) => geometry.routeBySlot.get(s.key));
+    const allSlots = geometry.slots.filter((s) => geometry.routeBySlot.get(s.key));
+    // (the two berths the visiting superyacht lies in: visiting-yacht.js)
+    const slots = typeof isVisitingYachtBerth === 'function' ? allSlots.filter((s) => !isVisitingYachtBerth(plan.id, s.key)) : allSlots;
     // the reserved berths stay free for boats sheltering from a storm (typhoon-shelter-storm.js):
     // the summary's berth count is an estimate (mooring water / 3), the berths laid out can be fewer
     // (sampans tie up at the landing stages, not on berths: the one-tile berths are left to the
     // visiting sampans in a storm)
-    const boatBerths = slots.filter((sl) => sl.size >= 2).length;
+    const boatBerths = allSlots.filter((sl) => sl.size >= 2).length;
     const berthTarget = summary?.operational
       ? Math.max(0, Math.min(summary.berths.daily, boatBerths - summary.berths.reserved)) : 0;
     const fleet = plan.fleet || createTyphoonShelterFleet();
@@ -912,6 +953,7 @@ function updateTyphoonShelterBoats(scene) {
       drawTyphoonShelterBoat(scene, id, tenders.models[i], typhoonShelterTenderPoint(home, tenders.runs[i] || [], env), rotation, facings);
     });
   });
+  syncTyphoonShelterBridgeOpenings(scene, state);
   scene.typhoonShelterBoats.forEach((rec, id) => {
     if (!live.has(id)) { rec.sprite?.destroy(); scene.typhoonShelterBoats.delete(id); }
   });
@@ -923,6 +965,19 @@ function updateTyphoonShelterBoats(scene) {
     renderTyphoonShelterPanel();
   }
 }
+
+// The 天橋 piers stand clear of every built shelter's boats (road-flyovers.js setHighBridgeBoatOpenings).
+function syncTyphoonShelterBridgeOpenings(scene, state) {
+  if (!typhoonShelterOpeningsStale || typeof setHighBridgeBoatOpenings !== 'function') return;
+  typhoonShelterOpeningsStale = false;
+  const tiles = new Set();
+  state.shelters.forEach((p) => { if (p.works?.approved) typhoonShelterFleetCache.get(p.id)?.openings?.forEach((k) => tiles.add(k)); });
+  // and of the visiting superyacht's way
+  if (typeof getVisitingYachtBridgeTiles === 'function') getVisitingYachtBridgeTiles().forEach((k) => tiles.add(k));
+  setHighBridgeBoatOpenings(scene, tiles);
+}
+
+function markTyphoonShelterBridgeOpeningsStale() { typhoonShelterOpeningsStale = true; }
 
 const typhoonShelterBoatTexturesRequested = new Set();
 
@@ -959,9 +1014,12 @@ function drawTyphoonShelterBoat(scene, id, objectId, point, rotation, facings, s
   const drawn = typeof getTyphoonShelterLitChoice === 'function' ? getTyphoonShelterLitChoice(scene, choice, rec0?.bobSeed || 0) : choice;
   const key = resolveTyphoonShelterTextureKey(scene, drawn);
   if (!scene.textures.exists(key)) {
-    if (!typhoonShelterBoatTexturesRequested.has(objectId)) {
-      typhoonShelterBoatTexturesRequested.add(objectId);
-      loadTyphoonShelterTextures(scene, getTyphoonShelterObjectTextures(objectId, facings).map((t) => t.texture));
+    // a large one (the superyacht) only as she turns to show it
+    const oneView = typeof TYPHOON_SHELTER_ONE_VIEW_AT_A_TIME !== 'undefined' && TYPHOON_SHELTER_ONE_VIEW_AT_A_TIME.has(objectId);
+    const asked = oneView ? drawn.texture : objectId;
+    if (!typhoonShelterBoatTexturesRequested.has(asked)) {
+      typhoonShelterBoatTexturesRequested.add(asked);
+      loadTyphoonShelterTextures(scene, oneView ? [drawn.texture] : getTyphoonShelterObjectTextures(objectId, facings).map((t) => t.texture));
     }
     return;
   }
@@ -1017,6 +1075,19 @@ function drawTyphoonShelterBoat(scene, id, objectId, point, rotation, facings, s
   // under a railway viaduct over the sea: below its deck, as the traffic under one (metro-surface.js)
   const deck = typeof metroRailDeckDepthOver === 'function' ? metroRailDeckDepthOver(scene, x, y) : null;
   if (deck != null && sprite.depth > deck - 0.2) sprite.setDepth(deck - 0.2);
+  // under a high road bridge's deck, and its near towers and piers (road-flyovers.js)
+  tuckTyphoonShelterBoatUnderBridge(scene, rec, point);
+}
+
+// Worked out again only as it moves, twice a second at most while it lies: few boats are ever near a bridge.
+function tuckTyphoonShelterBoatUnderBridge(scene, rec, point) {
+  if (!rec.sprite.visible || !scene.bridgeSprites?.size || typeof highBridgeDepthOverHull !== 'function') return;
+  const key = `${Math.round(point.r * 8)}|${Math.round(point.c * 8)}|${point.dir}|${typeof mapRotation === 'number' ? mapRotation : 0}|${Math.floor((scene.time?.now || 0) / 500)}`;
+  if (rec.bridgeKey !== key) {
+    rec.bridgeKey = key;
+    rec.bridgeDepth = highBridgeDepthOverHull(scene, point.r, point.c, point.dir, (rec.bobLengthM || 8) / METRES_PER_TILE);
+  }
+  if (rec.bridgeDepth != null && rec.sprite.depth > rec.bridgeDepth - 0.03) rec.sprite.setDepth(rec.bridgeDepth - 0.03);
 }
 
 function clearTyphoonShelterBoats(scene) {
@@ -1033,6 +1104,7 @@ const typhoonShelterFleetApi = {
   typhoonShelterRouteFor,
   typhoonShelterRouteLength,
   typhoonShelterPointAlong,
+  typhoonShelterModelFits,
   createTyphoonShelterFleet,
   reconcileTyphoonShelterFleet,
   typhoonShelterBoatTimes,
@@ -1064,6 +1136,9 @@ const typhoonShelterFleetApi = {
   summarizeTyphoonShelterFleet,
   updateTyphoonShelterBoats,
   clearTyphoonShelterBoats,
+  drawTyphoonShelterBoat,
+  syncTyphoonShelterBridgeOpenings,
+  markTyphoonShelterBridgeOpeningsStale,
 };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = typhoonShelterFleetApi;

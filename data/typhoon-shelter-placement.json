@@ -2843,6 +2843,86 @@
    "facing": "ne",
    "auto": false,
    "method": "model"
+  },
+  "superYacht1_a": {
+   "ground": {
+    "left": [
+     83.6,
+     476.5
+    ],
+    "front": [
+     807.7,
+     838.5
+    ],
+    "right": [
+     940.4,
+     772.2
+    ]
+   },
+   "top": 280,
+   "facing": "se",
+   "auto": false,
+   "method": "model"
+  },
+  "superYacht1_b": {
+   "ground": {
+    "left": [
+     83.6,
+     476.5
+    ],
+    "front": [
+     807.7,
+     838.5
+    ],
+    "right": [
+     940.4,
+     772.2
+    ]
+   },
+   "top": 341,
+   "facing": "nw",
+   "auto": false,
+   "method": "model"
+  },
+  "superYacht1_c": {
+   "ground": {
+    "left": [
+     83.6,
+     772.2
+    ],
+    "front": [
+     216.3,
+     838.5
+    ],
+    "right": [
+     940.4,
+     476.5
+    ]
+   },
+   "top": 280,
+   "facing": "sw",
+   "auto": false,
+   "method": "model"
+  },
+  "superYacht1_d": {
+   "ground": {
+    "left": [
+     83.6,
+     772.2
+    ],
+    "front": [
+     216.3,
+     838.5
+    ],
+    "right": [
+     940.4,
+     476.5
+    ]
+   },
+   "top": 341,
+   "facing": "ne",
+   "auto": false,
+   "method": "model"
   }
  },
  "objects": {

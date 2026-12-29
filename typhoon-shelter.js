@@ -14,12 +14,17 @@
 // the side out with it.
 //
 // Map accessor: { width, height, kind(row, col) } where kind is
-//   'water'   open water a shelter may use
+//   'water'   open water a shelter may use - under a high road bridge (天橋, 懸索橋) too, see span()
 //   'land'    ground, hill, road, dirt, beach - shoreline
-//   'bridge'  a bridge deck over water (never part of a shelter; boats cannot pass under, for now)
+//   'bridge'  a low bridge or a railway viaduct over water (never part of a shelter; boats cannot pass under)
 //   'blocked' water occupied by something else (a container port, a building)
 //   'shelter' another shelter's basin or breakwater
-// and kind() outside the map returns null.
+// and kind() outside the map returns null. Optionally span(row, col): null, or { axis: 'row' | 'col', tower } where a
+// high road bridge crosses over the water (sea-passage.js): boats pass under it, straight across and clear of its towers,
+// but nothing lies or is built there except the breakwater (Norton 2026-12-29: 內海有橋都可以做避風塘，船喺橋底過).
+
+const tsCanSail = typeof canSailBetweenTiles === 'function' ? canSailBetweenTiles
+  : (typeof require === 'function' ? require('./sea-passage.js').canSailBetweenTiles : () => true);
 
 const TYPHOON_SHELTER_MIN_BASIN = Object.freeze({ short: 6, long: 8 });
 const TYPHOON_SHELTER_ENTRANCE_WIDTH = 2;
@@ -59,6 +64,7 @@ const TS_MESSAGES = Object.freeze({
   entranceNoSea: '出入口通唔到外海',
   ringTooShort: '防波堤有太短的轉折',
   noChannel: '出入口同塘內水路唔通',
+  entranceTower: '出入口畀橋塔擋住',
 });
 
 // ---------------------------------------------------------------------------
@@ -294,6 +300,10 @@ function analyzeTyphoonShelter(plan, map) {
   if (!entrances.length) problem('noEntrance');
   else if (entrances.length === 1) warnings.push({ code: 'oneEntrance', message: TS_MESSAGES.oneEntrance });
   placed.forEach((ent) => {
+    if (ent.status === 'ok' && typhoonShelterEntranceTower(map, ent)) {
+      ent.status = 'tower';
+      problem('entranceTower', ent.tiles);
+    }
     if (ent.status === 'ok' && !typhoonShelterReachesSea(map, ent, basin, ring)) {
       ent.status = 'noSea';
       problem('entranceNoSea', ent.tiles);
@@ -320,12 +330,13 @@ function analyzeTyphoonShelter(plan, map) {
   });
 
   // main channel
-  const channel = typhoonShelterChannel(basin, placed, shoreEdges);
+  const channel = typhoonShelterChannel(basin, placed, shoreEdges, map.span);
   if (placed.length && channel === null) problem('noChannel');
 
   // berths
   const channelSet = channel || new Set();
-  const mooring = [...basin].filter((k) => !channelSet.has(k)).length;
+  // (no berth under a bridge)
+  const mooring = [...basin].filter((k) => !channelSet.has(k) && !map.span?.(...tsParse(k))).length;
   // lanes keep one row of water in three clear (typhoon-shelter-fleet.js); a boat takes two tiles
   const berthsTotal = Math.floor(mooring / 3);
   const reservePct = Number.isFinite(plan.reservePct) ? plan.reservePct : TYPHOON_SHELTER_DEFAULT_RESERVE_PCT;
@@ -352,7 +363,7 @@ function analyzeTyphoonShelter(plan, map) {
   };
 
   return {
-    basin, edges, shoreEdges, openEdges, ring, breakwater, corners, sideRuns, entrances, heads,
+    basin, span: map.span || null, edges, shoreEdges, openEdges, ring, breakwater, corners, sideRuns, entrances, heads,
     channel: channelSet, berths, protection, cost,
     areaHa: Math.round((basin.size * 400) / 1000) / 10,
     longestShore,
@@ -409,14 +420,21 @@ function resolveTyphoonShelterEntrance(ent, sideRuns, index = 0) {
   return { ...base, tiles, run, status: 'ok' };
 }
 
+// A 懸索橋's tower in an entrance, or right before or behind it.
+function typhoonShelterEntranceTower(map, ent) {
+  if (!map.span) return false;
+  const out = TS_DIRS[ent.side];
+  return ent.tiles.some((k) => { const [r, c] = tsParse(k); return [-1, 0, 1].some((i) => map.span(r + i * out[0], c + i * out[1])?.tower); });
+}
+
 // Open sea: water reachable from the entrance's outside tiles to the map border, not through any
-// shelter (this one included), bridge or blocked water.
+// shelter (this one included), low bridge or blocked water - under a high bridge, yes.
 function typhoonShelterReachesSea(map, ent, basin, ring) {
   const out = TS_DIRS[ent.side];
   const start = ent.tiles.map((k) => { const [r, c] = tsParse(k); return [r + out[0], c + out[1]]; });
   const seen = new Set();
   const queue = [];
-  const passable = (r, c) => map.kind(r, c) === 'water' && !basin.has(tsKey(r, c)) && !ring.has(tsKey(r, c));
+  const passable = (r, c) => map.kind(r, c) === 'water' && !map.span?.(r, c)?.tower && !basin.has(tsKey(r, c)) && !ring.has(tsKey(r, c));
   start.forEach(([r, c]) => { if (passable(r, c)) { seen.add(tsKey(r, c)); queue.push([r, c]); } });
   for (let i = 0; i < queue.length; i++) {
     const [r, c] = queue[i];
@@ -425,7 +443,7 @@ function typhoonShelterReachesSea(map, ent, basin, ring) {
       const nr = r + TS_DIRS[d][0];
       const nc = c + TS_DIRS[d][1];
       const k = tsKey(nr, nc);
-      if (seen.has(k) || !passable(nr, nc)) continue;
+      if (seen.has(k) || !passable(nr, nc) || !tsCanSail(map.span, r, c, nr, nc)) continue;
       seen.add(k);
       queue.push([nr, nc]);
     }
@@ -441,7 +459,7 @@ function typhoonShelterEntranceInner(ent) {
 
 // Shortest water path between the first two entrances (or from the only entrance to the shore),
 // widened to TYPHOON_SHELTER_CHANNEL_WIDTH. null when there is no path.
-function typhoonShelterChannel(basin, entrances, shoreEdges) {
+function typhoonShelterChannel(basin, entrances, shoreEdges, span = null) {
   if (!entrances.length) return new Set();
   const sources = typhoonShelterEntranceInner(entrances[0]).filter((k) => basin.has(k));
   const targets = new Set(entrances.length > 1
@@ -457,7 +475,7 @@ function typhoonShelterChannel(basin, entrances, shoreEdges) {
     const [r, c] = tsParse(k);
     for (const d of TS_SIDES) {
       const nk = tsKey(r + TS_DIRS[d][0], c + TS_DIRS[d][1]);
-      if (!basin.has(nk) || prev.has(nk)) continue;
+      if (!basin.has(nk) || prev.has(nk) || !tsCanSail(span, r, c, r + TS_DIRS[d][0], c + TS_DIRS[d][1])) continue;
       prev.set(nk, k);
       queue.push(nk);
     }
@@ -473,7 +491,8 @@ function typhoonShelterChannel(basin, entrances, shoreEdges) {
       const [r, c] = tsParse(k);
       const a = tsKey(r + widen[0], c + widen[1]);
       const b = tsKey(r - widen[0], c - widen[1]);
-      if (basin.has(a)) channel.add(a); else if (basin.has(b)) channel.add(b);
+      const open = (n) => basin.has(n) && !span?.(...tsParse(n))?.tower;
+      if (open(a)) channel.add(a); else if (open(b)) channel.add(b);
     });
   }
   return channel;
@@ -508,9 +527,15 @@ function suggestTyphoonShelterEntrances(plan, map) {
   const candidates = analysis.sideRuns
     .filter((run) => run.tiles.length >= TYPHOON_SHELTER_ENTRANCE_WIDTH + 2)
     .map((run) => {
-      const along = Math.floor((run.from + run.to + 1) / 2) - Math.floor(TYPHOON_SHELTER_ENTRANCE_WIDTH / 2);
-      const ent = { side: run.side, along, width: TYPHOON_SHELTER_ENTRANCE_WIDTH };
-      const resolved = resolveTyphoonShelterEntrance(ent, analysis.sideRuns);
+      const mid = Math.floor((run.from + run.to + 1) / 2) - Math.floor(TYPHOON_SHELTER_ENTRANCE_WIDTH / 2);
+      const at = (along) => {
+        const ent = { side: run.side, along, width: TYPHOON_SHELTER_ENTRANCE_WIDTH };
+        const resolved = resolveTyphoonShelterEntrance(ent, analysis.sideRuns);
+        return resolved.status !== 'ok' || typhoonShelterEntranceTower(map, resolved) ? null : { ent, resolved };
+      };
+      // the middle of the side, or as near it as a bridge's tower allows
+      const { ent, resolved } = [0, 1, -1, 2, -2].map((d) => at(mid + d)).find(Boolean)
+        || { ent: null, resolved: { status: 'tower', tiles: [] } };
       const [r, c] = tsParse(resolved.tiles[0] || run.tiles[0]);
       return { ent, resolved, r, c, len: run.tiles.length };
     })
@@ -675,7 +700,9 @@ function normalizeTyphoonShelterState(raw) {
   // Phase 4: the city's storm (typhoon-shelter-storm.js)
   const storm = raw?.storm && typeof normalizeTyphoonShelterStorm === 'function' ? normalizeTyphoonShelterStorm(raw.storm) : null;
   const moorings = normalizeTyphoonShelterMoorings(raw?.moorings);
-  return { version: 1, nextId: Math.max(Number(raw?.nextId) || 1, maxId + 1), shelters, ...(storm ? { storm } : {}), ...(moorings.length ? { moorings } : {}) };
+  // 「雲海」's visit (visiting-yacht.js)
+  const superyacht = raw?.superyacht && typeof normalizeVisitingYacht === 'function' ? normalizeVisitingYacht(raw.superyacht) : null;
+  return { version: 1, nextId: Math.max(Number(raw?.nextId) || 1, maxId + 1), shelters, ...(storm ? { storm } : {}), ...(moorings.length ? { moorings } : {}), ...(superyacht ? { superyacht } : {}) };
 }
 
 const typhoonShelterApi = {

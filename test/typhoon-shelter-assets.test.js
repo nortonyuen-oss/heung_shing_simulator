@@ -39,7 +39,7 @@ test('every part has a unique id and a crop inside its source sheet', () => {
 
 test('lettered art (the restaurants, the ferry and its pier, the boats with a name or number) is never mirrored; everything else is', () => {
   for (const p of TYPHOON_SHELTER_PARTS) {
-    assert.equal(p.mirror, !/^(floatingRestaurant|ferryPier|starFerry|fishingBoat|redJunk|speedboat[12]_|sailboat)/.test(p.id), p.id);
+    assert.equal(p.mirror, !/^(floatingRestaurant|ferryPier|starFerry|fishingBoat|redJunk|speedboat[12]_|sailboat|superYacht)/.test(p.id), p.id);
   }
 });
 
@@ -236,11 +236,11 @@ test('the 海鮮舫 has a view for every way its entrance can face, and one stea
   }
 });
 
-test('each fishing boat, the junk, either large yacht and either sailing yacht has her own view for every heading, both night frames, and the length she was modelled at', () => {
+test('each fishing boat, the junk, either large yacht, either sailing yacht and the superyacht has her own view for every heading, her night picture, and the length she was modelled at', () => {
   const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8'));
   const meta = read('typhoon-shelter-textures.json').textures;
   const placement = read('typhoon-shelter-placement.json');
-  for (const [id, lengthM] of [['fishingBoat1', 26], ['fishingBoat2', 14], ['fishingBoat3', 28], ['fishingBoat4', 32], ['redJunk', 19.2], ['speedboat1', 22.35], ['speedboat2', 22.35], ['sailboat1', 18.5], ['sailboat2', 24.6]]) {
+  for (const [id, lengthM] of [['fishingBoat1', 26], ['fishingBoat2', 14], ['fishingBoat3', 28], ['fishingBoat4', 32], ['redJunk', 19.2], ['speedboat1', 22.35], ['speedboat2', 22.35], ['sailboat1', 18.5], ['sailboat2', 24.6], ['superYacht1', 60]]) {
     const seen = new Set();
     for (const f of ['se', 'sw', 'nw', 'ne']) {
       const view = pickTyphoonShelterTexture(id, f);
@@ -249,12 +249,19 @@ test('each fishing boat, the junk, either large yacht and either sailing yacht h
       assert.equal(placement.parts[view.partId].facing, f);
       seen.add(view.partId);
       const night = meta[`ts_${view.partId}`].night;
-      assert.equal(night.length, 2, `${id} ${f}`);
+      assert.equal(night.length, /^fishingBoat/.test(id) ? 2 : 1, `${id} ${f}: only the fishing boats' lights twinkle`);
       night.forEach((file) => assert.ok(fs.existsSync(path.join(ROOT, file)), file));
     }
     assert.equal(seen.size, 4, id);
     assert.deepEqual(getTyphoonShelterRealSize(id, placement.objects[id]), { lengthM });
   }
+});
+
+test('漁火: the fishing boats alone twinkle - everything else afloat has one steady night picture', () => {
+  const meta = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/typhoon-shelter-textures.json'), 'utf8')).textures;
+  const lit = Object.values(meta).filter((t) => t.night?.length);
+  assert.ok(lit.length > 40);
+  lit.forEach((t) => assert.equal(t.night.length, /^fishingBoat/.test(t.part) ? 2 : 1, t.file));
 });
 
 test('footprints lie along the facing', () => {
@@ -393,7 +400,7 @@ test('the Star Ferry, the same from either end, has a true picture for both diag
   const headings = getTyphoonShelterBoatHeadings('starFerry');
   assert.deepEqual(headings.se, [{ id: 'starFerry_a', mirrored: false }]);
   assert.deepEqual(headings.sw, [{ id: 'starFerry_c', mirrored: false }]);
-  for (const id of ['a', 'c']) for (const lit of ['', '__lit', '__litb']) {
+  for (const id of ['a', 'c']) for (const lit of ['', '__lit']) {
     assert.ok(require('node:fs').existsSync(require('node:path').join(__dirname, '..', 'Models/typhoonShelter', `ts_starFerry_${id}${lit}.png`)), id + lit);
   }
 });

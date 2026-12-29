@@ -51,13 +51,19 @@ function setTyphoonShelterState(state) {
 // The terrain alone: water, land, bridge or occupied water.
 function typhoonShelterBaseKind(r, c) {
   if (!isInsideMap(r, c)) return null;
-  if (typeof isBridgeTile === 'function' && isBridgeTile(r, c)) return 'bridge';
+  // (a high road bridge stands over the land or the water, its ramps on the ground: typhoonShelterSpanAt)
+  if (typeof isBridgeTile === 'function' && isBridgeTile(r, c) && !(typeof isHighBridgeTile === 'function' && isHighBridgeTile(r, c))) return 'bridge';
   if (mapData[r][c] !== WATER) return 'land';
   // (a railway viaduct over the sea: as a bridge - metro-surface.js)
   if (typeof isRailViaductTile === 'function' && isRailViaductTile(r, c)) return 'bridge';
   if (buildingData?.[getTileId(r, c)]) return 'blocked';
   if (typeof isSeaMooringTile === 'function' && isSeaMooringTile(r, c)) return 'blocked';
   return 'water';
+}
+
+// The high bridge over the water at (r, c), as the boats see it: null, or { axis, tower } (road-flyovers.js).
+function typhoonShelterSpanAt(r, c) {
+  return typeof highBridgeSpanOverWater === 'function' ? highBridgeSpanOverWater(r, c) : null;
 }
 
 // Every shelter's tiles (basin + breakwater line), from the terrain alone.
@@ -75,7 +81,7 @@ function getTyphoonShelterAnalyses() {
   if (typhoonShelterAnalysisCache.key === key && typhoonShelterAnalysisCache.terrainStamp === typhoonShelterTerrainCheck.stamp) {
     return typhoonShelterAnalysisCache.byId;
   }
-  const baseMap = { width: MAP_WIDTH, height: MAP_HEIGHT, kind: typhoonShelterBaseKind };
+  const baseMap = { width: MAP_WIDTH, height: MAP_HEIGHT, kind: typhoonShelterBaseKind, span: typhoonShelterSpanAt };
   const footprints = new Map(state.shelters.map((s) => {
     const a = analyzeTyphoonShelter(s, baseMap);
     return [s.id, new Set([...a.basin, ...a.ring])];
@@ -97,7 +103,8 @@ function typhoonShelterTerrainStamp() {
     for (let r = Math.max(0, Math.min(...rs) - 2); r <= Math.min(MAP_HEIGHT - 1, Math.max(...rs) + 2); r++) {
       for (let c = Math.max(0, Math.min(...cs) - 2); c <= Math.min(MAP_WIDTH - 1, Math.max(...cs) + 2); c++) {
         const k = typhoonShelterBaseKind(r, c);
-        const v = k === 'water' ? 1 : k === 'land' ? 2 : k === 'bridge' ? 3 : 4;
+        const span = k === 'water' ? typhoonShelterSpanAt(r, c) : null;
+        const v = span ? (span.tower ? 7 : span.axis === 'row' ? 5 : 6) : k === 'water' ? 1 : k === 'land' ? 2 : k === 'bridge' ? 3 : 4;
         hash = (Math.imul(hash, 31) + v * (r * 7 + c * 13 + 1)) | 0;
       }
     }
@@ -113,6 +120,7 @@ function getTyphoonShelterMap(excludeId = null, footprints = null) {
   return {
     width: MAP_WIDTH,
     height: MAP_HEIGHT,
+    span: typhoonShelterSpanAt,
     kind: (r, c) => {
       const base = typhoonShelterBaseKind(r, c);
       return base === 'water' && others.has(`${r}:${c}`) ? 'shelter' : base;
@@ -603,7 +611,7 @@ function renderTyphoonShelterPanel() {
   bar.querySelector('.ts-hint').textContent = typhoonShelterMode === 'basin'
     ? (selectedPlan?.works?.approved
       ? tsT('typhoonShelter.hint.expand', '擴建：由避風塘水域邊向外拖曳；Shift＋拖曳削減；然後撳「確定擴建」。')
-      : tsT('typhoonShelter.hint.basin', '拖曳加入水域；Shift＋拖曳削減。最少 6×8 格，一邊要靠岸。'))
+      : tsT('typhoonShelter.hint.basin', '拖曳加入水域；Shift＋拖曳削減。最少 6×8 格，一邊要靠岸。天橋同懸索橋底嘅水面都得，船會喺橋底過。'))
     : typhoonShelterMode === 'entrance'
       ? tsT('typhoonShelter.hint.entrance', '撳防波堤開 2 格出入口；撳旁邊加闊（長過 10 格嘅邊）；撳出入口取消。')
       : tsT('typhoonShelter.hint.inspect', '撳避風塘睇資料。');
@@ -859,7 +867,7 @@ function typhoonShelterWorksContext() {
   fp.forEach((tiles) => tiles.forEach((k) => taken.add(k)));
   return {
     roadDistance: typhoonShelterRoadDistance,
-    isOpenWater: (r, c) => typhoonShelterBaseKind(r, c) === 'water' && !taken.has(`${r}:${c}`),
+    isOpenWater: (r, c) => typhoonShelterBaseKind(r, c) === 'water' && !typhoonShelterSpanAt(r, c) && !taken.has(`${r}:${c}`),
     isFreeBeach: (r, c) => isInsideMap(r, c) && mapData[r][c] === BEACH && !buildingData?.[getTileId(r, c)]
       && !(typeof isBridgeTile === 'function' && isBridgeTile(r, c)),
     isLand: (r, c) => typhoonShelterBaseKind(r, c) === 'land',
@@ -867,6 +875,7 @@ function typhoonShelterWorksContext() {
     // 海事處 building aside, which stands on the promenade (an edit of the shelter once took the
     // quay off from under the markets on it, and nothing brought it back)
     isQuaySite: (r, c) => typhoonShelterBaseKind(r, c) === 'land' && mapData[r][c] !== ROAD
+      && !(typeof isBridgeTile === 'function' && isBridgeTile(r, c))
       && !isTyphoonShelterQuayBlockedByBuilding(buildingData?.[getTileId(r, c)]) && !taken.has(`${r}:${c}`),
     isBeach: (r, c) => isInsideMap(r, c) && mapData[r][c] === BEACH,
   };

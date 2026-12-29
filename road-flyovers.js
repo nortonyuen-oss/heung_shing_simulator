@@ -137,7 +137,7 @@ const HIGH_BRIDGE_REFUSALS = Object.freeze({
   outside: ['highBridge.outside', '超出地圖範圍。'],
   tooHigh: ['highBridge.tooHigh', '呢度太高，起唔到天橋。'],
   blocked: ['highBridge.blocked', '天橋經過嘅地方有嘢擋住（建築、車站、碼頭、巴士站、海濱長廊、隧道口或者其他橋）。'],
-  shelter: ['highBridge.shelter', '避風塘規劃範圍內唔可以起橋。'],
+  shelter: ['highBridge.shelter', '避風塘規劃範圍內唔可以起橋：想船喺橋底過，要先起橋，再劃避風塘。'],
   rampWater: ['highBridge.rampWater', '兩頭四格上落斜路要起喺陸地上。'],
   rampGround: ['highBridge.rampGround', '上落斜路要起喺同一高度嘅平地上（唔可以喺山坡）。'],
   rampRail: ['highBridge.rampRail', '上落斜路唔可以壓住路軌：拖長啲，等橋面跨過路軌。'],
@@ -250,6 +250,7 @@ function buildHighBridge(scene, plan) {
 // A high bridge's tiles changed (built, or one bulldozed): a suspension bridge's cables follow its
 // whole length, so every tile of the runs touched is drawn again.
 function onHighBridgeChanged(scene, tiles) {
+  highBridgeRevision += 1;
   if (!scene?.bridgeSprites) return;
   const done = new Set();
   tiles.forEach(({ row, col }) => {
@@ -289,6 +290,72 @@ function highBridgeRun(row, col) {
     else level = Math.max(level, other.level + 1);
   }
   return { tiles, axis: info.axis, suspension: info.suspension, level };
+}
+
+// The bridge over the water at (row, col), as a ship sees it (sea-passage.js): { axis, tower } - which way it runs and
+// whether a 懸索橋's tower stands there - or null where there is no high deck, or land under it.
+let highBridgeTowerCache = { map: null, size: -1, revision: -1, towers: new Set() };
+let highBridgeRevision = 0;
+
+function highBridgeSpanOverWater(row, col) {
+  if (!isInsideMap(row, col) || mapData[row][col] !== WATER) return null;
+  const info = getBridgeInfo(row, col);
+  if (!info?.high || info.kind !== 'deck') return null;
+  return { axis: info.axis, tower: info.suspension && getHighBridgeTowers().has(`${row}:${col}`) };
+}
+
+function getHighBridgeTowers() {
+  const cache = highBridgeTowerCache;
+  if (cache.map === bridgeMap && cache.size === bridgeMap.size && cache.revision === highBridgeRevision) return cache.towers;
+  const towers = new Set();
+  const seen = new Set();
+  bridgeMap.forEach((value, id) => {
+    if (seen.has(id) || !String(value).endsWith(':s')) return;
+    const [r, c] = id.split(':').map(Number);
+    const run = highBridgeRun(r, c);
+    run.tiles.forEach((t) => seen.add(`${t.row}:${t.col}`));
+    suspensionGeometry(run)?.towers.forEach((i) => towers.add(`${run.tiles[i].row}:${run.tiles[i].col}`));
+  });
+  highBridgeTowerCache = { map: bridgeMap, size: bridgeMap.size, revision: highBridgeRevision, towers };
+  return towers;
+}
+
+// Whether any high bridge crosses water (asked when boats' ways are planned, not every frame).
+function hasHighBridgeOverWater() {
+  for (const [id, value] of bridgeMap) {
+    if (!String(value).startsWith('deck:')) continue;
+    const [r, c] = id.split(':').map(Number);
+    if (highBridgeSpanOverWater(r, c)) return true;
+  }
+  return false;
+}
+
+// 通航孔: the tiles under a 天橋 where the 避風塘 boats pass (typhoon-shelter-fleet.js): no pier stands there.
+let highBridgeBoatOpenings = new Set();
+
+function setHighBridgeBoatOpenings(scene, tiles) {
+  const before = highBridgeBoatOpenings;
+  highBridgeBoatOpenings = tiles;
+  const changed = [...tiles].filter((k) => !before.has(k)).concat([...before].filter((k) => !tiles.has(k)));
+  changed.forEach((k) => {
+    const [r, c] = k.split(':').map(Number);
+    if (isInsideMap(r, c) && isHighBridgeTile(r, c)) refreshBridgeSprite(scene, r, c);
+  });
+}
+
+// The depth something lying on the water at (row, col) - along `dir`, `lengthTiles` long - must stay under: the lowest
+// of the high decks drawn over it, or null when none is.
+function highBridgeDepthOverHull(scene, row, col, dir, lengthTiles) {
+  const half = Math.max(0, lengthTiles / 2 - 0.15);
+  const [dr, dc] = dir === 'n' || dir === 's' ? [half, 0] : [0, half];
+  let best = null;
+  [-1, 0, 1].forEach((k) => {
+    const p = isoToScreen(col + k * dc, row + k * dr);
+    const y = p.y + scene.offsetY - BUILDING_SURFACE_Y_OFFSET - TILE_HEIGHT / 2;
+    const over = highBridgeDeckDepthOver(scene, p.x + scene.offsetX, y);
+    if (over != null) best = best == null ? over : Math.min(best, over);
+  });
+  return best;
 }
 
 // A 天橋's deck over a road (立交): the tile has two roads, the ground's and the deck's.
@@ -1121,7 +1188,8 @@ function upsertHighBridgeEntry(scene, row, col, entry) {
   out.deckLiftPx = info.kind === 'deck' ? (info.level - ground) * step : 0;
   out.groundPx = ground * step;
   // a pier under a 天橋's deck, but not on the track it spans
-  const pier = info.kind === 'deck' && !info.suspension && !highBridgeSurfaceRailAt(row, col) && mapData[row][col] !== ROAD;
+  const pier = info.kind === 'deck' && !info.suspension && !highBridgeSurfaceRailAt(row, col) && mapData[row][col] !== ROAD
+    && !(water && highBridgeBoatOpenings.has(`${row}:${col}`));
   if (pier) {
     const height = (info.level - ground) * step - HB.slab - HB.girder;
     out.side = hbPlace(scene, out.side, hbPierTexture(scene, visAxis, height, water), flat.x, flat.y - ground * step, depth + HIGH_BRIDGE_DEPTH.pier);

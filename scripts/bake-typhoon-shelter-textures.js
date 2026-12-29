@@ -16,7 +16,7 @@
 //   Models/typhoonShelter/ts_<id>_m.png    the mirror image, for the other diagonal (part.mirror)
 // and, for parts with a sea light profile (scripts/source-art/typhoonShelter/sea-lights.json,
 // edited with the 海上燈光校正 tool), the two twinkle frames of the night art:
-//   ..._<id>[_m]__lit.png, ..._<id>[_m]__litb.png
+//   ..._<id>[_m]__lit.png and, for the fishing boats alone, ..._<id>[_m]__litb.png
 // The night art is drawn by sea-lighting.js, the same code the calibrator previews with. A
 // mirrored texture uses the profile mirrored, so each view is calibrated once.
 //
@@ -147,6 +147,19 @@ async function layoutPart(cut, L = IDENTITY_LINEAR) {
   return { day, W, H, anchor: { x: Math.round((sb.minX + sb.maxX + 1) / 2), y: sb.maxY + 1 }, toTexture };
 }
 
+// 漁火 twinkles on the fishing boats alone (Norton 2026-12-29: 只有漁船在閃就可以): theirs are the only parts with two
+// night frames. Everything else has one steady night picture - the brighter of the two at every pixel.
+const twinkles = (part) => /^fishingBoat/.test(part.id);
+function steadyNight(a, b) {
+  const out = Buffer.alloc(a.length);
+  for (let i = 0; i < a.length; i += 4) {
+    const alpha = Math.max(a[i + 3], b[i + 3]);
+    for (let k = 0; k < 3; k++) out[i + k] = alpha ? Math.min(255, Math.round(Math.max(a[i + k] * a[i + 3], b[i + k] * b[i + 3]) / alpha)) : 0;
+    out[i + 3] = alpha;
+  }
+  return out;
+}
+
 async function writePng(data, W, H, rel) {
   await sharp(Buffer.from(data.buffer, data.byteOffset, data.byteLength), { raw: { width: W, height: H, channels: 4, premultiplied: false } })
     .png({ compressionLevel: 9 })
@@ -212,6 +225,12 @@ async function main() {
       const file = assets.getTyphoonShelterTexturePath(p.id);
       const day = await loadRaw(path.join(ROOT, file));
       const b = solidBounds(day.data, day.width, day.height);
+      const pair = [1, 2].map((n) => path.join(ROOT, assets.getTyphoonShelterTexturePath(p.id, { night: n })));
+      if (!twinkles(p) && pair.every((f) => fs.existsSync(f))) {
+        const [a, b2] = await Promise.all(pair.map(loadRaw));
+        await writePng(steadyNight(a.data, b2.data), a.width, a.height, path.relative(ROOT, pair[0]));
+        fs.unlinkSync(pair[1]);
+      }
       const night = [1, 2].map((n) => assets.getTyphoonShelterTexturePath(p.id, { night: n })).filter((f) => fs.existsSync(path.join(ROOT, f)));
       meta.textures[`ts_${p.id}`] = {
         file, part: p.id, width: day.width, height: day.height,
@@ -272,9 +291,10 @@ async function main() {
       });
       if (hasLights) {
         const texProfile = tex.mirrored ? seaLighting.mirrorSeaLightProfile(profile) : profile;
-        for (const frame of [0, 1]) {
-          const night = seaLighting.renderSeaNightPixels(dayData, W, H, texProfile, { frame });
-          const file = tex.file.replace(/\.png$/, frame ? '__litb.png' : '__lit.png');
+        let frames = [0, 1].map((frame) => seaLighting.renderSeaNightPixels(dayData, W, H, texProfile, { frame }));
+        if (!twinkles(p)) frames = [steadyNight(...frames)];
+        for (const [i, night] of frames.entries()) {
+          const file = tex.file.replace(/\.png$/, i ? '__litb.png' : '__lit.png');
           await writePng(night, W, H, file);
           nightFiles.push(file);
         }

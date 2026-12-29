@@ -1,7 +1,8 @@
 """The game's pictures of a boat: python game.py seiner|gillnetter|shrimp|trawler|starferry|junk|yacht|yacht:navy OUT [--samples 64] [--views a,b,c,d]
 
 Four views at the game's angle (30 degrees down, along the map's diagonals), all rendered, none mirrored (her name would read
-backwards): day, and two night frames in which every lamp is a little brighter or dimmer and the water has moved. She is cut
+backwards): day, and night - for a fishing boat two frames in which every lamp is a little brighter or dimmer and the water has
+moved, for any other boat one steady picture. She is cut
 at the waterline; the night frames carry the light on the water round her, fading out within a few metres. Writes
 ts_<name>_<view>[__lit|__litb].png and <name>.json (her place on the water, in pixels). The ferry is the same seen
 from either end, so two views are all of her: --views a,c."""
@@ -27,6 +28,7 @@ night = Y.ship_night
 BOATS = {'seiner': ('fishingBoat1', 6.5, 512, 34.0, 3.2), 'gillnetter': ('fishingBoat2', 4.36, 256, 19.0, 2.6), 'shrimp': ('fishingBoat3', 6.84, 512, 35.0, 6.0), 'trawler': ('fishingBoat4', 7.36, 512, 38.0, 4.8),
          'starferry': ('starFerry', 9.2, 512, 43.0, 4.2), 'junk': ('redJunk', 5.4, 256, 22.0, 3.7),
          'yacht': ('speedboat1', 5.49, 256, 24.5, 2.4), 'yacht:navy': ('speedboat2', 5.49, 256, 24.5, 2.4),   # after the colon: her pose
+         'superyacht': ('superYacht1', 11.0, 1024, 60.0, 7.6),
          'ketch': ('sailboat1', 4.7, 256, 26.0, 7.4), 'sloop': ('sailboat2', 6.32, (256, 512), 25.6, 12.6)}   # tall masts: a picture higher than it is broad
 VIEWS = {'a': ((1, -1), 'se'), 'b': ((-1, 1), 'nw'), 'c': ((1, 1), 'sw'), 'd': ((-1, -1), 'ne')}      # where the camera stands; the way her bow points on the screen
 REACH = 6.0                                                  # metres of lit water kept round the hull
@@ -40,6 +42,13 @@ def plane(name, mat):
 def holdout():
     m = bpy.data.materials.new('Holdout'); m.use_nodes = True; t = m.node_tree
     h = t.nodes.new('ShaderNodeHoldout'); t.links.new(h.outputs[0], t.nodes['Material Output'].inputs['Surface']); return m
+
+
+def steady(lit, other):
+    """one night picture of the two, each point as bright as the brighter: only the fishing boats' lights twinkle."""
+    a, b = (np.asarray(Image.open(f).convert('RGBA')).astype(np.float32) / 255 for f in (lit, other))
+    al = np.maximum(a[..., 3], b[..., 3]); c = np.maximum(a[..., :3] * a[..., 3:], b[..., :3] * b[..., 3:]) / np.maximum(al, 1e-4)[..., None]
+    Image.fromarray((np.dstack([np.clip(c, 0, 1), al]) * 255 + .5).astype(np.uint8)).save(lit, optimize=True); os.remove(other)
 
 
 def main():
@@ -109,6 +118,7 @@ def main():
                 A = ship[..., 3]; T = A + al * (1 - A)
                 C = (ship[..., :3] * A[..., None] + rgb * (al * (1 - A))[..., None]) / np.maximum(T[..., None], 1e-4)
                 Image.fromarray((np.dstack([np.clip(C, 0, 1), T]) * 255 + .5).astype(np.uint8)).save(out(v, s), optimize=True)
+            if not n.startswith('fishingBoat'): steady(out(v, '__lit'), out(v, '__litb'))
     json.dump(meta, open(os.path.join(a.out, f'{n}.json'), 'w'), indent=1); print(json.dumps(meta))
 
 

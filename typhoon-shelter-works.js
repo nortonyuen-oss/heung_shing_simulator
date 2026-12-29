@@ -72,6 +72,8 @@ const TYPHOON_SHELTER_TILES_PER_MOORING_BUOY = 8;
 const TW_DIRS = Object.freeze({ n: [-1, 0], e: [0, 1], s: [1, 0], w: [0, -1] });
 const TW_OPPOSITE = Object.freeze({ n: 's', s: 'n', e: 'w', w: 'e' });
 const twKey = (r, c) => `${r}:${c}`;
+const twCanSail = typeof canSailBetweenTiles === 'function' ? canSailBetweenTiles
+  : (typeof require === 'function' ? require('./sea-passage.js').canSailBetweenTiles : () => true);
 const TW_CORNERS = Object.freeze(['ne', 'nw', 'se', 'sw']);
 // A work's key: kind and tile, and for a quay (several on one tile) its water side or corner.
 const twWorkKey = (kind, row, col, facing, corner) => (kind === 'quay' ? `quay:${row}:${col}:${facing}`
@@ -121,6 +123,8 @@ function layoutTyphoonShelterWorks(plan, analysis, ctx = {}) {
     used.add(k);
   };
   const seed = Number(plan.seed) || 0;
+  // water under a high bridge (analysis.span): kept clear of everything but the breakwater
+  const underBridge = (k) => !!analysis.span?.(...twParse(k));
   const roadDistance = ctx.roadDistance || (() => Infinity);
 
   // entrance heads: the breakwater tile either side of each entrance
@@ -252,6 +256,7 @@ function layoutTyphoonShelterWorks(plan, analysis, ctx = {}) {
   analysis.shoreEdges.forEach((e) => {
     const k = twKey(e.r, e.c);
     const site = isBeach(e.out[0], e.out[1]) ? twKey(e.out[0], e.out[1]) : k;
+    if (underBridge(k)) return;
     const onFairway = analysis.channel.has(k);
     // in the water on the fairway only against a quay, and only when nowhere else will do (sorted
     // last below): boats are unloaded there at the quay wall, and pass round it
@@ -276,7 +281,7 @@ function layoutTyphoonShelterWorks(plan, analysis, ctx = {}) {
     const roots = [];
     // open basin water, with water (not the breakwater) on both sides for boats to lie alongside
     const free = (k, out) => {
-      if (!analysis.basin.has(k) || analysis.channel.has(k) || used.has(k)) return false;
+      if (!analysis.basin.has(k) || analysis.channel.has(k) || used.has(k) || underBridge(k)) return false;
       const [r, c] = twParse(k);
       return !analysis.ring.has(twKey(r + out[1], c + out[0])) && !analysis.ring.has(twKey(r - out[1], c - out[0]));
     };
@@ -333,7 +338,7 @@ function layoutTyphoonShelterWorks(plan, analysis, ctx = {}) {
   // and nothing else has been laid there; before the buoys, which keep off them
   (plan.fishery?.facilities || []).forEach((f) => {
     const tiles = typhoonShelterWorkTiles(f);
-    if (!TYPHOON_SHELTER_WORK_KINDS[f.kind] || tiles.some((k) => !analysis.basin.has(k) || used.has(k))) return;
+    if (!TYPHOON_SHELTER_WORK_KINDS[f.kind] || tiles.some((k) => !analysis.basin.has(k) || used.has(k) || underBridge(k))) return;
     works.push({ key: `${f.kind}:${f.row}:${f.col}`, kind: f.kind, row: f.row, col: f.col, facing: f.facing || 'n',
       ...(f.cols ? { cols: f.cols, rows: f.rows } : {}) });
     tiles.forEach((k) => used.add(k));
@@ -348,7 +353,7 @@ function layoutTyphoonShelterWorks(plan, analysis, ctx = {}) {
   const boatWater = new Set([...mooring.lanes, ...mooring.slots.flatMap((sl) => sl.tiles)]);
   const sampanBerths = new Set(mooring.slots.filter((sl) => sl.size === 1).map((sl) => sl.key));
   const candidates = [...analysis.basin]
-    .filter((k) => !analysis.channel.has(k) && !used.has(k) && !shoreTiles.has(k) && !nearWorks(k)
+    .filter((k) => !analysis.channel.has(k) && !used.has(k) && !underBridge(k) && !shoreTiles.has(k) && !nearWorks(k)
       && (!boatWater.has(k) || sampanBerths.has(k)))
     .sort((a, b) => boatWater.has(a) - boatWater.has(b) || twHash(seed, ...twParse(a)) - twHash(seed, ...twParse(b)));
   const buoys = [];
@@ -370,21 +375,29 @@ function layoutTyphoonShelterWorks(plan, analysis, ctx = {}) {
  * every third line. A lane cut off from the fairway is joined to it by the shortest way across.
  * Berths are the open water beside a lane: two tiles for a big boat lying along the lane, one for a
  * sampan. Mooring buoys are not obstacles here (they are put on water no lane or berth uses).
+ * Under a high bridge (analysis.span) nothing lies, and a lane only crosses, clear of its towers.
  * Returns { lanes: Set, slots: [{ key, tiles, size, axis, centre, access: [lane keys] }] }.
  */
 function planTyphoonShelterMooring(analysis, worksItems = []) {
   const solid = new Set(worksItems.filter((i) => TYPHOON_SHELTER_SOLID_WORKS.includes(i.kind)).flatMap(typhoonShelterWorkTiles));
   const buoys = new Set(worksItems.filter((i) => i.kind === 'mooringBuoy').map((i) => twKey(i.row, i.col)));
-  const free = new Set([...analysis.basin].filter((k) => !solid.has(k)));
-  const near = (k) => { const [r, c] = twParse(k); return Object.values(TW_DIRS).map(([dr, dc]) => twKey(r + dr, c + dc)); };
+  const span = analysis.span || null;
+  const spanAt = (k) => (span ? span(...twParse(k)) : null);
+  const free = new Set([...analysis.basin].filter((k) => !solid.has(k) && !spanAt(k)?.tower));
+  const near = (k) => {
+    const [r, c] = twParse(k);
+    return Object.values(TW_DIRS).filter(([dr, dc]) => twCanSail(span, r, c, r + dr, c + dc)).map(([dr, dc]) => twKey(r + dr, c + dc));
+  };
   const lanes = new Set([...analysis.channel].filter((k) => free.has(k)));
   // the lane lines
   const walk = worksItems.find((i) => i.kind === 'pontoon');
   let lineOf;
   let laneAt;
+  let laneAxis;
   if (walk) {
     const rows = walk.facing === 'e' || walk.facing === 'w';   // a walkway along a row
     lineOf = (r, c) => (rows ? r : c);
+    laneAxis = rows ? 'row' : 'col';
     const origin = rows ? walk.row : walk.col;
     laneAt = (v) => (((v - origin) % 3) + 3) % 3 === 2;
   } else {
@@ -392,11 +405,12 @@ function planTyphoonShelterMooring(analysis, worksItems = []) {
     const span = (i) => (ch.length ? Math.max(...ch.map((p) => p[i])) - Math.min(...ch.map((p) => p[i])) : 0);
     const rows = span(1) >= span(0);                           // the fairway runs along a row
     lineOf = (r, c) => (rows ? r : c);
+    laneAxis = rows ? 'row' : 'col';
     const vals = ch.map((p) => (rows ? p[0] : p[1])).sort((x, y) => x - y);
     const origin = vals.length ? vals[Math.floor(vals.length / 2)] : 0;
     laneAt = (v) => (((v - origin) % 3) + 3) % 3 === 0;
   }
-  free.forEach((k) => { const [r, c] = twParse(k); if (laneAt(lineOf(r, c)) && !buoys.has(k)) lanes.add(k); });
+  free.forEach((k) => { const [r, c] = twParse(k); if (laneAt(lineOf(r, c)) && !buoys.has(k) && spanAt(k)?.axis !== laneAxis) lanes.add(k); });
   if (!lanes.size) {
     analysis.entrances.forEach((e) => {
       const inward = TW_DIRS[TW_OPPOSITE[e.side]];
@@ -437,7 +451,7 @@ function planTyphoonShelterMooring(analysis, worksItems = []) {
     flood([...connected]);
   }
   // berths: open water beside a lane, nearest the walkways and the pier first
-  const isBerth = (k) => free.has(k) && !connected.has(k) && !buoys.has(k) && near(k).some((n) => connected.has(n));
+  const isBerth = (k) => free.has(k) && !spanAt(k) && !connected.has(k) && !buoys.has(k) && near(k).some((n) => connected.has(n));
   const landings = [...solid].map(twParse);
   const toWorks = (k) => {
     const [r, c] = twParse(k);

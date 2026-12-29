@@ -213,7 +213,7 @@ function nextTyphoonShelterFacility({ fishingBoats = 0, landingBoats = 0, facili
  * the shore, the one furthest from the entrances (the boats there have furthest to go anyway).
  * Never a lane, a work, or a berth with a boat on it.
  */
-function chooseTyphoonShelterFacilitySite({ basin, channel, lanes, slots, items, occupied = new Set(), entrances = [] }) {
+function chooseTyphoonShelterFacilitySite({ basin, span = null, channel, lanes, slots, items, occupied = new Set(), entrances = [] }) {
   const key = (r, c) => `${r}:${c}`;
   const parse = (k) => k.split(':').map(Number);
   const used = new Set((items || []).filter((i) => i.state !== 'demolishing').map((i) => key(i.row, i.col)));
@@ -227,6 +227,7 @@ function chooseTyphoonShelterFacilitySite({ basin, channel, lanes, slots, items,
   [...basin].sort().forEach((k) => {
     if (used.has(k) || lanes?.has(k) || channel?.has(k)) return;
     const [r, c] = parse(k);
+    if (span?.(r, c)) return;                // not under a bridge
     const side = beside(r, c);
     if (!side) return;
     const slot = berthTiles.get(k);
@@ -503,7 +504,8 @@ function getTyphoonShelterFloatingRestaurantPlacement(row, col) {
   if ((plan.works?.items || []).some((i) => i.kind === 'floatingRestaurant')) return { why: ['typhoonShelter.floatingRestaurant.one', '每個避風塘只可以泊一艘海鮮舫。'] };
   if (typeof isTyphoonShelterStormFreeze === 'function' && isTyphoonShelterStormFreeze(state.storm, undefined, plan.id)) return { why: ['typhoonShelter.floatingRestaurant.storm', '打風期間唔可以泊海鮮舫。'] };
   const analysis = analyses.get(plan.id);
-  const site = findTyphoonShelterFloatingRestaurantSite({ row, col, basin: analysis.basin, channel: analysis.channel, items: plan.works?.items,
+  const site = findTyphoonShelterFloatingRestaurantSite({ row, col, channel: analysis.channel, items: plan.works?.items,
+    basin: { has: (k) => analysis.basin.has(k) && !analysis.span?.(...k.split(':').map(Number)) },
     turn: typhoonShelterFloatingRestaurantTurn,
     shore: typhoonShelterShoreWater(analysis.basin, (r, c) => typeof isInsideMap === 'function' && isInsideMap(r, c) && mapData[r][c] !== WATER) });
   if (!site) return { why: ['typhoonShelter.floatingRestaurant.noRoom', '呢度唔夠位：海鮮舫要 4 × 3 格開闊水面，唔可以擋航道、浮橋，亦要離岸邊一格。'] };
@@ -519,7 +521,7 @@ function getSeaMooringPlacement(state, row, col) {
   const taken = typeof getFerryShelterTiles === 'function' ? getFerryShelterTiles() : new Set();
   const at = (test) => ({ has: (k) => test(...k.split(':').map(Number)) });
   const site = findTyphoonShelterFloatingRestaurantSite({ row, col, items: [], turn: typhoonShelterFloatingRestaurantTurn,
-    basin: at((r, c) => typhoonShelterBaseKind(r, c) === 'water' && !taken.has(`${r}:${c}`)
+    basin: at((r, c) => typhoonShelterBaseKind(r, c) === 'water' && !(typeof isBridgeTile === 'function' && isBridgeTile(r, c)) && !taken.has(`${r}:${c}`)
       && !(typeof isNearFerryPier === 'function' && isNearFerryPier(r, c))
       && !(typeof isHarborFrontageTile === 'function' && isHarborFrontageTile(r, c))
       && !(typeof powerLineSet !== 'undefined' && powerLineSet.has(getTileId(r, c)))),
@@ -753,7 +755,7 @@ function settleTyphoonShelterFishery() {
     if (want && !frozen) {
       const kind = TYPHOON_SHELTER_FACILITIES[want];
       const site = chooseTyphoonShelterFacilitySite({
-        basin: analysis.basin, channel: analysis.channel, lanes: geometry.lanes, slots: geometry.slots,
+        basin: analysis.basin, span: analysis.span, channel: analysis.channel, lanes: geometry.lanes, slots: geometry.slots,
         items: plan.works?.items, occupied: new Set(plan.fleet.boats.map((b) => b.slot)),
         entrances: analysis.entrances.flatMap((e) => e.tiles.map((k) => k.split(':').map(Number))),
       });
@@ -805,7 +807,7 @@ function approveTyphoonShelterFacility(planId) {
   if (typeof isTyphoonShelterStormFreeze === 'function' && isTyphoonShelterStormFreeze(state.storm, undefined, plan.id)) return false;
   const geometry = getTyphoonShelterFleetGeometry(plan, analysis);
   const site = chooseTyphoonShelterFacilitySite({
-    basin: analysis.basin, channel: analysis.channel, lanes: geometry.lanes, slots: geometry.slots,
+    basin: analysis.basin, span: analysis.span, channel: analysis.channel, lanes: geometry.lanes, slots: geometry.slots,
     items: plan.works?.items, occupied: new Set((plan.fleet?.boats || []).map((b) => b.slot)),
     entrances: analysis.entrances.flatMap((e) => e.tiles.map((k) => k.split(':').map(Number))),
   });

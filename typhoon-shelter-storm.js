@@ -334,7 +334,8 @@ function buildTyphoonShelterStormShelters() {
     const occupied = new Set((plan.fleet?.boats || []).map((b) => b.slot));
     const free = geometry.slots
       .map((slot) => ({ key: slot.key, size: slot.size, routeLength: geometry.routeBySlot.get(slot.key)?.length || 0 }))
-      .filter((slot) => slot.routeLength > 0 && !occupied.has(slot.key))
+      .filter((slot) => slot.routeLength > 0 && !occupied.has(slot.key)
+        && !(typeof isVisitingYachtBerth === 'function' && isVisitingYachtBerth(plan.id, slot.key)))
       .sort((a, b) => b.routeLength - a.routeLength);
     const worksValue = (plan.works?.items || []).filter((i) => i.state === 'done')
       .reduce((sum, i) => sum + (TYPHOON_SHELTER_WORK_KINDS[i.kind]?.cost || 0), 0);

@@ -133,14 +133,28 @@ function loadTyphoonShelterTextures(scene, texturePaths) {
   });
 }
 
+// Lets go of an object's textures, day and night: nothing of its kind is on the map any more, and they are fetched again
+// when one comes (the superyacht: visiting-yacht.js).
+function releaseTyphoonShelterObjectTextures(scene, objectId) {
+  getTyphoonShelterObjectTexturePaths(objectId).forEach((day) => {
+    typhoonShelterNightRequested.delete(day);
+    [day, ...(typhoonShelterNightArt.get(day) || [])].forEach((path) => {
+      if (typeof typhoonShelterBoatTexturesRequested !== 'undefined') typhoonShelterBoatTexturesRequested.delete(path);
+      const key = getTyphoonShelterTextureKey(path);
+      if (scene.textures.exists(key)) scene.textures.remove(key);
+    });
+  });
+}
+
 // The texture's size as drawn (its base frame).
 function getTyphoonShelterTextureSize(scene, key) {
   const frame = scene.textures.get(key)?.get?.();
   return frame ? { width: frame.width, height: frame.height } : { width: 0, height: 0 };
 }
 
-// The 海鮮舫: four views of 1024 px, each with two night frames - only the side on show is loaded.
-const TYPHOON_SHELTER_ONE_VIEW_AT_A_TIME = new Set(['floatingRestaurant1']);
+// The 海鮮舫 and the visiting superyacht: four views of 1024 px, each with its night picture - only the side on show is
+// loaded.
+const TYPHOON_SHELTER_ONE_VIEW_AT_A_TIME = new Set(['floatingRestaurant1', 'superYacht1']);
 
 // Every texture an object could need across the four rotations.
 function getTyphoonShelterObjectTexturePaths(objectId) {
@@ -488,6 +502,10 @@ function positionTyphoonShelterObject(scene, record) {
     const f = record.aboveFootprint;
     const under = getBuildingSortDepth(getBuildingAnchor(f.row, f.col, f.cols, f.rows).y, f.cols, f.rows, 0);
     depth = Math.max(depth, under + 0.05 + slideY * 1e-4);
+  }
+  // a breakwater (or a quay lamp behind it) under a high bridge's deck: below the deck (road-flyovers.js)
+  if (!record.ground && typeof isHighBridgeTile === 'function' && isInsideMap(record.row, record.col) && isHighBridgeTile(record.row, record.col)) {
+    depth = Math.min(depth, highBridgeTileDepth(record.row, record.col) - 0.03);
   }
   sprite.setDepth(depth);
   sprite.setAlpha(Number.isFinite(record.alpha) ? record.alpha : 1);

@@ -36,6 +36,8 @@ function forEachSimulationZonedTile(action) {
 function runDailySystems(scene) {
   if (!scene) return;
   if (typeof recordTransportDailyAvailability === 'function') recordTransportDailyAvailability();
+  // 超級遊艇「雲海」: whether she comes or goes today (visiting-yacht.js) - before the shelters, which keep her berth
+  if (typeof runVisitingYachtDaily === 'function') runVisitingYachtDaily(scene);
   // 避風塘 construction advances one game day at a time.
   if (typeof runTyphoonShelterWorksDaily === 'function') runTyphoonShelterWorksDaily(scene);
 }

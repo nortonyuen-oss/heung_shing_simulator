@@ -72,7 +72,7 @@ def hull(b):
         b.ball('iron', A(167.0, 6.7, -.15), .55, 12, 8); b.tube('steel', [A(167.0, 6.7), A(166.6, 5.0)], .17, 8); b.tube('steel', [A(165.7, 5.9), A(165.9, 5.1), A(166.55, 4.85), A(167.3, 5.0), A(167.7, 5.7)], .19, 8)
         for x0, x1 in ((40, 128),): b.plate('boot', [H.at(H.u(x, -5.9), -5.9, s, -.05) for x in (x0, x1)] + [H.at(H.u(x, -5.9), -5.9, s, .55) - V((0, 0, .45)) for x in (x1, x0)], (0, 0, .06))   # bilge keel
     # rudder, its post, the screw
-    b.plate('boot', [(3.5, -.28, -1.2), (3.0, -.28, -6.9), (6.6, -.28, -7.0), (7.2, -.28, -3.4), (6.9, -.28, -1.0)], (0, .56, 0)); b.tube('boot', [(5.2, 0, -1.2), (5.4, 0, 1.4)], .3, 10)
+    b.plate('boot', [(3.5, -.28, -1.2), (3.0, -.28, -6.9), (6.6, -.28, -7.0), (7.2, -.28, -3.4), (6.9, -.28, -1.0)], (0, .56, 0)); b.tube('hull', [(5.2, 0, -1.2), (5.4, 0, 1.4)], .3, 10)
     b.tube('brass', [(8.2, 0, -4.2), (9.2, 0, -4.2), (13.2, 0, -4.2)], [.28, .55, .8], 14)
     for k in range(4): a = math.pi * k / 2 + .4; c, d = math.cos(a), math.sin(a); b.poly('brass', [(8.7, -.3 * d, -4.2 + .3 * c), (9.3, .3 * d, -4.2 - .3 * c), (9.5, 2.5 * c + .75 * d, -4.2 + 2.5 * d - .75 * c), (9.3, 2.85 * c, -4.2 + 2.85 * d), (8.6, 2.5 * c - .75 * d, -4.2 + 2.5 * d + .75 * c)])
     H.deck(b, 'deck', 38, 149, lambda x: DECK - .01, .06, 70); H.deck(b, 'deck', 148.2, 171.8, FC, .1, 26); H.bulkhead(b, 'white', 148.2, DECK - .05, 7.95, .05, face=-1)
@@ -260,7 +260,7 @@ def bridge(b):
     rail(b, [(108.6, -4.1, 14.6), (107.2, -3.7, 14.6), (101.4, -3.0, 14.6), (101.4, 3.0, 14.6), (107.2, 3.7, 14.6), (108.6, 4.1, 14.6)], .95, 1.6)
     # on the roof: the mast with its rungs and lamps, compass, direction finder, searchlight, signal lockers
     b.tube('white', [(104.3, 0, 14.6), (104.1, 0, 22.2)], [.62, .38], 14); b.tube('white', [(104.1, 0, 22.2), (104.1, 0, 22.35)], .95, 14); b.tube('white', [(104.1, 0, 22.3), (104.05, 0, 24.2)], [.16, .1], 8); b.box('iron', (103.85, -.75, 24.2), (104.2, .75, 24.4)); b.box('white', (103.2, -1.6, 21.4), (103.35, 1.6, 21.5))
-    for k in range(6): z = 17.4 + .8 * k; b.tube('white', [(104.3, -.85, z), (104.3, .85, z)], .05, 5); [b.ball('lamp', (104.35, d * .9, z + .12), .13, 7, 5) for d in SIDES]
+    for k in range(6): z = 17.4 + .8 * k; b.tube('white', [(104.3, -.85, z), (104.3, .85, z)], .05, 5); [b.ball('float', (104.35, d * .9, z + .12), .13, 7, 5) for d in SIDES]
     for z in (22.9, 23.7): b.ball('lamp', (104.35, 0, z), .2, 8, 6)
     b.box('white', (104.9, -1.3, 19.4), (105.1, 1.3, 19.65)); b.tube('white', [(104.4, 0, 19.2), (105, 0, 19.4)], .12, 6)
     b.tube('iron', [(108.9, -1.0, 14.6), (108.9, -1.0, 17.6)], .06, 6); b.tube('iron', [(108.9, -1.0 + .55 * math.cos(t), 18.15 + .55 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 18)], .05, 5)
@@ -308,6 +308,8 @@ def decks(b):
     slab(b, 'black', T, DECK, DECK + .82, 'deck')
     for s in SIDES: rail(b, [(x, s * abs(y) - s * .08, DECK + .82) for x, y in T[1:9]], 1.0, 1.9); b.box('steel', (122, s * 1.25, DECK), (122.9, s * 1.7, DECK + .4))
     foremast(b)
+    for s in SIDES: b.ball('bulb', (79.6, s * 11.6, DECK + 2.85), .16, 8, 6); [b.ball('bulb', (x, s * 9.4, 8.78), .13, 8, 6) for x in (99.4, 105)]; [b.ball('bulb', (62.5 + d * .55, s * 5.4, 14.5), .17, 8, 6) for d in SIDES]
+    for d in SIDES: b.ball('bulb', (135.4 + d * .6, 0, 14.85), .18, 8, 6)
     for x, y in ((113.6, 9.0), (113.5, 6.6), (133.4, 8.6), (130, 4.2), (142.6, 4.4), (144.6, 6.2)):
         for s in SIDES: hatch(b, x, s * y) if (x, s) != (113.5, -1) else None
     for x, y, n in ((126.6, -7.4, 2), (127, 4.6, 4), (120.4, -5, 1)): valves(b, x, y, DECK, n)
@@ -340,18 +342,47 @@ def forecastle(b):
     b.tube('iron', [(171.4, 0, 10.3), (171.2, 0, 12.6), (171.6, 0, 13.3), (172.6, 0, 13.4), (172.9, 0, 12.7)], .09, 7)
 
 
-LAMPS = []
+FLOOD, WARM = Y.FLOOD, Y.WARM
+LAMPS = [('spot', (135.6, 0, 14.6), (1.1 * d, 0, -1), FLOOD, 6000) for d in SIDES] + [('spot', (62.7, s * 5.4, 14.2), (1.1 * d, 0, -1), FLOOD, 4500) for s in SIDES for d in SIDES] \
+    + [('spot', (s_[0], s * s_[1], 11.2), (-s_[2], -s * .75, .75), WARM, 480) for s_ in ((27.2, 8.2, .55),) for s in SIDES] + [('spot', (31.0, s * 4.8, 13.2), (-1, 0, -.9), WARM, 700) for s in SIDES] + [('spot', (15.2, 0, 13.0), (-1, 0, -.8), WARM, 900)] \
+    + [('point', (x, s * y, 9.5), None, WARM, 60) for x, y in ((8, 6.2), (16, 8.3), (24, 9.2), (32, 9.3), (38.2, 6.0)) for s in SIDES] + [('point', (x, s * 9.4, 8.6), None, WARM, 70) for x in (99.4, 105) for s in SIDES] + [('point', (102, s * 7.0, 12.2), None, WARM, 130) for s in SIDES] \
+    + [('point', (100.9, 0, 13.6), None, WARM, 150), ('point', (42.4, -5.4, 7.6), None, WARM, 90), ('point', (149.2, 2.4, 9.6), None, WARM, 170), ('point', (149.2, -4.4, 9.6), None, WARM, 120), ('point', (86.6, -12.2, 7.4), None, WARM, 130)] \
+    + [('point', (x, 0, 8.7), None, WARM, 60) for x in range(47, 95, 8)] + [('point', (x, s * 10.6, 7.6), None, WARM, 110) for x in (79.6,) for s in SIDES] + [('spot', (113.4, s * 5, 6.0), (-1, 0, 1.1), WARM, 330) for s in SIDES]
+# an old ship, painted often and not lately: rust from the seams, the scuppers and the hawse, soot round the funnel
+AGE = {'hull': (.40, .70, .48, .15), 'boot': (.45, .80, .62, .35), 'white': (.20, .70, .40, .04), 'deck': (.40, .95, .52, .25), 'teak': (.45, .85, .05, .10), 'grey': (.30, .80, .55, .15), 'black': (.35, .60, .30, .10), 'red': (.40, .60, .25, .12), 'glass': (.05, .25, 0, 0), 'frame': (.1, .5, .3, 0),
+       'steel': (.1, .6, .45, 0), 'iron': (.1, .5, .75, 0), 'pipe': (.1, .55, .7, 0), 'cargo': (.35, .65, .60, .15), 'brass': (.2, .6, 0, 0), 'float': (.35, .6, .10, .10), 'wood': (.4, .6, 0, .15), 'gear': (.35, .75, .60, .15), 'dark': (.2, .5, .2, 0)}
+ZH, EN = Y.ZH, '/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf'
 
 
 def names(coll):
-    pass
+    """painted on her: the name on both bows and across the round of her stern, the mark on her funnel, the warning on the bridge."""
+    pale, ink = K.material('Paint pale', (.74, .75, .71), .55), K.material('Paint ink', (.03, .03, .035), .55); wine = K.material('Paint red', DAY['red'][0], .5); warn = K.material('Paint warn', (.55, .02, .02), .5)
+    side = lambda s, x0, z0: lambda u, v: H.at(H.u(x0 - s * u, z0 + v), z0 + v, s, .05)
+    def stern(z0):
+        def at(u, v):                                        # where along her the side stands |u| off the middle
+            z = z0 + v; a, b = 0.0, .12
+            for _ in range(24): m = (a + b) / 2; a, b = (a, m) if H.half(m, z) > abs(u) else (m, b)
+            return V((H.x(b, z) - .07, -u, z))
+        return at
+    c, a, d = 22.9, 4.2, 2.45
+    def funnel(s, z0):
+        def at(u, v):
+            z = z0 + v; k = 1 - .022 * (z - 11) + .012; t = -s * u / (a * k); return V((c + .02 * (z - 11) + a * k * t, s * d * k * math.sqrt(1 - t * t), z))
+        return at
+    zh = lambda text, h, w, place, m, n: K.letters(text, ZH, h, place, m, coll, n, weight=.016, width=w, solid=True); en = lambda text, h, w, place, m, n: K.letters(text, EN, h, place, m, coll, n, width=w)
+    for s in SIDES:
+        zh('香城之光', 1.25, 5.9, side(s, 154.2, 7.5), pale, f'Bow {s}'); en('LIGHT OF HEUNG SHING', .52, 8.0, side(s, 154.2, 6.3), pale, f'Bow line {s}'); zh('香', 1.6, 1.6, funnel(s, 14.95), wine, f'Funnel {s}')
+        for x in (24, 88, 157):                              # draught marks
+            for k in range(6): z = .45 + k * .62; K.solid(f'Mark {s}{x}{k}', (.30, .05, .2), H.at(H.u(x, z), z, s, .03), pale, coll)
+    zh('香城之光', 1.05, 5.0, stern(7.9), ink, 'Stern'); en('HEUNG SHING', .6, 4.6, stern(6.85), ink, 'Stern line')
+    front = lambda z0: lambda u, v: V((MF(u) + .05, u, z0 + v)); zh('不准吸煙', .8, 3.7, front(12.45), warn, 'Warning'); en('NO SMOKING', .42, 3.7, front(11.75), warn, 'Warning line')
 
 
 def build(look="grey", _=None):
     K.reset_scene(40); coll = bpy.data.collections.new('Tanker'); bpy.context.scene.collection.children.link(coll); b = B.Batch()
     hull(b); aft(b); bridge(b); decks(b); forecastle(b)
     if look != 'grey': names(coll)
-    B.finish(b, DAY, look, coll, LAMPS, [], age=.8, weed=(-.4, .5), panes=((1.0, .70, .38), .9))
+    B.finish(b, DAY, look, coll, LAMPS, [], age=.88, weed=(-.4, .5), panes=((1.0, .70, .38), .9), table=AGE, wet=('hull',))
     return coll
 
 

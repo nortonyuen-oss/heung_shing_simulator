@@ -480,13 +480,13 @@ def materials(day, look):
     return out
 
 
-def finish(b, day, look, coll, lamps=(), names=(), age=1.0, weed=(.06, .34), panes=((1.0, .62, .26), .95), table=None):
+def finish(b, day, look, coll, lamps=(), names=(), age=1.0, weed=(.06, .34), panes=((1.0, .62, .26), .95), table=None, wet=None):
     """the materials and the meshes; in colour also the years on her, her lettering and, by night, her lights."""
     import boat_look as Y
     M = materials(day, look); obs = b.write(M, coll)
     if look != 'grey': Y.letter(names, coll)
     if look == 'night': Y.glow(M, panes); Y.lights(obs, coll, lamps); Y.ship_night.dusk(bpy.context.scene)
-    if look != 'grey': Y.ship_age.age(M, age, table or Y.AGE, Y.WET, weed)
+    if look != 'grey': Y.ship_age.age(M, age, table or Y.AGE, wet or Y.WET, weed)
 
 
 def views(L, W, H):

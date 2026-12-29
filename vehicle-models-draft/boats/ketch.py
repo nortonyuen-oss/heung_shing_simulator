@@ -44,10 +44,10 @@ MAIN, MIZ = ((10.30, 0, 1.6), (10.42, 0, 18.25), .125, .085), ((5.10, 0, 1.4), (
 BOOM, BOOM2 = ((10.12, 0, 3.22), (4.75, -2.0, 3.56)), ((4.95, 0, 3.22), (1.55, -.75, 3.42))
 STAY = ((19.72, 0, 2.45), (10.55, 0, 17.95)); INNER = ((14.25, 0, 2.05), (10.50, 0, 13.0))
 # the trunk of her cabins: half its breadth, the height of its top; the cockpit is let into it
-trunk = table([(1.9, .98), (3, 1.22), (5, 1.42), (9, 1.46), (11, 1.25), (12.6, .92), (13.5, .60)])
-crown = table([(1.9, 2.18), (2.4, 2.30), (5.2, 2.30), (7.9, 2.18), (10.5, 2.16), (12.8, 2.20), (13.5, 2.05)])
+trunk = table([(1.9, .56), (3, .80), (5, 1.02), (7.5, 1.12), (9, 1.12), (11, 1.0), (12.6, .78), (13.5, .52)])
+crown = table([(1.9, 2.16), (2.4, 2.18), (3.5, 2.12), (5.2, 2.07), (7.0, 2.02), (8.7, 2.05), (10.5, 2.02), (12.8, 2.14), (13.5, 2.02)])
 WELL, SOLE = (5.35, 7.85), 1.25
-BIMINI = (2.9, 7.0)
+BIMINI = (2.8, 6.9)
 
 
 def along(f, x0, x1, side, out=0.0, n=60):
@@ -75,9 +75,9 @@ def hull(b):
     # two steps down her sloping transom, teak on them, and a hand rail
     out = V((-.72, 0, .70)).normalized()
     pad = lambda y, z, d: V((H.stern(z), y, z)) + out * d
-    for z0, z1, y0, y1 in ((.90, 1.10, -.42, .30), (1.18, 1.38, -.70, -.05)): b.plate('teak', [pad(y0, z0, .012), pad(y0, z1, .012), pad(y1, z1, .012), pad(y1, z0, .012)][::-1], out * .02)
-    b.tube('steel', [pad(-.78, 1.10, 0), pad(-.80, 1.20, .16), V((1.05, -.88, 2.02)), V((1.35, -.95, 2.10)), V((1.38, -1.0, 1.55))], .016, 8)
-    for y in (-.55, .35): b.tube('steel', [pad(y, .90, .0), pad(y, .93, .08), pad(y - .16, 1.05, .10), pad(y - .16, 1.08, 0)], .012, 6)
+    for z0, z1, y0, y1 in ((1.06, 1.26, -.52, .25), (1.31, 1.54, -.52, .06)): b.plate('teak', [pad(y0, z0, .012), pad(y0, z1, .012), pad(y1, z1, .012), pad(y1, z0, .012)][::-1], out * .02)
+    b.tube('steel', [pad(-.80, 1.12, 0), pad(-.82, 1.22, .16), V((1.0, -.90, 2.28)), V((1.12, -.92, 2.40)), V((1.28, -.93, 2.33)), V((1.32, -.95, 1.55))], .016, 8)
+    for y in (-.60, .40): b.tube('steel', [pad(y, .92, .0), pad(y, .95, .08), pad(y - .10, 1.10, .10), pad(y - .10, 1.13, 0)], .012, 6)
     # fin, skeg and rudder
     for x0, x1, x2, x3, z, w, m in ((6.4, 9.6, 9.0, 7.0, -2.35, .20, 'boot'), (3.0, 4.2, 4.0, 3.2, -1.9, .10, 'boot')): b.plate(m, [(x0, -w / 2, -.6), (x3, -w / 2, z), (x2, -w / 2, z), (x1, -w / 2, -.6)], (0, w, 0))
     H.deck(b, 'teak', 1.02, 18.2, deck, .06, 60)
@@ -95,14 +95,14 @@ def trunks(b):
         for r, turn in ((R[0], False), (R[-1], True)): B.sheet(b, 'white', [[V((p.x, p.y, deck(p.x) - .02)) for p in r], r], flip=turn)
     b.soft.add('roof')
     # the sloped after face with its hatch, the cockpit let in amidships
-    b.plate('glass', [(1.885, -.75, 1.75), (1.885, -.75, 2.08), (1.885, -.25, 2.08), (1.885, -.25, 1.75)], (-.012, 0, 0))
-    x0, x1 = WELL; R = rows(x0, x1, 8); inn = lambda x: trunk(x) - .42
+    b.plate('glass', [(1.885, -.46, 1.80), (1.885, -.46, 2.06), (1.885, -.04, 2.06), (1.885, -.04, 1.80)], (-.012, 0, 0))
+    x0, x1 = WELL; R = rows(x0, x1, 8); inn = lambda x: trunk(x) - .20
     B.sheet(b, 'white', [r[:3] for r in R], flip=True); B.sheet(b, 'white', [r[6:] for r in R], flip=True)
     for s in SIDES:
         xs = np.linspace(x0, x1, 8); B.sheet(b, 'teak', [[V((x, s * trunk(x) * .90, crown(x))), V((x, s * inn(x), crown(x)))] for x in xs], flip=s < 0); B.sheet(b, 'white', [[V((x, s * inn(x), crown(x))), V((x, s * inn(x), SOLE))] for x in xs], flip=s < 0)
-        seat(b, 'cushion', [(x0 + .5, s * .98 - .22), (x1 - .1, s * .98 - .22), (x1 - .1, s * .98 + .10), (x0 + .5, s * .98 + .10)] if s > 0 else [(x0 + .5, s * .98 - .10), (x1 - .1, s * .98 - .10), (x1 - .1, s * .98 + .22), (x0 + .5, s * .98 + .22)], 1.62, 1.74)
-        b.box('white', (x0 + .5, min(s * .74, s * 1.05), SOLE), (x1 - .1, max(s * .74, s * 1.05), 1.62))
-    b.box('teak', (x0, -1.05, SOLE - .04), (x1, 1.05, SOLE)); B.sheet(b, 'white', [[V((x0, y, z)) for z in (SOLE, crown(x0))] for y in (-1.05, 1.05)], flip=True); B.sheet(b, 'white', [[V((x1, y, z)) for z in (SOLE, crown(x1))] for y in (-1.05, 1.05)])
+        seat(b, 'cushion', [(x0 + .5, s * .67 - .18), (x1 - .1, s * .67 - .18), (x1 - .1, s * .67 + .18), (x0 + .5, s * .67 + .18)], 1.62, 1.74)
+        b.box('white', (x0 + .5, min(s * .52, s * .86), SOLE), (x1 - .1, max(s * .52, s * .86), 1.62))
+    b.box('teak', (x0, -.95, SOLE - .04), (x1, .95, SOLE)); B.sheet(b, 'white', [[V((x0, y, z)) for z in (SOLE, crown(x0))] for y in (-.95, .95)], flip=True); B.sheet(b, 'white', [[V((x1, y, z)) for z in (SOLE, crown(x1))] for y in (-.95, .95)])
     b.box('white', (5.75, -.16, SOLE), (5.98, .16, 2.12)); b.tube('steel', [(6.06, .42 * math.cos(t), 2.12 + .42 * math.sin(t)) for t in np.linspace(0, 6.284, 29)], .016, 6)
     for k in range(6): t = math.pi * k / 3; b.tube('steel', [(6.06, 0, 2.12), (6.06, .42 * math.cos(t), 2.12 + .42 * math.sin(t))], .009, 4)
     b.box('teak', (6.6, -.32, 1.85), (7.35, .32, 1.90)); b.box('white', (6.9, -.06, SOLE), (7.05, .06, 1.85)); b.box('iron', (x1 - .02, -.42, 1.35), (x1 + .0, .30, 2.15))
@@ -116,9 +116,9 @@ def trunks(b):
 
 def canvas(b):
     """the awning over the cockpit and the spray hood before it, on bent tubes."""
-    top = table([(2.9, 3.12), (4.2, 3.20), (6.0, 3.10), (7.0, 2.95)]); w = table([(2.9, 1.40), (5, 1.55), (7.0, 1.48)])
-    fold = lambda x, v: V((x, v * w(x), top(x) - .26 * abs(v) ** 3.2)); vs = np.linspace(-1, 1, 17)
-    A = [[fold(x, v) for v in vs] for x in np.linspace(*BIMINI, 18)]; front = [(7.0, 2.95, 1.48, .26), (7.45, 2.78, 1.42, .40), (7.75, 2.55, 1.38, .42), (8.25, crown(8.25) + .02, 1.34, .05)]
+    top = table([(2.8, 3.07), (4.3, 3.04), (6.0, 2.90), (6.9, 2.80)]); w = table([(2.8, .78), (4, .92), (5.5, 1.08), (6.9, 1.14)])
+    fold = lambda x, v: V((x, v * w(x), top(x) - lerp(.14, .20, (x - 2.8) / 4.1) * abs(v) ** 3.2)); vs = np.linspace(-1, 1, 17)
+    A = [[fold(x, v) for v in vs] for x in np.linspace(*BIMINI, 18)]; front = [(6.9, 2.80, 1.14, .20), (7.35, 2.70, 1.14, .22), (7.65, 2.56, 1.12, .20), (8.45, crown(8.45) + .02, 1.04, .02)]
     C = [[V((x, v * h, z - d * abs(v) ** 3.2)) for v in vs] for x, z, h, d in front[:2]]; G = [[V((x, v * h, z - d * abs(v) ** 3.2)) for v in vs] for x, z, h, d in front[1:]]
     for R, m in ((A, 'canvas'), (C, 'canvas'), (G, 'clear')): B.sheet(b, m, R, flip=True); B.sheet(b, m, [[p - V((0, 0, .02)) for p in r] for r in R]); b.soft.add(m)
     for r in (G[0], G[1], G[-1]): b.tube('canvas', r, .022, 6)
@@ -126,9 +126,9 @@ def canvas(b):
     for s in SIDES:
         k = 0 if s < 0 else -1; b.tube('canvas', [r[k] for r in A + C], .025, 6)
         # clear side of the hood
-        q = [G[0][k], G[1][k], V((7.95, s * 1.36, crown(8) + .02)), V((7.0, s * 1.34, crown(7) + .02)), C[0][k]]; b.poly('clear', q if s > 0 else q[::-1]); b.poly('clear', [p - V((0, s * .01, 0)) for p in (q[::-1] if s > 0 else q)]); b.tube('canvas', [C[0][k], q[3]], .025, 6)
-        for x, d in ((3.0, .0), (4.4, .35), (5.9, -.2)): p = fold(x, s); b.tube('steel', [p, V((x + d, s * (trunk(x + d) * .98), crown(x + d)))], .014, 6)
-        b.tube('steel', [fold(4.4, v) - V((0, 0, .03)) for v in vs], .014, 6) if s > 0 else None
+        q = [G[0][k], G[1][k], V((8.1, s * 1.06, crown(8.1) + .02)), V((7.25, s * 1.06, crown(7.25) + .02)), C[0][k]]; b.poly('clear', q if s > 0 else q[::-1]); b.poly('clear', [p - V((0, s * .01, 0)) for p in (q[::-1] if s > 0 else q)]); b.tube('canvas', [C[0][k], q[3]], .025, 6)
+        for x, d in ((2.85, .25), (4.2, -.35), (5.6, .1)): p = fold(x, s); b.tube('steel', [p, V((x + d, s * (trunk(x + d) * .98), crown(x + d)))], .014, 6)
+        b.tube('steel', [fold(4.2, v) - V((0, 0, .03)) for v in vs], .014, 6) if s > 0 else None
 
 
 def cloth(b, mat, tack, clew, head, belly, hollow=.0, roach=.0, seams=9, mast=None, seed=0, n=40, m=22):
@@ -192,7 +192,7 @@ def sails(b):
 
 def gear(b):
     ends = []
-    XS = (1.35, 2.5, 4.2, 5.7, 7.2, 8.9, 10.6, 12.2, 13.8, 15.2, 16.6)
+    XS = (1.35, 2.9, 4.5, 5.85, 7.2, 8.9, 10.4, 12.0, 14.0, 15.4, 16.6)
     for s in SIDES:
         g = lambda x, h: V((x, s * (half(x) - .06), rail(x) + h))
         for x in XS: b.tube('steel', [g(x, 0), g(x, .62)], .012, 6)
@@ -207,15 +207,15 @@ def gear(b):
         q = V((16.5, s * (half(16.5) - .03), rail(16.5) + .40)); b.ball('navred' if s > 0 else 'navgreen', q, .045, 8, 6)
     # a teak ladder lashed along her starboard guard rail, the ring buoy on its post, the ensign to port
     y = lambda x: -(half(x) - .10)
-    for h in (.16, .40): B.sweep(b, 'cap', [V((x, y(x), rail(x) + h)) for x in np.linspace(3.1, 5.6, 10)], .03, .07)
-    for x in np.linspace(3.2, 5.5, 7): b.box('cap', (x - .035, y(x) - .03, rail(x) + .08), (x + .035, y(x) + .03, rail(x) + .50))
-    x = 3.0; b.box('cap', (x - .04, y(x) - .03, rail(x)), (x + .04, y(x) + .03, rail(x) + .62)); [b.tube('float', [(x - .02, y(x) + .23 * math.cos(w), rail(x) + .84 + .29 * math.sin(w)) for w in np.linspace(-1.2, 4.34, 22)], .075, 10)]
-    a, c = V((1.05, .82, 1.62)), V((.62, .86, 3.15)); b.tube('teak', [a, c], [.02, .013], 8); d = (a - c).normalized()
-    R = [[c + d * (.05 + .62 * t) + V((-.75 * u, .10 * math.sin(4.5 * u) * (.3 + u), -.30 * u * u - .06 * t * u)) for t in np.linspace(0, 1, 5)] for u in np.linspace(0, 1, 14)]; B.sheet(b, 'flagred', R); B.sheet(b, 'flagred', [[p + V((0, .004, 0)) for p in r] for r in R], flip=True)
+    for h in (.16, .40): B.sweep(b, 'cap', [V((x, y(x), rail(x) + h)) for x in np.linspace(1.98, 3.7, 10)], .03, .07)
+    for x in np.linspace(2.02, 3.66, 7): b.box('cap', (x - .035, y(x) - .03, rail(x) + .08), (x + .035, y(x) + .03, rail(x) + .50))
+    x = 1.89; b.box('cap', (x - .04, y(x) - .03, rail(x)), (x + .04, y(x) + .03, rail(x) + .50)); [b.tube('float', [(x - .02 + .10 * math.cos(w), y(x) + .19 * math.cos(w), rail(x) + .74 + .25 * math.sin(w)) for w in np.linspace(-1.2, 4.34, 22)], .065, 10)]
+    a, c = V((.98, .84, 1.62)), V((.66, .84, 3.14)); b.tube('teak', [a, c], [.02, .013], 8); d = (a - c).normalized()
+    R = [[c + d * (.05 + .62 * t) + V((.30 * u + .06 * math.sin(4.5 * u), -.66 * u, -.30 * u * u - .06 * t * u)) for t in np.linspace(0, 1, 5)] for u in np.linspace(0, 1, 14)]; B.sheet(b, 'flagred', R); B.sheet(b, 'flagred', [[p + V((0, .004, 0)) for p in r] for r in R], flip=True)
     for o, f in ((-.006, False), (.010, True)):
         for k in range(5):
             t0 = 2 * math.pi * k / 5 + .3; P = [(.5 + (r * math.cos(t0) - q * math.sin(t0)) / .75, .5 + (r * math.sin(t0) + q * math.cos(t0)) / .62) for r, q in ((0, 0), (.10, -.045), (.17, 0), (.10, .05))]
-            pts = [c + d * (.05 + .62 * t) + V((-.75 * u, .10 * math.sin(4.5 * u) * (.3 + u) + o, -.30 * u * u - .06 * t * u)) for u, t in P]; b.poly('white', pts[::-1] if f else pts)
+            pts = [c + d * (.05 + .62 * t) + V((.30 * u + .06 * math.sin(4.5 * u), -.66 * u + o, -.30 * u * u - .06 * t * u)) for u, t in P]; b.poly('white', pts[::-1] if f else pts)
     # aerials on a pole at the port quarter; the dinghy bottom up before the mast; windlass, coils
     b.tube('steel', [(1.30, .98, 1.6), (1.30, .98, 3.45)], .02, 8); b.lathe('float', 1.30, .98, [(.13, 3.45), (.15, 3.50), (.15, 3.68), (.10, 3.78), (0, 3.80)], 14); b.tube('steel', [(1.3, .98, 3.0), (1.3, .60, 3.0)], .014, 6); b.ball('float', (1.3, .58, 3.05), .10, 10, 7)
     z = crown(12); rows = [[V((lerp(11.0, 13.2, t), v * .62 * (1 - .75 * max(0, (t - .45) / .55) ** 2.2), z + .06 + (.44 - .10 * t) * (1 - abs(v) ** 2.6))) for v in np.linspace(-1, 1, 13)] for t in np.linspace(0, 1, 14)]
@@ -238,4 +238,6 @@ def build(look='grey', pose='port'):
 
 
 if __name__ == '__main__':
-    B.run(build, 'ketch', L, 4.7, TOP, {'near': ((-.62, -.72, .40), 13, (6.5, 0, 3.0), (1600, 1100)), 'fore': ((.70, -.62, .42), 12, (14.0, 0, 2.6), (1600, 1100))}, HERE)
+    B.run(build, 'ketch', L, 4.7, TOP, {'port': ((0, 1, 0), 22.6, (10.1, 0, 8.6), (2400, 2490)), 'starboard': ((0, -1, 0), 22.6, (10.1, 0, 8.6), (2400, 2490)), 'bow': ((1, 0, 0), 23.45, (9, 0, 8.6), (1000, 2490)), 'stern': ((-1, 0, 0), 23.45, (9, 0, 8.6), (1000, 2490)),
+        'top': ((0, 0, 1), 22.6, (10.1, 0, 0), (2400, 960)), **{f'a_{e}_{n}': ((.75 * d, .62 * s, .42), 25, (9.6, 0, 8.6), (1300, 1300)) for e, d in (('bow', 1), ('stern', -1)) for n, s in (('port', 1), ('starboard', -1))},
+        'near': ((-.62, -.72, .40), 13, (6.5, 0, 3.0), (1600, 1100)), 'fore': ((.70, -.62, .42), 12, (14.0, 0, 2.6), (1600, 1100))}, HERE)

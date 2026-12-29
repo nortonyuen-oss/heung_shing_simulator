@@ -36,6 +36,7 @@ const TYPHOON_SHELTER_FLEET = Object.freeze({
     Object.freeze({ objectId: 'speedboat4', weight: 1, fishing: false, leisure: true, size: 2, trip: 'leisure' }),
     Object.freeze({ objectId: 'speedboat5', weight: 1, fishing: false, leisure: true, size: 2, trip: 'leisure' }),
     Object.freeze({ objectId: 'sailboat1', weight: 1, fishing: false, leisure: true, size: 2, trip: 'leisure' }),
+    Object.freeze({ objectId: 'sailboat2', weight: 1, fishing: false, leisure: true, size: 2, trip: 'leisure' }),
     // 觀光紅帆船: one in the city, never drawn by lot (typhoon-shelter-tour.js)
     Object.freeze({ objectId: 'redJunk', weight: 0, fishing: false, tour: true, size: 2, trip: 'tour' }),
   ]),

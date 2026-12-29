@@ -69,7 +69,10 @@ const TYPHOON_SHELTER_PARTS = Object.freeze([
   // 渡海小輪 (ferry.js), rendered from vehicle-models-draft/boats/starferry.py: she is the same seen from either end, so
   // one view per diagonal serves both headings on it
   ...typhoonShelterPart('starFerry', 'boat', '天星小輪', [['a', null, { facing: 'se' }], ['c', null, { facing: 'sw' }]], { mirror: false, rendered: true }),
-  ...typhoonShelterPart('sailboat1', 'boat', '帆船 1', [['a', [4, 421, 479, 599], { facing: 'nw' }], ['b', [507, 473, 513, 547], { facing: 'ne' }]]),
+  // 帆船, the ketch 海風 under sail and the sloop 追風 with hers furled: vehicle-models-draft/boats/ketch.py, sloop.py
+  ...[['sailboat1', '帆船 1 (雙桅)'], ['sailboat2', '帆船 2 (單桅)']].flatMap(([id, label]) => typhoonShelterPart(id, 'boat', label, [
+    ['a', null, { facing: 'se' }], ['b', null, { facing: 'nw' }], ['c', null, { facing: 'sw' }], ['d', null, { facing: 'ne' }],
+  ], { mirror: false, rendered: true })),
   // 舢舨: both renders are bow-on (b is the longer, more side-on one).
   ...typhoonShelterPart('sanpan1', 'boat', '舢舨 1', [['a', [10, 100, 383, 401], { facing: 'se' }], ['b', [425, 36, 589, 466], { facing: 'se' }]]),
   ...typhoonShelterPart('sanpan2', 'boat', '舢舨 2 (有篷)', [['a', [386, 485, 507, 530], { facing: 'se' }], ['b', [925, 413, 736, 602], { facing: 'se' }]]),
@@ -400,7 +403,7 @@ const TYPHOON_SHELTER_OBJECTS = Object.freeze([
   typhoonShelterObject('causeway2', '防波堤燈塔', 'pier', 'water', { causeway2_a: 'se', causeway2_b: 'se' }, 2, 2, { verified: true }),
 
   ...['fishingBoat1', 'fishingBoat2', 'homeBoat1', 'homeBoat2', 'kaido1', 'speedboat1', 'speedboat2', 'speedboat4',
-    'speedboat5', 'sailboat1', 'starFerry', 'redJunk']
+    'speedboat5', 'sailboat1', 'sailboat2', 'starFerry', 'redJunk']
     .map((s) => typhoonShelterSheetObject(s, 'water', 2, 1)),
   ...['sanpan1', 'sanpan2', 'sanpan3', 'sanpan4', 'sanpan5'].map((s) => typhoonShelterSheetObject(s, 'water', 1, 1)),
   typhoonShelterSheetObject('homeBoat3', 'water', 2, 1),
@@ -481,7 +484,8 @@ const TYPHOON_SHELTER_REAL_SIZES = Object.freeze({
   kaido1: { lengthM: 22 },                                   // 街渡
   speedboat1: { lengthM: 22.35 }, speedboat2: { lengthM: 22.35 },  // 遊艇
   starFerry: { lengthM: 36.8 }, ferryPier: { lengthM: 28 },  // 渡海小輪 (the pier straddles its 2 x 2 lot's shoreline)
-  speedboat4: { lengthM: 7 }, speedboat5: { lengthM: 12 }, sailboat1: { lengthM: 12 },
+  speedboat4: { lengthM: 7 }, speedboat5: { lengthM: 12 },
+  sailboat1: { lengthM: 18.5 }, sailboat2: { lengthM: 24.6 },  // 帆船: the ketch and the sloop
   sanpan1: { lengthM: 8 }, sanpan2: { lengthM: 8 }, sanpan3: { lengthM: 8 }, sanpan4: { lengthM: 9 }, sanpan5: { lengthM: 7 },
   floatingHome: { lengthM: 10 }, floatingChef: { lengthM: 14 }, floatingGasStation: { lengthM: 12 }, floatingWorkshop: { lengthM: 11 },
   // floatingPier2 is a walkway section: real floating walkways are 2-4 m wide, the art is 2:1, so a

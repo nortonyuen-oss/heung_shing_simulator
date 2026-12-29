@@ -20,7 +20,7 @@ from yacht import seat
 
 L, TOP = 60.0, 19.3
 
-DAY = {'hull': ((.80, .81, .81), .18), 'boot': ((.010, .011, .014), .4), 'white': ((.80, .80, .78), .24), 'roof': ((.76, .76, .74), .45), 'soffit': ((.62, .62, .60), .5), 'teak': ((.44, .27, .15), .62), 'caulk': ((.10, .065, .045), .7), 'glass': ((.008, .010, .013), .05), 'pane': ((.10, .13, .14), .05),
+DAY = {'hull': ((.80, .81, .81), .18), 'boot': ((.010, .011, .014), .4), 'white': ((.80, .80, .78), .24), 'roof': ((.76, .76, .74), .45), 'soffit': ((.62, .62, .60), .5), 'teak': ((.44, .27, .15), .62), 'caulk': ((.10, .065, .045), .7), 'glass': ((.008, .010, .013), .05), 'pane': ((.008, .010, .013), .05),
        'black': ((.012, .012, .014), .22), 'frame': ((.05, .055, .06), .35), 'recess': ((.16, .16, .16), .7), 'steel': ((.62, .63, .65), .22), 'iron': ((.03, .032, .036), .45), 'wire': ((.30, .30, .31), .35), 'cushion': ((.70, .68, .63), .85), 'pillow': ((.26, .32, .36), .85), 'timber': ((.30, .16, .075), .5),
        'canvas': ((.66, .64, .58), .85), 'float': ((.82, .82, .80), .35), 'pool': ((.05, .34, .40), .08), 'flagred': ((.62, .03, .012), .7), 'line': ((.20, .20, .21), .6), 'rope': ((.70, .68, .60), .9), 'lamp': ((.9, .88, .8), .2), 'bulb': ((.9, .88, .8), .15), 'navred': ((.5, .01, .01), .2), 'navgreen': ((.01, .35, .08), .2)}
 
@@ -184,8 +184,8 @@ def upper(b):
             a = math.pi * i / n; t = math.sin(a) ** .8; f = max(0, 1 - max(0, (t - .45) / .55) ** 2.6) ** .5; out.append(V((lerp(33.2, front, t), (-1 if a < math.pi / 2 else 1) * w * f, z)))
         return out
     A, C, D, E = ring(41.9, 4.10, 6.0), ring(41.0, 4.02, 7.10), ring(40.1, 4.0, 7.13), ring(41.2, 4.12, 8.22)
-    for p, q, m in ((A, C, 'white'), (C, D, 'white'), (D, E, 'glass')): B.sheet(b, m, [[u, v] for u, v in zip(p, q)])
-    b.soft.add('glass')
+    for p, q, m in ((A, C, 'white'), (C, D, 'white'), (D, E, 'pane')): B.sheet(b, m, [[u, v] for u, v in zip(p, q)])
+    b.soft |= {'glass', 'pane'}
     for i in (8, 13, 18, 23, 27, 33, 37, 42, 47, 52): b.tube('frame', [D[i] + (D[i] - V((36, 0, 7.1))).normalized() * .01, E[i] + (E[i] - V((36, 0, 8.2))).normalized() * .01], .022, 6)
     # the open deck aft of it
     b.box('glass', (17.6, -5.28, 6.05), (17.66, 5.28, EAVE)); [b.box('frame', (17.56, y - .03, 6.05), (17.62, y + .03, EAVE)) for y in np.linspace(-4.7, 4.7, 7)]
@@ -230,7 +230,7 @@ def sun(b):
     B.sheet(b, 'white', [[V((x, t * ht(x), lerp(e(x), crown(x), (1 - abs(t) ** 2.4)))) for t in np.linspace(-1, 1, 21)] for x in X], flip=True); B.sheet(b, 'soffit', [[V((x, t * ht(x) * .95, u(x))) for t in np.linspace(-1, 1, 9)] for x in X])
     for s in SIDES: B.sheet(b, 'white', [[V((x, s * ht(x) * .95, u(x))), V((x, s * ht(x), e(x)))] for x in X], flip=s < 0)
     B.sheet(b, 'white', [[V((19.3, t * ht(19.3) * .97, z)) for z in (11.60, 11.70)] for t in np.linspace(-1, 1, 7)])
-    B.sheet(b, 'glass', [[V((x, t * min(2.7, ht(x) * .60), lerp(e(x), crown(x), 1 - (abs(t) * min(2.7, ht(x) * .60) / ht(x)) ** 2.4) + .035)) for t in np.linspace(-1, 1, 11)] for x in np.linspace(20.2, 29.3, 30)], flip=True)
+    B.sheet(b, 'pane', [[V((x, t * min(2.7, ht(x) * .60), lerp(e(x), crown(x), 1 - (abs(t) * min(2.7, ht(x) * .60) / ht(x)) ** 2.4) + .035)) for t in np.linspace(-1, 1, 11)] for x in np.linspace(20.2, 29.3, 30)], flip=True)
     for s in SIDES: b.box('black', (30.7, s * 1.6 - .16, 11.84), (31.1, s * 1.6 + .16, 11.90))
     # under it: the bar, posts, seats; before it a pool, sun beds, a glass screen
     b.box('timber', (30.0, -1.9, FLOOR), (30.35, 1.9, 11.2)); b.box('white', (31.0, -1.7, FLOOR), (31.5, 1.7, 9.85)); b.box('teak', (30.9, -1.8, 9.85), (31.6, 1.8, 9.90))
@@ -259,13 +259,28 @@ def sun(b):
     for s in SIDES: b.box('black', (40.55, s * 4.3 - .12, RAIL(40.5)), (40.85, s * 4.3 + .12, RAIL(40.5) + .22)) if False else b.ball('navred' if s > 0 else 'navgreen', side(41.0, RAIL(41) + .10, s, -.1), .10, 10, 7)
 
 
-LAMPS = []
+BLUE = (.10, .50, 1.0)
+LAMPS = [('point', (x, y, 5.15), None, Y.WARM, 26) for x in (8.6, 11.6) for y in (-2.6, 2.6)] + [('point', (x, y, 8.15), None, Y.WARM, 26) for x in (11.6, 15.4) for y in (-2.6, 2.6)] + [('point', (x, y, 10.9), None, Y.WARM, 24) for x in (20.8, 24.5, 28.4) for y in (-2.6, 2.6)] \
+    + [('point', (x, s * 1.9, 9.45), None, Y.WARM, 8) for x in (33.0, 36.2) for s in SIDES] + [('point', (34.6, 0, 9.75), None, (.12, .75, .95), 16), ('point', (45.2, 0, 6.95), None, Y.WARM, 14), ('point', (43.9, 1.9, 6.95), None, Y.WARM, 9), ('point', (43.9, -1.9, 6.95), None, Y.WARM, 9)] \
+    + [('point', (x, s * (BEAM(x) - .55), RAIL(x) - .55), None, Y.WARM, 5) for x in (35.5, 38.5, 48.0, 51.0, 54.0) for s in SIDES] + [('spot', (43.6, s * 1.8, 6.7), (-2.6, -s * .3, 1.7), Y.WARM, 45) for s in SIDES] \
+    + [('point', (4.4, s * 3.9, 2.9), None, Y.WARM, 9) for s in SIDES] + [('point', (1.7, y, 1.7), None, Y.WARM, 9) for y in (-2.4, 2.4)] + [('spot', (26.4, 0, 12.7), (-4.2, 0, 1.6), Y.WARM, 40), ('spot', (18.6, 0, 12.2), (1.2, 0, 5), Y.WARM, 40)] \
+    + [('point', (x, s * (WATER(x) + .75), .35), None, BLUE, 15) for x in (3, 8, 13, 18, 23, 28, 33, 38, 43, 48, 53) for s in SIDES] + [('point', (-.6, y, .35), None, BLUE, 15) for y in (-3.2, 0, 3.2)] \
+    + [('point', (41.0, 5.7, 7.3), None, (1.0, .04, .02), 3), ('point', (41.0, -5.7, 7.3), None, (.03, 1.0, .25), 2.4)]
+# new, washed every morning: the least of a salt line at the water and grey in the corners
+AGE = {'hull': (.3, .8, .10, 0), 'boot': (1.6, 2.4, .1, .3), 'white': (.3, 1.1, .12, 0), 'soffit': (.3, 1.0, .05, 0), 'teak': (2.0, 2.4, 0, 0), 'cushion': (.8, 1.2, 0, 0), 'black': (.6, 1.0, 0, 0), 'float': (.5, 1.2, 0, 0), 'steel': (.3, .8, .3, 0), 'iron': (.5, 1.5, .8, 0),
+       'glass': (.2, .4, 0, 0), 'pane': (.2, .4, 0, 0), 'flagred': (.5, .6, 0, 0), 'recess': (.3, 1.0, .2, 0), 'timber': (.4, .6, 0, 0)}
+
+
+def names():
+    flank = lambda s: lambda u, v: side(30.45 - s * u, 6.28 + v, s, .018)
+    door = lambda t0: lambda u, v: V((lerp(3.0, 4.6, t0 + v / 2.62) - .025, -u, lerp(1.35, 3.42, t0 + v / 2.62) + .02))
+    return [('雲海  SEA OF CLOUDS', .34, 'slate', [flank(1), flank(-1)]), ('雲海', .62, 'slate', [door(.62)]), ('SEA OF CLOUDS', .26, 'slate', [door(.27)])]
 
 
 def build(look='grey', pose='port'):
     K.reset_scene(40); coll = bpy.data.collections.new('Superyacht'); bpy.context.scene.collection.children.link(coll); b = B.Batch()
     hull(b); stern(b); upper(b); sun(b)
-    B.finish(b, DAY, look, coll, LAMPS, [], age=.14)
+    B.finish(b, DAY, look, coll, LAMPS, names(), age=.13, weed=(.0, .10), panes=((1.0, .66, .34), .42, True), table=AGE)
     return coll
 
 

@@ -23,10 +23,11 @@ import boat_kit as B
 import boat_look as Y
 night = Y.ship_night
 
-# boat: her name in the game, beam, picture size (px), metres across it, how far above the water its middle is
+# boat: her name in the game, beam, picture size (px; or width, height), metres across it, how far above the water its middle is
 BOATS = {'seiner': ('fishingBoat1', 6.5, 512, 34.0, 3.2), 'gillnetter': ('fishingBoat2', 4.36, 256, 19.0, 2.6), 'shrimp': ('fishingBoat3', 6.84, 512, 35.0, 6.0), 'trawler': ('fishingBoat4', 7.36, 512, 38.0, 4.8),
          'starferry': ('starFerry', 9.2, 512, 43.0, 4.2), 'junk': ('redJunk', 5.4, 256, 22.0, 3.7),
-         'yacht': ('speedboat1', 5.49, 256, 24.5, 2.4), 'yacht:navy': ('speedboat2', 5.49, 256, 24.5, 2.4)}   # after the colon: her pose
+         'yacht': ('speedboat1', 5.49, 256, 24.5, 2.4), 'yacht:navy': ('speedboat2', 5.49, 256, 24.5, 2.4),   # after the colon: her pose
+         'ketch': ('sailboat1', 4.7, 256, 26.0, 7.4), 'sloop': ('sailboat2', 6.32, (256, 512), 25.6, 12.6)}   # tall masts: a picture higher than it is broad
 VIEWS = {'a': ((1, -1), 'se'), 'b': ((-1, 1), 'nw'), 'c': ((1, 1), 'sw'), 'd': ((-1, -1), 'ne')}      # where the camera stands; the way her bow points on the screen
 REACH = 6.0                                                  # metres of lit water kept round the hull
 
@@ -44,25 +45,25 @@ def holdout():
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('boat'); ap.add_argument('out'); ap.add_argument('--samples', type=int, default=64); ap.add_argument('--views', default='a,b,c,d')
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
-    n, beam, SIZE, ACROSS, mid = BOATS[a.boat]; name, _, pose = a.boat.partition(':'); mod = importlib.import_module(name); L = mod.L
+    n, beam, size, ACROSS, mid = BOATS[a.boat]; WPX, HPX = size if isinstance(size, tuple) else (size, size); PM = WPX / ACROSS; name, _, pose = a.boat.partition(':'); mod = importlib.import_module(name); L = mod.L
     out = lambda v, s='': os.path.join(a.out, f'ts_{n}_{v}{s}.png')
     meta = {}
 
     def camera(at):
         look = V((at[0], at[1], math.sqrt(2) * math.tan(math.radians(30)))).normalized()
         cd = bpy.data.cameras.new('Game'); o = bpy.data.objects.new('Game', cd); bpy.context.scene.collection.objects.link(o)
-        cd.type = 'ORTHO'; cd.ortho_scale = ACROSS; cd.clip_end = 1000
+        cd.type = 'ORTHO'; cd.sensor_fit = 'HORIZONTAL'; cd.ortho_scale = ACROSS; cd.clip_end = 1000
         o.rotation_euler = (-look).to_track_quat('-Z', 'Y').to_euler(); o.location = V((L / 2, 0, mid)) + look * 200
         bpy.context.view_layer.update(); return o
 
     def pixel(cam, p):
-        q = cam.matrix_world.inverted() @ V(p); return [round(SIZE / 2 + q.x * SIZE / ACROSS, 1), round(SIZE / 2 - q.y * SIZE / ACROSS, 1)]
+        q = cam.matrix_world.inverted() @ V(p); return [round(WPX / 2 + q.x * PM, 1), round(HPX / 2 - q.y * PM, 1)]
 
     def offing(cam):
         """how far each pixel's place on the water is from the hull's rectangle, metres."""
         o, x, y = (np.array(pixel(cam, p), float) for p in ((0, 0, 0), (100, 0, 0), (0, 100, 0)))
         M = np.linalg.inv(np.stack([(x - o) / 100, (y - o) / 100], 1))
-        g = np.stack(np.meshgrid(np.arange(SIZE) + .5, np.arange(SIZE) + .5), -1) - o
+        g = np.stack(np.meshgrid(np.arange(WPX) + .5, np.arange(HPX) + .5), -1) - o
         w = g @ M.T; dx = np.maximum(np.maximum(-w[..., 0], w[..., 0] - L), 0); dy = np.maximum(np.abs(w[..., 1]) - beam / 2, 0)
         return np.hypot(dx, dy)
 
@@ -72,7 +73,7 @@ def main():
 
     for look in ('day', 'night'):
         mod.build(look, pose or 'port'); sc = bpy.context.scene
-        sc.render.resolution_x = sc.render.resolution_y = SIZE; sc.render.film_transparent = True; sc.cycles.max_bounces = 4; sc.render.filter_size = 1.2
+        sc.render.resolution_x, sc.render.resolution_y = WPX, HPX; sc.render.film_transparent = True; sc.cycles.max_bounces = 4; sc.render.filter_size = 1.2
         cut = plane('Waterline', holdout())
         if look == 'day':
             st = B.K.stage(60, B.K.material('Unused', (.3, .3, .3))); bpy.data.objects.remove(st.objects['Floor']); sun = st.objects['Sun']; fill = st.objects['Fill']
@@ -93,17 +94,17 @@ def main():
                 meta[f'{n}_{v}'] = {'facing': facing, 'left': c[0], 'front': max(c[1:3], key=lambda p: p[1]), 'right': c[3], 'top': int(on[0])}
                 continue
             d = offing(cam); k = np.clip((REACH - d) / (REACH - .5), 0, 1); k = k * k * (3 - 2 * k)
-            m = np.minimum(np.arange(SIZE), np.arange(SIZE)[::-1]) / (SIZE * .05); k *= np.clip(m, 0, 1)[:, None] * np.clip(m, 0, 1)[None]
+            fade = lambda q: np.clip(np.minimum(np.arange(q), np.arange(q)[::-1]) / (WPX * .05), 0, 1); k *= fade(HPX)[:, None] * fade(WPX)[None]
             for i, s in enumerate(('__lit', '__litb')):
                 Y.flicker(i)
                 cut.hide_render, sea[0].hide_render, sea[1].hide_render = False, True, True; bg.inputs['Strength'].default_value = sky
-                render(out(v, s), a.samples); night.bloom(out(v, s), SIZE / 1024)
+                render(out(v, s), a.samples); night.bloom(out(v, s), WPX / 1024)
                 ship = np.asarray(Image.open(out(v, s)).convert('RGBA')).astype(np.float32) / 255
                 cut.hide_render = True; sea[i].hide_render = False; bg.inputs['Strength'].default_value = 0
                 tmp = os.path.join(a.out, f'water_{n}.png'); w = render(tmp, max(24, a.samples // 2)); os.remove(tmp)
                 # the water's picture is light on black: as bright as it is, so opaque
                 # and part of it spread, for the light the water itself scatters into the shadow of her side
-                wide = cv2.GaussianBlur(w[..., :3], (0, 0), SIZE / ACROSS * 1.0); c = .4 * w[..., :3] + .75 * wide
+                wide = cv2.GaussianBlur(w[..., :3], (0, 0), PM * 1.0); c = .4 * w[..., :3] + .75 * wide
                 al = np.clip(c.max(-1) * 1.1 - .02, 0, .8) * k; rgb = c / np.maximum(c.max(-1, keepdims=True), 1e-3)
                 A = ship[..., 3]; T = A + al * (1 - A)
                 C = (ship[..., :3] * A[..., None] + rgb * (al * (1 - A))[..., None]) / np.maximum(T[..., None], 1e-4)

@@ -2367,42 +2367,162 @@
   "sailboat1_a": {
    "ground": {
     "left": [
-     138.0,
-     338.1
+     47.2,
+     167.1
     ],
     "front": [
-     338.8,
-     438.5
+     176.0,
+     231.5
     ],
     "right": [
-     374.0,
-     420.9
+     208.8,
+     215.1
     ]
    },
-   "top": 143,
-   "facing": "nw",
-   "auto": true,
-   "method": "outline"
+   "top": 38,
+   "facing": "se",
+   "auto": false,
+   "method": "model"
   },
   "sailboat1_b": {
    "ground": {
     "left": [
-     130.0,
-     428.1
+     47.2,
+     167.1
     ],
     "front": [
-     164.8,
-     445.5
+     176.0,
+     231.5
     ],
     "right": [
-     383.0,
-     336.4
+     208.8,
+     215.1
     ]
    },
-   "top": 176,
+   "top": 30,
+   "facing": "nw",
+   "auto": false,
+   "method": "model"
+  },
+  "sailboat1_c": {
+   "ground": {
+    "left": [
+     47.2,
+     215.1
+    ],
+    "front": [
+     80.0,
+     231.5
+    ],
+    "right": [
+     208.8,
+     167.1
+    ]
+   },
+   "top": 38,
+   "facing": "sw",
+   "auto": false,
+   "method": "model"
+  },
+  "sailboat1_d": {
+   "ground": {
+    "left": [
+     47.2,
+     215.1
+    ],
+    "front": [
+     80.0,
+     231.5
+    ],
+    "right": [
+     208.8,
+     167.1
+    ]
+   },
+   "top": 30,
    "facing": "ne",
-   "auto": true,
-   "method": "outline"
+   "auto": false,
+   "method": "model"
+  },
+  "sailboat2_a": {
+   "ground": {
+    "left": [
+     18.7,
+     332.8
+    ],
+    "front": [
+     192.6,
+     419.8
+    ],
+    "right": [
+     237.3,
+     397.4
+    ]
+   },
+   "top": 98,
+   "facing": "se",
+   "auto": false,
+   "method": "model"
+  },
+  "sailboat2_b": {
+   "ground": {
+    "left": [
+     18.7,
+     332.8
+    ],
+    "front": [
+     192.6,
+     419.8
+    ],
+    "right": [
+     237.3,
+     397.4
+    ]
+   },
+   "top": 87,
+   "facing": "nw",
+   "auto": false,
+   "method": "model"
+  },
+  "sailboat2_c": {
+   "ground": {
+    "left": [
+     18.7,
+     397.4
+    ],
+    "front": [
+     63.4,
+     419.8
+    ],
+    "right": [
+     237.3,
+     332.8
+    ]
+   },
+   "top": 98,
+   "facing": "sw",
+   "auto": false,
+   "method": "model"
+  },
+  "sailboat2_d": {
+   "ground": {
+    "left": [
+     18.7,
+     397.4
+    ],
+    "front": [
+     63.4,
+     419.8
+    ],
+    "right": [
+     237.3,
+     332.8
+    ]
+   },
+   "top": 87,
+   "facing": "ne",
+   "auto": false,
+   "method": "model"
   },
   "starFerry_a": {
    "ground": {

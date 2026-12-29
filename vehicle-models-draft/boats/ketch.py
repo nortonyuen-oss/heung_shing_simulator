@@ -237,7 +237,7 @@ AGE = {'hull': (.6, 1.3, .3, 0), 'boot': (2.0, 3.0, .2, .4), 'white': (.4, 1.1, 
 
 
 def names():
-    quarter = lambda s: lambda u, v: H.at(H.u(1.55 - s * u, 1.375 + v), 1.375 + v, s, .006)
+    quarter = lambda s: lambda u, v: H.at(H.u(1.55 - s * u, 1.315 + v), 1.315 + v, s, .006)
     aft = lambda y, z: lambda u, v: V((H.stern(z + v * .8) - .012, y - u, z + v * .8))
     return [('141550', .125, 'slate', [quarter(1), quarter(-1)]), ('海風', .15, 'slate', [aft(.50, 1.43)]), ('SEA BREEZE', .072, 'slate', [aft(.50, 1.315)])]
 

@@ -32,7 +32,7 @@ test('every vehicle has its name, blurb and figures, and every livery its pictur
   assert.ok(count('bus') >= 10, 'expected the game\'s bus designs');
   assert.deepEqual([count('tram'), count('metro'), count('lightrail')], [4, 12, 8]);
   assert.ok(count('other') >= 20);
-  assert.equal(count('boat'), 11);
+  assert.equal(count('boat'), 12);
   assert.equal(new Set(buses.map((bus) => bus.id)).size, buses.length, 'one entry a design');
   for (const bus of buses) {
     for (const lang of ['zhHant', 'zhTW', 'en', 'ja']) {
@@ -73,7 +73,8 @@ test('the boats: their lengths and the ferry\'s figures are the game\'s, their p
     boat_junk: 'redJunk', boat_ketch: 'sailboat1', boat_sloop: 'sailboat2', boat_motor_yacht: 'speedboat1', boat_superyacht: 'superYacht1' };
   for (const boat of buses.filter((v) => v.category === 'boat')) {
     for (const livery of boat.liveries) {
-      assert.ok(Math.abs(livery.size.length - TYPHOON_SHELTER_REAL_SIZES[ART[boat.id]].lengthM) < 0.5, `${boat.id}: ${livery.size.length} m`);
+      const metres = boat.id === 'boat_container_ship' ? 334 : TYPHOON_SHELTER_REAL_SIZES[ART[boat.id]].lengthM;   // (the port's own ship, not a shelter boat)
+      assert.ok(Math.abs(livery.size.length - metres) < 0.5, `${boat.id}: ${livery.size.length} m`);
       const bytes = fs.readFileSync(path.join(DOCS, livery.model));
       const { materials } = JSON.parse(bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12)));
       assert.ok(new Set(materials.map((m) => String(m.pbrMetallicRoughness?.baseColorFactor))).size > 12, `${boat.id}: painted`);
@@ -89,7 +90,7 @@ test('every model is a compressed glTF the viewer can place: its size, its front
   const models = buses.flatMap((bus) => bus.liveries.map((livery) => ({ ...livery, category: bus.category }))).filter((livery) => livery.model);
   assert.equal(models.length, buses.flatMap((bus) => bus.liveries).length, 'every one is a 3D model');
   // length, width, height: [least, most] m
-  const RANGE = { bus: [[8, 13.5], [2, 3.5], [3.5, 5]], tram: [[8, 10], [2, 2.6], [4, 6.2]], metro: [[22, 26], [3, 3.4], [3.6, 6]], lightrail: [[19, 21], [2.6, 2.9], [3.6, 5.6]], boat: [[13, 77], [4, 21], [7, 32]], other: [[4, 7.5], [1.7, 2.7], [1.4, 3.2]] };
+  const RANGE = { bus: [[8, 13.5], [2, 3.5], [3.5, 5]], tram: [[8, 10], [2, 2.6], [4, 6.2]], metro: [[22, 26], [3, 3.4], [3.6, 6]], lightrail: [[19, 21], [2.6, 2.9], [3.6, 5.6]], boat: [[13, 335], [4, 49], [7, 56]], other: [[4, 7.5], [1.7, 2.7], [1.4, 3.2]] };
   for (const livery of models) {
     const file = path.join(DOCS, livery.model);
     const bytes = fs.readFileSync(file);

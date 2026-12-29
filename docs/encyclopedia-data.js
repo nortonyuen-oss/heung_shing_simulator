@@ -3481,6 +3481,51 @@ const SITE_VEHICLES = [
   ]
  },
  {
+  "id": "boat_container_ship",
+  "category": "boat",
+  "group": "cargo",
+  "name": {
+   "zhHant": "貨櫃船「香城海運」",
+   "en": "Container ship, Heung Shing Line",
+   "ja": "コンテナ船「香城海運」",
+   "zhTW": "貨櫃船「香城海運」"
+  },
+  "desc": {
+   "zhHant": "334 米長嘅巨輪，泊貨櫃碼頭上落貨，有滿載、半載同空船三個樣。遊戲入面縮到 6 格長，啱啱同碼頭一樣長。",
+   "en": "A 334 m giant that berths at the container port, fully laden, half laden or empty. In the game she is scaled down to six tiles, the length of the quay.",
+   "ja": "全長334mの巨大船。コンテナ埠頭で荷役をし、満載・半載・空の3つの姿がある。ゲームでは岸壁と同じ6マスに縮めてある。",
+   "zhTW": "334 公尺長的巨輪，停靠貨櫃碼頭裝卸，有滿載、半載與空船三種樣貌。遊戲中縮小到 6 格長，正好與碼頭一樣長。"
+  },
+  "liveries": [
+   {
+    "name": null,
+    "picture": "assets/vehicles/boat_container_ship.webp",
+    "model": "assets/vehicles/boat_container_ship.glb",
+    "size": {
+     "length": 334,
+     "width": 48.4,
+     "height": 55.2
+    },
+    "span": {
+     "length": 334.71,
+     "width": 49.8,
+     "height": 55.2
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     166.75,
+     -15.75,
+     0
+    ],
+    "bytes": 2154716,
+    "source": "4d37a468fea2"
+   }
+  ]
+ },
+ {
   "id": "boat_seiner",
   "category": "boat",
   "group": "fishing",

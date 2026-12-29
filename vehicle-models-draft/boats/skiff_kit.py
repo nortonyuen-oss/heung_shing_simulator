@@ -12,14 +12,14 @@ from boat_kit import SIDES, lerp
 
 def shell(b, H, floor, x1, lip=.09, t=.10, inner='inside', cap='lip', nose=None, bay=.34, crown=.03):
     """the skin, the inside down to the floor, the flat lip round the top and, forward of x1, the closed nose."""
-    H.skin(b, n=70); xs = np.linspace(.02, x1, 46); top = lambda x: H.half(min(1, H.u(x, H.rail(x))), H.rail(x)); inn = lambda x, s: V((x, s * max(.45 * top(x), top(x) - lip), H.rail(x))); e = H.L; b.box('edge', (e - .012, -top(e) - .02, H.rail(e) - .045), (e + .008, top(e) + .02, H.rail(e) + .016))
+    H.skin(b, n=70); aft = H.stern(floor) + .03; xs = np.linspace(aft, x1, 46); top = lambda x: H.half(min(1, H.u(x, H.rail(x))), H.rail(x)); inn = lambda x, s: V((x, s * max(.45 * top(x), top(x) - lip), H.rail(x))); e = H.L; b.box('edge', (e - .012, -top(e) - .02, H.rail(e) - .045), (e + .008, top(e) + .02, H.rail(e) + .016))
     foot = lambda x, s: V((x, s * max(.02, H.half(min(1, H.u(x, floor)), floor) - t), floor))
     for s in SIDES:
         B.sheet(b, cap, [[H.at(H.u(x, H.rail(x)), H.rail(x), s, .025) + V((0, 0, .012)), inn(x, s) + V((0, 0, .012))] for x in np.linspace(.0, H.L, 64)], flip=s > 0)
         B.sheet(b, 'edge', [[H.at(H.u(x, H.rail(x)), H.rail(x) - .045, s, .02), H.at(H.u(x, H.rail(x)), H.rail(x), s, .025) + V((0, 0, .012))] for x in np.linspace(.0, H.L, 64)], flip=s < 0)
         B.sheet(b, inner, [[foot(x, s), foot(x, s).lerp(inn(x, s), .5), inn(x, s) + V((0, 0, .012))] for x in xs], flip=s > 0)
     b.soft.update((inner, 'edge')); B.sheet(b, inner, [[foot(x, -1), V((x, 0, floor + .006)), foot(x, 1)] for x in xs], flip=True)
-    r = H.rail(0); w = H.half(0, r); b.box(cap, (-.01, -w - .02, r - .05), (lip, w + .02, r + .014)); b.box(inner, (.02, -w + .06, floor), (lip - .01, w - .06, r - .02)); b.box('edge', (-.022, -w - .02, r - .06), (-.004, w + .02, r + .012))
+    r = H.rail(0); w = H.half(0, r); b.box(cap, (-.01, -w - .02, r - .05), (lip, w + .02, r + .014)); b.box(inner, (aft, -w + .06, floor), (max(lip - .01, aft + .02), w - .06, r - .02)); b.box('edge', (-.022, -w - .02, r - .06), (-.004, w + .02, r + .012))
     nose = nose or cap; T = np.linspace(-1, 1, 25); w1, wf = inn(x1, 1).y, foot(x1, 1).y                       # the solid nose; inside, the sides run together in a round
     def deck(t, k):                                       # k: from the after edge (0) to the tip (1); its rim tucked under the lip
         x = lerp(x1 + bay * (1 - abs(t) ** 4), H.L, k); w = inn(x, 1).y; y = t * lerp(w1, w + .012, min(1, k * 40)); c = max(0, 1 - (y / (w + .02)) ** 2); return V((x, y, H.rail(x) + .008 + crown * c * (1 - k ** 3)))

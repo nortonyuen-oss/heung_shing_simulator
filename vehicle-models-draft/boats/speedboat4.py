@@ -64,8 +64,8 @@ def build(look='grey', pose='port'):
     z = FLOOR
     for s in SIDES:
         q = lambda x0, x1, y0, y1, h: [V((x0, s * y0, h)), V((x1, s * y0, h)), V((x1, s * y1, h)), V((x0, s * y1, h))][::s]
-        loft(b, 'inside', [q(.02, .98, .40, .98, z), q(.02, .92, .42, .95, r0 - .10), q(.05, .86, .45, .92, r0 - .02)], True); b.box('pad', (.28, min(s * .52, s * .82), r0 - .02), (.72, max(s * .52, s * .82), r0 - .005)); S.cleat(b, .13, s * .84, r0 + .012, .8, False)
-    b.box('inside', (.02, -.45, z), (.50, .45, r0 - .22)); b.box('inside', (.50, -.45, z), (.56, .45, r0 - .10)); b.tube('white', [(.70, -.62, z + .16), (1.06, -.62, z + .16)], .13, 18); b.tube('dark', [(1.06, -.62, z + .16), (1.065, -.62, z + .16)], .10, 18)
+        loft(b, 'inside', [q(.08, .98, .40, .98, z), q(.08, .92, .42, .95, r0 - .10), q(.05, .86, .45, .92, r0 - .02)], True); b.box('pad', (.28, min(s * .52, s * .82), r0 - .02), (.72, max(s * .52, s * .82), r0 - .005)); S.cleat(b, .13, s * .84, r0 + .012, .8, False)
+    b.box('inside', (.08, -.45, z), (.50, .45, r0 - .22)); b.box('inside', (.50, -.45, z), (.56, .45, r0 - .10)); b.tube('white', [(.70, -.62, z + .16), (1.06, -.62, z + .16)], .13, 18); b.tube('dark', [(1.06, -.62, z + .16), (1.065, -.62, z + .16)], .10, 18)
     # three lidded boxes in a row, the foremost with a pad; a can, the big float
     for x0, x1 in ((1.72, 2.52), (2.53, 3.33), (3.34, 4.18)): S.chest(b, x0, x1, -.46, .40, z, .50, hinge=False, t=.12)
     b.box('pad', (3.46, -.36, z + .50), (4.06, .30, z + .512)); b.tube('rope', [(4.19, -.30, z + .44), (4.20, -.30, z + .20)], .010, 5)

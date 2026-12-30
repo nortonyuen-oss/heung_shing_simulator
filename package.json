@@ -1,7 +1,7 @@
 {
   "name": "city-builder",
-  "version": "6.12.0",
-  "releaseTheme": "【揚帆出海】",
+  "version": "6.13.0",
+  "releaseTheme": "【巨輪入港】",
   "description": "Hong Kong city builder for desktop and browsers, with local and portable city saves",
   "author": "The City of Heung Shing",
   "repository": {
@@ -144,9 +144,9 @@
   },
   "license": "SEE LICENSE IN LICENSE",
   "releaseThemes": {
-    "zh-HK": "【揚帆出海】",
-    "zh-TW": "【揚帆出海】",
-    "en": "【Setting Sail】",
-    "ja": "【帆を上げて】"
+    "zh-HK": "【巨輪入港】",
+    "zh-TW": "【巨輪入港】",
+    "en": "【Big Ships in Port】",
+    "ja": "【巨船、入港】"
   }
 }

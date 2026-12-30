@@ -1,3 +1,31 @@
+# Heung Shing Simulator v6.13.0 — 【巨輪入港】
+
+- 廣東話：【巨輪入港】
+- 台灣中文：【巨輪入港】
+- English: 【Big Ships in Port】
+- 日本語：【巨船、入港】
+
+## 巨輪入港：真船大細，慢慢埋岸
+
+- **貨櫃船換晒新樣，仲係真船大細：334 米長，差唔多 17 格，貨櫃堆到成座山咁。滿載嚟、卸剩一半、空船走，三個樣都有，入夜甲板著燈。**
+- 佢泊碼頭嘅方法都改咗：沿岸駛到碼頭對出，再慢慢打橫埋岸；走嗰陣先打橫離岸，再開走或者掉頭。直岸越長、對出水面越闊，佢就越好泊。相鄰碼頭會輪流有船到。
+- 舊式油輪「香城之光」都會嚟探你：170 米長，喺海中心拋錨過一兩晚就走。每次嚟嘅可能係佢，亦可能係超級遊艇「雲海」；打風兩隻都唔會嚟。
+- 避風塘嘅兩款舢舨同開篷快艇由 3D 模型重畫，淺藍舢舨、白色舢舨同快艇都係 7 米左右，放大先睇得清楚。
+- 官網素材大典加埋貨櫃船、油輪、舢舨同開篷快艇，全部可以拖住轉。
+- 修正：冇起避風塘嘅城市，「雲海」會畫得過大，夜晚又冇著燈。
+
+**台灣中文：** 貨櫃船換上新樣貌，而且是真船大小：全長 334 公尺，將近 17 格，貨櫃堆得像座山。滿載而來、卸到一半、空船離開，三種樣貌都有，入夜後甲板會亮燈。它靠碼頭的方式也改了：沿岸駛到碼頭外側，再慢慢橫移靠岸；離開時先橫移離岸，再駛走或掉頭。直岸越長、外側水面越寬，它就越好停靠。相鄰碼頭會輪流有船到。舊式油輪「香城之光」也會來訪：全長 170 公尺，在海中心下錨停留一兩晚就離開。每次來訪的可能是它，也可能是超級遊艇「雲海」；颱風天兩艘都不會來。避風塘的兩款舢舨與開篷快艇由 3D 模型重新繪製，淺藍舢舨、白色舢舨與快艇都在 7 公尺左右，放大才看得清楚。官網素材大典新增貨櫃船、油輪、舢舨與開篷快艇，全部都能拖曳旋轉。修正：沒有興建避風塘的城市，「雲海」會畫得過大，夜晚也沒有亮燈。
+
+**English:** The container ship is redrawn, and at her real size: 334 m, close to 17 tiles, stacked with containers. She comes in fully laden, is worked down to half, and leaves empty, with her deck lamps lit at night. She berths in a new way too: in along the shore until she is off the quay, then eased in sideways; she is eased off again before she sails on or turns. The longer the straight shore and the wider the water off it, the better she berths. Neighbouring ports take turns. An old-style oil tanker, Light of Heung Shing, calls at your city: 170 m long, she anchors out at sea for a night or two. Each caller may be her or the superyacht Sea of Clouds, and neither comes in a typhoon. Two of the typhoon shelter's sampans and its open speedboat are redrawn from 3D models. The light-blue sampan, the white one and the speedboat are all about 7 m long, so zoom in to see them. The official site's encyclopedia adds the container ship, the tanker, the sampans and the speedboat, each a 3D model you can drag round. Fixed: in a city with no typhoon shelter, Sea of Clouds was drawn too large and without her lights at night.
+
+**日本語:** コンテナ船を描き直し、大きさも実船どおりに：全長334m、およそ17マス。コンテナを山のように積み、満載で入港し、半分まで降ろし、空で出ていきます。夜は甲板に灯りがともります。着岸のしかたも変わりました。岸沿いに岸壁の沖まで進み、ゆっくり横移動で接岸します。出るときも横に離れてから、進むか向きを変えます。まっすぐな岸が長く、沖の水面が広いほど停めやすくなります。隣り合う埠頭には交代で船が来ます。昔ながらの石油タンカー「香城之光」も訪れます。全長170m、沖合に錨を下ろして1〜2泊します。訪れるのはこの船か超大型ヨット「雲海」のどちらかで、台風のときはどちらも来ません。避難港のサンパン2種類とオープンボートを3Dモデルから描き直しました。水色と白のサンパン、ボートはどれも約7mなので、拡大して見てください。公式サイトの大図鑑に、コンテナ船、タンカー、サンパン、オープンボートを追加。すべてドラッグで回せる3Dモデルです。修正：避難港のない街で「雲海」が大きく描かれすぎ、夜に灯りがともらない問題を直しました。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.12.0 — 【揚帆出海】
 
 - 廣東話：【揚帆出海】

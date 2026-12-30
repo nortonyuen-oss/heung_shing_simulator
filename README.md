@@ -1,6 +1,6 @@
-# 香城模擬器 (Heung Shing Simulator) v6.12.0 — 【揚帆出海】
+# 香城模擬器 (Heung Shing Simulator) v6.13.0 — 【巨輪入港】
 
-香城模擬器 (Heung Shing Simulator) v6.12.0 — 【揚帆出海】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
+香城模擬器 (Heung Shing Simulator) v6.13.0 — 【巨輪入港】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
 
 Website and downloads: https://nortonyuen-oss.github.io/heung_shing_simulator/
 
@@ -9,6 +9,10 @@ Read public posts and replies on the website; sign in to GitHub to confirm a new
 post or reply. Website messages are tracked with the `website-feedback` issue label.
 
 ![The Heung Shing skyline at night, zoomed out: dense lights, the airport and the harbour](docs/assets/gameplay/nightSkyline.webp)
+
+## New in v6.13.0 — 【巨輪入港】 / 【Big Ships in Port】
+
+The container ship is redrawn, and at her real size: 334 m, close to 17 tiles, stacked with containers. She comes in fully laden, is worked down to half, and leaves empty, with her deck lamps lit at night. She berths in a new way too: in along the shore until she is off the quay, then eased in sideways; she is eased off again before she sails on or turns. The longer the straight shore and the wider the water off it, the better she berths. Neighbouring ports take turns. An old-style oil tanker, Light of Heung Shing, calls at your city: 170 m long, she anchors out at sea for a night or two. Each caller may be her or the superyacht Sea of Clouds, and neither comes in a typhoon. Two of the typhoon shelter's sampans and its open speedboat are redrawn from 3D models. The light-blue sampan, the white one and the speedboat are all about 7 m long, so zoom in to see them. The official site's encyclopedia adds the container ship, the tanker, the sampans and the speedboat, each a 3D model you can drag round. Fixed: in a city with no typhoon shelter, Sea of Clouds was drawn too large and without her lights at night.
 
 ## New in v6.12.0 — 【揚帆出海】 / 【Setting Sail】
 

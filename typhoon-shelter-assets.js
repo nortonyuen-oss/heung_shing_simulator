@@ -63,8 +63,11 @@ const TYPHOON_SHELTER_PARTS = Object.freeze([
   ...[['speedboat1', '遊艇 1 (白色飛橋)'], ['speedboat2', '遊艇 2 (深藍飛橋)']].flatMap(([id, label]) => typhoonShelterPart(id, 'boat', label, [
     ['a', null, { facing: 'se' }], ['b', null, { facing: 'nw' }], ['c', null, { facing: 'sw' }], ['d', null, { facing: 'ne' }],
   ], { mirror: false, rendered: true })),
+  // 開篷快艇: vehicle-models-draft/boats/speedboat4.py, every side as it is
+  ...typhoonShelterPart('speedboat4', 'boat', '遊艇 4 (快艇)', [
+    ['a', null, { facing: 'se' }], ['b', null, { facing: 'nw' }], ['c', null, { facing: 'sw' }], ['d', null, { facing: 'ne' }],
+  ], { mirror: false, rendered: true }),
   // 2026-10-09: both renders stern-on (bow away), one to each side - no bow-on headings yet
-  ...typhoonShelterPart('speedboat4', 'boat', '遊艇 4 (快艇)', [['a', [294, 86, 710, 422], { facing: 'nw' }], ['b', [1028, 70, 726, 438], { facing: 'ne' }]]),
   ...typhoonShelterPart('speedboat5', 'boat', '遊艇 5', [['a', [286, 45, 719, 463], { facing: 'nw' }], ['b', [1029, 45, 733, 463], { facing: 'ne' }]]),
   // 超級遊艇「雲海」, who only calls (visiting-yacht.js): vehicle-models-draft/boats/superyacht.py
   ...typhoonShelterPart('superYacht1', 'boat', '超級遊艇「雲海」', [
@@ -82,9 +85,11 @@ const TYPHOON_SHELTER_PARTS = Object.freeze([
     ['a', null, { facing: 'se' }], ['b', null, { facing: 'nw' }], ['c', null, { facing: 'sw' }], ['d', null, { facing: 'ne' }],
   ], { mirror: false, rendered: true })),
   // 舢舨: both renders are bow-on (b is the longer, more side-on one).
-  ...typhoonShelterPart('sanpan1', 'boat', '舢舨 1', [['a', [10, 100, 383, 401], { facing: 'se' }], ['b', [425, 36, 589, 466], { facing: 'se' }]]),
+  // 舢舨 1 and 3: vehicle-models-draft/boats/sanpan1.py, sanpan3.py, every side as it is
+  ...[['sanpan1', '舢舨 1 (淺藍)'], ['sanpan3', '舢舨 3 (白色)']].flatMap(([id, label]) => typhoonShelterPart(id, 'boat', label, [
+    ['a', null, { facing: 'se' }], ['b', null, { facing: 'nw' }], ['c', null, { facing: 'sw' }], ['d', null, { facing: 'ne' }],
+  ], { mirror: false, rendered: true })),
   ...typhoonShelterPart('sanpan2', 'boat', '舢舨 2 (有篷)', [['a', [386, 485, 507, 530], { facing: 'se' }], ['b', [925, 413, 736, 602], { facing: 'se' }]]),
-  ...typhoonShelterPart('sanpan3', 'boat', '舢舨 3', [['a', [357, 431, 539, 585], { facing: 'se' }], ['b', [930, 383, 760, 632], { facing: 'se' }]]),
   ...typhoonShelterPart('sanpan4', 'boat', '舢舨 4 (賣貨)', [['a', [314, 378, 609, 637], { facing: 'se' }], ['b', [955, 321, 779, 695], { facing: 'se' }]]),
   ...typhoonShelterPart('sanpan5', 'boat', '舢舨 5 (搖櫓)', [['a', [321, 299, 655, 716], { facing: 'se' }], ['b', [1008, 352, 719, 664], { facing: 'se' }]]),
 
@@ -498,7 +503,7 @@ const TYPHOON_SHELTER_REAL_SIZES = Object.freeze({
   superYacht1: { lengthM: 60 },
   oilTanker1: { lengthM: 170.7 },
   sailboat1: { lengthM: 18.5 }, sailboat2: { lengthM: 24.6 },  // 帆船: the ketch and the sloop
-  sanpan1: { lengthM: 8 }, sanpan2: { lengthM: 8 }, sanpan3: { lengthM: 8 }, sanpan4: { lengthM: 9 }, sanpan5: { lengthM: 7 },
+  sanpan1: { lengthM: 6.9 }, sanpan2: { lengthM: 8 }, sanpan3: { lengthM: 6.8 }, sanpan4: { lengthM: 9 }, sanpan5: { lengthM: 7 },
   floatingHome: { lengthM: 10 }, floatingChef: { lengthM: 14 }, floatingGasStation: { lengthM: 12 }, floatingWorkshop: { lengthM: 11 },
   // floatingPier2 is a walkway section: real floating walkways are 2-4 m wide, the art is 2:1, so a
   // section is 8 m and a 20 m tile of walkway takes three; floatingPier1 is its landing stage

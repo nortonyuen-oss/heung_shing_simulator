@@ -3,7 +3,7 @@
 // when the browser has WebGL, and the vehicle's picture from the game stands in until its model is in - and for good if it never is.
 // Like the homepage's box: a desktop drag turns it any way, on a phone a drag turns it sideways only (an up/down swipe still
 // scrolls the page). Every vehicle of a tab is drawn at one scale, so a 9 m bus looks shorter than a 12 m one -
-// but for the boats, 14 to 334 m long: each fills the stage, afloat on a patch of sea.
+// but for the boats, 7 to 334 m long: each fills the stage, afloat on a patch of sea.
 (() => {
   'use strict';
   const show = document.querySelector('[data-busdex]');

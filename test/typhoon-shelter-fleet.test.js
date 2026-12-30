@@ -331,6 +331,8 @@ test('the sampans tie up at the landing stages and run crews out and catches in'
   const spots = getTyphoonShelterTenderSpots([{ kind: 'floatingPier', state: 'done', row: 0, col: 3, facing: 'n' }]);
   assert.equal(spots.length, T.perStage);
   spots.forEach((s) => assert.ok(Math.abs(s.c - 3) > 0.3 && Math.abs(s.r) < 0.5, 'alongside, by the stage'));
+  const [first, second] = spots.filter((s) => s.c > 3);
+  assert.ok(Math.abs(first.r - second.r) * 20 > 7.6, 'two sampans to a side, bow to stern, outboard and all');
   const east = spots.find((s) => s.c > 3);
   const field = typhoonShelterTenderField(east.start, { basin, lanes, blocked, occupied });
   // to a boat berthed beyond the walkway's west lane, at (6, 2)

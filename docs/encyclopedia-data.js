@@ -3491,10 +3491,10 @@ const SITE_VEHICLES = [
    "zhTW": "貨櫃船「香城海運」"
   },
   "desc": {
-   "zhHant": "334 米長嘅巨輪，泊貨櫃碼頭上落貨，有滿載、半載同空船三個樣。遊戲入面縮到 6 格長，啱啱同碼頭一樣長。",
-   "en": "A 334 m giant that berths at the container port, fully laden, half laden or empty. In the game she is scaled down to six tiles, the length of the quay.",
-   "ja": "全長334mの巨大船。コンテナ埠頭で荷役をし、満載・半載・空の3つの姿がある。ゲームでは岸壁と同じ6マスに縮めてある。",
-   "zhTW": "334 公尺長的巨輪，停靠貨櫃碼頭裝卸，有滿載、半載與空船三種樣貌。遊戲中縮小到 6 格長，正好與碼頭一樣長。"
+   "zhHant": "334 米長嘅巨輪，泊貨櫃碼頭上落貨，有滿載、半載同空船三個樣。遊戲入面用真實大細，差唔多 17 格長，慢慢打橫埋岸。",
+   "en": "A 334 m giant that berths at the container port, fully laden, half laden or empty. In the game she keeps her true size, nearly 17 tiles, and is eased sideways on to the quay.",
+   "ja": "全長334mの巨大船。コンテナ埠頭で荷役をし、満載・半載・空の3つの姿がある。ゲームでも実寸で、長さは約17マス。横向きにゆっくり接岸する。",
+   "zhTW": "334 公尺長的巨輪，停靠貨櫃碼頭裝卸，有滿載、半載與空船三種樣貌。遊戲中採用真實大小，將近 17 格長，慢慢橫向靠岸。"
   },
   "liveries": [
    {
@@ -3751,6 +3751,77 @@ const SITE_VEHICLES = [
   ]
  },
  {
+  "id": "boat_sampan",
+  "category": "boat",
+  "group": "harbour",
+  "name": {
+   "zhHant": "舢舨",
+   "en": "Sampan",
+   "ja": "サンパン",
+   "zhTW": "舢舨"
+  },
+  "desc": {
+   "zhHant": "避風塘入面嘅交通艇，唔夠 7 米長，船尾一部掛機。喺登岸梯級同漁船之間接送船員，又幫手卸魚。",
+   "en": "The runabouts of the typhoon shelter, under 7 m, with an outboard on the stern. They carry crews between the landing steps and the fishing boats, and help land the catch.",
+   "ja": "避難港の足になる小舟。長さは7m足らずで、船尾に船外機を付ける。上陸用の階段と漁船の間で乗組員を運び、水揚げも手伝う。",
+   "zhTW": "避風塘裡的交通艇，不到 7 公尺長，船尾一具舷外機。在登岸階梯與漁船之間接送船員，也幫忙卸魚。"
+  },
+  "liveries": [
+   {
+    "name": "淺藍 Light blue",
+    "picture": "assets/vehicles/boat_sampan_blue.webp",
+    "model": "assets/vehicles/boat_sampan_blue.glb",
+    "size": {
+     "length": 6.9,
+     "width": 2.5,
+     "height": 1.82
+    },
+    "span": {
+     "length": 7.46,
+     "width": 2.49,
+     "height": 1.82
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     3.18,
+     -0.37,
+     0
+    ],
+    "bytes": 113952,
+    "source": "2dd59483dd6b"
+   },
+   {
+    "name": "白 White",
+    "picture": "assets/vehicles/boat_sampan_white.webp",
+    "model": "assets/vehicles/boat_sampan_white.glb",
+    "size": {
+     "length": 6.9,
+     "width": 2.5,
+     "height": 2.98
+    },
+    "span": {
+     "length": 7.3,
+     "width": 2.54,
+     "height": 2.98
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     3.16,
+     -0.32,
+     0
+    ],
+    "bytes": 180804,
+    "source": "a7905b2d830c"
+   }
+  ]
+ },
+ {
   "id": "boat_junk",
   "category": "boat",
   "group": "sail",
@@ -3953,6 +4024,51 @@ const SITE_VEHICLES = [
     ],
     "bytes": 392284,
     "source": "517f3a47553e"
+   }
+  ]
+ },
+ {
+  "id": "boat_speedboat",
+  "category": "boat",
+  "group": "yacht",
+  "name": {
+   "zhHant": "開篷快艇",
+   "en": "Open speedboat",
+   "ja": "オープンボート",
+   "zhTW": "開篷快艇"
+  },
+  "desc": {
+   "zhHant": "7 米白色快艇，軚盤喺前面，船尾一部大掛機。避風塘用途容許遊艇就會見到。",
+   "en": "A 7 m white speedboat, her wheel well forward and one big outboard astern, seen in typhoon shelters whose use allows yachts.",
+   "ja": "全長7mの白いボート。前寄りに舵輪、船尾に大きな船外機が1基。ヨットを受け入れる避難港で見られる。",
+   "zhTW": "7 公尺白色快艇，方向盤在前方，船尾一具大型舷外機。避風塘用途容許遊艇時就會看到。"
+  },
+  "liveries": [
+   {
+    "name": null,
+    "picture": "assets/vehicles/boat_speedboat.webp",
+    "model": "assets/vehicles/boat_speedboat.glb",
+    "size": {
+     "length": 7,
+     "width": 2.5,
+     "height": 1.75
+    },
+    "span": {
+     "length": 7.65,
+     "width": 2.59,
+     "height": 1.75
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     3.19,
+     -0.47,
+     0.05
+    ],
+    "bytes": 219156,
+    "source": "8aa3f2c87315"
    }
   ]
  },

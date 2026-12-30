@@ -710,15 +710,15 @@ function typhoonShelterNightLandings(plan, geometry, day, { storm = null, morato
   return out.sort((a, b) => a.at - b.at);
 }
 
-// Where a shelter's sampans tie up: alongside its landing stages, two to a side, by the stage's
-// shore end. [{ r, c, dir, start }] (dir: the way the stage points, the sampans lie along it;
+// Where a shelter's sampans tie up: alongside its landing stages, two to a side (8.4 m apart, clear of
+// each other bow to stern), by the stage's shore end. [{ r, c, dir, start }] (dir: the way the stage points, the sampans lie along it;
 // start: the tile of water beside the stage they set off across).
 function getTyphoonShelterTenderSpots(worksItems) {
   const spots = [];
   (worksItems || []).filter((i) => i.kind === 'floatingPier' && i.state === 'done').forEach((stage) => {
     const [sr, sc] = TF_DIRS[stage.facing] || [0, 0];          // toward the shore
     const sides = stage.facing === 'n' || stage.facing === 's' ? [[0, 1], [0, -1]] : [[1, 0], [-1, 0]];
-    sides.forEach(([pr, pc]) => [0.25, -0.05].forEach((along) => {
+    sides.forEach(([pr, pc]) => [0.25, -0.17].forEach((along) => {
       spots.push({
         r: stage.row + sr * along + pr * 0.42, c: stage.col + sc * along + pc * 0.42, dir: stage.facing,
         start: tfKey(stage.row + pr, stage.col + pc),

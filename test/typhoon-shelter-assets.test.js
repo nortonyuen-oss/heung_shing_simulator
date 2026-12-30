@@ -39,7 +39,7 @@ test('every part has a unique id and a crop inside its source sheet', () => {
 
 test('lettered art (the restaurants, the ferry and its pier, the boats with a name or number) is never mirrored; everything else is', () => {
   for (const p of TYPHOON_SHELTER_PARTS) {
-    assert.equal(p.mirror, !/^(floatingRestaurant|ferryPier|starFerry|fishingBoat|redJunk|speedboat[12]_|sailboat|superYacht|oilTanker)/.test(p.id), p.id);
+    assert.equal(p.mirror, !/^(floatingRestaurant|ferryPier|starFerry|fishingBoat|redJunk|speedboat[124]_|sanpan[13]_|sailboat|superYacht|oilTanker)/.test(p.id), p.id);
   }
 });
 
@@ -50,7 +50,7 @@ test('a bow-on and a stern-on render plus their mirrors give a boat all four hea
   assert.deepEqual(headings.nw, [{ id: 'homeBoat1_b', mirrored: false }]);
   assert.deepEqual(headings.ne, [{ id: 'homeBoat1_b', mirrored: true }]);
   assert.deepEqual(getTyphoonShelterMissingHeadings('homeBoat1'), []);
-  assert.deepEqual(getTyphoonShelterMissingHeadings('sanpan1'), ['nw', 'ne']);
+  assert.deepEqual(getTyphoonShelterMissingHeadings('sanpan2'), ['nw', 'ne']);
 });
 
 test('every texture of every part is baked, on a power-of-two canvas', () => {
@@ -236,11 +236,11 @@ test('the 海鮮舫 has a view for every way its entrance can face, and one stea
   }
 });
 
-test('each fishing boat, the junk, either large yacht, either sailing yacht, the superyacht and the tanker has her own view for every heading, her night picture, and the length she was modelled at', () => {
+test('each fishing boat, the junk, either large yacht, either sailing yacht, the superyacht, the tanker, either 3D sampan and the speedboat has her own view for every heading, her night picture, and the length she was modelled at', () => {
   const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8'));
   const meta = read('typhoon-shelter-textures.json').textures;
   const placement = read('typhoon-shelter-placement.json');
-  for (const [id, lengthM] of [['fishingBoat1', 26], ['fishingBoat2', 14], ['fishingBoat3', 28], ['fishingBoat4', 32], ['redJunk', 19.2], ['speedboat1', 22.35], ['speedboat2', 22.35], ['sailboat1', 18.5], ['sailboat2', 24.6], ['superYacht1', 60], ['oilTanker1', 170.7]]) {
+  for (const [id, lengthM] of [['fishingBoat1', 26], ['fishingBoat2', 14], ['fishingBoat3', 28], ['fishingBoat4', 32], ['redJunk', 19.2], ['speedboat1', 22.35], ['speedboat2', 22.35], ['sailboat1', 18.5], ['sailboat2', 24.6], ['superYacht1', 60], ['oilTanker1', 170.7], ['sanpan1', 6.9], ['sanpan3', 6.8], ['speedboat4', 7]]) {
     const seen = new Set();
     for (const f of ['se', 'sw', 'nw', 'ne']) {
       const view = pickTyphoonShelterTexture(id, f);

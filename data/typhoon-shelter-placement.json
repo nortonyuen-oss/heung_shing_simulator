@@ -1775,58 +1775,82 @@
   "sanpan1_a": {
    "ground": {
     "left": [
-     102.9,
-     101.6
+     17.9,
+     62.2
     ],
     "front": [
-     331.4,
-     212.1
+     85.7,
+     96.1
     ],
     "right": [
-     420.9,
-     175.9
+     110.1,
+     83.9
     ]
    },
-   "top": 50.5,
+   "top": 40,
    "facing": "se",
    "auto": false,
-   "method": "outline",
-   "bake": {
-    "m": [
-     1,
-     0.6,
-     0.07,
-     0.8
-    ]
-   }
+   "method": "model"
   },
   "sanpan1_b": {
    "ground": {
     "left": [
-     112.5,
-     339.8
+     17.9,
+     62.2
     ],
     "front": [
-     343.2,
-     464.1
+     85.7,
+     96.1
     ],
     "right": [
-     409.1,
-     422.3
+     110.1,
+     83.9
     ]
    },
-   "top": 225.2,
-   "facing": "se",
+   "top": 46,
+   "facing": "nw",
    "auto": false,
-   "method": "outline",
-   "bake": {
-    "m": [
-     1,
-     0,
-     -0.08,
-     1
+   "method": "model"
+  },
+  "sanpan1_c": {
+   "ground": {
+    "left": [
+     17.9,
+     83.9
+    ],
+    "front": [
+     42.3,
+     96.1
+    ],
+    "right": [
+     110.1,
+     62.2
     ]
-   }
+   },
+   "top": 39,
+   "facing": "sw",
+   "auto": false,
+   "method": "model"
+  },
+  "sanpan1_d": {
+   "ground": {
+    "left": [
+     17.9,
+     83.9
+    ],
+    "front": [
+     42.3,
+     96.1
+    ],
+    "right": [
+     110.1,
+     62.2
+    ]
+   },
+   "top": 46,
+   "facing": "ne",
+   "auto": false,
+   "method": "model"
   },
   "sanpan2_a": {
    "ground": {
@@ -1887,58 +1911,82 @@
   "sanpan3_a": {
    "ground": {
     "left": [
-     21.1,
-     362.2
+     18.5,
+     66.6
     ],
     "front": [
-     366.8,
-     473.6
+     85.4,
+     100.0
     ],
     "right": [
-     499.2,
-     415.5
+     109.5,
+     88.0
     ]
    },
-   "top": 239.5,
+   "top": 43,
    "facing": "se",
    "auto": false,
-   "method": "outline",
-   "bake": {
-    "m": [
-     1,
-     0.36,
-     0.01,
-     0.74
-    ]
-   }
+   "method": "model"
   },
   "sanpan3_b": {
    "ground": {
     "left": [
-     24.5,
-     295.3
+     18.5,
+     66.6
     ],
     "front": [
-     370.4,
-     468.2
+     85.4,
+     100.0
     ],
     "right": [
-     481.6,
-     412.6
+     109.5,
+     88.0
     ]
    },
-   "top": 135.6,
-   "facing": "se",
+   "top": 50,
+   "facing": "nw",
    "auto": false,
-   "method": "outline",
-   "bake": {
-    "m": [
-     1,
-     0.16,
-     -0.2,
-     1
+   "method": "model"
+  },
+  "sanpan3_c": {
+   "ground": {
+    "left": [
+     18.5,
+     88.0
+    ],
+    "front": [
+     42.6,
+     100.0
+    ],
+    "right": [
+     109.5,
+     66.6
     ]
-   }
+   },
+   "top": 31,
+   "facing": "sw",
+   "auto": false,
+   "method": "model"
+  },
+  "sanpan3_d": {
+   "ground": {
+    "left": [
+     18.5,
+     88.0
+    ],
+    "front": [
+     42.6,
+     100.0
+    ],
+    "right": [
+     109.5,
+     66.6
+    ]
+   },
+   "top": 50,
+   "facing": "ne",
+   "auto": false,
+   "method": "model"
   },
   "sanpan4_a": {
    "ground": {
@@ -2287,42 +2335,82 @@
   "speedboat4_a": {
    "ground": {
     "left": [
-     81.0,
-     341.9
+     17.4,
+     62.5
     ],
     "front": [
-     318.2,
-     460.5
+     86.2,
+     97.0
     ],
     "right": [
-     432.0,
-     403.6
+     110.6,
+     84.8
     ]
    },
-   "top": 254,
-   "facing": "nw",
-   "auto": true,
-   "method": "outline"
+   "top": 36,
+   "facing": "se",
+   "auto": false,
+   "method": "model"
   },
   "speedboat4_b": {
    "ground": {
     "left": [
-     77.0,
-     397.3
+     17.4,
+     62.5
     ],
     "front": [
-     199.3,
-     458.5
+     86.2,
+     97.0
     ],
     "right": [
-     436.0,
-     340.2
+     110.6,
+     84.8
     ]
    },
-   "top": 244,
+   "top": 45,
+   "facing": "nw",
+   "auto": false,
+   "method": "model"
+  },
+  "speedboat4_c": {
+   "ground": {
+    "left": [
+     17.4,
+     84.8
+    ],
+    "front": [
+     41.8,
+     97.0
+    ],
+    "right": [
+     110.6,
+     62.5
+    ]
+   },
+   "top": 36,
+   "facing": "sw",
+   "auto": false,
+   "method": "model"
+  },
+  "speedboat4_d": {
+   "ground": {
+    "left": [
+     17.4,
+     84.8
+    ],
+    "front": [
+     41.8,
+     97.0
+    ],
+    "right": [
+     110.6,
+     62.5
+    ]
+   },
+   "top": 45,
    "facing": "ne",
-   "auto": true,
-   "method": "outline"
+   "auto": false,
+   "method": "model"
   },
   "speedboat5_a": {
    "ground": {

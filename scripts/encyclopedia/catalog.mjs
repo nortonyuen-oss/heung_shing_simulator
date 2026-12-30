@@ -107,6 +107,8 @@ export const BOATS = [
     T('兩邊長長嘅吊臂掛住拖網，入港就豎起。下晝出海，5 至 8 月休漁期留喺港。', 'Her nets hang from two long arms, hoisted when she comes into port. She sails in the afternoon and stays in for the fishing moratorium, May to August.', '左右の長い腕に網を吊り、港では腕を立てておく。午後に出漁し、5〜8月の休漁期は港にとどまる。', '兩側長長的吊臂掛著拖網，入港時豎起。下午出海，5 至 8 月休漁期留在港內。')),
   boat('fishing', 'boat_trawler', [['boat_trawler', 'fishingBoat4', 'trawler_day']], [32, 7.36], T('拖網漁船', 'Stern trawler', '底引き網漁船'),
     T('最大隻嘅漁船，32 米鋼船身，船尾有網架。下晝出海，休漁期留港。', 'The largest of the fishing boats: a 32 m steel hull with a net gantry at the stern. She sails in the afternoon and keeps to port in the moratorium.', '最も大きい漁船。32mの鋼船で、船尾に網を引くやぐらがある。午後に出漁し、休漁期は港にいる。', '最大的漁船，32 公尺鋼製船身，船尾有網架。下午出海，休漁期留港。')),
+  boat('harbour', 'boat_sampan', [['boat_sampan_blue', 'sanpan1', 'sanpan1_day', '淺藍 Light blue'], ['boat_sampan_white', 'sanpan3', 'sanpan3_day', '白 White']], [6.9, 2.5], T('舢舨', 'Sampan', 'サンパン'),
+    T('避風塘入面嘅交通艇，唔夠 7 米長，船尾一部掛機。喺登岸梯級同漁船之間接送船員，又幫手卸魚。', 'The runabouts of the typhoon shelter, under 7 m, with an outboard on the stern. They carry crews between the landing steps and the fishing boats, and help land the catch.', '避難港の足になる小舟。長さは7m足らずで、船尾に船外機を付ける。上陸用の階段と漁船の間で乗組員を運び、水揚げも手伝う。', '避風塘裡的交通艇，不到 7 公尺長，船尾一具舷外機。在登岸階梯與漁船之間接送船員，也幫忙卸魚。')),
   boat('sail', 'boat_junk', [['boat_junk', 'redJunk', 'junk_day']], [19.2, 5.4], T('紅帆船「香城號」', 'Red-sailed junk Heung Shing', '赤い帆の「香城號」'),
     T('三桅紅帆觀光船，帆上仲有補丁。日頭沿岸慢駛，掛燈先返，全城得一艘。', 'A three-masted sightseeing junk, her red sails patched. She tours the shore by day and comes home by lamplight; the city has just the one.', '継ぎの当たった赤い帆を張る3本マストの観光船。昼は海岸を巡り、灯りをともして帰る。市内に1隻だけ。', '三桅紅帆觀光船，帆上還有補丁。白天沿岸慢駛，點燈後才返航，全市只有一艘。')),
   boat('sail', 'boat_ketch', [['boat_ketch', 'sailboat1', 'ketch_day']], [18.5, 4.7], T('雙桅帆船「海風」', 'Two-masted ketch Sea Breeze', '2本マストの帆船「海風」'),
@@ -115,6 +117,8 @@ export const BOATS = [
     T('支桅離水 31 米，過唔到橋底，所以唔會泊喺要過橋嘅避風塘泊位。', 'Her mast stands 31 m above the water and will not go under a bridge, so she never berths behind one.', 'マストは水面から31m。橋の下を通れないため、橋の奥の泊地には入らない。', '桅杆離水 31 公尺，無法從橋下通過，所以不會停在需要過橋的泊位。')),
   boat('yacht', 'boat_motor_yacht', [['boat_motor_yacht_white', 'speedboat1', 'yacht_day', '白 White'], ['boat_motor_yacht_navy', 'speedboat2', 'yacht_day_navy', '深藍 Navy']], [22.35, 5.49], T('飛橋遊艇', 'Flybridge motor yacht', 'フライブリッジヨット'),
     T('22 米飛橋遊艇，有白色同深藍色。避風塘用途容許遊艇就會見到。', 'A 22 m flybridge yacht in white or dark blue, seen in typhoon shelters whose use allows yachts.', '22mのフライブリッジヨット。白と紺の2色。ヨットを受け入れる避難港で見られる。', '22 公尺飛橋遊艇，有白色與深藍色。避風塘用途容許遊艇時就會看到。'), { lamps: YACHT_LAMPS }),
+  boat('yacht', 'boat_speedboat', [['boat_speedboat', 'speedboat4', 'speedboat4_day']], [7, 2.5], T('開篷快艇', 'Open speedboat', 'オープンボート'),
+    T('7 米白色快艇，軚盤喺前面，船尾一部大掛機。避風塘用途容許遊艇就會見到。', 'A 7 m white speedboat, her wheel well forward and one big outboard astern, seen in typhoon shelters whose use allows yachts.', '全長7mの白いボート。前寄りに舵輪、船尾に大きな船外機が1基。ヨットを受け入れる避難港で見られる。', '7 公尺白色快艇，方向盤在前方，船尾一具大型舷外機。避風塘用途容許遊艇時就會看到。')),
   boat('yacht', 'boat_superyacht', [['boat_superyacht', 'superYacht1', 'superyacht_day']], [60, 11], T('超級遊艇「雲海」', 'Superyacht Sea of Clouds', '超大型ヨット「雲海」'),
     T('60 米長嘅訪客，隔一兩個月先嚟一次，過一兩晚就走。船頭甲板有曬太陽位，上層仲有個浸浴池。', 'A 60 m visitor who calls every month or two and stays a night or two, with a sun deck forward and a pool up top.', '全長60mの来訪者。1〜2か月に一度やって来て、1〜2泊して去る。船首にサンデッキ、上の甲板にはプールがある。', '60 公尺長的訪客，每隔一兩個月才來一次，停留一兩晚就離開。船頭甲板可以曬太陽，上層還有一座浸浴池。'), { lamps: YACHT_LAMPS }),
 ];

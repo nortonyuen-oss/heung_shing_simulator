@@ -30,6 +30,7 @@ BOATS = {'seiner': ('fishingBoat1', 6.5, 512, 34.0, 3.2), 'gillnetter': ('fishin
          'yacht': ('speedboat1', 5.49, 256, 24.5, 2.4), 'yacht:navy': ('speedboat2', 5.49, 256, 24.5, 2.4),   # after the colon: her pose
          **{f'containership:{p}': (f'cargoShip01-{f}', 48.4, 1024, 284.0, 22.0) for p, f in (('full', 'FullLoad'), ('half', 'HalfLoad'), ('empty', 'Empty'))},
          'tanker': ('oilTanker1', 21.6, 1024, 144.0, 9.0),
+         'sanpan1': ('sanpan1', 2.48, 128, 9.2, .75), 'sanpan3': ('sanpan3', 2.45, 128, 9.2, 1.1), 'speedboat4': ('speedboat4', 2.48, 128, 9.2, .8),
          'superyacht': ('superYacht1', 11.0, 1024, 60.0, 7.6),
          'ketch': ('sailboat1', 4.7, 256, 26.0, 7.4), 'sloop': ('sailboat2', 6.32, (256, 512), 25.6, 12.6)}   # tall masts: a picture higher than it is broad
 VIEWS = {'a': ((1, -1), 'se'), 'b': ((-1, 1), 'nw'), 'c': ((1, 1), 'sw'), 'd': ((-1, -1), 'ne')}      # where the camera stands; the way her bow points on the screen

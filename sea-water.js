@@ -7,7 +7,9 @@
 // they move: the simple sea (weather-effects.js) holds eight pictures a sea state and swaps every tile in view.
 //
 // 海面 in the 檢視 menu: full (this), simple (weather-effects.js) or off. Until the player picks one, computers get full and
-// phones simple, and a computer that cannot keep up with it is moved to simple (watchSeaWaterFrameRate).
+// phones simple. A device that cannot keep up with it is moved to simple (watchSeaWaterFrameRate), and so is a phone whose
+// browser closed the game while it was drawn (watchSeaWaterCrash). On a phone the shader is a lighter one (SEA_LITE): five
+// waves for eight, one layer of sparks for two, no ripples too fine for its screen - and thirty pictures a second (paceSeaWaterFrames).
 
 const SEA_WATER_TINT = 3; // water beside land: only what is blue-green
 const SEA_WATER_OPEN_TINT = 4; // open sea: all of it (no line of the tile's earth side between tiles)
@@ -71,7 +73,7 @@ vec4 seaWater (vec4 color, float open)
     // wave upon wave, each pushed along by the ones before it: crests that never line up
     float patchy = seaNoise(p * 0.0045 + vec2(t * 0.02, -t * 0.035));
     vec2 q = p * 0.068; float freq = 1.0; float weight = 1.0; float total = 0.0; float height = 0.0; float slope = 0.0; float turn = 0.0; float speed = 1.15;
-    for (int i = 0; i < 8; i++)
+    for (int i = 0; i < SEA_WAVES; i++)
     {
         float angle = 1.86 + 0.85 * sin(turn); turn += 2.4;
         vec2 dir = vec2(cos(angle), sin(angle));
@@ -81,7 +83,7 @@ vec4 seaWater (vec4 color, float open)
         // ripples too fine for the screen are left out
         float seen = weight * clamp(30.0 / (freq * uSea.z) - 0.6, 0.0, 1.0);
         height += e * seen; slope += d * dir.y * seen * freq * 0.55; total += weight;
-        freq *= 1.46; weight *= 0.83; speed *= 1.21;
+        freq *= SEA_WAVE_STEP.x; weight *= SEA_WAVE_STEP.y; speed *= SEA_WAVE_STEP.z;
     }
     height /= total; slope /= total;
     // a storm's swell: long rollers, one behind another, steep in front
@@ -111,23 +113,33 @@ vec4 seaWater (vec4 color, float open)
         float dashes = seaNoise(p * vec2(0.085, 0.17) / zoomed + vec2(t * 0.35, -t * 0.9));
         float face = slope * 2.0 * swing + dashes * 0.75 + 0.42 * path;
         // (close to, the light on a wave is broken again by its own ripples)
+#ifndef SEA_LITE
         face += 0.30 * clamp(1.4 - uSea.z, 0.0, 0.8) * (seaNoise(p * vec2(0.30, 0.75) + vec2(t * 0.6, -t * 1.6)) - 0.55);
+#endif
         float glow = smoothstep(0.80, 1.36, face);
         // (white hot in the middle of the path)
         vec3 hot = mix(sun, vec3(1.0, 0.98, 0.90), smoothstep(0.35, 1.0, glow) * path * (0.90 - 0.25 * uSeaSun.w));
         sea = mix(sea, hot, uSeaSun.z * clamp(glow * (0.25 + 0.75 * path), 0.0, 0.94));
         float cell = 9.0 * exp2(floor(log2(zoomed) + 0.5));
+#ifdef SEA_LITE
+        float sparks = 1.3 * seaSpark(p, t, cell * 1.25, 0.24 + 0.62 * path);
+#else
         float sparks = seaSpark(p, t, cell, 0.10 + 0.55 * path) + 1.3 * seaSpark(p + 131.0, t * 1.17, cell * 1.8, 0.22 + 0.60 * path);
+#endif
         sea += mix(vec3(1.0), sun, 0.55) * uSeaSun.z * min(1.4, sparks) * (0.55 + 0.45 * path);
     }
     // crests that break, drift with the wind and fade
     vec2 c = vec2(p.x * 0.0065 + p.y * 0.002, p.y * 0.030 - t * 0.16);
+#ifdef SEA_LITE
+    c.y += 0.55 * patchy;
+#else
     c.y += 0.55 * seaNoise(p * 0.012 + vec2(0.0, -t * 0.05));
+#endif
     float line = 1.0 - abs(2.0 * seaNoise(c) - 1.0);
     float where = seaNoise(p * vec2(0.010, 0.016) + vec2(-t * 0.03, -t * 0.10));
     float crest = smoothstep(0.90 - 0.10 * rough, 1.0, line) * smoothstep(0.62 - 0.42 * rough, 0.95 - 0.25 * rough, where);
     crest *= 0.25 + 0.75 * smoothstep(0.25, 0.75, seaNoise(p * vec2(0.13, 0.30) + vec2(t * 0.4, -t * 1.2)));
-    crest += storm * smoothstep(0.80, 0.98, roller) * smoothstep(0.42, 0.75, seaNoise(p * vec2(0.022, 0.05) + vec2(0.0, -t * 0.5))) * smoothstep(0.2, 0.6, seaNoise(p * vec2(0.11, 0.25) - t * 0.6));
+    if (storm > 0.15) crest += storm * smoothstep(0.80, 0.98, roller) * smoothstep(0.42, 0.75, seaNoise(p * vec2(0.022, 0.05) + vec2(0.0, -t * 0.5))) * smoothstep(0.2, 0.6, seaNoise(p * vec2(0.11, 0.25) - t * 0.6));
     if (uSeaState.w > 0.0) { crest = max(crest, 0.62 * clamp(2.2 - uSea.z, 0.0, 1.0) * seaRain(p, t, uSeaState.w)); }
     sea = mix(sea, vec3(0.86, 0.93, 0.93), clamp(crest * (0.65 + 0.35 * rough), 0.0, 0.9));
     return mix(dry, vec4(sea * outTint.bgr * color.a, color.a), water);
@@ -136,8 +148,14 @@ vec4 seaWater (vec4 color, float open)
   main: `    if (outTintEffect > ${SEA_WATER_TINT}.0 - 0.5) { color = seaWater(texture, outTintEffect - ${SEA_WATER_TINT}.0) * vec4(vec3(outTint.a), outTint.a); }\n`,
 });
 
+// How many waves, and how each differs from the one before it (finer, lower, faster).
+const SEA_WATER_WAVES = Object.freeze({
+  full: '#define SEA_WAVES 8\n#define SEA_WAVE_STEP vec3(1.46, 0.83, 1.21)\n',
+  lite: '#define SEA_LITE\n#define SEA_WAVES 5\n#define SEA_WAVE_STEP vec3(1.72, 0.76, 1.34)\n',
+});
+
 // { vertex, fragment } with the sea added, or null when the sources are not Phaser's sprite shaders.
-function addSeaWaterToShader(vertex, fragment) {
+function addSeaWaterToShader(vertex, fragment, lite = false) {
   const put = (source, before, text) => {
     const at = source.lastIndexOf(before);
     return at < 0 ? null : source.slice(0, at) + text + source.slice(at);
@@ -145,8 +163,13 @@ function addSeaWaterToShader(vertex, fragment) {
   const v = put(vertex, '    outTexCoord = inTexCoord;', SEA_WATER_VERTEX.main);
   const f = put(fragment, '    gl_FragColor = color;', SEA_WATER_FRAGMENT.main);
   const vertexOut = v && put(v, 'void main', SEA_WATER_VERTEX.declare);
-  const fragmentOut = f && put(f, 'void main', SEA_WATER_FRAGMENT.declare);
+  const fragmentOut = f && put(f, 'void main', `\n${SEA_WATER_WAVES[lite ? 'lite' : 'full']}${SEA_WATER_FRAGMENT.declare}`);
   return vertexOut && fragmentOut ? { vertex: vertexOut, fragment: fragmentOut } : null;
+}
+
+// A phone or tablet (memory-budget.js).
+function isSeaWaterPhone() {
+  return typeof getMemoryProfile === 'function' && getMemoryProfile() === 'low';
 }
 
 let seaWaterShaders = null; // the sprite pipelines' shaders the sea was added to
@@ -174,6 +197,7 @@ function setSeaWaterLevel(level, { auto = false } = {}) {
   if (!SEA_WATER_LEVELS.includes(level)) return;
   seaWaterLevelCache = level;
   try { localStorage.setItem(SEA_FLOW_SETTING_KEY, JSON.stringify(auto ? `auto-${level}` : level)); } catch {}
+  markSeaWaterRunning();
   if (typeof activeScene !== 'undefined' && activeScene) applySeaWaterLevel(activeScene);
 }
 
@@ -192,7 +216,7 @@ function installSeaWater(scene) {
     for (const name of ['MultiPipeline', 'MobilePipeline']) {
       const pipeline = renderer.pipelines.get(name);
       const shader = pipeline?.shaders?.[0];
-      const sources = shader && addSeaWaterToShader(shader.vertSrc, shader.fragSrc);
+      const sources = shader && addSeaWaterToShader(shader.vertSrc, shader.fragSrc, isSeaWaterPhone());
       if (!sources) continue;
       renderer.gl.bindBuffer(renderer.gl.ARRAY_BUFFER, pipeline.vertexBuffer);
       const own = { vertex: shader.vertSrc, fragment: shader.fragSrc };
@@ -278,13 +302,71 @@ function applySeaWaterLevel(scene) {
   }));
 }
 
-// A computer given the full sea without asking, and slow with it for ten seconds together: moved to the simple one.
+// A phone whose browser closes the game while the full sea is drawn gives no warning, and going back in with the same sea
+// would only close it again (2026-12-31: the evening's gold light and the waves together). So a mark is kept while the
+// full sea is on screen, taken away whenever the page is hidden or left in the ordinary way; found at the next start, the
+// game was closed under the player, and the sea is the simple one from then on, until they pick the full one again.
+const SEA_WATER_RUNNING_KEY = 'citybuilder.seaWaterRunning.v1';
+let seaWaterCrashed = false;
+function markSeaWaterRunning(shown = typeof document === 'undefined' || document.visibilityState !== 'hidden') {
+  try {
+    if (shown && isSeaWaterPhone() && isSeaWaterDrawn()) localStorage.setItem(SEA_WATER_RUNNING_KEY, '1');
+    else localStorage.removeItem(SEA_WATER_RUNNING_KEY);
+  } catch {}
+}
+
+function watchSeaWaterCrash() {
+  let mark = null;
+  try { mark = localStorage.getItem(SEA_WATER_RUNNING_KEY); localStorage.removeItem(SEA_WATER_RUNNING_KEY); } catch {}
+  if (mark && isSeaWaterPhone() && getSeaWaterLevel() === 'full') {
+    seaWaterCrashed = true;
+    setSeaWaterLevel('simple', { auto: true });
+  }
+  if (typeof document === 'undefined' || !document.addEventListener) return;
+  document.addEventListener('visibilitychange', () => markSeaWaterRunning());
+  globalThis.addEventListener?.('pagehide', () => markSeaWaterRunning(false));
+  globalThis.addEventListener?.('pageshow', () => markSeaWaterRunning());
+  // (the graphics card taken back from the game: the page reloads itself, platform-ui.js)
+  document.addEventListener('webglcontextlost', () => {
+    if (isSeaWaterPhone() && isSeaWaterDrawn()) try { localStorage.setItem(SEA_FLOW_SETTING_KEY, JSON.stringify('auto-simple')); } catch {}
+  }, true);
+}
+
+// A phone draws thirty pictures a second, not sixty, while the full sea is on screen: half the work for its graphics card.
+const SEA_WATER_PHONE_FRAME_MS = 28; // (two of a 60 Hz screen's frames, four of a 120 Hz one's)
+function paceSeaWaterFrames(game) {
+  const raf = game?.loop?.raf;
+  if (!raf || typeof raf.callback !== 'function' || raf.callback.seaWaterPaced || !isSeaWaterPhone()) return;
+  const step = raf.callback;
+  let last = -Infinity;
+  // (the loop puts its own step back when the game wakes: seen to again within the second)
+  const paced = (time) => {
+    if (isSeaWaterDrawn() && time - last < SEA_WATER_PHONE_FRAME_MS && time >= last) return;
+    last = time;
+    step(time);
+  };
+  paced.seaWaterPaced = true;
+  raf.callback = paced;
+}
+
+// Told once, when there is a city to see it in.
+function tellSeaWaterCrashed() {
+  if (!seaWaterCrashed) return;
+  seaWaterCrashed = false;
+  if (typeof showToast === 'function') showToast(t('seaWater.crashedToSimple'), 'info');
+}
+
+// Slow with the full sea for ten seconds together: moved to the simple one. A computer whose player picked it keeps it; a
+// phone does not, and is moved after four.
 const SEA_WATER_SLOW_FPS = 24;
+const SEA_WATER_SLOW_SECONDS = Object.freeze({ computer: 10, phone: 4 });
 function watchSeaWaterFrameRate(scene, time) {
   if (!isSeaWaterDrawn() || scene.seaWaterWatched) return;
   if (scene.seaWaterWatchAt && time < scene.seaWaterWatchAt) return;
   scene.seaWaterWatchAt = time + 1000;
-  if (readSeaWaterChoice() === 'full') { scene.seaWaterWatched = true; return; }
+  const phone = isSeaWaterPhone();
+  if (phone) { markSeaWaterRunning(); paceSeaWaterFrames(scene.sys.game); }
+  if (!phone && readSeaWaterChoice() === 'full') { scene.seaWaterWatched = true; return; }
   const hidden = typeof document !== 'undefined' && (document.hidden || !document.hasFocus?.());
   let slow = !hidden && time > 20000 && scene.sys.game.loop.actualFps < SEA_WATER_SLOW_FPS;
   if (slow) {
@@ -294,8 +376,9 @@ function watchSeaWaterFrameRate(scene, time) {
     slow = water > scene.activeTerrainSpriteIds.size * 0.3;
   }
   scene.seaWaterSlowSeconds = slow ? (scene.seaWaterSlowSeconds || 0) + 1 : 0;
-  if (scene.seaWaterSlowSeconds < 10) return;
-  scene.seaWaterWatched = true;
+  if (scene.seaWaterSlowSeconds < SEA_WATER_SLOW_SECONDS[phone ? 'phone' : 'computer']) return;
+  scene.seaWaterWatched = !phone;
+  scene.seaWaterSlowSeconds = 0;
   setSeaWaterLevel('simple', { auto: true });
   if (typeof showToast === 'function') showToast(t('seaWater.movedToSimple'), 'info');
   if (typeof updateViewMenu === 'function') updateViewMenu();

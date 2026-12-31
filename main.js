@@ -1049,6 +1049,7 @@ function create() {
   // for every subsequent city load), not hardcoded here to this one startup moment.
   resetTileSpritesForNewMap(this);
 
+  if (typeof watchSeaWaterCrash === 'function') watchSeaWaterCrash();
   if (typeof getSeaWaterLevel === 'function' && getSeaWaterLevel() === 'full') installSeaWater(this);
   if (typeof generateRippleRingTexture === 'function') generateRippleRingTexture(this);
 

@@ -384,6 +384,7 @@ function dropSeaFlowTextures(scene) {
 // was some 3 MB of garbage a second on a phone (2026-11-29).
 function updateSeaFlowAnimation(scene, time) {
   if (!scene?.activeTerrainSpriteIds?.size || !isSeaFlowEnabled()) return;
+  if (typeof tellSeaWaterCrashed === 'function' && document.getElementById('landing-screen')?.style.display === 'none') tellSeaWaterCrashed();
   if (typeof isSeaWaterDrawn === 'function' && isSeaWaterDrawn()) { watchSeaWaterFrameRate(scene, time); return; }
   const tier = typeof getSeaStateTier === 'function' ? getSeaStateTier() : 'moderate';
   const tierConfig = SEA_FLOW_TIER_CONFIG[tier] || SEA_FLOW_TIER_CONFIG.moderate;

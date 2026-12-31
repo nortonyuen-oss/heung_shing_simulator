@@ -10,11 +10,13 @@ const root = path.join(__dirname, '..');
 const shaders = path.join(root, 'node_modules/phaser/src/renderer/webgl/shaders/src');
 const read = (file) => fs.readFileSync(file, 'utf8');
 
-function load({ saved = null, touch = false } = {}) {
+function load({ saved = null, touch = false, crashed = false } = {}) {
   const store = new Map(saved === null ? [] : [['citybuilder.seaFlow.v1', JSON.stringify(saved)]]);
+  if (crashed) store.set('citybuilder.seaWaterRunning.v1', '1');
   const context = vm.createContext({
     SEA_FLOW_SETTING_KEY: 'citybuilder.seaFlow.v1', SEA_FLOW_BASE_KEY: 'water_full', MAP_WIDTH: 10, MAP_HEIGHT: 10,
-    localStorage: { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => store.set(key, value) },
+    localStorage: { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => store.set(key, value), removeItem: (key) => store.delete(key) },
+    getMemoryProfile: () => (touch ? 'low' : 'web'), t: (key) => key,
     isTouchUiProfile: () => touch, console, store,
   });
   vm.runInContext(read(path.join(root, 'sea-water.js')), context);
@@ -81,4 +83,83 @@ test('a clear evening\'s sea glitters until the sun is down; no other hour or we
   assert.equal(sea.getSeaWaterSun(1080 + 60).sheen, 0);
   clear = false;
   assert.equal(sea.getSeaWaterSun(1080 - 20).glitter, 0);
+});
+
+test('a phone gets the lighter sea shader: fewer waves, one layer of sparks', () => {
+  const { addSeaWaterToShader } = load();
+  const source = (name) => read(path.join(shaders, name));
+  const [full, lite] = [false, true].map((phone) => addSeaWaterToShader(source('Mobile.vert'), source('Mobile.frag'), phone).fragment);
+  assert.match(full, /#define SEA_WAVES 8/);
+  assert.doesNotMatch(full, /#define SEA_LITE/);
+  assert.match(lite, /#define SEA_LITE\n#define SEA_WAVES 5/);
+  for (const out of [full, lite]) assert.ok(out.indexOf('#define SEA_WAVES') < out.indexOf('i < SEA_WAVES'), 'defined before it is used');
+});
+
+test('a phone closed with the full sea on screen starts again with the simple one; a computer does not', () => {
+  const phone = load({ touch: true, saved: 'full', crashed: true });
+  phone.watchSeaWaterCrash();
+  assert.equal(phone.getSeaWaterLevel(), 'simple');
+  assert.equal(phone.store.get('citybuilder.seaFlow.v1'), '"auto-simple"');
+  assert.equal(phone.store.has('citybuilder.seaWaterRunning.v1'), false);
+  // left in the ordinary way: what the player picked is kept
+  const left = load({ touch: true, saved: 'full' });
+  left.watchSeaWaterCrash();
+  assert.equal(left.getSeaWaterLevel(), 'full');
+  const computer = load({ saved: 'full', crashed: true });
+  computer.watchSeaWaterCrash();
+  assert.equal(computer.getSeaWaterLevel(), 'full');
+});
+
+test('the mark is kept only while the full sea is on a phone\'s screen', () => {
+  const key = 'citybuilder.seaWaterRunning.v1';
+  const phone = load({ touch: true, saved: 'full' });
+  vm.runInContext('seaWaterShaders = [];', phone);
+  phone.markSeaWaterRunning(true);
+  assert.ok(phone.store.has(key));
+  phone.markSeaWaterRunning(false);
+  assert.ok(!phone.store.has(key));
+  phone.markSeaWaterRunning(true);
+  phone.setSeaWaterLevel('simple');
+  assert.ok(!phone.store.has(key));
+});
+
+test('a phone slow with the full sea is moved to the simple one in four seconds, picked or not; a computer that picked it keeps it', () => {
+  const run = (options, seconds) => {
+    const game = load(options);
+    vm.runInContext('seaWaterShaders = [];', game);
+    const tiles = new Map([[1, { tintFill: 4 }]]);
+    const scene = { activeTerrainSpriteIds: new Set([1]), tileSprites: tiles, sys: { game: { loop: { actualFps: 12 } } } };
+    for (let k = 0; k < seconds; k++) game.watchSeaWaterFrameRate(scene, 21000 + k * 1001);
+    return game.getSeaWaterLevel();
+  };
+  assert.equal(run({ touch: true, saved: 'full' }, 3), 'full');
+  assert.equal(run({ touch: true, saved: 'full' }, 4), 'simple');
+  assert.equal(run({ saved: 'full' }, 30), 'full');
+  assert.equal(run({}, 9), 'full');
+  assert.equal(run({}, 10), 'simple');
+});
+
+test('a phone draws the full sea at thirty pictures a second, and everything else at the screen\'s own rate', () => {
+  const steps = (options, drawn) => {
+    const game = load(options);
+    if (drawn) vm.runInContext('seaWaterShaders = [];', game);
+    let count = 0;
+    const loop = { raf: { callback: () => { count += 1; } } };
+    game.paceSeaWaterFrames({ loop });
+    for (let k = 0; k < 60; k++) loop.raf.callback(1000 + k * (1000 / 60));
+    return count;
+  };
+  assert.equal(steps({ touch: true, saved: 'full' }, true), 30);
+  assert.equal(steps({ touch: true, saved: 'simple' }, true), 60);
+  assert.equal(steps({ saved: 'full' }, true), 60);
+  // paced once, and again after the loop has put its own step back
+  const game = load({ touch: true, saved: 'full' });
+  const loop = { raf: { callback: () => {} } };
+  game.paceSeaWaterFrames({ loop });
+  const first = loop.raf.callback;
+  game.paceSeaWaterFrames({ loop });
+  assert.equal(loop.raf.callback, first);
+  loop.raf.callback = () => {};
+  game.paceSeaWaterFrames({ loop });
+  assert.ok(loop.raf.callback.seaWaterPaced);
 });

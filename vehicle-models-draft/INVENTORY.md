@@ -12,6 +12,7 @@
 | 6 | 輕鐵 | 8 | 一個車身、六款車頭（`lightrail/`），左門右門各一；第五期 2020 係新加嘅款 | 塗裝已入遊戲（`Models/lightRail/`、`light-rail-art.js`） |
 | 7 | 地鐵 | 12 | 每款車頭同中間卡 | 白頭 M-Train 同黃頭（東鐵綫）已入遊戲，用 Norton 自己整嘅模型（`metro/`）；新版 M-Train 已照真車相重做，已入遊戲（`metro/mtr-m-refurb/`）；C-Train、R-Train 照真車相重做，已入遊戲（`metro/mtr-c-train/`、`metro/mtr-r-train/`，車身側面已照新相改正）；Q-Train、S-Train、K-Train、東涌綫、機場快綫、SP1900、迪士尼綫照真車相重做，已確認，已入遊戲（`metro/mtr-*/`）。12 款全部係 3D 模型 |
 | 8 | 天星小輪 | 1 | 一個（`boats/starferry.py`），長 36.8 米、闊 9.2 米，由三張相反推鏡頭量度 | 線稿、灰模、塗裝、夜燈已確認，已入遊戲 |
+| 8 | 噴射水翼船「海燕」 | 1 | 一個（`boats/jetfoil.py`，`--pose port\|fly`），長 27.4 米、闊 8.7 米，由四張相反推鏡頭量度 | 已入遊戲行港澳航線（`ts_jetfoil1_a\|b\|c\|d` 貼水，`ts_jetfoil1fly_a\|b\|c\|d` 翼走） |
 | 8 | 觀光紅帆船「香城號」 | 1 | 一個（`boats/junk.py`），長 19.2 米，由兩張相反推鏡頭量度 | 線稿、灰模、塗裝、舊化、夜燈已確認，已入遊戲 |
 | 8 | 機動遊艇（飛橋式） | 2 | 一個（`boats/yacht.py`，深藍色係 `--pose navy`），長 22.35 米、闊 5.49 米，由左舷相片反推鏡頭量度 | 已入遊戲：白色（`speedboat1`）同深藍色（`speedboat2`），取代手繪遊艇 1–3 |
 | 8 | 雙桅帆船 | 1 | 一個（`boats/ketch.py`），船殼長 18.5 米、主桅離水 18.3 米，由右後方相片反推鏡頭量度 | 已入遊戲（帆船 1） |

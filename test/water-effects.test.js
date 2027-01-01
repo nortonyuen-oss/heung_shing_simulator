@@ -100,6 +100,14 @@ test('a wake follows the way the boat moved, fades when it stops, and is not dra
   scene.time.now = 1100;
   context.trackVesselWake(scene, boat, 20, 5, 1); // a new trip
   assert.equal(wake.alpha, 0);
+  // a jetfoil flying at top game speed on a slow machine: several tiles a frame, and still under way
+  const flying = { id: 'jetfoil' };
+  context.trackVesselWake(scene, flying, 5, 5, 1);
+  scene.vesselWakes.get(flying).foil = true;
+  scene.time.now = 1200;
+  context.trackVesselWake(scene, flying, 11, 5, 1);
+  assert.ok(scene.vesselWakes.get(flying).alpha > 0);
+  scene.time.now = 1100;
   // backing out (a Star Ferry): the wake turns round with it
   scene.time.now = 1200;
   context.trackVesselWake(scene, boat, 19.8, 5, 1);

@@ -44,6 +44,7 @@ const FOIL_WAKE = Object.freeze({
   sprayHeight: 0.24,     // hull lengths
   pxPerUnit: 1.3,
   riseMs: 900,           // the change from a wake to spray as she rises, and back
+  teleportTiles: 15,     // (VESSEL_WAKE's, flying: at top game speed a slow machine draws her several tiles on)
 });
 
 const SHORE_REFLECTION = Object.freeze({
@@ -434,7 +435,7 @@ function trackVesselWake(scene, owner, col, row, lengthTiles, visible = true, ax
   const dr = row - wake.row;
   const dist = Math.hypot(dc, dr);
   const paused = typeof isGamePaused === 'function' && isGamePaused();
-  if (dist > VESSEL_WAKE.teleportTiles) {
+  if (dist > (wake.foil ? FOIL_WAKE : VESSEL_WAKE).teleportTiles) {
     wake.alpha = 0;
     wake.target = 0;
     wake.movedAt = now;

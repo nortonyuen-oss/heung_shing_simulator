@@ -3436,6 +3436,53 @@ const SITE_VEHICLES = [
   "price": 900
  },
  {
+  "id": "boat_jetfoil",
+  "category": "boat",
+  "group": "harbour",
+  "name": {
+   "zhHant": "噴射水翼船「海燕」",
+   "en": "Jetfoil",
+   "ja": "ジェットフォイル「海燕」",
+   "zhTW": "噴射水翼船「海燕」"
+  },
+  "desc": {
+   "zhHant": "行港澳航線嘅紅色快船。泊岸時船身貼水，出到海靠水底嘅翼升起成隻船，只剩支架同船翼留喺水入面，拖住一條長長嘅白浪。",
+   "en": "The red express of the Macau run. She lies on her hull at the pier; out at sea her foils lift her clear of the water and she flies, trailing a long white wake.",
+   "ja": "マカオ航路の赤い高速船。岸では船体を水に浮かべ、沖に出ると水中翼で船体を持ち上げ、長い白波を引いて走る。",
+   "zhTW": "行駛港澳航線的紅色快船。靠岸時船身貼水，出海後靠水中翼抬起整艘船，只剩支架與水翼留在水中，拖著一道長長的白浪。"
+  },
+  "liveries": [
+   {
+    "name": null,
+    "picture": "assets/vehicles/boat_jetfoil.webp",
+    "model": "assets/vehicles/boat_jetfoil.glb",
+    "size": {
+     "length": 27.4,
+     "width": 8.7,
+     "height": 11.12
+    },
+    "span": {
+     "length": 28.94,
+     "width": 9.78,
+     "height": 11.12
+    },
+    "front": [
+     1,
+     0
+    ],
+    "centre": [
+     12.94,
+     -5.35,
+     0
+    ],
+    "bytes": 427532,
+    "source": "753168054e3b"
+   }
+  ],
+  "capacity": 260,
+  "price": 2400
+ },
+ {
   "id": "boat_jumbo",
   "category": "boat",
   "group": "harbour",

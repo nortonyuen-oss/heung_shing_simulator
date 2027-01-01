@@ -32,7 +32,7 @@ test('every vehicle has its name, blurb and figures, and every livery its pictur
   assert.ok(count('bus') >= 10, 'expected the game\'s bus designs');
   assert.deepEqual([count('tram'), count('metro'), count('lightrail')], [4, 12, 8]);
   assert.ok(count('other') >= 20);
-  assert.equal(count('boat'), 15);
+  assert.equal(count('boat'), 16);
   assert.equal(new Set(buses.map((bus) => bus.id)).size, buses.length, 'one entry a design');
   for (const bus of buses) {
     for (const lang of ['zhHant', 'zhTW', 'en', 'ja']) {
@@ -68,8 +68,8 @@ test('the trams\', trains\' and light rail cars\' figures are the game\'s', () =
 test('the boats: their lengths and the ferry\'s figures are the game\'s, their paint and lamps came with them', () => {
   const { buses } = loadData();
   const { TYPHOON_SHELTER_REAL_SIZES } = require('../typhoon-shelter-assets.js');
-  const { FERRY } = require('../ferry.js');
-  const ART = { boat_star_ferry: 'starFerry', boat_jumbo: 'floatingRestaurant1', boat_seiner: 'fishingBoat1', boat_gillnetter: 'fishingBoat2', boat_shrimp: 'fishingBoat3', boat_trawler: 'fishingBoat4',
+  const { FERRY, FERRY_JETFOIL } = require('../ferry.js');
+  const ART = { boat_star_ferry: 'starFerry', boat_jetfoil: 'jetfoil1', boat_jumbo: 'floatingRestaurant1', boat_seiner: 'fishingBoat1', boat_gillnetter: 'fishingBoat2', boat_shrimp: 'fishingBoat3', boat_trawler: 'fishingBoat4',
     boat_junk: 'redJunk', boat_ketch: 'sailboat1', boat_sloop: 'sailboat2', boat_motor_yacht: 'speedboat1', boat_superyacht: 'superYacht1', boat_tanker: 'oilTanker1', boat_sampan: 'sanpan1', boat_speedboat: 'speedboat4' };
   for (const boat of buses.filter((v) => v.category === 'boat')) {
     for (const livery of boat.liveries) {
@@ -83,6 +83,8 @@ test('the boats: their lengths and the ferry\'s figures are the game\'s, their p
   }
   const ferry = buses.find((v) => v.id === 'boat_star_ferry');
   assert.deepEqual([ferry.capacity, ferry.price], [FERRY.capacity, FERRY.vesselPrice]);
+  const jetfoil = buses.find((v) => v.id === 'boat_jetfoil');
+  assert.deepEqual([jetfoil.capacity, jetfoil.price], [FERRY_JETFOIL.capacity, FERRY_JETFOIL.vesselPrice]);
 });
 
 test('every model is a compressed glTF the viewer can place: its size, its front, under 2.25 MB (the Jumbo 5)', () => {

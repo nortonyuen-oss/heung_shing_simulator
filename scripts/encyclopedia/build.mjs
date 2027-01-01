@@ -303,11 +303,11 @@ async function main() {
   for (const v of OTHERS) {
     buses.push({ id: v.id, category: 'other', group: v.group, name: inAll(v.name), desc: inAll(v.desc), make: v.make, liveries: [await filed({}, v.id, v.picture, v.model)] });
   }
-  const { FERRY } = declaredFerry();
+  const { FERRY, FERRY_JETFOIL } = declaredFerry();
   for (const b of BOATS) {
     const liveries = [];
     for (const l of b.liveries) liveries.push(await filed({ name: l.name }, l.base, l.picture, l.model, { size: b.size, lamps: b.lamps, front: b.front, lighten: b.lighten }));
-    buses.push({ id: b.id, category: 'boat', group: b.group, name: inAll(b.name), desc: inAll(b.desc), liveries, ...(b.ferry ? { capacity: FERRY.capacity, price: FERRY.vesselPrice } : {}) });
+    buses.push({ id: b.id, category: 'boat', group: b.group, name: inAll(b.name), desc: inAll(b.desc), liveries, ...(b.ferry ? { capacity: FERRY.capacity, price: FERRY.vesselPrice } : b.jetfoil ? { capacity: FERRY_JETFOIL.capacity, price: FERRY_JETFOIL.vesselPrice } : {}) });
   }
   for (const old of fs.readdirSync(OUT)) if (!wanted.has(old)) fs.rmSync(path.join(OUT, old));
   const viewer = await buildViewer();

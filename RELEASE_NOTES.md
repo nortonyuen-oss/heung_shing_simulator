@@ -1,3 +1,30 @@
+# Heung Shing Simulator v6.14.0 — 【飛翔船】
+
+- 廣東話：【飛翔船】
+- 台灣中文：【飛翔船】
+- English: 【Flying to Macau】
+- 日本語：【飛翔船】
+
+## 飛翔船：一撳去澳門
+
+- **搭飛翔船去澳門喇：紅色噴射水翼船「海燕」行走港澳航線。埋岸同離岸嗰陣船身貼水，出到海靠水翼升起成隻船，拖住長長白浪飛出去。任何小輪碼頭都開到去澳門嘅航線。**
+- 港澳碼頭落成：喺岸邊海面撳一下就起好，即刻開通去澳門嘅航線，仲有一艘水翼船開始行走。佔 12×8 格海面，水翼船泊喺兩條橋中間，入夜成個碼頭著燈。人口 25,000 解鎖。
+- 信德中心落成：紅框藍玻璃嘅兩座塔樓，連商場同停車場，佔 12×4 格，起喺海邊會自動面向大海。人口 35,000 解鎖。港澳碼頭起喺佢對出，會自動對齊，行人橋直接駁入平台。
+- 修正：手機喺黃昏開住「細緻」海面，遊戲可能會自己閂咗。而家手機嘅海面計少啲嘢，行得太慢會自動轉做「簡單」。電腦版冇變。
+- 官網素材大典加埋噴射水翼船，可以拖住轉。
+
+**台灣中文：** 搭飛翔船去澳門：紅色噴射水翼船「海燕」行駛港澳航線。靠岸與離岸時船身貼水，出海後靠水翼抬起整艘船，拖著長長的白浪飛馳而去。任何渡輪碼頭都能開設前往澳門的航線。港澳碼頭落成：在岸邊海面點一下就蓋好，立即開通前往澳門的航線，還有一艘水翼船開始行駛。占 12×8 格海面，水翼船停在兩座突堤之間，入夜後整座碼頭亮燈。人口 25,000 解鎖。信德中心落成：紅框藍玻璃的兩座塔樓，連同商場與停車場，占 12×4 格，蓋在海邊會自動面向大海。人口 35,000 解鎖。港澳碼頭蓋在它外側時會自動對齊，行人橋直接接到平台。修正：手機在黃昏開著「細緻」海面時，遊戲可能會自行關閉。現在手機的海面減少了運算，跑得太慢會自動改為「簡單」。電腦版不變。官網素材大典新增噴射水翼船，可以拖曳旋轉。
+
+**English:** Fly to Macau: the new red jetfoil sails the Hong Kong to Macau route. She sits on her hull near the pier, then rises on her foils out at sea and races off with a long white wake behind her. Any ferry pier can open a route to Macau. The Macau Ferry Terminal opens: press once on the sea by the shore and it is built, its line to Macau opened and a jetfoil put to work on it. It covers 12x8 tiles of sea, the jetfoils lie between its two piers, and it lights up at night. It unlocks at a population of 25,000. Shun Tak Centre opens: two towers of blue glass in red frames, with a shopping centre and a car park, on 12x4 tiles. Built by the sea it turns to face the water by itself. It unlocks at a population of 35,000. Build the ferry terminal off it and the two line up, the terminal's walkway running straight into the podium. Fixed: on a phone, the game could close by itself at dusk with the full sea switched on. The phone's sea now takes less work, and changes to the simple one if it runs too slowly. Computers are unchanged. The official site's encyclopedia adds the jetfoil as a 3D model you can drag round.
+
+**日本語:** マカオへひとっ飛び：赤いジェットフォイル「海燕」が香港・マカオ航路を走ります。桟橋の近くでは船体で進み、沖に出ると水中翼で浮き上がり、長く白い航跡を引いて走り去ります。どのフェリー桟橋からもマカオ行き航路を開設できます。マカオフェリーターミナルが登場：岸辺の海上を一度押すだけで完成し、すぐにマカオ行き航路が開き、ジェットフォイル1隻が走り始めます。広さは海上12×8マス。船は2本の桟橋の間に停まり、夜はターミナル全体に灯りがともります。人口25,000で解放。信徳センターが登場：赤い枠に青いガラスのツインタワー、商業施設と駐車場で12×4マス。海辺に建てると自動で海を向きます。人口35,000で解放。沖側にフェリーターミナルを建てると自動で位置がそろい、連絡橋がそのまま基壇につながります。修正：スマートフォンで夕方に「精細」な海を表示していると、ゲームが勝手に閉じることがありました。スマートフォンの海の処理を軽くし、遅すぎるときは自動で「シンプル」に切り替わります。パソコン版は変わりません。公式サイトの大図鑑に、ドラッグで回せるジェットフォイルの3Dモデルを追加しました。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.13.0 — 【巨輪入港】
 
 - 廣東話：【巨輪入港】

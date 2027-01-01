@@ -310,6 +310,7 @@ const SITE_FEATURE_LIST = {
 // ── Changelog ─────────────────────────────────────────────────────────────────
 const SITE_CHANGELOG = {
   "zh-HK": [
+    {"version": "v6.14.0", "date": "2027-01-01", "dateLabel": "2027年1月1日", "title": "飛翔船", "items": ["搭飛翔船去澳門喇：紅色噴射水翼船「海燕」行走港澳航線。埋岸同離岸嗰陣船身貼水，出到海靠水翼升起成隻船，拖住長長白浪飛出去。任何小輪碼頭都開到去澳門嘅航線。", "港澳碼頭落成：喺岸邊海面撳一下就起好，即刻開通去澳門嘅航線，仲有一艘水翼船開始行走。佔 12×8 格海面，水翼船泊喺兩條橋中間，入夜成個碼頭著燈。人口 25,000 解鎖。", "信德中心落成：紅框藍玻璃嘅兩座塔樓，連商場同停車場，佔 12×4 格，起喺海邊會自動面向大海。人口 35,000 解鎖。港澳碼頭起喺佢對出，會自動對齊，行人橋直接駁入平台。", "修正：手機喺黃昏開住「細緻」海面，遊戲可能會自己閂咗。而家手機嘅海面計少啲嘢，行得太慢會自動轉做「簡單」。電腦版冇變。", "官網素材大典加埋噴射水翼船，可以拖住轉。"]},
     {"version": "v6.13.0", "date": "2026-12-30", "dateLabel": "2026年12月30日", "title": "巨輪入港", "items": ["貨櫃船換晒新樣，仲係真船大細：334 米長，差唔多 17 格，貨櫃堆到成座山咁。滿載嚟、卸剩一半、空船走，三個樣都有，入夜甲板著燈。", "佢泊碼頭嘅方法都改咗：沿岸駛到碼頭對出，再慢慢打橫埋岸；走嗰陣先打橫離岸，再開走或者掉頭。直岸越長、對出水面越闊，佢就越好泊。相鄰碼頭會輪流有船到。", "舊式油輪「香城之光」都會嚟探你：170 米長，喺海中心拋錨過一兩晚就走。每次嚟嘅可能係佢，亦可能係超級遊艇「雲海」；打風兩隻都唔會嚟。", "避風塘嘅兩款舢舨同開篷快艇由 3D 模型重畫，淺藍舢舨、白色舢舨同快艇都係 7 米左右，放大先睇得清楚。", "官網素材大典加埋貨櫃船、油輪、舢舨同開篷快艇，全部可以拖住轉。", "修正：冇起避風塘嘅城市，「雲海」會畫得過大，夜晚又冇著燈。"]},
     {"version": "v6.12.0", "date": "2026-12-29", "dateLabel": "2026年12月29日", "title": "揚帆出海", "items": ["超級遊艇「雲海」會嚟探你個城市：60 米長，隔一兩個月由外海駛入，過一兩晚先走，入夜成隻船著晒燈。避風塘用途容許遊艇、又有大位，佢可能會入塘泊；唔係就喺海中心拋錨。打風佢唔會嚟。", "有橋跨過嘅內海都可以做避風塘喇：船喺天橋同懸索橋底過，橋下面嘅水面照樣劃得入避風塘。記住先起橋、後劃避風塘。地面低橋同海上鐵路高架橋就過唔到。", "觀光紅帆船「香城號」日頭沿住海岸慢駛，掛燈先返；全城一艘，要有個夠位嘅避風塘先會出現。", "遊艇同帆船換晒新樣，跟返真船尺寸：22 米飛橋遊艇有白色同深藍色，仲有雙桅「海風」同單桅「追風」。「追風」支桅高 31 米，過唔到橋底，所以唔會泊喺要過橋嘅位。", "夜晚得漁船嘅漁火會閃，珍寶、遊艇同小輪嘅燈都係定定哋著住。晴天黃昏，海面會返晒金光；「海面」揀「細緻」先睇到。"]},
     {"version": "v6.11.0", "date": "2026-12-28", "dateLabel": "2026年12月28日", "title": "人船並處", "items": ["天星小輪、珍寶海鮮舫同四隻漁船全部由 3D 模型重畫，尺寸跟返真船：小輪 37 米，漁船 14 至 32 米。船身有鏽漬同褪色，船名邊個方向睇都係正字。", "入夜先係戲肉：圍網燈光船著起成排魚燈，照到海水發綠；小輪同蝦拖掛起一串串燈泡，珍寶金碧輝煌，後面廚房都亮住白光管。每隻船嘅燈火各自閃，唔會一齊著一齊熄。", "海鮮舫唔使再困喺避風塘：海面邊度都泊得，離岸一格就得。避風塘以外全城一艘，每個避風塘入面可以另外泊一艘。渡輪、郵輪同貨櫃船會繞過佢。", "海面識郁喇：水有波紋同湧浪，浪花會飄；落雨有水花，打風會起浪，連珍寶都會跟住浮下浮下。電腦或者手機慢，可以喺選單將「海面」轉做「簡單」或者「靜止」。", "漁船各有作息：圍網船同刺網船傍晚出海、天光前返；拖網船同蝦拖下晝出海，5 至 8 月休漁期留喺港。打風嗰陣全部唔出海。"]},
@@ -753,6 +754,7 @@ const SITE_CHANGELOG = {
 // title/items text.
 const SITE_CHANGELOG_TRANSLATIONS = {
   "zh-TW": {
+    "v6.14.0": {"title": "飛翔船", "items": ["搭飛翔船去澳門：紅色噴射水翼船「海燕」行駛港澳航線。靠岸與離岸時船身貼水，出海後靠水翼抬起整艘船，拖著長長的白浪飛馳而去。任何渡輪碼頭都能開設前往澳門的航線。", "港澳碼頭落成：在岸邊海面點一下就蓋好，立即開通前往澳門的航線，還有一艘水翼船開始行駛。占 12×8 格海面，水翼船停在兩座突堤之間，入夜後整座碼頭亮燈。人口 25,000 解鎖。", "信德中心落成：紅框藍玻璃的兩座塔樓，連同商場與停車場，占 12×4 格，蓋在海邊會自動面向大海。人口 35,000 解鎖。港澳碼頭蓋在它外側時會自動對齊，行人橋直接接到平台。", "修正：手機在黃昏開著「細緻」海面時，遊戲可能會自行關閉。現在手機的海面減少了運算，跑得太慢會自動改為「簡單」。電腦版不變。", "官網素材大典新增噴射水翼船，可以拖曳旋轉。"]},
     "v6.13.0": {"title": "巨輪入港", "items": ["貨櫃船換上新樣貌，而且是真船大小：全長 334 公尺，將近 17 格，貨櫃堆得像座山。滿載而來、卸到一半、空船離開，三種樣貌都有，入夜後甲板會亮燈。", "它靠碼頭的方式也改了：沿岸駛到碼頭外側，再慢慢橫移靠岸；離開時先橫移離岸，再駛走或掉頭。直岸越長、外側水面越寬，它就越好停靠。相鄰碼頭會輪流有船到。", "舊式油輪「香城之光」也會來訪：全長 170 公尺，在海中心下錨停留一兩晚就離開。每次來訪的可能是它，也可能是超級遊艇「雲海」；颱風天兩艘都不會來。", "避風塘的兩款舢舨與開篷快艇由 3D 模型重新繪製，淺藍舢舨、白色舢舨與快艇都在 7 公尺左右，放大才看得清楚。", "官網素材大典新增貨櫃船、油輪、舢舨與開篷快艇，全部都能拖曳旋轉。", "修正：沒有興建避風塘的城市，「雲海」會畫得過大，夜晚也沒有亮燈。"]},
     "v6.12.0": {"title": "揚帆出海", "items": ["超級遊艇「雲海」會來拜訪你的城市：全長 60 公尺，每隔一兩個月從外海駛入，停留一兩晚才離開，入夜後整艘船燈火通明。避風塘的用途容許遊艇、又有大泊位時，它可能會入港停泊；否則就在海中心下錨。颱風天它不會來。", "有橋橫跨的內海也能當避風塘了：船從高架橋與懸索橋下通過，橋下的水面同樣可以劃入避風塘。記得先建橋，再規劃避風塘。地面低橋與海上鐵路高架橋則無法通過。", "觀光紅帆船「香城號」白天沿著海岸慢慢航行，點燈後才返航；全市一艘，要有泊位足夠的避風塘才會出現。", "遊艇與帆船全部換上新樣貌，依照真船尺寸：22 公尺飛橋遊艇有白色與深藍色，還有雙桅「海風」與單桅「追風」。「追風」的桅杆高 31 公尺，過不了橋下，所以不會停在需要過橋的泊位。", "夜裡只有漁船的漁火會閃爍，珍寶、遊艇與小輪的燈光都穩定亮著。晴天的黃昏，海面會泛起金光；「海面」選「細緻」才看得到。"]},
     "v6.11.0": {"title": "人船並處", "items": ["天星小輪、珍寶海鮮舫與四艘漁船全部由 3D 模型重新繪製，尺寸依照真船：小輪 37 公尺，漁船 14 至 32 公尺。船身有鏽漬與褪色，船名從哪個方向看都是正的。", "入夜才是重頭戲：圍網燈光船亮起成排集魚燈，把海水照成綠色；小輪與蝦拖掛起一串串燈泡，珍寶金碧輝煌，後面的廚房也亮著白色燈管。每艘船的燈火各自閃爍，不會同時明滅。", "海鮮舫不必再待在避風塘：海面哪裡都能停泊，離岸一格即可。避風塘以外全市一艘，每個避風塘裡可以另外停泊一艘。渡輪、郵輪與貨櫃船會繞過它。", "海面會動了：水有波紋與湧浪，浪花會飄；下雨有水花，颱風會起浪，連珍寶也跟著起伏。電腦或手機較慢時，可以在選單把「海面」改為「簡單」或「靜止」。", "漁船各有作息：圍網船與刺網船傍晚出海、天亮前返港；拖網船與蝦拖下午出海，5 至 8 月休漁期留在港內。颱風期間全部不出海。"]},
@@ -1189,6 +1191,7 @@ const SITE_CHANGELOG_TRANSLATIONS = {
     ] },
   },
   en: {
+    "v6.14.0": {"title": "Flying to Macau", "items": ["Fly to Macau: the new red jetfoil sails the Hong Kong to Macau route. She sits on her hull near the pier, then rises on her foils out at sea and races off with a long white wake behind her. Any ferry pier can open a route to Macau.", "The Macau Ferry Terminal opens: press once on the sea by the shore and it is built, its line to Macau opened and a jetfoil put to work on it. It covers 12x8 tiles of sea, the jetfoils lie between its two piers, and it lights up at night. It unlocks at a population of 25,000.", "Shun Tak Centre opens: two towers of blue glass in red frames, with a shopping centre and a car park, on 12x4 tiles. Built by the sea it turns to face the water by itself. It unlocks at a population of 35,000. Build the ferry terminal off it and the two line up, the terminal's walkway running straight into the podium.", "Fixed: on a phone, the game could close by itself at dusk with the full sea switched on. The phone's sea now takes less work, and changes to the simple one if it runs too slowly. Computers are unchanged.", "The official site's encyclopedia adds the jetfoil as a 3D model you can drag round."]},
     "v6.13.0": {"title": "Big Ships in Port", "items": ["The container ship is redrawn, and at her real size: 334 m, close to 17 tiles, stacked with containers. She comes in fully laden, is worked down to half, and leaves empty, with her deck lamps lit at night.", "She berths in a new way too: in along the shore until she is off the quay, then eased in sideways; she is eased off again before she sails on or turns. The longer the straight shore and the wider the water off it, the better she berths. Neighbouring ports take turns.", "An old-style oil tanker, Light of Heung Shing, calls at your city: 170 m long, she anchors out at sea for a night or two. Each caller may be her or the superyacht Sea of Clouds, and neither comes in a typhoon.", "Two of the typhoon shelter's sampans and its open speedboat are redrawn from 3D models. The light-blue sampan, the white one and the speedboat are all about 7 m long, so zoom in to see them.", "The official site's encyclopedia adds the container ship, the tanker, the sampans and the speedboat, each a 3D model you can drag round.", "Fixed: in a city with no typhoon shelter, Sea of Clouds was drawn too large and without her lights at night."]},
     "v6.12.0": {"title": "Setting Sail", "items": ["The superyacht Sea of Clouds calls at your city: 60 m long, she sails in from the open sea every month or two, stays a night or two with all her lights on, and leaves. She may berth in a typhoon shelter whose use allows yachts, if it has the room; otherwise she anchors out at sea. She stays away in a typhoon.", "An inner sea with a bridge across it can now be a typhoon shelter: boats pass under flyovers and suspension bridges, and the water beneath them can be part of the shelter. Build the bridge first, then lay out the shelter. Low bridges and railway viaducts over the sea still bar the way.", "The red-sailed junk Heung Shing takes sightseers along the shore by day and comes home by lamplight. The city has one, once a typhoon shelter has the berths for her.", "The yachts and sailing boats are redrawn from 3D models at their real sizes: a 22 m flybridge yacht in white or dark blue, the two-masted Sea Breeze and the single-masted Windchaser. Windchaser's mast stands 31 m high and will not go under a bridge, so she never takes a berth behind one.", "At night only the fishing boats' lamps twinkle; the Jumbo, the yachts and the ferry keep a steady light. On a clear evening the sunset glitters on the water again, with Sea set to full."]},
     "v6.11.0": {"title": "People and Boats, Side by Side", "items": ["The Star Ferry, the Jumbo floating restaurant and four fishing boats are redrawn from 3D models at their real sizes: the ferry 37 m, the fishing boats 14 to 32 m. Their paint is faded and rusted by the sea, and their names read the right way round from every side.", "Night is the time to look: the purse seiner lights her rows of fish lamps and turns the water green, the ferry and the shrimp trawler carry strings of bulbs, and the Jumbo glows gold and red, with white tubes on in the kitchens behind. Every boat twinkles in her own time.", "The floating restaurant is no longer tied to a typhoon shelter: moor her anywhere at sea, a tile off the shore. The city can have one outside the shelters, and each shelter one of its own. Ferries, cruise ships and container ships sail round her.", "The sea moves: ripples, swell and drifting foam, splashes in the rain and waves in a typhoon, and even the Jumbo rises and falls with it. On a slower computer or phone, set Sea to simple or still in the menu.", "The fishing boats keep their own hours: the seiner and the gill netter leave at dusk and are back before dawn; the trawlers leave in the afternoon and stay in port for the fishing moratorium, May to August. None sails in a typhoon."]},
@@ -1625,6 +1628,7 @@ const SITE_CHANGELOG_TRANSLATIONS = {
     ] },
   },
   ja: {
+    "v6.14.0": {"title": "飛翔船", "items": ["マカオへひとっ飛び：赤いジェットフォイル「海燕」が香港・マカオ航路を走ります。桟橋の近くでは船体で進み、沖に出ると水中翼で浮き上がり、長く白い航跡を引いて走り去ります。どのフェリー桟橋からもマカオ行き航路を開設できます。", "マカオフェリーターミナルが登場：岸辺の海上を一度押すだけで完成し、すぐにマカオ行き航路が開き、ジェットフォイル1隻が走り始めます。広さは海上12×8マス。船は2本の桟橋の間に停まり、夜はターミナル全体に灯りがともります。人口25,000で解放。", "信徳センターが登場：赤い枠に青いガラスのツインタワー、商業施設と駐車場で12×4マス。海辺に建てると自動で海を向きます。人口35,000で解放。沖側にフェリーターミナルを建てると自動で位置がそろい、連絡橋がそのまま基壇につながります。", "修正：スマートフォンで夕方に「精細」な海を表示していると、ゲームが勝手に閉じることがありました。スマートフォンの海の処理を軽くし、遅すぎるときは自動で「シンプル」に切り替わります。パソコン版は変わりません。", "公式サイトの大図鑑に、ドラッグで回せるジェットフォイルの3Dモデルを追加しました。"]},
     "v6.13.0": {"title": "巨船、入港", "items": ["コンテナ船を描き直し、大きさも実船どおりに：全長334m、およそ17マス。コンテナを山のように積み、満載で入港し、半分まで降ろし、空で出ていきます。夜は甲板に灯りがともります。", "着岸のしかたも変わりました。岸沿いに岸壁の沖まで進み、ゆっくり横移動で接岸します。出るときも横に離れてから、進むか向きを変えます。まっすぐな岸が長く、沖の水面が広いほど停めやすくなります。隣り合う埠頭には交代で船が来ます。", "昔ながらの石油タンカー「香城之光」も訪れます。全長170m、沖合に錨を下ろして1〜2泊します。訪れるのはこの船か超大型ヨット「雲海」のどちらかで、台風のときはどちらも来ません。", "避難港のサンパン2種類とオープンボートを3Dモデルから描き直しました。水色と白のサンパン、ボートはどれも約7mなので、拡大して見てください。", "公式サイトの大図鑑に、コンテナ船、タンカー、サンパン、オープンボートを追加。すべてドラッグで回せる3Dモデルです。", "修正：避難港のない街で「雲海」が大きく描かれすぎ、夜に灯りがともらない問題を直しました。"]},
     "v6.12.0": {"title": "帆を上げて", "items": ["超大型ヨット「雲海」が街を訪れます。全長60m、1〜2か月ごとに外海から入ってきて、1〜2泊して去ります。夜は船全体に灯りがともります。ヨットを受け入れる避難港に大きな空きがあれば入港することもあり、なければ沖合に錨を下ろします。台風のときは来ません。", "橋がかかる内海も避難港にできるようになりました。船は高架橋や吊り橋の下を通り、橋の下の水面も避難港に含められます。先に橋を架け、そのあとで避難港を計画してください。低い橋と海上の鉄道高架橋の下は通れません。", "赤い帆の観光船「香城號」は、昼は海岸沿いをゆっくり進み、灯りをともして帰港します。市内に1隻だけで、泊地に余裕のある避難港ができると現れます。", "ヨットと帆船を3Dモデルから実船の大きさで描き直しました。22mのフライブリッジヨットは白と紺の2色、さらに2本マストの「海風」と1本マストの「追風」。「追風」のマストは高さ31mで橋の下を通れないため、橋の奥の泊地には入りません。", "夜にまたたくのは漁船の漁火だけになり、珍寶、ヨット、フェリーの灯りは静かにともります。晴れた夕方には海面が再び金色に輝きます（「海面」を「精細」にすると見られます）。"]},
     "v6.11.0": {"title": "人と船、ともに", "items": ["スターフェリー、水上レストランの珍寶（ジャンボ）、4隻の漁船を3Dモデルから描き直しました。大きさは実船どおりで、フェリーは37m、漁船は14〜32m。船体には錆や色あせがあり、船名はどの向きでも正しく読めます。", "見どころは夜：灯船巻き網船は集魚灯をずらりとともして海を緑に照らし、フェリーとエビ漁船には電球の列、珍寶は金と赤に輝き、裏の厨房にも白い蛍光灯がともります。灯りのまたたきは船ごとにばらばらです。", "海上レストランは避難港の外にも停泊できるようになりました。岸から1マス離れた海ならどこでも可能です。避難港の外は市内で1隻、避難港の中にはそれぞれ1隻ずつ。フェリー、クルーズ船、コンテナ船はよけて通ります。", "海が動きます：さざ波とうねり、流れる白波、雨の水しぶき、台風の大波。珍寶もゆったり上下します。動作が重いときは、メニューの「海面」を「シンプル」か「静止」にしてください。", "漁船にはそれぞれの生活があります：巻き網船と刺し網船は夕方に出て夜明け前に帰港。底引き網船とエビ漁船は午後に出漁し、5〜8月の休漁期は港にとどまります。台風のときはどの船も出ません。"]},
@@ -2086,8 +2090,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城模擬器",
       title: "香城模擬器",
-      versionBadge: "v6.13.0 — 【巨輪入港】",
-      versionDesc: "6.13.0【巨輪入港】：334 米貨櫃船用真船大細入港，慢慢打橫埋岸，有滿載、半載同空船三個樣。170 米舊式油輪「香城之光」會嚟拋錨，避風塘嘅舢舨同快艇亦換咗新樣。",
+      versionBadge: "v6.14.0 — 【飛翔船】",
+      versionDesc: "6.14.0【飛翔船】：噴射水翼船「海燕」飛去澳門。港澳碼頭一撳起好，即刻開通航線；信德中心兩座紅框塔樓企喺海邊，同碼頭行人橋相連。",
       lede: "一款向 SimCity 2000 致敬、以香港城市生活為靈感嘅城市建設遊戲。起街道、規劃社區、經營自己嘅香城巴士公司、處理議會同天氣，再睇住一座有性格嘅香城慢慢成長。",
       freeLabel: "完全免費 · 瀏覽器 + macOS + Windows · 本機存檔",
       downloadBtn: "【免費下載】",
@@ -2201,8 +2205,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城模擬器",
       title: "香城模擬器",
-      versionBadge: "v6.13.0 — 【巨輪入港】",
-      versionDesc: "6.13.0【巨輪入港】：334 公尺貨櫃船以真船大小入港，慢慢橫移靠岸，有滿載、半載與空船三種樣貌。170 公尺舊式油輪「香城之光」會來下錨，避風塘的舢舨與快艇也換上新樣貌。",
+      versionBadge: "v6.14.0 — 【飛翔船】",
+      versionDesc: "6.14.0【飛翔船】：噴射水翼船「海燕」飛往澳門。港澳碼頭點一下就蓋好，立即開通航線；信德中心兩座紅框塔樓矗立海邊，與碼頭行人橋相連。",
       lede: "一款向 SimCity 2000 致敬、以香港城市生活為靈感的城市建設遊戲。興建街道、規劃社區、經營自己的香城公車公司、處理議會與天氣，看著一座有個性的香城慢慢成長。",
       freeLabel: "完全免費 · 瀏覽器 + macOS + Windows · 本機存檔",
       downloadBtn: "【免費下載】",
@@ -2316,8 +2320,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "Heung Shing Simulator",
       title: "Heung Shing Simulator",
-      versionBadge: "v6.13.0 — 【Big Ships in Port】",
-      versionDesc: "6.13.0 【Big Ships in Port】: the 334 m container ship comes in at her real size and is eased sideways to the quay, laden, half laden or empty. The 170 m oil tanker Light of Heung Shing anchors off your city, and the typhoon shelter's sampans and speedboat are redrawn.",
+      versionBadge: "v6.14.0 — 【Flying to Macau】",
+      versionDesc: "6.14.0 【Flying to Macau】: the red jetfoil flies to Macau. One press builds the Macau Ferry Terminal and opens its line, and the two red-framed towers of Shun Tak Centre stand by the sea, joined to the terminal by its walkway.",
       lede: "A city-building game inspired by Hong Kong life and made in tribute to SimCity 2000. Build streets, shape neighbourhoods, run your own Heung Shing Bus Company, navigate council politics and weather, then watch a city with real personality grow.",
       freeLabel: "Completely free · Browser + macOS + Windows · Local saves",
       downloadBtn: "【Free Download】",
@@ -2432,8 +2436,8 @@ const SITE_TEXT = {
     hero: {
       eyebrowPrefix: "香城シミュレーター",
       title: "香城シミュレーター",
-      versionBadge: "v6.13.0 — 【巨船、入港】",
-      versionDesc: "6.13.0【巨船、入港】：全長334mのコンテナ船が実船の大きさで入港し、横移動でゆっくり接岸します。満載・半載・空の3つの姿も。170mの石油タンカー「香城之光」が沖に錨を下ろし、避難港のサンパンとボートも描き直しました。",
+      versionBadge: "v6.14.0 — 【飛翔船】",
+      versionDesc: "6.14.0【飛翔船】：ジェットフォイル「海燕」がマカオへ。マカオフェリーターミナルは一度押すだけで完成し、すぐに航路が開きます。赤い枠のツインタワー、信徳センターは海辺に建ち、連絡橋でターミナルとつながります。",
       lede: "香港の都市生活から着想を得た、SimCity 2000へのオマージュとなる都市建設ゲーム。道路を築き、地区を計画し、自分だけの香城バス会社を経営し、議会や天候に向き合いながら、個性ある香城の成長を見守ります。",
       freeLabel: "完全無料 · ブラウザー + macOS + Windows · ローカルセーブ",
       downloadBtn: "【無料ダウンロード】",

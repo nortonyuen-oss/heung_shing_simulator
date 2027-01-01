@@ -1,6 +1,6 @@
-# 香城模擬器 (Heung Shing Simulator) v6.13.0 — 【巨輪入港】
+# 香城模擬器 (Heung Shing Simulator) v6.14.0 — 【飛翔船】
 
-香城模擬器 (Heung Shing Simulator) v6.13.0 — 【巨輪入港】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
+香城模擬器 (Heung Shing Simulator) v6.14.0 — 【飛翔船】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
 
 Website and downloads: https://nortonyuen-oss.github.io/heung_shing_simulator/
 
@@ -9,6 +9,10 @@ Read public posts and replies on the website; sign in to GitHub to confirm a new
 post or reply. Website messages are tracked with the `website-feedback` issue label.
 
 ![The Heung Shing skyline at night, zoomed out: dense lights, the airport and the harbour](docs/assets/gameplay/nightSkyline.webp)
+
+## New in v6.14.0 — 【飛翔船】 / 【Flying to Macau】
+
+Fly to Macau: the new red jetfoil sails the Hong Kong to Macau route. She sits on her hull near the pier, then rises on her foils out at sea and races off with a long white wake behind her. Any ferry pier can open a route to Macau. The Macau Ferry Terminal opens: press once on the sea by the shore and it is built, its line to Macau opened and a jetfoil put to work on it. It covers 12x8 tiles of sea, the jetfoils lie between its two piers, and it lights up at night. It unlocks at a population of 25,000. Shun Tak Centre opens: two towers of blue glass in red frames, with a shopping centre and a car park, on 12x4 tiles. Built by the sea it turns to face the water by itself. It unlocks at a population of 35,000. Build the ferry terminal off it and the two line up, the terminal's walkway running straight into the podium. Fixed: on a phone, the game could close by itself at dusk with the full sea switched on. The phone's sea now takes less work, and changes to the simple one if it runs too slowly. Computers are unchanged. The official site's encyclopedia adds the jetfoil as a 3D model you can drag round.
 
 ## New in v6.13.0 — 【巨輪入港】 / 【Big Ships in Port】
 

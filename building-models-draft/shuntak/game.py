@@ -1,4 +1,4 @@
-"""The game's pictures of a building as large as several lots: python game.py shuntak|ferry OUT [--only a,b] [--looks day,night] [--samples 40]
+"""The game's pictures of a building as large as several lots: python game.py shuntak|ferry|terminal|gateway OUT [--only a,b] [--looks day,night] [--samples 40]
 
 Four views at the game's angle (30 degrees down, along the map's diagonals). The picture is drawn whole, then cut into
 square lots of four tiles by where each visible point stands, so that the pieces join without a seam and each sorts on
@@ -18,7 +18,7 @@ import numpy as np
 from mathutils import Vector as V
 from PIL import Image
 
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE]
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', 'harbourcity')]
 import shuntak as T
 import boat_kit as B
 import city

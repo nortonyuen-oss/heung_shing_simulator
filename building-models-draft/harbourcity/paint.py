@@ -14,7 +14,7 @@ from ship_kit import Batch, Face
 
 # material: (faded, grime, rust, flaking paint), as ship_age.AGE. The pier is of 1966, the towers of the nineties, the terraces new.
 AGE = {**{k: looks.AGE[k] for k in ('deck', 'plant', 'quay', 'pile', 'brown', 'steel', 'louvre', 'mark', 'stone')}, 'white': (.03, .35, .04, 0), 'wall': (.06, .45, .14, .05), 'fin': (.06, .48, .16, .04), 'frame': (.10, .50, .45, .08), 'tarmac': (.2, .75, 0, 0), 'paving': (.1, .6, 0, 0), 'road': (.1, .6, 0, 0),
-       'pink': (.25, .50, .03, 0), 'pink2': (.25, .55, .03, 0), 'band': (.15, .45, .04, 0), 'belt': (.1, .5, .05, 0), 'tan': (.15, .75, 0, 0), 'flag': (.25, .2, 0, 0)}
+       'pink': (.25, .50, .03, 0), 'pink2': (.25, .55, .03, 0), 'band': (.15, .45, .04, 0), 'belt': (.1, .5, .05, 0), 'awn1': (.35, .5, 0, 0), 'awn2': (.35, .5, 0, 0), 'awn3': (.35, .5, 0, 0), 'awn4': (.35, .5, 0, 0), 'tan': (.15, .75, 0, 0), 'flag': (.25, .2, 0, 0)}
 WALLS = 'pink', 'pink2', 'band', 'belt', 'plant', 'stone', 'hut', 'unit', 'pile', 'louvre', 'brown'
 ROOFS = 'tarmac', 'tan', 'deck', 'road', 'paving', 'quay', 'pave'
 GLASS = {'deep': (.20, .30, .38), 'deep2': (.20, .30, .38), 'sea': (.16, .38, .32), 'sea2': (.18, .42, .36), 'sea3': (.10, .26, .22), 'tint': (.14, .30, .30), 'tint2': (.16, .36, .34)}
@@ -130,7 +130,12 @@ def dress(M, obs, coll, look, T):
     for n in ('lawn', 'hedge'):
         if n in M: lawn(M[n])
     if 'clear' in M: M['clear'].node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = .30
+    if look == 'day':                                       # lamps left on indoors, as in the city's other buildings
+        glowing(M, 'shop', WARM, .22)
+        for n in M:
+            if n.endswith('_warm'): glowing(M, n, WARM, .16 if n[:4] in ('tint', 'pane') else .05)
     if look == 'night':
+        glowing(M, 'shop', WARM, .95); M['shop'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.3, .2, .1, 1)
         glowing(M, 'lamp', (1.0, .80, .50), 2.2)
         for k, at in enumerate(dict.fromkeys(city.LAMPS)):
             d = bpy.data.lights.new(f'Street {k}', 'SPOT'); d.energy = 1500; d.color = WARM; d.spot_size = math.radians(140); d.spot_blend = .8; d.shadow_soft_size = .4; o = bpy.data.objects.new(d.name, d); o.location = V(at) - V((0, 0, .15)); coll.objects.link(o)

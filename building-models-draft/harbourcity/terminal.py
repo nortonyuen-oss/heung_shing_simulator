@@ -28,14 +28,14 @@ DRUM = 20.0, -27.0, 18.2, 20.4                              # the spiral ramp: m
 LAND = -19.0                                                # as much of the shore as goes with it
 
 DAY = {**F.DAY, 'white': ((.84, .85, .84), .6), 'wall': ((.80, .80, .77), .7), 'fin': ((.80, .81, .79), .6), 'tint': ((.05, .17, .17), .12), 'tint2': ((.09, .25, .24), .12), 'lawn': ((.115, .135, .030), .95), 'hedge': ((.07, .115, .025), .95), 'clear': ((.30, .38, .40), .1), 'tarmac': ((.25, .24, .23), .95),
-       'car1': ((.02, .022, .028), .3), 'car2': ((.72, .72, .70), .3), 'car3': ((.25, .26, .28), .3), 'car4': ((.38, .02, .02), .3), 'carglass': ((.03, .04, .05), .15), 'flag': ((.50, .02, .04), .8), 'screen': ((.03, .03, .035), .3), 'paving': ((.38, .37, .36), .9), 'frame': ((.78, .78, .76), .5)}
+       'car1': ((.02, .022, .028), .3), 'car2': ((.72, .72, .70), .3), 'car3': ((.25, .26, .28), .3), 'car4': ((.38, .02, .02), .3), 'carglass': ((.03, .04, .05), .15), 'shop': ((.62, .42, .18), .4), 'awn1': ((.45, .05, .04), .8), 'awn2': ((.03, .20, .12), .8), 'awn3': ((.03, .07, .22), .8), 'awn4': ((.62, .38, .06), .8), 'flag': ((.50, .02, .04), .8), 'screen': ((.03, .03, .035), .3), 'paving': ((.38, .37, .36), .9), 'frame': ((.78, .78, .76), .5)}
 DAY.update({f'{n}_{k}': DAY[n] for n in ('tint', 'tint2') for k in looks.LIT})
 
 
 def pier(b):
     b.box('quay', (0, .01, Q - 1.6), (L, W - .01, Q)); b.box('pile', (.5, .9, .3), (L - .9, W - .9, Q - 1.6))
     for x0, x1, y in ((46, L, 0), (4, L, W)):
-        for k in range(round((x1 - x0) / 5.5) + 1): x = x0 + k * 5.5; b.tube('pile', [(x, y, -1.5), (x, y, Q + .1)], .32, 6)
+        for k in range(int((x1 - x0) / 5.5) + 1): x = x0 + k * 5.5; b.tube('pile', [(x, y, -1.5), (x, y, Q + .1)], .32, 6)
     for k in range(15): b.tube('pile', [(L, 2 + 5 * k, -1.5), (L, 2 + 5 * k, Q + .1)], .36, 6)
     for k in range(24):
         for y in (1.1, W - 1.1): b.tube('pile', [(52 + 14 * k, y, Q), (52 + 14 * k, y, Q + .6)], [.3, .38], 8)
@@ -68,9 +68,17 @@ def wall(b, s, rnd, late):
         y0, y1 = sorted((face - sgn * 2.3, face - sgn * 5.0)); b.box('wall', (x, y0, LEDGE + 1.3), (x + 11, y1, LEDGE + 4)); b.box('smoke', (x + .8, y0 - .04, LEDGE + 2.5), (x + 9.5, y1 + .04, LEDGE + 3.3)); b.box('steel', (x + 1, y0 + .4, Q), (x + 1.7, y1 - .3, LEDGE + 1.3)); b.box('steel', (x + 8.5, y0 + .4, Q), (x + 9.2, y1 - .3, LEDGE + 1.3)); b.box('wall', (x + 9, y0 - .5, LEDGE + .8), (x + 11.6, y1 + .5, LEDGE + 4.6))
 
 
-def car(b, x, y, a, rnd):
+def shops(f, u0, u1, z, rnd, d=.05, step=5.4):
+    """shop fronts under a wall: lit glass, a coloured board over each, an awning now and then."""
+    n = max(1, int((u1 - u0) / step)); w = (u1 - u0) / n
+    for k in range(n):
+        a, c = u0 + w * k + .3, u0 + w * (k + 1) - .3; f.box('shop' if rnd.random() < .75 else 'smoke', a, c, z + .3, z + 2.9, d - .2, d); f.box(rnd.choice(('awn1', 'awn2', 'awn3', 'awn4', 'white', 'black')), a, c, z + 2.95, z + 3.75, d - .2, d + .22); [f.box('mull', a + (c - a) * t - .05, a + (c - a) * t + .05, z + .3, z + 2.9, d, d + .1) for t in (0.02, .35, .68, .98)]
+        if rnd.random() < .45: m = rnd.choice(('awn1', 'awn2', 'awn4')); f.b.poly(m, [f.p(a, z + 2.95, d + .2), f.p(c, z + 2.95, d + .2), f.p(c, z + 2.35, d + 1.7), f.p(a, z + 2.35, d + 1.7)][::-1]); f.b.poly(m, [f.p(a, z + 2.93, d + .2), f.p(c, z + 2.93, d + .2), f.p(c, z + 2.33, d + 1.7), f.p(a, z + 2.33, d + 1.7)])
+
+
+def car(b, x, y, a, rnd, z0=ROOF):
     m = rnd.choice((*['car1'] * 6, *['car2'] * 5, *['car3'] * 5, 'car4')); c, s = math.cos(a), math.sin(a); l, w = rnd.uniform(2.1, 2.4), .9; van = rnd.random() < .12
-    P = lambda u, v, z: (x + u * c - v * s, y + u * s + v * c, ROOF + z)
+    P = lambda u, v, z: (x + u * c - v * s, y + u * s + v * c, z0 + z)
     b.plate(m, [P(-l, -w, .3), P(l, -w, .3), P(l, w, .3), P(-l, w, .3)], (0, 0, .6)); h = 1.95 if van else 1.45; a0, a1, c0, c1 = (-l + .1, l - .7, -l + .2, l - 1.1) if van else (-l + .5, l - 1.2, -l + 1.1, l - 2.0)
     lo = [P(a0, -w + .06, .88), P(a1, -w + .06, .88), P(a1, w - .06, .88), P(a0, w - .06, .88)]; hi = [P(c0, -w + .2, h), P(c1, -w + .2, h), P(c1, w - .2, h), P(c0, w - .2, h)]
     for k in range(4): q = (k + 1) % 4; b.poly('carglass', [lo[k], lo[q], hi[q], hi[k]])
@@ -169,7 +177,7 @@ def drum(b, late):
 
 def door(b, late):
     """the strip of shore that goes with it, and the front door on the square: steps up under a great sign."""
-    b.box('quay', (LAND, 0, 0), (.02, W, Q)); b.box('paving', (LAND + .3, .3, Q), (-.02, W - .3, Q + .12)); f = F.side(b, 's', 0, S + 1.0)
+    b.box('quay', (LAND, 0, 0), (.02, W, Q)); b.box('pave', (LAND + .3, .3, Q), (-.02, W - .3, Q + .12)); f = F.side(b, 's', 0, S + 1.0)
     b.box('wall', (X0 + .04, N - .02, Q), (24.2, N + 1, TOP - .03)); b.box('wall', (X0 + .04, S - 1, Q), (2, S + .02, TOP - .03)); g = F.side(b, 'n', 0, N - .02)
     for k in range(5): a = X0 + 3 + 8 * k; [g.box('tint', a, a + 5.6, z, z + 2.6, -.2, .06) for z in (12, 16.5)]
     # the glass rooms at the corner
@@ -198,7 +206,15 @@ def town(b):
         for _ in range(4): u, v = x + rnd.uniform(-3, 3), y + rnd.uniform(-1, 1); w, h = rnd.uniform(.9, 1.9), rnd.uniform(.7, 1.6); b.box(rnd.choice(('blue', 'green', 'white', 'brown', 'yellow')), (u - w / 2, v - .6, Q), (u + w / 2, v + .6, Q + h))
     for k in range(9): C.light(b, 46 + 33 * k, 2.2, Q, (0, 1), 8); C.light(b, 46 + 33 * k, W - 2.2, Q, (0, -1), 8)
     C.fence(b, (LAND + .5, .4), (-.5, .4), Q + .12, 'rail')
-    for x, y in ((-15, 4.5), (-8, 4.5)): C.tree(b, x, y, Q + .12, 5, rnd)
+    for x0, x1 in ((-18, -10.5), (-8.5, -1)): C.bed(b, x0, 2.0, x1, 4.6, Q + .12, rnd, 2)
+    C.bed(b, 106, 26.6, 115, 34, ROOF, rnd, 2)               # the planter at the head of the ramp, and one at the foot of every lamp
+    for x in (20, 60, 118, 158, 196, 236, 274): C.bed(b, x - 2.6, 23.2, x + 2.6, 25.2, ROOF, rnd)
+    for (z, x1), ys in zip(SLABS, (((6.5, 16), (19, 30), (39, 50), (53, 62.5)), ((6.5, 14), (18, 27), (42, 51), (55, 62.5)), ((6.5, 15), (54, 62.5)), ((42.5, 50), (54, 62.5)))):            # green along the edges of the terraces
+        for y0, y1 in ys: C.bed(b, x1 - 2.0, y0, x1 - .7, y1, z, rnd)
+    shops(F.side(b, 's', 0, 65.0), -92, -25, Q, rnd); shops(F.side(b, 's', 0, 67.0), -22.5, -3.5, Q, rnd)            # restaurants on the south quay
+    for k in range(20):
+        x, y = 6 + 4.3 * k, 69.6 + .9 * (k % 2); b.tube('steel', [(x, y, Q), (x, y, Q + 2.7)], .06, 4); b.lathe(('white', 'white', 'awn4', 'awn1')[k // 5], x, y, [(1.55, Q + 2.4), (.05, Q + 3.0)], 8); b.tube('brown', [(x, y, Q), (x, y, Q + .8)], [.1, .6], 8); [b.box('brown', (x + dx - .25, y + dy - .25, Q), (x + dx + .25, y + dy + .25, Q + .5)) for dx, dy in ((.9, 0), (-.9, 0))]
+    for x0 in (4, 34, 64): C.bed(b, x0, 71.7, x0 + 24, 72.6, Q, rnd)
 
 
 def build(look='grey', pose='port'):
@@ -212,6 +228,8 @@ def build(look='grey', pose='port'):
     return coll
 
 
+# twenty by four tiles, one of them land, and the row of lots north of it that the drum stands in
+LOT, BASE, TALL = (-19.5, -83.0, 380.5, 77.0), 0.0, 45
 PAGE = dict(title='海運大廈　線稿', note='高度由海面計；南面泊船位、正門位置同新翼南面係估計', box=(-26, 388, -50, 80, -3, 44), names={'north': '北面', 'west': '西面（向海）', 'top': '俯視（上邊係南，右邊出海）', 'south': '南面（天星碼頭嗰邊）', 'east': '東面（岸邊）'}, scale=6, dims=(
     ('top', (0, -4, 0), (381, -4, 0), '碼頭長 381 米', 20, 22), ('top', (-19, 79, 0), (307.2, 79, 0), '舊樓', 0, 20), ('top', (320, 79, 0), (368, 79, 0), '新翼 48 米', 0, 20), ('top', (385, 0, 0), (385, 74, 0), '74', -2, 0), ('top', (36, -48, 0), (4, -48, 0), '圓筒車道 直徑 36 米', 255, -2),
     ('north', (-23, 0, 0), (-23, 0, 24.2), '24 米', -42, 0), ('north', (147.1, 0, 41.5), (291.8, 0, 41.5), '鐵架 145 米，頂離海面 39 米', 0, -18), ('north', (372, 0, 0), (372, 0, 26), '26 米', 40, -60), ('west', (0, 11, 42), (0, 62.2, 42), '51 米', 0, -16), ('west', (0, 0, -1.5), (0, 74, -1.5), '74 米', 0, 14)))

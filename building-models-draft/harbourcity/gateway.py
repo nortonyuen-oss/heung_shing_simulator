@@ -13,6 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path
 import ferry as F
 import looks
 import paint
+import terminal as P
 import boat_kit as B
 import vehicle_kit as K
 from mathutils import Vector as V
@@ -25,7 +26,7 @@ G = (208.0, 35.5)                                           # the green one's
 GATE = (32.0, 106.0, 12.5, 32.0, 21.5, 65.0), (54.4, 83.6, 53.4)      # x, x, y, y, foot, top; the opening: x, x, head
 PITCH = 74 / 18
 
-DAY = {**F.DAY, 'pink': ((.60, .37, .29), .75), 'pink2': ((.53, .32, .25), .75), 'band': ((.60, .46, .38), .5), 'belt': ((.24, .24, .25), .6), 'deep': ((.012, .035, .055), .10), 'deep2': ((.02, .06, .09), .10), 'sea': ((.01, .20, .15), .12), 'sea2': ((.03, .30, .23), .12), 'sea3': ((.006, .09, .075), .12),
+DAY = {**F.DAY, **{k: P.DAY[k] for k in ('shop', 'awn1', 'awn2', 'awn3', 'awn4', 'car1', 'car2', 'car3', 'car4', 'carglass')}, 'mullion': ((.17, .24, .29), .4), 'mullgreen': ((.10, .30, .24), .4), 'pink': ((.60, .37, .29), .75), 'pink2': ((.53, .32, .25), .75), 'band': ((.60, .46, .38), .5), 'belt': ((.24, .24, .25), .6), 'deep': ((.012, .035, .055), .10), 'deep2': ((.02, .06, .09), .10), 'sea': ((.01, .20, .15), .12), 'sea2': ((.03, .30, .23), .12), 'sea3': ((.006, .09, .075), .12),
        'tan': ((.42, .33, .26), .9), 'paving': ((.40, .30, .25), .9), 'road': ((.19, .19, .19), .95), 'wall': ((.70, .70, .67), .7)}
 DAY.update({f'{n}_{k}': DAY[n] for n in ('deep', 'deep2', 'sea', 'sea2', 'sea3') for k in looks.LIT})
 
@@ -57,6 +58,7 @@ def tower(b, at, z0, floors, seed, green):
     b.plate('dark', [(x, y, POD) for x, y in grow(pts, cx, cy, -3.0)], (0, 0, z0 - POD)); b.plate('dark', [(x, y, z0) for x, y in grow(pts, cx, cy, -.4)], (0, 0, head - z0))
     for k in range(0, n, 9):
         x, y = grow(pts, cx, cy, -1.2)[k]; b.tube('pink' if green else 'belt', [(x, y, Q), (x, y, z0)], 1.0, 8)
+    for x, y in grow(pts, cx, cy, .06): b.tube('mullgreen' if green else 'mullion', [(x, y, z0), (x, y, head + (0 if green else 4))], .085, 4, False)
     ring = lambda m, z, t, r, skip: [b.mesh(m, [(*skin[i], z), (*skin[j], z), (*r[j], z), (*r[i], z), (*skin[i], z + t), (*skin[j], z + t), (*r[j], z + t), (*r[i], z + t)], [(0, 3, 2, 1), (4, 5, 6, 7), (3, 7, 6, 2)] + ([(0, 4, 7, 3)] if skip and pts[i - 1][2] else []) + ([(1, 2, 6, 5)] if skip and pts[j][2] else [])) for i in range(n) for j in [(i + 1) % n] if not (skip and pts[i][2])]
     for f in range(floors):
         z = z0 + f * h; on = looks.floor(late, n + 6); ring('pink' if green else 'band', z, .95 if green else .55, out, not green)
@@ -73,6 +75,9 @@ def tower(b, at, z0, floors, seed, green):
     for x0, x1, y0, y1, t in ((-20, 21, -11, -8, 3.4), (-20, 21, 8, 11, 3.4), (-20, -16, -8, 8, 3.4), (4, 8, -8, 8, 3.4), (8, 21, -8, 8, 2.6), (11, 18, -5, 5, 5.2)): b.box(m, (cx + x0, cy + y0, zr), (cx + x1, cy + y1, zr + t))
     b.box('dark', (cx - 16, cy - 8, zr), (cx + 4, cy + 8, zr + .05)); [b.box('plant', (cx - 14.5 + 6.2 * k, cy - 6, zr), (cx - 10 + 6.2 * k, cy + 6, zr + 1.9)) for k in range(3)]
     for k in range(7): x = cx - 18 + 5.6 * k; b.box('louvre', (x, cy - 11.06, zr + .8), (x + 3.6, cy - 10.9, zr + 2.5)); b.box('louvre', (x, cy + 10.9, zr + .8), (x + 3.6, cy + 11.06, zr + 2.5))
+    import city as C
+    for y0, y1, s in ((-17.5, -11.6, 0), (11.6, 17.5, 1)): C.roof(b, cx - 21, cy + y0, cx + 21, cy + y1, zr, seed * 7 + s, (), 1.3)
+    for s in (-1, 1): C.chiller(b, cx + s * 25, cy - 5, zr, 2.6, 4.6, 2); C.chiller(b, cx + s * 25, cy + 5, zr, 2.6, 4.6, 2)
     b.tube('steel', [(cx + 14, cy, zr + 5.2), (cx + 14, cy, zr + 12)], [.22, .08], 6)
 
 
@@ -95,14 +100,15 @@ def gate(b, late):
 
 def mall(b, late):
     """the long mall at the towers' feet: pink blocks with slit windows, glass halls between them, a road under its eaves."""
-    b.box('quay', (0, 0, 0), (LEN, 79, Q)); b.box('road', (.3, 2.2, Q), (LEN - .3, 8.6, Q + .05)); b.box('paving', (.3, 8.6, Q), (LEN - .3, FRONT + 4, Q + .16)); b.box('paving', (.3, BACK - 2, Q), (LEN - .3, 70, Q + .16)); b.box('road', (.3, 70, Q), (LEN - .3, 78.7, Q + .05)); b.box('wall', (0, 0, Q), (LEN, .7, Q + 1.0)); b.box('stone', (.3, .7, Q), (LEN - .3, 2.2, Q + .16))
+    b.box('quay', (0, 0, 0), (LEN, 79, Q)); b.box('road', (.3, 2.2, Q), (LEN - .3, 8.6, Q + .05)); b.box('pave', (.3, 8.6, Q), (LEN - .3, FRONT + 4, Q + .16)); b.box('pave', (.3, BACK - 2, Q), (LEN - .3, 70, Q + .16)); b.box('road', (.3, 70, Q), (LEN - .3, 78.7, Q + .05)); b.box('wall', (0, 0, Q), (LEN, .7, Q + 1.0)); b.box('stone', (.3, .7, Q), (LEN - .3, 2.2, Q + .16))
     for k in range(60): b.box('mark', (4 * k + 1, 5.3, Q + .05), (4 * k + 3, 5.5, Q + .07))
     solid = ((0, 13), (30, 53), (85, 105), (124, 152), (168, 205), (222, LEN)); halls = ((13, 30), (105, 124), (205, 222)); k = 0
     b.box('dark', (.5, FRONT + 4.5, Q), (LEN - .5, BACK - .5, POD - .9)); b.box('tan', (.02, FRONT + 4, POD - .9), (LEN - .02, BACK - .02, POD - .35))
     for s, y in (('n', FRONT), ('s', BACK)):
         f = F.side(b, s, 0, y); u = (lambda a, c: (a, c)) if s == 'n' else (lambda a, c: (-c, -a)); deep = 7 if s == 'n' else 2
         for a, c in (solid if s == 'n' else ((0, 70), (84, 160), (176, LEN))):
-            f.box('pink', *u(a, c), 9.0, 10.6, -deep, 0); f.box('pink', *u(a, c), 15.0, POD, -deep, 0); f.box('smoke', *u(a + .2, c - .2), 10.6, 15.0, -deep, -.8); n = max(3, round((c - a) / 2.2)); w = (c - a) / n; f.box('dark', *u(a + 1, c - 1), Q, 9.0, -deep, -3.0)
+            f.box('pink', *u(a, c), 9.0, 10.6, -deep, 0); f.box('pink', *u(a, c), 15.0, POD, -deep, 0); f.box('shop' if (int(a) // 10) % 2 else 'smoke', *u(a + .2, c - .2), 10.6, 15.0, -deep, -.8); n = max(3, round((c - a) / 2.2)); w = (c - a) / n; f.box('dark', *u(a + 1, c - 1), Q, 9.0, -deep, -3.0)
+            P.shops(f, *u(a + .8, c - .8), Q, random.Random(int(a * 7 + deep)), -2.95)
             for j in range(n + 1): p = a + w * j; f.box('pink', *u(max(a, p - .62), min(c, p + .62)), 10.6, 15.0, -2, 0)
             for j in range(0, n + 1, 4): p = min(c - .6, max(a + .6, a + w * j)); f.box('pink', *u(p - .6, p + .6), Q, 9.0, -1.6, -.2)
             for p in (a, c - .5): f.box('pink2', *u(p + .01, p + .49), 9.0, POD - .01, -deep, -.01)
@@ -124,10 +130,17 @@ def town(b):
     """what stands on the mall's roof and along the sea wall."""
     import city as C
     rnd = random.Random(8)
-    for x0, y0, x1, y1, s in ((1, 19, 12, 24, 1), (226, 19, 239, 24, 2), (150.5, 54, 171, 63, 3), (63, 46, 86, 62, 4), (124, 19, 150, 22, 5)): C.roof(b, x0, y0, x1, y1, POD - .35, s, (), .8)
+    for x0, y0, x1, y1, s in ((1, 19, 12, 24, 1), (226, 19, 239, 24, 2), (150.5, 54, 171, 63, 3), (63.5, 53, 86, 62, 4)): C.roof(b, x0, y0, x1, y1, POD - .35, s, (), .8)
     for k in range(13): C.light(b, 10 + 18.3 * k, 1.5, Q + .1, (0, 1), 8)
-    for k in range(16): C.tree(b, 7 + 15 * k, 10.0, Q + .16, rnd.uniform(4.2, 5.4), rnd) if k % 4 != 3 else None
-    for k in range(14): C.tree(b, 9 + 17 * k, 67.5, Q + .16, rnd.uniform(5, 6.5), rnd)
+    for k in range(18):                                     # planted beds along the pavements, and on the mall's roof
+        x = 2 + 13.2 * k
+        if not any(a - 5 < x + 5 and x < c + 4 for a, c in ((13, 30), (105, 124), (205, 222), (152, 168))): C.bed(b, x, 9.3, x + 10.5, 11.0, Q + .16, rnd, 3)
+        C.bed(b, x, 66.4, x + 10.5, 68.6, Q + .16, rnd, 2)
+    for a, c in ((1, 12), (31, 52), (125, 151), (169, 204), (223, 239)): C.bed(b, a, FRONT + .9, c, FRONT + 2.9, POD, rnd)
+    for a, c in ((1, 29), (33, 69), (85, 100), (104, 148), (177, 205), (209, 238)): C.bed(b, a, BACK - 1.9, c, BACK - .6, POD, rnd)
+    for a, c, y in ((63.5, 74, 46), (76, 86, 46), (63.5, 74, 50), (76, 86, 50)): C.bed(b, a, y, c, y + 2.6, POD - .35, rnd, 2)
+    C.bed(b, 64, 24, 75, 26.5, GATE[0][5] - .8, rnd, 0)
+    for k, x in enumerate((18, 24, 30, 62, 69, 112, 118, 140, 190, 211, 217, 232)): P.car(b, x, 3.9 if k % 3 else 7.0, math.pi * (k % 2), rnd, Q + .05)
 
 
 def build(look='grey', pose='port'):
@@ -135,12 +148,14 @@ def build(look='grey', pose='port'):
     import city
     K.reset_scene(40); coll = bpy.data.collections.new('The Gateway'); bpy.context.scene.collection.children.link(coll); b = Batch(); late = random.Random(5)
     mall(b, late); tower(b, D1, 24.4, 28, 1, False); tower(b, D2, 24.4, 28, 2, False); tower(b, G, 22.5, 33, 3, True); gate(b, late); town(b)
-    B.GREY = {'smoke': .10, 'dark': .05, **{n + k: g for n, g in (('deep', .09), ('deep2', .12), ('sea', .17), ('sea2', .21), ('sea3', .13)) for k in ('', *('_' + q for q in looks.LIT))}}
+    B.GREY = {'smoke': .10, 'carglass': .10, 'shop': .16, 'dark': .05, **{n + k: g for n, g in (('deep', .09), ('deep2', .12), ('sea', .17), ('sea2', .21), ('sea3', .13)) for k in ('', *('_' + q for q in looks.LIT))}}
     M = B.materials({**DAY, **city.MATS}, look); obs = b.write(M, coll)
     if look != 'grey': paint.dress(M, obs, coll, look, sys.modules[__name__])
     return coll
 
 
+# twelve by four tiles of land; the sea wall is on its front edge
+LOT, BASE, TALL = (0.0, -.5, LEN, 79.5), Q, 142
 PAGE = dict(title='港威大廈（海港城）　線稿', note='高度由海面計；向廣東道嗰邊同地下嗰層係估計', box=(-8, 250, -4, 82, -2, 142), names={'north': '西面（向海）', 'west': '南面', 'top': '俯視（下邊係海）', 'south': '東面（廣東道，估計）', 'east': '北面'}, scale=8, dims=(
     ('north', (0, 0, 138), (61.5, 0, 138), '深色塔 61 米', 0, -18), ('north', (176, 0, 138), (240, 0, 138), '綠色塔 65 米', 0, -18), ('north', (-5, 0, 0), (-5, 0, 129), '129 米', -46, 0), ('north', (32, 0, 68), (106, 0, 68), '拱門 74 米', 0, -20), ('west', (0, 15, 138), (0, 57, 138), '42 米', 0, -18),
     ('top', (0, -2.5, 0), (240, -2.5, 0), '240 米', 0, 20), ('top', (246, 0, 0), (246, 79, 0), '79', 0, 0)))

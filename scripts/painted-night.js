@@ -14,7 +14,13 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const PAINTED_NIGHT_DIRS = Object.freeze(['scripts/source-art/nathanRoad/night', 'scripts/source-art/shunTak/night', 'scripts/source-art/macauTerminal/night', 'scripts/source-art/harbourCity/night']);
+const PAINTED_NIGHT_DIRS = Object.freeze(['scripts/source-art/nathanRoad/night', 'scripts/source-art/shunTak/night', 'scripts/source-art/macauTerminal/night', 'scripts/source-art/harbourCity/night', 'scripts/source-art/bankOfChina/night']);
+// A building known by its lights (中銀大廈's braces, Norton 2027-01-01) is shown as it was painted: its glass
+// nearly black (only a little of the bake's facade in it, so that the dusk swap does not jolt), the halo of
+// its lamps reaching out past the walls, and its large lights, the frame itself, burning in every variant.
+const AS_PAINTED = new Set(['commercialBuilding5-01-UH']);
+const AS_PAINTED_FACADE = 0.78;      // the painting's share of the facade
+const FRAME_SHARE = 0.002;           // a light of this much of the silhouette is the frame's
 // the bake's night facade (scripts/bake-night-textures.js VARIANTS / DIM_TINT)
 const PAINTED_NIGHT_TINT = Object.freeze([0x8f, 0x99, 0xb0]);
 const PAINTED_NIGHT_VARIANTS = Object.freeze({
@@ -33,6 +39,7 @@ const LIT_LUMA = Object.freeze([30, 90]);
 // they stand out of it as they do out of the painting
 const BAKED_FACADE_LEVEL = 0.7;
 const LIGHT_GAIN_MAX = 2.4;
+const OFF_PANE = Object.freeze([16, 24, 44]);  // a window of such a building with its light off
 const LIT_CORE = 0.5;        // the mask level a light's own pixels reach; below it, its glow
 const GLOW_REACH = 4;        // px: a glow pixel belongs to the light within this reach
 const STREET_SHARE = 0.2;    // a light centred in the lowest fifth of the silhouette is the street's
@@ -148,7 +155,13 @@ function paintedNightLights(day, night, W, H, pixel = 1) {
 // The four night variants (raw RGBA, the day art's alpha) of a model with painted night art.
 function paintedNightVariants(day, night, W, H, seed = '', pixel = 1) {
   const { mask, id, lights, facade } = paintedNightLights(day, night, W, H, pixel);
-  const gain = Math.min(LIGHT_GAIN_MAX, Math.max(1, BAKED_FACADE_LEVEL / facade));
+  const own = AS_PAINTED.has(seed) ? AS_PAINTED_FACADE : 0;
+  if (own) {
+    let area = 0;
+    for (let p = 0; p < W * H; p += 1) if (day[p * 4 + 3] > 127) area += 1;
+    lights.forEach((light) => { if (light && light.size >= area * FRAME_SHARE) light.street = true; });
+  }
+  const gain = own ? 1 : Math.min(LIGHT_GAIN_MAX, Math.max(1, BAKED_FACADE_LEVEL / facade));
   const out = {};
   const stats = {};
   Object.entries(PAINTED_NIGHT_VARIANTS).forEach(([suffix, v]) => {
@@ -160,10 +173,11 @@ function paintedNightVariants(day, night, W, H, seed = '', pixel = 1) {
       const m = mask[p] > 0 && on[id[p]] ? mask[p] : 0;
       const k = m > 0 ? Math.min(gain, 255 / Math.max(1, night[i], night[i + 1], night[i + 2])) : 1;
       for (let c = 0; c < 3; c++) {
-        const wall = day[i + c] * (1 - v.dim) + day[i + c] * (PAINTED_NIGHT_TINT[c] / 255) * v.dim;
+        let wall = day[i + c] * (1 - v.dim) + day[i + c] * (PAINTED_NIGHT_TINT[c] / 255) * v.dim;
+        if (own) wall += (Math.min(night[i + c], id[p] && !on[id[p]] && lights[id[p]].size >= 12 * pixel * pixel ? OFF_PANE[c] : 255) - wall) * (day[i + 3] > 127 ? own : 1);
         raw[i + c] = Math.min(255, Math.round(wall * (1 - m) + night[i + c] * k * m));
       }
-      raw[i + 3] = day[i + 3];
+      raw[i + 3] = own ? Math.max(day[i + 3], night[i + 3]) : day[i + 3];
       if (m >= LIT_CORE) lit += 1;
     }
     out[suffix] = raw;
@@ -173,6 +187,7 @@ function paintedNightVariants(day, night, W, H, seed = '', pixel = 1) {
 }
 
 module.exports = {
+  AS_PAINTED,
   PAINTED_NIGHT_DIRS, PAINTED_NIGHT_VARIANTS, findPaintedNightSources, stagePaintedNight,
   paintedNightLights, paintedNightVariants, lightDraw,
 };

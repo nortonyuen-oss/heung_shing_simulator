@@ -13,6 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path
 import ferry as F
 import city as C
 import looks
+import paint
 import boat_kit as B
 import vehicle_kit as K
 from mathutils import Vector as V
@@ -27,13 +28,21 @@ RISE = {'n': 1, 'w': 2, 's': 5, 'e': 3}                     # bays each shaft st
 ROUND = 'nwse'                                              # the sides in turn, left to right round the tower seen from outside
 NOTCH = .35                                                 # how far from the middle the masts stand, of the way to a corner
 MAST = 367.4
+NEON = 1.0                                                  # the line of light along every member
 PIER, BAR = 2.6, 2.2                                        # the corner's white strip on each wall; a brace
 COLS, ROWS = 40, 39                                         # panes across a wall, and up a bay
 Z = lambda n: Z0 + BAY * n
 
-DAY = {'white': ((.80, .80, .78), .45), 'granite': ((.60, .59, .57), .6), 'granite2': ((.20, .20, .21), .6), 'seam': ((.22, .22, .22), .8), 'mull': ((.58, .62, .64), .35), 'glass': ((.10, .19, .27), .10), 'glass2': ((.13, .23, .31), .12), 'glass3': ((.08, .15, .22), .10),
-       'smoke': ((.030, .038, .045), .2), 'shop': ((.045, .085, .08), .15), 'bronze': ((.05, .04, .035), .3), 'louvre': ((.12, .13, .14), .6), 'mast': ((.84, .85, .85), .4), 'road': ((.075, .078, .082), .9), 'mark': ((.62, .47, .08), .8), 'stone': ((.44, .43, .41), .8), 'step': ((.52, .51, .49), .8), 'water': ((.03, .09, .11), .06), 'rock': ((.13, .10, .08), .8), 'lawn': ((.07, .17, .03), .9), 'flower': ((.38, .07, .20), .8), 'steel': ((.30, .31, .32), .4)}
+DAY = {'column': ((.80, .80, .78), .45), 'slot': ((.12, .13, .14), .6), 'neon': ((.86, .87, .87), .4), 'white': ((.80, .80, .78), .45), 'granite': ((.60, .59, .57), .6), 'granite2': ((.20, .20, .21), .6), 'seam': ((.22, .22, .22), .8), 'mull': ((.58, .62, .64), .35), 'glass': ((.10, .19, .27), .10), 'glass2': ((.13, .23, .31), .12), 'glass3': ((.08, .15, .22), .10),
+       'smoke': ((.030, .038, .045), .2), 'shop': ((.045, .085, .08), .15), 'bronze': ((.05, .04, .035), .3), 'louvre': ((.12, .13, .14), .6), 'beacon': ((.45, .05, .04), .4), 'mast': ((.84, .85, .85), .4), 'road': ((.075, .078, .082), .9), 'mark': ((.62, .47, .08), .8), 'stone': ((.44, .43, .41), .8), 'step': ((.52, .51, .49), .8), 'water': ((.03, .09, .11), .06), 'rock': ((.13, .10, .08), .8), 'lawn': ((.07, .17, .03), .9), 'flower': ((.38, .07, .20), .8), 'steel': ((.30, .31, .32), .4)}
 DAY.update({f'{n}_{k}': DAY[n] for n in ('glass', 'glass2', 'glass3', 'shop', 'bronze') for k in looks.LIT})
+
+
+def rooms(rnd, cols, low=False):
+    """which rooms of a floor are lit after hours: a few, now and then a whole floor; the lowest floors nearly all."""
+    q = rnd.random(); share = .9 if low else .7 if q < .07 else .22 if q < .55 else .04; tone = 'cool' if low or rnd.random() < .7 else 'warm'; out = []
+    while len(out) < cols: out += [(tone if rnd.random() < .8 else 'dim') if rnd.random() < share else None] * rnd.randint(1, 5)
+    return out[:cols]
 
 
 class Plane:
@@ -57,16 +66,17 @@ class Plane:
         self.bar('white', a, c, w, -.25, .34 + up, clip)
         a, c = V(a), V(c); k = (c - a).normalized(); k = V((-k.y, k.x))
         for s in (-.19, .19): self.bar('seam', a + k * w * s, c + k * w * s, .10, .345 + up, .365 + up, clip)
+        self.bar('neon', a, c, NEON, .345 + up, .46 + up, clip)
     def glaze(self, shape, pw, ph, u0, v0, rnd, late, floors=3, cols=4):
         """panes of pw x ph between thin bars, clipped to an outline; lit in rooms of `cols` panes and floors of three rows."""
         x0, y0, x1, y1 = shape.bounds; i0, j0 = math.floor((x0 - u0) / pw), math.floor((y0 - v0) / ph); i1, j1 = math.ceil((x1 - u0) / pw), math.ceil((y1 - v0) / ph)
         for j in range(j0 // floors, j1 // floors + 1):
-            on = looks.floor(late, (i1 - i0) // cols + 2)
+            on = rooms(late, (i1 - i0) * 2 + 4, v0 == 0 and j in (1, 2) and y0 < 1)
             for k, i in enumerate(range(i0, i1, cols)):
                 m = rnd.choice(('glass', 'glass', 'glass2', 'glass3'))
-                for r in range(floors):
-                    cell = Box(u0 + i * pw, v0 + (j * floors + r) * ph, u0 + (i + cols) * pw, v0 + (j * floors + r + 1) * ph).intersection(shape)
-                    self.area(f'{m}_{on[k]}' if on[k] and r else m, cell, -.12)          # (the lowest row hides the edge of the floor)
+                self.area(m, Box(u0 + i * pw, v0 + j * floors * ph, u0 + (i + cols) * pw, v0 + (j + 1) * floors * ph).intersection(shape), -.12)
+                for h in range(cols):                                                     # what shows of a lit room at night is its ceiling: one low strip at the head of the floor
+                    if on[k * cols + h]: self.area(f'{m}_{on[k * cols + h]}', Box(u0 + (i + h) * pw, v0 + ((j + 1) * floors - .80) * ph, u0 + (i + h + 1) * pw, v0 + ((j + 1) * floors - .12) * ph).intersection(shape), -.10)
         for i in range(i0, i1 + 1): self.area('mull', Box(u0 + i * pw - .065, y0, u0 + i * pw + .065, y1).intersection(shape), -.05)
         for j in range(j0, j1 + 1): w = .11 if j % floors == 0 else .065; self.area('mull', Box(x0, v0 + j * ph - w, x1, v0 + j * ph + w).intersection(shape), -.045)
 
@@ -80,7 +90,7 @@ def wall(b, s, rnd, late):
     a, c = corner[s], corner[after(s)]; n = RISE[s]; f = Plane(b, (*a, Z0), (c[0] - a[0], c[1] - a[1], 0), (0, 0, 1)); w, h = 2 * S, BAY * n
     f.glaze(Box(0, 0, w, h), (w - 2 * PIER) / COLS, BAY / ROWS, PIER, 0, rnd, late)
     for u in (PIER / 2, w - PIER / 2): f.bar('white', (u, 0), (u, h), PIER, -.25, .42)
-    for u in (PIER - .5, w - PIER + .5): f.bar('seam', (u, 0), (u, h), .10, .425, .44)
+    for u in (PIER - .5, w - PIER + .5): f.bar('neon', (u, .6), (u, h - .8), NEON, .425, .54)
     for k in range(n): e = PIER * .8; f.brace((e, BAY * k + e * .9), (w - e, BAY * (k + 1) - e * .9)); f.brace((e, BAY * (k + 1) - e * .9), (w - e, BAY * k + e * .9), up=.03)
     for k in range(1, n + 1):
         if k in (2, 4) or n < 3: z = BAY * (k - .5) + 7.5; f.area('louvre', Box(w * .36, z, w * .64, z + 1.3), .02)                                     # the plant floors' slots
@@ -105,20 +115,22 @@ def inner(b, s, rnd, late):
     pad = shape.buffer(.01)
     for k in range(lo, hi + 1): f.brace(at(0, k), at(1, k + .5), pad.buffer(BAR * .45) if k == hi else pad, BAR if k < hi else 1.5)
     for k in range(lo, hi): f.brace(at(0, k + 1), at(1, k + .5), pad, up=.03)
+    f.bar('neon', (at(0, lo)[0], at(0, lo)[1] + .75), (at(1, lo + .5)[0], at(1, lo + .5)[1] + .75), NEON, .46, .58, pad)                    # clear of the lower roof
     for c, w in ((0, PIER), (1, PIER * .7)):
-        u = at(c, 0)[0]; z0, z1 = BAY * (lo + .5 * c), BAY * hi if not c else min(BAY * (hi + .5), Z(5.5) - Z0 - 26); u += (w / 2 if u < 1 else -w / 2); f.bar('white', (u, z0), (u, z1), w, -.25, .42)
-    if hi == 5: z = BAY * 5 + 3; u0, u1 = sorted((L * .30, L * .62)) if mid else sorted((L * .38, L * .70)); f.area('louvre', Box(u0, z, u1, z + 1.2).intersection(shape), .02)
+        u = at(c, 0)[0]; z0, z1 = BAY * (lo + .5 * c), BAY * hi if not c else min(BAY * (hi + .5), Z(5.5) - Z0 - 26); q = 1 if u < 1 else -1; f.bar('white', (u + q * w / 2, z0), (u + q * w / 2, z1), w, -.25, .42); f.bar('neon', (u + q * (w - .5), z0 + 1), (u + q * (w - .5), z1 - 1), NEON, .425, .54)
+    if hi == 5: z = BAY * 5 + 3; u0, u1 = sorted((L * .30, L * .62)) if mid else sorted((L * .38, L * .70)); f.area('slot', Box(u0, z, u1, z + 1.5).intersection(shape), .02)
 
 
 def crown(b):
     """the open corner at the top: its floor, the middle column rising through it, the two masts and the frame that ties the three."""
     n = RISE['s']; A, E, M = V((*corner['s'], Z(n))), V((*corner['e'], Z(n))), V((CX, CY, Z(n + .5))); P, Q = A.lerp(M, 1 - NOTCH), E.lerp(M, 1 - NOTCH); low = V((CX, CY, Z(5.5) - 26))
-    b.plate('white', [P, Q, low], (Q - P).cross(low - P).normalized() * .4); b.tube('white', [(CX, CY, Z(1.5)), M + V((0, 0, .6))], 1.35, 8)
+    b.plate('white', [P, Q, low], (Q - P).cross(low - P).normalized() * .4); b.tube('column', [(CX, CY, Z(1.5)), M + V((0, 0, .6))], 1.35, 8)
     for a, c in ((P, Q), (P, low), (Q, low)): b.tube('white', [a, c], .75, 6)
     for p in (P, Q):
         h = MAST - p.z; up = lambda q: p + V((0, 0, h * q)); b.tube('mast', [p - V((0, 0, 3)), up(.28), up(.30), up(.62), up(.64), up(1)], [1.05, .95, .62, .55, .36, .28], 10)
-        b.box('steel', (p.x - 1.5, p.y - .12, p.z + h * .52), (p.x, p.y + .12, p.z + h * .52 + .3)); b.tube('mast', [p, M], .5, 8); b.tube('mast', [V((p.x, p.y, M.z + .3)), M + V((0, 0, .3))], .5, 8)
-    b.tube('mast', [V((P.x, P.y, M.z + .3)), V((Q.x, Q.y, M.z + .3))], .6, 8)
+        b.box('steel', (p.x - 1.5, p.y - .12, p.z + h * .52), (p.x, p.y + .12, p.z + h * .52 + .3)); b.tube('mast', [p, M], .62, 8); b.tube('mast', [V((p.x, p.y, M.z + .3)), M + V((0, 0, .3))], .62, 8)
+    b.tube('mast', [V((P.x, P.y, M.z + .3)), V((Q.x, Q.y, M.z + .3))], .7, 8)
+    b.ball('beacon', (P.x, P.y, MAST + .3), .5, 8, 6); b.ball('beacon', (Q.x, Q.y, MAST + .3), .5, 8, 6)
 
 
 def base(b, rnd, late):
@@ -131,7 +143,7 @@ def base(b, rnd, late):
         for z in (Z0 - .5, Z0 - 1.9, UNDER + .5, UNDER + .9, UNDER + 3.0): f.bar('seam', (4.5, z), (w - 4.5, z), .12, .455, .47)
         for k in range(8): u = 2.0 + (w - 4.0) * k / 7; f.bar('white', (u, UNDER + 3.4), (u, Z0 - 2.1), 1.5 if 0 < k < 7 else 4.0, -.4, .43)
         for k in range(7):
-            p = (w - 4.0) / 7; u = 2.0 + p * k + .75; q = p - 1.5; on = late.random(); m = 'bronze' + ('_warm' if on < .35 else '_cool' if on < .5 else ''); f.area(m, Box(u, UNDER + 3.4, u + q, Z0 - 2.1), -.2)
+            p = (w - 4.0) / 7; u = 2.0 + p * k + .75; q = p - 1.5; on = late.random(); m = 'bronze' + ('_warm' if on < .05 else '_dim' if on < .14 else ''); f.area(m, Box(u, UNDER + 3.4, u + q, Z0 - 2.1), -.2)
             for j in range(1, 4): f.bar('mull', (u + q * j / 4, UNDER + 3.4), (u + q * j / 4, Z0 - 2.1), .16, -.19, .02); f.bar('mull', (u, UNDER + 3.4 + (Z0 - 2.1 - UNDER - 3.4) * j / 4), (u + q, UNDER + 3.4 + (Z0 - 2.1 - UNDER - 3.4) * j / 4), .16, -.19, .02)
         for u in (2.4, w - 2.4): f.bar('white', (u, PLINTH - .2), (u, UNDER + .1), 4.8, -4.6, .41)                                                              # the piers, then their battered feet
         for u0, u1 in ((-1.6, 5.4), (w - 5.4, w + 1.6)):
@@ -142,7 +154,7 @@ def base(b, rnd, late):
             d = -r + .05; n = 9; f.bar('granite2', (5, UNDER - 3.0), (w - 5, UNDER - 3.0), 1.3, d, d + .5)
             for k in range(n + 1):
                 u = 5.2 + (w - 10.4) * k / n; f.bar('white', (u, PLINTH), (u, UNDER - 3.6), .85, d, d + .8); q = V((u, UNDER - 2.9)); f.area('white', Polygon([(q.x, q.y - .75), (q.x + .6, q.y), (q.x, q.y + .75), (q.x - .6, q.y)]), d + .55)
-                if k < n: on = late.random(); m = 'shop' + ('_warm' if on < .6 else '_cool' if on < .75 else ''); f.area(m, Box(u + .7, PLINTH + .3, u + (w - 10.4) / n - .7, UNDER - 4.1), d + .2)
+                if k < n: on = late.random(); m = 'shop' + ('_warm' if on < .25 else '_dim' if on < .7 else ''); f.area(m, Box(u + .7, PLINTH + .3, u + (w - 10.4) / n - .7, UNDER - 4.1), d + .2)
             for k in range(4): u = 12 + (w - 24) * k / 3; f.area('smoke', Box(u - .9, 2.6, u + .9, 4.6), -r + 1.45)
 
 
@@ -199,12 +211,15 @@ def build(look='grey', pose='port'):
     base(b, rnd, late)
     for s in ROUND: wall(b, s, rnd, late); inner(b, s, rnd, late)
     crown(b); garden(b, rnd)
-    B.GREY = {'smoke': .10, 'louvre': .14, 'seam': .22, 'mull': .44, 'water': .18, **{n + k: g for n, g in (('glass', .17), ('glass2', .20), ('glass3', .14), ('shop', .15), ('bronze', .09)) for k in ('', *('_' + q for q in looks.LIT))}}
-    M = B.materials({**DAY, **C.MATS}, look); b.write(M, coll)
+    B.GREY = {'smoke': .10, 'slot': .14, 'louvre': .14, 'seam': .22, 'mull': .44, 'water': .18, **{n + k: g for n, g in (('glass', .17), ('glass2', .20), ('glass3', .14), ('shop', .15), ('bronze', .09)) for k in ('', *('_' + q for q in looks.LIT))}}
+    M = B.materials({**DAY, **C.MATS}, look); obs = b.write(M, coll)
+    if look != 'grey': paint.dress(M, obs, coll, look, sys.modules[__name__])
     return coll
 
 
 LOT, BASE, TALL, PIECES = (0.0, 0.0, LEN, LEN), 0.0, 372, ((0, 0, 5, 5),)
+ACROSS, HIGH = 819.2, 4096                                 # the game's picture: 1024 pixels across the five tiles
+GLOW = {'neon': 1.0, 'mast': 1.0, 'column': .55}, (.42, .82, 1.0)          # what shines enough at night to have a halo (game.py), and its colour
 PAGE = dict(title='中銀大廈　線稿', note='一格地 20 米，成幅地 5 × 5 格；花園同正面石級係估計', box=(-3, 103, -3, 103, -3, 372), scale=6, names={'north': '正面：升 1 格嗰條', 'west': '右面：升 2 格嗰條', 'top': '俯視（下邊係正面）', 'south': '背面：升 5 格，大門', 'east': '左面：升 3 格嗰條'}, dims=(
     ('north', (24, 0, 340), (76, 0, 340), '52 米', 0, -18), ('north', (8, 0, 0), (8, 0, MAST), '桅頂 367 米', 92, 0), ('north', (92, 0, 0), (92, 0, 315), '塔頂 315 米', -96, 0), ('west', (0, 16, Z0), (0, 16, Z(1)), '一格 54 米', -84, 0), ('west', (0, 16, 0), (0, 16, Z0), '27 米', -52, 0), ('top', (0, -2, 0), (100, -2, 0), '100 米', 0, 18)))
 VIEWS = {

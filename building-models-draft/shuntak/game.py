@@ -44,6 +44,14 @@ def shot(path, samples, reuse=False):
     return np.asarray(Image.open(path).convert('RGBA')).astype(np.float32) / 255
 
 
+def bloom(rgb, al, k, named, lamps, tint):
+    """the soft light round the lines of light, over the building and a little way out into the air."""
+    import cv2
+    lamp = np.array([lamps.get(q, 0.0) for q in named] + [0.0], np.float32)[np.clip(k - 1, -1, len(named) - 1)]; lamp[k < 1] = 0
+    soft = sum(w * cv2.GaussianBlur(lamp, (0, 0), s * PX / 7.24) for s, w in ((3.2, .55), (9, .42), (26, .30))).clip(0, 1); g = soft[..., None] * np.array(tint, np.float32); out = 1 - (1 - rgb * al[..., None]) * (1 - g)
+    a = np.maximum(al, np.where(soft > .012, soft, 0)); return np.clip(out / np.maximum(a, 1e-3)[..., None], 0, 1), a
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('model'); ap.add_argument('out'); ap.add_argument('--only', default='a,b,c,d'); ap.add_argument('--looks', default='day,night'); ap.add_argument('--samples', type=int, default=32); ap.add_argument('--whole', action='store_true', help='keep the uncut picture too'); ap.add_argument('--reuse', action='store_true', help='cut again the pictures already rendered in OUT')
     a = ap.parse_args(); M = importlib.import_module(a.model); import looks; looks.ground()
@@ -78,10 +86,12 @@ def main():
             rgb, al = im[..., :3], im[..., 3]
             if look == 'day': rgb = city.grade(city.ink(rgb, z, n, k, named), (al > .5))
             else: rgb = city.ink(rgb, z, n, k, named)
+            halo = getattr(M, 'GLOW', None) if look == 'night' else None
+            if halo: rgb, al = bloom(rgb, al, k, named, *halo)
             # where each visible point stands: back along the ray
             R = np.array(cam.matrix_world.to_3x3()); o = np.array(cam.matrix_world.translation); u = (np.arange(W) + .5 - W / 2) / PX; w = (H / 2 - np.arange(H) - .5) / PX
             P = o + u[None, :, None] * R[:, 0] + w[:, None, None] * R[:, 1] - np.where(z < 4000, z, 900)[..., None] * R[:, 2]
-            tx, ty = (P[..., 0] - x0) / TILE, (P[..., 1] - y0) / TILE; part = np.argmin([np.hypot(np.maximum(0, np.maximum(a0 - tx, tx - a1)), np.maximum(0, np.maximum(b0 - ty, ty - b1))) for a0, b0, a1, b1 in cuts], 0); part[z > 4000] = -1          # the piece it stands on, or the nearest
+            tx, ty = (P[..., 0] - x0) / TILE, (P[..., 1] - y0) / TILE; part = np.argmin([np.hypot(np.maximum(0, np.maximum(a0 - tx, tx - a1)), np.maximum(0, np.maximum(b0 - ty, ty - b1))) for a0, b0, a1, b1 in cuts], 0); part[(z > 4000) & (len(cuts) > 1)] = -1          # the piece it stands on, or the nearest
             import cv2
             if a.whole: Image.fromarray((np.dstack([rgb, al]) * 255 + .5).clip(0, 255).astype(np.uint8)).save(os.path.join(a.out, f'{a.model}-{v}-{look}.png'))
             for q, (a0, b0, a1, b1) in enumerate(cuts):

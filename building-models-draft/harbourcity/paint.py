@@ -15,9 +15,9 @@ from ship_kit import Batch, Face
 # material: (faded, grime, rust, flaking paint), as ship_age.AGE. The pier is of 1966, the towers of the nineties, the terraces new.
 AGE = {**{k: looks.AGE[k] for k in ('deck', 'plant', 'quay', 'pile', 'brown', 'steel', 'louvre', 'mark', 'stone')}, 'white': (.03, .35, .04, 0), 'wall': (.06, .45, .14, .05), 'fin': (.06, .48, .16, .04), 'frame': (.10, .50, .45, .08), 'tarmac': (.2, .75, 0, 0), 'paving': (.1, .6, 0, 0), 'road': (.1, .6, 0, 0),
        'pink': (.25, .50, .03, 0), 'pink2': (.25, .55, .03, 0), 'band': (.15, .45, .04, 0), 'belt': (.1, .5, .05, 0), 'shutter': (.2, .7, .15, .05), 'sail': (.05, .35, 0, 0), 'lime': (.2, .25, 0, 0), 'lime2': (.2, .25, 0, 0), 'panel': (.2, .3, 0, 0), 'awn1': (.35, .5, 0, 0), 'awn2': (.35, .5, 0, 0), 'awn3': (.35, .5, 0, 0), 'awn4': (.35, .5, 0, 0), 'tan': (.15, .75, 0, 0), 'flag': (.25, .2, 0, 0)}
-WALLS = 'pink', 'pink2', 'band', 'belt', 'shutter', 'plant', 'stone', 'hut', 'unit', 'pile', 'louvre', 'brown'
+WALLS = 'granite', 'granite2', 'step', 'pink', 'pink2', 'band', 'belt', 'shutter', 'plant', 'stone', 'hut', 'unit', 'pile', 'louvre', 'brown'
 ROOFS = 'tarmac', 'tan', 'deck', 'road', 'paving', 'quay', 'pave'
-GLASS = {'bronze': (.17, .17, .18), 'bronze2': (.19, .18, .17), 'deep': (.20, .30, .38), 'deep2': (.20, .30, .38), 'sea': (.16, .38, .32), 'sea2': (.18, .42, .36), 'sea3': (.10, .26, .22), 'tint': (.14, .30, .30), 'tint2': (.16, .36, .34)}
+GLASS = {'bronze': (.17, .17, .18), 'bronze2': (.19, .18, .17), 'deep': (.20, .30, .38), 'deep2': (.20, .30, .38), 'sea': (.16, .38, .32), 'sea2': (.18, .42, .36), 'sea3': (.10, .26, .22), 'tint': (.14, .30, .30), 'tint2': (.16, .36, .34), 'glass': (.34, .50, .62), 'glass2': (.38, .54, .64), 'glass3': (.26, .42, .54)}
 
 
 def sky(m, pale):
@@ -140,12 +140,27 @@ def centre_night(M, obs, coll, T):
     beads(coll, 'Beacon', (1, .03, .02), 9, [((72, y0 + 10, T.TOP + 9.6), .4)])
 
 
+def braced_night(M, obs, coll, T):
+    """中銀: a line of white light along every brace and column, few rooms lit, the granite base washed from below."""
+    ice = (.72, .93, 1.0); windows(M, obs, {'glass': 1.7, 'glass2': 1.9, 'glass3': 1.5, 'shop': .55, 'bronze': .5}, {'smoke': (WARM, .05), 'slot': ((1.0, .80, .56), 1.1)}); strip = strips(coll)
+    for n in ('neon', 'mast', 'column'): M[n].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.30, .36, .40, 1)
+    
+    for n in M:                                              # by night the glass is nearly black
+        if n.startswith('glass') or n == 'mull': p = M[n].node_tree.nodes['Principled BSDF'].inputs['Base Color']; c = tuple(p.default_value); p.default_value = (*(v * .45 for v in c[:3]), 1)
+    glowing(M, 'neon', ice, 2.4); glowing(M, 'mast', (.88, .97, 1.0), 2.2); glowing(M, 'column', ice, .85); glowing(M, 'beacon', (1, .03, .02), 7)
+    x0, x1, y0, y1 = T.CX - T.S, T.CX + T.S, T.CY - T.S, T.CY + T.S
+    for a, c, n in (((x0, y0), (x1, y0), (0, -1)), ((x1, y0), (x1, y1), (1, 0)), ((x1, y1), (x0, y1), (0, 1)), ((x0, y1), (x0, y0), (-1, 0))):
+        at = lambda q, d, z: (q[0] + n[0] * d, q[1] + n[1] * d, z); strip(at(a, 5.5, 2.5), at(c, 5.5, 2.5), (-n[0] * .55, -n[1] * .55, 1), 24, (1.0, .93, .84)); strip(at(a, -.6, T.UNDER - .3), at(c, -.6, T.UNDER - .3), (-n[0] * .5, -n[1] * .5, -1), 34, (1.0, .94, .86))
+    for s in (-1, 1): strip((T.CX + s * 46, 24, 3.4), (T.CX + s * 46, 66, 3.4), (-s, 0, .1), 12, WARM)
+    strip((28, 77.5, 6), (72, 77.5, 6), (0, -1, .5), 22, WARM)
+
+
 def dress(M, obs, coll, look, T):
     pier, arc = hasattr(T, 'DRUM'), hasattr(T, 'REAR')
     if pier: terminal_signs(coll, look, T)
     for n in M:
         g = n.split('_')[0]
-        if g in GLASS: sky(M[n], GLASS[g])
+        if g in GLASS: sky(M[n], tuple(v * (.16 if look == 'night' and hasattr(T, 'NEON') else 1) for v in GLASS[g]))
     for n in ('lawn', 'hedge'):
         if n in M: lawn(M[n])
     if 'clear' in M: M['clear'].node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = .30
@@ -158,5 +173,5 @@ def dress(M, obs, coll, look, T):
         glowing(M, 'lamp', (1.0, .80, .50), 2.2)
         for k, at in enumerate(dict.fromkeys(city.LAMPS)):
             d = bpy.data.lights.new(f'Street {k}', 'SPOT'); d.energy = 1500; d.color = WARM; d.spot_size = math.radians(140); d.spot_blend = .8; d.shadow_soft_size = .4; o = bpy.data.objects.new(d.name, d); o.location = V(at) - V((0, 0, .15)); coll.objects.link(o)
-        (terminal_night if pier else centre_night if arc else gateway_night)(M, obs, coll, T)
+        (braced_night if hasattr(T, 'NEON') else terminal_night if pier else centre_night if arc else gateway_night)(M, obs, coll, T)
     ship_age.age(M, .9, AGE, ()); city.dress(M); city.weather(M, WALLS, ROOFS); city.weather(M, ('wall', 'fin', 'frame'), (), .70); city.weather(M, ('white',), (), .50 if arc else .35)

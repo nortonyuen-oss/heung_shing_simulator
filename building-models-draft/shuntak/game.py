@@ -18,7 +18,7 @@ import numpy as np
 from mathutils import Vector as V
 from PIL import Image
 
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', 'harbourcity'), os.path.join(HERE, '..', 'bankofchina')]
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', 'harbourcity'), os.path.join(HERE, '..', 'bankofchina'), os.path.join(HERE, '..', 'hsbc')]
 import shuntak as T
 import boat_kit as B
 import city

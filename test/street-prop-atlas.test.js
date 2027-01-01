@@ -64,5 +64,5 @@ test('props read their size off the base frame, so a frame of the atlas anchors 
     assert.doesNotMatch(source, /textures\.get\(textureKey\)\?\.getSourceImage/, file);
   }
   assert.match(mainSource, /textures\?\.get\?\.\(`bus_stop_\$\{corner\}`\)\?\.get\?\.\(\)/);
-  assert.match(mainSource, /installAdaptiveDepthSort\(this\.sys\?\.displayList\);\n  packStreetPropTextures\(this\);/, 'packed at create, before any prop is placed');
+  assert.match(mainSource, /installAdaptiveDepthSort\(this\.sys\?\.displayList\);\n  if \(typeof installCanvasResolution === 'function'\) installCanvasResolution\(this\.game\);\n  packStreetPropTextures\(this\);/, 'packed at create, before any prop is placed');
 });

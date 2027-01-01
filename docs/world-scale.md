@@ -69,7 +69,7 @@ Norton 決定：#1 residential4-01-M-MD → 3×3（另剪走地面巴士站車�
 
 康樂大廈款真比例（2027-01-01）：`building-models-draft/connaught`，頂 178.5m，3×3，直接取代原本嘅圓窗白樓（`commercialBuilding3-08-H`），舊存檔嗰啲讀檔後都係新樓。
 
-香城大球場真比例（2027-01-01）：`building-models-draft/stadium`，10×13（200×260m），新起嘅城超聯主場用；舊存檔 4×4 嗰座保留舊圖（`football_stadium_4x4`）。
+香城大球場真比例（2027-01-01）：`building-models-draft/stadium`，10×13（200×260m），新起嘅大球場用；舊存檔 4×4 嗰座保留舊圖（`football_stadium_4x4`）。
 
 舊城市過渡（方案 B）：舊佔地的住宅／商業／工業模型（legacy）每月 3% 機會原址重建為同佔地的現行模型（盡量保持財富等級；約兩年遊戲時間換走一半），地段、等級、人口不變（`renewLegacyModelBuildings`）。學校及醫院不自動更改，由玩家拆卸重建；5×5 屋苑沒有同佔地的現行模型，亦只能由玩家拆卸。走馬燈在仍有舊佔地建築時以【市區重建】【校舍檢討】【醫療設施】頭條建議玩家「都更」。
 

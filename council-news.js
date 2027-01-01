@@ -209,7 +209,7 @@ function getResolutionCanonicalFacts(resolutionId, outcome, extra = {}) {
         ? [`城超聯主場日圓滿舉行，${title}吸引大批球迷入場，主場館內外氣氛熾熱。`, '球場周邊交通繁忙，但商戶及旅遊收益顯著上升。']
         : [`${title}演變成場外混亂，球迷與保安一度爆發衝突。`, `活動部分退款，退款成本為 $${Number(extra.refundCost || 0).toLocaleString()}，城市恥笑度上升。`])
       : (outcome === 'success'
-        ? [`${title} drew a packed crowd to the League Stadium in a lively atmosphere.`, 'Traffic around the stadium was heavy, but nearby businesses and tourism revenue jumped.']
+        ? [`${title} drew a packed crowd to Heung Shing Stadium in a lively atmosphere.`, 'Traffic around the stadium was heavy, but nearby businesses and tourism revenue jumped.']
         : [`${title} descended into chaos outside the gates after fans clashed with security.`, `Partial refunds were issued at a cost of $${Number(extra.refundCost || 0).toLocaleString()}, and the city's ridicule score rose.`]);
   }
   if (resolutionId === 'fantasyFingHeungShing') {

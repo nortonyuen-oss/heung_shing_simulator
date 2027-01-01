@@ -11,6 +11,11 @@
 //              { mode: 'building', buildingId, point: [x, y] }   point in source-image pixels
 // Each also has { id, partId, festival }.
 
+// The parks' and sports grounds' pictures are 1024 px with the lot 960 px wide from [32, 776] (BUILDING_GROUND_CORNERS).
+const parkArtPoint = (tiles, [x, y]) => [Math.round(32 + (x + y) * 24 / tiles), Math.round(776 + (x - y) * 12 / tiles)];
+const parkArtPxPerM = (tiles) => Math.hypot(24, 12) / tiles;
+const parkArtArea = (tiles, [x0, y0], [x1, y1]) => Object.freeze({ left: parkArtPoint(tiles, [x0, y0]), top: parkArtPoint(tiles, [x0, y1]), right: parkArtPoint(tiles, [x1, y1]) });
+
 // The open ground in a building's art where a festival piece can stand, in that art's source
 // pixels (picked by eye from the 1024 px renders; a calibration tool can replace these). Keyed by
 // the building record's spriteKey (parks) or sourceFileName (zone models such as the malls).
@@ -42,25 +47,27 @@ const FESTIVAL_BUILDING_SPOTS = Object.freeze({
     path: 'Models/parks/park4x4/victoriaPark4-module06.png',
     spots: Object.freeze({}),
   }),
-  // the 2x2 sports ground is a basketball court: a neighbourhood flower market on the court
-  // the 3x3 sports ground: the field inside the running track (60 m a side: 9.45 art px a metre)
+  // The two sports grounds (building-models-draft/parks), in the metres of their lots: x along the front
+  // left edge, y away from it; areas are [x, y] of the near and the far corner.
+  // the 3x3 one: the pitch inside the running track, and the track beside it, 35 m a side
   sports_ground_3x3: Object.freeze({
     path: 'Models/parks/park3x3/sportField3-01.png',
-    pxPerM: 9.45,
+    pxPerM: parkArtPxPerM(3),
     spots: Object.freeze({}),
-    areas: Object.freeze({ field: Object.freeze({ left: [250, 690], top: [533, 528], right: [835, 680] }) }),
+    areas: Object.freeze({ field: parkArtArea(3, [12.5, 9.5], [47.5, 44.5]) }),
   }),
+  // the 2x2 one is a basketball court: a neighbourhood flower market on the court
   sports_ground_2x2: Object.freeze({
     path: 'Models/parks/park2x2/sportField3-02.png',
-    pxPerM: Math.hypot(14, 7),
+    pxPerM: parkArtPxPerM(2),
     spots: Object.freeze({}),
-    // Festivals use the playing surface AND its runoff, inset from the new fence (u: the 18 m short
-    // side, v: the 31 m long one). apron: the paved strip between the fence and the lot's front edge
-    // (lot metres x 3-37 along it, y 1.8-9.3 in from it, from the lot's ground corners) - the 盂蘭 勝會
-    // puts its furnace, effigies and rice booth there, outside the fence (layoutYulanCourtFair).
+    // court: the playing surface AND its runoff, inset from the fence (u: the 19 m short side, v: the
+    // 32 m long one). apron: the paved strip between the fence and the lot's front edge, behind its
+    // chess tables - the 盂蘭 勝會 puts its furnace, effigies and rice booth there, outside the fence
+    // (layoutYulanCourtFair).
     areas: Object.freeze({
-      court: Object.freeze({ left: [448, 750], top: [710, 635], right: [1161, 858] }),
-      apron: Object.freeze({ left: [308, 802], top: [410, 751], right: [898, 995] }),
+      court: parkArtArea(2, [4, 15.5], [36, 34.5]),
+      apron: parkArtArea(2, [3, 6.6], [37, 12.6]),
     }),
   }),
   // the temples' forecourts: a lion dance and the 頭炷香 incense burner at New Year

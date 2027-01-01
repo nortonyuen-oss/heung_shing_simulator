@@ -14,18 +14,20 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const PAINTED_NIGHT_DIRS = Object.freeze(['scripts/source-art/nathanRoad/night', 'scripts/source-art/shunTak/night', 'scripts/source-art/macauTerminal/night', 'scripts/source-art/harbourCity/night', 'scripts/source-art/bankOfChina/night', 'scripts/source-art/heungShingBank/night', 'scripts/source-art/ifcTower/night', 'scripts/source-art/connaughtTower/night', 'scripts/source-art/footballStadium/night']);
+const PAINTED_NIGHT_DIRS = Object.freeze(['scripts/source-art/nathanRoad/night', 'scripts/source-art/shunTak/night', 'scripts/source-art/macauTerminal/night', 'scripts/source-art/harbourCity/night', 'scripts/source-art/bankOfChina/night', 'scripts/source-art/heungShingBank/night', 'scripts/source-art/ifcTower/night', 'scripts/source-art/connaughtTower/night', 'scripts/source-art/footballStadium/night', 'scripts/source-art/parks/night']);
 // 香城大球場's four (football-stadium.js): its roofs, stands and pitch lie under the floodlights.
 const STADIUM = ['footballStadium10-a', 'footballStadium10-b', 'footballStadium10-a-match', 'footballStadium10-b-match'];
+// The parks and sports grounds (building-models-draft/parks): lamps and floodlights over open ground, lit till morning.
+const PARKS = ['park1-01', 'park1-02', 'park1-03', 'park1-04', 'park2-02', 'park2-03-highScore', 'park3-01', 'sportField3-01', 'sportField3-02', 'swimmingPool3-01'];
 // A building known by its lights (中銀大廈's braces, 香城銀行's trusses, 二期國金款's crown, 康樂大廈款's rings, Norton 2027-01-01) is shown as it was painted: its glass
 // nearly black (only a little of the bake's facade in it, so that the dusk swap does not jolt), the halo of
 // its lamps reaching out past the walls, and its large lights, the frame itself, burning in every variant.
-const AS_PAINTED = new Set(['commercialBuilding5-01-UH', 'commercialBuilding4-10-UH', 'commercialBuilding4-09-UH', 'commercialBuilding3-08-H', ...STADIUM]);
+const AS_PAINTED = new Set(['commercialBuilding5-01-UH', 'commercialBuilding4-10-UH', 'commercialBuilding4-09-UH', 'commercialBuilding3-08-H', ...STADIUM, ...PARKS]);
 // A wall floodlit all over (康樂大廈款, every window rim a silver ring) is no light that goes out room by room: only
 // what is nearly white, the lit panes, is (however small), and one that is off looks as the dark panes beside it do;
-// the rest of the painting burns all night. `allNight`: and the stadium's every light does, its roofs as white as its panes.
+// the rest of the painting burns all night. `allNight`: and the stadium's every light does, its roofs as white as its panes; and a park's lamps.
 const FLOODLIT = Object.freeze({ 'commercialBuilding3-08-H': Object.freeze({ luma: Object.freeze([178, 210]), pane: Object.freeze([46, 58, 74]) }),
-  ...Object.fromEntries(STADIUM.map((k) => [k, Object.freeze({ allNight: true })])) });
+  ...Object.fromEntries([...STADIUM, ...PARKS].map((k) => [k, Object.freeze({ allNight: true })])) });
 const AS_PAINTED_FACADE = 0.78;      // the painting's share of the facade
 const FRAME_SHARE = 0.002;           // a light of this much of the silhouette is the frame's
 // the bake's night facade (scripts/bake-night-textures.js VARIANTS / DIM_TINT)

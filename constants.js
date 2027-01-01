@@ -823,9 +823,14 @@ const BUILDING_GROUND_CORNERS = {
     [`Models/specialSites/10x13/footballStadium10-a${day}.png`, { left: [0, 1594.78], front: [890.43, 2040], right: [2048, 1461.22], oblong: true }],
     [`Models/specialSites/10x13/footballStadium10-b${day}.png`, { left: [0, 1461.22], front: [1157.57, 2040], right: [2048, 1594.78], oblong: true }],
   ])),
+  // The parks and sports grounds, drawn true to scale (building-models-draft/parks)
+  ...Object.fromEntries(['park1-01', 'park1-02', 'park1-03', 'park1-04'].map((name) => [
+    `Models/parks/park1x1/${name}.png`, { left: [32, 392], front: [256, 504], right: [480, 392] },
+  ])),
+  ...Object.fromEntries(['park2x2/park2-02', 'park2x2/park2-03-highScore', 'park2x2/sportField3-02', 'park3x3/park3-01', 'park3x3/sportField3-01', 'park3x3/swimmingPool3-01'].map((name) => [
+    `Models/parks/${name}.png`, { left: [32, 776], front: [512, 1016], right: [992, 776] },
+  ])),
   // Accepted civic replacements: fit their parcel, not the transparent canvas.
-  'Models/parks/park2x2/sportField3-02.png': { left: [240, 792.7], front: [814.1, 1079.7], right: [1360, 806.8] },
-  'Models/parks/park3x3/swimmingPool3-01.png': { left: [200, 809.55], front: [780.02, 1100], right: [1400, 789.92] },
   'Models/publicMarket/pm_market3x3_style_v3.png': { left: [200, 800], front: [800, 1100], right: [1400, 800] },
   // All six Victoria Park modules share the same 80m lot and must keep identical anchors.
   'Models/parks/park4x4/victoriaPark4-01.png': { left: [8, 716], front: [512, 968], right: [1016, 716] },
@@ -855,7 +860,6 @@ const BUILDING_GROUND_CORNERS = {
   'Models/industrial/2x2/sciencePark2-04.png': { left: [0, 759.6], front: [504.3, 1011.8], right: [1023, 755] },
   'Models/industrial/3x3/industrialBuilding3-01.png': { left: [1, 756.6], front: [546, 1018.2], right: [1023, 784.5] },
   'Models/industrial/3x3/sciencePark3-02.png': { left: [0, 741.9], front: [518.6, 1001.2], right: [1023, 749] },
-  'Models/parks/park3x3/sportField3-01.png': { left: [8, 754.9], front: [500.7, 1001.2], right: [1017, 743] },
   'Models/powerStation/nuclearPower4x4.png': { left: [-90, 670.4], front: [513.2, 968.8], right: [1110.8, 666.2] },
   'Models/residential/house1x1/house1-01-L-LD.png': { left: [41, 782.7], front: [486.5, 1005.4], right: [972, 762.6] },
   'Models/residential/house1x1/house1-02-L-LD.png': { left: [18, 755.2], front: [518.2, 1018.2], right: [1076.2, 726.9] },
@@ -987,7 +991,7 @@ const SERVICE_BUILDING_MODELS = {
   sports_ground_small: {
     spriteKey: 'sports_ground_2x2',
     path: 'Models/parks/park2x2/sportField3-02.png',
-    cacheVersion: '20261018-estate-court-v2',
+    cacheVersion: '20270102-true-scale',
     footprintCols: 2,
     footprintRows: 2,
   },
@@ -1691,7 +1695,7 @@ const PARK_MODELS = {
   park_large_pool: {
     spriteKey: 'park_large_pool',
     path: 'Models/parks/park3x3/swimmingPool3-01.png',
-    cacheVersion: '20261018-simple-pool-v2',
+    cacheVersion: '20270102-true-scale',
     footprintCols: 3,
     footprintRows: 3,
   },

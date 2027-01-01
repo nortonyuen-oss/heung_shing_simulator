@@ -492,14 +492,7 @@ const BUILDING_LIGHT_HERO_PROFILES = {
     ],
     lamps: [{ x: 0.493, y: 0.736, r: 0.042 }, { x: 0.374, y: 0.687, r: 0.042 }, { x: 0.329, y: 0.485, r: 0.042 }, { x: 0.71, y: 0.591, r: 0.042 }, { x: 0.614, y: 0.68, r: 0.042 }],
   }),
-  park_large: makeBuildingLightProfile({
-    class: 'off',
-    panels: [
-      { c: [[0.438, 0.526], [0.486, 0.482], [0.486, 0.528], [0.439, 0.571]], rows: 1, cols: 2 },
-      { c: [[0.889, 0.493], [0.888, 0.446], [0.848, 0.408], [0.847, 0.454]], rows: 2, cols: 1 },
-    ],
-    lamps: [{ x: 0.392, y: 0.788, r: 0.038 }, { x: 0.334, y: 0.735, r: 0.038 }, { x: 0.629, y: 0.522, r: 0.038 }, { x: 0.7, y: 0.366, r: 0.038 }, { x: 0.272, y: 0.396, r: 0.029 }, { x: 0.492, y: 0.153, r: 0.029 }],
-  }),
+  park_large: makeBuildingLightProfile({ class: 'off', panels: [], lamps: [] }),   // painted (scripts/source-art/parks/night)
   library_2x2: makeBuildingLightProfile({
     class: 'off', service: true,
     panels: [
@@ -1459,20 +1452,8 @@ const BUILDING_LIGHT_HERO_PROFILES = {
     ],
     lamps: [{ x: 0.528, y: 0.86, r: 0.04 }, { x: 0.38, y: 0.852, r: 0.04 }, { x: 0.529, y: 0.755, r: 0.04 }, { x: 0.282, y: 0.751, r: 0.04 }, { x: 0.244, y: 0.739, r: 0.04 }, { x: 0.156, y: 0.721, r: 0.04 }, { x: 0.511, y: 0.584, r: 0.04 }, { x: 0.629, y: 0.63, r: 0.04 }, { x: 0.42, y: 0.615, r: 0.04 }, { x: 0.716, y: 0.791, r: 0.04 }, { x: 0.067, y: 0.703, r: 0.04 }, { x: 0.925, y: 0.708, r: 0.04 }],
   }),
-  sports_ground_2x2: makeBuildingLightProfile({
-    class: 'svc', service: true,
-    // Replacement estate court: heads mapped from the source into staged art.
-    panels: [],
-    lamps: [{ x: 0.23361, y: 0.38319, r: 0.035 }, { x: 0.48169, y: 0.16283, r: 0.035 }, { x: 0.75984, y: 0.42545, r: 0.035 }, { x: 0.53361, y: 0.66684, r: 0.035 }],
-  }),
-  sports_ground_3x3: makeBuildingLightProfile({
-    class: 'svc', service: true,
-    panels: [
-      { c: [[0.15, 0.11], [0.5, 0.28], [0.5, 0.72], [0.15, 0.56]], rows: 5, cols: 5, on: false },
-      { c: [[0.5, 0.28], [0.85, 0.11], [0.85, 0.56], [0.5, 0.72]], rows: 5, cols: 5, on: false },
-    ],
-    lamps: [{ x: 0.3, y: 0.798, r: 0.06 }, { x: 0.631, y: 0.821, r: 0.06 }, { x: 0.869, y: 0.707, r: 0.06 }, { x: 0.2, y: 0.758, r: 0.06 }, { x: 0.097, y: 0.629, r: 0.06 }, { x: 0.341, y: 0.53, r: 0.06 }, { x: 0.49, y: 0.447, r: 0.06 }, { x: 0.761, y: 0.523, r: 0.06 }],
-  }),
+  sports_ground_2x2: makeBuildingLightProfile({ class: 'svc', service: true, panels: [], lamps: [] }),   // painted (scripts/source-art/parks/night)
+  sports_ground_3x3: makeBuildingLightProfile({ class: 'svc', service: true, panels: [], lamps: [] }),   // painted (scripts/source-art/parks/night)
   legislative_council_2x2: makeBuildingLightProfile({
     class: 'ind', service: true,
     panels: [
@@ -1928,13 +1909,7 @@ const BUILDING_LIGHT_HERO_PROFILES = {
     ],
     lamps: [{ x: 0.586, y: 0.568, r: 0.036 }, { x: 0.51, y: 0.506, r: 0.036 }, { x: 0.432, y: 0.458, r: 0.036 }, { x: 0.338, y: 0.407, r: 0.027 }, { x: 0.682, y: 0.5, r: 0.036 }, { x: 0.771, y: 0.411, r: 0.036 }],
   }),
-  park_small_plaza: makeBuildingLightProfile({
-    class: 'off',
-    panels: [
-      { c: [[0.5, 0.28], [0.85, 0.11], [0.85, 0.56], [0.5, 0.72]], rows: 12, cols: 5, on: false },
-    ],
-    lamps: [{ x: 0.496, y: 0.477, r: 0.03 }, { x: 0.364, y: 0.535, r: 0.03 }],
-  }),
+  park_small_plaza: makeBuildingLightProfile({ class: 'off', panels: [], lamps: [] }),   // painted (scripts/source-art/parks/night)
   // 冬菇亭: its three globe lamps (Norton, 2026-11-28: 夜晚麻煩點著啲街燈) in the source PNG's pixels,
   // where scripts/bake-food-pavilion-texture.js puts their heads (the bake maps them onto the packaged
   // texture). The two at the plaza's sides stand against the sky: a pool wider than the globe would
@@ -1945,49 +1920,12 @@ const BUILDING_LIGHT_HERO_PROFILES = {
     panels: [],
     lamps: [{ x: 75.3, y: 349.7, r: 6.5 }, { x: 402.6, y: 283.9, r: 6 }, { x: 237.9, y: 411.6, r: 14 }],
   }),
-  park_small_playground: makeBuildingLightProfile({
-    class: 'off',
-    panels: [
-      { c: [[0.22, -0.423], [0.499, -0.152], [0.499, 0.551], [0.22, 0.296]], rows: 12, cols: 5, on: false },
-      { c: [[0.499, -0.152], [0.779, -0.423], [0.779, 0.296], [0.499, 0.551]], rows: 12, cols: 5, on: false },
-    ],
-    lamps: [{ x: 0.5, y: 0.26, r: 0.04 }, { x: 0.206, y: 0.454, r: 0.032 }],
-  }),
-  park_small_palm: makeBuildingLightProfile({
-    class: 'off',
-    panels: [
-      { c: [[0.5, -0.25], [0.804, -0.546], [0.804, 0.237], [0.5, 0.515]], rows: 12, cols: 5, on: false },
-    ],
-    lamps: [{ x: 0.495, y: 0.847, r: 0.026 }, { x: 0.415, y: 0.777, r: 0.026 }, { x: 0.255, y: 0.614, r: 0.026 }, { x: 0.829, y: 0.51, r: 0.026 }],
-  }),
-  park_small_open: makeBuildingLightProfile({
-    class: 'off',
-    panels: [
-      { c: [[0.15, 0.11], [0.5, 0.28], [0.5, 0.72], [0.15, 0.56]], rows: 12, cols: 5, on: false },
-      { c: [[0.5, 0.28], [0.85, 0.11], [0.85, 0.56], [0.5, 0.72]], rows: 12, cols: 5, on: false },
-    ],
-    lamps: [{ x: 0.412, y: 0.644, r: 0.04 }],
-  }),
-  park_small_garden: makeBuildingLightProfile({
-    class: 'off',
-    panels: [
-      { c: [[0.204, -0.503], [0.5, -0.216], [0.5, 0.526], [0.204, 0.256]], rows: 12, cols: 5, on: false },
-      { c: [[0.5, -0.216], [0.795, -0.503], [0.795, 0.256], [0.5, 0.526]], rows: 12, cols: 5, on: false },
-    ],
-    lamps: [{ x: 0.503, y: 0.773, r: 0.034 }],
-  }),
-  park_large_pool: makeBuildingLightProfile({
-    class: 'off',
-    panels: [],
-    lamps: [{"x":0.26884,"y":0.38613,"r":0.035},{"x":0.51082,"y":0.14194,"r":0.035},{"x":0.83699,"y":0.44873,"r":0.035},{"x":0.58395,"y":0.70171,"r":0.035}],
-  }),
-  park_large_highscore: makeBuildingLightProfile({
-    class: 'off',
-    panels: [
-      { c: [[0.17, -0.687], [0.501, -0.365], [0.501, 0.469], [0.17, 0.165]], rows: 12, cols: 5, on: false },
-    ],
-    lamps: [{ x: 0.617, y: 0.686, r: 0.038 }, { x: 0.37, y: 0.681, r: 0.038 }, { x: 0.764, y: 0.438, r: 0.038 }, { x: 0.223, y: 0.444, r: 0.038 }, { x: 0.501, y: 0.565, r: 0.028 }, { x: 0.401, y: 0.423, r: 0.028 }, { x: 0.593, y: 0.417, r: 0.038 }],
-  }),
+  park_small_playground: makeBuildingLightProfile({ class: 'off', panels: [], lamps: [] }),   // painted (scripts/source-art/parks/night)
+  park_small_palm: makeBuildingLightProfile({ class: 'off', panels: [], lamps: [] }),   // painted (scripts/source-art/parks/night)
+  park_small_open: makeBuildingLightProfile({ class: 'off', panels: [], lamps: [] }),   // painted (scripts/source-art/parks/night)
+  park_small_garden: makeBuildingLightProfile({ class: 'off', panels: [], lamps: [] }),   // painted (scripts/source-art/parks/night)
+  park_large_pool: makeBuildingLightProfile({ class: 'off', panels: [], lamps: [] }),   // painted (scripts/source-art/parks/night)
+  park_large_highscore: makeBuildingLightProfile({ class: 'off', panels: [], lamps: [] }),   // painted (scripts/source-art/parks/night)
   // Replacement modules have different lamps/buildings. Discard the old park's
   // glow coordinates until each new module has its own calibration.
   ...Object.fromEntries([

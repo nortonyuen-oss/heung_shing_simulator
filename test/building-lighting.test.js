@@ -95,7 +95,9 @@ test('the baked hero profiles are well-formed', () => {
     });
     assert.ok(Array.isArray(profile.lamps) && Array.isArray(profile.beacons));
     // calibrated civic profiles carry their own street-lamp arrays
-    if (key === 'university_4x4' || key === 'park_large') assert.ok(profile.lamps.length > 1);
+    if (key === 'university_4x4') assert.ok(profile.lamps.length > 1);
+    // the parks' night is painted (scripts/source-art/parks/night): a lamp here would be drawn twice
+    if (key === 'park_large' || key === 'sports_ground_2x2') assert.equal(profile.lamps.length, 0);
     // calibrator-baked house profiles carry explicit street-lamp arrays
     if (key === 'house3x3_6') assert.ok(profile.lamps.length >= 1);
   }

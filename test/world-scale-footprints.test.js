@@ -442,3 +442,20 @@ test('太空館 3x3, 文化中心 6x6, 紅館 5x5; saved ones keep their lot', (
     assert.ok(Array.from(c.plain(type)).every((m) => !m.legacy), 'never offered for a new one');
   });
 });
+
+test('the parks and sports grounds: one picture size for a lot, its corners where the lot is, a night painted for each', () => {
+  const size = (file) => { const b = fs.readFileSync(path.join(ROOT, file)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+  const c = vm.createContext({});
+  vm.runInContext(source('constants.js'), c);
+  const corners = vm.runInContext('BUILDING_GROUND_CORNERS', c);
+  const parks = { 'park1x1/park1-01': 512, 'park1x1/park1-02': 512, 'park1x1/park1-03': 512, 'park1x1/park1-04': 512, 'park2x2/park2-02': 1024, 'park2x2/park2-03-highScore': 1024, 'park2x2/sportField3-02': 1024, 'park3x3/park3-01': 1024, 'park3x3/sportField3-01': 1024, 'park3x3/swimmingPool3-01': 1024 };
+  Object.entries(parks).forEach(([name, px]) => {
+    const file = `Models/parks/${name}.png`;
+    assert.deepEqual(size(file), [px, px], name);
+    assert.deepEqual(size(`scripts/source-art/parks/night/${name.split('/')[1]}.png`), [px, px], `${name} by night`);
+    const { left, front, right } = corners[file];
+    assert.equal(left[0] + right[0], 2 * front[0]);
+    assert.equal(right[0] - left[0], px - 64);
+    assert.equal(front[1] - left[1], (px - 64) / 4, 'a true 2:1 lot');
+  });
+});

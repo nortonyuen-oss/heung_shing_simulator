@@ -18,18 +18,18 @@ function context() {
   return c;
 }
 
-test('approved pool and court replace the original paths without changing saved sprite identities or lots', () => {
+test('the pool and court keep their paths, saved sprite identities and lots, now drawn true to scale', () => {
   const c = context();
   const models = vm.runInContext('({court:SERVICE_BUILDING_MODELS.sports_ground_small,pool:PARK_MODELS.park_large_pool})', c);
   const pairs = [
-    [models.court, 'Models/basketballCourt/bc_estateFullCourt_v2.png', 'sports_ground_2x2', 2],
-    [models.pool, 'Models/swimmingPool/sp_simple3x3_v2.png', 'park_large_pool', 3],
+    [models.court, 'sportField3-02', 'sports_ground_2x2', 2],
+    [models.pool, 'swimmingPool3-01', 'park_large_pool', 3],
   ];
-  for (const [model, approved, key, size] of pairs) {
+  for (const [model, name, key, size] of pairs) {
     assert.equal(model.spriteKey, key);
     assert.equal(model.footprintCols, size);
     assert.equal(model.footprintRows, size);
-    assert.deepEqual(fs.readFileSync(path.join(ROOT, model.path)), fs.readFileSync(path.join(ROOT, approved)));
+    assert.equal(path.basename(model.path, '.png'), name);
     assert.ok(model.cacheVersion);
   }
 });

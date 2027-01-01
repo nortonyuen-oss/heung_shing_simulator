@@ -24,6 +24,8 @@ def swap(im, top, low, flag, clear=2.2, dim=.80):
         cloth[m > 0] = w[m > 0] * light[i] * dim; cover |= m
     soft = cv2.GaussianBlur(cloth, (0, 0), 1.2); rim = (cover > 0) & (cv2.erode(cover, np.ones((3, 3), np.uint8), iterations=2) == 0); soft[rim] = soft[rim] * .45
     a = cover.astype(np.float32) / 255; small = lambda v: cv2.resize(v, (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA); A = small(a)[..., None]; C = small(soft * a[..., None]); out = im.copy(); P = out[y0:y1, x0:x1].astype(np.float32)
-    old = cv2.resize(cv2.dilate(cover, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(clear * K) * 2 + 1,) * 2)), (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA) > 90; old[:, :max(0, int(top[0][0] - x0))] = False
-    flagish = (P[..., 0] > P[..., 2] + 14) | (P[..., 2] > P[..., 1] + 40) | (P[..., 3] < 250); P[old & flagish, 3] *= 0
+    old = cv2.resize(cv2.dilate(cover, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(clear * K) * 2 + 1,) * 2)), (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA) > 90; old[:, :max(0, int(round(top[0][0])) - x0)] = False
+    hole = old.astype(np.uint8); pre = P.copy(); pre[..., :3] *= P[..., 3:] / 255; pre = pre.clip(0, 255).astype(np.uint8)      # what stood behind it, guessed from round about: wall, tree or open air
+    full = np.dstack([cv2.inpaint(pre[..., :3], hole, 3, cv2.INPAINT_TELEA), cv2.inpaint(pre[..., 3], hole, 3, cv2.INPAINT_TELEA)]).astype(np.float32); full[full[..., 3] < 40] = 0
+    full[..., :3] = np.where(full[..., 3:] > 0, full[..., :3] * 255 / np.maximum(full[..., 3:], 1), 0).clip(0, 255); P[old] = full[old]
     pa = P[..., 3:] / 255; oa = A + pa * (1 - A); P[..., :3] = np.where(oa > 0, (C + P[..., :3] * pa * (1 - A)) / np.maximum(oa, 1e-4), P[..., :3]); P[..., 3:] = oa * 255; out[y0:y1, x0:x1] = np.clip(P, 0, 255).round().astype(np.uint8); return out

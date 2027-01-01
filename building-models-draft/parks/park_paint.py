@@ -18,7 +18,7 @@ import ship_age
 import vehicle_kit as K
 from looks import COOL, WARM, glowing
 
-FLAG = os.path.join(HERE, '..', 'flag', 'flag-A.png')
+FLAG = os.path.join(HERE, '..', 'flag', 'flag-B.png')
 # faded, grime, rust, flaking paint, as ship_age.AGE
 AGE = {'stone': (.1, .55, 0, 0), 'stone2': (.1, .6, 0, 0), 'deck': (.1, .55, 0, 0), 'rubber': (.35, .5, 0, .05), 'rubber2': (.35, .5, 0, .05), 'sand': (.1, .35, 0, 0), 'court': (.30, .45, 0, .06), 'courtred': (.30, .45, 0, .06), 'track': (.30, .5, 0, .04), 'line': (.1, .5, 0, .05), 'wood': (.35, .5, 0, .05), 'iron': (.2, .4, .35, 0), 'green': (.3, .4, .3, .08), 'red': (.35, .35, .2, .06),
        'yellow': (.35, .35, .2, .06), 'blue': (.35, .35, .2, .06), 'orange': (.35, .35, .1, .04), 'steel': (.1, .45, .35, 0), 'white': (.1, .4, .15, .03), 'wall': (.15, .65, .05, .05), 'roof': (.25, .6, .05, .04), 'roof2': (.3, .6, .05, .05), 'board': (.2, .4, 0, 0), 'granite': (.1, .6, 0, 0), 'bronze': (.15, .6, 0, 0), 'hedge': (0, .2, 0, 0), 'tile': (.1, .4, 0, 0)}

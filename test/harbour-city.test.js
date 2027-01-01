@@ -148,6 +148,20 @@ test('each piece has its own size, and turning the map turns the art', () => {
   assert.deepEqual([centre.footprintCols, centre.footprintRows], [5, 6]);
 });
 
+test('海洋中心 lying the other way keeps its own tiles, not a column of the road beside it', () => {
+  const c = vm.createContext({
+    getHouseModelBySpriteKey: () => null, getCommercialBuildingModelBySpriteKey: () => null, getIndustrialBuildingModelBySpriteKey: () => null,
+    isPowerPlantSpriteKey: () => false, isServiceBuildingSpriteKey: () => false, isSpecialBuildingSpriteKey: () => true,
+    getSpecialBuildingTypeBySpriteKey: () => 'ocean_centre', getSpecialBuildingModelBySpriteKey: () => ({ footprintCols: 6, footprintRows: 5 }),
+    specialBuildingModelMetadata: { x: { footprintCols: 6, footprintRows: 5, scale: 0.5 } }, SPECIAL_BUILDING_MODELS: {},
+  });
+  vm.runInContext(fnSource('building-placement.js', 'normalizeSpriteBuildingOptions'), c);
+  const size = (cols, rows) => { const o = vm.runInContext(`normalizeSpriteBuildingOptions('x', { footprintCols: ${cols}, footprintRows: ${rows} })`, c); return [o.footprintCols, o.footprintRows, o.scale]; };
+  assert.deepEqual(size(5, 6), [5, 6, 0.5]);
+  assert.deepEqual(size(6, 5), [6, 5, 0.5]);
+  assert.deepEqual(size(1, 1), [6, 5, 0.5], 'an old record without its size takes the model\'s');
+});
+
 test('their art and their place in the game', async () => {
   const sharp = require('sharp');
   const art = [];

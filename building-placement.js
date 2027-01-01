@@ -398,11 +398,18 @@ function normalizeSpriteBuildingOptions(key, options = {}) {
     const buildingType = getSpecialBuildingTypeBySpriteKey(key);
     const model = getSpecialBuildingModelBySpriteKey(key) ?? SPECIAL_BUILDING_MODELS[buildingType];
     const metadata = specialBuildingModelMetadata[key];
-    return {
-      ...options,
+    const lot = {
       footprintCols: model?.footprintCols ?? metadata?.footprintCols ?? 1,
       footprintRows: model?.footprintRows ?? metadata?.footprintRows ?? 1,
+    };
+    // an oblong lot lying the other way (海洋中心, harbour-city.js) keeps the way it lies
+    const turned = lot.footprintCols !== lot.footprintRows
+      && options.footprintCols === lot.footprintRows && options.footprintRows === lot.footprintCols;
+    return {
+      ...options,
+      ...lot,
       ...metadata,
+      ...(turned ? { footprintCols: options.footprintCols, footprintRows: options.footprintRows } : {}),
     };
   }
 

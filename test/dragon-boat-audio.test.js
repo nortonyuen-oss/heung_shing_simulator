@@ -4,7 +4,7 @@ function setup(){
  const run={year:3029,month:6,status:'running',seed:'audio',course:{id:'coast',distanceM:270,row:10,col:10,dir:'e',sea:'s'},teams:[]};
  const c=vm.createContext({...db,city:{year:3029,month:6,weather:{},festivals:{dragonBoat:run}},simPaused:false,minute:480,enabled:true,live:true,
   isFestivalGameplayLive:()=>c.live,isFestivalEnabled:()=>c.enabled,getFestivalTier:()=> 'standard',getGameTimeOfDayMinutes:()=>c.minute,
-  getTrafficCameraRect:()=>({x:0,y:0,width:1000,height:1000}),TRAFFIC_VISUAL_CONFIG:{zoomMin:1},
+  getTrafficCameraRect:()=>({x:0,y:0,width:1000,height:1000}),TRAFFIC_VISUAL_CONFIG:{zoomMin:1,zoomSilent:.5},
   getFestivalPlacementPoint:()=>({x:500,y:500}),localStorage:{getItem:()=>null}});
  vm.runInContext(fs.readFileSync('audio.js','utf8'),c);
  const created=[];const scene={cameras:{main:{zoom:1}},cache:{audio:{exists:()=>true}},sound:{locked:false,getAll(key){return created.filter(s=>s.key===key&&!s.destroyed);},add(key){

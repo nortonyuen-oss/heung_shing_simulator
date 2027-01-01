@@ -194,8 +194,6 @@ let mapViewPanY   = 0;
 
 // Map rotation: 0=default, 1=90°CW, 2=180°, 3=270°CW
 let mapRotation = 0;
-const MAP_ZOOM_MIN = 0.4;
-const MAP_ZOOM_MAX = 3;
 const MAP_ZOOM_STEP = 1.1;
 const MAP_KEYBOARD_PAN_SPEED = 620;
 const heldMapPanKeys = new Set();
@@ -350,6 +348,10 @@ function updateGameFrame(time, delta) {
   // 建築顯示: the buildings see-through or hidden to their zone colours (building-view.js)
   if (typeof updateBuildingView === 'function') updateBuildingView(this, time);
   updateTerrainViewportCulling(this);
+  if (typeof updateGroundChunks === 'function') updateGroundChunks(this);
+  // each building's picture at the size this view needs (asset-lod.js)
+  if (typeof updateBuildingLod === 'function') updateBuildingLod(this);
+  if (typeof updateCanvasResolution === 'function') updateCanvasResolution(this, time);
   if (typeof updateBuildingLights === 'function'
     && (typeof isBuildingLightsEnabled !== 'function' || isBuildingLightsEnabled())
     && !(typeof isAttractLightsSuppressed === 'function' && isAttractLightsSuppressed())) {
@@ -991,6 +993,7 @@ function create() {
   installFrameErrorGuard(this.game);
   installVertexUploadShim(this.game?.renderer);
   installAdaptiveDepthSort(this.sys?.displayList);
+  if (typeof installCanvasResolution === 'function') installCanvasResolution(this.game);
   packStreetPropTextures(this);
   activeScene = this;
   if (typeof setupVisualRoutePerformanceHooks === 'function') {
@@ -1007,6 +1010,7 @@ function create() {
   prepareHarborModelMetadata(this);
   prepareBusDepotModelMetadata(this);
 
+  if (!isWorldGameActive()) this.cameras.main.setZoom(MAP_ZOOM_BASE);
   updateMapMetrics(this);
 
   // Panning state
@@ -1697,22 +1701,27 @@ function updateHouseToolUi() {
 // ── Rotate cluster (bottom-right) ────────────────────────────────────────────
 
 function clampMapZoom(zoom) {
-  return Math.max(MAP_ZOOM_MIN, Math.min(MAP_ZOOM_MAX, Number(zoom) || 1));
+  return Math.max(getMapZoomMin(), Math.min(MAP_ZOOM_MAX, Number(zoom) || MAP_ZOOM_BASE));
 }
 
+function getMapZoomMin() {
+  return typeof isWorldGameActive === 'function' && isWorldGameActive() ? MAP_ZOOM_MIN_WORLD : MAP_ZOOM_MIN;
+}
+
+// (as the player counts it: the view a city opens at is 1×)
 function formatMapZoomLabel(zoom) {
-  const rounded = Math.round(clampMapZoom(zoom) * 100) / 100;
+  const rounded = Math.round(clampMapZoom(zoom) / MAP_ZOOM_BASE * 100) / 100;
   return `${rounded.toFixed(2).replace(/\.0+$|(?<=\.[0-9])0$/, '')}×`;
 }
 
 function updateMapNavigationControls(scene = activeScene) {
   const camera = scene?.cameras?.main;
-  const currentZoom = clampMapZoom(camera?.zoom ?? 1);
+  const currentZoom = clampMapZoom(camera?.zoom ?? MAP_ZOOM_BASE);
   const zoomLabel = document.getElementById('map-zoom-label');
   if (zoomLabel) zoomLabel.textContent = formatMapZoomLabel(currentZoom);
   const zoomOutButton = document.getElementById('btn-map-zoom-out');
   const zoomInButton = document.getElementById('btn-map-zoom-in');
-  if (zoomOutButton) zoomOutButton.disabled = !!camera && currentZoom <= MAP_ZOOM_MIN + 0.0001;
+  if (zoomOutButton) zoomOutButton.disabled = !!camera && currentZoom <= getMapZoomMin() + 0.0001;
   if (zoomInButton) zoomInButton.disabled = !!camera && currentZoom >= MAP_ZOOM_MAX - 0.0001;
 
   const musicButton = document.getElementById('btn-map-music');
@@ -1753,7 +1762,7 @@ function onMapViewChanged(scene) {
   if (typeof invalidateAircraftVisualView === 'function') invalidateAircraftVisualView(scene);
   updateAmbientSoundscape(scene);
   syncWeatherFxToCamera(scene);
-  if (typeof updateDynamicLighting === 'function') updateDynamicLighting(scene); // cloud layer's zoom<1.2 gate reacts immediately
+  if (typeof updateDynamicLighting === 'function') updateDynamicLighting(scene); // cloud layer's zoom gate reacts immediately
   updateMapNavigationControls(scene);
   if (typeof isTouchUiProfile === 'function' && isTouchUiProfile() && typeof mobileBuildSession !== 'undefined' && mobileBuildSession) {
     drawTouchPlacementPreview(scene, mobileBuildSession.getState());
@@ -2455,8 +2464,9 @@ function isBuildingPixelOpaque(scene, building, worldX, worldY) {
     // smaller than it is drawn - day-night-lighting.js shrinkBuildingNightTextureForDevice)
     const dayKey = building.__dayTextureKey && scene.textures.exists(building.__dayTextureKey) ? building.__dayTextureKey : null;
     const alpha = scene.textures.getPixelAlpha(
-      textureX + (dayKey ? 0 : (frame.x ?? 0)),
-      textureY + (dayKey ? 0 : (frame.y ?? 0)),
+      // (a picture that comes in sizes is asked about in its whole canvas's pixels: asset-lod.js)
+      textureX + (dayKey || building.texture.hsLodTier ? 0 : (frame.x ?? 0)),
+      textureY + (dayKey || building.texture.hsLodTier ? 0 : (frame.y ?? 0)),
       dayKey || building.texture.key,
     );
     return alpha > 8;
@@ -2984,6 +2994,7 @@ function applyMapSizeToScene(scene) {
 // chunk actually costs.
 function resetTileSpritesForNewMap(scene) {
   if (!scene) return;
+  if (typeof dropGroundChunks === 'function') dropGroundChunks(scene);
   scene.tileSprites?.forEach((sprite) => sprite.destroy());
   scene.tileSprites = new Map();
   if (typeof gameReady !== 'undefined' && !gameReady && globalThis.HeungShingWorldEntry?.hasPendingLaunch?.()) return;
@@ -3082,6 +3093,7 @@ function refreshTileSprite(scene, tileRow, tileCol) {
   applyTileVisualStyle(sprite, tileRow, tileCol, key);
   applyRoadLineVariantForTile(scene, sprite, tileRow, tileCol, key, baseTextureKey);
   applyTileTextureDisplayScale(sprite);
+  if (typeof markGroundChunkTile === 'function') markGroundChunkTile(scene, sprite);
   refreshBridgeSprite(scene, tileRow, tileCol);
   invalidateBusStopIfOrphaned(scene, tileRow, tileCol);
   if (typeof markNightRemoteDarknessDirty === 'function') markNightRemoteDarknessDirty(scene);

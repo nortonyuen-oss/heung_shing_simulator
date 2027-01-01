@@ -44,7 +44,7 @@ function setupWeatherEffects(scene) {
   // wheel handler's zoom clamp) so it comfortably covers the viewport at any zoom level.
   // Every setConfig() call below must keep re-specifying x/y (see the comment there for
   // why), so this is stored on the scene rather than being a setup-local constant.
-  scene.rainSpawnWidth = (scene.scale.width / 0.4) * 1.1;
+  scene.rainSpawnWidth = (scene.scale.width / MAP_ZOOM_MIN) * 1.1;
   scene.rainEmitter = scene.add.particles(0, 0, 'fx_rain_streak', {
     x: { min: 0, max: scene.rainSpawnWidth },
     y: -20,

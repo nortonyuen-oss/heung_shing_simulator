@@ -96,6 +96,13 @@ function finalizeZoneModelMetadata(model, metadata) {
   return finalized;
 }
 
+// Whether a picture's geometry is read from the manifest and never from its pixels: always in a browser,
+// and everywhere for a building's picture, which comes at whatever size the view needs (asset-lod.js).
+function hasAuthoredModelGeometry(logicalPath) {
+  if (globalThis.HEUNG_SHING_CONFIG?.platform === 'web') return true;
+  return !!modelAssetManifest.entries?.[normalizeModelLogicalPath(logicalPath)]?.lod;
+}
+
 function getLoadedZoneModelSource(scene, model) {
   // Zone art is deliberately lazy-loaded. Phaser's TextureManager#get logs a
   // "No texture found" warning when a key is merely not resident yet, so an
@@ -108,7 +115,7 @@ function getLoadedZoneModelSource(scene, model) {
 
 function prepareHouseModelMetadata(scene) {
   Object.values(houseModelSets).flat().forEach((model) => {
-    if (globalThis.HEUNG_SHING_CONFIG?.platform === 'web') {
+    if (hasAuthoredModelGeometry(model.logicalPath)) {
       const authored = getManifestZoneModelMetadata(model);
       if (authored) { model.metadata = authored; return; }
     }
@@ -138,7 +145,7 @@ function prepareHouseModelMetadata(scene) {
 
 function prepareCommercialBuildingModelMetadata(scene) {
   commercialBuildingModels.forEach((model) => {
-    if (globalThis.HEUNG_SHING_CONFIG?.platform === 'web') {
+    if (hasAuthoredModelGeometry(model.logicalPath)) {
       const authored = getManifestZoneModelMetadata(model);
       if (authored) { model.metadata = authored; return; }
     }
@@ -167,7 +174,7 @@ function prepareCommercialBuildingModelMetadata(scene) {
 
 function prepareIndustrialBuildingModelMetadata(scene) {
   industrialBuildingModels.forEach((model) => {
-    if (globalThis.HEUNG_SHING_CONFIG?.platform === 'web') {
+    if (hasAuthoredModelGeometry(model.logicalPath)) {
       const authored = getManifestZoneModelMetadata(model);
       if (authored) { model.metadata = authored; return; }
     }
@@ -352,9 +359,9 @@ function getParkModelMetadata(
   footprintRows,
   anchorMode = DEFAULT_BUILDING_ANCHOR_MODE,
 ) {
-  if (globalThis.HEUNG_SHING_CONFIG?.platform === 'web') {
-    const model = getFixedBuildingModelBySpriteKey(key)
-      ?? getFixedBuildingModelBySpriteKey(resolveCanonicalTextureKey(key));
+  const model = getFixedBuildingModelBySpriteKey(key)
+    ?? getFixedBuildingModelBySpriteKey(resolveCanonicalTextureKey(key));
+  if (hasAuthoredModelGeometry(model?.path)) {
     const authored = model && getManifestFixedBuildingModelMetadata({ ...model, footprintCols, footprintRows });
     if (authored) return authored;
   }

@@ -8,8 +8,8 @@
 
 const TRANSPORT_VISUAL_CONFIG = Object.freeze({
   maxManagedVehicles: 48,
-  zoomMin: 1.0,   // the same as the ambient traffic (TRAFFIC_VISUAL_CONFIG)
-  busStopSignZoomMin: 1.0,
+  zoomMin: 0.45,   // the same as the ambient traffic (TRAFFIC_VISUAL_CONFIG)
+  busStopSignZoomMin: 0.5,
   overlayRefreshMs: 200,
   // §1 restore: fraction of a stop-adjacent leg spent easing rather than at
   // cruise speed - OpenTTD-style slow-in/slow-out around a dwell, purely a

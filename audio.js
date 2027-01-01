@@ -441,8 +441,8 @@ function applyStoredAmbientVolume() {
   const slider = document.getElementById('menu-ambient-volume-slider');
   if (slider) slider.value = getStoredAmbientVolume();
 }
-const AMBIENT_ZOOM_MIN = 0.5;   // camera.zoom at/below this → ambience is silent
-const AMBIENT_ZOOM_MAX = 1.8;   // camera.zoom at/above this → ambience is at full volume
+const AMBIENT_ZOOM_MIN = 0.2;   // camera.zoom at/below this → ambience is silent
+const AMBIENT_ZOOM_MAX = 0.9;   // camera.zoom at/above this → ambience is at full volume
 const AMBIENT_SAMPLE_GRID = 6;  // NxN screen-space sample grid used to gauge on-screen building density
 const AMBIENT_FADE_RATE = 0.12; // per-update volume smoothing (lower = smoother/slower fades)
 const AMBIENT_UPDATE_MS = 500;
@@ -918,7 +918,7 @@ function getDragonBoatAudioVolume(scene, run, minute, channel) {
     return Math.hypot(at.x - centre.x, at.y - centre.y);
   }));
   const proximity = Math.max(0, 1 - distance / Math.max(1, Math.max(rect.width, rect.height) * .8));
-  const zoomFade = Math.max(0, Math.min(1, (camera.zoom - .5) / (TRAFFIC_VISUAL_CONFIG.zoomMin - .5)));
+  const zoomFade = Math.max(0, Math.min(1, (camera.zoom - TRAFFIC_VISUAL_CONFIG.zoomSilent) / (TRAFFIC_VISUAL_CONFIG.zoomMin - TRAFFIC_VISUAL_CONFIG.zoomSilent)));
   const base = {opening:.55, cheers:.5, music:.42, paddles:.45}[channel];
   return base * proximity * zoomFade * getStoredAmbientVolume();
 }
@@ -983,7 +983,7 @@ function getLionDanceAudioVolume(scene, sources) {
   const centre = { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
   const distance = Math.min(...sources.map(source => Math.hypot(source.x - centre.x, source.y - centre.y)));
   const proximity = Math.max(0, 1 - distance / Math.max(1, Math.max(rect.width, rect.height) * .8));
-  const zoomFade = Math.max(0, Math.min(1, (camera.zoom - .5) / (TRAFFIC_VISUAL_CONFIG.zoomMin - .5)));
+  const zoomFade = Math.max(0, Math.min(1, (camera.zoom - TRAFFIC_VISUAL_CONFIG.zoomSilent) / (TRAFFIC_VISUAL_CONFIG.zoomMin - TRAFFIC_VISUAL_CONFIG.zoomSilent)));
   return LION_DANCE_AUDIO_BASE_VOLUME * proximity * zoomFade * getStoredAmbientVolume();
 }
 

@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const sharp = require('sharp');
+const lodArt = require('./lod-art.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const SOURCE_ROOT = path.join(ROOT, 'Models');
@@ -300,10 +301,7 @@ async function prepareFile(sourcePath) {
     fs.writeFileSync(cacheMetadata, `${JSON.stringify(metadata)}\n`);
   }
 
-  const stagedPath = path.join(NEXT_STAGE_ROOT, 'Models', ...packagedRelative.split('/'));
-  fs.mkdirSync(path.dirname(stagedPath), { recursive: true });
-  fs.copyFileSync(cacheImage, stagedPath);
-  return {
+  const entry = {
     logicalPath,
     packagedPath,
     hash: cacheKey,
@@ -312,6 +310,38 @@ async function prepareFile(sourcePath) {
     ...metadata,
     maxDimension: metadata.maxDimension ?? fileMaxDimension,
   };
+  // A building's picture ships at three sizes, by the lot it stands on (asset-scale.js). The canvas
+  // described above stays the one everything is measured on; only the pixels shipped for it change.
+  const lod = lodArt.getEntryLod(logicalPath, entry);
+  if (lod) {
+    const levels = await cachedLevels(cacheKey, sourceBuffer, entry, lod);
+    entry.lod = lodArt.writeLevels(NEXT_STAGE_ROOT, packagedPath, levels);
+    entry.lodRegion = lod.region;
+    entry.hash = sha256(`${cacheKey}:lod${lodArt.LOD_ART_VERSION}:${JSON.stringify(lod)}`);
+    entry.outputBytes = Object.values(levels).reduce((sum, level) => sum + level.data.length, 0);
+    return entry;
+  }
+  const stagedPath = path.join(NEXT_STAGE_ROOT, 'Models', ...packagedRelative.split('/'));
+  fs.mkdirSync(path.dirname(stagedPath), { recursive: true });
+  fs.copyFileSync(cacheImage, stagedPath);
+  return entry;
+}
+
+async function cachedLevels(cacheKey, source, entry, plan) {
+  const name = `${cacheKey}.lod${lodArt.LOD_ART_VERSION}.${plan.top.width}x${plan.top.height}${plan.near ? 'n' : ''}`;
+  const index = path.join(CACHE_ROOT, `${name}.json`);
+  const file = (tier) => path.join(CACHE_ROOT, `${name}.${tier}.webp`);
+  if (fs.existsSync(index)) {
+    const sizes = JSON.parse(fs.readFileSync(index, 'utf8'));
+    if (Object.keys(sizes).every((tier) => fs.existsSync(file(tier)))) {
+      return Object.fromEntries(Object.entries(sizes).map(([tier, size]) => [tier, { ...size, data: fs.readFileSync(file(tier)) }]));
+    }
+  }
+  const levels = await lodArt.encodeLevels(await lodArt.renderStagedLevel(source, entry, plan.exponent), plan, entry);
+  Object.entries(levels).forEach(([tier, level]) => fs.writeFileSync(file(tier), level.data));
+  fs.writeFileSync(index, JSON.stringify(Object.fromEntries(Object.entries(levels)
+    .map(([tier, { width, height }]) => [tier, { width, height }]))));
+  return levels;
 }
 
 async function main() {

@@ -584,7 +584,7 @@ function updateFestivals(scene, time) {
   // has moved a little or crossed 1x, not only every FESTIVAL_LAYOUT_MS
   if (active.some(({ id }) => id === 'yulan' || id === 'lunarNewYear')) {
     const camera = scene.cameras?.main;
-    if (camera) activeKey += `|cam:${Math.round(camera.scrollX / 250)}:${Math.round(camera.scrollY / 250)}:${camera.zoom > 1}`;
+    if (camera) activeKey += `|cam:${Math.round(camera.scrollX / 250)}:${Math.round(camera.scrollY / 250)}:${camera.zoom > YULAN_VIEW_MIN_ZOOM}`;
   }
   let placements = scene.festivalPlacements || [];
   if (activeKey !== scene.festivalActiveKey || time >= (scene.festivalLayoutAt || 0)) {

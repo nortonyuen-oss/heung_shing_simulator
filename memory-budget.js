@@ -22,6 +22,9 @@ const MEMORY_BUDGET_MB = Object.freeze({
   // ...where the building art is not GPU-compressed (a phone without ASTC: its day art four times over)
   nightTexturesUncompressed: Object.freeze({ low: 40, web: 192, desktop: 640 }),
   zoneTextures: Object.freeze({ low: 112, web: 160, desktop: 192 }),
+  // every building picture held, day and night, at whatever size (asset-lod.js): past this what is off
+  // screen goes back to its small one
+  lodTextures: Object.freeze({ low: 120, web: 320, desktop: 640 }),
 });
 
 let memoryProfileCache = null;
@@ -71,6 +74,7 @@ function estimateTextureBytes(texture) {
   let bytes = 0;
   (texture?.source || []).forEach((source) => {
     if (source?.compressionAlgorithm) { bytes += Number(source.hsGpuBytes) || 0; return; }
+    if (source?.hsHeldBytes) { bytes += source.hsHeldBytes; return; }   // (asset-lod.js)
     // (the picture held, not the size it is drawn at: a phone's night art is held at half size)
     const w = Number(source?.image?.width || source?.width) || 0, h = Number(source?.image?.height || source?.height) || 0;
     const pot = (v) => v > 0 && (v & (v - 1)) === 0;

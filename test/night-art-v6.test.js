@@ -73,8 +73,8 @@ test('the live glow never reads art pixels as texture fractions: such a model sh
 test('the bake maps art pixels onto the packaged texture and lights traced windows as wholes', () => {
   const bake = source('scripts/bake-night-textures.js');
   assert.match(bake, /resize: longest > max \? max \/ longest : 1,\s*offsetX: \(entry\.padding\?\.left \|\| 0\) - \(entry\.trim\?\.left \|\| 0\),/);
-  assert.match(bake, /const profile = profiles\[slug\]\.sourcePixels \? stagedSourcePixelProfile\(profiles\[slug\], entry\) : profiles\[slug\];/);
-  assert.match(bake, /const windowIds = profiles\[slug\]\.windowMask \? await stagedWindowIds\(profiles\[slug\], entry\) : null;/);
+  assert.match(bake, /const profile = profiles\[slug\]\.sourcePixels \? stagedSourcePixelProfile\(profiles\[slug\], scaled\) : profiles\[slug\];/);
+  assert.match(bake, /const windowIds = profiles\[slug\]\.windowMask \? await stagedWindowIds\(profiles\[slug\], scaled\) : null;/);
   // the game maps a source pixel the same way
   assert.match(source('model-assets.js'), /resize: longest > maxDimension \? maxDimension \/ longest : 1,\s*offsetX: entry\.padding\.left - entry\.trim\.left,/);
 });

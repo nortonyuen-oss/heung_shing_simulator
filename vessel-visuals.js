@@ -15,7 +15,8 @@
 // visible gap instead of sitting flush against it (see VESSEL_DOCK_OFFSET_TILES).
 
 const VESSEL_VISUAL_CONFIG = Object.freeze({
-  zoomMin: 0.75,
+  zoomMin: 0.35,
+  zoomSilent: 0.2,
   viewportPaddingTiles: 3,
   initialCooldownMinMs: 20000,
   initialCooldownMaxMs: 60000,
@@ -186,7 +187,7 @@ function getVesselEventAudioVolume(scene, position, baseVolume = 0.5) {
   const audibleRadius = Math.max(rect.width, rect.height) * 0.9;
   const proximity = vesselClamp(1 - distance / Math.max(1, audibleRadius), 0, 1);
   const zoomFade = vesselClamp(
-    (camera.zoom - 0.5) / Math.max(0.01, VESSEL_VISUAL_CONFIG.zoomMin - 0.5),
+    (camera.zoom - VESSEL_VISUAL_CONFIG.zoomSilent) / Math.max(0.01, VESSEL_VISUAL_CONFIG.zoomMin - VESSEL_VISUAL_CONFIG.zoomSilent),
     0,
     1,
   );

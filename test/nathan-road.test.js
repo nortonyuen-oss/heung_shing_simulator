@@ -91,7 +91,7 @@ test('every painted night is found by the bake, named as its day art', () => {
   assert.deepEqual([...found.keys()].sort(), expected.sort());
   const bake = source('scripts/bake-night-textures.js');
   assert.match(bake, /require\('\.\/painted-night\.js'\)/);
-  assert.match(bake, /paintedNight\.stagePaintedNight\(sharp, paintedSources\.get\(slug\), entry\)/);
+  assert.match(bake, /paintedNight\.stagePaintedNight\(sharp, paintedSources\.get\(slug\), entry, exponent\)/);
   assert.match(bake, /for \(const variant of VARIANTS\) \{\n\s+const raw = variants\[variant\.suffix\];/);
   // the four variants the game picks among, with the bake's own dims
   const bakeVariants = [...bake.matchAll(/\{ suffix: '(__night[a-z]*)', bucket: '[A-Za-z]+', dim: Number\(process\.env\.BAKE_DIM(?:_DEEP)? \|\| ([0-9.]+)\)/g)]

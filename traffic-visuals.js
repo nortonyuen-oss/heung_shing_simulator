@@ -1,11 +1,17 @@
 const TRAFFIC_VISUAL_CONFIG = Object.freeze({
-  zoomMin: 1.0,
+  // (just under the view a city opens at, MAP_ZOOM_BASE; the sounds fade out to zoomSilent)
+  zoomMin: 0.45,
+  zoomSilent: 0.2,
   refreshMs: 250,
   // Raised from 28/3/4 - a busy city was reading as noticeably emptier than
   // its traffic load implied. Roughly matches transport-visuals.js's own
   // maxManagedVehicles (48), which the renderer batching fix (agent/
   // performance) already sized for without a separate pipeline per vehicle.
   maxVehicles: 44,
+  // ...at camera zoom 1 and closer. Further out the view holds more road: the cap grows with it, to
+  // this many times at the most (less on a phone) - at half the zoom, a view four times the ground.
+  maxVehiclesWide: 2.2,
+  maxVehiclesWideLow: 1.4,
   minimumLoad: 0.02,
   densityDivisor: 2.4,
   laneOffsetTiles: 0.20,
@@ -1212,6 +1218,12 @@ function getTrafficLaneKind(tile, deltaRow, deltaCol, lane = 'outer') {
   if (!band || band.direction === 'shared') return 'single';
   if (TRAFFIC_BAND_DIRECTION_CODE[band.direction] !== getTrafficDirectionForDelta(deltaRow, deltaCol)) return 'single';
   return lane === 'inner' ? 'dualInner' : 'dualOuter';
+}
+
+// The most vehicles for a view at this camera zoom.
+function getTrafficVehicleCap(zoom, low = typeof getMemoryProfile === 'function' && getMemoryProfile() === 'low', config = TRAFFIC_VISUAL_CONFIG) {
+  const wide = 1 / Math.max(0.0001, Math.min(1, Number(zoom) || 1)) ** 1.2;
+  return Math.round(config.maxVehicles * Math.min(low ? config.maxVehiclesWideLow : config.maxVehiclesWide, wide));
 }
 
 function computeTrafficVehicleTarget(loads, config = TRAFFIC_VISUAL_CONFIG, demandMultiplier = 1) {
@@ -2912,7 +2924,7 @@ function getIceCreamEventAudioVolume(scene, event) {
   const proximity = Math.max(0, Math.min(1, 1 - distance / Math.max(1, audibleRadius)));
   const zoomFade = Math.max(0, Math.min(
     1,
-    (camera.zoom - 0.5) / (TRAFFIC_VISUAL_CONFIG.zoomMin - 0.5),
+    (camera.zoom - TRAFFIC_VISUAL_CONFIG.zoomSilent) / (TRAFFIC_VISUAL_CONFIG.zoomMin - TRAFFIC_VISUAL_CONFIG.zoomSilent),
   ));
   const ambientMix = typeof getStoredAmbientVolume === 'function'
     ? getStoredAmbientVolume()
@@ -3399,16 +3411,17 @@ function refreshVisibleTraffic(scene, time) {
   const timeMultiplier = typeof getTrafficTimeOfDayMultiplier === 'function'
     ? getTrafficTimeOfDayMultiplier()
     : 1;
+  const config = { ...TRAFFIC_VISUAL_CONFIG, maxVehicles: getTrafficVehicleCap(scene.cameras?.main?.zoom) };
   const ordinaryTarget = Math.max(0, computeTrafficVehicleTarget(
     roads.map((road) => road.baseLoad),
-    TRAFFIC_VISUAL_CONFIG,
+    config,
     timeMultiplier,
   ) - managedCount);
   const schoolBuses = state.vehicles.reduce((n, vehicle) => n + (vehicle.model?.schoolBus ? 1 : 0), 0);
   const stormy = isTrafficSevereWeather(typeof city === 'undefined' ? null : city.weather);
   const schoolBusQuota = stormy ? 0 : getTrafficSchoolBusQuota(ordinaryTarget);
   // (those still on their way after the run keep their places: retireSchoolBuses sees them off)
-  const target = Math.min(TRAFFIC_VISUAL_CONFIG.maxVehicles, ordinaryTarget + Math.max(schoolBusQuota, schoolBuses));
+  const target = Math.min(config.maxVehicles, ordinaryTarget + Math.max(schoolBusQuota, schoolBuses));
 
   const excess = Math.max(0, state.vehicles.length - target);
   if (excess > 0) {

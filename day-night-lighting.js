@@ -45,8 +45,8 @@ function generateCloudBlobTexture(scene) {
 
 // Clouds fade out over this zoom range and are fully gone at/above the end -
 // "descending through the cloud layer" as the camera zooms in, not a hard cut.
-const CLOUD_FADE_ZOOM_START = 0.9;
-const CLOUD_FADE_ZOOM_END = 1.2;
+const CLOUD_FADE_ZOOM_START = 0.45;
+const CLOUD_FADE_ZOOM_END = 0.6;
 
 // Cloud cover by getCloudDensityTier(): a handful of thin, near-white wisps
 // even on a clear day, building through cloudy/showers/heavy-rain to a
@@ -403,8 +403,8 @@ function setupDynamicLighting(scene) {
   // in setupWeatherEffects: a scrollFactor(0) emitter's spawn offsets live in
   // pre-zoom space, so they must be generous enough to still cover the full
   // canvas once the camera's zoom transform shrinks everything back down.
-  scene.cloudSpawnWidth = (scene.scale.width / 0.4) * 1.1;
-  scene.cloudSpawnHeight = (scene.scale.height / 0.4) * 1.1;
+  scene.cloudSpawnWidth = (scene.scale.width / MAP_ZOOM_MIN) * 1.1;
+  scene.cloudSpawnHeight = (scene.scale.height / MAP_ZOOM_MIN) * 1.1;
   scene.cloudDriftEmitter = scene.add.particles(0, 0, 'fx_cloud_blob', {
     ...CLOUD_DRIFT_BASE_CONFIG,
     frequency: CLOUD_DENSITY_TIERS.light.frequency,
@@ -598,6 +598,8 @@ function fitNightTextureToDay(scene, nightKey, dayKey) {
   const night = scene.textures.get(nightKey);
   const day = dayKey && scene.textures.exists(dayKey) ? scene.textures.get(dayKey) : null;
   if (!night || !day || night.__fittedToDay === dayKey) return;
+  // (a picture that comes in sizes has its day canvas's size already: asset-lod.js)
+  if (night.hsLodTier) { night.__fittedToDay = dayKey; return; }
   const source = night.source?.[0];
   const dayFrame = day.get();
   const frame = night.get();
@@ -685,7 +687,8 @@ function shrinkBuildingNightTextureForDevice(scene, key) {
   const image = source?.image;
   const w = source?.width || 0, h = source?.height || 0;
   // (a GPU-compressed picture is a ninth of the memory already, and has no pixels to draw from)
-  if (!image || image.hsCompressed || source.compressionAlgorithm || w < 128 || h < 128 || source.isRenderTexture) { texture.__deviceShrunk = true; return; }
+  // (a picture that comes in sizes is at the one the view needs: asset-lod.js)
+  if (!image || texture.hsLodTier || image.hsCompressed || source.compressionAlgorithm || w < 128 || h < 128 || source.isRenderTexture) { texture.__deviceShrunk = true; return; }
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(w / 2));
   canvas.height = Math.max(1, Math.round(h / 2));
@@ -1233,7 +1236,7 @@ function updateDynamicLighting(scene) {
     // comment) - a fixed particle scale would shrink toward invisible at a heavily
     // zoomed-out view, so size is compensated up by 1/zoom the same way that
     // function enlarges the overlay rectangles' width/height.
-    const zoomScale = Math.min(4, 1 / Math.max(0.25, zoom));
+    const zoomScale = Math.min(5, 1 / Math.max(MAP_ZOOM_MIN, zoom));
     // setConfig() resets Phaser's internal frequency-elapsed timer back to zero
     // (confirmed live: calling it every ~500ms tick against a 1200ms frequency
     // meant the timer was wiped before it ever reached 1200ms, so the emitter

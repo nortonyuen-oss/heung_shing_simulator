@@ -216,6 +216,10 @@ function handleMenuAction(action) {
       }
       updateViewMenu();
       break;
+    case 'toggle-canvas-resolution':
+      if (typeof cycleCanvasResolution === 'function') cycleCanvasResolution();
+      updateViewMenu();
+      break;
     case 'toggle-sea-flow':
       if (typeof setSeaWaterLevel === 'function') {
         setSeaWaterLevel(SEA_WATER_LEVELS[(SEA_WATER_LEVELS.indexOf(getSeaWaterLevel()) + 1) % SEA_WATER_LEVELS.length]);
@@ -357,6 +361,14 @@ function updateViewMenu() {
     ?.classList.toggle('menu-checked', typeof isNightRemoteDarknessEnabled !== 'function' || isNightRemoteDarknessEnabled());
   document.getElementById('menu-yulan-night-tint')
     ?.classList.toggle('menu-checked', typeof isYulanNightTintEnabled !== 'function' || isYulanNightTintEnabled());
+  const picture = document.getElementById('menu-canvas-resolution');
+  if (picture && typeof getCanvasResolution === 'function') {
+    // (a screen with one pixel to the page's draws the same either way: there is nothing to pick)
+    const can = canCanvasBeHigh(), level = can ? getCanvasResolution() : 'standard';
+    picture.textContent = t('menu.canvasResolution', { level: t(`menu.canvasResolution.${level}`) });
+    picture.classList.toggle('menu-checked', level === 'high');
+    picture.style.display = can ? '' : 'none';
+  }
   const sea = document.getElementById('menu-sea-flow');
   if (sea && typeof getSeaWaterLevel === 'function') {
     const level = getSeaWaterLevel();

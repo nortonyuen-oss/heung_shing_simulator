@@ -4,6 +4,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const sharp = require('sharp');
+const lodArt = require('./lod-art.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const SOURCE_ROOT = path.join(ROOT, 'Models');
@@ -90,6 +91,30 @@ function findGeometry(data, width, height, threshold = 20) {
   };
 }
 
+// A building's picture comes at the sizes its lot is given (asset-scale.js), each the whole of the
+// region of the staged canvas the manifest says, its content edge to edge and on the bottom row.
+async function verifyLevels(logicalPath, entry, plan) {
+  assert.ok(plan, `${logicalPath} ships in sizes but stands on no lot`);
+  assert.deepEqual(entry.lodRegion, plan.region, `${logicalPath}: the region its sizes cover`);
+  assert.deepEqual(Object.keys(entry.lod).sort(), plan.near ? ['far', 'mid', 'near'] : ['far', 'mid'], `${logicalPath}: its sizes`);
+  assert.equal(entry.lod.mid.path, entry.packagedPath, `${logicalPath}: the ordinary picture is the mid one`);
+  for (const [tier, level] of Object.entries(entry.lod)) {
+    const file = path.join(ROOT, '.data', 'package-assets', ...level.path.split('/'));
+    assert.ok(fs.existsSync(file), `missing ${tier} picture of ${logicalPath}`);
+    const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    assert.equal(info.width, plan.widths[tier], `${logicalPath}: ${tier} width for a ${plan.lot.cols}x${plan.lot.rows} lot`);
+    assert.equal(info.height, plan.top.height * plan.widths[tier] / plan.top.width, `${logicalPath}: ${tier} height`);
+    assert.deepEqual([info.width, info.height], [level.width, level.height]);
+    assert.ok(isPowerOfTwo(info.width) && isPowerOfTwo(info.height), `${logicalPath}: ${tier} is not mipmap-safe`);
+    if (tier === 'far') continue;
+    const box = findGeometry(data, info.width, info.height, 0);
+    // (the region is in the staged canvas's whole pixels, up to eight of an H's)
+    const slack = Math.max(3, Math.ceil(info.width / 128));
+    assert.ok(box && box.minX <= slack && box.maxX >= info.width - 1 - slack && box.bottomY >= info.height - 1 - slack,
+      `${logicalPath}: ${tier} does not fill its width`);
+  }
+}
+
 async function verify() {
   assert.ok(fs.existsSync(MANIFEST_PATH), 'release model manifest is missing; run prepare:release-assets');
   const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
@@ -122,6 +147,16 @@ async function verify() {
     const dayLogical = logicalPath.replace(/__night(half|deep|lamps|christmas)?\.png$/, '.png');
     const day = manifest.entries[dayLogical];
     assert.ok(day, `${logicalPath} has no day counterpart`);
+    if (day.lod) {
+      assert.deepEqual([entry.outputWidth, entry.outputHeight], [day.outputWidth, day.outputHeight], `${logicalPath}: its day canvas`);
+      assert.deepEqual(entry.lodRegion, day.lodRegion, `${logicalPath}: its day region`);
+      for (const [tier, level] of Object.entries(day.lod)) {
+        const mine = entry.lod?.[tier];
+        assert.ok(mine && mine.width === level.width && mine.height === level.height, `${logicalPath}: ${tier} must match its day art's`);
+        const size = await sharp(path.join(ROOT, '.data', 'package-assets', ...mine.path.split('/'))).metadata();
+        assert.deepEqual([size.width, size.height], [mine.width, mine.height], `${logicalPath}: ${tier} picture`);
+      }
+    }
     const set = nightVariantsByDay.get(dayLogical) || new Set();
     set.add(logicalPath.slice(dayLogical.length - 4, -4));
     nightVariantsByDay.set(dayLogical, set);
@@ -131,9 +166,16 @@ async function verify() {
     // A night variant must be pixel-aligned with its day texture, or the
     // calibrated window positions land in the wrong place.
     // (it may ship scaled down - entry.nightScale - as long as it is the whole day canvas, scaled)
+    if (day.lod) continue;
     const nightScale = Number(entry.nightScale) || 1;
     assert.equal(meta.width, Math.max(1, Math.round(day.outputWidth * nightScale)), `${logicalPath} width must match its day texture`);
     assert.equal(meta.height, Math.max(1, Math.round(day.outputHeight * nightScale)), `${logicalPath} height must match its day texture`);
+  }
+  // (a bake that failed part of the way leaves the manifest without them: every building with a painted night has its art)
+  const stagedByName = new Map(manifestLogicalPaths.map((p) => [path.posix.basename(p).replace(/\.[^.]+$/, ''), p]));
+  for (const slug of require('./painted-night.js').findPaintedNightSources(ROOT).keys()) {
+    const day = stagedByName.get(slug);
+    assert.ok(day && nightVariantsByDay.has(day.replace(/\.[^.]+$/, '.png')), `${slug} has no night art: run npm run bake:night-textures`);
   }
   for (const [dayLogical, variants] of nightVariantsByDay) {
     // __nightchristmas is extra: only the models with calibrated Christmas walls have it
@@ -159,6 +201,12 @@ async function verify() {
     assert.equal(path.extname(entry.packagedPath).toLowerCase(), '.webp', `${logicalPath} is not mapped to WebP`);
     const stagedPath = path.join(ROOT, '.data', 'package-assets', ...entry.packagedPath.split('/'));
     assert.ok(fs.existsSync(stagedPath), `missing staged output for ${logicalPath}`);
+    const plan = lodArt.getEntryLod(logicalPath, entry);
+    if (entry.lod || plan) {
+      await verifyLevels(logicalPath, entry, plan);
+      mipmapEligibleCount++;
+      continue;
+    }
     const decoded = await sharp(stagedPath).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
     assert.equal(decoded.info.format, 'raw');
     assert.equal(decoded.info.width, entry.outputWidth, `${logicalPath} width mismatch`);

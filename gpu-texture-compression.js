@@ -58,9 +58,12 @@ function getGpuTextureUrl(url) {
     gpuTextureLookup = new Map();
     Object.entries(manifest.entries).forEach(([logical, entry]) => {
       const astc = entry?.compressed?.astc;
-      if (!astc) return;
-      gpuTextureLookup.set(normalizeGpuTexturePath(logical), astc);
-      if (entry.packagedPath) gpuTextureLookup.set(normalizeGpuTexturePath(entry.packagedPath), astc);
+      if (astc) {
+        gpuTextureLookup.set(normalizeGpuTexturePath(logical), astc);
+        if (entry.packagedPath) gpuTextureLookup.set(normalizeGpuTexturePath(entry.packagedPath), astc);
+      }
+      // (a building's other sizes: asset-lod.js)
+      Object.values(entry?.lod || {}).forEach((level) => { if (level.astc) gpuTextureLookup.set(normalizeGpuTexturePath(level.path), level.astc); });
     });
   }
   return gpuTextureLookup.get(normalizeGpuTexturePath(url)) || null;
@@ -122,6 +125,28 @@ function finishGpuTexture(renderer, texture, parsed) {
   texture.hsAlphaMask = parsed.alphaMask;
 }
 
+// A compressed picture made into a texture outside the loader (asset-lod.js changes sizes this way).
+async function loadGpuTexture(scene, key, url) {
+  const renderer = scene.game.renderer;
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const parsed = parseGpuTexture(await inflateGpuTexture(await response.arrayBuffer()));
+  return addGpuTexture(renderer, scene.textures, key, parsed);
+}
+
+// (Phaser makes a compressed texture only when its data names the format - without it the texture
+// comes out blank - as its own CompressedTextureFile does)
+function addGpuTexture(renderer, manager, key, parsed) {
+  const textureData = parsed.textureData;
+  if (!renderer?.supportsCompressedTexture?.('ASTC', textureData.internalFormat)) return null;
+  textureData.format = renderer.getCompressedTextureName('ASTC', textureData.internalFormat);
+  const texture = manager.addCompressedTexture(key, textureData);
+  if (!texture) return null;
+  finishGpuTexture(renderer, texture, parsed);
+  if (typeof onGpuTextureFinished === 'function') onGpuTextureFinished(key, texture);
+  return texture;
+}
+
 function isGpuCompressedTexture(texture) {
   return !!texture?.source?.[0]?.compressionAlgorithm;
 }
@@ -179,18 +204,7 @@ function installGpuTextureCompression() {
 
     addToCache() {
       if (!this.data) return;
-      const renderer = this.loader.systems.game.renderer;
-      const textureData = this.data.textureData;
-      // (Phaser makes a compressed texture only when its data names the format - without it the
-      // texture comes out blank - as its own CompressedTextureFile does)
-      if (!renderer?.supportsCompressedTexture?.('ASTC', textureData.internalFormat)) {
-        this.fallBack();
-        return;
-      }
-      textureData.format = renderer.getCompressedTextureName('ASTC', textureData.internalFormat);
-      const texture = this.cache.addCompressedTexture(this.key, textureData);
-      if (texture) finishGpuTexture(renderer, texture, this.data);
-      else this.fallBack();
+      if (!addGpuTexture(this.loader.systems.game.renderer, this.cache, this.key, this.data)) this.fallBack();
     }
   }
 

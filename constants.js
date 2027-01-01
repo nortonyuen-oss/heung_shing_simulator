@@ -611,13 +611,22 @@ const BRIDGE_PARAPET_ANCHOR_OFFSETS = {
   nw: { dx: 8.069, dy: 2.897 },
 };
 
+// ── The map's zoom (Norton 2027-01-01: 全城市default縮小一半, 新既1x) ─────────────────
+// The camera's zoom is what it always was - 1 draws a tile 100 px wide - and everything here and in the
+// other files is in it. What the player reads is that over MAP_ZOOM_BASE: the view a city opens at is
+// "1×", half the old one. World mode (香港全境) keeps its old farthest view.
+const MAP_ZOOM_BASE = 0.5;
+const MAP_ZOOM_MIN = 0.2;
+const MAP_ZOOM_MIN_WORLD = 0.4;
+const MAP_ZOOM_MAX = 3;
+
 // Railings and roadside furniture are a few pixels tall below this zoom - barely visible, yet
 // thousands of sprites on a big city - so the viewport culling hides them there.
-const SMALL_STREET_PROP_MIN_ZOOM = 1.2;
+const SMALL_STREET_PROP_MIN_ZOOM = 0.8;
 // Lamp posts and signal poles are a few pixels tall when zoomed far out, and ~2,600 of them on a
 // big city cost a tenth of the render pass there: in daylight they are hidden below this zoom.
 // After dark they stay - the lit lamps and the signal halos are what draw the streets at night.
-const ROAD_POLE_MIN_ZOOM = 0.7;
+const ROAD_POLE_MIN_ZOOM = 0.45;
 
 // ── Pedestrian railings (pedestrian-railings.js) ─────────────────────────────
 // A run is two ~5 m sets (half a tile edge): the bake spans 440 canvas px, half a 50 px tile

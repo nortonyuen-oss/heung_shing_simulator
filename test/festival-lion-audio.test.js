@@ -11,7 +11,7 @@ function setup() {
     isFestivalEnabled: id => { assert.equal(id, 'lunarNewYear'); return state.enabled; },
     getFestivalTier: id => { assert.equal(id, 'lunarNewYear'); return state.tier; },
     getTrafficCameraRect: () => state.rect,
-    TRAFFIC_VISUAL_CONFIG: { zoomMin: 1 },
+    TRAFFIC_VISUAL_CONFIG: { zoomMin: 1, zoomSilent: 0.5 },
     localStorage: { getItem: () => null },
   });
   vm.runInContext(fs.readFileSync('audio.js', 'utf8'), context);

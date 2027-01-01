@@ -75,7 +75,7 @@ test('view selection retains visible troupes, respects tier and zoom, and separa
   assert.deepEqual(lion.pickLionDanceViewRoutes(scene, [...routes].reverse(), 'year', 'standard'), standard);
   assert.equal(lion.pickLionDanceViewRoutes(scene, routes, 'year', 'grand').length, 3);
   assert.equal(lion.pickLionDanceViewRoutes(scene, routes, 'year', 'basic').length, 1);
-  scene.cameras.main.zoom = 1;
+  scene.cameras.main.zoom = lion.LION_DANCE_MIN_ZOOM;
   assert.deepEqual(lion.pickLionDanceViewRoutes(scene, routes, 'year', 'grand'), []);
   scene.cameras.main.zoom = 2; scene.cameras.main.worldView.x = 2000;
   assert.deepEqual(lion.pickLionDanceViewRoutes(scene, routes, 'year', 'grand'), []);
@@ -185,7 +185,7 @@ test('map cache changes when a street is removed, raised or converted to a bridg
   const extras = () => vm.runInContext('getLionDanceLayoutExtras(scene)', context);
   assert.equal(extras().lionRoutes.length, 1);
   assert.equal(extras().lionVenueAvailable, true);
-  scene.cameras.main.zoom = 1;
+  scene.cameras.main.zoom = lion.LION_DANCE_MIN_ZOOM;
   assert.equal(extras().lionRoutes.length, 0);
   assert.equal(extras().lionVenueAvailable, true, 'venue eligibility does not depend on camera zoom');
   scene.cameras.main.zoom = 2;

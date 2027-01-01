@@ -870,7 +870,7 @@ function getTyphoonShelterTenders(plan, geometry, day, storm) {
 }
 
 // Sampans (舢舨) are only drawn from this zoom in.
-const TYPHOON_SHELTER_SMALL_CRAFT_MIN_ZOOM = 1;
+const TYPHOON_SHELTER_SMALL_CRAFT_MIN_ZOOM = 0.45;
 function isTyphoonShelterSmallCraft(objectId) {
   return typeof objectId === 'string' && objectId.startsWith('sanpan');
 }

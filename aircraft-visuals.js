@@ -13,7 +13,8 @@
 // is no expensive-search result worth caching across visits here.
 
 const AIRCRAFT_VISUAL_CONFIG = Object.freeze({
-  zoomMin: 0.75,
+  zoomMin: 0.4,
+  zoomSilent: 0.2,
   viewportPaddingTiles: 3,
   // Spawning itself is no longer cooldown-paced (see updateAircraftAirports)
   // - every gate refills as soon as it's physically free, so occupancy stays
@@ -121,7 +122,7 @@ function getAircraftEventAudioVolume(scene, position, baseVolume = 0.5) {
   const audibleRadius = Math.max(rect.width, rect.height) * 0.9;
   const proximity = aircraftClamp(1 - distance / Math.max(1, audibleRadius), 0, 1);
   const zoomFade = aircraftClamp(
-    (camera.zoom - 0.5) / Math.max(0.01, AIRCRAFT_VISUAL_CONFIG.zoomMin - 0.5),
+    (camera.zoom - AIRCRAFT_VISUAL_CONFIG.zoomSilent) / Math.max(0.01, AIRCRAFT_VISUAL_CONFIG.zoomMin - AIRCRAFT_VISUAL_CONFIG.zoomSilent),
     0,
     1,
   );

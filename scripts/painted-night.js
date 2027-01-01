@@ -49,25 +49,12 @@ function findPaintedNightSources(root) {
 
 // The painted night on the staged texture's pixels: the same size cap, trim and padding as its day art
 // (scripts/prepare-release-assets.js), which the prepared night shares canvas and alpha with.
-async function stagePaintedNight(sharp, nightPath, entry) {
-  const decoded = await sharp(nightPath).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  const raw = (info) => ({ raw: { width: info.width, height: info.height, channels: 4, premultiplied: false } });
-  if (decoded.info.width !== Number(entry.sourceWidth) || decoded.info.height !== Number(entry.sourceHeight)) {
-    throw new Error(`${nightPath} is ${decoded.info.width}x${decoded.info.height}, its day art ${entry.sourceWidth}x${entry.sourceHeight}`);
+async function stagePaintedNight(sharp, nightPath, entry, exponent = 0) {
+  const meta = await sharp(nightPath).metadata();
+  if (meta.width !== Number(entry.sourceWidth) || meta.height !== Number(entry.sourceHeight)) {
+    throw new Error(`${nightPath} is ${meta.width}x${meta.height}, its day art ${entry.sourceWidth}x${entry.sourceHeight}`);
   }
-  let pipeline = sharp(decoded.data, raw(decoded.info));
-  const max = Number(entry.maxDimension) || Math.max(decoded.info.width, decoded.info.height);
-  if (decoded.info.width > max || decoded.info.height > max) {
-    pipeline = pipeline.resize({ width: max, height: max, fit: 'inside', withoutEnlargement: true });
-  }
-  const resized = await pipeline.raw().toBuffer({ resolveWithObject: true });
-  const trimmed = await sharp(resized.data, raw(resized.info)).extract(entry.trim).raw().toBuffer({ resolveWithObject: true });
-  const padded = await sharp(trimmed.data, raw(trimmed.info)).extend({
-    left: entry.padding?.left || 0, top: entry.padding?.top || 0,
-    right: entry.padding?.right || 0, bottom: entry.padding?.bottom || 0,
-    background: { r: 0, g: 0, b: 0, alpha: 0 },
-  }).raw().toBuffer({ resolveWithObject: true });
-  return { data: padded.data, width: padded.info.width, height: padded.info.height };
+  return require('./lod-art.js').renderStagedLevel(nightPath, entry, exponent);
 }
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -97,7 +84,8 @@ function paintedFacadeLevel(day, night, W, H) {
   return Math.max(0.05, ratios[Math.floor(ratios.length * 0.3)]);
 }
 
-function paintedNightLights(day, night, W, H) {
+function paintedNightLights(day, night, W, H, pixel = 1) {
+  const reach = Math.max(1, Math.round(GLOW_REACH * pixel));
   const N = W * H;
   const mask = new Float32Array(N);
   const facade = paintedFacadeLevel(day, night, W, H);
@@ -135,7 +123,7 @@ function paintedNightLights(day, night, W, H) {
   // the glow round each light is that light's, out to GLOW_REACH
   let front = [];
   for (let p = 0; p < N; p++) if (id[p]) front.push(p);
-  for (let step = 0; step < GLOW_REACH && front.length; step++) {
+  for (let step = 0; step < reach && front.length; step++) {
     const next = [];
     for (const q of front) {
       const x = q % W;
@@ -158,8 +146,8 @@ function paintedNightLights(day, night, W, H) {
 }
 
 // The four night variants (raw RGBA, the day art's alpha) of a model with painted night art.
-function paintedNightVariants(day, night, W, H, seed = '') {
-  const { mask, id, lights, facade } = paintedNightLights(day, night, W, H);
+function paintedNightVariants(day, night, W, H, seed = '', pixel = 1) {
+  const { mask, id, lights, facade } = paintedNightLights(day, night, W, H, pixel);
   const gain = Math.min(LIGHT_GAIN_MAX, Math.max(1, BAKED_FACADE_LEVEL / facade));
   const out = {};
   const stats = {};

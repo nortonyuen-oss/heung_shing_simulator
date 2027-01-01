@@ -144,7 +144,7 @@ function isYulanSlotOpen(scene, row, col, side) {
 // visible pavements in the view, none anywhere else. Groups still in view stay as the camera moves
 // and new ones fill in; older homes come a little sooner.
 const YULAN_VIEW_GROUPS = 10;
-const YULAN_VIEW_MIN_ZOOM = 1;
+const YULAN_VIEW_MIN_ZOOM = 0.45;
 
 function pickYulanViewStreets(scene, slots, seed) {
   const camera = scene?.cameras?.main;

@@ -53,7 +53,7 @@ function probeInPage() {
       const w = source.image?.width || source.width || 0, h = source.image?.height || source.height || 0;
       const pot = (v) => v > 0 && (v & (v - 1)) === 0;
       // (a GPU-compressed picture: its blocks - gpu-texture-compression.js)
-      const bytes = source.compressionAlgorithm ? Number(source.hsGpuBytes) || 0 : w * h * 4 * (pot(w) && pot(h) ? 4 / 3 : 1);
+      const bytes = source.compressionAlgorithm ? Number(source.hsGpuBytes) || 0 : source.hsHeldBytes ? source.hsHeldBytes : w * h * 4 * (pot(w) && pot(h) ? 4 / 3 : 1);
       if (source.compressionAlgorithm) gpu.count += 1;
       const group = key.startsWith('bl_night__') ? 'buildingNight' : zoneKeys.has(key) ? 'zoneBuildings'
         : key.startsWith('hb_') ? 'bridges' : key.startsWith('roads_') ? 'roads' : key.startsWith('festival') ? 'festivals'

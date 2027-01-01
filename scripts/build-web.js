@@ -63,20 +63,30 @@ async function main() {
     const immutable = await add(logical, file);
     resources[originalPackagedPath] = immutable;
     entry.packagedPath = immutable; entry.hash = path.basename(immutable).split('.')[0];
+    // a building's picture at its other sizes (asset-lod.js)
+    for (const [tier, level] of Object.entries(entry.lod || {})) {
+      const levelFile = path.join(ROOT, '.data/package-assets', level.path);
+      stagedModelFiles.set(`${logical}#${tier}`, levelFile);
+      level.path = await add(level.path, levelFile);
+    }
   }
   // Building art a phone's GPU keeps compressed (scripts/compressed-textures.js; the game picks it
   // in gpu-texture-compression.js). WEB_GPU_TEXTURES=0 builds without it.
   const gpuAssets = [];
   if (process.env.WEB_GPU_TEXTURES !== '0') {
     const gpu = require('./compressed-textures');
-    const todo = Object.keys(models.entries).filter(gpu.isCompressedModelTexture);
+    // (the far pictures are so small that they ship as WebP alone)
+    const todo = Object.entries(models.entries).filter(([logical]) => gpu.isCompressedModelTexture(logical))
+      .flatMap(([logical, entry]) => [logical, ...(entry.lod?.near ? [`${logical}#near`] : [])]);
     const started = Date.now();
     let fresh = 0;
     await gpu.compressTextures(todo.map((logical) => stagedModelFiles.get(logical)), async (file, result, index) => {
       const name = `assets/${hash(result.data)}.ktxz`;
       if (!fs.existsSync(path.join(OUT, name))) output(name, result.data);
       gpuAssets.push(name);
-      models.entries[todo[index]].compressed = { astc: name, block: gpu.COMPRESSED_TEXTURE_SETTINGS.block };
+      const [logical, tier] = todo[index].split('#');
+      if (tier) models.entries[logical].lod[tier].astc = name;
+      else models.entries[logical].compressed = { astc: name, block: gpu.COMPRESSED_TEXTURE_SETTINGS.block };
       if (!result.cached) fresh += 1;
       if ((index + 1) % 100 === 0) console.log(`  GPU textures ${index + 1}/${todo.length}`);
     });

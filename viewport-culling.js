@@ -258,7 +258,7 @@ function refreshMainCameraDrawFilter(scene, padded = null) {
     const terrainPad = getPaddedWorldViewportBounds(camera, TILE_WIDTH * 2, TILE_IMAGE_HEIGHT + MAX_TERRAIN_HEIGHT * HEIGHT_STEP_PIXELS + TILE_HEIGHT);
     for (const id of scene.activeTerrainSpriteIds) {
       const tile = getTileSprite(scene, Math.floor(id / MAP_WIDTH), id % MAP_WIDTH);
-      if (tile) setMainCameraDraws(tile, camera, objectMayDrawIn(tile, draw, terrainPad));
+      if (tile) setMainCameraDraws(tile, camera, !scene.groundFarView && objectMayDrawIn(tile, draw, terrainPad));
     }
   }
   scene.__mainCameraDrawFilterAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
@@ -320,7 +320,11 @@ function updateTerrainViewportCulling(scene, force = false) {
   const nextActiveTerrainIds = new Set();
   let terrainCandidates = 0;
   const seenTerrainCandidates = new Set();
-  for (const bounds of terrainBounds) {
+  // From far off the main camera's ground is a few large pictures (ground-chunks.js): then only what a
+  // vehicle tracker's camera sees of the tiles is listed.
+  const groundFar = typeof syncGroundChunks === 'function' && syncGroundChunks(scene, views[0]);
+  scene.groundFarView = groundFar;
+  for (const bounds of groundFar ? terrainBounds.slice(1) : terrainBounds) {
     const logicalRange = getTerrainViewportLogicalRange(scene, bounds);
     for (let row = logicalRange.minRow; row <= logicalRange.maxRow; row++) {
       for (let col = logicalRange.minCol; col <= logicalRange.maxCol; col++) {
@@ -356,7 +360,7 @@ function updateTerrainViewportCulling(scene, force = false) {
     const tile = getTileSprite(scene, row, col);
     if (!tile || !mainTerrainBounds) continue;
     // (drawn by the main camera only where its picture meets the view: objectMayDrawIn)
-    setMainCameraDraws(tile, camera, objectMayDrawIn(tile, mainDrawBounds, mainTerrainBounds));
+    setMainCameraDraws(tile, camera, !groundFar && objectMayDrawIn(tile, mainDrawBounds, mainTerrainBounds));
   }
   for (const id of scene.activeTerrainSpriteIds) {
     if (nextActiveTerrainIds.has(id)) continue;
@@ -481,7 +485,7 @@ function updateSpriteViewportCulling(scene, bounds) {
   collect(cullSpriteMapEntries(scene.busStopSprites, bounds, seen, mainCamera, mainBounds));
   // Lamp posts and signal poles: hidden in daylight when zoomed far out (ROAD_POLE_MIN_ZOOM),
   // kept after dark and while either calibrator is open.
-  const polesShown = (Number(mainCamera?.zoom) || 1) >= (typeof ROAD_POLE_MIN_ZOOM === 'number' ? ROAD_POLE_MIN_ZOOM : 0.7)
+  const polesShown = (Number(mainCamera?.zoom) || 1) >= (typeof ROAD_POLE_MIN_ZOOM === 'number' ? ROAD_POLE_MIN_ZOOM : 0.45)
     || !!scene.streetLampsLit
     || (typeof isStreetLampCalibrationActive === 'function' && isStreetLampCalibrationActive())
     || (typeof isTrafficSignalCalibrationActive === 'function' && isTrafficSignalCalibrationActive());
@@ -504,7 +508,7 @@ function updateSpriteViewportCulling(scene, bounds) {
   collect(cullSpriteMapEntries(scene.overheadSignFrameSprites, bounds, seen, mainCamera, mainBounds));
   collect(cullSpriteMapEntries(scene.overheadSignFaceSprites, bounds, seen, mainCamera, mainBounds));
   // Small street props only draw once zoomed in far enough to read (SMALL_STREET_PROP_MIN_ZOOM).
-  const smallPropMinZoom = typeof SMALL_STREET_PROP_MIN_ZOOM === 'number' ? SMALL_STREET_PROP_MIN_ZOOM : 1.2;
+  const smallPropMinZoom = typeof SMALL_STREET_PROP_MIN_ZOOM === 'number' ? SMALL_STREET_PROP_MIN_ZOOM : 0.8;
   // ...or while their calibrator is open, so they can be picked at any zoom.
   const smallPropsShown = (Number(mainCamera?.zoom) || 1) >= smallPropMinZoom
     || (typeof isPedestrianRailingCalibrationActive === 'function' && isPedestrianRailingCalibrationActive())

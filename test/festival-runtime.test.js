@@ -340,15 +340,15 @@ test('盂蘭 lights: an uneven flicker, green toward the colour asked', () => {
   assert.deepEqual([...YULAN_GHOST_TIME], [22 * 60, 28 * 60]);
 });
 
-test('盂蘭 street fires follow the view: none at 1x, about ten visible ones zoomed in, kept as it moves', () => {
+test('盂蘭 street fires follow the view: none far out, about ten visible ones zoomed in, kept as it moves', () => {
   global.lnyHash = require('../festival-venues.js').__lnyHash || ((t) => { let h = 7; for (const ch of String(t)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h / 4294967296; });
   global.getTileFaceGeometry = (row, col) => ({ center: { x: (col - row) * 50, y: (col + row) * 25 } });
   global.isoToScreen = (col, row) => ({ x: (col - row) * 50, y: (col + row) * 25 });
   const { pickYulanViewStreets, YULAN_VIEW_GROUPS } = require('../festival-yulan.js');
   const slots = [];
   for (let r = 0; r < 80; r++) for (let c = 0; c < 80; c++) slots.push({ row: r, col: c, side: 'n', half: 'e', age: 100, open: (r + c) % 3 !== 0 });
-  const scene = { offsetX: 0, offsetY: 0, cameras: { main: { zoom: 1, worldView: { x: 0, y: 1000, right: 1400, bottom: 1800 } } } };
-  assert.deepEqual(pickYulanViewStreets(scene, slots, 's'), [], 'nothing at 1x');
+  const scene = { offsetX: 0, offsetY: 0, cameras: { main: { zoom: 0.4, worldView: { x: 0, y: 1000, right: 1400, bottom: 1800 } } } };
+  assert.deepEqual(pickYulanViewStreets(scene, slots, 's'), [], 'nothing further out than the view a city opens at');
   scene.cameras.main.zoom = 1.6;
   const first = pickYulanViewStreets(scene, slots, 's');
   assert.equal(first.length, YULAN_VIEW_GROUPS);

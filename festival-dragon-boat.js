@@ -499,7 +499,7 @@ function startDragonBoatEventTest(scene=typeof activeScene!=='undefined'?activeS
   finally{city.budget=budget;}
   run.cost=0;
   const p=dbPoint(run.course,run.course.distanceM/40,1.2);
-  setMapZoom(scene,1.1);centerCameraOnTile(scene,Math.round(p.row),Math.round(p.col));
+  setMapZoom(scene,.7);centerCameraOnTile(scene,Math.round(p.row),Math.round(p.col));
   scene.sound.unlock();scene.sound.context?.resume()?.catch(()=>{});
   setSimSpeed(GAME_SPEEDS.SLOW);startSimTimer();updateSpeedButtons();updateHUD();updateTopbarGameTime();
   return true;

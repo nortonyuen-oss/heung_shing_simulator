@@ -253,7 +253,7 @@ test('railings and roadside furniture only show once zoomed in past SMALL_STREET
   const bin = prop(20);
   const signal = prop(30);
   const scene = {
-    cameras: { main: { id: 1, zoom: 1 } },
+    cameras: { main: { id: 1, zoom: 0.5 } },
     pedestrianRailingSprites: new Map([['r', railing]]),
     streetFurnitureSprites: new Map([['b', bin]]),
     trafficSignalSprites: new Map([['s', signal]]),
@@ -261,7 +261,7 @@ test('railings and roadside furniture only show once zoomed in past SMALL_STREET
   context.scene = scene;
   const cull = () => vm.runInContext('updateSpriteViewportCulling(scene, { minX: 0, maxX: 50, minY: 0, maxY: 50 })', context);
   cull();
-  assert.equal(railing.visible, false, 'a few pixels tall at zoom 1: hidden');
+  assert.equal(railing.visible, false, 'a few pixels tall at the view a city opens at: hidden');
   assert.equal(bin.visible, false);
   assert.equal(signal.visible, true, 'signals are unaffected');
   scene.cameras.main.zoom = 1.6;
@@ -277,7 +277,7 @@ test('lamp posts and signal poles hide when zoomed far out in daylight, and stay
   const signal = prop(20);
   const building = prop(30);
   const scene = {
-    cameras: { main: { id: 1, zoom: 0.5 } },
+    cameras: { main: { id: 1, zoom: 0.4 } },
     streetLampSprites: new Map([['l', lamp]]),
     trafficSignalSprites: new Map([['s', signal]]),
     buildingSprites: new Map([['b', building]]),
@@ -285,7 +285,7 @@ test('lamp posts and signal poles hide when zoomed far out in daylight, and stay
   context.scene = scene;
   const cull = () => vm.runInContext('updateSpriteViewportCulling(scene, { minX: 0, maxX: 50, minY: 0, maxY: 50 })', context);
   cull();
-  assert.equal(lamp.visible, false, 'a few pixels tall at zoom 0.5 in daylight');
+  assert.equal(lamp.visible, false, 'a few pixels tall at zoom 0.4 in daylight');
   assert.equal(signal.visible, false);
   assert.equal(building.visible, true, 'buildings are unaffected');
   scene.streetLampsLit = true;
@@ -320,7 +320,7 @@ test('map controls expose music and independently wired top-right zoom buttons',
   assert.match(htmlSource, /id="city-minimap"[\s\S]*?id="btn-rotate-ccw"[\s\S]*?id="btn-rotate-cw"[\s\S]*?<\/aside>/, 'rotate arrows sit on the city minimap');
   assert.match(mainSource, /const zoomControl = document\.querySelector\('\.map-zoom-control'\)/);
   assert.match(mainSource, /zoomControl\.addEventListener\('click',[\s\S]*?btn\.id === 'btn-map-zoom-in'\) changeMapZoom\(activeScene, 1\)/);
-  assert.match(mainSource, /zoomOutButton\.disabled = !!camera && currentZoom <= MAP_ZOOM_MIN/);
+  assert.match(mainSource, /zoomOutButton\.disabled = !!camera && currentZoom <= getMapZoomMin\(\)/);
   assert.match(mainSource, /zoomInButton\.disabled = !!camera && currentZoom >= MAP_ZOOM_MAX/);
   assert.match(mainSource, /updateMapNavigationControls\(scene\)/);
 });
@@ -624,4 +624,17 @@ test('happiness and health pressure read tree/scenic scores through the cache, n
   assert.doesNotMatch(simulationSource, /scenicScore \+= getScenicValue/);
   assert.match(simulationSource, /const env = getResidentialEnvironmentScore\(r, c\);/);
   assert.match(simulationSource, /pressure -= getResidentialEnvironmentScore\(row, col\)\.tree \* 0\.10;/);
+});
+
+test('the map opens at 1×, half the old view, and counts from 0.4× to 6×', () => {
+  const constants = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'constants.js'), 'utf8');
+  const main = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'main.js'), 'utf8');
+  const pick = (name) => main.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n}\\n`))[0];
+  const context = vm.createContext({ isWorldGameActive: () => context.world });
+  vm.runInContext(constants.match(/const MAP_ZOOM_BASE[\s\S]*?const MAP_ZOOM_MAX = \d;/)[0], context);
+  vm.runInContext(['clampMapZoom', 'getMapZoomMin', 'formatMapZoomLabel'].map(pick).join('\n'), context);
+  const label = (zoom) => vm.runInContext(`formatMapZoomLabel(${zoom})`, context);
+  assert.deepEqual([label(0.5), label(0.05), label(9), label(1), label(NaN)], ['1×', '0.4×', '6×', '2×', '1×']);
+  context.world = true;
+  assert.equal(label(0.05), '0.8×', 'the all-Hong Kong world keeps its old farthest view');
 });

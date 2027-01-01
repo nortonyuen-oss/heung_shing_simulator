@@ -119,7 +119,9 @@ function getAirportLightTextureInfo(scene, textureKey, type) {
     const canvas = document.createElement('canvas');
     canvas.width = width; canvas.height = height;
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    ctx.drawImage(source, frame.cutX || 0, frame.cutY || 0, frame.cutWidth || width, frame.cutHeight || height, 0, 0, width, height);
+    // (a building's picture comes at the size the view needs: asset-lod.js)
+    if (typeof drawTexturePicture === 'function') { if (!drawTexturePicture(ctx, texture)) return null; }
+    else ctx.drawImage(source, frame.cutX || 0, frame.cutY || 0, frame.cutWidth || width, frame.cutHeight || height, 0, 0, width, height);
     const image = ctx.getImageData(0, 0, width, height);
     const px = image.data;
     // the content's box, and its top near the middle (the mast, the tower's antenna, not a radar arm's end)

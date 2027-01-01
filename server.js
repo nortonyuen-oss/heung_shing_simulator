@@ -71,7 +71,10 @@ function createGameApp(options = {}) {
   const modelAssetEntriesByPackagedPath = new Map(
     Object.values(modelAssetManifest.entries ?? {})
       .filter((entry) => entry?.packagedPath)
-      .map((entry) => [String(entry.packagedPath).replace(/^\/+/, ''), entry]),
+      .flatMap((entry) => [[entry.packagedPath, entry],
+        // (the other sizes of a building's picture: asset-lod.js)
+        ...Object.values(entry.lod ?? {}).map((level) => [level.path, { packagedPath: level.path }])])
+      .map(([packagedPath, entry]) => [String(packagedPath).replace(/^\/+/, ''), entry]),
   );
   const store = openGameDatabase(options.dbPath);
   const settingsDir = path.dirname(store.path);

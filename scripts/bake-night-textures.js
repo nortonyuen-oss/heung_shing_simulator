@@ -51,6 +51,7 @@ const { normalizeChristmasWalls, compositeChristmasWall } = require('../christma
 const { DatabaseSync } = require('node:sqlite');
 const vm = require('node:vm');
 const paintedNight = require('./painted-night.js');
+const lodArt = require('./lod-art.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const bl = require(path.join(ROOT, 'building-lighting.js'));
@@ -115,20 +116,57 @@ const VARIANTS = [
 ];
 const SAMPLE_DIR = path.join(ROOT, '.data', 'night-samples');
 const STAGE_ROOT = path.join(ROOT, '.data', 'package-assets');
-// Night art can ship at a fraction of its day texture's size (both sides) to save texture memory -
-// a lit model carries four night variants. Full size by default: at half size the lit windows
-// were visibly too soft (Norton, 2026-10-04). The bake itself always runs at full size - the
-// calibrated windows are in the day texture's pixels - and only the written file is scaled;
-// day-night-lighting.js gives a loaded night texture its day texture's size either way.
-const NIGHT_TEXTURE_SCALE = Number(process.env.BAKE_NIGHT_SCALE || 1);
 
-// The baked RGBA as it is shipped: scaled by NIGHT_TEXTURE_SCALE (sharp premultiplies for the resize).
-function shippedNightImage(raw, width, height) {
-  const img = sharp(raw, { raw: { width, height, channels: 4, premultiplied: false } });
-  if (!(NIGHT_TEXTURE_SCALE > 0 && NIGHT_TEXTURE_SCALE < 1)) return { img, width, height };
-  const w = Math.max(1, Math.round(width * NIGHT_TEXTURE_SCALE));
-  const h = Math.max(1, Math.round(height * NIGHT_TEXTURE_SCALE));
-  return { img: img.resize(w, h, { kernel: 'lanczos3', fit: 'fill' }), width: w, height: h };
+// A night picture ships at the same three sizes as its day art (asset-scale.js). The bake runs once, on
+// the staged canvas drawn big enough for its H - the calibrated windows are fractions of the canvas, the same at any size -
+// and the levels are made from that. The manifest keeps the day canvas's size for the night art too.
+async function stageNight(manifest, day, logicalPath, suffix, hash, picture) {
+  const nightLogical = logicalPath.replace(/\.[^.]+$/, `${suffix}.png`);
+  const packagedPath = day.packagedPath.replace(/\.webp$/, `${suffix}.webp`);
+  const entry = { logicalPath: nightLogical, packagedPath, hash, outputWidth: day.outputWidth, outputHeight: day.outputHeight, nightScale: 1 };
+  if (day.lod) {
+    const levels = await lodArt.encodeLevels(picture, lodArt.getEntryLod(logicalPath, day), day);
+    entry.lodRegion = day.lodRegion;
+    entry.lod = lodArt.writeLevels(STAGE_ROOT, packagedPath, levels);
+  } else {
+    await sharp(picture.data, { raw: { width: picture.width, height: picture.height, channels: 4, premultiplied: false } })
+      .webp({ lossless: true }).toFile(path.join(STAGE_ROOT, packagedPath));
+  }
+  manifest.entries[nightLogical] = entry;
+  bakedEntries[nightLogical] = entry;
+  return entry;
+}
+// What this process changed in the manifest, for the one that started it (bakeInShards).
+const bakedEntries = {};
+const SHARD = /^(\d+)\/(\d+)$/.exec(process.env.BAKE_SHARD || '');
+const inShard = (slug, index) => !SHARD || index % Number(SHARD[2]) === Number(SHARD[1]);
+
+// A full bake is mostly one core's arithmetic: shared out over the machine's cores, each process
+// baking its own models, and their manifest entries put together here.
+async function bakeInShards(count) {
+  const { spawn } = require('node:child_process');
+  const part = (i) => path.join(ROOT, '.data', `night-bake-part-${process.pid}-${i}.json`);
+  await Promise.all(Array.from({ length: count }, (_, i) => new Promise((resolve, reject) => {
+    spawn(process.execPath, [__filename], { stdio: 'inherit', env: { ...process.env, BAKE_SHARD: `${i}/${count}`, BAKE_PART: part(i) } })
+      .on('error', reject).on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`night bake ${i + 1} of ${count} failed (${code})`))));
+  })));
+  const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
+  let baked = 0;
+  for (let i = 0; i < count; i += 1) {
+    Object.entries(JSON.parse(fs.readFileSync(part(i), 'utf8'))).forEach(([key, entry]) => {
+      if (entry) { manifest.entries[key] = entry; baked += 1; } else delete manifest.entries[key];
+    });
+    fs.rmSync(part(i), { force: true });
+  }
+  fs.writeFileSync(MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`);
+  console.log(`\n${baked} night pictures baked by ${count} processes into the staged tree + manifest.`);
+}
+
+// The day art the bake runs on, its staged canvas at 2^exponent, and its manifest entry in those pixels.
+async function bakeCanvas(logicalPath, entry) {
+  const exponent = entry.lod ? lodArt.getEntryLod(logicalPath, entry).exponent : 0;
+  const day = await lodArt.renderStagedLevel(path.join(ROOT, logicalPath), entry, exponent);
+  return { day, exponent, pixel: 2 ** exponent, scaled: lodArt.scaleStagedEntry(entry, exponent) };
 }
 const MANIFEST_PATH = path.join(STAGE_ROOT, 'Models', 'model-assets.json');
 
@@ -205,7 +243,7 @@ function lampLightField(profile, W, H, alphaAt) {
 
 // White where a window is lit, feathered a little so the boost does not clip to
 // a hard polygon edge over the artwork.
-function litWindowMaskSvg(profile, W, H, bucket) {
+function litWindowMaskSvg(profile, W, H, bucket, pixel = 1) {
   const cells = bl.computeLitBuildingWindows(
     profile, 0, bucket, 0, bl.getBuildingLightPersonality(0),
   );
@@ -219,14 +257,14 @@ function litWindowMaskSvg(profile, W, H, bucket) {
   }
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">`
     + `<g filter="url(#soften)">${parts.join('')}</g>`
-    + '<defs><filter id="soften"><feGaussianBlur stdDeviation="0.6"/></filter></defs></svg>';
+    + `<defs><filter id="soften"><feGaussianBlur stdDeviation="${0.6 * pixel}"/></filter></defs></svg>`;
   // A much wider, weaker copy of the same shapes. Screened over the facade it
   // restores the halo the additive runtime glow used to give: without it the lit
   // windows read as flat colour blocks pasted onto the wall.
   const halo = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">`
     + `<g filter="url(#bloom)">${parts.join('')}</g>`
     + `<defs><filter id="bloom" x="-30%" y="-30%" width="160%" height="160%">`
-    + `<feGaussianBlur stdDeviation="${HALO_RADIUS}"/></filter></defs></svg>`;
+    + `<feGaussianBlur stdDeviation="${HALO_RADIUS * pixel}"/></filter></defs></svg>`;
   return { svg, halo, lit };
 }
 
@@ -294,7 +332,7 @@ function windowShare(profile, bucket) {
 // Mask and halo (alpha 0..255 per pixel) for the traced windows lit in this variant: each window on or off
 // as a whole, at its own brightness - the same hash for a window in every variant, so a window lit at
 // half is also lit at peak.
-async function windowMaskLayers(ids, W, H, profile, variant) {
+async function windowMaskLayers(ids, W, H, profile, variant, pixel = 1) {
   const share = variant.windows === false ? 0 : windowShare(profile, variant.bucket);
   const level = new Map();
   let lit = 0;
@@ -313,15 +351,13 @@ async function windowMaskLayers(ids, W, H, profile, variant) {
   const blur = async (sigma) => (sigma > 0.3
     ? sharp(mask, { raw: { width: W, height: H, channels: 1 } }).blur(sigma).raw().toBuffer()
     : mask);
-  return { mask: await blur(0.6), bloom: await blur(HALO_RADIUS), lit };
+  return { mask: await blur(0.6 * pixel), bloom: await blur(HALO_RADIUS * pixel), lit };
 }
 
-async function bakeOne(sourcePath, profile, variant, windowIds = null) {
-  // No resize: the staged texture is already the exact image the game shows,
-  // which is what the calibration coordinates were authored against.
-  const day = await sharp(sourcePath)
-    .ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  const { width: W, height: H } = day.info;
+// day: the staged canvas at 2^n its size (bakeCanvas); pixel: 2^n, so that a halo is as wide on the
+// building whatever size it is baked at.
+async function bakeOne(day, profile, variant, windowIds = null, pixel = 1) {
+  const { width: W, height: H } = day;
   const LIGHT = lightColor(profile);
   const HALO = haloColor(profile);
 
@@ -333,7 +369,7 @@ async function bakeOne(sourcePath, profile, variant, windowIds = null) {
   let lit;
   // (the alpha of each layer is read at i + 3: a traced mask's single channel is laid out the same way)
   if (windowIds) {
-    const layers = await windowMaskLayers(windowIds, W, H, profile, variant);
+    const layers = await windowMaskLayers(windowIds, W, H, profile, variant, pixel);
     mask = Buffer.alloc(W * H * 4);
     bloom = Buffer.alloc(W * H * 4);
     for (let p = 0; p < W * H; p++) {
@@ -344,7 +380,7 @@ async function bakeOne(sourcePath, profile, variant, windowIds = null) {
   } else {
     const svgs = variant.windows === false
       ? { svg: emptySvg, halo: emptySvg, lit: 0 }
-      : litWindowMaskSvg(profile, W, H, variant.bucket);
+      : litWindowMaskSvg(profile, W, H, variant.bucket, pixel);
     mask = (await sharp(Buffer.from(svgs.svg)).resize(W, H).ensureAlpha()
       .raw().toBuffer({ resolveWithObject: true })).data;
     bloom = (await sharp(Buffer.from(svgs.halo)).resize(W, H).ensureAlpha()
@@ -435,6 +471,8 @@ async function main() {
   if (!fs.existsSync(MANIFEST_PATH)) {
     throw new Error('No staged manifest. Run `npm run prepare:release-assets` first.');
   }
+  const shards = Number(process.env.BAKE_PROCESSES || Math.min(4, require('node:os').cpus().length));
+  if (!SHARD && shards > 1 && !process.env.BAKE_SAMPLES && process.env.BAKE_CHRISTMAS_ONLY !== '1') return bakeInShards(shards);
   const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
   const profiles = { ...bl.BUILDING_LIGHT_HERO_PROFILES };
   const wallProfiles = {};
@@ -449,6 +487,7 @@ async function main() {
     }
   } else if (fs.existsSync(dbPath)) {
     const db = new DatabaseSync(dbPath, { readOnly: true });
+    db.exec('PRAGMA busy_timeout = 15000');   // (the other processes of this bake, or a game running, have it open too)
     try {
       if(db.prepare("SELECT name FROM sqlite_master WHERE name='building_light_profiles'").get()) {
         for(const row of db.prepare('SELECT sprite_key, data FROM building_light_profiles').all()) {
@@ -467,10 +506,10 @@ async function main() {
   if (unstagedPainted.length) throw new Error(`Painted night art with no staged day art: ${unstagedPainted.join(', ')}`);
   const paintedPaths = new Set([...paintedSources.keys()].map((s) => staged.get(s).logicalPath));
   const paintedTargets = christmasOnly ? [] : [...paintedSources.keys()]
-    .filter((s) => !sampleOnly.length || sampleOnly.includes(s));
+    .filter((s) => !sampleOnly.length || sampleOnly.includes(s)).filter(inShard);
   const slugs = Object.keys(profiles).filter((s) => staged.has(s) && !paintedPaths.has(staged.get(s).logicalPath));
   const selected = sampleOnly.length ? slugs.filter((s) => sampleOnly.includes(s)) : slugs;
-  const targets = christmasOnly ? selected.filter(s => wallProfiles[s]?.length) : selected;
+  const targets = (christmasOnly ? selected.filter(s => wallProfiles[s]?.length) : selected).filter(inShard);
   if(christmasOnly) {
     for(const [key,walls] of Object.entries(wallProfiles)) {
       if(walls.length && !staged.has(key)) throw new Error(`No staged model for Christmas calibration: ${key}`);
@@ -500,28 +539,21 @@ async function main() {
   const writeMirrored = async (slug, suffix, raw, width, height, hash) => {
     const mirror = staged.get(`${slug}_m`);
     if (!mirror || sampleOnly.length) return false;
-    const logical = mirror.logicalPath.replace(/\.[^.]+$/, `${suffix}.png`);
-    const packagedPath = mirror.entry.packagedPath.replace(/\.webp$/, `${suffix}.webp`);
-    const shipped = shippedNightImage(flopRaw(raw, width, height), width, height);
-    await shipped.img.webp({ lossless: true }).toFile(path.join(STAGE_ROOT, packagedPath));
-    manifest.entries[logical] = {
-      logicalPath: logical, packagedPath, hash: `${mirror.entry.hash}${hash}`,
-      outputWidth: shipped.width, outputHeight: shipped.height, nightScale: shipped.width / width,
-    };
+    await stageNight(manifest, mirror.entry, mirror.logicalPath, suffix, `${mirror.entry.hash}${hash}`,
+      { data: flopRaw(raw, width, height), width, height });
     return true;
   };
 
   let written = 0;
   for (const slug of paintedTargets) {
     const { logicalPath, entry } = staged.get(slug);
-    const src = path.join(STAGE_ROOT, entry.packagedPath);
-    const day = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-    const { width, height } = day.info;
-    const night = await paintedNight.stagePaintedNight(sharp, paintedSources.get(slug), entry);
+    const { day, exponent, pixel } = await bakeCanvas(logicalPath, entry);
+    const { width, height } = day;
+    const night = await paintedNight.stagePaintedNight(sharp, paintedSources.get(slug), entry, exponent);
     if (night.width !== width || night.height !== height) {
       throw new Error(`${slug}: painted night staged at ${night.width}x${night.height}, its day texture ${width}x${height}`);
     }
-    const { variants, stats, lights } = paintedNight.paintedNightVariants(day.data, night.data, width, height, slug);
+    const { variants, stats, lights } = paintedNight.paintedNightVariants(day.data, night.data, width, height, slug, pixel);
     // (the painting is part of what the variants are made from: its own hash in theirs)
     const paintedHash = require('crypto').createHash('sha256').update(fs.readFileSync(paintedSources.get(slug))).digest('hex').slice(0, 12);
     for (const variant of VARIANTS) {
@@ -530,14 +562,8 @@ async function main() {
         await sharp(raw, { raw: { width, height, channels: 4, premultiplied: false } }).png()
           .toFile(path.join(SAMPLE_DIR, `${slug}${variant.suffix}.png`));
       } else {
-        const packagedPath = entry.packagedPath.replace(/\.webp$/, `${variant.suffix}.webp`);
-        const shipped = shippedNightImage(raw, width, height);
-        await shipped.img.webp({ lossless: true }).toFile(path.join(STAGE_ROOT, packagedPath));
-        const nightLogical = logicalPath.replace(/\.[^.]+$/, `${variant.suffix}.png`);
-        manifest.entries[nightLogical] = {
-          logicalPath: nightLogical, packagedPath, hash: `${entry.hash}${variant.suffix}${paintedHash}`,
-          outputWidth: shipped.width, outputHeight: shipped.height, nightScale: shipped.width / width,
-        };
+        await stageNight(manifest, entry, logicalPath, variant.suffix, `${entry.hash}${variant.suffix}${paintedHash}`,
+          { data: raw, width, height });
       }
       if (await writeMirrored(slug, variant.suffix, raw, width, height, `${variant.suffix}${paintedHash}`)) written += 1;
       written += 1;
@@ -546,10 +572,11 @@ async function main() {
   }
   for (const slug of targets) {
     const { logicalPath, entry } = staged.get(slug);
-    const src = path.join(STAGE_ROOT, entry.packagedPath);
-    if (!fs.existsSync(src)) continue;
+    if (!fs.existsSync(path.join(STAGE_ROOT, entry.packagedPath))) continue;
+    const { day, pixel, scaled } = await bakeCanvas(logicalPath, entry);
     if (sampleOnly.length) {
-      fs.copyFileSync(src, path.join(SAMPLE_DIR, `${slug}--day.webp`));
+      await sharp(day.data, { raw: { width: day.width, height: day.height, channels: 4, premultiplied: false } })
+        .webp({ lossless: true }).toFile(path.join(SAMPLE_DIR, `${slug}--day.webp`));
     }
     const counts = [];
     const walls = wallProfiles[slug] || normalizeChristmasWalls(profiles[slug].christmasWalls);
@@ -557,14 +584,14 @@ async function main() {
     // A removed calibration must also remove stale seasonal art from the manifest.
     if (!walls.length && manifest.entries[christmasLogical]) {
       const old = manifest.entries[christmasLogical];
-      if(!sampleOnly.length) { fs.rmSync(path.join(STAGE_ROOT, old.packagedPath), { force: true }); delete manifest.entries[christmasLogical]; }
+      if(!sampleOnly.length) { [old.packagedPath, ...Object.values(old.lod || {}).map((l) => l.path)].forEach((p) => fs.rmSync(path.join(STAGE_ROOT, p), { force: true })); delete manifest.entries[christmasLogical]; bakedEntries[christmasLogical] = null; }
     }
     let deepFull = null;   // the full-size deep-night bake, for the Christmas walls below
     // a profile in the art's own pixels: its lamps and its traced windows onto this texture
-    const profile = profiles[slug].sourcePixels ? stagedSourcePixelProfile(profiles[slug], entry) : profiles[slug];
-    const windowIds = profiles[slug].windowMask ? await stagedWindowIds(profiles[slug], entry) : null;
+    const profile = profiles[slug].sourcePixels ? stagedSourcePixelProfile(profiles[slug], scaled) : profiles[slug];
+    const windowIds = profiles[slug].windowMask ? await stagedWindowIds(profiles[slug], scaled) : null;
     for (const variant of christmasOnly ? [] : VARIANTS) {
-      const { raw, width, height, lit, kept, dropped } = await bakeOne(src, profile, variant, windowIds);
+      const { raw, width, height, lit, kept, dropped } = await bakeOne(day, profile, variant, windowIds, pixel);
       if (variant.suffix === '__nightdeep') deepFull = { raw, width, height };
       // Straight alpha: without the flag sharp unpremultiplies on encode and the glow halos
       // (semi-transparent) come out brighter and paler than baked.
@@ -572,17 +599,7 @@ async function main() {
       if (sampleOnly.length) {
         await img.png().toFile(path.join(SAMPLE_DIR, `${slug}${variant.suffix}.png`));
       } else {
-        const packagedPath = entry.packagedPath.replace(/\.webp$/, `${variant.suffix}.webp`);
-        const shipped = shippedNightImage(raw, width, height);
-        await shipped.img.webp({ lossless: true }).toFile(path.join(STAGE_ROOT, packagedPath));
-        manifest.entries[logicalPath.replace(/\.[^.]+$/, `${variant.suffix}.png`)] = {
-          logicalPath: logicalPath.replace(/\.[^.]+$/, `${variant.suffix}.png`),
-          packagedPath,
-          hash: `${entry.hash}${variant.suffix}`,
-          outputWidth: shipped.width,
-          outputHeight: shipped.height,
-          nightScale: shipped.width / width,
-        };
+        await stageNight(manifest, entry, logicalPath, variant.suffix, `${entry.hash}${variant.suffix}`, { data: raw, width, height });
       }
       if (await writeMirrored(slug, variant.suffix, raw, width, height, variant.suffix)) written += 1;
       counts.push(`${variant.bucket} ${lit}w/${kept}L` + (dropped ? ` (${dropped} lamp(s) spill, dropped)` : ''));
@@ -592,7 +609,7 @@ async function main() {
       // composited at full size, on the deep-night bake (baked again when only the walls changed)
       if (!deepFull) {
         const deepVariant = VARIANTS.find((v) => v.suffix === '__nightdeep');
-        const baked = await bakeOne(src, profile, deepVariant, windowIds);
+        const baked = await bakeOne(day, profile, deepVariant, windowIds, pixel);
         deepFull = { raw: baked.raw, width: baked.width, height: baked.height };
       }
       const base = { data: Buffer.from(deepFull.raw), info: { width: deepFull.width, height: deepFull.height } };
@@ -605,17 +622,17 @@ async function main() {
       const img = sharp(base.data,{ raw: { width,height,channels:4,premultiplied:false } });
       if(sampleOnly.length) await img.png().toFile(path.join(SAMPLE_DIR,`${slug}__nightchristmas.png`));
       else {
-        const packagedPath = entry.packagedPath.replace(/\.webp$/, '__nightchristmas.webp');
-        const shipped = shippedNightImage(base.data, width, height);
-        await shipped.img.webp({ lossless:true }).toFile(path.join(STAGE_ROOT,packagedPath));
-        manifest.entries[christmasLogical] = { logicalPath:christmasLogical,packagedPath,hash: require('crypto').createHash('sha256').update(base.data).digest('hex'),outputWidth:shipped.width,outputHeight:shipped.height,nightScale:shipped.width / width };
+        await stageNight(manifest, entry, logicalPath, '__nightchristmas',
+          require('crypto').createHash('sha256').update(base.data).digest('hex'), { data: base.data, width, height });
         await writeMirrored(slug, '__nightchristmas', base.data, width, height, `__nightchristmas${manifest.entries[christmasLogical].hash.slice(0, 12)}`);
       }
       written++;
     }
     console.log(`${slug}: ${christmasOnly ? `${walls.length} Christmas wall(s)` : counts.join(', ') + ' lit windows'}`);
   }
-  if (!sampleOnly.length && written) {
+  if (SHARD) {
+    fs.writeFileSync(process.env.BAKE_PART, JSON.stringify(bakedEntries));
+  } else if (!sampleOnly.length && written) {
     fs.writeFileSync(MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`);
   }
   console.log(`\n${written} texture(s)${sampleOnly.length ? ` -> ${path.relative(ROOT, SAMPLE_DIR)}` : ' baked into the staged tree + manifest'}.`);

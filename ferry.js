@@ -30,7 +30,7 @@ const FERRY = Object.freeze({
   // own shore: reached over land from the pier, never across the water (Norton, 2026-10-10)
   catchmentRadius: 5,
   boardingShare: 3,           // times a bus stop's daily share: a crossing saves the long way round by road
-  minZoom: 0.4,               // below this the ferries are a few pixels long: not drawn
+  minZoom: 0.3,               // below this the ferries are a few pixels long: not drawn
   // the company's side (docs/star-ferry-design.md §3): a ferry costs three double-deckers; the
   // upkeep is a month's, the running cost per tile sailed; a pier has its own upkeep
   vesselPrice: 900,

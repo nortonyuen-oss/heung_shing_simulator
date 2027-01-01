@@ -673,7 +673,7 @@ function normalizeSavedViewpoint(rawViewpoint) {
   return {
     centerCol: Math.max(0, Math.min(MAP_WIDTH - 1, centerCol)),
     centerRow: Math.max(0, Math.min(MAP_HEIGHT - 1, centerRow)),
-    zoom: Math.max(0.4, Math.min(3, zoom)),
+    zoom: Math.max(MAP_ZOOM_MIN, Math.min(MAP_ZOOM_MAX, zoom)),
     rotation: Number.isFinite(rotation)
       ? ((Math.round(rotation) % 4) + 4) % 4
       : 0,
@@ -684,7 +684,7 @@ function getDefaultSavedViewpoint() {
   return {
     centerCol: (MAP_WIDTH - 1) / 2,
     centerRow: (MAP_HEIGHT - 1) / 2,
-    zoom: 1,
+    zoom: MAP_ZOOM_BASE,
     rotation: 0,
   };
 }

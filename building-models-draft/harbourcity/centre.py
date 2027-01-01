@@ -29,8 +29,9 @@ X0, X1 = 11.8, 119.4                                        # the mall's ends
 REAR = (24.5, 77.0, 119.0, 97.6)                            # the straight block
 Z0 = POD + 1.3; H = (TOP - 1.3 - Z0) / FLOORS
 LEG, ARC = 6, 36
+FOOT = 0.0                                                  # how far down the sea wall goes (the game's picture, on land, shows little of it: game.py)
 
-DAY = {**G.DAY, 'white': ((.84, .85, .84), .6), 'wall': ((.80, .80, .77), .7), 'bronze': ((.045, .040, .036), .12), 'bronze2': ((.075, .062, .050), .14), 'panel': ((.27, .18, .13), .5), 'lime': ((.36, .44, .05), .5), 'lime2': ((.50, .55, .12), .5), 'shutter': ((.60, .61, .60), .6), 'sail': ((.86, .86, .84), .8)}
+DAY = {**G.DAY, 'white': ((.84, .85, .84), .6), 'wall': ((.80, .80, .77), .7), 'bronze': ((.045, .040, .036), .12), 'bronze2': ((.075, .062, .050), .14), 'panel': ((.27, .18, .13), .5), 'lime': ((.34, .38, .07), .5), 'lime2': ((.48, .48, .14), .5), 'shutter': ((.60, .61, .60), .6), 'sail': ((.66, .64, .58), .8)}
 DAY.update({f'{n}_{k}': DAY[n] for n in ('bronze', 'bronze2', 'tint', 'tint2') for k in looks.LIT if n in DAY})
 for n in ('tint', 'tint2'): DAY.update({n: P.DAY[n], **{f'{n}_{k}': P.DAY[n] for k in looks.LIT}})
 
@@ -98,7 +99,7 @@ def rear(b, rnd, late):
 
 def mall(b, rnd, late):
     """the white mall at its feet: a box at the north end, then a long strip with a green band, garage doors below."""
-    b.box('quay', (0, 0, 0), (LEN, DEEP - .2, Q)); b.box('road', (.3, 2.0, Q), (LEN - .3, 7.4, Q + .05)); b.box('wall', (0, 0, Q), (LEN, .7, Q + 1.0)); b.box('stone', (.3, .7, Q), (LEN - .3, 2.0, Q + .16)); b.box('pave', (.3, 7.4, Q), (LEN - .3, 12, Q + .16)); b.box('pave', (.3, 12, Q), (X0, DEEP - .5, Q + .14)); b.box('pave', (X0, 96, Q), (LEN - .3, DEEP - .5, Q + .14))
+    b.box('quay', (0, 0, FOOT), (LEN, DEEP - .2, Q)); b.box('road', (.3, 2.0, Q), (LEN - .3, 7.4, Q + .05)); b.box('wall', (0, 0, Q), (LEN, .7, Q + 1.0)); b.box('stone', (.3, .7, Q), (LEN - .3, 2.0, Q + .16)); b.box('pave', (.3, 7.4, Q), (LEN - .3, 12, Q + .16)); b.box('pave', (.3, 12, Q), (X0, DEEP - .5, Q + .14)); b.box('pave', (X0, 96, Q), (LEN - .3, DEEP - .5, Q + .14))
     for k in range(30): b.box('mark', (4 * k + 1, 4.6, Q + .05), (4 * k + 3, 4.8, Q + .07))
     b.box('dark', (X0 + .6, MALL + 3.2, Q), (X1 - .3, 97, POD - 1)); b.box('tan', (X0 + .1, MALL + 1.5, POD - 1), (X1 - .05, 97.3, POD)); f = F.side(b, 'n', 0, MALL); box = 40.0
     # the north box, over an open ground floor
@@ -124,6 +125,11 @@ def mall(b, rnd, late):
         g = F.side(b, s, x, 0); g.box('white', *((-97.8, -MALL - 3.6) if s == 'e' else (MALL + 3.6, 97.8)), 11.6, POD + 1, -.4, .05 if s == 'w' else .02)
         if s == 'e': [g.box('tint', -92 + 8 * k, -87.5 + 8 * k, 13.6, 19.4, 0, .12) for k in range(10)]; P.shops(g, -95, -14, Q, random.Random(6))
         else: g.box('wall', MALL + 1.6, 97.75, Q, 11.7, -.4, 0); [g.box('tint', 30 + 8 * k, 34.5 + 8 * k, 13.6, 19.4, 0, .12) for k in range(7)]; [g.box('louvre', 20 + 14 * k, 27 + 14 * k, 6.5, 9.5, 0, .08) for k in range(5)]
+    for k in range(7): y = 27.8 + 8 * k; b.tube('pipe', [(X1 + .32, y, Q + .2), (X1 + .32, y, POD + .6)], .15, 6)            # the blank south wall: drains, air conditioners, a duct
+    w = F.side(b, 'w', X1, 0)
+    for k in range(13): u = 24 + 5.4 * k; w.box('unit', u, u + 1.5, 10.0, 11.1, .05, .85); w.box('fan', u + .25, u + 1.2, 10.12, 10.98, .85, .9)
+    for k in range(3): w.box('tint', 15.5 + 4.2 * k, 18.2 + 4.2 * k, 14.2, 18.8, 0, .12)
+    w.box('unit', 66, 67.5, 9.6, POD - .4, .05, 1.1)
     g = F.side(b, 's', 0, 97.8); g.box('white', -X1 - .08, -X0 + .08, 18.4, POD + 1.02, -2, .04); g.box('white', -X1 - .08, -X0 + .08, 10.4, 12.2, -2, .3); on = [v for _ in range(10) for v in paint.shop(late, 3)]
     for k in range(30): u = -X1 + .4 + 3.56 * k; g.box('tint2' + (f'_{on[k]}' if on[k] else ''), u, u + 3.3, 12.2, 18.4, -1.2, -.6); g.box('white', u + 3.3, u + 3.56, 12.2, 18.4, -1.2, -.2)
     P.shops(g, -X1 + 1, -78, Q, random.Random(8), -.1); P.shops(g, -58, -X0 - 1, Q, random.Random(9), -.1); g.box('tint2_warm', -76.5, -59.5, Q + .2, 10.2, -1.6, -1); g.box('white', -77, -59, 9.2, 10.0, 0, 3.4); [g.box('white', u - .3, u + .3, Q, 9.3, 2.4, 3.0) for u in (-76, -68, -60)]
@@ -144,7 +150,10 @@ def court(b, rnd, late):
 
 
 def town(b, rnd):
-    b.box('plant', (14, 55, POD), (26, 74, POD + 5)); b.box('louvre', (13.9, 57, POD + 1), (14.05, 72, POD + 4)); C.roof(b, 14.5, 55.5, 25.5, 73.5, POD + 5, 3, (), 1.2); C.roof(b, 13, 14, 23, 52, POD, 5, (), .9); C.roof(b, 27, 62, 37, 75, POD, 8, (), .8); C.roof(b, 105, 62, 118, 75, POD, 6, (), .9)
+    b.box('plant', (14, 55, POD), (26, 74, POD + 5)); b.box('louvre', (13.9, 57, POD + 1), (14.05, 72, POD + 4)); C.roof(b, 14.5, 55.5, 25.5, 73.5, POD + 5, 3, (), 1.2); C.roof(b, 13, 14, 23, 52, POD, 5, (), .9); C.roof(b, 27, 62, 37, 75, POD, 8, (), .8); C.roof(b, 105, 62, 118, 75, POD, 6, (), .9); C.roof(b, 14, 79, 23.5, 96, POD, 9, (), .8)
+    a = math.radians(60); C.chiller(b, CX - 22 * math.cos(a), CY + 22 * math.sin(a), POD + 4.4); C.chiller(b, CX - 4, CY + 22, POD + 4.4); [C.vent(b, CX - 22 * math.cos(math.radians(q)), CY + 22 * math.sin(math.radians(q)), POD + 4.4) for q in (26, 40, 74, 100)]
+    for y0 in (40, 50): C.bed(b, 116.6, y0, 118.4, y0 + 8, POD, rnd, 2)
+    C.duct(b, 27, 60, 29, 74, POD)
     for k in range(6): C.light(b, 10 + 20 * k, 1.4, Q + .1, (0, 1), 8)
     for k in range(5): C.bed(b, 42 + 15.5 * k, 7.9, 50 + 15.5 * k, 9.1, Q + .16, rnd, 2)
     for k in range(6): C.bed(b, 1.2, 14 + 13.5 * k, 3.4, 24 + 13.5 * k, Q + .14, rnd, 0); [C.tree(b, 2.3, 16.5 + 13.5 * k + 5 * j, Q + .8, rnd.uniform(5, 6.6), rnd) for j in range(2)]
@@ -162,7 +171,8 @@ def build(look='grey', pose='port'):
     return coll
 
 
-LOT, BASE, TALL = (0.0, -.2, LEN, 99.8), Q, 76               # six by five tiles of land; the sea wall is on its front edge
+# six by five tiles of land, all in one picture; the sea wall is on its front edge
+LOT, BASE, TALL, PIECES, ACROSS, HIGH = (0.0, -.2, LEN, 99.8), Q, 76, ((0, 0, 6, 5),), 1024 * 8 / 11, 1024
 PAGE = dict(title='海洋中心（海港城）　線稿', note='高度由海面計；廣東道嗰面同地下嗰層係估計', box=(-8, 130, -9, 104, -2, 86), names={'north': '西面（向海）', 'west': '南面', 'top': '俯視（下邊係海）', 'south': '東面（廣東道，估計）', 'east': '北面'}, scale=12, dims=(
     ('north', (24.5, 0, 81), (118.5, 0, 81), '94 米', 0, -18), ('north', (-4, 0, 0), (-4, 0, 65), '65 米', -46, 0), ('north', (-1, 0, 0), (-1, 0, 22), '22 米', -40, 0), ('west', (0, 12, 81), (0, 97.6, 81), '86 米', 0, -18),
     ('top', (40.5, -3, 0), (102.5, -3, 0), '馬蹄內闊 62 米', 0, 22), ('top', (125, 0, 0), (125, 100, 0), '100 米', 46, 0)))

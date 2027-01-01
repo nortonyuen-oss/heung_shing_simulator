@@ -24,7 +24,7 @@ ROOF, TOP, LEDGE = 23.0, 24.2, 9.2                          # the car park, the 
 BAY = 7.62
 SLABS = ((11.3, 368.0), (15.8, 363.0), (20.3, 356.5), (26.0, 349.0))   # the terraces: level, sea end
 EN, ES, EX = 5.0, 64.0, 320.0                               # the new wing: north, south, landward
-DRUM = 20.0, -27.0, 18.2, 20.4                              # the spiral ramp: middle, radius, top
+DRUM = 20.5, -23.0, 18.2, 20.4                              # the spiral ramp: middle, radius, top
 LAND = -19.0                                                # as much of the shore as goes with it
 
 DAY = {**F.DAY, 'white': ((.84, .85, .84), .6), 'wall': ((.80, .80, .77), .7), 'fin': ((.80, .81, .79), .6), 'tint': ((.05, .17, .17), .12), 'tint2': ((.09, .25, .24), .12), 'lawn': ((.115, .135, .030), .95), 'hedge': ((.07, .115, .025), .95), 'clear': ((.30, .38, .40), .1), 'tarmac': ((.25, .24, .23), .95),
@@ -161,7 +161,7 @@ def terraces(b, late):
 def drum(b, late):
     """the round car ramp standing in the water, and its bridge to the roof."""
     cx, cy, r, h = DRUM; n = 32; P = lambda q, k, z: (cx + q * math.cos(2 * math.pi * k / n), cy + q * math.sin(2 * math.pi * k / n), z)
-    b.tube('pile', [(cx, cy, -1.5), (cx, cy, .8)], r + 2.2, 24); b.plate('pile', [(cx + 8, cy + 6, -1), (cx + 33, cy + 20, -1), (cx + 30, cy + 27, -1), (cx, cy + 27, -1)], (0, 0, 2.2)); b.lathe('dark', cx, cy, [(r - 1.4, .6), (r - 1.4, h - .4)], 64)
+    b.tube('pile', [(cx, cy, -1.5), (cx, cy, .8)], r + 2.2, 24); b.plate('pile', [(cx + 8, cy + 6, -1), (cx + 30, cy + 16, -1), (cx + 28, cy + 23, -1), (cx, cy + 23, -1)], (0, 0, 2.2)); b.lathe('dark', cx, cy, [(r - 1.4, .6), (r - 1.4, h - .4)], 64)
     for z0, z1 in ((.7, 3.4), (9.6, 12.6), (18.6, h + .9)): b.lathe('wall', cx, cy, [(r - 1.5, z0), (r, z0), (r, z1), (r - .5, z1), (r - .5, z1 - .9)], 64)
     for z0, z1 in ((3.4, 9.6), (12.6, 18.6)):
         for k in range(n):
@@ -169,10 +169,10 @@ def drum(b, late):
             for j in range(2): a, c = k + j / 2, k + (j + 1) / 2; b.poly(('tint_' + on[j]) if on[j] else 'tint', [P(r - .75, c, z0), P(r - .75, a, z0), P(r - .75, a, z1), P(r - .75, c, z1)][::-1])
             b.plate('wall', [P(r - .8, k - .13, z0 - .01), P(r - .8, k + .13, z0 - .01), P(r + .25, k + .12, z0 - .01), P(r + .25, k - .12, z0 - .01)], (0, 0, z1 - z0 + .02)); b.plate('mull', [P(r - .8, k + .48, z0), P(r - .8, k + .52, z0), P(r - .55, k + .52, z0), P(r - .55, k + .48, z0)], (0, 0, z1 - z0)); b.plate('mull', [P(r - .8, k + .1, (z0 + z1) / 2), P(r - .8, k + .9, (z0 + z1) / 2), P(r - .55, k + .9, (z0 + z1) / 2), P(r - .55, k + .1, (z0 + z1) / 2)], (0, 0, .2))
     b.lathe('tarmac', cx, cy, [(r - .55, h + .05), (r - .6, h + .12), (5.5, h + .5)], 64); b.mesh('dark', [P(q, k / 2, h + .62 - .03 * q) for k in range(3, 18) for q in (7.2, 13.5)], [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(14)]); [b.poly('wall', [P(q, k / 2, h + .1), P(q, k / 2 + .5, h + .1), P(q, k / 2 + .5, h + 1.3), P(q, k / 2, h + 1.3)]) for k in range(3, 17) for q in (7.1, 13.6)]; b.lathe('wall', cx, cy, [(5.6, h - 2), (5.6, h + 1.6), (5.1, h + 1.6), (5.1, h + .6), (.02, h + .6)], 32); b.lathe('deck', cx, cy, [(5.0, h + .7), (.02, h + 1.0)], 32)
-    y0, y1 = -12.5, N + .2                                  # up to the roof
+    y0, y1 = cy + 14.5, N + .2                                  # up to the roof
     b.plate('wall', [(2, y0, h - 1.4), (2, y1, ROOF - 1.4), (2, y1, ROOF - .1), (2, y0, h - .1)], (13, 0, 0)); b.plate('tarmac', [(2.4, y0, h - .08), (14.6, y0, h - .08), (14.6, y1, ROOF - .02), (2.4, y1, ROOF - .02)], (0, 0, .05))
     for x in (2, 14.6): b.plate('wall', [(x, y0, h - .2), (x, y1, ROOF - .2), (x, y1, ROOF + 1.0), (x, y0, h + .9)], (.4, 0, 0))
-    for y in (-6, 2): b.box('wall', (4, y - .6, 0), (5.2, y + .6, h + .4)); b.box('wall', (12, y - .6, 0), (13.2, y + .6, h + .4))
+    for y in (-3, 4): b.box('wall', (4, y - .6, 0), (5.2, y + .6, h + .4)); b.box('wall', (12, y - .6, 0), (13.2, y + .6, h + .4))
 
 
 def door(b, late):
@@ -206,6 +206,12 @@ def town(b):
         for _ in range(4): u, v = x + rnd.uniform(-3, 3), y + rnd.uniform(-1, 1); w, h = rnd.uniform(.9, 1.9), rnd.uniform(.7, 1.6); b.box(rnd.choice(('blue', 'green', 'white', 'brown', 'yellow')), (u - w / 2, v - .6, Q), (u + w / 2, v + .6, Q + h))
     for k in range(9): C.light(b, 46 + 33 * k, 2.2, Q, (0, 1), 8); C.light(b, 46 + 33 * k, W - 2.2, Q, (0, -1), 8)
     C.fence(b, (LAND + .5, .4), (-.5, .4), Q + .12, 'rail')
+    g = F.side(b, 'e', X0, 0)                               # the wall on the land side: windows of the stairs and offices, pipes, grilles
+    for k in range(9):
+        for z in (12.0, 16.5, 20.4): g.box('tint' if (k * 3 + int(z)) % 4 else 'tint_warm', -N - 5.4 - 5.2 * k, -N - 2.2 - 5.2 * k, z, z + (2.4 if z < 20 else 1.2), -.2, .08); g.box('wall', -N - 5.7 - 5.2 * k, -N - 1.9 - 5.2 * k, z - .35, z - .05, 0, .3)
+        if k % 3 == 1: b.tube('pipe', [(X0 - .25, N + 7.1 + 5.2 * k, Q), (X0 - .25, N + 7.1 + 5.2 * k, TOP - .6)], .16, 6)
+    for k in range(4): g.box('louvre', -N - 10 - 12 * k, -N - 4 - 12 * k, 6.2, 9.4, -.1, .1)
+    g.box('wall', -S + .2, -N - .2, 10.2, 10.8, 0, .35)
     for x0, x1 in ((-18, -10.5), (-8.5, -1)): C.bed(b, x0, 2.0, x1, 4.6, Q + .12, rnd, 2)
     C.bed(b, 106, 26.6, 115, 34, ROOF, rnd, 2)               # the planter at the head of the ramp, and one at the foot of every lamp
     for x in (20, 60, 118, 158, 196, 236, 274): C.bed(b, x - 2.6, 23.2, x + 2.6, 25.2, ROOF, rnd)
@@ -228,8 +234,9 @@ def build(look='grey', pose='port'):
     return coll
 
 
-# twenty by four tiles, one of them land, and the row of lots north of it that the drum stands in
-LOT, BASE, TALL = (-19.5, -83.0, 380.5, 77.0), 0.0, 45
+# twenty by four tiles, one of them land, in five pieces; the drum's two by two tiles are north of it
+LOT, BASE, TALL = (-19.5, -43.0, 380.5, 77.0), 0.0, 45
+PIECES = *((4 * k, 2, 4 * k + 4, 6) for k in range(5)), (1, 0, 3, 2)
 PAGE = dict(title='海運大廈　線稿', note='高度由海面計；南面泊船位、正門位置同新翼南面係估計', box=(-26, 388, -50, 80, -3, 44), names={'north': '北面', 'west': '西面（向海）', 'top': '俯視（上邊係南，右邊出海）', 'south': '南面（天星碼頭嗰邊）', 'east': '東面（岸邊）'}, scale=6, dims=(
     ('top', (0, -4, 0), (381, -4, 0), '碼頭長 381 米', 20, 22), ('top', (-19, 79, 0), (307.2, 79, 0), '舊樓', 0, 20), ('top', (320, 79, 0), (368, 79, 0), '新翼 48 米', 0, 20), ('top', (385, 0, 0), (385, 74, 0), '74', -2, 0), ('top', (36, -48, 0), (4, -48, 0), '圓筒車道 直徑 36 米', 255, -2),
     ('north', (-23, 0, 0), (-23, 0, 24.2), '24 米', -42, 0), ('north', (147.1, 0, 41.5), (291.8, 0, 41.5), '鐵架 145 米，頂離海面 39 米', 0, -18), ('north', (372, 0, 0), (372, 0, 26), '26 米', 40, -60), ('west', (0, 11, 42), (0, 62.2, 42), '51 米', 0, -16), ('west', (0, 0, -1.5), (0, 74, -1.5), '74 米', 0, 14)))

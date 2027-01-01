@@ -47,15 +47,16 @@ def shot(path, samples, reuse=False):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('model'); ap.add_argument('out'); ap.add_argument('--only', default='a,b,c,d'); ap.add_argument('--looks', default='day,night'); ap.add_argument('--samples', type=int, default=32); ap.add_argument('--whole', action='store_true', help='keep the uncut picture too'); ap.add_argument('--reuse', action='store_true', help='cut again the pictures already rendered in OUT')
     a = ap.parse_args(); M = importlib.import_module(a.model); import looks; looks.ground()
+    if hasattr(M, 'FOOT'): M.FOOT = M.BASE - 1.2
     global PX; PX = getattr(M, 'ACROSS', ACROSS) / (PART * DIAG); edge, drop = getattr(M, 'EDGE', 0), getattr(M, 'DROP', 0)         # a smaller scale, a margin round the lot and room below it, for what reaches out of the lot
-    x0, y0, x1, y1 = M.LOT; base = getattr(M, 'BASE', -.82); nx, ny = round((x1 - x0) / TILE / PART), round((y1 - y0) / TILE / PART); tall = getattr(M, 'TALL', 168)
+    x0, y0, x1, y1 = M.LOT; base = getattr(M, 'BASE', -.82); nx, ny = round((x1 - x0) / TILE), round((y1 - y0) / TILE); cuts = getattr(M, 'PIECES', [(i, j, i + PART, j + PART) for j in range(0, ny, PART) for i in range(0, nx, PART)]); tall = getattr(M, 'TALL', 168)
     os.makedirs(os.path.join(a.out, 'night'), exist_ok=True); corners = {}
     for look in a.looks.split(','):
         coll = M.build(look); sc = bpy.context.scene; sc.render.film_transparent = True; sc.cycles.max_bounces = 4; sc.cycles.use_denoising = True
         obs = [o for o in coll.objects if o.type == 'MESH']; named = [o.data.materials[0].name.split('.')[0] for o in obs]
         if look == 'day':
             st = B.K.stage(300, B.K.material('Unused', (.3, .3, .3))); bpy.data.objects.remove(st.objects['Floor']); sun, fill = st.objects['Sun'], st.objects['Fill']; sun.data.energy = 3.3; sun.data.angle = math.radians(1.5)
-        W = round((nx + ny) * PX * PART * DIAG / 2); H = round(W / 2 + tall * math.cos(math.radians(30)) * PX) + 40; H += H % 2; lot = W; W += 2 * edge; H += drop
+        W = round((nx + ny) * PX * DIAG / 2); H = round(W / 2 + tall * math.cos(math.radians(30)) * PX) + 40; H += H % 2; lot = W; W += 2 * edge; H += drop
         kept = {}
         for v in a.only.split(','):
             at = VIEWS[v]; c = V(((x0 + x1) / 2, (y0 + y1) / 2, base)); up = (H / 2 - lot / 4 - 20 - drop) / PX                # the lot's front corner 20 px from the foot of the picture
@@ -80,13 +81,13 @@ def main():
             # where each visible point stands: back along the ray
             R = np.array(cam.matrix_world.to_3x3()); o = np.array(cam.matrix_world.translation); u = (np.arange(W) + .5 - W / 2) / PX; w = (H / 2 - np.arange(H) - .5) / PX
             P = o + u[None, :, None] * R[:, 0] + w[:, None, None] * R[:, 1] - np.where(z < 4000, z, 900)[..., None] * R[:, 2]
-            ix = np.clip(((P[..., 0] - x0) / TILE / PART).astype(int), 0, nx - 1); iy = np.clip(((P[..., 1] - y0) / TILE / PART).astype(int), 0, ny - 1); part = iy * nx + ix; part[z > 4000] = -1
+            tx, ty = (P[..., 0] - x0) / TILE, (P[..., 1] - y0) / TILE; part = np.argmin([np.hypot(np.maximum(0, np.maximum(a0 - tx, tx - a1)), np.maximum(0, np.maximum(b0 - ty, ty - b1))) for a0, b0, a1, b1 in cuts], 0); part[z > 4000] = -1          # the piece it stands on, or the nearest
             import cv2
             if a.whole: Image.fromarray((np.dstack([rgb, al]) * 255 + .5).clip(0, 255).astype(np.uint8)).save(os.path.join(a.out, f'{a.model}-{v}-{look}.png'))
-            for q in range(nx * ny):
+            for q, (a0, b0, a1, b1) in enumerate(cuts):
                 m = cv2.dilate((part == q).astype(np.uint8), np.ones((5, 5), np.uint8)).astype(np.float32); A = al * m                       # two pixels over its neighbours': no seam
-                gx, gy = x0 + (q % nx) * TILE * PART, y0 + (q // nx) * TILE * PART; cs = [pix((gx + s * TILE * PART, gy + t * TILE * PART, base)) for s, t in ((0, 0), (1, 0), (1, 1), (0, 1))]
-                left, right, front = min(cs), max(cs), max(cs, key=lambda c: c[1]); cw, ch = 1024, 2048 if tall > 60 else 1024
+                cs = [pix((x0 + s * TILE, y0 + t * TILE, base)) for s, t in ((a0, b0), (a1, b0), (a1, b1), (a0, b1))]
+                left, right, front = min(cs), max(cs), max(cs, key=lambda c: c[1]); cw, ch = (512, 512) if (a1 - a0) * (b1 - b0) <= 4 else (1024, getattr(M, 'HIGH', 2048 if tall > 60 else 1024))
                 X, Y = round((left[0] + right[0]) / 2 - cw / 2), round(front[1] + 8 + drop - ch); out = np.zeros((ch, cw, 4), np.float32); sy, sx = max(0, Y), max(0, X); ey, ex = min(H, Y + ch), min(W, X + cw)
                 out[sy - Y:ey - Y, sx - X:ex - X] = np.dstack([rgb, A])[sy:ey, sx:ex]; name = f'{a.model}-{v}{q + 1}'
                 Image.fromarray((out * 255 + .5).clip(0, 255).astype(np.uint8)).save(os.path.join(a.out, *(['night'] if look == 'night' else []), name + '.png'), optimize=True)

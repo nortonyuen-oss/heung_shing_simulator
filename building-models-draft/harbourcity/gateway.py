@@ -25,6 +25,7 @@ A, D1, D2 = 30.5, (31.0, 39.5), (118.5, 36.5)               # half a tower's len
 G = (208.0, 35.5)                                           # the green one's
 GATE = (32.0, 106.0, 12.5, 32.0, 21.5, 65.0), (54.4, 83.6, 53.4)      # x, x, y, y, foot, top; the opening: x, x, head
 PITCH = 74 / 18
+FOOT = 0.0                                                  # how far down the sea wall goes (the game's picture, on land, shows little of it: game.py)
 
 DAY = {**F.DAY, **{k: P.DAY[k] for k in ('shop', 'awn1', 'awn2', 'awn3', 'awn4', 'car1', 'car2', 'car3', 'car4', 'carglass')}, 'mullion': ((.17, .24, .29), .4), 'mullgreen': ((.10, .30, .24), .4), 'pink': ((.60, .37, .29), .75), 'pink2': ((.53, .32, .25), .75), 'band': ((.60, .46, .38), .5), 'belt': ((.24, .24, .25), .6), 'deep': ((.012, .035, .055), .10), 'deep2': ((.02, .06, .09), .10), 'sea': ((.01, .20, .15), .12), 'sea2': ((.03, .30, .23), .12), 'sea3': ((.006, .09, .075), .12),
        'tan': ((.42, .33, .26), .9), 'paving': ((.40, .30, .25), .9), 'road': ((.19, .19, .19), .95), 'wall': ((.70, .70, .67), .7)}
@@ -100,7 +101,7 @@ def gate(b, late):
 
 def mall(b, late):
     """the long mall at the towers' feet: pink blocks with slit windows, glass halls between them, a road under its eaves."""
-    b.box('quay', (0, 0, 0), (LEN, 79, Q)); b.box('road', (.3, 2.2, Q), (LEN - .3, 8.6, Q + .05)); b.box('pave', (.3, 8.6, Q), (LEN - .3, FRONT + 4, Q + .16)); b.box('pave', (.3, BACK - 2, Q), (LEN - .3, 70, Q + .16)); b.box('road', (.3, 70, Q), (LEN - .3, 78.7, Q + .05)); b.box('wall', (0, 0, Q), (LEN, .7, Q + 1.0)); b.box('stone', (.3, .7, Q), (LEN - .3, 2.2, Q + .16))
+    b.box('quay', (0, 0, FOOT), (LEN, 79, Q)); b.box('road', (.3, 2.2, Q), (LEN - .3, 8.6, Q + .05)); b.box('pave', (.3, 8.6, Q), (LEN - .3, FRONT + 4, Q + .16)); b.box('pave', (.3, BACK - 2, Q), (LEN - .3, 70, Q + .16)); b.box('road', (.3, 70, Q), (LEN - .3, 78.7, Q + .05)); b.box('wall', (0, 0, Q), (LEN, .7, Q + 1.0)); b.box('stone', (.3, .7, Q), (LEN - .3, 2.2, Q + .16))
     for k in range(60): b.box('mark', (4 * k + 1, 5.3, Q + .05), (4 * k + 3, 5.5, Q + .07))
     solid = ((0, 13), (30, 53), (85, 105), (124, 152), (168, 205), (222, LEN)); halls = ((13, 30), (105, 124), (205, 222)); k = 0
     b.box('dark', (.5, FRONT + 4.5, Q), (LEN - .5, BACK - .5, POD - .9)); b.box('tan', (.02, FRONT + 4, POD - .9), (LEN - .02, BACK - .02, POD - .35))

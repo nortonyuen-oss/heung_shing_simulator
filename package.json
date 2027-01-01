@@ -98,6 +98,7 @@
       "!scripts/**",
       "!bus-models-draft/**",
       "!vehicle-models-draft/**",
+      "!building-models-draft/**",
       "!services/**",
       "!Models/**",
       "!.data/**",

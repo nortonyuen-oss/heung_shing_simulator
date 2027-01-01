@@ -162,4 +162,5 @@ test('the showcase city ships inside the packaged app and nothing else drags the
   assert.ok(files.includes('!services/**'), 'the Cloudflare worker (and its node_modules) stay out of the installer');
   assert.ok(files.includes('!bus-models-draft/**'), 'the 3D bus models (hundreds of MB) stay out of the installer');
   assert.ok(files.includes('!vehicle-models-draft/**'), 'nor do the other vehicles\' models');
+  assert.ok(files.includes('!building-models-draft/**'), 'nor do the landmarks\' models');
 });

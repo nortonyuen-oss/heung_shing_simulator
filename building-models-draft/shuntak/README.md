@@ -16,17 +16,17 @@
 
 由兩張唔同角度嘅相（海面、高空）計返相機位置，再逐點量；比例以公開資料嘅 145 米樓高做準。模型線條疊返上相，塔邊、紅框同圓窗都對得上。
 
-估計嘅地方：南面（俾天橋遮住）、東面平台、停車場背面、屋頂機房後面。屋頂同門口招牌未寫字。
+估計嘅地方：南面（俾天橋遮住）、東面平台、停車場背面、屋頂機房後面。招牌字眼跟用戶意思；東塔唔放商標。
 
 參考相係其他人嘅作品，冇放入呢個 repo。
 
 ## 用法
 
 ```
-python shuntak.py --look grey --out DIR [--only north,a_nw] [--save]   # 灰模；--save 存 .blend 同 .glb
+python shuntak.py --look grey|day|night --out DIR [--only north,a_nw] [--save]   # --save 存 .blend 同 .glb
 python lines.py OUT.png                                                # 線稿
 python sheet.py DIR grey OUT.jpg 標題                                  # 將各角度砌成一頁
 python flush.py                                                        # 搵疊喺同一平面、渲染會變黑嘅面
 ```
 
-進度：線稿同灰模等確認 → 塗裝 → 夜景 → 入遊戲。
+進度：線稿、灰模已確認；日景夜景等確認 → 入遊戲（真實大細 12 × 4 格）。港澳碼頭另做。

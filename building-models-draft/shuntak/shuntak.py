@@ -16,6 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..
 sys.path[:0] = [os.path.join(ROOT, d) for d in ('boats', 'jumbo', 'kit')]
 import boat_kit as B
 import vehicle_kit as K
+import looks
 from ship_kit import Batch, Face
 
 B.REACH = 700                                               # (from above the camera stands at a quarter of it: clear of the roofs)
@@ -27,11 +28,12 @@ PX0, PX1, PY0, PY1 = -23.0, 213.6, -5.0, 60.0             # the podium
 WING = 40.3, 150.0                                         # where its two closed fronts end; between them it stands back
 
 DAY = {
-    'pane': ((.16, .25, .34), .12), 'pane2': ((.20, .30, .40), .12), 'pane3': ((.12, .19, .27), .12), 'open': ((.02, .025, .03), .5), 'mull': ((.62, .66, .70), .45),
-    'red': ((.56, .025, .045), .5), 'infill': ((.075, .08, .085), .7), 'dark': ((.03, .032, .036), .8), 'para': ((.50, .49, .46), .8), 'metal': ((.46, .49, .51), .42), 'seam': ((.30, .32, .34), .6),
+    'pane': ((.085, .175, .27), .10), 'pane2': ((.12, .225, .33), .10), 'pane3': ((.055, .12, .195), .10), 'open': ((.02, .025, .03), .5), 'mull': ((.62, .66, .70), .45),
+    'red': ((.48, .013, .024), .5), 'infill': ((.075, .08, .085), .7), 'dark': ((.03, .032, .036), .8), 'para': ((.50, .49, .46), .8), 'metal': ((.40, .42, .43), .42), 'seam': ((.30, .32, .34), .6),
     'white': ((.74, .74, .71), .7), 'deck': ((.36, .36, .34), .9), 'stone': ((.66, .61, .52), .8), 'smoke': ((.06, .08, .10), .15), 'louvre': ((.14, .145, .15), .6), 'street': ((.24, .24, .24), .95),
-    'plant': ((.52, .53, .53), .7), 'board': ((.50, .03, .05), .5), 'board2': ((.03, .07, .30), .5), 'steel': ((.55, .57, .58), .4), 'green': ((.12, .30, .22), .6),
+    'plant': ((.52, .53, .53), .7), 'board': ((.50, .03, .05), .5), 'board2': ((.03, .07, .30), .5), 'steel': ((.55, .57, .58), .4), 'green': ((.72, .74, .73), .6),
 }
+DAY.update({f'{n}_{k}': DAY[n] for n in ('pane', 'pane2', 'pane3') for k in looks.LIT})            # the panes of the rooms still at work after dark
 
 
 def faces(box):
@@ -68,19 +70,20 @@ def bays(w, n):
     return [e, e + a, e + a + c, e + a + 2 * c, w - e - a, w - e]
 
 
-def curtain(b, f, w, z0, z1, cols, rows, rnd):
+def curtain(b, f, w, z0, z1, cols, rows, rnd, late):
     """the glass wall: square panes, two rows a storey; some a shade off, here and there one open."""
     cu, cv = w / cols, (z1 - z0) / rows
     for j in range(rows):
+        if j % 2 == 0: on = looks.floor(late, cols)
         for i in range(cols):
             r = rnd.random(); m = 'open' if (j % 2 == 0 and r < .022) else 'pane2' if r < .22 else 'pane3' if r < .36 else 'pane'
-            b.poly(m, [f.p(u, v, 0) for u, v in ((i * cu, z0 + j * cv), ((i + 1) * cu, z0 + j * cv), ((i + 1) * cu, z0 + (j + 1) * cv), (i * cu, z0 + (j + 1) * cv))])
+            b.poly(f'{m}_{on[i]}' if on[i] and m != 'open' else m, [f.p(u, v, 0) for u, v in ((i * cu, z0 + j * cv), ((i + 1) * cu, z0 + j * cv), ((i + 1) * cu, z0 + (j + 1) * cv), (i * cu, z0 + (j + 1) * cv))])
     for i in range(cols + 1): f.box('mull', i * cu - .07, i * cu + .07, z0, z1, 0, .13)
     for j in range(rows + 1): f.box('mull', 0, w, z0 + j * cv - (.09 if j % 2 == 0 else .06), z0 + j * cv + (.09 if j % 2 == 0 else .06), 0, .10)
 
 
 def tower(b, box, seed):
-    x, y, w, d = box; rnd = random.Random(seed)
+    x, y, w, d = box; rnd = random.Random(seed); late = random.Random(seed + 50)
     b.box('dark', (x + 1.6, y + 1.6, 0), (x + w - 1.6, y + d - 1.6, DECK + TOP - 2.2))                       # the core behind everything open
     for i, (o, right, out, L, n) in enumerate(faces(box)):
         f = Side(b, o, right, out, i % 2); cols = 23 if L == NARROW else 30; at = bays(L, n)
@@ -93,7 +96,9 @@ def tower(b, box, seed):
         f.box('infill', .4, L - .4, beams[2] + .1, beams[1] - 1.0, -.7, -.35)
         for z in (beams[3] + .1, beams[4] + .1, .5, beams[1]): f.box('para', .4, L - .4, z, z + .95, -1.3, -.95)
         # the two heights of glass, the belts between and above
-        curtain(b, f, L, FRAME, MID0, cols, 30, rnd); curtain(b, f, L, MID1, GLASS, cols, 28, rnd)
+        curtain(b, f, L, FRAME, MID0, cols, 30, rnd, late); curtain(b, f, L, MID1, GLASS, cols, 28, rnd, late)
+        for z0, z1 in ((FRAME, MID0), (MID1, GLASS)):                       # the corner strip: white on the east tower, red on the west
+            for u in (-.06, L - .30): Face(b, o, right, out).box('white' if box is EAST else 'red', u, u + .36, z0 + .01, z1 - .01, .01, .17 + .02 * (i % 2))
         truss(f, L, n, MID0, MID1, 1.25, 1.2, .55)
         f.box('louvre', at[1], at[-2], MID0 + 1.2, MID1 - 1.1, -1.0, -.6); f.box('para', .4, L - .4, MID0 + 1.2, MID0 + 2.1, -1.5, -1.1)
         truss(f, L, n, GLASS, TOP, 2.2, .9, .45); f.box('red', -.75, L + .75, GLASS, GLASS + 1.9, -.9, .75)
@@ -109,9 +114,6 @@ def roofs(b, ze, zw):
     x, y, w, d = EAST; cx, cy = x + w / 2, y + d / 2
     b.box('plant', (cx - 9, cy - 9, ze), (cx + 9, cy + 9, ze + 5.2)); b.box('deck', (cx - 9.3, cy - 9.3, ze + 5.2), (cx + 9.3, cy + 9.3, ze + 5.5))
     for s in (-1, 1): b.box('plant', (cx - 3, cy + s * 15 - 2.4, ze), (cx + 3, cy + s * 15 + 2.4, ze + 2.4))
-    for k in range(7): b.tube('steel', [(cx - 9 + 3 * k, cy - 11, ze), (cx - 9 + 3 * k, cy - 11, ze + 10.4)], .11, 4)
-    for q in (4.2, 7.2, 10.2): b.tube('steel', [(cx - 9, cy - 11, ze + q), (cx + 9, cy - 11, ze + q)], .09, 4)
-    b.box('board2', (cx - 9.4, cy - 11.6, ze + 5.6), (cx + 9.4, cy - 11.1, ze + 10.4)); b.box('board2', (cx - 10.2, cy - 10.4, ze + 5.6), (cx - 9.7, cy + 6.5, ze + 10.4))
     b.tube('steel', [(cx + 4, cy, ze + 5.5), (cx + 4, cy, ze + 17.5)], [.16, .05], 6)
     x, y, w, d = WEST; cx, cy = x + w / 2, y + d / 2
     b.box('white', (cx - 12.6, cy - 6.6, zw), (cx + 12.6, cy + 6.6, zw + 4.8)); b.box('board', (cx - 13.4, cy - 7.3, zw + 4.8), (cx + 13.4, cy + 7.3, zw + 12.6))
@@ -203,8 +205,9 @@ def carpark(b):
 def build(look='grey', pose='port'):
     K.reset_scene(40); coll = bpy.data.collections.new('Shun Tak Centre'); bpy.context.scene.collection.children.link(coll); b = Batch()
     podium(b); carpark(b); roofs(b, tower(b, EAST, 3), tower(b, WEST, 8))
-    B.GREY = {'pane': .20, 'pane2': .25, 'pane3': .16, 'open': .03, 'smoke': .10}
-    b.write(B.materials(DAY, look), coll)
+    B.GREY = {**{n + k: g for n, g in (('pane', .20), ('pane2', .25), ('pane3', .16)) for k in ('', *('_' + q for q in looks.LIT))}, 'open': .03, 'smoke': .10}
+    M = B.materials(DAY, look); obs = b.write(M, coll)
+    if look != 'grey': looks.dress(M, obs, coll, look, sys.modules[__name__])
     return coll
 
 
@@ -212,9 +215,9 @@ C = ((PX0 + PX1) / 2, 27, 80)
 VIEWS = {
     'north': ((0, -1, 0), 262, C, (2400, 1760)), 'south': ((0, 1, 0), 262, C, (2400, 1760)), 'west': ((1, 0, 0), 178, C, (1100, 1100)), 'east': ((-1, 0, 0), 178, C, (1100, 1100)), 'top': ((0, 0, 1), 262, C, (2400, 800)),
     **{f'a_{n}': ((x * .62, y * .74, .46), 276, (95, 27, 70), (1700, 1440)) for n, x, y in (('nw', 1, -1), ('ne', -1, -1), ('sw', 1, 1), ('se', -1, 1))},
-    'near': ((.80, -.52, .20), 95, (190, 20, 30), (1700, 1200)), 'door': ((.95, .25, .16), 62, (PX1, 30, 20), (1700, 1100)),
+    'near': ((.80, -.52, .20), 95, (190, 20, 30), (1700, 1200)), 'sign': ((.7, -.7, .35), 62, (178.75, 29.85, 148), (1700, 1000)), 'door': ((.95, .25, .16), 62, (PX1, 30, 20), (1700, 1100)),
 }
 
 if __name__ == '__main__':
-    B.views = lambda *a: {}
+    B.views = lambda *a: {}; looks.ground()
     B.run(build, 'shuntak', 237, 65, 152, VIEWS, HERE)

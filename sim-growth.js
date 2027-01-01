@@ -475,7 +475,8 @@ function countLegacyFootprintBuildings(records = buildingData) {
   const counts = { homes: 0, schools: 0, hospitals: 0 };
   Object.values(records || {}).forEach((record) => {
     if (!record) return;
-    if (getZoneModelForRecord(record)?.legacy) counts.homes += 1;
+    const model = getZoneModelForRecord(record);
+    if (model?.legacy) counts.homes += model.kept ? 0 : 1;
     else if (typeof getServiceBuildingModelBySpriteKey === 'function' && getServiceBuildingModelBySpriteKey(record.spriteKey)?.legacy) {
       if (record.type === 'hospital') counts.hospitals += 1;
       else if (record.type === 'primary_school' || record.type === 'secondary_school') counts.schools += 1;
@@ -489,7 +490,8 @@ function renewLegacyModelBuildings(scene, qualityContexts, random = Math.random)
   let renewed = 0;
   Object.entries(buildingData).forEach(([id, record]) => {
     const [r,c]=id.split(':').map(Number);if(typeof isWorldGameActive==='function'&&isWorldGameActive()&&!shouldRenderWorldTile(r,c))return;
-    if (!getZoneModelForRecord(record)?.legacy || random() >= LEGACY_MODEL_RENEWAL_CHANCE_PER_MONTH) return;
+    const standing = getZoneModelForRecord(record);
+    if (!standing?.legacy || standing.kept || random() >= LEGACY_MODEL_RENEWAL_CHANCE_PER_MONTH) return;
     const [row, col] = id.split(':').map(Number);
     const model = pickRenewalModel(record, row, col, qualityContexts);
     if (!model || model.legacy || model.key === record.spriteKey) return;

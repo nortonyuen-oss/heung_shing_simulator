@@ -63,6 +63,8 @@ Norton 決定：#1 residential4-01-M-MD → 3×3（另剪走地面巴士站車�
 
 中銀真比例（2027-01-01，取代上面兩段嘅壓縮處理）：照相片量度重做 3D 模型（`building-models-draft/bankofchina`），塔身 52m、天台 315m、桅頂 367m，地盤 5×5 唔變。舊存檔 5×5 嘅中銀（原圖同裁花園版）讀檔後都係新樓；9×9 嘅保留裁花園版。夜景照原畫處理，燈架成晚著（`scripts/painted-night.js` 嘅 `AS_PAINTED`）。
 
+滙豐總行真比例（2027-01-01）：同樣跟相重做（`building-models-draft/hsbc`），頂 178.8m，新樓 4×4，遊戲入面叫「香城銀行 Heung Shing Banking Corporation」，標誌係虛構嘅紅白菱形。舊存檔 3×3 嗰啲放唔落新樓，照留舊圖，都市更新亦唔會換走（`model-catalog.js` 嘅 `keptFiles`）。
+
 舊城市過渡（方案 B）：舊佔地的住宅／商業／工業模型（legacy）每月 3% 機會原址重建為同佔地的現行模型（盡量保持財富等級；約兩年遊戲時間換走一半），地段、等級、人口不變（`renewLegacyModelBuildings`）。學校及醫院不自動更改，由玩家拆卸重建；5×5 屋苑沒有同佔地的現行模型，亦只能由玩家拆卸。走馬燈在仍有舊佔地建築時以【市區重建】【校舍檢討】【醫療設施】頭條建議玩家「都更」。
 
 巴士／巴士站檢查（2026-10-17，155 個模型）：residential4-02-M-MD 移走巴士、上蓋、站牌及巴士站車位，沿右前邊改為連續路邊欄杆；industrialBuilding1-01 移走「BUS STOP 巴士站」車位（補回行人路及路邊石）及圓形站牌，上蓋保留。未處理：九款工業大廈及醫院的行人路上蓋／站牌、commercialBuilding1-02-M 路邊黃線、residential5-03-L-HD 閘口斑馬線。

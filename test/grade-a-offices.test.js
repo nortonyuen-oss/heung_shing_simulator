@@ -80,7 +80,7 @@ test('a mirror file never takes a model slot; its model carries it', () => {
     context.files = fs.readdirSync(path.join(ROOT, 'Models/commercial/4x4')).filter((file) => file.endsWith('.png'))
       .map((file) => file.replace(/\.png$/, `.${ext}`));
     const models = vm.runInContext('createModelEntries(config.keyPrefix, sortModelFiles(files, config), config)', context);
-    assert.equal(models.length, 9, ext);
+    assert.equal(models.length, 10, ext);
     assert.ok(models.every((model) => !/_m\./.test(model.sourceFileName)), ext);
     const mirrored = models.filter((model) => model.mirror);
     assert.deepEqual(Array.from(mirrored, (model) => model.key), ['commercial_building_4x4_5', 'commercial_building_4x4_6'], ext);

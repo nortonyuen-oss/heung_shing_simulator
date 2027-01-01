@@ -1148,6 +1148,13 @@ const BUILDING_LIGHT_HERO_PROFILES = {
     ],
     lamps: [{ x: 0.463, y: 0.882, r: 0.06 }, { x: 0.559, y: 0.85, r: 0.06 }, { x: 0.657, y: 0.804, r: 0.06 }, { x: 0.739, y: 0.76, r: 0.06 }, { x: 0.468, y: 0.796, r: 0.06 }, { x: 0.568, y: 0.753, r: 0.06 }, { x: 0.646, y: 0.714, r: 0.06 }, { x: 0.389, y: 0.758, r: 0.06 }, { x: 0.481, y: 0.715, r: 0.06 }, { x: 0.57, y: 0.676, r: 0.06 }, { x: 0.289, y: 0.711, r: 0.06 }, { x: 0.401, y: 0.664, r: 0.06 }, { x: 0.489, y: 0.631, r: 0.06 }, { x: 0.333, y: 0.832, r: 0.06 }, { x: 0.152, y: 0.743, r: 0.06 }, { x: 0.845, y: 0.763, r: 0.06 }],
   }),
+  // 香城銀行: its lights are painted (scripts/source-art/heungShingBank/night); only the Christmas wall is set here
+  "commercialBuilding4-10-UH": makeBuildingLightProfile({
+    class: 'off',
+    panels: [],
+    lamps: [],
+    christmasWalls: [{"asset":"Models/festivals/Christmas/buildingDeco/BuildingDeco30.png","c":[[0.2434,0.5168],[0.4397,0.5658],[0.4397,0.6443],[0.2434,0.5952]]}],
+  }),
   // 中銀, true to scale: its lights are painted (scripts/source-art/bankOfChina/night); only the Christmas wall is set here
   "commercialBuilding5-01-UH": makeBuildingLightProfile({
     class: 'off',

@@ -80,6 +80,7 @@ function getCommercialTierFromFileName(fileName) {
 // LEGACY in the old one: still resolved for buildings already standing in saved cities - at their
 // old footprint and slot key - but never chosen for a new building. Borrowed models are appended
 // after the folder's own, so the existing slot keys do not move.
+// keptFiles: legacy models that 都市更新 (sim-growth.js) leaves standing.
 const HOUSE_MODEL_SETS = {
   house: {
     label: '1x1',
@@ -419,6 +420,10 @@ const COMMERCIAL_BUILDING_MODEL_SETS = [
       // Nathan Road (scripts/source-art/nathanRoad)
       'commercialBuilding3-20-H.png',
     ],
+    // 滙豐總行 as first drawn, a third of its height: new ones are 4x4 (commercialBuilding4-10-UH). The ones
+    // already standing are kept as they are: nothing true to scale fits the lot (keptFiles)
+    legacyFiles: ['commercialBuilding3-05-UH.png'],
+    keptFiles: ['commercialBuilding3-05-UH.png'],
     footprintCols: 3,
     footprintRows: 3,
   },
@@ -438,6 +443,8 @@ const COMMERCIAL_BUILDING_MODEL_SETS = [
       'commercialBuilding4-07-H.png',
       'commercialBuilding4-08-H.png',
       'commercialBuilding4-09-UH.png',
+      // 香城銀行, 滙豐總行's building true to scale (building-models-draft/hsbc)
+      'commercialBuilding4-10-UH.png',
     ],
     preferredFiles: [
       'commercialBuilding4-01-H.png',
@@ -450,6 +457,8 @@ const COMMERCIAL_BUILDING_MODEL_SETS = [
       'commercialBuilding4-07-H.png',
       'commercialBuilding4-08-H.png',
       'commercialBuilding4-09-UH.png',
+      // 香城銀行, 滙豐總行's building true to scale (building-models-draft/hsbc)
+      'commercialBuilding4-10-UH.png',
     ],
     // the 3x4 offices on their 4x4 lots: drawn mirrored in the odd map turns (zone-mirror-art.js)
     mirroredFiles: ['commercialBuilding4-06-H.png', 'commercialBuilding4-07-H.png'],

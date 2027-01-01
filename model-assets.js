@@ -419,6 +419,7 @@ function createModelEntries(keyPrefix, fileNames, config) {
     if (isDisabledModelFile(model.sourceFileName, config.legacyFiles ?? [])) {
       model.legacy = true;
       model.spawnWeight = 0;
+      if (isDisabledModelFile(model.sourceFileName, config.keptFiles ?? [])) model.kept = true;
     }
   });
   // borrowed from another set: drawn from that folder, sized to this one's lot (model-catalog.js)

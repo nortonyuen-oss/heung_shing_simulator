@@ -203,6 +203,7 @@ test('都市更新: a legacy-model building is now and then rebuilt as a current
   const start = growth.indexOf('const LEGACY_MODEL_RENEWAL_CHANCE_PER_MONTH');
   const end = growth.indexOf('\n}\n', growth.indexOf('function renewLegacyModelBuildings(')) + 3;
   const legacy2x2 = { key: 'house2x2_9', legacy: true, footprintCols: 2, footprintRows: 2 };
+  const kept2x2 = { key: 'house2x2_8', legacy: true, kept: true, footprintCols: 2, footprintRows: 2 };
   const current2x2 = { key: 'house2x2_1', footprintCols: 2, footprintRows: 2, wealthTier: 'H' };
   const current3x3 = { key: 'house3x3_9', footprintCols: 3, footprintRows: 3 };
   const swaps = [];
@@ -210,10 +211,11 @@ test('都市更新: a legacy-model building is now and then rebuilt as a current
     TICKS_PER_MONTH: 4, DENSITY_LOW: 1, city: { tick: 8 }, zoneDensityMap: [],
     buildingData: {
       '1:1': { type: 'residential', spriteKey: 'house2x2_9', footprintCols: 2, footprintRows: 2, wealthTier: 'H' },
+      '3:3': { type: 'residential', spriteKey: 'house2x2_8', footprintCols: 2, footprintRows: 2 },   // keptFiles: left standing
       '5:5': { type: 'residential', spriteKey: 'house2x2_1', footprintCols: 2, footprintRows: 2 },
       '9:9': { type: 'primary_school', spriteKey: 'primary_school_2x2' },
     },
-    getHouseModelBySpriteKey: (key) => ({ house2x2_9: legacy2x2, house2x2_1: current2x2 })[key] ?? null,
+    getHouseModelBySpriteKey: (key) => ({ house2x2_9: legacy2x2, house2x2_8: kept2x2, house2x2_1: current2x2 })[key] ?? null,
     getServiceBuildingModelBySpriteKey: (key) => (key === 'primary_school_2x2' ? { legacy: true } : null),
     getResidentialHouseSetForFootprint: (size) => `house${size}x${size}`,
     getRandomHouseModel: (setKey) => (setKey === 'house2x2' ? current2x2 : current3x3),
@@ -275,6 +277,23 @@ test('estate lots: every anchor scanned monthly, open blocks held, each estate i
   assert.equal(held('12:12', 13), false, 'not held again within the cooldown');
   vm.runInContext('holdEstateLot(10, 10, 8, 48)', context);
   assert.equal(held('12:12', 49), true, 'a year on it may be held again');
+});
+
+test('香城銀行 (滙豐總行) grows true to scale on 4x4; the small 3x3 one is kept in saved cities and never built again', () => {
+  const context = vm.createContext({});
+  vm.runInContext(source('model-catalog.js'), context, { filename: 'model-catalog.js' });
+  const sets = vm.runInContext('COMMERCIAL_BUILDING_MODEL_SETS', context);
+  const old = 'commercialBuilding3-05-UH.png'; const now = 'commercialBuilding4-10-UH.png';
+  const three = sets.find((set) => set.footprintCols === 3); const four = sets.find((set) => set.footprintCols === 4);
+  assert.ok(three.preferredFiles.includes(old) && three.legacyFiles.includes(old) && three.keptFiles.includes(old));
+  assert.equal(four.preferredFiles.at(-1), now, 'after the older ones, so the saved slots keep their art');
+  assert.equal(four.fallbackSourceFiles.at(-1), now);
+  assert.ok(!(four.legacyFiles ?? []).includes(now));
+  const size = (file) => { const b = fs.readFileSync(path.join(ROOT, file)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+  assert.deepEqual(size(`Models/commercial/4x4/${now}`), [1024, 2048]);
+  assert.deepEqual(size(`scripts/source-art/heungShingBank/night/${now}`), [1024, 2048]);
+  assert.ok(require('../scripts/painted-night.js').AS_PAINTED.has('commercialBuilding4-10-UH'));
+  assert.match(source('model-assets.js'), /config\.keptFiles \?\? \[\]\)\) model\.kept = true;/);
 });
 
 test('中銀 stands true to scale on 5x5; the garden cut stays only for the 9x9 ones in saved cities', () => {

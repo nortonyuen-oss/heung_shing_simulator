@@ -139,7 +139,22 @@ const REGION_TRANSIT_PLACE_NAMES = Object.freeze({
   aberdeen: { zhHant: '香港仔', en: 'Aberdeen', ja: '香港仔' },
   lantau: { zhHant: '東涌', en: 'Tung Chung', ja: '東涌' },
   'chek-lap-kok': { zhHant: '機場', en: 'Airport', ja: '空港' },
+  macau: { zhHant: '澳門', en: 'Macau', ja: 'マカオ' },
 });
+
+// Places over the sea, for the ferries alone (ferry.js getFerryDestinations): no bus or train is offered
+// one. `e`, `n`: 澳門外港客運碼頭 on the Hong Kong 1980 grid; km: from a map that is not Hong Kong's.
+const REGION_SEA_DESTINATIONS = Object.freeze([
+  Object.freeze({ id: 'macau', e: 772790, n: 806350, km: 60, pull: Object.freeze({ jobs: 1.1, residents: 1.5, tourism: 1.6 }) }),
+]);
+
+function getRegionSeaDestinations() {
+  const districtId = typeof city !== 'undefined' ? city?.districtProfileId : '';
+  const frame = districtId ? getRegionMapFrame({ districtId }) : null;
+  return REGION_SEA_DESTINATIONS.map(({ id, e, n, km }) => ({
+    id, km: frame ? Math.round(Math.hypot(e - frame.centre.e, n - frame.centre.n) / 100) / 10 : km,
+  }));
+}
 
 // Each side's districts a line can run to: those whose centre lies that way (within 50 degrees,
 // as the neighbours, but at any distance), nearest first, with the km from that side's edge.
@@ -206,6 +221,8 @@ function getRegionTransitLegTiles(km) {
 // How strongly one district pulls workers and sends people and visitors, from its 地區特色
 // (as getRegionNeighbourPull does for the connected sides); a neutral 鄰區 is 1.
 function getRegionDistrictPull(destinationId) {
+  const overSea = REGION_SEA_DESTINATIONS.find((entry) => entry.id === destinationId);
+  if (overSea) return { ...overSea.pull };
   const profile = destinationId && destinationId !== REGION_GENERIC_DESTINATION && typeof getDistrictProfile === 'function'
     ? getDistrictProfile(destinationId) : null;
   const step = (axis) => (profile && typeof getDistrictProfileStep === 'function' ? getDistrictProfileStep(axis, profile) : 0);

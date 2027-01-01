@@ -2652,6 +2652,166 @@
    "auto": false,
    "method": "model"
   },
+  "jetfoil1_a": {
+   "ground": {
+    "left": [
+     62.2,
+     251.4
+    ],
+    "front": [
+     354.0,
+     397.2
+    ],
+    "right": [
+     449.8,
+     349.3
+    ]
+   },
+   "top": 141,
+   "facing": "se",
+   "auto": false,
+   "method": "model"
+  },
+  "jetfoil1_b": {
+   "ground": {
+    "left": [
+     62.2,
+     251.4
+    ],
+    "front": [
+     354.0,
+     397.2
+    ],
+    "right": [
+     449.8,
+     349.3
+    ]
+   },
+   "top": 151,
+   "facing": "nw",
+   "auto": false,
+   "method": "model"
+  },
+  "jetfoil1_c": {
+   "ground": {
+    "left": [
+     62.2,
+     349.3
+    ],
+    "front": [
+     158.0,
+     397.2
+    ],
+    "right": [
+     449.8,
+     251.4
+    ]
+   },
+   "top": 141,
+   "facing": "sw",
+   "auto": false,
+   "method": "model"
+  },
+  "jetfoil1_d": {
+   "ground": {
+    "left": [
+     62.2,
+     349.3
+    ],
+    "front": [
+     158.0,
+     397.2
+    ],
+    "right": [
+     449.8,
+     251.4
+    ]
+   },
+   "top": 151,
+   "facing": "ne",
+   "auto": false,
+   "method": "model"
+  },
+  "jetfoil1fly_a": {
+   "ground": {
+    "left": [
+     60.1,
+     278.5
+    ],
+    "front": [
+     351.8,
+     424.4
+    ],
+    "right": [
+     451.9,
+     374.3
+    ]
+   },
+   "top": 126,
+   "facing": "se",
+   "auto": false,
+   "method": "model"
+  },
+  "jetfoil1fly_b": {
+   "ground": {
+    "left": [
+     60.1,
+     278.5
+    ],
+    "front": [
+     351.8,
+     424.4
+    ],
+    "right": [
+     451.9,
+     374.3
+    ]
+   },
+   "top": 136,
+   "facing": "nw",
+   "auto": false,
+   "method": "model"
+  },
+  "jetfoil1fly_c": {
+   "ground": {
+    "left": [
+     60.1,
+     374.3
+    ],
+    "front": [
+     160.2,
+     424.4
+    ],
+    "right": [
+     451.9,
+     278.5
+    ]
+   },
+   "top": 125,
+   "facing": "sw",
+   "auto": false,
+   "method": "model"
+  },
+  "jetfoil1fly_d": {
+   "ground": {
+    "left": [
+     60.1,
+     374.3
+    ],
+    "front": [
+     160.2,
+     424.4
+    ],
+    "right": [
+     451.9,
+     278.5
+    ]
+   },
+   "top": 136,
+   "facing": "ne",
+   "auto": false,
+   "method": "model"
+  },
   "ferryPier_a": {
    "ground": {
     "left": [

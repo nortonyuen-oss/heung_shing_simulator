@@ -80,14 +80,14 @@ function resolveFerryTrackerTarget(scene, id) {
   const status = typeof ferryVesselStatusText === 'function' ? ferryVesselStatusText(v) : v.status;
   const serviceEvery = typeof TRANSPORT_SERVICE_INTERVAL_MINUTES === 'number' ? TRANSPORT_SERVICE_INTERVAL_MINUTES : 4 * 1440;
   const nextService = Math.max(0, serviceEvery - (Number(v.minutesSinceService) || 0)) / 1440;
-  const passengers = `${Math.round(v.aboard || 0)} / ${FERRY.capacity}`;
+  const passengers = `${Math.round(v.aboard || 0)} / ${(typeof getFerryRouteClass === 'function' ? getFerryRouteClass(route) : FERRY).capacity}`;
   const resale = typeof ferryResaleValue === 'function' ? ferryResaleValue(v) : 0;
   return transitTrackerBase({
     available: !!world && v.status !== 'servicing',
     x: world?.x,
     y: world?.y,
     sprite: drawn ? rec.sprite : null,
-    title: `⛴ ${v.id}`,
+    title: `${typeof getFerryRouteClass === 'function' ? getFerryRouteClass(route).icon : '⛴'} ${v.id}`,
     status,
     route: routeName,
     leg: where,
@@ -414,8 +414,8 @@ function forEachTransitTrackerObject(scene, visit) {
   scene?.ferrySprites?.forEach((rec) => {
     if (!rec?.ferryVesselId) return;
     if (rec.sprite) visit(rec.sprite);
-    const wake = scene.vesselWakes?.get(rec)?.sprite;
-    if (wake) visit(wake);
+    const wake = scene.vesselWakes?.get(rec);
+    [wake?.sprite, wake?.trail, wake?.spray].forEach((part) => { if (part) visit(part); }); // (trail, spray: a jetfoil's)
   });
 }
 

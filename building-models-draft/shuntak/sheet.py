@@ -1,4 +1,4 @@
-"""One page of the rendered views: python sheet.py VIEWS_DIR LOOK OUT.jpg TITLE [ferry]"""
+"""One page of the rendered views: python sheet.py VIEWS_DIR LOOK OUT.jpg TITLE [ferry|terminal|gateway]"""
 import sys
 
 from PIL import Image, ImageDraw, ImageFont
@@ -10,6 +10,10 @@ NOTE = '全長 237 米　深 65 米　塔頂 145.5 米'
 if sys.argv[5:] == ['ferry']:
     ROWS = [[('a_ne', '東北'), ('a_nw', '西北')], [('a_sw', '西南'), ('a_se', '東南')], [('near', '寫字樓同外碼頭'), ('heli', '直升機坪')], [('north', '北面（向海）'), ('south', '南面（估計）')], [('east', '東面'), ('west', '西面')], [('top', '俯視（下邊係海）')]]; NOTE = '兩條碼頭各長 236 米　連水道闊 133 米'
     if look != 'grey': ROWS.pop()
+if sys.argv[5:] == ['terminal']:
+    ROWS = [[('a_nw', '西北'), ('a_ne', '東北')], [('a_sw', '西南'), ('a_se', '東南')], [('terrace', '海邊梯田式新翼'), ('ramp', '圓筒車道')], [('porch', '正門（向南廣場）'), ('deck', '天台停車場同鐵架')], [('north', '北面')], [('south', '南面')], [('top', '俯視（上邊係南）')]]; NOTE = '碼頭長 381 米　闊 74 米'
+if sys.argv[5:] == ['gateway']:
+    ROWS = [[('a_nw', '西北'), ('a_ne', '東北')], [('a_sw', '西南'), ('a_se', '東南')], [('gate', '拱門'), ('mall', '海邊平台')], [('north', '西面（向海）'), ('west', '南面')], [('head', '塔頂'), ('top', '俯視（下邊係海）')]]; NOTE = '240 × 79 米　塔頂 129 米'
 y, placed = 110, []
 for r in ROWS:
     p = [Image.open(f'{D}/{look}_{n}.png').convert('RGB') for n, _ in r]; h = (W - G * (len(r) + 1)) / sum(i.width / i.height for i in p); x = G

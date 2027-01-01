@@ -39,7 +39,7 @@ python lines.py OUT.png [ferry]                                        # 線稿
 python both.py grey OUT.png [ne|nw|sw|se]                              # 兩件一齊
 python sheet.py DIR grey OUT.jpg 標題                                  # 將各角度砌成一頁
 python game.py shuntak|ferry OUT [--looks day,night] [--only a,b,c,d]  # 遊戲圖：四個方向，切成 4×4 格一件
-python flush.py                                                        # 搵疊喺同一平面、渲染會變黑嘅面
+python flush.py [ferry]                                                # 搵疊喺同一平面、渲染會變黑嘅面
 ```
 
 ## 城市風格
@@ -52,4 +52,6 @@ python flush.py                                                        # 搵疊�
 
 信德中心：`shun-tak.js`，12 × 4 格，三件 4 × 4 圖拼埋（`Models/specialSites/4x4/shunTak4-<方向><件>.png`，夜景喺 `scripts/source-art/shunTak/night/`）。方向 a 係面海嗰邊向畫面左下，b 右下，c 右上，d 左上；件 1 係東塔，件 3 係西塔同正門。更新模型之後行 `game.py shuntak OUT`，將圖改名放返入去，再行 `scripts/bake-night-textures.js`。
 
-進度：信德中心日景夜景已確認。港澳碼頭線稿、灰模已確認，日景夜景等確認。
+港澳碼頭：`macau-terminal.js`，12 × 8 格海面，六件 4 × 4 圖（`Models/specialSites/4x4/macauTerminal4-<方向><件>.png`，夜景喺 `scripts/source-art/macauTerminal/night/`）；件 1–3 係外面嗰條橋，4–6 係客運大樓嗰條，都係由東到西。幅地由平台對出兩格開始，行人橋跨過呢兩格接返平台。起好即刻開通去澳門嘅航線，水翼船泊喺兩條橋中間；泊位座標喺 `MACAU_TERMINAL.berths`。
+
+進度：信德中心日景夜景已確認。港澳碼頭線稿、灰模已確認，已按用戶要求試入遊戲，日景夜景等確認。

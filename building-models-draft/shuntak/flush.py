@@ -1,8 +1,10 @@
-"""Faces lying in one plane on top of each other come out black in a render: python flush.py lists those in the open."""
+"""Faces lying in one plane on top of each other come out black in a render: python flush.py [ferry] lists those in the open."""
 import collections
 import sys
 
-import shuntak as M
+import importlib
+
+M = importlib.import_module("ferry" if "ferry" in sys.argv else "shuntak")
 from mathutils import Vector as V
 import bpy
 

@@ -83,7 +83,10 @@ test('the buildings join the commercial sets after every older model, on their l
 
 test('every painted night is found by the bake, named as its day art', () => {
   const found = painted.findPaintedNightSources(ROOT);
-  assert.deepEqual([...found.keys()].sort(), Object.values(ASSETS).map((spec) => spec.name).sort());
+  // and the 信德中心's and the 港澳碼頭's (shun-tak.js, macau-terminal.js), by turn of the map and piece
+  const pieces = (name, count) => ['a', 'b', 'c', 'd'].flatMap((view) => Array.from({ length: count }, (_, i) => `${name}4-${view}${i + 1}`));
+  const expected = [...Object.values(ASSETS).map((spec) => spec.name), ...pieces('shunTak', 3), ...pieces('macauTerminal', 6)];
+  assert.deepEqual([...found.keys()].sort(), expected.sort());
   const bake = source('scripts/bake-night-textures.js');
   assert.match(bake, /require\('\.\/painted-night\.js'\)/);
   assert.match(bake, /paintedNight\.stagePaintedNight\(sharp, paintedSources\.get\(slug\), entry\)/);

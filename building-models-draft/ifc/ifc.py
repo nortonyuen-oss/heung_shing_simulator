@@ -31,7 +31,7 @@ LOUVRES = (30, 31, 52, 53, 66, 67)                          # the plant floors' 
 TOP = 412.0
 FIN = ((19.1, 396.0), (18.9, 398.0), (18.0, 401.0), (16.6, 404.0), (14.7, 407.0), (12.3, 409.8), (9.1, TOP)), ((15.2, 396.0), (15.1, 398.0), (14.9, 401.0), (14.0, 404.0), (12.6, 407.0), (10.8, 409.8), (8.7, TOP))    # a fin's outer and inner edges: out from the middle, height
 
-DAY = {'glass': ((.10, .18, .26), .08), 'glass2': ((.13, .22, .30), .08), 'glass3': ((.17, .26, .33), .10), 'mull': ((.62, .65, .67), .35), 'line': ((.58, .61, .63), .4), 'spandrel': ((.27, .36, .42), .25), 'louvre': ((.035, .04, .045), .5), 'fin': ((.80, .81, .80), .4), 'white': ((.72, .73, .73), .45),
+DAY = {'glass': ((.10, .18, .26), .08), 'glass2': ((.13, .22, .30), .08), 'glass3': ((.17, .26, .33), .10), 'mull': ((.62, .65, .67), .35), 'line': ((.58, .61, .63), .4), 'rack': ((.60, .66, .64), .4), 'spandrel': ((.27, .36, .42), .25), 'louvre': ((.035, .04, .045), .5), 'fin': ((.80, .81, .80), .4), 'white': ((.72, .73, .73), .45),
        'steel': ((.34, .35, .36), .45), 'deck': ((.33, .33, .32), .85), 'stone': ((.46, .44, .41), .6), 'granite2': ((.20, .20, .21), .55), 'step': ((.48, .47, .45), .75), 'smoke': ((.030, .038, .045), .2), 'shop': ((.06, .09, .09), .12), 'lawn': ((.085, .17, .04), .95), 'mark': ((.72, .72, .70), .7)}
 DAY.update({f'{n}_{k}': DAY[n] for n in ('glass', 'glass2', 'glass3', 'shop') for k in looks.LIT})
 
@@ -112,8 +112,8 @@ def foot(b, rnd, late):
         for k in range(6): u = -BAY + 27 * k / 6; w.quad('shop_warm' if late.random() < .7 else 'shop', u, u + 4.5, .35, 8.4, .40)
         for k in range(7): u = -BAY + 27 * k / 6; w.bar('stone', u - .55, u + .55, 0, 8.8, 0, .9)
         w.bar('stone', -BAY - .5, BAY + .5, 8.2, 9.2, 0, 1.0)
-        for k in range(8): w.bar('line', -BAY + .3, BAY - .3, 10.6 + 2.2 * k, 10.8 + 2.2 * k, .3, 1.7)
-        for k in range(7): u = -BAY + .4 + 26.2 * k / 6; w.bar('mull', u - .12, u + .12, 9.2, 26.4, .3, 1.5)
+        for k in range(8): w.bar('rack', -BAY + .3, BAY - .3, 10.6 + 2.2 * k, 10.8 + 2.2 * k, .3, 1.7)
+        for k in range(7): u = -BAY + .4 + 26.2 * k / 6; w.bar('rack', u - .12, u + .12, 9.2, 26.4, .3, 1.5)
         for s in (-1, 1):
             q = Wall(b, n[0] * 25.4 + w.r.x * s * 20.35, n[1] * 25.4 + w.r.y * s * 20.35, n); q.quad('granite2', -5.1, 5.1, 0, 4.4, .36)
             for u in (-3.4, 0, 3.4): q.quad('shop_cool' if rnd.random() < .5 else 'shop', u - 1.4, u + 1.4, .5, 3.9, .40)
@@ -130,13 +130,15 @@ def build(look='grey', pose='port'):
     import bpy
     K.reset_scene(40); coll = bpy.data.collections.new('IFC tower'); bpy.context.scene.collection.children.link(coll); b = Batch(); rnd, late = random.Random(2003), random.Random(8)
     tower(b, rnd, late); crown(b); foot(b, rnd, late)
-    B.GREY = {'mull': .62, 'line': .52, 'spandrel': .34, 'louvre': .07, 'fin': .74, 'white': .62, 'steel': .36, **{n + k: g for n, g in (('glass', .15), ('glass2', .18), ('glass3', .22), ('shop', .12)) for k in ('', *('_' + q for q in looks.LIT))}}
+    B.GREY = {'mull': .62, 'line': .52, 'rack': .58, 'spandrel': .34, 'louvre': .07, 'fin': .74, 'white': .62, 'steel': .36, **{n + k: g for n, g in (('glass', .15), ('glass2', .18), ('glass3', .22), ('shop', .12)) for k in ('', *('_' + q for q in looks.LIT))}}
     M = B.materials({**DAY, **C.MATS}, look); obs = b.write(M, coll)
     if look != 'grey': paint.dress(M, obs, coll, look, sys.modules[__name__])
     return coll
 
 
 ACROSS, HIGH = 1024, 4096
+NEON, CROWNED = 1.0, True                                  # lit as in paint.crowned_night
+GLOW = {'fin': .40, 'rack': .16}, (1.0, .88, .62)           # what shines enough at night to have a halo (game.py)
 LOT, BASE, TALL, PIECES = (0.0, 0.0, LEN, LEN), 0.0, 420, ((0, 0, 4, 4),)
 PAGE = dict(title='二期國金款高樓　線稿', note='一格地 20 米，成幅地 4 × 4 格；四面一樣，地面佈置係估計', box=(-15, 95, -15, 95, -3, 416), scale=6, names={'north': '正面', 'west': '側面（另外兩面一樣）', 'top': '俯視（下邊係正面）'}, dims=[('north', (-7, 0, 0), (-7, 0, TOP), '頂 412 米', 0, 0), ('west', (0, -7, 0), (0, -7, FL * 90), '玻璃幕牆頂 396 米', 0, 0), ('top', (0, -1, 0), (80, -1, 0), '地 80 米', 0, 16), ('top', (12, 83, 0), (68, 83, 0), '塔身 56 米', 0, -16), ('top', (-5, CY - BAY, 0), (-5, CY + BAY, 0), '弧面 27 米', 0, 0)])
 VIEWS = {

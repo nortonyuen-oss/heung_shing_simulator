@@ -26,6 +26,12 @@ def sky(m, pale):
     out = q.mix(q.math('MULTIPLY', q.ramp(q.noise(.055, (1, 1, 1.5), 4, .55, off=9), .46, .68), .55), c, pale); out = q.mix(q.ramp(q.z, 20, 130, 0, .30), out, tuple(v * .9 for v in pale)); q.l.new(out, p.inputs['Base Color'])
 
 
+def heights(m, top):
+    p = m.node_tree.nodes['Principled BSDF'].inputs['Base Color']; q = ship_age.Nodes(m); was = p.links[0].from_socket
+    low = q.mix(q.math('MULTIPLY', q.math('SUBTRACT', 1, q.ramp(q.z, 10, top * .55)), q.math('ADD', .35, q.math('MULTIPLY', q.ramp(q.noise(.05, (1, 1, .22), 3, .5, off=4), .45, .56), .5))), was, (.045, .085, .13))
+    q.l.new(q.mix(q.ramp(q.z, top * .45, top, 0, .45), low, (.34, .44, .51)), p)
+
+
 def lawn(m, k=.5):
     p = m.node_tree.nodes['Principled BSDF']; c = tuple(p.inputs['Base Color'].default_value)[:3]; q = ship_age.Nodes(m); q.l.new(q.mix(q.ramp(q.noise(1.4, detail=5, rough=.75), .34, .66), tuple(v * k for v in c), tuple(v * 1.35 for v in c)), p.inputs['Base Color'])
 
@@ -171,12 +177,37 @@ def hung_night(M, obs, coll, T):
     cx, cy, half, r, z0, z1 = T.RING; spots(coll, [((cx + 8, cy, z1 + 9), (0, 0, -1))], 700, WARM, 120); beads(coll, 'Beacon', (1, .03, .02), 7, [((cx - 13.4, cy + 2.4, 179), .45)])
 
 
+def crowned_night(M, obs, coll, T):
+    """二期國金款: the fins aglow in warm white, lamps at the foot and on every ledge washing the pale mullions upward, rows of office floors lit, a pale green lobby."""
+    windows(M, obs, {'glass': 1.25, 'glass2': 1.35, 'glass3': 1.15, 'shop': 1.0}, {}); strip = strips(coll); white, cream = (1.0, .94, .84), (1.0, .91, .70)
+    for n in M:
+        if n.startswith('glass'): p = M[n].node_tree.nodes['Principled BSDF'].inputs['Base Color']; c = tuple(p.default_value); p.default_value = (*(v * .35 for v in c[:3]), 1)
+        if n.startswith('shop'): glowing(M, n, (.84, 1.0, .86), .95)
+    glowing(M, 'fin', cream, .5); q = ship_age.Nodes(M['fin']); q.l.new(q.math('ADD', .30, q.math('MULTIPLY', q.ramp(q.z, T.TOP + 1, T.FL * 90 + 1), .52)), M['fin'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength']); glowing(M, 'rack', (.84, 1.0, .88), .30)
+    for g, e in (('glass', .72), ('glass2', .80), ('glass3', .64)): glowing(M, g + '_cool', (1.0, .96, .80), e)
+    for n in ((0, -1), (1, 0), (0, 1), (-1, 0)):
+        r = (-n[1], n[0]); at = lambda u, d, z, n=n, r=r: (T.CX + r[0] * u + n[0] * d, T.CY + r[1] * u + n[1] * d, z)
+        up = lambda u0, u1, d, z, w, lean=.10, c=white, n=n, at=at: strip(at(u0, d, z), at(u1, d, z), (-n[0] * lean, -n[1] * lean, 1), w, c, .6)
+        for (_, out), (k, inner) in zip(T.BAYS, T.BAYS[1:]):
+            if inner: up(-T.BAY + .6, T.BAY - .6, inner + .55, T.FL * k + .5, 70)
+        for (_, out), (k, inner) in zip(T.CORNERS, T.CORNERS[1:]):
+            for q in (-1, 1):
+                if inner: up(*sorted((q * (T.SLOT + .2), q * (inner - .2))), inner + .6, T.FL * k + .5, 62)
+                if k == T.CORNERS[1][0]: up(*sorted((q * (T.SLOT + .2), q * (out - .2))), out + 2.6, .9, 240, .07)
+        up(-T.BAY, T.BAY, T.BAYS[0][1] + 3.4, 27, 170, .09); up(-T.BAY, T.BAY, T.BAYS[0][1] + 5, .9, 30, .2, (.84, 1.0, .88))
+        up(-12, 12, 15.4, T.FL * 90 - .2, 75, -.3, cream); up(-12, 12, 21.0, T.FL * 90 - 1.6, 75, .12, cream)        # the crown, from inside and from its foot
+    beads(coll, 'Beacon', (1, .03, .02), 7, [((T.CX + 8, T.CY + 6, T.FL * 90 + 9.6), .45)])
+
+
 def dress(M, obs, coll, look, T):
     pier, arc = hasattr(T, 'DRUM'), hasattr(T, 'REAR')
     if pier: terminal_signs(coll, look, T)
     for n in M:
         g = n.split('_')[0]
         if g in GLASS: sky(M[n], tuple(v * (.16 if look == 'night' and hasattr(T, 'NEON') else 1) for v in GLASS[g]))
+    if hasattr(T, 'CROWNED') and look == 'day':              # darker below, where it mirrors the town; brighter toward the sky
+        for n in M:
+            if n.startswith('glass'): heights(M[n], T.TOP)
     for n in ('lawn', 'hedge'):
         if n in M: lawn(M[n])
     if 'clear' in M: M['clear'].node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = .30
@@ -189,6 +220,7 @@ def dress(M, obs, coll, look, T):
         glowing(M, 'lamp', (1.0, .80, .50), 2.2)
         for k, at in enumerate(dict.fromkeys(city.LAMPS)):
             d = bpy.data.lights.new(f'Street {k}', 'SPOT'); d.energy = 1500; d.color = WARM; d.spot_size = math.radians(140); d.spot_blend = .8; d.shadow_soft_size = .4; o = bpy.data.objects.new(d.name, d); o.location = V(at) - V((0, 0, .15)); coll.objects.link(o)
-        (hung_night if hasattr(T, 'HUNG') else braced_night if hasattr(T, 'NEON') else terminal_night if pier else centre_night if arc else gateway_night)(M, obs, coll, T)
-    ship_age.age(M, .9, AGE, ()); city.dress(M); city.weather(M, WALLS, ROOFS); city.weather(M, ('wall', 'fin', 'frame'), (), .70); city.weather(M, ('white',), (), .50 if arc else .35)
+        (crowned_night if hasattr(T, 'CROWNED') else hung_night if hasattr(T, 'HUNG') else braced_night if hasattr(T, 'NEON') else terminal_night if pier else centre_night if arc else gateway_night)(M, obs, coll, T)
+    ship_age.age(M, .9, AGE, ()); city.dress(M); city.weather(M, WALLS, ROOFS); city.weather(M, ('wall', 'frame') if hasattr(T, 'CROWNED') else ('wall', 'fin', 'frame'), (), .70); city.weather(M, ('white',), (), .50 if arc else .35)
     if hasattr(T, 'HUNG'): city.weather(M, ('panel', 'panel2', 'rib', 'ledge'), (), .55)
+    if hasattr(T, 'CROWNED'): city.weather(M, ('spandrel', 'line'), (), .45)

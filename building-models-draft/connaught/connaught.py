@@ -28,8 +28,8 @@ RAD, DEEP, N = 1.02, .50, 16                                # a window: radius, 
 BLIND = 14                                                  # the plant floor's row of dark windows
 OPEN = {True: ((-14.6, 0.0, 14.6), 4.1, 6.0), False: ((-6.4, 6.4), 3.2, 5.0)}         # the openings of a long and a short side: middles, half widths above and below
 
-DAY = {'panel': ((.55, .565, .565), .5), 'panel2': ((.50, .515, .52), .5), 'seam': ((.26, .27, .28), .7), 'ring': ((.74, .75, .75), .25), 'reveal': ((.42, .43, .44), .4), 'glass': ((.05, .11, .13), .06), 'glass2': ((.07, .15, .17), .06), 'glass3': ((.10, .19, .21), .08), 'blind': ((.015, .017, .02), .5),
-       'roof': ((.56, .55, .53), .6), 'ledge': ((.62, .62, .61), .5), 'deck': ((.46, .38, .28), .85), 'timber': ((.33, .18, .09), .7), 'steel': ((.34, .35, .36), .45), 'white': ((.72, .73, .73), .45), 'stone': ((.46, .44, .41), .6), 'step': ((.48, .47, .45), .75), 'smoke': ((.030, .038, .045), .2),
+DAY = {'panel': ((.50, .555, .56), .42), 'panel2': ((.455, .51, .52), .42), 'seam': ((.26, .27, .28), .7), 'ring': ((.74, .75, .75), .25), 'reveal': ((.42, .43, .44), .4), 'glass': ((.05, .11, .13), .06), 'glass2': ((.07, .15, .17), .06), 'glass3': ((.10, .19, .21), .08), 'blind': ((.015, .017, .02), .5),
+       'roof': ((.47, .48, .47), .6), 'ledge': ((.62, .62, .61), .5), 'deck': ((.46, .38, .28), .85), 'timber': ((.33, .18, .09), .7), 'steel': ((.34, .35, .36), .45), 'white': ((.72, .73, .73), .45), 'stone': ((.46, .44, .41), .6), 'step': ((.48, .47, .45), .75), 'smoke': ((.030, .038, .045), .2),
        'shop': ((.06, .09, .09), .12), 'mull': ((.30, .31, .32), .4), 'rust': ((.36, .15, .08), .7), 'lawn': ((.085, .17, .04), .95), 'flag': ((.03, .30, .28), .8), 'louvre': ((.05, .055, .06), .5)}
 DAY.update({f'{n}_{k}': DAY[n] for n in ('glass', 'glass2', 'glass3', 'shop') for k in looks.LIT})
 RING = [(math.cos(2 * math.pi * (k + .5) / N), math.sin(2 * math.pi * (k + .5) / N)) for k in range(N)]
@@ -60,11 +60,17 @@ def window(w, u, v, wall, glass):
     w.poly(glass, [at(i, RAD - .05, -DEEP) for i in range(N)])
 
 
+def office(late, n):
+    """a floor after dark, as in the photographs: many dark, the lit ones in runs, white more often than yellow."""
+    if late.random() < .34: return [None] * n
+    yellow = late.random() < .30; return ['warm' if k and yellow else 'cool' if k == 'warm' else k for k in looks.floor(late, n)]
+
+
 def slab(b, rnd, late):
     for n, out, half in (((0, -1), HY, HX), ((1, 0), HX, HY), ((0, 1), HY, HX), ((-1, 0), HX, HY)):
         w = Wall(b, n[0] * out, n[1] * out, n); cols = 12 if half == HX else 7; x0 = -cols * PITCH / 2; flat = half - CUT
         for r in range(ROWS):
-            on = looks.floor(late, cols); tone = rnd.random() < .07
+            on = office(late, cols); tone = rnd.random() < .07
             for c in range(cols): k = rnd.choice(('glass', 'glass', 'glass2', 'glass3')); window(w, x0 + PITCH * (c + .5), R0 + FL * (r + .5), 'panel2' if tone else 'panel', 'blind' if r == BLIND else f'{k}_{on[c]}' if on[c] else k)
         for s in (-1, 1): u = sorted((s * flat, s * -x0)); w.quad('panel', *u, R0, LIP)
         w.quad('panel', x0, -x0, R0 + FL * ROWS, LIP); w.quad('panel', -flat, flat, SILL, R0)
@@ -144,6 +150,8 @@ def build(look='grey', pose='port'):
 
 ACROSS, HIGH = 1024 * 4 / 3, 4096                           # the game's picture: 1024 pixels across the three tiles
 LOT, BASE, TALL, PIECES = (0.0, 0.0, LEN, LEN), 0.0, 188, ((0, 0, 3, 3),)
+NEON, ROUND = 1.0, True                                    # lit as in paint.round_night
+GLOW = {'ring': .12, 'glass_cool': .38, 'glass2_cool': .38, 'glass3_cool': .38, 'glass_warm': .26, 'glass2_warm': .26, 'glass3_warm': .26}, (.86, .94, .96)             # what shines enough at night to have a halo (game.py)
 PAGE = dict(title='康樂大廈款　線稿', note='一格地 20 米，成幅地 3 × 3 格；大樓前後一樣、左右一樣', box=(-10, 72, -10, 72, -3, 184), scale=9, names={'north': '正面（長邊，12 隻窗）', 'west': '側面（短邊，7 隻窗）', 'top': '俯視（下邊係正面）'}, dims=[
     ('north', (-5, 0, 0), (-5, 0, TOP), '頂 178.5 米', 0, 0), ('west', (0, -5, R0), (0, -5, LIP), '46 行窗', 0, 0), ('top', (0, -2, 0), (60, -2, 0), '地 60 米', 0, 16), ('top', (CX - HX, 63, 0), (CX + HX, 63, 0), '47.4 米', 0, -16), ('top', (-4, CY - HY, 0), (-4, CY + HY, 0), '28.8 米', 0, 0)])
 VIEWS = {

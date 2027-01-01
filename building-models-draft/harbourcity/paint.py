@@ -19,6 +19,8 @@ WALLS = 'granite', 'granite2', 'step', 'pink', 'pink2', 'band', 'belt', 'shutter
 ROOFS = 'tarmac', 'tan', 'deck', 'road', 'paving', 'quay', 'pave'
 GLASS = {'bronze': (.17, .17, .18), 'bronze2': (.19, .18, .17), 'deep': (.20, .30, .38), 'deep2': (.20, .30, .38), 'sea': (.16, .38, .32), 'sea2': (.18, .42, .36), 'sea3': (.10, .26, .22), 'tint': (.14, .30, .30), 'tint2': (.16, .36, .34), 'glass': (.34, .50, .62), 'glass2': (.38, .54, .64), 'glass3': (.26, .42, .54)}
 
+ROUND = {'glass': (.16, .30, .33), 'glass2': (.20, .36, .39), 'glass3': (.26, .44, .47)}                # behind the round windows: dark teal
+
 
 def sky(m, pale):
     """the glass mirrors clouds: broad paler patches, and more of the sky the higher it is."""
@@ -199,6 +201,22 @@ def crowned_night(M, obs, coll, T):
     beads(coll, 'Beacon', (1, .03, .02), 7, [((T.CX + 8, T.CY + 6, T.FL * 90 + 9.6), .45)])
 
 
+def round_night(M, obs, coll, T):
+    """康樂大廈款: floodlit from the foot, so that every window's rim is a silver ring, brighter toward the top; rows of offices lit, white with some yellow; a bright lobby behind the legs."""
+    windows(M, obs, {'glass': 1.5, 'glass2': 1.6, 'glass3': 1.4, 'shop': 1.1}, {}); strip = strips(coll); wash = (.74, .95, .90)
+    for n in M:
+        if n.startswith('glass'): p = M[n].node_tree.nodes['Principled BSDF'].inputs['Base Color']; c = tuple(p.default_value); p.default_value = (*(v * .35 for v in c[:3]), 1)
+    for g, e in (('glass', .95), ('glass2', 1.05), ('glass3', .85)): glowing(M, g + '_cool', (.93, 1.0, .95), e); glowing(M, g + '_warm', (1.0, .78, .34), e * .9); glowing(M, g + '_dim', (.70, .86, .84), .17)
+    for n, c, lo, hi in (('ring', (.84, .93, 1.0), .08, .78), ('reveal', (.84, .93, 1.0), .05, .52), ('panel', wash, .0, .17), ('panel2', wash, .0, .155), ('ledge', wash, .0, .22), ('roof', wash, .0, .10)):
+        glowing(M, n, c, lo); q = ship_age.Nodes(M[n]); q.l.new(q.math('ADD', lo, q.math('MULTIPLY', q.ramp(q.z, T.R0, T.LIP), hi - lo)), M[n].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'])
+    for n, out, half in (((0, -1), T.HY, T.HX), ((1, 0), T.HX, T.HY), ((0, 1), T.HY, T.HX), ((-1, 0), T.HX, T.HY)):
+        r = (-n[1], n[0]); at = lambda u, d, z, n=n, r=r: (T.CX + r[0] * u + n[0] * d, T.CY + r[1] * u + n[1] * d, z)
+        for a, c in ((-half + 1, -half * .35), (half * .35, half - 1)): strip(at(a, out + 3.2, .9), at(c, out + 3.2, .9), (-n[0] * .25, -n[1] * .25, 1), 60, (1.0, .95, .88))
+        strip(at(-half + 2, out - 1.5, T.SILL - .2), at(half - 2, out - 1.5, T.SILL - .2), (0, 0, -1), 24, WARM); strip(at(-half + 4, out - 1.0, T.LIP - 1.0), at(half - 4, out - 1.0, T.LIP - 1.0), (-n[0], -n[1], .9), 14, (1.0, .86, .66))        # the lobby behind the legs; the glass storey under the roof
+    strip((T.CX - 4, T.CY - T.HY - 6, 2.7), (T.CX + 4, T.CY - T.HY - 6, 2.7), (0, 0, -1), 40, WARM, 2)
+    beads(coll, 'Beacon', (1, .03, .02), 7, [((T.CX + 11.5, T.CY - 2, T.TOP + 4.7), .4)])
+
+
 def dress(M, obs, coll, look, T):
     pier, arc = hasattr(T, 'DRUM'), hasattr(T, 'REAR')
     if pier: terminal_signs(coll, look, T)
@@ -220,7 +238,8 @@ def dress(M, obs, coll, look, T):
         glowing(M, 'lamp', (1.0, .80, .50), 2.2)
         for k, at in enumerate(dict.fromkeys(city.LAMPS)):
             d = bpy.data.lights.new(f'Street {k}', 'SPOT'); d.energy = 1500; d.color = WARM; d.spot_size = math.radians(140); d.spot_blend = .8; d.shadow_soft_size = .4; o = bpy.data.objects.new(d.name, d); o.location = V(at) - V((0, 0, .15)); coll.objects.link(o)
-        (crowned_night if hasattr(T, 'CROWNED') else hung_night if hasattr(T, 'HUNG') else braced_night if hasattr(T, 'NEON') else terminal_night if pier else centre_night if arc else gateway_night)(M, obs, coll, T)
+        (round_night if hasattr(T, 'ROUND') else crowned_night if hasattr(T, 'CROWNED') else hung_night if hasattr(T, 'HUNG') else braced_night if hasattr(T, 'NEON') else terminal_night if pier else centre_night if arc else gateway_night)(M, obs, coll, T)
     ship_age.age(M, .9, AGE, ()); city.dress(M); city.weather(M, WALLS, ROOFS); city.weather(M, ('wall', 'frame') if hasattr(T, 'CROWNED') else ('wall', 'fin', 'frame'), (), .70); city.weather(M, ('white',), (), .50 if arc else .35)
     if hasattr(T, 'HUNG'): city.weather(M, ('panel', 'panel2', 'rib', 'ledge'), (), .55)
     if hasattr(T, 'CROWNED'): city.weather(M, ('spandrel', 'line'), (), .45)
+    if hasattr(T, 'ROUND'): city.weather(M, ('panel', 'panel2', 'ledge', 'roof'), (), .36)

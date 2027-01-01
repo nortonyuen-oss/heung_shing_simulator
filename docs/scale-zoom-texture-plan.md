@@ -102,3 +102,7 @@
 ### 滙豐（第二座，已入遊戲，未發佈）
 
 香城銀行，4×4，頂 178.8 米。量度同估計見 `building-models-draft/hsbc/README.md`。
+
+### 二期國金款（第三座，已入遊戲，未發佈）
+
+4×4，頂 412 米，取代原本 `commercialBuilding4-09-UH`。量度同估計見 `building-models-draft/ifc/README.md`。

@@ -651,6 +651,7 @@
    "lot": 4,
    "plan": "4x4",
    "name": "commercialBuilding4-09-UH",
+   "replacedBy": "building-models-draft/ifc",
    "plate": {
     "L": [
      17,

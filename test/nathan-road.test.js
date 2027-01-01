@@ -91,7 +91,9 @@ test('every painted night is found by the bake, named as its day art', () => {
     // 中銀 (building-models-draft/bankofchina)
     'commercialBuilding5-01-UH',
     // 香城銀行 (building-models-draft/hsbc)
-    'commercialBuilding4-10-UH'];
+    'commercialBuilding4-10-UH',
+    // 二期國金款 (building-models-draft/ifc)
+    'commercialBuilding4-09-UH'];
   assert.deepEqual([...found.keys()].sort(), expected.sort());
   const bake = source('scripts/bake-night-textures.js');
   assert.match(bake, /require\('\.\/painted-night\.js'\)/);

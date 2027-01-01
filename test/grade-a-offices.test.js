@@ -43,7 +43,8 @@ test('every office is on its lot in a power-of-two picture, the 3x4 ones with a 
     assert.ok(fs.existsSync(path.join(ROOT, 'scripts/source-art/gradeAOffices/original', `${asset.id}.png`)), `${asset.id} original kept`);
     const { width, height } = pngSize(file);
     assert.equal(width, 1024, asset.name);
-    assert.ok(height === 1024 || height === 2048, `${asset.name} is ${width}x${height}`);
+    // one is drawn from a model true to scale now, 412 m high
+    assert.ok(asset.replacedBy ? height === 4096 : height === 1024 || height === 2048, `${asset.name} is ${width}x${height}`);
     const mirror = file.replace(/\.png$/, '_m.png');
     assert.equal(fs.existsSync(mirror), asset.plan !== `${asset.lot}x${asset.lot}`, `${asset.name}: a mirror only for a plate that is not square`);
     if (!fs.existsSync(mirror)) continue;

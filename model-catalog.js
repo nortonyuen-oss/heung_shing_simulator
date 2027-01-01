@@ -442,7 +442,7 @@ const COMMERCIAL_BUILDING_MODEL_SETS = [
       'commercialBuilding4-06-H.png',
       'commercialBuilding4-07-H.png',
       'commercialBuilding4-08-H.png',
-      'commercialBuilding4-09-UH.png',
+      'commercialBuilding4-09-UH.png',   // 二期國金款, 412 m, true to scale (building-models-draft/ifc)
       // 香城銀行, 滙豐總行's building true to scale (building-models-draft/hsbc)
       'commercialBuilding4-10-UH.png',
     ],
@@ -456,7 +456,7 @@ const COMMERCIAL_BUILDING_MODEL_SETS = [
       'commercialBuilding4-06-H.png',
       'commercialBuilding4-07-H.png',
       'commercialBuilding4-08-H.png',
-      'commercialBuilding4-09-UH.png',
+      'commercialBuilding4-09-UH.png',   // 二期國金款, 412 m, true to scale (building-models-draft/ifc)
       // 香城銀行, 滙豐總行's building true to scale (building-models-draft/hsbc)
       'commercialBuilding4-10-UH.png',
     ],

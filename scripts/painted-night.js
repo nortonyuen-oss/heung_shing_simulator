@@ -14,11 +14,11 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const PAINTED_NIGHT_DIRS = Object.freeze(['scripts/source-art/nathanRoad/night', 'scripts/source-art/shunTak/night', 'scripts/source-art/macauTerminal/night', 'scripts/source-art/harbourCity/night', 'scripts/source-art/bankOfChina/night', 'scripts/source-art/heungShingBank/night']);
-// A building known by its lights (中銀大廈's braces, 香城銀行's trusses, Norton 2027-01-01) is shown as it was painted: its glass
+const PAINTED_NIGHT_DIRS = Object.freeze(['scripts/source-art/nathanRoad/night', 'scripts/source-art/shunTak/night', 'scripts/source-art/macauTerminal/night', 'scripts/source-art/harbourCity/night', 'scripts/source-art/bankOfChina/night', 'scripts/source-art/heungShingBank/night', 'scripts/source-art/ifcTower/night']);
+// A building known by its lights (中銀大廈's braces, 香城銀行's trusses, 二期國金款's crown, Norton 2027-01-01) is shown as it was painted: its glass
 // nearly black (only a little of the bake's facade in it, so that the dusk swap does not jolt), the halo of
 // its lamps reaching out past the walls, and its large lights, the frame itself, burning in every variant.
-const AS_PAINTED = new Set(['commercialBuilding5-01-UH', 'commercialBuilding4-10-UH']);
+const AS_PAINTED = new Set(['commercialBuilding5-01-UH', 'commercialBuilding4-10-UH', 'commercialBuilding4-09-UH']);
 const AS_PAINTED_FACADE = 0.78;      // the painting's share of the facade
 const FRAME_SHARE = 0.002;           // a light of this much of the silhouette is the frame's
 // the bake's night facade (scripts/bake-night-textures.js VARIANTS / DIM_TINT)

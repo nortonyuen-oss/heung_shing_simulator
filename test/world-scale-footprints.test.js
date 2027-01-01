@@ -296,6 +296,14 @@ test('香城銀行 (滙豐總行) grows true to scale on 4x4; the small 3x3 one 
   assert.match(source('model-assets.js'), /config\.keptFiles \?\? \[\]\)\) model\.kept = true;/);
 });
 
+test('二期國金款 is drawn true to scale, 412 m, in the slot of the small blue tower it replaces', () => {
+  const size = (file) => { const b = fs.readFileSync(path.join(ROOT, file)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+  const name = 'commercialBuilding4-09-UH';
+  assert.deepEqual(size(`Models/commercial/4x4/${name}.png`), [1024, 4096]);
+  assert.deepEqual(size(`scripts/source-art/ifcTower/night/${name}.png`), [1024, 4096]);
+  assert.ok(require('../scripts/painted-night.js').AS_PAINTED.has(name));
+});
+
 test('中銀 stands true to scale on 5x5; the garden cut stays only for the 9x9 ones in saved cities', () => {
   const context = vm.createContext({});
   vm.runInContext(source('model-catalog.js'), context, { filename: 'model-catalog.js' });

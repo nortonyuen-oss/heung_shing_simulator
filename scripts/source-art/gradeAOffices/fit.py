@@ -254,6 +254,7 @@ def main():
     debug = sys.argv[sys.argv.index('--debug') + 1] if '--debug' in sys.argv else None
     assets = json.load(open(os.path.join(HERE, 'assets.json')))['assets']
     for asset in assets:
+        if asset.get('replacedBy'): continue   # its picture now comes from a model true to scale
         if only and asset['id'] not in only:
             continue
         rgba = clean_alpha(np.asarray(Image.open(os.path.join(HERE, 'original', asset['id'] + '.png')).convert('RGBA')))

@@ -49,6 +49,7 @@
     {"files":["commercialBuilding3-09-M"],"lot":[3,3],"confidence":"低","action":"覆量後決定本體","reason":"既有線10層×3m得18.2m一格，但商廈應先核實3m是否合理；若4m則24.3m一格、需約3.64格。本輪先列3格地盤，層高確認前不落實。"},
     {"files":["commercialBuilding4-01-H","commercialBuilding4-03-L","commercialBuilding4-04-L"],"lot":[4,4],"confidence":"低","action":"保留地盤、覆量","reason":"80m大型商場／多幢街市；建築、圖內街道與攤位尺寸分開校，街市不因密集而縮細人物。"},
     {"files":["commercialBuilding4-02-H"],"lot":[4,4],"confidence":"中","action":"縮本體補地台","reason":"量度平台4層改按4.5m得約16.2m一格；理想3.24格，4格內本體約81%，外圍補廣場。"},
+    {"files":["commercialBuilding4-09-UH"],"lot":[4,4],"confidence":"中","action":"已重製（2027-01-01）","reason":"真比例3D模型 building-models-draft/ifc（二期國金款），塔身56m，頂412m，80m地盤。"},
     {"files":["commercialBuilding5-01-UH"],"lot":[5,5],"confidence":"低","action":"已重製（2027-01-01）","reason":"真比例3D模型 building-models-draft/bankofchina：塔身52m，樓頂315m、桅杆367.4m，100m地盤。"},
     {"files":["industrialBuilding1-01","industrialBuilding1-02"],"lot":[2,2],"confidence":"低","action":"放大地盤、覆量","reason":"多層工廈以4–4.5m層高及貨車門校，20m地盤較像窄小唐樓；建議40m工廈連裝卸退縮。"},
     {"files":["industrialBuilding2-01","industrialBuilding2-02","industrialBuilding2-03","industrialBuilding2-04","industrialBuilding2-05"],"lot":[3,3],"confidence":"低","action":"放大地盤、覆量","reason":"約7–10層工廈，較住宅層高；建議60m地盤含裝卸及消防通道，按4–4.5m層高覆核，可能縮回40m本體補地台。"},

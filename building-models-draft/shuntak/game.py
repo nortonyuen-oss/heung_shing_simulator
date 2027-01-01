@@ -38,13 +38,16 @@ def rig(at, centre, size):
     sc = bpy.context.scene; sc.camera = o; sc.render.resolution_x, sc.render.resolution_y = size; sc.render.resolution_percentage = 100; bpy.context.view_layer.update(); return o, look
 
 
-def shot(path, samples):
-    sc = bpy.context.scene; sc.cycles.samples = samples; sc.render.filepath = path; bpy.ops.render.render(write_still=True); return np.asarray(Image.open(path).convert('RGBA')).astype(np.float32) / 255
+def shot(path, samples, reuse=False):
+    sc = bpy.context.scene; sc.cycles.samples = samples; sc.render.filepath = path
+    if not (reuse and os.path.exists(path)): bpy.ops.render.render(write_still=True)
+    return np.asarray(Image.open(path).convert('RGBA')).astype(np.float32) / 255
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('model'); ap.add_argument('out'); ap.add_argument('--only', default='a,b,c,d'); ap.add_argument('--looks', default='day,night'); ap.add_argument('--samples', type=int, default=32); ap.add_argument('--whole', action='store_true', help='keep the uncut picture too')
+    ap = argparse.ArgumentParser(); ap.add_argument('model'); ap.add_argument('out'); ap.add_argument('--only', default='a,b,c,d'); ap.add_argument('--looks', default='day,night'); ap.add_argument('--samples', type=int, default=32); ap.add_argument('--whole', action='store_true', help='keep the uncut picture too'); ap.add_argument('--reuse', action='store_true', help='cut again the pictures already rendered in OUT')
     a = ap.parse_args(); M = importlib.import_module(a.model); import looks; looks.ground()
+    global PX; PX = getattr(M, 'ACROSS', ACROSS) / (PART * DIAG); edge, drop = getattr(M, 'EDGE', 0), getattr(M, 'DROP', 0)         # a smaller scale, a margin round the lot and room below it, for what reaches out of the lot
     x0, y0, x1, y1 = M.LOT; base = getattr(M, 'BASE', -.82); nx, ny = round((x1 - x0) / TILE / PART), round((y1 - y0) / TILE / PART); tall = getattr(M, 'TALL', 168)
     os.makedirs(os.path.join(a.out, 'night'), exist_ok=True); corners = {}
     for look in a.looks.split(','):
@@ -52,16 +55,16 @@ def main():
         obs = [o for o in coll.objects if o.type == 'MESH']; named = [o.data.materials[0].name.split('.')[0] for o in obs]
         if look == 'day':
             st = B.K.stage(300, B.K.material('Unused', (.3, .3, .3))); bpy.data.objects.remove(st.objects['Floor']); sun, fill = st.objects['Sun'], st.objects['Fill']; sun.data.energy = 3.3; sun.data.angle = math.radians(1.5)
-        W = round((nx + ny) * ACROSS / 2); H = round(W / 2 + tall * math.cos(math.radians(30)) * PX) + 40; H += H % 2
+        W = round((nx + ny) * PX * PART * DIAG / 2); H = round(W / 2 + tall * math.cos(math.radians(30)) * PX) + 40; H += H % 2; lot = W; W += 2 * edge; H += drop
         kept = {}
         for v in a.only.split(','):
-            at = VIEWS[v]; c = V(((x0 + x1) / 2, (y0 + y1) / 2, base)); up = (H / 2 - W / 4 - 20) / PX                # the lot's front corner 20 px from the foot of the picture
+            at = VIEWS[v]; c = V(((x0 + x1) / 2, (y0 + y1) / 2, base)); up = (H / 2 - lot / 4 - 20 - drop) / PX                # the lot's front corner 20 px from the foot of the picture
             cam, way = rig(at, c + V((0, 0, up / math.cos(math.radians(30)))), (W, H)); inv = cam.matrix_world.inverted()
-            pix = lambda p: ((inv @ V(p)).x * PX + W / 2, H / 2 - (inv @ V(p)).y * PX)
+            pix = lambda p, inv=inv: ((inv @ V(p)).x * PX + W / 2, H / 2 - (inv @ V(p)).y * PX)
             if look == 'day':
                 r = V((-at[1], at[0], 0)).normalized(); f = V((-at[0], -at[1], 0)).normalized()                       # the light from the viewer's left, as on the game's buildings
                 sun.rotation_euler = (r * .75 + f * .55 + V((0, 0, -1.15))).to_track_quat('-Z', 'Y').to_euler(); fill.rotation_euler = (-r * .8 + f * .6 + V((0, 0, -.5))).to_track_quat('-Z', 'Y').to_euler()
-            kept[v] = shot(os.path.join(a.out, f'{a.model}-{v}-{look}-raw.png'), a.samples), cam, pix
+            kept[v] = shot(os.path.join(a.out, f'{a.model}-{v}-{look}-raw.png'), a.samples, a.reuse), cam, pix
         # depth, normals and which material, from the same cameras
         mats = [L.flat('Depth', L.depth), L.flat('Normal', L.normal), L.flat('Which', L.which(obs))]; sc.render.film_transparent = False
         for v, (im, cam, pix) in kept.items():
@@ -69,8 +72,8 @@ def main():
             keep = sc.render.image_settings.file_format; sc.render.image_settings.file_format = 'OPEN_EXR'; sc.render.image_settings.color_depth = '32'; got = []
             for m in mats:
                 for o in obs: o.data.materials.clear(); o.data.materials.append(m)
-                sc.render.filepath = os.path.join(a.out, 'm.exr'); bpy.ops.render.render(write_still=True); got.append(L.read(sc.render.filepath, (W, H)))
-            os.remove(os.path.join(a.out, 'm.exr')); z = got[0][..., 0].copy(); z[z <= 0] = 5000; n = got[1] * 2 - 1; k = np.rint(got[2][..., 0]).astype(int)
+                sc.render.filepath = os.path.join(a.out, f'm{os.getpid()}.exr'); bpy.ops.render.render(write_still=True); got.append(L.read(sc.render.filepath, (W, H)))
+            os.remove(os.path.join(a.out, f'm{os.getpid()}.exr')); z = got[0][..., 0].copy(); z[z <= 0] = 5000; n = got[1] * 2 - 1; k = np.rint(got[2][..., 0]).astype(int)
             rgb, al = im[..., :3], im[..., 3]
             if look == 'day': rgb = city.grade(city.ink(rgb, z, n, k, named), (al > .5))
             else: rgb = city.ink(rgb, z, n, k, named)
@@ -84,7 +87,7 @@ def main():
                 m = cv2.dilate((part == q).astype(np.uint8), np.ones((5, 5), np.uint8)).astype(np.float32); A = al * m                       # two pixels over its neighbours': no seam
                 gx, gy = x0 + (q % nx) * TILE * PART, y0 + (q // nx) * TILE * PART; cs = [pix((gx + s * TILE * PART, gy + t * TILE * PART, base)) for s, t in ((0, 0), (1, 0), (1, 1), (0, 1))]
                 left, right, front = min(cs), max(cs), max(cs, key=lambda c: c[1]); cw, ch = 1024, 2048 if tall > 60 else 1024
-                X, Y = round((left[0] + right[0]) / 2 - cw / 2), round(front[1] + 8 - ch); out = np.zeros((ch, cw, 4), np.float32); sy, sx = max(0, Y), max(0, X); ey, ex = min(H, Y + ch), min(W, X + cw)
+                X, Y = round((left[0] + right[0]) / 2 - cw / 2), round(front[1] + 8 + drop - ch); out = np.zeros((ch, cw, 4), np.float32); sy, sx = max(0, Y), max(0, X); ey, ex = min(H, Y + ch), min(W, X + cw)
                 out[sy - Y:ey - Y, sx - X:ex - X] = np.dstack([rgb, A])[sy:ey, sx:ex]; name = f'{a.model}-{v}{q + 1}'
                 Image.fromarray((out * 255 + .5).clip(0, 255).astype(np.uint8)).save(os.path.join(a.out, *(['night'] if look == 'night' else []), name + '.png'), optimize=True)
                 corners[name] = {s: [round(e[0] - X, 2), round(e[1] - Y, 2)] for s, e in (('left', left), ('front', front), ('right', right))} | {'size': [cw, ch]}

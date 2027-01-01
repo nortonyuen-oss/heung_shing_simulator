@@ -18,6 +18,8 @@ const SHUN_TAK_SEA_REACH = 3;          // tiles out from the lot's side in which
 const SHUN_TAK_SEA_SHARE = 0.3;        // of that strip, to turn to it
 const SHUN_TAK_DIRS = Object.freeze({ n: [-1, 0], e: [0, 1], s: [1, 0], w: [0, -1] });
 const SHUN_TAK_RIGHT_HAND = Object.freeze({ n: 'e', e: 's', s: 'w', w: 'n' });
+// The buildings drawn this way, by type: their art's keys (the 港澳碼頭 is six such pieces: macau-terminal.js).
+const SHUN_TAK_ART = Object.freeze({ shun_tak_centre: 'shun_tak_4x4', macau_terminal: 'macau_terminal_4x4' });
 let shunTakStamp = '';
 
 // Where a map direction points on screen at this turn of the map, as the art's view.
@@ -85,8 +87,8 @@ function whyNotShunTak(row, col) {
   return canPlaceBuildingFootprint(row, col, footprintCols, footprintRows) ? '' : t('mobile.blocked');
 }
 
-function getShunTakArtKey(facing, part) {
-  return `shun_tak_4x4_${getShunTakView(facing)}${part}`;
+function getShunTakArtKey(facing, part, type = 'shun_tak_centre') {
+  return `${SHUN_TAK_ART[type]}_${getShunTakView(facing)}${part}`;
 }
 
 function getShunTakRecordArt(key) {
@@ -98,12 +100,17 @@ function getShunTakRecordArt(key) {
 // All three pieces at once, on a lot the tool's quote has already found clear (tools.js placeInfraBuilding).
 function placeShunTak(scene, row, col) {
   const { facing } = getShunTakPlan(row, col);
-  getShunTakPieces(row, col, facing).forEach(([r, c], i) => {
-    const key = getShunTakArtKey(facing, i + 1);
+  placeShunTakPieces(scene, 'shun_tak_centre', getShunTakPieces(row, col, facing), { lot: getTileId(row, col), facing });
+  return true;
+}
+
+function placeShunTakPieces(scene, type, pieces, { lot, facing }) {
+  pieces.forEach(([r, c], i) => {
+    const key = getShunTakArtKey(facing, i + 1, type);
     const { model, opts } = getShunTakRecordArt(key);
     placeSpriteBuilding(scene, r, c, key, opts);
     buildingData[getTileId(r, c)] = {
-      type: 'shun_tak_centre',
+      type,
       level: 1,
       population: 0,
       age: 0,
@@ -111,7 +118,7 @@ function placeShunTak(scene, row, col) {
       assetId: model.path,
       footprintCols: SHUN_TAK_PART_TILES,
       footprintRows: SHUN_TAK_PART_TILES,
-      shunTakLot: getTileId(row, col),
+      shunTakLot: lot,
       shunTakFacing: facing,
       shunTakPart: i + 1,
       originX: opts.originX,
@@ -125,12 +132,11 @@ function placeShunTak(scene, row, col) {
     };
   });
   shunTakStamp = '';
-  return true;
 }
 
-// One piece bulldozed takes the other two with it (building-placement.js removeBuilding).
-function removeShunTakPieces(scene, lotId, options = {}) {
-  Object.entries(buildingData).filter(([, record]) => record?.type === 'shun_tak_centre' && record.shunTakLot === lotId).forEach(([id]) => {
+// One piece bulldozed takes the others with it (building-placement.js removeBuilding).
+function removeShunTakPieces(scene, lotId, options = {}, type = 'shun_tak_centre') {
+  Object.entries(buildingData).filter(([, record]) => record?.type === type && record.shunTakLot === lotId).forEach(([id]) => {
     if (!buildingData[id]) return;      // gone with the piece before it
     const [row, col] = id.split(':').map(Number);
     removeBuilding(scene, row, col, options);
@@ -140,7 +146,7 @@ function removeShunTakPieces(scene, lotId, options = {}) {
 // Each frame: the pieces' art for the map's turn, when it turns or a centre comes or goes.
 function updateShunTak(scene) {
   if (!scene?.buildingSprites || typeof buildingData === 'undefined') return;
-  const count = typeof getBuildingCount === 'function' ? getBuildingCount('shun_tak_centre') : 0;
+  const count = typeof getBuildingCount === 'function' ? getBuildingCount('shun_tak_centre') * 10 + getBuildingCount('macau_terminal') : 0;
   const stamp = count ? `${mapRotation}|${count}` : '';
   if (stamp === shunTakStamp) return;
   shunTakStamp = stamp;
@@ -149,10 +155,10 @@ function updateShunTak(scene) {
 
 function refreshShunTakSprites(scene) {
   const pieces = Object.entries(buildingData)
-    .filter(([, record]) => record?.type === 'shun_tak_centre')
-    .map(([id, record]) => ({ id, record, key: getShunTakArtKey(record.shunTakFacing, record.shunTakPart) }))
+    .filter(([, record]) => !!SHUN_TAK_ART[record?.type])
+    .map(([id, record]) => ({ id, record, key: getShunTakArtKey(record.shunTakFacing, record.shunTakPart, record.type) }))
     .filter(({ record, key }) => record.spriteKey !== key);
-  // the browser fetches building art on demand: the three turn together, once all their art is in
+  // the browser fetches building art on demand: they turn together, once all their art is in
   const waiting = pieces.filter(({ id, key }) => scene.buildingSprites.get(id) && !scene.textures.exists(key));
   if (waiting.length) {
     waiting.forEach(({ id, key }) => {

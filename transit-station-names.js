@@ -120,6 +120,10 @@ function getTransitStations(kind) {
 // A pier's place is read at its middle (it is FERRY.pierRows x pierCols from its corner).
 function getTransitStationAnchor(kind, station) {
   if (kind === 'ferry' && typeof FERRY !== 'undefined') {
+    if (typeof getFerryPierLot === 'function') {
+      const lot = getFerryPierLot(station);
+      return { row: lot.row + Math.floor(lot.rows / 2), col: lot.col + Math.floor(lot.cols / 2) };
+    }
     return { row: station.row + Math.floor((FERRY.pierRows || 1) / 2), col: station.col + Math.floor((FERRY.pierCols || 1) / 2) };
   }
   return { row: station.row, col: station.col };

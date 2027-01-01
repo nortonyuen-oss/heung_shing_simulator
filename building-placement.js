@@ -602,6 +602,11 @@ function removeBuilding(scene, row, col, options = {}) {
   if (record?.type === 'shun_tak_centre' && record.shunTakLot && typeof removeShunTakPieces === 'function') {
     removeShunTakPieces(scene, record.shunTakLot, options);
   }
+  // 港澳碼頭: its other pieces, its pier and its lines (macau-terminal.js)
+  if (record?.type === 'macau_terminal' && record.shunTakLot && typeof removeMacauTerminalPier === 'function') {
+    removeShunTakPieces(scene, record.shunTakLot, options, 'macau_terminal');
+    removeMacauTerminalPier(record.shunTakLot);
+  }
   return true;
 }
 
@@ -690,7 +695,9 @@ function canPlaceBuilding(row, col) {
     // nor on 地鐵路軌 or under a viaduct (metro-surface.js) - over a tunnel is fine
     && !(typeof metroTrackGroundUse === 'function' && (metroTrackGroundUse(row, col) || 'none') !== 'none')
     // nor on 輕鐵路軌 or under its viaduct (light-rail.js)
-    && !(typeof lightRailGroundUse === 'function' && lightRailGroundUse(row, col));
+    && !(typeof lightRailGroundUse === 'function' && lightRailGroundUse(row, col))
+    // nor under the 港澳碼頭's glazed way (macau-terminal.js)
+    && !(typeof isMacauTerminalWayTile === 'function' && isMacauTerminalWayTile(row, col));
 }
 
 function canPlaceBuildingFootprint(row, col, footprintCols = 1, footprintRows = 1) {

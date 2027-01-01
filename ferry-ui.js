@@ -220,7 +220,8 @@ function locateFerrySprite(vesselId) {
 
 function locateFerryPier(pier) {
   if (!pier || !activeScene?.cameras?.main || typeof isoToScreen !== 'function') return;
-  const p = isoToScreen(pier.col + FERRY.pierCols / 2, pier.row + FERRY.pierRows / 2);
+  const lot = getFerryPierLot(pier);
+  const p = isoToScreen(lot.col + lot.cols / 2, lot.row + lot.rows / 2);
   activeScene.cameras.main.centerOn(p.x + activeScene.offsetX, p.y + activeScene.offsetY);
   if (typeof isTouchUiProfile === 'function' && isTouchUiProfile() && typeof mobileClosePanel === 'function') mobileClosePanel();
 }
@@ -331,7 +332,8 @@ function refreshFerryInspectorBody(root, kind, id) {
       [ferryT('ferry.pier.catchment', '範圍內居民'), Math.round(catchment?.residents || 0).toLocaleString()],
       [ferryT('ferry.pier.destinations', '範圍內職位及目的地'), Math.round(catchment?.destinationUnits || 0).toLocaleString()],
       [ferryT('ferry.pier.upkeep', '每月維修'), ferryUiMoney(FERRY.pierMonthlyUpkeep)],
-    ]) + chips + `<div class="transport-inspector-actions">
+    ]) + chips + `<div class="transport-inspector-actions">${pier.kind === 'macau' && !routes.some((r) => r.offMap?.destination === FERRY_JETFOIL_DESTINATION)
+      ? `<button class="transport-btn" type="button" data-macau-terminal="${ferryUiEscape(pier.id)}">${ferryUiEscape(ferryT('macauTerminal.go', '直接去澳門（${price}）', { price: FERRY_JETFOIL.vesselPrice.toLocaleString() }))}</button>` : ''}
       <button class="transport-btn" type="button" data-transport-action="ferry-locate-pier" data-pier-id="${ferryUiEscape(pier.id)}">${ferryUiEscape(ferryT('ferry.locate', '睇位置'))}</button>
       <button class="transport-btn" type="button" data-transport-action="ferry-pier-rename" data-pier-id="${ferryUiEscape(pier.id)}">${ferryUiEscape(ferryT('ferry.pier.rename', '改名'))}</button>
     </div>`;

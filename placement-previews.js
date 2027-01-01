@@ -180,6 +180,11 @@ function updateBuildingPlacementGuide(scene, pointer) {
     drawFootprintGuide(scene, tile.row, tile.col, 1, 1, ok);
     return;
   }
+  // 港澳碼頭: the lot it would take round the pointer, green or red (macau-terminal.js)
+  if (selectedTool === 'macau-terminal' && typeof getMacauTerminalPlan === 'function') {
+    drawFootprintGuide(scene, footprint.row, footprint.col, footprintCols, footprintRows, footprint.ok);
+    return;
+  }
   // 海鮮舫: green on the 4 x 3 it would moor on (it fits itself round the pointer), red where it may not
   if (selectedTool === 'floating-restaurant' && typeof getTyphoonShelterFloatingRestaurantPlacement === 'function') {
     const { site } = getTyphoonShelterFloatingRestaurantPlacement(tile.row, tile.col);

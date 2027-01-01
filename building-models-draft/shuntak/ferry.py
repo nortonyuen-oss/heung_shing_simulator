@@ -194,7 +194,10 @@ def office(b):
     for x0, x1 in ((42.2, 46.5), (68.5, 72.2)): b.box('green', (x0, -169.5, Q), (x1, -162.0, 34.3)); b.box('deck', (x0, -169.3, 34.3), (x1, -162.2, 34.38))
 
 
-LOT = T.LOT[0], T.LOT[1] - 180, T.LOT[2], T.LOT[1]           # twelve by nine tiles of sea, straight out from the podium's
+# twelve by eight tiles of sea, two out from the podium's lot (the glazed way crosses those two); the cut between its two
+# rows of pieces runs down the middle of the channel, so that a jetfoil in it stands between them
+LOT = T.LOT[0], T.LOT[1] - 200, T.LOT[2], T.LOT[1] - 40
+ACROSS, EDGE, DROP, TALL, BASE = 640, 200, 110, 45, 0.0
 
 
 def town(b):

@@ -793,6 +793,11 @@ const BUILDING_GROUND_CORNERS = {
     `Models/specialSites/4x4/shunTak4-${view}${part}.png`,
     { left: [0, 1784], front: [512, 2040], right: [1024, 1784] },
   ]))),
+  // the 港澳碼頭's: a smaller scale, with room for what reaches out of its lot
+  ...Object.fromEntries(['a', 'b', 'c', 'd'].flatMap((view) => [1, 2, 3, 4, 5, 6].map((part) => [
+    `Models/specialSites/4x4/macauTerminal4-${view}${part}.png`,
+    { left: [192, 746], front: [512, 906], right: [832, 746] },
+  ]))),
   // Accepted civic replacements: fit their parcel, not the transparent canvas.
   'Models/parks/park2x2/sportField3-02.png': { left: [240, 792.7], front: [814.1, 1079.7], right: [1360, 806.8] },
   'Models/parks/park3x3/swimmingPool3-01.png': { left: [200, 809.55], front: [780.02, 1100], right: [1400, 789.92] },
@@ -1377,6 +1382,14 @@ const SHUN_TAK_MODELS = Object.freeze(['a', 'b', 'c', 'd'].flatMap((view) => [1,
   footprintRows: 4,
 }))));
 SPECIAL_BUILDING_MODELS.shun_tak_centre = SHUN_TAK_MODELS[2];
+// 港澳碼頭 (macau-terminal.js): six 4x4 pieces of a 12x8 lot of sea, the same way; the model is the piece with the helipad's sign.
+const MACAU_TERMINAL_MODELS = Object.freeze(['a', 'b', 'c', 'd'].flatMap((view) => [1, 2, 3, 4, 5, 6].map((part) => Object.freeze({
+  spriteKey: `macau_terminal_4x4_${view}${part}`,
+  path: `Models/specialSites/4x4/macauTerminal4-${view}${part}.png`,
+  footprintCols: 4,
+  footprintRows: 4,
+}))));
+SPECIAL_BUILDING_MODELS.macau_terminal = MACAU_TERMINAL_MODELS[4];
 const RACECOURSE_HALF_MODELS = Object.freeze([
   ['racecourse_6x6b', 'Models/specialSites/6x6/racecourse6-01b.png'],
   ['racecourse_6x6a_m', 'Models/specialSites/6x6/racecourse6-01a_m.png'],
@@ -1508,6 +1521,7 @@ function getAllSpecialBuildingModels(buildingType) {
   if (buildingType === 'cruise_terminal') return [...models, ...CRUISE_TERMINAL_FACING_MODELS];
   if (buildingType === 'racecourse') return [...models, ...RACECOURSE_HALF_MODELS];
   if (buildingType === 'shun_tak_centre') return [...SHUN_TAK_MODELS];
+  if (buildingType === 'macau_terminal') return [...MACAU_TERMINAL_MODELS];
   return models;
 }
 
@@ -1758,6 +1772,7 @@ const SPECIAL_BUILDING_UNLOCKS = {
   racecourse:         { unlockPopulation: 30000, maxCount: 1 },
   // (three pieces, three records: one centre reaches the limit)
   shun_tak_centre:    { unlockPopulation: 35000, maxCount: 1 },
+  macau_terminal:     { unlockPopulation: 25000, maxCount: 1 },
   football_stadium:   { unlockPopulation: 40000, maxCount: 1 },
   airport:            { requiresResolution: 'roseGardenAirportProject', hideUntilApproved: true, maxCount: 1 },
   // 機場客運大樓: only beside a built airport (airport-routes.js: each lifts the routes' daily cap)
@@ -1800,6 +1815,8 @@ const SPECIAL_BUILDING_EFFECTS = {
   racecourse:         { attractivenessBonus: 4, landValueBonus: 0.05, landValueRadius: 8, happinessBonus: 0.006, revenue: 450, upkeep: 400 },
   // each of its three pieces (shun-tak.js): offices, shops and a car park, the whole is three times this
   shun_tak_centre:    { attractivenessBonus: 2, landValueBonus: 0.05, landValueRadius: 8, revenue: 420, upkeep: 260 },
+  // each of its six pieces (macau-terminal.js); what it earns is its jetfoils' fares
+  macau_terminal:     { attractivenessBonus: 0.5, landValueBonus: 0.005, landValueRadius: 6, upkeep: 60 },
   public_market:      { landValueBonus: 0.02, landValueRadius: 6, upkeep: 80 },
   exhibition_center: { attractivenessBonus: 6,  landValueBonus: 0.10, landValueRadius: 10, revenue: 260, upkeep: 900 },
   cultural_center:    { attractivenessBonus: 5,  landValueBonus: 0.08, landValueRadius: 8,  happinessBonus: 0.015, upkeep: 520 },
@@ -1860,6 +1877,7 @@ const SPECIAL_BUILDING_COSTS = {
   wetland_park:       8000,
   racecourse:         24000,
   shun_tak_centre:    36000,
+  macau_terminal:     28000,
   public_market:      3200,
   exhibition_center: 15000,
   cultural_center:    9000,
@@ -1981,6 +1999,7 @@ const BUILDING_POWER_DEMAND = {
   wetland_park: 4,
   racecourse: 12,
   shun_tak_centre: 14,
+  macau_terminal: 3,
   seafood_restaurant: 4,
   fish_loading_bay: 1,
   yacht_club: 5,

@@ -442,6 +442,7 @@ function getToolCategoryForTool(tool) {
     || tool === 'stock-exchange'
     || tool === 'public-market'
     || tool === 'shun-tak-centre'
+    || tool === 'macau-terminal'
     || tool === 'community-centre'
     || tool === 'harbor'
     || tool === 'cruise-terminal'

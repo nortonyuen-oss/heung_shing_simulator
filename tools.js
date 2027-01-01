@@ -48,6 +48,7 @@ const LANDMARK_TOOL_BUILDING_TYPES = {
   'wetland-park':      'wetland_park',
   'racecourse':        'racecourse',
   'shun-tak-centre':   'shun_tak_centre',
+  'macau-terminal':    'macau_terminal',
   'heritage-temple':   'heritage_temple',
   'grand-temple':      'grand_temple',
   'heritage-church':   'heritage_church',
@@ -485,6 +486,7 @@ function getInfraPlacementQuote(row, col, buildingType, buildingModel, options =
   let { footprintCols, footprintRows } = buildingModel;
   const marine = typeof isTyphoonShelterBuildingType === 'function' && isTyphoonShelterBuildingType(buildingType);
   let reason = '';
+  let site = null;      // where it goes, when that is not the tile pressed
   if (buildingType === HARBOR_BUILDING_TYPE) {
     if (!canPlaceHarborFootprint(row, col)) reason = t('toast.harborNeedsCoastline');
   } else if (marine) {
@@ -509,9 +511,13 @@ function getInfraPlacementQuote(row, col, buildingType, buildingModel, options =
     // its 12x4 lot, turned to the sea when that is near (shun-tak.js)
     ({ footprintCols, footprintRows } = getShunTakPlan(row, col));
     reason = whyNotShunTak(row, col) || '';
+  } else if (buildingType === 'macau_terminal' && typeof getMacauTerminalQuote === 'function') {
+    // 12x8 of sea off the nearest shore, wherever in it the press was (macau-terminal.js)
+    site = getMacauTerminalQuote(row, col);
+    ({ footprintCols, footprintRows, reason } = site);
   } else if (!canPlaceBuildingFootprint(row, col, footprintCols, footprintRows)) reason = t('mobile.blocked');
   if (!reason && buildingType === 'gold_coast_hotel') reason = whyNotGoldCoastHotel(row, col, footprintCols, footprintRows) || '';
-  return { ok: !reason, reason, cost: INFRA_COSTS[buildingType], footprintCols, footprintRows };
+  return { ok: !reason, reason, cost: INFRA_COSTS[buildingType], footprintCols, footprintRows, ...(site ? { site } : {}) };
 }
 
 function placeInfraBuilding(scene, row, col, buildingType, placementModel = null, options = {}) {
@@ -538,6 +544,12 @@ function placeInfraBuilding(scene, row, col, buildingType, placementModel = null
   // 信德中心: three 4x4 pieces on its 12x4 lot (shun-tak.js)
   if (buildingType === 'shun_tak_centre') {
     placeShunTak(scene, row, col);
+    refreshInfrastructureEffects(scene);
+    return true;
+  }
+  // 港澳碼頭: six pieces on the sea, and its line to 澳門 opened with them (macau-terminal.js)
+  if (buildingType === 'macau_terminal') {
+    placeMacauTerminal(scene, quote.site);
     refreshInfrastructureEffects(scene);
     return true;
   }

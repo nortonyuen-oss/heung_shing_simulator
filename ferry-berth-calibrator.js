@@ -41,7 +41,7 @@ function getFerryBerthCalibratorKey() {
 
 // The pier nearest the middle of the screen.
 function pickFerryBerthCalibratorPier(scene) {
-  const piers = getFerryState().piers;
+  const piers = getFerryState().piers.filter((p) => p.kind !== 'macau');     // (that one's berths are its own)
   if (!piers.length) return null;
   const cam = scene.cameras.main;
   const cx = cam.worldView.centerX; const cy = cam.worldView.centerY;

@@ -92,7 +92,7 @@ function normalizeFerryState(raw) {
   const piers = (Array.isArray(src.piers) ? src.piers : []).map((p) => {
     const row = Math.floor(Number(p?.row)); const col = Math.floor(Number(p?.col));
     if (!p?.id || !Number.isFinite(row) || !Number.isFinite(col) || !FERRY_DIRS[p.land]) return null;
-    return { id: String(p.id).slice(0, 40), row, col, land: p.land, name: String(p.name || '').slice(0, 40),
+    return { id: String(p.id).slice(0, 40), ...(p.kind === 'macau' ? { kind: 'macau' } : {}), row, col, land: p.land, name: String(p.name || '').slice(0, 40),
       // named after its place until the player renames it (transit-station-names.js)
       ...((typeof isTransitStationAutoNamed === 'function' ? isTransitStationAutoNamed('ferry', p) : p?.autoName === true) ? { autoName: true } : {}),
       // its queue: fractional, so a quiet pier's few riders an hour still add up
@@ -202,6 +202,19 @@ function getFerryState() {
 
 // ── Piers ─────────────────────────────────────────────────────────────────────
 
+// The lot a pier stands on: a ferry pier's 2 x 2, or the 港澳碼頭's (macau-terminal.js).
+function getFerryPierLot(pier) {
+  if (pier?.kind !== 'macau' || typeof getMacauTerminalFootprint !== 'function') return { row: pier.row, col: pier.col, rows: FERRY.pierRows, cols: FERRY.pierCols };
+  const { footprintCols, footprintRows } = getMacauTerminalFootprint(FERRY_OPPOSITE[pier.land]);
+  return { row: pier.row, col: pier.col, rows: footprintRows, cols: footprintCols };
+}
+
+// The pier's tiles on its shore, where its passengers come from.
+function getFerryPierShoreTiles(pier) {
+  if (pier?.kind === 'macau' && typeof getMacauTerminalShoreTiles === 'function') return getMacauTerminalShoreTiles(pier.row, pier.col, FERRY_OPPOSITE[pier.land]);
+  return ferryPierHalfTiles(pier.row, pier.col, pier.land);
+}
+
 function ferryPierTiles(row, col) {
   const out = [];
   for (let r = row; r < row + FERRY.pierRows; r++) for (let c = col; c < col + FERRY.pierCols; c++) out.push([r, c]);
@@ -274,6 +287,8 @@ function whyNotFerryPierAt(row, col, ctx) {
 // end at the shoreline), `point` straight out to sea past its outer end, where it turns onto the
 // route, `tile` the water tile there.
 function ferryBerthEnds(pier, berthOffset = null) {
+  // (the 港澳碼頭's, in its channel: each leaves by its own way, `leave`)
+  if (pier?.kind === 'macau' && typeof getMacauTerminalBerths === 'function') return getMacauTerminalBerths(pier);
   const sea = FERRY_OPPOSITE[pier.land];
   const [sr, sc] = FERRY_DIRS[sea];
   return FERRY_ALONG[pier.land].map((flank) => {
@@ -332,8 +347,7 @@ function findFerryPath(from, to, passable, height, width, berthOffset = null) {
     return top;
   };
   // straight out to sea from the berth it leaves
-  const leave = dirs.indexOf(from?.leaveDir || FERRY_OPPOSITE[from.land]);
-  starts.forEach(({ tile: [r, c] }) => { const s = (r * width + c) * 4 + leave; dist[s] = 0; push(0, s); });
+  starts.forEach(({ tile: [r, c], leave }) => { const s = (r * width + c) * 4 + dirs.indexOf(leave || from?.leaveDir || FERRY_OPPOSITE[from.land]); dist[s] = 0; push(0, s); });
   let found = -1;
   while (heap.length) {
     const [d, s] = pop();
@@ -378,7 +392,7 @@ function ferryLeg(from, to, path, berthOffset = null) {
   for (let i = 1; i < points.length; i++) {
     lengths.push(lengths[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
   }
-  return { points, lengths, total: lengths[lengths.length - 1], from: { ...a, dir: FERRY_OPPOSITE[from.land] }, to: { ...b, dir: to.land } };
+  return { points, lengths, total: lengths[lengths.length - 1], from: { ...a, dir: endA.leave || FERRY_OPPOSITE[from.land] }, to: { ...b, dir: endB.leave ? FERRY_OPPOSITE[endB.leave] : to.land } };
 }
 
 function ferryHeading(dr, dc, fallback) {
@@ -569,12 +583,17 @@ function isFerryRuntime() {
 // Whether a bridge tile at (row, col) would stand within FERRY.bridgeClearance of a pier's lot.
 function isNearFerryPier(row, col) {
   const k = FERRY.bridgeClearance;
-  return getFerryState().piers.some((p) => row >= p.row - k && row < p.row + FERRY.pierRows + k
-    && col >= p.col - k && col < p.col + FERRY.pierCols + k);
+  return getFerryState().piers.some((p) => {
+    const lot = getFerryPierLot(p);
+    return row >= lot.row - k && row < lot.row + lot.rows + k && col >= lot.col - k && col < lot.col + lot.cols + k;
+  });
 }
 
 function getFerryPierAt(row, col) {
-  return getFerryState().piers.find((p) => row >= p.row && row < p.row + FERRY.pierRows && col >= p.col && col < p.col + FERRY.pierCols) || null;
+  return getFerryState().piers.find((p) => {
+    const lot = getFerryPierLot(p);
+    return row >= lot.row && row < lot.row + lot.rows && col >= lot.col && col < lot.col + lot.cols;
+  }) || null;
 }
 
 // Tiles no pier may take and no ferry may cross: typhoon shelter water and its breakwaters, and a
@@ -658,6 +677,7 @@ function demolishFerryPierAt(scene, row, col, { confirmed = false } = {}) {
   // its routes close: their ferries are sold where they lie
   routes.forEach((r) => removeFerryRoute(r.id));
   state.piers = state.piers.filter((p) => p !== pier);
+  if (pier.kind === 'macau' && typeof demolishMacauTerminalBuilding === 'function') demolishMacauTerminalBuilding(scene, pier);
   if (typeof syncTransitStationNames === 'function') syncTransitStationNames(true);
   if (ferryRouteDraft === pier.id) ferryRouteDraft = null;
   ferryNetworkRevision += 1;
@@ -851,8 +871,8 @@ function ferryOffMapLegs(a, path, side, legTiles, berthOffset = null, vesselClas
   const berth = { r: end.berth.r, c: end.berth.c };
   const flies = (harbour) => (vesselClass === FERRY_JETFOIL ? { flying: true, harbour } : {});
   return {
-    out: { points, lengths: outLengths, total: outLengths[outLengths.length - 1], from: { ...berth, dir: FERRY_OPPOSITE[a.land] }, to: { ...far, dir: side }, ...flies('start') },
-    back: { points: backPoints, lengths: backLengths, total: backLengths[backLengths.length - 1], from: { ...far, dir: FERRY_OPPOSITE[side] }, to: { ...berth, dir: a.land }, ...flies('end') },
+    out: { points, lengths: outLengths, total: outLengths[outLengths.length - 1], from: { ...berth, dir: end.leave || FERRY_OPPOSITE[a.land] }, to: { ...far, dir: side }, ...flies('start') },
+    back: { points: backPoints, lengths: backLengths, total: backLengths[backLengths.length - 1], from: { ...far, dir: FERRY_OPPOSITE[side] }, to: { ...berth, dir: end.leave ? FERRY_OPPOSITE[end.leave] : a.land }, ...flies('end') },
     offMapMinutes: (2 * Math.max(0, Number(legTiles) || 0)) / vesselClass.speedTilesPerMinute,
     offMapSide: side,
   };
@@ -961,7 +981,7 @@ function getFerryOffMapSummary() {
 // headland over a bay, the other end of a bridge are none of its (Norton, 2026-10-10). Pure with
 // `isLand`; a Set of 'row:col'.
 function ferryPierCatchmentLand(pier, isLand, radius = FERRY.catchmentRadius) {
-  const half = ferryPierHalfTiles(pier.row, pier.col, pier.land);
+  const half = getFerryPierShoreTiles(pier);
   const centre = [(half[0][0] + half[1][0]) / 2, (half[0][1] + half[1][1]) / 2];
   const inReach = (r, c) => Math.abs(r - centre[0]) + Math.abs(c - centre[1]) <= radius;
   const land = new Set();
@@ -984,11 +1004,12 @@ function ferryPierCatchmentLand(pier, isLand, radius = FERRY.catchmentRadius) {
 // afresh each time - some sixty tiles - so a change to the coast counts at once; its key, for the
 // stops' memo, is the land itself).
 function ferryPierCatchmentPoint(pier) {
-  const half = ferryPierHalfTiles(pier.row, pier.col, pier.land);
+  const half = getFerryPierShoreTiles(pier);
+  const radius = pier.kind === 'macau' && typeof MACAU_TERMINAL !== 'undefined' ? MACAU_TERMINAL.catchmentRadius : FERRY.catchmentRadius;
   const isLand = (r, c) => isInsideMap(r, c) && mapData[r][c] !== WATER;
-  const tiles = ferryPierCatchmentLand(pier, isLand);
+  const tiles = ferryPierCatchmentLand(pier, isLand, radius);
   return {
-    id: `ferry-${pier.id}`, row: (half[0][0] + half[1][0]) / 2, col: (half[0][1] + half[1][1]) / 2, radius: FERRY.catchmentRadius,
+    id: `ferry-${pier.id}`, row: (half[0][0] + half[1][0]) / 2, col: (half[0][1] + half[1][1]) / 2, radius,
     // (a building of more than one tile is indexed at its centre - 180.5, 124.5: any tile round it)
     accepts: (r, c) => [Math.floor(r), Math.ceil(r)].some((rr) => [Math.floor(c), Math.ceil(c)].some((cc) => tiles.has(`${rr}:${cc}`))),
     acceptsKey: [...tiles].sort().join(','),
@@ -1331,7 +1352,8 @@ function settleFerryMonth(ended = null) {
 function syncFerryPiers(scene) {
   if (!scene || typeof addTyphoonShelterObject !== 'function') return;
   if (!scene.typhoonShelterObjects) scene.typhoonShelterObjects = new Map();
-  const wanted = new Map(getFerryState().piers.map((p) => [`ferry|${p.id}`, p]));
+  // (the 港澳碼頭 is drawn as a building: macau-terminal.js)
+  const wanted = new Map(getFerryState().piers.filter((p) => p.kind !== 'macau').map((p) => [`ferry|${p.id}`, p]));
   [...scene.typhoonShelterObjects.values()].forEach((rec) => {
     if (rec.tag === 'ferry' && !wanted.has(rec.id)) removeTyphoonShelterObject(scene, rec.id);
   });
@@ -1436,6 +1458,8 @@ function updateFerries(scene) {
 function loadJetfoilTextures(scene) {
   if (scene.jetfoilTexturesAsked || typeof loadTyphoonShelterTextures !== 'function' || typeof getTyphoonShelterObjectTexturePaths !== 'function') return;
   scene.jetfoilTexturesAsked = true;
+  // and her size (the ferry piers' own art brings it, but a city may have only the 港澳碼頭)
+  if (typeof loadTyphoonShelterPlacement === 'function') loadTyphoonShelterPlacement();
   const paths = [FERRY_JETFOIL.objectId, FERRY_JETFOIL.foilObjectId].flatMap((objectId) => {
     if (typeof typhoonShelterBoatTexturesRequested !== 'undefined') typhoonShelterBoatTexturesRequested.add(objectId);
     return getTyphoonShelterObjectTexturePaths(objectId);
@@ -1482,6 +1506,10 @@ function orderFerryByPier(scene, sprite, point, route, rotation) {
   const state = getFerryState();
   for (const id of route.pierIds) {
     const pier = state.piers.find((p) => p.id === id);
+    if (pier?.kind === 'macau' && typeof orderBoatByMacauTerminal === 'function') {
+      if (orderBoatByMacauTerminal(scene, sprite, point, pier)) return true;
+      continue;
+    }
     const rec = pier && scene.typhoonShelterObjects?.get(`ferry|${pier.id}`);
     if (!rec?.sprite) continue;
     const dr = point.r - (pier.row + 0.5);
@@ -1546,6 +1574,8 @@ const ferryApi = {
   ferryPierTiles,
   ferryPierSideTiles,
   ferryPierHalfTiles,
+  getFerryPierLot,
+  getFerryPierShoreTiles,
   whyNotFerryPierAt,
   ferryBerthPoint,
   ferryBerthEnds,

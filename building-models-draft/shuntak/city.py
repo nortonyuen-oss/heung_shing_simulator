@@ -149,7 +149,7 @@ def dress(M, age_k=.9):
 
 
 # ── the finished picture ──
-def ink(rgb, z, n, k, names, skip=('mull', 'pane', 'seam', 'leaf', 'soil', 'rail', 'fan', 'trunk'), far=5000, step=1.1):
+def ink(rgb, z, n, k, names, skip=('mull', 'pane', 'seam', 'leaf', 'soil', 'rail', 'fan', 'trunk', 'Sign'), far=5000, step=1.1):
     """darken the picture where the depth jumps (an outline) and, lightly, where a wall turns a corner. rgb 0..1; z, n, k: depth, normal, which object."""
     fine = np.array([any(q.startswith(s) for s in skip) for q in names] + [True]); idx = np.clip(k - 1, -1, len(names) - 1); soft = fine[idx]
     a = lambda A, i, ax: np.roll(A, -i, ax); line, edge = np.zeros(z.shape, np.float32), np.zeros(z.shape, np.float32)

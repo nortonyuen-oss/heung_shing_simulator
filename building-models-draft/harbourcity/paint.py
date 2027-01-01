@@ -155,6 +155,22 @@ def braced_night(M, obs, coll, T):
     strip((28, 77.5, 6), (72, 77.5, 6), (0, -1, .5), 22, WARM)
 
 
+def hung_night(M, obs, coll, T):
+    """滙豐: the trusses and the masts' rungs white with a blue edge, blue between the rungs, cool office floors, a red line round the helicopter deck."""
+    ice, blue = (.80, .89, 1.0), (.10, .24, 1.0); windows(M, obs, {'glass': .95, 'glass2': 1.05, 'glass3': .9}, {'core': (blue, .16), 'stairglass': ((.45, .95, .85), .10), 'flight': ((.90, 1.0, .92), .62)}); strip = strips(coll)
+    for n in M:
+        if n.startswith('glass') or n == 'mull': p = M[n].node_tree.nodes['Principled BSDF'].inputs['Base Color']; c = tuple(p.default_value); p.default_value = (*(v * .5 for v in c[:3]), 1)
+    glowing(M, 'neon', ice, 1.55); glowing(M, 'mast', ice, 1.15); glowing(M, 'column', (.45, .60, 1.0), .42); glowing(M, 'ringlight', (1.0, .05, .03), 5)
+    for r, s, n in ((0, -1, 3), (3, 1, 2)):                  # the terraces behind the trusses, washed from their floors
+        y = T.ROW[r] + s * (T.MY - 3.2)
+        for z in T.T[:n]: strip((T.CX - 15, y, z + .5), (T.CX + 15, y, z + .5), (0, -s * .5, 1), 26, (.72, .82, 1.0))
+    for k, (r, s) in enumerate(((0, -1), (1, -1), (2, 1), (3, 1))): strip((T.CX - 16, T.ROW[r] + s * (T.MY - 2), T.TOP[r] + .6), (T.CX + 16, T.ROW[r] + s * (T.MY - 2), T.TOP[r] + .6), (0, -s * .2, 1), 14, ice)
+    for y in (T.ROW[0], T.CY, T.ROW[3]): strip((T.CX - 22, y, T.LOW - .9), (T.CX + 22, y, T.LOW - .9), (0, 0, -1), 42, (1.0, .93, .82), 2)          # the public floor under the building
+    for x, s in ((T.CX - 37, 1), (T.CX + 37, -1)): strip((x, 14, 1.2), (x, 66, 1.2), (s * .5, 0, 1), 20, (.74, .76, 1.0))                            # the service towers from below
+    strip((T.CX - 31, 9, 1.2), (T.CX - 24, 9, 1.2), (0, .5, 1), 30, (.80, .76, 1.0)); strip((T.CX + 24, 9, 1.2), (T.CX + 31, 9, 1.2), (0, .5, 1), 30, (.80, .76, 1.0))
+    cx, cy, half, r, z0, z1 = T.RING; spots(coll, [((cx + 8, cy, z1 + 9), (0, 0, -1))], 700, WARM, 120); beads(coll, 'Beacon', (1, .03, .02), 7, [((cx - 13.4, cy + 2.4, 179), .45)])
+
+
 def dress(M, obs, coll, look, T):
     pier, arc = hasattr(T, 'DRUM'), hasattr(T, 'REAR')
     if pier: terminal_signs(coll, look, T)
@@ -173,5 +189,6 @@ def dress(M, obs, coll, look, T):
         glowing(M, 'lamp', (1.0, .80, .50), 2.2)
         for k, at in enumerate(dict.fromkeys(city.LAMPS)):
             d = bpy.data.lights.new(f'Street {k}', 'SPOT'); d.energy = 1500; d.color = WARM; d.spot_size = math.radians(140); d.spot_blend = .8; d.shadow_soft_size = .4; o = bpy.data.objects.new(d.name, d); o.location = V(at) - V((0, 0, .15)); coll.objects.link(o)
-        (braced_night if hasattr(T, 'NEON') else terminal_night if pier else centre_night if arc else gateway_night)(M, obs, coll, T)
+        (hung_night if hasattr(T, 'HUNG') else braced_night if hasattr(T, 'NEON') else terminal_night if pier else centre_night if arc else gateway_night)(M, obs, coll, T)
     ship_age.age(M, .9, AGE, ()); city.dress(M); city.weather(M, WALLS, ROOFS); city.weather(M, ('wall', 'fin', 'frame'), (), .70); city.weather(M, ('white',), (), .50 if arc else .35)
+    if hasattr(T, 'HUNG'): city.weather(M, ('panel', 'panel2', 'rib', 'ledge'), (), .55)

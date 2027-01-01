@@ -87,7 +87,7 @@ def main():
             if look == 'day': rgb = city.grade(city.ink(rgb, z, n, k, named), (al > .5))
             else: rgb = city.ink(rgb, z, n, k, named)
             halo = getattr(M, 'GLOW', None) if look == 'night' else None
-            if halo: rgb, al = bloom(rgb, al, k, named, *halo)
+            for lamps, tint in (halo if halo and isinstance(halo[0], tuple) else [halo] if halo else []): rgb, al = bloom(rgb, al, k, named, lamps, tint)
             # where each visible point stands: back along the ray
             R = np.array(cam.matrix_world.to_3x3()); o = np.array(cam.matrix_world.translation); u = (np.arange(W) + .5 - W / 2) / PX; w = (H / 2 - np.arange(H) - .5) / PX
             P = o + u[None, :, None] * R[:, 0] + w[:, None, None] * R[:, 1] - np.where(z < 4000, z, 900)[..., None] * R[:, 2]

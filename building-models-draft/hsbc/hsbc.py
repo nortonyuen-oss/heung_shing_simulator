@@ -15,9 +15,10 @@ import city as C
 import looks
 import paint
 import boat_kit as B
+import boat_look as Y
 import vehicle_kit as K
 from mathutils import Vector as V
-from ship_kit import Batch
+from ship_kit import Batch, Face
 
 LEN = 80.0; CX = CY = 40.0
 FL = 3.9                                                    # a storey
@@ -31,7 +32,8 @@ BAY = (T[3], T[4], T[2])                                    # the roof of each b
 LOW = 5.0                                                   # the underside of the lowest hung glass: the plaza runs on beneath
 RING = (58.0, CY, 9.0, 10.5, 164.5, 169.0)                  # the helicopter deck: its middle, half its straight length, its radius, its band
 
-DAY = {'white': ((.62, .64, .66), .45), 'panel': ((.66, .675, .69), .5), 'panel2': ((.60, .615, .63), .5), 'seam': ((.22, .23, .24), .8), 'glass': ((.055, .085, .12), .12), 'glass2': ((.075, .11, .15), .14), 'glass3': ((.11, .16, .19), .18),
+WHITE = ((.66, .68, .70), .42)
+DAY = {'neon': WHITE, 'mast': WHITE, 'column': WHITE, 'core': ((.030, .038, .045), .2), 'ringlight': ((.36, .35, .34), .5), 'white': ((.62, .64, .66), .45), 'panel': ((.50, .525, .555), .5), 'panel2': ((.45, .475, .505), .5), 'seam': ((.22, .23, .24), .8), 'glass': ((.055, .085, .12), .12), 'glass2': ((.075, .11, .15), .14), 'glass3': ((.11, .16, .19), .18),
        'mull': ((.30, .32, .34), .4), 'ledge': ((.46, .48, .50), .5), 'smoke': ((.030, .038, .045), .2), 'stairglass': ((.13, .21, .22), .12), 'flight': ((.66, .70, .70), .5), 'rib': ((.50, .49, .47), .55), 'steel': ((.34, .35, .36), .45),
        'deck': ((.33, .33, .32), .85), 'stone': ((.44, .43, .41), .7), 'granite2': ((.20, .20, .21), .6), 'bronze': ((.16, .075, .035), .35), 'flower': ((.55, .07, .05), .8), 'shop': ((.05, .085, .09), .15), 'lawn': ((.085, .17, .04), .95), 'mark': ((.72, .72, .70), .7), 'step': ((.50, .49, .47), .75)}
 DAY.update({f'{n}_{k}': DAY[n] for n in ('glass', 'glass2', 'glass3', 'shop') for k in looks.LIT})
@@ -56,26 +58,26 @@ def glazing(b, x0, x1, y, s, z0, z1, rnd, late, pw=1.2, ledge=True):
 def mast(b, x, y, top):
     """four columns tied at every floor by haunched beams."""
     cs = [(x + i * MX, y + j * MY) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; n = int(top / FL)
-    for cx, cy in cs: b.tube('white', [(cx, cy, 0), (cx, cy, top * .5), (cx, cy, top)], [.72, .62, .50], 12)
+    for cx, cy in cs: b.tube('column', [(cx, cy, 0), (cx, cy, top * .5), (cx, cy, top)], [.72, .62, .50], 12)
     for k in range(1, n + 1):
         z = top - FL * (n - k) - .2
         for q in range(4):
             a, c = V((*cs[q], 0)), V((*cs[(q + 1) % 4], 0)); r = c - a; pts = [(t, .0) for t in (0, 1)] + [(1 - t, -.55 - 1.0 * abs(2 * t - 1) ** 2.2) for t in (0, .12, .25, .5, .75, .88, 1)]; out = V((r.y, -r.x, 0)).normalized()
-            b.plate('white', [a + r * t + V((0, 0, z + v)) - out * .25 for t, v in pts][::-1], out * .5)
-    b.box('smoke', (x - MX + .3, y - MY + .9, LOW), (x + MX - .3, y + MY - .9, top - TR))
+            b.plate('mast', [a + r * t + V((0, 0, z + v)) - out * .25 for t, v in pts][::-1], out * .5)
+    b.box('core', (x - MX + .3, y - MY + .9, LOW), (x + MX - .3, y + MY - .9, top - TR))
 
 
 def truss(b, y, z, thin=1.0):
     """hung from the tops of its two storeys: chords at the floor, ties sloping down to the middle and to both ends."""
     up = z + TR - .6
     for s in (-1, 1):
-        m = CX + s * MAST; b.tube('white', [(m - s * MX, y, up), (CX, y, z)], .58 * thin, 8); b.tube('white', [(m + s * MX, y, up), (CX + s * TIP, y, z)], .52 * thin, 8)
+        m = CX + s * MAST; b.tube('neon', [(m - s * MX, y, up), (CX, y, z)], .58 * thin, 8); b.tube('neon', [(m + s * MX, y, up), (CX + s * TIP, y, z)], .52 * thin, 8)
         b.box('white', (CX + s * TIP - .55, y - .35, z - 1.1), (CX + s * TIP + .55, y + .35, z + .9))
-    b.tube('white', [(CX - TIP, y, z - .1), (CX + TIP, y, z - .1)], .46 * thin, 8); b.plate('white', [(CX - 2.6, y - .36, z + 1.0), (CX + 2.6, y - .36, z + 1.0), (CX, y - .36, z - 1.2)][::-1], (0, .72, 0))
+    b.tube('neon', [(CX - TIP, y, z - .1), (CX + TIP, y, z - .1)], .46 * thin, 8); b.plate('neon', [(CX - 2.6, y - .36, z + 1.0), (CX + 2.6, y - .36, z + 1.0), (CX, y - .36, z - 1.2)][::-1], (0, .72, 0))
 
 
 def hangers(b, y, lo, hi):
-    b.tube('white', [(CX, y, lo), (CX, y, hi)], .30, 8)
+    b.tube('column', [(CX, y, lo), (CX, y, hi)], .30, 8)
     for x in (CX - TIP, CX + TIP): b.tube('white', [(x, y, lo if lo < 9 else lo - TR), (x, y, hi)], .26, 8)
 
 
@@ -137,7 +139,7 @@ def ends(b, rnd, late):
         y = ROW[r] + (-MY if r == 1 else MY)
         for s in (-1, 1): b.tube('white', [(CX + s * TIP, y, LOW), (CX + s * TIP, y, TOP[r])], .26, 8)
         for z in T[:3 if r == 2 else 4]:
-            for s in (-1, 1): m = CX + s * (MAST + MX); b.tube('white', [(m, y, z + TR - .6), (CX + s * TIP, y, z)], .50, 8); b.tube('white', [(m, y, z), (CX + s * TIP, y, z)], .44, 8); b.box('white', (CX + s * TIP - .55, y - .35, z - 1.1), (CX + s * TIP + .55, y + .35, z + .9))
+            for s in (-1, 1): m = CX + s * (MAST + MX); b.tube('neon', [(m, y, z + TR - .6), (CX + s * TIP, y, z)], .50, 8); b.tube('neon', [(m, y, z), (CX + s * TIP, y, z)], .44, 8); b.box('white', (CX + s * TIP - .55, y - .35, z - 1.1), (CX + s * TIP + .55, y + .35, z + .9))
     X, f = west(34.2), ROW[1] - MY + 2.8                                                                                # the stacks on the big west tower
     for j in range(7):
         for i in range(2): z = T[4] - 10 + 2.6 * j; b.tube('steel', [(X, f + 3 + 4.5 * i, z), (X + 1.1, f + 3 + 4.5 * i, z)], .55, 10)
@@ -169,10 +171,13 @@ def band(b, mat, lo, hi):
 def helideck(b, rnd, late):
     cx, cy, half, r, z0, z1 = RING; at = lambda o, z: [(x, y, z) for x, y in o]; outer, inner, rim, under = stadium(cx, cy, half, r), stadium(cx, cy, half, r - .5), stadium(cx, cy, half, r - 1.0), stadium(cx, cy, half, r - 4.0)
     band(b, 'rib', at(outer, z0), at(outer, z1)); band(b, 'rib', at(rim, z0 - .8), at(outer, z0)); band(b, 'steel', at(under, z0 - 1.6), at(rim, z0 - .8)); b.poly('steel', at(under, z0 - 1.6)[::-1]); band(b, 'rib', at(inner, z1)[::-1], at(inner, z1 - 1.4)[::-1]); band(b, 'rib', at(outer, z1), at(inner, z1)); b.poly('deck', at(inner, z1 - 1.3))
+    for z in (z0 + .05, z1 - .05): b.tube('ringlight', [(x, y, z) for x, y in stadium(cx, cy, half, r + .08) + [(cx + half, cy - r - .08)]], .17, 5)
     o = [V((*p, 0)) for p in outer + outer[:1]]; run = 0.0                                     # the band's ribs
     for p, q in zip(o, o[1:]):
         L = (q - p).length; n = max(1, round(L / .9)); d = (q - p).normalized(); out = V((d.y, -d.x, 0))
-        for k in range(n): c = p + (q - p) * ((k + .5) / n) + out * .05; b.plate('seam', [c - d * .05 + V((0, 0, z0 + .15)), c + d * .05 + V((0, 0, z0 + .15)), c + d * .05 + V((0, 0, z1 - .15)), c - d * .05 + V((0, 0, z1 - .15))], out * .02)
+        for k in range(n):
+            c = p + (q - p) * ((k + .5) / n) + out * .05
+            if (c.x - cx) * (1 if c.y < cy else -1) > 10.2 or (c.x - cx) * (1 if c.y < cy else -1) < -9.6 or abs(c.y - cy) < r - .6: b.plate('seam', [c - d * .05 + V((0, 0, z0 + .15)), c + d * .05 + V((0, 0, z0 + .15)), c + d * .05 + V((0, 0, z1 - .15)), c - d * .05 + V((0, 0, z1 - .15))], out * .02)
     # the glass drum below it, its floors and bars
     g = stadium(cx + .5, cy, 7.0, 7.6); base = T[4]; n = 4; h = (z0 - 1.6 - base) / n
     for j in range(n):
@@ -187,6 +192,29 @@ def helideck(b, rnd, late):
     # on the deck: the plant at one end, the landing circle at the other
     zd = z1 - 1.3; module(b, cx - 15.5, cy - 4, cx - 8.5, cy + 4.5, zd, zd + 4.6); b.tube('panel', [(cx - 10.6, cy - 2.6, zd + 4.6), (cx - 10.6, cy - 2.6, zd + 6.6)], 2.0, 18); b.box('panel2', (cx - 8.3, cy - 3, zd), (cx - 5.2, cy + 3.5, zd + 2.6))
     b.tube('steel', [(cx - 13.4, cy + 2.4, zd + 4.6), (cx - 13.4, cy + 2.4, 178.8)], [.16, .07], 6); b.ball('panel', (cx - 6.6, cy + 1.6, zd + 4.2), 1.5, 14, 8, .55); ring = [(cx + 8 + 5.4 * math.cos(a), cy + 5.4 * math.sin(a)) for a in (math.pi * 2 * k / 32 for k in range(32))]; less = [(cx + 8 + 4.9 * math.cos(a), cy + 4.9 * math.sin(a)) for a in (math.pi * 2 * k / 32 for k in range(32))]; band(b, 'mark', at(ring, zd + .03), at(less, zd + .03))
+
+
+def ring(u, v, d, s):
+    """a point on the helicopter deck's band: u along it to the reader's right from the middle of one long side, round the bend when it runs out; v up from its middle; d out from it."""
+    cx, cy, half, r, z0, z1 = RING; r += d; z = (z0 + z1) / 2 + v
+    if abs(u) <= half: return V((cx - s * u, cy + s * r, z))
+    k = 1 if u > 0 else -1; a = (abs(u) - half) / (r - d); return V((cx - s * k * (half + r * math.sin(a)), cy + s * r * math.cos(a), z))
+
+
+def sign(coll, look):
+    """香城銀行 Heung Shing Banking Corporation, the city's own bank: along the ring, with a red and white lozenge, and in gold over the way in."""
+    m = {n: K.material(f'Sign {n}', c, .5) for n, c in (('ink', (.03, .03, .035)), ('red', (.62, .015, .02)), ('pale', (.84, .84, .83)), ('gold', (.62, .40, .10)))}
+    if look == 'night':
+        m['ink'] = K.material('Sign lit', (.85, .90, .95), .5); m['gold'] = K.material('Sign gold lit', (.95, .66, .26), .5)
+        for n, e in (('ink', 1.9), ('red', 1.7), ('pale', 1.7), ('gold', 1.3)): paint.lit(m[n], e)
+    b = Batch()
+    for s in (-1, 1):
+        K.letters('香城銀行', Y.ZH, 3.3, lambda u, v: ring(u - 2.6, v, .32, s), m['ink'], coll, f'Bank {s}', weight=.015, solid=True); K.letters('HEUNG SHING BANKING CORPORATION', looks.SANS, 1.25, lambda u, v: ring(u + 20.2, v, .30, s), m['ink'], coll, f'Bank en {s}', width=19.6)
+        w, h, q = 2.5, 1.85, lambda n, pts, d: b.poly(n, [ring(u + 7.3, v, d, s) for u, v in pts]); q('red', [(-w, 0), (0, -h), (w, 0), (0, h)], .30); q('pale', [(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)], .34); q('red', [(-w / 2, 0), (0, -h / 2), (w / 2, 0), (0, h / 2)], .38)
+    f = Face(b, (CX, ROW[0] - MY + .36, 7.35), (1, 0, 0), (0, -1, 0))
+    K.letters('香城銀行', Y.ZH, 1.9, lambda u, v: f.p(u - 7.6, v), m['gold'], coll, 'Door', weight=.02, solid=True); K.letters('HEUNG SHING', looks.SANS, .80, lambda u, v: f.p(u + 7.8, v + .62), m['gold'], coll, 'Door en'); K.letters('BANKING CORPORATION', looks.SANS, .80, lambda u, v: f.p(u + 7.8, v - .62), m['gold'], coll, 'Door en 2')
+    for x in (-7.7, 7.7): b.box('board', (CX + x - 7.2, ROW[0] - MY + .40, 6.05), (CX + x + 7.2, ROW[0] - MY + 1.6, 8.65))
+    b.write({**m, 'board': K.material('Sign board', (.035, .030, .028), .4)}, coll)
 
 
 def roofs(b, rnd):
@@ -241,12 +269,14 @@ def build(look='grey', pose='port'):
     face(b, 0, -1, (0, 1, 2, 3), LOW, rnd, late); face(b, 3, 1, (0, 1, 2), LOW, rnd, late)
     face(b, 1, -1, (4,), T[3] + .05, rnd, late); face(b, 2, 1, (3, 4), T[2] + .05, rnd, late)
     ends(b, rnd, late); roofs(b, rnd); helideck(b, rnd, late); plaza(b, rnd, late)
-    B.GREY = {'smoke': .10, 'seam': .24, 'mull': .30, 'stairglass': .24, 'ledge': .50, 'steel': .34, 'bronze': .22, **{n + k: g for n, g in (('glass', .15), ('glass2', .18), ('glass3', .22), ('shop', .15)) for k in ('', *('_' + q for q in looks.LIT))}}
+    B.GREY = {'smoke': .10, 'core': .10, 'ringlight': .45, 'seam': .24, 'mull': .30, 'stairglass': .24, 'ledge': .50, 'steel': .34, 'bronze': .22, **{n + k: g for n, g in (('glass', .15), ('glass2', .18), ('glass3', .22), ('shop', .15)) for k in ('', *('_' + q for q in looks.LIT))}}
     M = B.materials({**DAY, **C.MATS}, look); obs = b.write(M, coll)
-    if look != 'grey': paint.dress(M, obs, coll, look, sys.modules[__name__])
+    if look != 'grey': paint.dress(M, obs, coll, look, sys.modules[__name__]); sign(coll, look)
     return coll
 
 
+NEON, HUNG = 1.0, True                                     # lit as in paint.hung_night
+GLOW = (({'neon': .8, 'mast': .5, 'column': .12}, (.45, .66, 1.0)), ({'ringlight': 1.0}, (1.0, .10, .08)))
 LOT, BASE, TALL, PIECES = (0.0, 0.0, LEN, LEN), 0.0, 184, ((0, 0, 4, 4),)
 PAGE = dict(title='滙豐總行大廈　線稿', note='一格地 20 米，成幅地 4 × 4 格；西面同地面佈置部分係估計', box=(-15, 95, -15, 95, -3, 182), scale=9, names={'north': '正面（向皇后像廣場）', 'west': '西面（部分估計）', 'south': '背面（皇后大道中）', 'east': '東面', 'top': '俯視（下邊係正面）'}, dims=[
     ('north', (CX - TIP, 0, 180), (CX + TIP, 0, 180), '64.4 米', -60, -14), ('north', (-7, 0, 0), (-7, 0, 178.8), '頂 178.8 米', 0, 0), ('north', (CX - 16.75, 0, 9), (CX + 16.75, 0, 9), '桅柱之間 33.5 米', 0, -14), ('west', (0, -6, 0), (0, -6, T[3]), '前跨 125.6 米', 0, 0), ('west', (0, ROW[0], -1.5), (0, ROW[1], -1.5), '16.2 米', 0, 16), ('east', (0, 86, 0), (0, 86, T[2]), '後跨 98.3 米', 0, 0), ('top', (0, -1, 0), (80, -1, 0), '80 米', 0, 20)])

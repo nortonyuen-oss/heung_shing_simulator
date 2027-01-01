@@ -598,6 +598,10 @@ function removeBuilding(scene, row, col, options = {}) {
   if (record?.type === 'racecourse' && record.racecoursePartner && typeof removeRacecoursePartner === 'function') {
     removeRacecoursePartner(scene, record.racecoursePartner, options);
   }
+  // 信德中心 is three pieces: the other two go with it (shun-tak.js)
+  if (record?.type === 'shun_tak_centre' && record.shunTakLot && typeof removeShunTakPieces === 'function') {
+    removeShunTakPieces(scene, record.shunTakLot, options);
+  }
   return true;
 }
 

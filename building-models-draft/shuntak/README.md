@@ -38,7 +38,18 @@ python ferry.py …                                                      # 同�
 python lines.py OUT.png [ferry]                                        # 線稿
 python both.py grey OUT.png [ne|nw|sw|se]                              # 兩件一齊
 python sheet.py DIR grey OUT.jpg 標題                                  # 將各角度砌成一頁
+python game.py shuntak|ferry OUT [--looks day,night] [--only a,b,c,d]  # 遊戲圖：四個方向，切成 4×4 格一件
 python flush.py                                                        # 搵疊喺同一平面、渲染會變黑嘅面
 ```
 
-進度：線稿、灰模已確認；日景夜景等確認 → 入遊戲（真實大細 12 × 4 格）。港澳碼頭：線稿同灰模等確認。
+## 城市風格
+
+`city.py` 令模型同遊戲入面其他建築一致：天台嘅冷氣機、水缸、喉管同風機房，鋪磚地面、樹、街燈、欄杆，幾十年嘅雨水漬同煤灰，再加深色輪廓線同對比。呢啲細節係為咗配合遊戲畫風加上去，唔係照相片量度。夜晚所有燈都係長亮，冇閃燈。
+
+直升機坪下面嘅黑色招牌寫「香城直升機 HEUNG SHING HELI」，冇用真實公司嘅名同標誌。
+
+## 入遊戲
+
+信德中心：`shun-tak.js`，12 × 4 格，三件 4 × 4 圖拼埋（`Models/specialSites/4x4/shunTak4-<方向><件>.png`，夜景喺 `scripts/source-art/shunTak/night/`）。方向 a 係面海嗰邊向畫面左下，b 右下，c 右上，d 左上；件 1 係東塔，件 3 係西塔同正門。更新模型之後行 `game.py shuntak OUT`，將圖改名放返入去，再行 `scripts/bake-night-textures.js`。
+
+進度：信德中心日景夜景已確認。港澳碼頭線稿、灰模已確認，日景夜景等確認。

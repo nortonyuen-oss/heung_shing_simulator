@@ -202,11 +202,41 @@ def carpark(b):
     b.tube('steel', [(x0 + 20, 24.0, z + 6.3), (x1 - 15, 24.0, z + 6.3)], .06, 4)
 
 
+LOT = -24.7, -12.5, 215.3, 67.5                             # the twelve by four tiles it stands on in the game
+
+
+def town(b, ze, zw):
+    """the plant on its roofs and the pavement round it."""
+    import city as C
+    rnd = random.Random(21); x, y, w, d = EAST; cx, cy = x + w / 2, y + d / 2
+    C.roof(b, x + 2.2, y + 2.2, x + w - 2.2, y + d - 2.2, ze + .02, 5, [(cx - 9.3, cy - 9.3, cx + 9.3, cy + 9.3), (cx - 3, cy - 17.4, cx + 3, cy - 12.6), (cx - 3, cy + 12.6, cx + 3, cy + 17.4)], 1.5)
+    C.chiller(b, cx - 4, cy - 3, ze + 5.5, 7.5, 2.6); C.chiller(b, cx - 4, cy + 2, ze + 5.5, 7.5, 2.6); C.tank(b, cx + 5.5, cy + 5, ze + 5.5); C.hut(b, cx + 6, cy - 5.5, ze + 5.5, 4, 4, 2.6)
+    x, y, w, d = WEST; cx, cy = x + w / 2, y + d / 2
+    C.roof(b, x + 2.2, y + 2.2, x + w - 2.2, y + d - 2.2, zw + .02, 9, [(cx - 13.4, cy - 7.5, cx + 13.4, cy + 7.5), *((cx + s * 18.5 - 2.4, cy - 9.2, cx + s * 18.5 + 2.4, cy + 9.6) for s in (-1, 1))], 1.4)
+    # the podium's roof round the towers, and the long roof over the car park
+    a, e = EAST, WEST; z = DECK - .58
+    for k, (x0, x1, t) in enumerate(((PX0, WING[0] + 2, a), (WING[1] - 2, PX1, e))):
+        C.roof(b, x0 + 1, PY0 + 1, x1 - 1, PY1 - 1, z, 31 + k, [(t[0] - 1.5, t[1] - 1.5, t[0] + t[2] + 1.5, t[1] + t[3] + 1.5), *([(PX1 - 4, 27, PX1, 44)] if k else [])], .7)
+    C.roof(b, EAST[2] + 21, 25, WEST[0] - 16, PY1 - 9, DECK + 11.67, 44, (), .55)
+    # the lot: paving, beds and trees along both roads and in the forecourt, railings at the kerb, lamps
+    X0, Y0, X1, Y1 = LOT; C.lot(b, X0, Y0, X1, Y1, -.02)
+    for k in range(13):
+        u = X0 + 9 + (X1 - X0 - 18) * k / 12
+        if k % 3 != 1: C.bed(b, u - 4.5, Y1 - 4.6, u + 4.5, Y1 - 2.2, 0, rnd, 2); C.fence(b, (u - 6, Y1 - 1.1), (u + 6, Y1 - 1.1), 0)
+        else: C.light(b, u, Y1 - 2, 0, (0, -1)); b.box('bin', (u + 2, Y1 - 3, 0), (u + 2.8, Y1 - 2.2, 1.1)); b.tube('hydrant', [(u - 2, Y1 - 2, 0), (u - 2, Y1 - 2, .9)], [.3, .2], 8)
+        if u < WING[0] + 2 or u > WING[1] - 2:
+            if k % 2: C.bed(b, u - 5, Y0 + 2, u + 5, Y0 + 4.4, 0, rnd, 2)
+            else: C.light(b, u, Y0 + 2, 0, (0, 1))
+    for u in (50, 72, 95, 118, 140): C.bed(b, u - 7, -4.5, u + 7, -.5, 0, rnd, 3); C.fence(b, (u - 9, Y0 + 1.2), (u + 7, Y0 + 1.2), 0)
+    for u in (61, 83.5, 106.5, 129): C.light(b, u, -7, 0, (0, 1)); C.light(b, u, 4, 0, (0, -1)); C.bed(b, u - 2, -3.6, u + 2, -1.2, 0, rnd, 0)
+
+
 def build(look='grey', pose='port'):
+    import city
     K.reset_scene(40); coll = bpy.data.collections.new('Shun Tak Centre'); bpy.context.scene.collection.children.link(coll); b = Batch()
-    podium(b); carpark(b); roofs(b, tower(b, EAST, 3), tower(b, WEST, 8))
+    podium(b); carpark(b); tops = tower(b, EAST, 3), tower(b, WEST, 8); roofs(b, *tops); town(b, *tops)
     B.GREY = {**{n + k: g for n, g in (('pane', .20), ('pane2', .25), ('pane3', .16)) for k in ('', *('_' + q for q in looks.LIT))}, 'open': .03, 'smoke': .10}
-    M = B.materials(DAY, look); obs = b.write(M, coll)
+    M = B.materials({**DAY, **city.MATS}, look); obs = b.write(M, coll)
     if look != 'grey': looks.dress(M, obs, coll, look, sys.modules[__name__])
     return coll
 

@@ -47,6 +47,7 @@ const LANDMARK_TOOL_BUILDING_TYPES = {
   'walled-city-park':  'walled_city_park',
   'wetland-park':      'wetland_park',
   'racecourse':        'racecourse',
+  'shun-tak-centre':   'shun_tak_centre',
   'heritage-temple':   'heritage_temple',
   'grand-temple':      'grand_temple',
   'heritage-church':   'heritage_church',
@@ -504,6 +505,10 @@ function getInfraPlacementQuote(row, col, buildingType, buildingModel, options =
     // its 6x12 lot (racecourse.js), quoted whole so the touch preview shows all of it
     ({ footprintCols, footprintRows } = getRacecourseFootprint());
     reason = whyNotRacecourse(row, col) || '';
+  } else if (buildingType === 'shun_tak_centre' && typeof getShunTakPlan === 'function') {
+    // its 12x4 lot, turned to the sea when that is near (shun-tak.js)
+    ({ footprintCols, footprintRows } = getShunTakPlan(row, col));
+    reason = whyNotShunTak(row, col) || '';
   } else if (!canPlaceBuildingFootprint(row, col, footprintCols, footprintRows)) reason = t('mobile.blocked');
   if (!reason && buildingType === 'gold_coast_hotel') reason = whyNotGoldCoastHotel(row, col, footprintCols, footprintRows) || '';
   return { ok: !reason, reason, cost: INFRA_COSTS[buildingType], footprintCols, footprintRows };
@@ -527,6 +532,12 @@ function placeInfraBuilding(scene, row, col, buildingType, placementModel = null
   // 沙田馬場: two 6x6 halves on its 6x12 lot (racecourse.js)
   if (buildingType === 'racecourse') {
     placeRacecourse(scene, row, col);
+    refreshInfrastructureEffects(scene);
+    return true;
+  }
+  // 信德中心: three 4x4 pieces on its 12x4 lot (shun-tak.js)
+  if (buildingType === 'shun_tak_centre') {
+    placeShunTak(scene, row, col);
     refreshInfrastructureEffects(scene);
     return true;
   }

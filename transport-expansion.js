@@ -610,6 +610,7 @@ const TRANSPORT_DESTINATION_UNITS = Object.freeze({
   walled_city_park: 160,
   wetland_park: 90,
   racecourse: 200,
+  shun_tak_centre: 110,
 });
 
 const GAME_EXPANSION_REGISTRY = Object.freeze({

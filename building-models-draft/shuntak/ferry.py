@@ -8,6 +8,7 @@ import random
 import sys
 
 import shuntak as T
+import looks
 import boat_kit as B
 import vehicle_kit as K
 from ship_kit import Batch, Face
@@ -21,7 +22,9 @@ PAD = 17.2, 131.0, -97.0, -62.8, 36.0                       # the helipad: x, x,
 OX0, OX1, OY0, OY1, ROOF = -3.0, 205.0, -184.0, -166.5, 11.3    # the long hall on the outer pier
 
 DAY = {**T.DAY, 'quay': ((.34, .32, .29), .9), 'pile': ((.22, .21, .19), .9), 'blue': ((.03, .18, .48), .5), 'green': ((.02, .24, .15), .5), 'brown': ((.26, .10, .075), .7), 'yellow': ((.72, .46, .02), .5), 'pad': ((.06, .17, .12), .85),
-       'mark': ((.75, .75, .70), .7), 'ring': ((.75, .62, .05), .7), 'black': ((.016, .018, .022), .25), 'vault': ((.16, .30, .27), .25), 'rail': ((.07, .20, .42), .5), 'grid': ((.60, .62, .62), .6)}
+       'mark': ((.75, .75, .70), .7), 'ring': ((.75, .62, .05), .7), 'black': ((.016, .018, .022), .25), 'pane': ((.05, .085, .12), .12), 'pane2': ((.07, .115, .155), .12), 'pane3': ((.03, .055, .08), .12), 'vault': ((.16, .30, .27), .25), 'rail': ((.07, .20, .42), .5), 'grid': ((.36, .38, .38), .6)}
+
+DAY.update({f'{n}_{k}': DAY[n] for n in ('pane', 'pane2', 'pane3') for k in looks.LIT})
 
 
 def side(b, s, x, y):
@@ -172,13 +175,16 @@ def outer(b):
 
 def office(b):
     """the tower on the far pier: a dark grid of windows coming to a point over the sea, between white stair towers with sloping green heads."""
-    top, lo = 29.4, 7.4; A, N, C, back = (44.0, -178.0), (56.5, -194.0), (70.0, -177.5), -170.0
+    top, lo = 29.4, 7.4; rnd, late = random.Random(4), random.Random(12); A, N, C, back = (44.0, -178.0), (56.5, -194.0), (70.0, -177.5), -170.0
     body = [A, N, C, (C[0], back), (A[0], back)]; b.plate('black', [(x, y, Q) for x, y in body], (0, 0, top - Q - .7)); b.plate('deck', [(x, y, top - .75) for x, y in body], (0, 0, .2))
     for (ax, ay), (bx, by) in zip(body, body[1:] + body[:1]):
         L = math.hypot(bx - ax, by - ay); u = V((bx - ax, by - ay, 0)) / L; f = Slant(b, (ax, ay, 0), u, (u.y, -u.x, 0)); n = round(L / 1.15)
         f.box('grid', 0, L, top - .8, top + .4, -.4, .16)
-        for k in range(n + 1): f.box('grid', k * L / n - .15, k * L / n + .15, lo, top - .1, -.1, .14)
-        for k in range(20): z = lo + k * (top - lo) / 20; f.box('grid', 0, L, z - .17, z + .17, -.1, .12)
+        for k in range(n + 1): f.box('grid', k * L / n - .10, k * L / n + .10, lo, top - .1, -.1, .14)
+        for j in range(20):
+            z, h = lo + j * (top - lo) / 20, (top - lo) / 20; f.box('grid', 0, L, z - .11, z + .11, -.1, .12)
+            if j % 2 == 0: on = looks.floor(late, n + 6)
+            for k in range(n): m = ('pane', 'pane', 'pane', 'pane2', 'pane3')[rnd.randrange(5)]; b.poly(f'{m}_{on[k]}' if on[k] else m, [f.p(u, v, .03) for u, v in ((k * L / n, z), ((k + 1) * L / n, z), ((k + 1) * L / n, z + h), (k * L / n, z + h))])
     for (ax, ay), (bx, by), t in ((A, N, .55), (N, C, .52)):     # two green fins
         u = V((bx - ax, by - ay, 0)).normalized(); f = Slant(b, (ax + (bx - ax) * t, ay + (by - ay) * t, 0), u, (u.y, -u.x, 0)); f.box('green', -.75, .75, Q, top + .9, -.2, .75)
     b.box('white', (49.3, -176.5, top - .6), (65.7, -167.5, 32.6)); b.box('deck', (49.6, -176.2, 32.6), (65.4, -167.8, 32.7)); b.tube('steel', [(57, -183, top - .6), (57, -183, top + 6)], [.3, .12], 6)
@@ -188,17 +194,42 @@ def office(b):
     for x0, x1 in ((42.2, 46.5), (68.5, 72.2)): b.box('green', (x0, -169.5, Q), (x1, -162.0, 34.3)); b.box('deck', (x0, -169.3, 34.3), (x1, -162.2, 34.38))
 
 
+LOT = T.LOT[0], T.LOT[1] - 180, T.LOT[2], T.LOT[1]           # twelve by nine tiles of sea, straight out from the podium's
+
+
+def town(b):
+    """plant on the roofs; what stands about on two working quays."""
+    import city as C
+    rnd = random.Random(33); top = 27.5
+    C.roof(b, 23, -96, 46.3, -69, top - .6, 3, (), .9); C.roof(b, 98.5, -95, 131.5, -69, top - .6, 12, (), 1.2); C.roof(b, 157.5, -95, 168, -69, top - .6, 15, (), 1.2)
+    for a, c, k in ((21, 30, 1), (38, 43, 2), (72, 92, 3), (101, 137, 4), (146, 156, 5), (177, 183, 6), (192, 202, 7)): C.roof(b, a, -183, c, -169.5, ROOF + .06, 50 + k, [(x - 3, -181, x + 3, -177) for x in (29, 36, 77.5, 84.5)], .75)
+    C.roof(b, 46.5, -56, 85.5, -14, 21.31, 61, (), .28); C.roof(b, 50.5, -158, 69.5, -103, 21.31, 62, (), .3)
+    C.chiller(b, 54, -172.5, 32.7, 4.6, 2.6, 1.7); C.chiller(b, 61, -172.5, 32.7, 4.6, 2.6, 1.7); C.vent(b, 50, -180, 28.9); C.vent(b, 64, -180, 28.9)
+    for x0, x1, y0, y1 in ((IN[0], IN[1], IN[2], IN[3]), (OUT[0], OUT[1], OUT[2], OUT[3])):                 # bollards, tyres, railings, and the clutter of a pier
+        for k in range(26):
+            x = x0 + 27 + (x1 - x0 - 54) * k / 25
+            for y, s in ((y0 + .9, -1), (y1 - .9, 1)): b.tube('pile', [(x, y, Q), (x, y, Q + .55)], [.28, .36], 8); b.tube('dark', [(x + 2, y + s * 1.0, Q - 1.1), (x + 2, y + s * 1.35, Q - 1.1)], .75, 10)
+    for x, y in ((-10, -84), (-16, -90), (203, -84), (207, -80), (-14, -170), (-9, -177), (208, -170), (207, -176)):
+        for _ in range(3):
+            u, v = x + rnd.uniform(-3, 3), y + rnd.uniform(-3, 3); w, h = rnd.uniform(.9, 1.8), rnd.uniform(.7, 1.5); b.box(rnd.choice(('blue', 'green', 'white', 'brown', 'yellow')), (u - w / 2, v - .6, Q), (u + w / 2, v + .6, Q + h))
+    for x, y in ((-15, -80), (205, -91)): C.hut(b, x, y, Q, 4.5, 3.5, 2.7)
+    for a, c in (((-21, -90), (-21, -76)), ((211, -90), (211, -76)), ((-21, -183), (-21, -168)), ((213, -183), (213, -168))): C.fence(b, a, c, Q, 'rail')
+    for x in (-6, 197): C.light(b, x, -86, Q, (1, 0), 7)
+
+
 def build(look='grey', pose='port'):
     import bpy
+    import city
     K.reset_scene(40); coll = bpy.data.collections.new('Macau Ferry Terminal'); bpy.context.scene.collection.children.link(coll); b = Batch()
-    quay(b, *IN, 26); quay(b, *OUT, 20); terminal(b); helipad(b); bridge(b); outer(b); office(b)
+    quay(b, *IN, 26); quay(b, *OUT, 20); terminal(b); helipad(b); bridge(b); outer(b); office(b); town(b)
     for x, y in ((-13, -93), (-11, -76), (202, -93), (199, -75), (-13, -183), (209, -182)): mast(b, x, y)
     for x in (-9, 92, 128, 177): gangway(b, x, IN[2] + 2.2, -1)
     for x in (-9, 92, 128, 177): gangway(b, x, IN[3] - 1.9, 1)
     for x in (21, 101.5, 145): gangway(b, x, OUT[3] - 4.0, 1)
     for x, y in ((-6, -88), (-4, -78), (194, -90), (190, -78)): b.box('brown', (x - 2, y - 1.5, Q), (x + 2, y + 1.5, Q + 2.4)); b.box('para', (x - 2.2, y - 1.7, Q + 2.4), (x + 2.2, y + 1.7, Q + 2.6))
-    B.GREY = {'smoke': .10, 'black': .09, 'dark': .05}
-    b.write(B.materials(DAY, look), coll)
+    B.GREY = {'smoke': .10, 'black': .09, 'dark': .05, **{n + k: g for n, g in (('pane', .12), ('pane2', .15), ('pane3', .10)) for k in ('', *('_' + q for q in looks.LIT))}}
+    M = B.materials({**DAY, **city.MATS}, look); obs = b.write(M, coll)
+    if look != 'grey': looks.dress(M, obs, coll, look, sys.modules[__name__])
     return coll
 
 

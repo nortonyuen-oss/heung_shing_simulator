@@ -788,6 +788,11 @@ const DEFAULT_BUILDING_ANCHOR_MODE = 'effective-bottom-to-map-bottom';
 // scripts/detect-building-ground-corners.js and hand-calibrated with the 建築地盤校正 test-mode tool
 // (2026-09-28). A corner may lie outside the canvas: that shrinks art drawn larger than its lot.
 const BUILDING_GROUND_CORNERS = {
+  // 信德中心's twelve pictures (building-models-draft/shuntak/game.py): one scale, the lot's corners where the model has them
+  ...Object.fromEntries(['a', 'b', 'c', 'd'].flatMap((view) => [1, 2, 3].map((part) => [
+    `Models/specialSites/4x4/shunTak4-${view}${part}.png`,
+    { left: [0, 1784], front: [512, 2040], right: [1024, 1784] },
+  ]))),
   // Accepted civic replacements: fit their parcel, not the transparent canvas.
   'Models/parks/park2x2/sportField3-02.png': { left: [240, 792.7], front: [814.1, 1079.7], right: [1360, 806.8] },
   'Models/parks/park3x3/swimmingPool3-01.png': { left: [200, 809.55], front: [780.02, 1100], right: [1400, 789.92] },
@@ -1363,6 +1368,15 @@ SPECIAL_BUILDING_MODELS.racecourse = {
   footprintCols: 6,
   footprintRows: 6,
 };
+// 信德中心 (shun-tak.js): three 4x4 pieces of a 12x4 lot, each in the map's four views (one 3D model,
+// building-models-draft/shuntak). The model is the piece with the front door, as first seen.
+const SHUN_TAK_MODELS = Object.freeze(['a', 'b', 'c', 'd'].flatMap((view) => [1, 2, 3].map((part) => Object.freeze({
+  spriteKey: `shun_tak_4x4_${view}${part}`,
+  path: `Models/specialSites/4x4/shunTak4-${view}${part}.png`,
+  footprintCols: 4,
+  footprintRows: 4,
+}))));
+SPECIAL_BUILDING_MODELS.shun_tak_centre = SHUN_TAK_MODELS[2];
 const RACECOURSE_HALF_MODELS = Object.freeze([
   ['racecourse_6x6b', 'Models/specialSites/6x6/racecourse6-01b.png'],
   ['racecourse_6x6a_m', 'Models/specialSites/6x6/racecourse6-01a_m.png'],
@@ -1493,6 +1507,7 @@ function getAllSpecialBuildingModels(buildingType) {
   if (buildingType === 'ocean_park') return [...models, LEGACY_OCEAN_PARK_MODEL];
   if (buildingType === 'cruise_terminal') return [...models, ...CRUISE_TERMINAL_FACING_MODELS];
   if (buildingType === 'racecourse') return [...models, ...RACECOURSE_HALF_MODELS];
+  if (buildingType === 'shun_tak_centre') return [...SHUN_TAK_MODELS];
   return models;
 }
 
@@ -1741,6 +1756,8 @@ const SPECIAL_BUILDING_UNLOCKS = {
   wetland_park:       { unlockPopulation: 20000, maxCount: 1 },
   // (its two halves are two records: one racecourse reaches the limit)
   racecourse:         { unlockPopulation: 30000, maxCount: 1 },
+  // (three pieces, three records: one centre reaches the limit)
+  shun_tak_centre:    { unlockPopulation: 35000, maxCount: 1 },
   football_stadium:   { unlockPopulation: 40000, maxCount: 1 },
   airport:            { requiresResolution: 'roseGardenAirportProject', hideUntilApproved: true, maxCount: 1 },
   // 機場客運大樓: only beside a built airport (airport-routes.js: each lifts the routes' daily cap)
@@ -1781,6 +1798,8 @@ const SPECIAL_BUILDING_EFFECTS = {
   },
   // each of its two halves (racecourse.js): the whole is twice this - race days' takings, a big draw
   racecourse:         { attractivenessBonus: 4, landValueBonus: 0.05, landValueRadius: 8, happinessBonus: 0.006, revenue: 450, upkeep: 400 },
+  // each of its three pieces (shun-tak.js): offices, shops and a car park, the whole is three times this
+  shun_tak_centre:    { attractivenessBonus: 2, landValueBonus: 0.05, landValueRadius: 8, revenue: 420, upkeep: 260 },
   public_market:      { landValueBonus: 0.02, landValueRadius: 6, upkeep: 80 },
   exhibition_center: { attractivenessBonus: 6,  landValueBonus: 0.10, landValueRadius: 10, revenue: 260, upkeep: 900 },
   cultural_center:    { attractivenessBonus: 5,  landValueBonus: 0.08, landValueRadius: 8,  happinessBonus: 0.015, upkeep: 520 },
@@ -1840,6 +1859,7 @@ const SPECIAL_BUILDING_COSTS = {
   walled_city_park:   30000,
   wetland_park:       8000,
   racecourse:         24000,
+  shun_tak_centre:    36000,
   public_market:      3200,
   exhibition_center: 15000,
   cultural_center:    9000,
@@ -1960,6 +1980,7 @@ const BUILDING_POWER_DEMAND = {
   walled_city_park: 10,
   wetland_park: 4,
   racecourse: 12,
+  shun_tak_centre: 14,
   seafood_restaurant: 4,
   fish_loading_bay: 1,
   yacht_club: 5,

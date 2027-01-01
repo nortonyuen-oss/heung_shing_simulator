@@ -322,6 +322,8 @@ function updateGameFrame(time, delta) {
   if (typeof updateCruiseShips === 'function') updateCruiseShips(this);
   // 沙田馬場: its two halves' art, by how the map is turned (racecourse.js)
   if (typeof updateRacecourses === 'function') updateRacecourses(this);
+  // 信德中心: its three pieces' art, by how the map is turned (shun-tak.js)
+  if (typeof updateShunTak === 'function') updateShunTak(this);
   // 地鐵 lines, stations and trains drawn over the map in Transport Mode (metro.js)
   if (typeof updateMetroOverlay === 'function') updateMetroOverlay(this);
   // and the trains on the surface track (metro-surface-lines.js)
@@ -687,6 +689,7 @@ function getBuildingTypeLabel(type) {
     walled_city_park: 'building.walledCityPark',
     wetland_park: 'building.wetlandPark',
     racecourse: 'building.racecourse',
+    shun_tak_centre: 'building.shunTakCentre',
     park_small: 'building.smallPark',
     park_large: 'building.largePark',
     airport: 'building.airport',
@@ -2103,7 +2106,8 @@ function isNewToolHandledByToolsModule(tool) {
     || tool === 'light-rail-line';
 }
 
-function getSelectedPlacementFootprint() {
+// (row, col: the tile pointed at, for the lot that turns with what is round it)
+function getSelectedPlacementFootprint(row, col) {
   if (selectedTool === 'district-sign') return { footprintCols: 1, footprintRows: 1 };
   if (selectedTool === 'tree') return { footprintCols: 1, footprintRows: 1 };
   if (selectedTool === 'promenade') return { footprintCols: 1, footprintRows: 1 };
@@ -2184,6 +2188,8 @@ function getSelectedPlacementFootprint() {
   }
   // 沙田馬場: its 6x12 lot, the long side as drawn at this turn of the map (racecourse.js)
   if (landmarkType === 'racecourse' && typeof getRacecourseFootprint === 'function') return getRacecourseFootprint();
+  // 信德中心: its 12x4 lot, the sea side to the sea when that is near (shun-tak.js)
+  if (landmarkType === 'shun_tak_centre' && typeof getShunTakPlan === 'function') return getShunTakPlan(row, col);
   if (landmarkType) {
     const model = SPECIAL_BUILDING_MODELS[landmarkType];
     return {

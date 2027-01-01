@@ -141,7 +141,7 @@ function updateBuildingPlacementGuide(scene, pointer) {
   if (!shouldShowBuildingPlacementGuide(pointer)) return;
 
   const tile = pointerToTile(scene, pointer);
-  const footprint = getSelectedPlacementFootprint();
+  const footprint = getSelectedPlacementFootprint(tile?.row, tile?.col);
   if (!tile || !footprint) return;
 
   if (selectedTool === 'district-sign' && typeof drawDistrictRadiusGuide === 'function') {

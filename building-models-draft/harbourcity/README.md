@@ -53,4 +53,4 @@ python ../shuntak/sheet.py DIR grey OUT.jpg 標題 terminal|gateway|centre      
 
 夜景喺 `scripts/source-art/harbourCity/night/`。更新模型之後行 `../shuntak/game.py terminal|gateway|centre OUT`，改名放返入去，再行 `scripts/bake-night-textures.js`。
 
-進度：三座線稿、灰模已確認；海運大廈、港威大廈日景夜景已確認；海洋中心日景夜景等確認。
+進度：三座線稿、灰模、日景、夜景同遊戲入面砌成 L 型嘅樣都已確認。

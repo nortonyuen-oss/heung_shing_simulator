@@ -153,7 +153,13 @@ function check(name, ok, detail) {
     await page.click('[data-transport-action="new-route"]');
     await page.locator('[data-transport-field="name"]').fill('Mobile Bus C1');
     await page.click('[data-transport-action="pick-stops"]');
-    await tapTile(90, 84); await tapTile(90, 96);
+    // (at 1× the stops wear their signs, and the sign over a stop is what a finger meets)
+    for (const [row, col] of [[90, 84], [90, 96]]) {
+      const id = await page.evaluate(([row, col]) => getTransportStopAt(row, col, { presentOnly: true }).id, [row, col]);
+      const count = await page.evaluate(() => transportUiState.editor.stopIds.length);
+      await page.locator(`.bus-stop-flag[data-stop-id="${id}"]`).tap();
+      await page.waitForFunction(n => transportUiState.editor.stopIds.length === n + 1, count, { timeout: 10000 });
+    }
     check('route picking selects the two newly built stops', await page.evaluate(() => transportUiState.editor.stopIds.length === 2));
     await page.click('#mobile-route-picker-done'); await page.click('[data-transport-action="save-route"]');
     check('the existing validator saves a connected route awaiting its first bus', await page.evaluate(() => { const state = getTransportExpansionState(), runtime = getTransportRouteRuntime('route-1'); return state.routes.length === 1 && state.routes[0].status === 'active' && runtime?.path.length === 13 && runtime.brokenReason === 'fleetCapacity'; }));

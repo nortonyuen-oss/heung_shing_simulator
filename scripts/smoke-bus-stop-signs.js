@@ -128,7 +128,7 @@ const OUT = path.join(ROOT, 'test-results/bus-stop-signs');
       console.log(`PASS: ${style} remains visible and clickable behind a high-rise`, blocker);
     }
     await page.screenshot({ path: path.join(OUT, 'desktop.png') });
-    for (const style of ['kmb', 'citybus']) for (const zoom of [.5, 1.5]) for (let rotation = 0; rotation < 4; rotation++) {
+    for (const style of ['kmb', 'citybus']) for (const zoom of [.4, 1.5]) for (let rotation = 0; rotation < 4; rotation++) {
       await page.evaluate(style => setBusStopSignStyle(style), style);
       await page.evaluate(({ zoom, rotation }) => {
         if (mapRotation !== rotation) rotateMap(activeScene, rotation - mapRotation);

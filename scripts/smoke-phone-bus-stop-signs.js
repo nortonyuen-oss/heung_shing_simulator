@@ -127,7 +127,7 @@ async function checkPanTrail(flag, style) {
     await flag.waitFor({ state: 'hidden' });
     await page.locator('[data-mobile-setting="toggle-bus-stop-signs"]').tap();
     await page.locator('#mobile-panel-close').tap();
-    for (const zoom of [.5, .99, 1, 1.25, 1]) {
+    for (const zoom of [.4, .49, .5, 1.25, 1]) {
       await page.evaluate(zoom => {
         const camera = activeScene.cameras.main;
         camera.setZoom(zoom);
@@ -135,12 +135,13 @@ async function checkPanTrail(flag, style) {
         const scroll = mapCameraScrollForAnchor(camera, zoom, 125, 410, point.x, point.y);
         camera.scrollX = scroll.x; camera.scrollY = scroll.y; onMapViewChanged(activeScene);
       }, zoom);
-      await flag.waitFor({ state: zoom < 1 ? 'hidden' : 'visible' });
-      if (zoom < 1) assert.equal(await page.locator('.bus-stop-sign').count(), 0, 'zooming out releases old sign nodes');
+      await flag.waitFor({ state: zoom < .5 ? 'hidden' : 'visible' });
+      if (zoom < .5) assert.equal(await page.locator('.bus-stop-sign').count(), 0, 'zooming out releases old sign nodes');
       assert.equal(await page.evaluate(() => city.showBusStopSigns), true, 'zooming does not change the saved display preference');
     }
     for (const target of [flag, flag.locator('.bus-stop-brand'), flag.locator('.bus-stop-route-grid > span').first()]) {
-      await target.tap();
+      const box = await target.boundingBox();   // (a tap goes through the flag to the map)
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
       assert.equal(await page.locator('#text-prompt-dialog').isVisible(), false, 'only the nameplate can open rename');
     }
     const nameBox = await name.boundingBox();
@@ -158,7 +159,7 @@ async function checkPanTrail(flag, style) {
     await page.locator('#mobile-route-picker').waitFor({ state: 'visible' });
     await flag.tap();
     assert.deepEqual(await page.evaluate(() => getTransportRouteEditorStopIds()), [stopId]);
-    await page.evaluate(() => activeScene.cameras.main.setZoom(.99));
+    await page.evaluate(() => activeScene.cameras.main.setZoom(.49));
     await flag.waitFor({ state: 'hidden' });
     await page.evaluate(() => activeScene.cameras.main.setZoom(1));
     await flag.waitFor({ state: 'visible' });

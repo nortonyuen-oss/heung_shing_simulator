@@ -2761,6 +2761,8 @@
     .bus-stop-sign button { position:absolute; box-sizing:border-box; padding:0; margin:0; cursor:pointer; pointer-events:auto; touch-action:manipulation; font-family:inherit; -webkit-tap-highlight-color:transparent; box-shadow:0 2px 3px #0008; }
     .bus-stop-sign .bus-stop-flag { cursor:default; }
     .bus-stop-sign.is-picking .bus-stop-flag { cursor:pointer; }
+    /* (a flag is there to be picked: with any other tool in hand a finger reaches the map behind it) */
+    [data-ui-profile="touch"] .bus-stop-sign:not(.is-picking) .bus-stop-flag { pointer-events:none; }
     /* Photo references and estimated proportions: docs/real-map-localities.md. */
     .bus-stop-flag { top:0; left:14px; width:84px; height:84px; border:2px solid #821520; border-radius:50%; background:#bd202b; color:white; display:block; }
     .bus-stop-brand { position:absolute; top:8px; left:0; right:0; font:bold italic 9px/11px Arial,sans-serif; letter-spacing:.8px; text-align:center; }

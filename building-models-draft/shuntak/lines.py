@@ -1,16 +1,17 @@
-"""The line drawing from the measured model: python lines.py OUT.png. The boats' own way of drawing (boats/lines.py), four sides and the roof."""
+"""The line drawing from the measured model: python lines.py OUT.png [shuntak|ferry]. The boats' own way of drawing (boats/lines.py), four sides and the roof."""
 import os
 import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE]
-import shuntak as M
+import importlib
+M = importlib.import_module(sys.argv[2] if len(sys.argv) > 2 else 'shuntak')
 import importlib.util
-spec = importlib.util.spec_from_file_location('boat_lines', os.path.join(M.ROOT, 'boats', 'lines.py')); L = importlib.util.module_from_spec(spec); spec.loader.exec_module(L)
+spec = importlib.util.spec_from_file_location('boat_lines', os.path.join(HERE, '..', '..', 'vehicle-models-draft', 'boats', 'lines.py')); L = importlib.util.module_from_spec(spec); spec.loader.exec_module(L)
 
 K, SS, G = 9, 2, 70                                        # pixels a metre, drawn twice as large, the gaps
-X0, X1, Y0, Y1, Z0, Z1 = -27, 219, -9, 64, -3, 166
+P = M.PAGE; X0, X1, Y0, Y1, Z0, Z1 = P['box']
 L.REACH, L.FAR, L.STEP = 420, 900, .2
 L.TINT = {'pane': (222, 231, 239), 'pane2': (230, 237, 243), 'pane3': (212, 222, 232), 'open': (120, 128, 138), 'smoke': (205, 214, 223), 'infill': (225, 226, 228), 'louvre': (236, 237, 239), 'red': (255, 246, 246)}
 coll = M.build('grey'); obs = [o for o in coll.objects if o.type == 'MESH']; names = [o.data.materials[0].name.split('.')[0] for o in obs]
@@ -24,12 +25,9 @@ for v in at:
     s = tuple(q * SS for q in size[v]); page.paste(Image.fromarray(L.draw(*L.measure(obs, way[v], c, s[0] / px, s, mats), names, px)), tuple(q * SS for q in at[v]))
 INK, BLUE = (20, 24, 30), (30, 60, 120)
 T = lambda x, y, t, s, a, col: D.text((x * SS, y * SS), t, font=F(s), fill=col, anchor=a)
-T(G, 30, '信德中心　線稿', 52, 'la', INK); T(W - G, 46, '量度自相片；南面同屋頂係估計', 30, 'ra', (110, 118, 128))
-for v, t in (('north', '北面（向海）'), ('west', '西面（正門）'), ('top', '俯視（下邊係海）'), ('south', '南面（干諾道）'), ('east', '東面')): T(at[v][0], at[v][1] - 44, t, 34, 'la', INK)
-TOP = M.DECK + M.TOP
-for v, p, q, t, dx, dy in (('north', (M.PX0, 0, -1.5), (M.PX1, 0, -1.5), '平台全長 237 米', 0, 22), ('north', (0, 0, 163.5), (39.1, 0, 163.5), '39 米', -40, -22), ('north', (153.2, 0, 163.5), (204.3, 0, 163.5), '51 米', -40, -22),
-        ('north', (121, 0, 0), (121, 0, TOP), '塔頂 145.5 米', -125, 0), ('north', (217, 0, 0), (217, 0, M.DECK), '18.5', 2, -112), ('west', (0, M.PY0, -1.5), (0, M.PY1, -1.5), '深 65 米', 0, 22),
-        ('west', (0, 10.3, 163.5), (0, 49.4, 163.5), '39 米', -60, -22), ('top', (39.1, 30, 0), (153.2, 30, 0), '兩座塔相距 114 米', 0, -24), ('top', (M.PX0 - 2, M.PY0, 0), (M.PX0 - 2, M.PY1, 0), '65', -26, 0)):
+T(G, 30, P['title'], 52, 'la', INK); T(W - G, 46, P['note'], 30, 'ra', (110, 118, 128))
+for v, t in P['names'].items(): T(at[v][0], at[v][1] - 44, t, 34, 'la', INK)
+for v, p, q, t, dx, dy in P['dims']:
     (x0, y0), (x1, y1) = (tuple(at[v][i] + put[v](r)[i] * K for i in (0, 1)) for r in (p, q)); D.line([e * SS for e in (x0, y0, x1, y1)], fill=BLUE, width=2 * SS)
     for x, y in ((x0, y0), (x1, y1)): D.line([e * SS for e in ((x, y - 11, x, y + 11) if abs(y0 - y1) < 1 else (x - 11, y, x + 11, y))], fill=BLUE, width=2 * SS)
     T((x0 + x1) / 2 + dx, (y0 + y1) / 2 + dy, t, 30, 'mm', BLUE)

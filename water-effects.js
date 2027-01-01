@@ -33,6 +33,19 @@ const VESSEL_WAKE = Object.freeze({
   teleportTiles: 3,      // a jump this long in one frame (a new trip, a map edit) is not sailing
 });
 
+// 水翼船 up on her foils: a long white trail torn out by the struts and the water jets, and over it the
+// spray they throw up. The trail lies on the sea as the other wakes do; the spray stands up, so it is
+// drawn for each way she heads, up or down the screen, and sorted by her hull.
+const FOIL_WAKE = Object.freeze({
+  trailKey: '__foil_wake_trail',
+  sprayKeys: Object.freeze({ down: '__foil_wake_spray_down', up: '__foil_wake_spray_up' }),
+  tail: 5,               // hull lengths of white water astern
+  sprayTail: 1.5,        // and of spray in the air
+  sprayHeight: 0.24,     // hull lengths
+  pxPerUnit: 1.3,
+  riseMs: 900,           // the change from a wake to spray as she rises, and back
+});
+
 const SHORE_REFLECTION = Object.freeze({
   tickMs: 220,
   rebuildMs: 8000,       // the waterfront is re-read this often at night, and when it changes
@@ -111,13 +124,13 @@ function getWaterEffectSurfacePoint(scene, col, row) {
 
 // A canvas of `frames` cells side by side, made a texture only once drawn (a canvas texture
 // refreshed after creation keeps empty mipmaps and vanishes zoomed out), each cell a frame.
-function addWaterEffectFrames(scene, key, cellW, cellH, draw) {
+function addWaterEffectFrames(scene, key, cellW, cellH, draw, frames = WATER_EFFECT_FRAMES) {
   if (scene.textures.exists(key)) return scene.textures.get(key);
   const canvas = document.createElement('canvas');
-  canvas.width = cellW * WATER_EFFECT_FRAMES;
+  canvas.width = cellW * frames;
   canvas.height = cellH;
   const ctx = canvas.getContext('2d');
-  for (let f = 0; f < WATER_EFFECT_FRAMES; f++) {
+  for (let f = 0; f < frames; f++) {
     ctx.save();
     ctx.beginPath();
     ctx.rect(f * cellW, 0, cellW, cellH);
@@ -127,7 +140,7 @@ function addWaterEffectFrames(scene, key, cellW, cellH, draw) {
     ctx.restore();
   }
   const texture = scene.textures.addCanvas(key, canvas);
-  for (let f = 0; f < WATER_EFFECT_FRAMES; f++) texture.add(f, 0, f * cellW, 0, cellW, cellH);
+  for (let f = 0; f < frames; f++) texture.add(f, 0, f * cellW, 0, cellW, cellH);
   return texture;
 }
 
@@ -203,6 +216,197 @@ function ensureVesselWakeTexture(scene) {
   return true;
 }
 
+// Where (u, v) - hull lengths along the heading from the stern, and across it - and a height above the
+// sea fall on a foil texture. The trail is drawn heading down the screen and flipped, as the wakes are;
+// the spray is not flipped top to bottom, so `up` draws it for a boat heading up the screen.
+function getFoilWakeGeometry(kind = 'trail') {
+  const k = FOIL_WAKE.pxPerUnit;
+  const ax = (TILE_WIDTH / 2) * k;
+  const ay = (TILE_HEIGHT / 2) * k * (kind === 'up' ? -1 : 1);
+  const az = TILE_WIDTH * k;       // a metre up is twice a metre along on the screen (5 px to 2.5)
+  const spray = kind !== 'trail';
+  const uMin = spray ? -FOIL_WAKE.sprayTail - 0.1 : -FOIL_WAKE.tail - 0.15;
+  const uMax = 1.05;
+  const vMax = spray ? 0.55 : 0.95;
+  const corners = [[uMin, -vMax], [uMin, vMax], [uMax, -vMax], [uMax, vMax]];
+  const xs = corners.map(([u, v]) => (u - v) * ax);
+  const ys = corners.map(([u, v]) => (u + v) * ay);
+  const lift = spray ? FOIL_WAKE.sprayHeight * 1.25 * az : 0;
+  const minX = Math.floor(Math.min(...xs));
+  const minY = Math.floor(Math.min(...ys) - lift);
+  return { ax, ay, az, originX: -minX, originY: -minY, width: Math.ceil(Math.max(...xs)) - minX, height: Math.ceil(Math.max(...ys)) - minY };
+}
+
+// A soft round puff, stamped from one small picture a tint: a gradient painted afresh for each is dithered
+// by the browser the same way every time, and thousands laid over each other show it as a check.
+const FOIL_WAKE_PUFF_PX = 64;
+function getFoilWakePuff(stamps, tint) {
+  if (stamps.has(tint)) return stamps.get(tint);
+  const size = FOIL_WAKE_PUFF_PX;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const image = ctx.createImageData(size, size);
+  const [r, g, b] = tint.split(',').map(Number);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const d = Math.hypot(x + 0.5 - size / 2, y + 0.5 - size / 2) / (size / 2);
+      const i = (y * size + x) * 4;
+      image.data[i] = r; image.data[i + 1] = g; image.data[i + 2] = b;
+      image.data[i + 3] = d >= 1 ? 0 : Math.round(255 * (1 - d) ** 1.4);
+    }
+  }
+  ctx.putImageData(image, 0, 0);
+  stamps.set(tint, canvas);
+  return canvas;
+}
+
+function drawFoilWakePuff(ctx, x, y, rx, ry, a, tint = '240, 249, 253') {
+  if (!(a > 0.004) || !(rx > 0)) return;
+  ctx.foilWakeStamps ??= new Map();
+  ctx.globalAlpha = Math.min(1, a);
+  ctx.drawImage(getFoilWakePuff(ctx.foilWakeStamps, tint), x - rx, y - ry, rx * 2, ry * 2);
+  ctx.globalAlpha = 1;
+}
+
+// (waterEffectRandom's draws fall on a lattice, which shows as a weave in so many dots)
+function foilWakeRandom(seed) {
+  let n = seed | 0;
+  return () => waterEffectHash(n++);
+}
+
+function drawFoilWakeTrail(ctx, g) {
+  const rand = foilWakeRandom(0x929f01);
+  const dot = (u, v, r, a, tint) => drawFoilWakePuff(ctx, g.originX + (u - v) * g.ax, g.originY + (u + v) * g.ay, r * g.ax * 1.4, r * g.ax * 0.7, a, tint);
+  // her shadow on the water: she stands clear of it
+  for (let i = 0; i < 26; i++) dot(0.06 + i * 0.035, 0, 0.17, 0.09, '6, 30, 40');
+  // the white water: broad behind the jets, breaking up as it falls astern
+  for (let i = 0; i < 900; i++) {
+    const t = Math.pow(rand(), 1.7);
+    const spread = 0.12 + 0.20 * Math.pow(t, 0.6);
+    const across = (rand() + rand() - 1) * spread;
+    dot(0.18 - t * (FOIL_WAKE.tail + 0.1), across, 0.03 + 0.05 * t + rand() * 0.035, 0.34 * Math.pow(1 - t, 1.25) * (0.5 + rand() * 0.6));
+  }
+  // flecks of foam in it, and its two torn edges
+  for (let i = 0; i < 700; i++) {
+    const t = Math.pow(rand(), 1.3);
+    const spread = 0.13 + 0.21 * Math.pow(t, 0.6);
+    const edge = rand() < 0.55 ? (rand() < 0.5 ? -1 : 1) * (0.86 + rand() * 0.2) : (rand() - 0.5) * 2;
+    dot(0.15 - t * (FOIL_WAKE.tail - 0.1), edge * spread, 0.008 + rand() * 0.014, 0.75 * Math.pow(1 - t, 0.9) * (0.4 + rand() * 0.6));
+  }
+  // the slot the forward strut cuts, spreading under the hull
+  for (let i = 0; i < 200; i++) {
+    const t = rand();
+    const side = rand() < 0.5 ? -1 : 1;
+    dot(0.88 - t * 0.85, side * (0.015 + t * 0.13) + (rand() - 0.5) * 0.02, 0.012 + t * 0.02, 0.62 * (1 - t * 0.7) * (0.5 + rand() * 0.5));
+  }
+  // low waves going out either side, much fainter than a hull's
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 150; i++) {
+      const t = i / 150;
+      dot(0.1 - t * 2.9, side * (0.2 + t * 0.62), 0.022 + t * 0.03, 0.20 * Math.pow(1 - t, 1.2) * (0.55 + 0.45 * Math.sin(t * 60)));
+    }
+  }
+}
+
+function drawFoilWakeSpray(ctx, g, kind) {
+  const rand = foilWakeRandom(0x51e7a9);
+  const puffs = [];
+  // (t: how far through its flight the water is; low water is greyer, seen through)
+  const puff = (u, v, h, r, a) => puffs.push({ u, v, h: Math.max(0, h), r, a });
+  // the two jets under her stern: a plume that climbs, hangs and blows away astern
+  for (let i = 0; i < 1500; i++) {
+    const t = Math.pow(rand(), 1.25);
+    const top = FOIL_WAKE.sprayHeight * (0.30 + 0.70 * Math.sin(Math.min(1, t * 2.1) * Math.PI / 2)) * Math.pow(1 - t, 0.75);
+    const h = top * Math.pow(rand(), 0.85);
+    const spread = 0.09 + t * 0.17;
+    puff(0.16 - t * FOIL_WAKE.sprayTail, (rand() + rand() - 1) * spread, h, 0.018 + t * 0.045 + rand() * 0.022, 0.23 * Math.pow(1 - t, 0.9) * (1 - 0.45 * h / FOIL_WAKE.sprayHeight));
+  }
+  // sheets off the after struts, and the one forward - hidden by her hull as she goes away from us
+  const sheets = [[0.20, 0.157, 0.10, 0.5, 300], [0.20, -0.157, 0.10, 0.5, 300]];
+  if (kind !== 'up') sheets.push([0.90, 0, 0.055, 0.42, 260]);
+  for (const [at, v0, high, long, n] of sheets) {
+    for (let i = 0; i < n; i++) {
+      const t = rand();
+      const out = v0 ? Math.sign(v0) * t * 0.05 : (rand() < 0.5 ? -1 : 1) * t * 0.10;
+      puff(at - t * long, v0 + out + (rand() - 0.5) * 0.02, high * Math.sin(Math.PI * Math.min(1, t * 1.15 + 0.04)) * Math.pow(rand(), 0.6), 0.010 + t * 0.018, 0.42 * (1 - t * 0.8));
+    }
+  }
+  // drops flung clear
+  for (let i = 0; i < 420; i++) {
+    const t = Math.pow(rand(), 1.1);
+    puff(0.1 - t * FOIL_WAKE.sprayTail, (rand() - 0.5) * (0.26 + t * 0.4), FOIL_WAKE.sprayHeight * 1.15 * Math.pow(1 - t, 0.6) * rand(), 0.004 + rand() * 0.005, 0.75 * (1 - t));
+  }
+  puffs.sort((a, b) => (a.u + a.v - b.u - b.v) * Math.sign(g.ay)); // the far ones first
+  puffs.forEach(({ u, v, h, r, a }) => {
+    const x = g.originX + (u - v) * g.ax;
+    const y = g.originY + (u + v) * g.ay - h * g.az;
+    const light = Math.round(Math.min(1, 0.35 + h / FOIL_WAKE.sprayHeight) * 6) / 6; // (a few tints: one stamp each)
+    const tint = `${Math.round(205 + 43 * light)}, ${Math.round(224 + 28 * light)}, ${Math.round(234 + 20 * light)}`;
+    drawFoilWakePuff(ctx, x, y, r * g.ax * 1.4, r * g.ax * 1.25, a, tint);
+  });
+}
+
+function ensureFoilWakeTexture(scene, kind) {
+  const key = kind === 'trail' ? FOIL_WAKE.trailKey : FOIL_WAKE.sprayKeys[kind];
+  if (scene.textures.exists(key)) return key;
+  if (typeof document === 'undefined') return null;
+  const g = getFoilWakeGeometry(kind);
+  addWaterEffectFrames(scene, key, g.width, g.height, (ctx) => (kind === 'trail' ? drawFoilWakeTrail(ctx, g) : drawFoilWakeSpray(ctx, g, kind)), 1);
+  return key;
+}
+
+// The share of a wake that is a flying jetfoil's (`wake.foil`, set as she is drawn: ferry.js): eased, so
+// that her bow wave gives way to spray as she rises and comes back as she settles.
+function easeFoilWake(wake, dt) {
+  const target = wake.foil ? 1 : 0;
+  const step = Math.max(0, dt) / FOIL_WAKE.riseMs;
+  const now = Number(wake.foilShare) || 0;
+  wake.foilShare = now < target ? Math.min(target, now + step) : Math.max(target, now - step);
+  return wake.foilShare;
+}
+
+function hideFoilWake(wake) {
+  if (wake.trail?.visible) wake.trail.setVisible(false);
+  if (wake.spray?.visible) wake.spray.setVisible(false);
+}
+
+function placeFoilWake(scene, wake, owner, at, sx, sy, alpha) {
+  if (!(alpha > 0.02)) { hideFoilWake(wake); return; }
+  const scale = wake.length / FOIL_WAKE.pxPerUnit;
+  const put = (slot, kind, depth, flipY) => {
+    const key = ensureFoilWakeTexture(scene, kind);
+    if (!key) return null;
+    if (wake[slot] && !wake[slot].scene) wake[slot] = null; // destroyed with the world (a load)
+    if (!wake[slot]) {
+      wake[slot] = scene.add.image(0, 0, key, 0);
+      if (scene.worldMask) wake[slot].setMask(scene.worldMask);
+    }
+    const g = getFoilWakeGeometry(kind);
+    const sprite = wake[slot];
+    if (sprite.foilKind !== kind) { sprite.setTexture(key, 0); sprite.setOrigin(g.originX / g.width, g.originY / g.height); sprite.foilKind = kind; }
+    sprite.setPosition(at.x, at.y);
+    sprite.setScale(scale * sx, scale * flipY);
+    sprite.setDepth(depth);
+    sprite.setAlpha(Math.min(1, alpha));
+    sprite.setVisible(true);
+    return sprite;
+  };
+  put('trail', 'trail', getWorldDepth('road') - 1, sy);
+  // the plume is behind her as she comes toward us, before her as she goes away
+  const hull = Number(owner?.sprite?.depth);
+  const base = Number.isFinite(hull) ? hull : getWorldDepth('object');
+  const spray = put('spray', sy > 0 ? 'down' : 'up', sy > 0 ? base - 0.005 : base + 0.005, 1);
+  if (spray && typeof applyNightPropTint === 'function') applyNightPropTint(scene, spray); // white water is no light at night
+}
+
+function destroyVesselWake(wake) {
+  wake.sprite?.destroy();
+  wake.trail?.destroy();
+  wake.spray?.destroy();
+}
+
 function getVesselWakeStore(scene) {
   if (!scene.vesselWakes) scene.vesselWakes = new Map();
   return scene.vesselWakes;
@@ -254,6 +458,7 @@ function trackVesselWake(scene, owner, col, row, lengthTiles, visible = true, ax
   } else if (!paused && now - (wake.movedAt ?? now) > VESSEL_WAKE.stallMs) {
     wake.target = 0;
   }
+  if (!paused && (wake.foil || wake.foilShare)) easeFoilWake(wake, dt);
   if (!paused) wake.alpha += (wake.target - wake.alpha) * Math.min(1, dt / VESSEL_WAKE.fadeMs);
   wake.col = col;
   wake.row = row;
@@ -265,12 +470,13 @@ function trackVesselWake(scene, owner, col, row, lengthTiles, visible = true, ax
   wake.offsetY = Number(screenOffset?.y) || 0;
 }
 
-function placeVesselWake(scene, wake) {
+function placeVesselWake(scene, wake, owner = null) {
   // (alphaScale: a vessel fading out at the map edge on a route off the map - ferry.js)
   const scaleAlpha = Number.isFinite(wake.alphaScale) ? wake.alphaScale : 1;
   const show = wake.visible && wake.alpha * scaleAlpha > 0.02 && (wake.du || wake.dv);
   if (!show) {
     if (wake.sprite?.visible) wake.sprite.setVisible(false);
+    hideFoilWake(wake);
     return;
   }
   if (wake.sprite && !wake.sprite.scene) wake.sprite = null; // destroyed with the world (a load)
@@ -299,8 +505,10 @@ function placeVesselWake(scene, wake) {
   // about the origin - Phaser's flipX/flipY mirror the frame within its own box instead, which put
   // every wake but the bottom-right one's off its boat
   sprite.setScale(scale * sx, scale * sy);
-  sprite.setAlpha(Math.min(1, wake.alpha) * scaleAlpha);
-  sprite.setVisible(true);
+  const foil = Number(wake.foilShare) || 0;
+  sprite.setAlpha(Math.min(1, wake.alpha) * scaleAlpha * (1 - foil));
+  sprite.setVisible(foil < 0.99);
+  if (foil > 0 || wake.trail) placeFoilWake(scene, wake, owner, { x: at.x + (wake.offsetX || 0), y: at.y + (wake.offsetY || 0) }, sx, sy, Math.min(1, wake.alpha) * scaleAlpha * foil);
 }
 
 // Once a frame, after every vessel has been drawn: place the wakes and drop the ones whose vessel
@@ -315,18 +523,18 @@ function updateVesselWakes(scene, time) {
   const now = scene.time?.now || time || 0;
   for (const [owner, wake] of store) {
     if (now - wake.seenAt > VESSEL_WAKE.forgetMs) {
-      wake.sprite?.destroy();
+      destroyVesselWake(wake);
       store.delete(owner);
       continue;
     }
     if (wake.seenAt !== now) wake.visible = false; // not drawn this frame: culled or hidden
     // one still frame: cycling the foam's frames read as flicker, not as water
-    placeVesselWake(scene, wake);
+    placeVesselWake(scene, wake, owner);
   }
 }
 
 function clearVesselWakes(scene) {
-  scene?.vesselWakes?.forEach((wake) => wake.sprite?.destroy());
+  scene?.vesselWakes?.forEach(destroyVesselWake);
   scene?.vesselWakes?.clear();
 }
 
@@ -574,6 +782,9 @@ function clearShoreReflections(scene) {
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     VESSEL_WAKE,
+    FOIL_WAKE,
+    getFoilWakeGeometry,
+    easeFoilWake,
     SHORE_REFLECTION,
     getVesselWakeGeometry,
     getShoreReflectionAxes,

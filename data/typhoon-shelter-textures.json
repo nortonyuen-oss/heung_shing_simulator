@@ -1132,6 +1132,126 @@
    },
    "mirrored": true
   },
+  "ts_jetfoil1_a": {
+   "file": "Models/typhoonShelter/ts_jetfoil1_a.png",
+   "part": "jetfoil1_a",
+   "width": 512,
+   "height": 512,
+   "anchor": {
+    "x": 240,
+    "y": 366
+   },
+   "mirrored": false,
+   "facing": "se",
+   "night": [
+    "Models/typhoonShelter/ts_jetfoil1_a__lit.png"
+   ]
+  },
+  "ts_jetfoil1_b": {
+   "file": "Models/typhoonShelter/ts_jetfoil1_b.png",
+   "part": "jetfoil1_b",
+   "width": 512,
+   "height": 512,
+   "anchor": {
+    "x": 272,
+    "y": 391
+   },
+   "mirrored": false,
+   "facing": "nw",
+   "night": [
+    "Models/typhoonShelter/ts_jetfoil1_b__lit.png"
+   ]
+  },
+  "ts_jetfoil1_c": {
+   "file": "Models/typhoonShelter/ts_jetfoil1_c.png",
+   "part": "jetfoil1_c",
+   "width": 512,
+   "height": 512,
+   "anchor": {
+    "x": 272,
+    "y": 366
+   },
+   "mirrored": false,
+   "facing": "sw",
+   "night": [
+    "Models/typhoonShelter/ts_jetfoil1_c__lit.png"
+   ]
+  },
+  "ts_jetfoil1_d": {
+   "file": "Models/typhoonShelter/ts_jetfoil1_d.png",
+   "part": "jetfoil1_d",
+   "width": 512,
+   "height": 512,
+   "anchor": {
+    "x": 240,
+    "y": 391
+   },
+   "mirrored": false,
+   "facing": "ne",
+   "night": [
+    "Models/typhoonShelter/ts_jetfoil1_d__lit.png"
+   ]
+  },
+  "ts_jetfoil1fly_a": {
+   "file": "Models/typhoonShelter/ts_jetfoil1fly_a.png",
+   "part": "jetfoil1fly_a",
+   "width": 512,
+   "height": 512,
+   "anchor": {
+    "x": 240,
+    "y": 387
+   },
+   "mirrored": false,
+   "facing": "se",
+   "night": [
+    "Models/typhoonShelter/ts_jetfoil1fly_a__lit.png"
+   ]
+  },
+  "ts_jetfoil1fly_b": {
+   "file": "Models/typhoonShelter/ts_jetfoil1fly_b.png",
+   "part": "jetfoil1fly_b",
+   "width": 512,
+   "height": 512,
+   "anchor": {
+    "x": 272,
+    "y": 398
+   },
+   "mirrored": false,
+   "facing": "nw",
+   "night": [
+    "Models/typhoonShelter/ts_jetfoil1fly_b__lit.png"
+   ]
+  },
+  "ts_jetfoil1fly_c": {
+   "file": "Models/typhoonShelter/ts_jetfoil1fly_c.png",
+   "part": "jetfoil1fly_c",
+   "width": 512,
+   "height": 512,
+   "anchor": {
+    "x": 272,
+    "y": 387
+   },
+   "mirrored": false,
+   "facing": "sw",
+   "night": [
+    "Models/typhoonShelter/ts_jetfoil1fly_c__lit.png"
+   ]
+  },
+  "ts_jetfoil1fly_d": {
+   "file": "Models/typhoonShelter/ts_jetfoil1fly_d.png",
+   "part": "jetfoil1fly_d",
+   "width": 512,
+   "height": 512,
+   "anchor": {
+    "x": 240,
+    "y": 398
+   },
+   "mirrored": false,
+   "facing": "ne",
+   "night": [
+    "Models/typhoonShelter/ts_jetfoil1fly_d__lit.png"
+   ]
+  },
   "ts_kaido1_a": {
    "file": "Models/typhoonShelter/ts_kaido1_a.png",
    "part": "kaido1_a",

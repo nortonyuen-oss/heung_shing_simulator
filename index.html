@@ -2842,6 +2842,16 @@
     .pier-sign-sailings::before, .pier-sign-sailings::after { content:''; position:absolute; top:-5px; width:1px; height:6px; background:#34332f; }
     .pier-sign-sailings::before { left:38%; } .pier-sign-sailings::after { right:38%; }
     .pier-sign-sailings span { box-sizing:border-box; max-width:100%; padding:1px 8px; border:1px solid #f2eee2; background:#1f4f3a; color:#f6f2e6; font:bold 11px/15px "Kaiti TC","BiauKai","STKaiti","DFKai-SB","KaiTi","Songti TC","PMingLiU",serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; box-shadow:0 1px 2px #0007; }
+    /* ── 出海口: where a ferry route being drawn can leave the map (ferry-sea-exits.js) - a small coloured box a destination ── */
+    #ferry-sea-exits { position:fixed; inset:0; z-index:9; overflow:hidden; pointer-events:none; }
+    .ferry-sea-exit { position:absolute; top:0; left:0; display:flex; flex-direction:column; gap:3px; padding:4px; border:2px solid #ffd54f; border-radius:8px; background:#10222bcc; box-shadow:0 2px 8px #0008; pointer-events:auto; }
+    .ferry-sea-exit::after { content:""; position:absolute; left:50%; bottom:-9px; margin-left:-7px; border:7px solid transparent; border-top-color:#ffd54f; border-bottom:0; }
+    .ferry-sea-exit.is-away::after { display:none; }
+    .ferry-sea-exit.is-away { border-style:dashed; }
+    .ferry-sea-exit button { display:flex; align-items:center; gap:5px; min-height:24px; margin:0; padding:0 9px 0 6px; border:1px solid #fff9; border-radius:5px; background:var(--exit-color); color:#fff; font:bold 12px/1 "PingFang TC","Microsoft JhengHei","Noto Sans TC",Arial,sans-serif; text-align:left; white-space:nowrap; cursor:pointer; }
+    .ferry-sea-exit button:hover, .ferry-sea-exit button:focus-visible { outline:2px solid #fff0a6; outline-offset:1px; }
+    .ferry-sea-exit button[aria-disabled="true"] { background:#59615e; cursor:default; opacity:.8; }
+    [data-ui-profile="touch"] .ferry-sea-exit button { min-height:40px; padding:0 14px 0 10px; font-size:14px; }
     /* ── 出區口: where the metro's, the tram's or the light rail's track runs off the map (metro-exit-signs.js) - a small icon, as a bus stop's ── */
     #metro-exit-signs { position:fixed; inset:0; z-index:8; overflow:hidden; pointer-events:none; }
     #metro-exit-signs[hidden], body:not(.transport-mode) #metro-exit-signs { display:none; }
@@ -8849,6 +8859,7 @@ Airport           Council project: population 80,000, income $12,000, surplus $2
   <script src="transit-station-names.js"></script>
   <script src="ferry.js"></script>
   <script src="ferry-ui.js"></script>
+  <script src="ferry-sea-exits.js"></script>
   <script src="railway-track.js"></script>
   <script src="metro.js"></script>
   <script src="metro-surface.js"></script>

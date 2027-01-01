@@ -42,6 +42,33 @@ const FERRY = Object.freeze({
   pierObjectId: 'ferryPier',
 });
 
+// 噴射水翼船 (vehicle-models-draft/boats/jetfoil.py): what sails the 港澳航線. A route is a jetfoil's by where
+// it goes - 澳門, off the map - so a save holds nothing new. She leaves the pier on her hull at a ferry's
+// speed, rises on her foils `harbourTiles` out and flies from there; coming in she settles again.
+const FERRY_JETFOIL_DESTINATION = 'macau';
+const FERRY_JETFOIL = Object.freeze({
+  id: 'jetfoil',
+  objectId: 'jetfoil1',             // afloat
+  foilObjectId: 'jetfoil1fly',      // up on her foils
+  icon: '🚤',
+  speedTilesPerMinute: 2.5,         // on her foils: 43 knots, held back from the true four times a Star Ferry's
+  harbourTiles: 5,                  // afloat, at FERRY.speedTilesPerMinute
+  capacity: 260,
+  fare: 0.2,                        // twice a ferry's, before the longer crossing's share (getFerryRouteFareFactor)
+  vesselPrice: 2400,
+  vesselMonthlyUpkeep: 80,
+  tileRunningCost: 0.01,            // two gas turbines
+});
+const FERRY_STAR = Object.freeze({
+  id: 'star', objectId: FERRY.objectId, icon: '⛴', speedTilesPerMinute: FERRY.speedTilesPerMinute, capacity: FERRY.capacity, fare: FERRY.fare,
+  vesselPrice: FERRY.vesselPrice, vesselMonthlyUpkeep: FERRY.vesselMonthlyUpkeep, tileRunningCost: FERRY.tileRunningCost,
+});
+
+// The kind of vessel a route is sailed with.
+function getFerryRouteClass(route) {
+  return route?.offMap?.destination === FERRY_JETFOIL_DESTINATION ? FERRY_JETFOIL : FERRY_STAR;
+}
+
 const FERRY_DIRS = Object.freeze({ n: [-1, 0], e: [0, 1], s: [1, 0], w: [0, -1] });
 const FERRY_OPPOSITE = Object.freeze({ n: 's', s: 'n', e: 'w', w: 'e' });
 // The two ways along a pier's face, by its shore side.
@@ -371,6 +398,41 @@ function ferryPointAlong(leg, d) {
   return { r: r0 + (r1 - r0) * k, c: c0 + (c1 - c0) * k, dir: ferryHeading(r1 - r0, c1 - c0, leg.from.dir) };
 }
 
+// Minutes to sail a leg, and how far along it a vessel is that many minutes after setting out. A
+// jetfoil's leg (`flying`) has its first or last harbourTiles (`harbour`: 'start' | 'end') at a ferry's speed.
+function ferryLegHarbour(leg) {
+  return leg.flying ? Math.min(FERRY_JETFOIL.harbourTiles, leg.total) : 0;
+}
+
+function ferryLegMinutes(leg) {
+  if (!leg.flying) return leg.total / FERRY.speedTilesPerMinute;
+  const slow = ferryLegHarbour(leg);
+  return slow / FERRY.speedTilesPerMinute + (leg.total - slow) / FERRY_JETFOIL.speedTilesPerMinute;
+}
+
+function ferryLegDistance(leg, minutes) {
+  if (!leg.flying) return minutes * FERRY.speedTilesPerMinute;
+  const slow = ferryLegHarbour(leg);
+  if (leg.harbour === 'start') {
+    const out = slow / FERRY.speedTilesPerMinute;
+    return minutes <= out ? minutes * FERRY.speedTilesPerMinute : slow + (minutes - out) * FERRY_JETFOIL.speedTilesPerMinute;
+  }
+  const flown = (leg.total - slow) / FERRY_JETFOIL.speedTilesPerMinute;
+  return minutes <= flown ? minutes * FERRY_JETFOIL.speedTilesPerMinute : leg.total - slow + (minutes - flown) * FERRY.speedTilesPerMinute;
+}
+
+// The point on a leg `minutes` after setting out. A jetfoil's also says whether she is up on her
+// foils, and whether she is backing onto her berth: the last run in, so that she lies bow to the sea.
+function ferrySailingPoint(leg, minutes) {
+  const d = ferryLegDistance(leg, minutes);
+  const point = { ...ferryPointAlong(leg, d), state: 'sailing', pier: null };
+  if (!leg.flying) return point;
+  const slow = ferryLegHarbour(leg);
+  const foil = leg.harbour === 'start' ? d > slow : d < leg.total - slow;
+  const astern = leg.harbour === 'end' && d >= leg.lengths[leg.lengths.length - 2];
+  return { ...point, ...(foil ? { foil: true } : {}), ...(astern ? { astern: true } : {}) };
+}
+
 /**
  * Where ferry `index` of `count` on a route is at clock minute `t`. Pure: legs { out, back } are
  * ferryLeg()s. The ferries share one timetable, evenly apart: alongside A, across, alongside B,
@@ -379,24 +441,24 @@ function ferryPointAlong(leg, d) {
 // A round trip in clock minutes: alongside A, across, alongside B, back.
 function ferryCycleMinutes(legs) {
   // (a route off the map spends its leg out there and back at the far end, out of sight)
-  return 2 * FERRY.dwellMinutes + (legs.out.total + legs.back.total) / FERRY.speedTilesPerMinute + (legs.offMapMinutes || 0);
+  if (!legs.out.flying) return 2 * FERRY.dwellMinutes + (legs.out.total + legs.back.total) / FERRY.speedTilesPerMinute + (legs.offMapMinutes || 0);
+  return 2 * FERRY.dwellMinutes + ferryLegMinutes(legs.out) + ferryLegMinutes(legs.back) + (legs.offMapMinutes || 0);
 }
 
 // Where a ferry `phase` of a round trip ahead of the clock is at clock minute t.
 function ferryVesselPointAt(legs, t, phase = 0) {
-  const speed = FERRY.speedTilesPerMinute;
   const dwell = FERRY.dwellMinutes;
-  const outT = legs.out.total / speed;
+  const outT = ferryLegMinutes(legs.out);
   const cycle = ferryCycleMinutes(legs);
   let p = ((t + cycle * phase) % cycle + cycle) % cycle;
   if (p < dwell) return { ...legs.out.from, state: 'alongside', pier: 0 };
   p -= dwell;
-  if (p < outT) return { ...ferryPointAlong(legs.out, p * speed), state: 'sailing', pier: null };
+  if (p < outT) return ferrySailingPoint(legs.out, p);
   p -= outT;
   const offMap = legs.offMapMinutes || 0;
   if (p < dwell + offMap) return { ...legs.out.to, state: offMap ? 'offMap' : 'alongside', pier: 1 };
   p -= dwell + offMap;
-  return { ...ferryPointAlong(legs.back, p * speed), state: 'sailing', pier: null };
+  return ferrySailingPoint(legs.back, p);
 }
 
 // The `index`-th of `count` ferries spaced evenly round the timetable.
@@ -411,7 +473,7 @@ function ferryVesselPoint(legs, t, index = 0, count = 1) {
  */
 function ferryArrivalsAt(legs, t0, t1, phases) {
   const dwell = FERRY.dwellMinutes;
-  const outT = legs.out.total / FERRY.speedTilesPerMinute;
+  const outT = ferryLegMinutes(legs.out);
   const cycle = ferryCycleMinutes(legs);
   const out = [];
   if (!(t1 > t0) || !(cycle > 0)) return out;
@@ -453,10 +515,10 @@ function ferryJoiningPhase(phases) {
  * A ferry berths: everyone aboard (from the other pier) goes ashore and pays the flat fare, then
  * the pier's queue boards up to the capacity. Pure. Returns { alighting, boarding, revenue }.
  */
-function ferryBerthing(aboard, waiting) {
+function ferryBerthing(aboard, waiting, vesselClass = FERRY_STAR) {
   const alighting = Math.max(0, Math.floor(aboard || 0));
-  const boarding = Math.min(Math.max(0, Math.floor(waiting || 0)), FERRY.capacity);
-  return { alighting, boarding, revenue: alighting * FERRY.fare };
+  const boarding = Math.min(Math.max(0, Math.floor(waiting || 0)), vesselClass.capacity);
+  return { alighting, boarding, revenue: alighting * vesselClass.fare };
 }
 
 // ── In the game ───────────────────────────────────────────────────────────────
@@ -606,6 +668,34 @@ function demolishFerryPierAt(scene, row, col, { confirmed = false } = {}) {
 // 渡輪航線: click one pier, then another.
 let ferryRouteDraft = null;
 
+// Open a route off the map from the pier picked, with its first vessel, and say so: to `wanted` (its box
+// over the sea was clicked, ferry-sea-exits.js), else to the nearest district that way.
+function startFerryOffMapRoute(draftPier, exit, wanted = null) {
+  const say = (key, fallback, vars, kind = 'info') => { if (typeof showToast === 'function') showToast(ferryT(key, fallback, vars), kind); };
+  const state = getFerryState();
+  ferryRouteDraft = null;
+  let opened = openFerryOffMapRoute(draftPier, exit, wanted);
+  // its nearest district has a route already: the same water leads to 澳門
+  if (!wanted && opened.code === 'exists' && typeof getRegionSeaDestinations === 'function') opened = openFerryOffMapRoute(draftPier, exit, FERRY_JETFOIL_DESTINATION);
+  const place = typeof getRegionDestinationName === 'function' ? getRegionDestinationName(opened.destination || 'generic') : '';
+  if (!opened.ok) {
+    if (opened.code === 'exists') say('ferry.route.offMapExists', '「{a}」已經有航線去{place}。', { a: draftPier.name, place }, 'warning');
+    else if (opened.code === 'max') say('ferry.route.max', '航線數目已經到上限。', {}, 'warning');
+    else say('ferry.route.noWaterOut', '「{a}」冇水路出到嗰邊地圖邊。', { a: draftPier.name }, 'warning');
+    return false;
+  }
+  const bought = buyFerry(opened.route.id).ok;
+  if (bought && getFerryRouteClass(opened.route) === FERRY_JETFOIL) {
+    say('ferry.route.macauOpened', '「{a}」⇄「{b}」水翼船航線開咗，買咗一艘噴射水翼船（${price}）行走。',
+      { a: draftPier.name, b: getFerryRouteEndName(opened.route, 1, state), price: FERRY_JETFOIL.vesselPrice.toLocaleString() }, 'success');
+    return true;
+  }
+  say(bought ? 'ferry.route.offMapOpened' : 'ferry.route.openedNoFerry',
+    bought ? '「{a}」⇄「{b}」區外航線開咗，買咗一艘天星小輪（${price}）行走；目的地可以喺航線列表改。' : '「{a}」⇄「{b}」航線開咗，但公司資金唔夠買船（${price}），喺運輸公司航線列表加船。',
+    { a: draftPier.name, b: getFerryRouteEndName(opened.route, 1, state), price: getFerryRouteClass(opened.route).vesselPrice.toLocaleString() }, bought ? 'success' : 'warning');
+  return true;
+}
+
 function handleFerryRouteClick(scene, row, col) {
   const say = (key, fallback, vars, kind = 'info') => { if (typeof showToast === 'function') showToast(ferryT(key, fallback, vars), kind); };
   const pier = getFerryPierAt(row, col);
@@ -613,22 +703,7 @@ function handleFerryRouteClick(scene, row, col) {
   // 區外航線: a pier picked, then the sea at the map edge
   const draftPier = ferryRouteDraft && state.piers.find((p) => p.id === ferryRouteDraft);
   const exit = !pier && draftPier ? getFerrySeaExitNear(row, col) : null;
-  if (exit) {
-    ferryRouteDraft = null;
-    const opened = openFerryOffMapRoute(draftPier, exit);
-    const place = typeof getRegionDestinationName === 'function' ? getRegionDestinationName(opened.destination || 'generic') : '';
-    if (!opened.ok) {
-      if (opened.code === 'exists') say('ferry.route.offMapExists', '「{a}」已經有航線去{place}。', { a: draftPier.name, place }, 'warning');
-      else if (opened.code === 'max') say('ferry.route.max', '航線數目已經到上限。', {}, 'warning');
-      else say('ferry.route.noWaterOut', '「{a}」冇水路出到嗰邊地圖邊。', { a: draftPier.name }, 'warning');
-      return false;
-    }
-    const bought = buyFerry(opened.route.id).ok;
-    say(bought ? 'ferry.route.offMapOpened' : 'ferry.route.openedNoFerry',
-      bought ? '「{a}」⇄「{b}」區外航線開咗，買咗一艘天星小輪（${price}）行走；目的地可以喺航線列表改。' : '「{a}」⇄「{b}」航線開咗，但公司資金唔夠買船（${price}），喺運輸公司航線列表加船。',
-      { a: draftPier.name, b: getFerryRouteEndName(opened.route, 1, state), price: FERRY.vesselPrice.toLocaleString() }, bought ? 'success' : 'warning');
-    return true;
-  }
+  if (exit) return startFerryOffMapRoute(draftPier, exit);
   if (!pier) { say('ferry.route.pickPier', '撳一個渡輪碼頭。', {}, 'warning'); return false; }
   if (!ferryRouteDraft || !state.piers.some((p) => p.id === ferryRouteDraft)) {
     ferryRouteDraft = pier.id;
@@ -712,9 +787,18 @@ function getFerrySeaExitNear(row, col, reach = 3) {
   return best;
 }
 
+// Where a ferry can sail to off one side of the map: the districts that way, and 澳門 - over the sea
+// from any side, and by water only (region-connections.js).
+function getFerryDestinations(side) {
+  const districts = typeof getRegionDestinations === 'function' ? getRegionDestinations()[side] || [] : [];
+  const overSea = typeof getRegionSeaDestinations === 'function' ? getRegionSeaDestinations() : [];
+  return [...districts, ...overSea];
+}
+
 // The leg off the map one way, in tiles, by the district's distance.
 function getFerryOffMapLegTiles(offMap) {
-  const destination = typeof getRegionDestination === 'function' ? getRegionDestination(offMap.side, offMap.destination) : null;
+  const destination = getFerryDestinations(offMap.side).find((entry) => entry.id === offMap.destination)
+    || (typeof getRegionDestination === 'function' ? getRegionDestination(offMap.side, offMap.destination) : null);
   return typeof getRegionTransitLegTiles === 'function' ? getRegionTransitLegTiles(destination?.km ?? 0) : 12;
 }
 
@@ -739,7 +823,7 @@ function getFerryOffMapRouteLegs(route) {
   };
   const goalTiles = ferryEdgeTiles(side, H, W).filter(([r, c]) => Math.abs(r - row) + Math.abs(c - col) <= FERRY_OFF_MAP_REACH);
   const path = findFerryPath(a, { goalTiles }, passable, H, W, getFerryBerthOffset);
-  const legs = path ? ferryOffMapLegs(a, path, side, getFerryOffMapLegTiles(route.offMap), getFerryBerthOffset) : null;
+  const legs = path ? ferryOffMapLegs(a, path, side, getFerryOffMapLegTiles(route.offMap), getFerryBerthOffset, getFerryRouteClass(route)) : null;
   if (ferryLegCache.size > 64) ferryLegCache.clear();
   ferryLegCache.set(key, legs);
   return legs;
@@ -747,7 +831,7 @@ function getFerryOffMapRouteLegs(route) {
 
 // Out from pier A along `path` to the edge and a tile and a half past it (out of sight there), and
 // the same back. Pure. legs.offMapMinutes is the leg off the map, out and back.
-function ferryOffMapLegs(a, path, side, legTiles, berthOffset = null) {
+function ferryOffMapLegs(a, path, side, legTiles, berthOffset = null, vesselClass = FERRY_STAR) {
   const same = (t, p) => p && t[0] === p[0] && t[1] === p[1];
   const ends = ferryBerthEnds(a, berthOffset);
   const end = ends.find((e) => same(e.tile, path[0])) || ends[0];
@@ -765,10 +849,11 @@ function ferryOffMapLegs(a, path, side, legTiles, berthOffset = null) {
   const backLengths = measure(backPoints);
   const far = { r: beyond[0], c: beyond[1] };
   const berth = { r: end.berth.r, c: end.berth.c };
+  const flies = (harbour) => (vesselClass === FERRY_JETFOIL ? { flying: true, harbour } : {});
   return {
-    out: { points, lengths: outLengths, total: outLengths[outLengths.length - 1], from: { ...berth, dir: FERRY_OPPOSITE[a.land] }, to: { ...far, dir: side } },
-    back: { points: backPoints, lengths: backLengths, total: backLengths[backLengths.length - 1], from: { ...far, dir: FERRY_OPPOSITE[side] }, to: { ...berth, dir: a.land } },
-    offMapMinutes: (2 * Math.max(0, Number(legTiles) || 0)) / FERRY.speedTilesPerMinute,
+    out: { points, lengths: outLengths, total: outLengths[outLengths.length - 1], from: { ...berth, dir: FERRY_OPPOSITE[a.land] }, to: { ...far, dir: side }, ...flies('start') },
+    back: { points: backPoints, lengths: backLengths, total: backLengths[backLengths.length - 1], from: { ...far, dir: FERRY_OPPOSITE[side] }, to: { ...berth, dir: a.land }, ...flies('end') },
+    offMapMinutes: (2 * Math.max(0, Number(legTiles) || 0)) / vesselClass.speedTilesPerMinute,
     offMapSide: side,
   };
 }
@@ -802,9 +887,9 @@ function ferryOffMapRiderPoint(route) {
 
 // A route from `from` to the district that way off the map, through the edge water at (row, col):
 // one per pier and district. { ok, route } or { ok: false, code: 'exists'|'max'|'noWater' }.
-function openFerryOffMapRoute(from, exit) {
+function openFerryOffMapRoute(from, exit, wanted = null) {
   const state = getFerryState();
-  const destination = typeof getRegionDestinations === 'function' ? getRegionDestinations()[exit.side]?.[0]?.id : 'generic';
+  const destination = wanted || (typeof getRegionDestinations === 'function' ? getRegionDestinations()[exit.side]?.[0]?.id : 'generic');
   if (state.routes.some((r) => r.offMap && r.pierIds[0] === from.id && r.offMap.side === exit.side && r.offMap.destination === destination)) return { ok: false, code: 'exists', destination };
   if (state.routes.length >= FERRY.maxRoutes) return { ok: false, code: 'max' };
   const route = { id: `ferry-${state.nextId++}`, pierIds: [from.id], color: FERRY_ROUTE_COLORS[state.routes.length % FERRY_ROUTE_COLORS.length],
@@ -829,11 +914,26 @@ function getFerryRouteEndName(route, index, state = getFerryState()) {
 function setFerryRouteOffMapDestination(routeId, destination) {
   const route = getFerryState().routes.find((r) => r.id === routeId);
   if (!route?.offMap || !destination) return false;
+  const before = getFerryRouteClass(route);
   route.offMap.destination = String(destination).slice(0, 40);
   ferryNetworkRevision += 1;
+  if (getFerryRouteClass(route) !== before) exchangeFerryFleet(route);
   if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
   return true;
 }
+
+// A route given another kind of vessel (to or from 澳門): its fleet sold where it is, and one of the
+// new kind bought. { sold, value, bought }, kept for the window's word on it (ferry-ui.js).
+let lastFerryExchange = null;
+function exchangeFerryFleet(route) {
+  const state = getFerryState();
+  const fleet = getFerryRouteVessels(route, state);
+  const value = fleet.reduce((sum, v) => sum + sellFerryNow(state, v), 0);
+  const bought = fleet.length > 0 && buyFerry(route.id).ok;
+  lastFerryExchange = { routeId: route.id, sold: fleet.length, value, bought };
+  return lastFerryExchange;
+}
+function getLastFerryExchange() { return lastFerryExchange; }
 
 // The ferry routes off the map, for the region flows (region-connections.js): last month's riders
 // (all of them crossed the leg off the map) by destination, and what the ferries can carry a month.
@@ -850,7 +950,7 @@ function getFerryOffMapSummary() {
     // round trips in the sixteen sailing hours of a month's sky-day, a load each way
     summary.lines += 1;
     summary.riders += riders;
-    summary.capacity += Math.round(fleet * FERRY.capacity * 2 * ((16 * 60) / ferryCycleMinutes(legs)));
+    summary.capacity += Math.round(fleet * getFerryRouteClass(route).capacity * 2 * ((16 * 60) / ferryCycleMinutes(legs)));
     summary.byDestination[route.offMap.destination] = (summary.byDestination[route.offMap.destination] || 0) + riders;
   });
   return summary;
@@ -979,7 +1079,9 @@ function advanceFerryVessels(state, fromMinutes, toMinutes) {
     v.condition = Math.max(0, v.condition - decay * minutes);
     // the share of a round trip it is under way, at the speed it sails
     const cycle = ferryCycleMinutes(legs);
-    v.tilesThisMonth += minutes * FERRY.speedTilesPerMinute * (cycle - 2 * FERRY.dwellMinutes) / cycle;
+    v.tilesThisMonth += legs.out.flying
+      ? minutes * (legs.out.total + legs.back.total + legs.offMapMinutes * FERRY_JETFOIL.speedTilesPerMinute) / cycle
+      : minutes * FERRY.speedTilesPerMinute * (cycle - 2 * FERRY.dwellMinutes) / cycle;
     if (hourEnded && v.condition < threshold && ferryHash(v.id, Math.floor(toMinutes / 60)) < chancePerHour) {
       v.status = 'broken_down';
       v.downStartedAt = ferrySkyMinutes(toMinutes);
@@ -1072,7 +1174,7 @@ function berthFerries(state, fromMinutes, toMinutes) {
       if (v.status !== 'active' || !state.vessels.includes(v)) return; // gone into the yard or sold earlier in the span
       const at = piers[pier];
       const leaving = v.sellAtNextPier || (pier === 0 && v.minutesSinceService >= serviceDue);
-      const b = ferryBerthing(v.aboard, suspended || leaving ? 0 : at.waiting);
+      const b = ferryBerthing(v.aboard, suspended || leaving ? 0 : at.waiting, getFerryRouteClass(route));
       b.revenue *= fareFactor;
       v.aboard = b.boarding;
       at.waiting -= b.boarding;
@@ -1130,12 +1232,13 @@ function buyFerry(routeId) {
   const route = state.routes.find((r) => r.id === routeId);
   if (!route) return { ok: false, code: 'route' };
   const fleet = getFerryRouteVessels(route, state);
+  const { vesselPrice } = getFerryRouteClass(route);
   if (fleet.length >= FERRY.maxVesselsPerRoute) return { ok: false, code: 'full' };
   const spend = typeof spendTransportConstruction === 'function' ? spendTransportConstruction : null;
-  if (spend ? !spend(FERRY.vesselPrice) : ferryCompanyCash() < FERRY.vesselPrice) return { ok: false, code: 'funds' };
-  if (!spend) creditFerryCompany(-FERRY.vesselPrice);
+  if (spend ? !spend(vesselPrice) : ferryCompanyCash() < vesselPrice) return { ok: false, code: 'funds' };
+  if (!spend) creditFerryCompany(-vesselPrice);
   const vessel = normalizeFerryVessel({
-    id: `ferry-${state.nextVesselId++}`, routeId, phase: ferryJoiningPhase(fleet.map((v) => v.phase)), purchasePrice: FERRY.vesselPrice,
+    id: `ferry-${state.nextVesselId++}`, routeId, phase: ferryJoiningPhase(fleet.map((v) => v.phase)), purchasePrice: vesselPrice,
   }, new Set([routeId]));
   state.vessels.push(vessel);
   if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
@@ -1196,7 +1299,8 @@ function settleFerryMonth(ended = null) {
   const out = { revenue: 0, passengers: 0, cost: 0, vesselCost: 0, pierCost: 0 };
   state.routes.forEach((route) => {
     const fleet = getFerryRouteVessels(route, state);
-    const cost = fleet.reduce((sum, v) => sum + FERRY.vesselMonthlyUpkeep + v.tilesThisMonth * FERRY.tileRunningCost, 0);
+    const { vesselMonthlyUpkeep, tileRunningCost } = getFerryRouteClass(route);
+    const cost = fleet.reduce((sum, v) => sum + vesselMonthlyUpkeep + v.tilesThisMonth * tileRunningCost, 0);
     out.revenue += route.monthToDateRevenue;
     out.passengers += route.monthToDatePassengers;
     out.vesselCost += cost;
@@ -1244,6 +1348,8 @@ function syncFerryPiers(scene) {
 
 // Every frame: each route's ferries where the clock puts them.
 function updateFerries(scene) {
+  // the ways out to sea, while a route is being drawn (ferry-sea-exits.js)
+  if (typeof updateFerrySeaExits === 'function') updateFerrySeaExits(scene);
   if (!scene || !isFerryRuntime() || typeof drawTyphoonShelterBoat !== 'function') return;
   if (!scene.ferrySprites) scene.ferrySprites = new Map();
   const live = new Set();
@@ -1269,10 +1375,18 @@ function updateFerries(scene) {
           scene.ferrySprites.get(id)?.sprite?.setVisible(false);
           return;
         }
-        const drawn = { ...point, dir: FERRY_DRAW_HEADING[point.dir] || point.dir };
-        drawTyphoonShelterBoat(scene, id, FERRY.objectId, drawn, rotation, facings, scene.ferrySprites);
+        const jetfoil = getFerryRouteClass(route) === FERRY_JETFOIL;
+        // up on her foils under way; broken down, she lies on her hull
+        const foil = jetfoil && !!point.foil && vessel.status === 'active';
+        // (a jetfoil has a bow and a stern: drawn the way she heads, backing onto her berth)
+        const drawn = { ...point, dir: jetfoil ? (point.astern ? FERRY_OPPOSITE[point.dir] : point.dir) : FERRY_DRAW_HEADING[point.dir] || point.dir };
+        if (jetfoil) loadJetfoilTextures(scene);
+        drawTyphoonShelterBoat(scene, id, jetfoil ? (foil ? FERRY_JETFOIL.foilObjectId : FERRY_JETFOIL.objectId) : FERRY.objectId, drawn, rotation, facings, scene.ferrySprites);
         const rec = scene.ferrySprites.get(id);
         if (rec) rec.ferryVesselId = vessel.id;
+        // her spray and long white wake (water-effects.js)
+        const foilWake = rec && jetfoil ? scene.vesselWakes?.get(rec) : null;
+        if (foilWake) foilWake.foil = foil;
         if (rec?.sprite && route.offMap) {
           const alpha = getFerryOffMapAlpha(point, route.offMap.side, mapData.length, mapData[0].length);
           rec.sprite.setVisible(alpha > 0.02);
@@ -1316,6 +1430,22 @@ function updateFerries(scene) {
   });
   // the routes over the water, in Transport Mode (ferry-ui.js)
   if (typeof updateFerryRouteOverlay === 'function') updateFerryRouteOverlay(scene);
+}
+
+// Both her pictures at once, so that she never waits for one as she rises or settles.
+function loadJetfoilTextures(scene) {
+  if (scene.jetfoilTexturesAsked || typeof loadTyphoonShelterTextures !== 'function' || typeof getTyphoonShelterObjectTexturePaths !== 'function') return;
+  scene.jetfoilTexturesAsked = true;
+  const paths = [FERRY_JETFOIL.objectId, FERRY_JETFOIL.foilObjectId].flatMap((objectId) => {
+    if (typeof typhoonShelterBoatTexturesRequested !== 'undefined') typhoonShelterBoatTexturesRequested.add(objectId);
+    return getTyphoonShelterObjectTexturePaths(objectId);
+  });
+  // by night too: else the day picture would flash as she first rises after dark
+  const night = typeof typhoonShelterNightArt === 'undefined' ? [] : paths.flatMap((path) => {
+    typhoonShelterNightRequested.add(path);
+    return typhoonShelterNightArt.get(path) || [];
+  });
+  loadTyphoonShelterTextures(scene, [...paths, ...night]);
 }
 
 // Bridges sort in the road band, below every object, so a ferry would be drawn over any span in
@@ -1401,6 +1531,12 @@ function clearFerrySprites(scene) {
 
 const ferryApi = {
   FERRY,
+  FERRY_JETFOIL,
+  FERRY_STAR,
+  getFerryRouteClass,
+  getFerryDestinations,
+  exchangeFerryFleet,
+  ferryLegMinutes,
   FERRY_DRAW_HEADING,
   setFerryBerthCalibration,
   getFerryBerthCalibration,
@@ -1448,6 +1584,8 @@ const ferryApi = {
   placeFerryPier,
   demolishFerryPierAt,
   handleFerryRouteClick,
+  startFerryOffMapRoute,
+  ferryEdgeTiles,
   getFerryRouteLegs,
   syncFerryPiers,
   updateFerries,

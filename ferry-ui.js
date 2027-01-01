@@ -26,10 +26,14 @@ function getFerryRouteName(route, state = getFerryState()) {
   return route.pierIds.map((id) => getFerryPierById(id, state)?.name || id).join(' ⇄ ');
 }
 
+function ferryClassName(vesselClass) {
+  return vesselClass.id === 'jetfoil' ? ferryT('ferry.class.jetfoil', '噴射水翼船') : ferryT('ferry.class.star', '天星小輪');
+}
+
 // 區外航線: the district it sails to, from those off that side of the map, and the leg out there.
 function renderFerryOffMapPicker(route) {
   if (!route.offMap || typeof getRegionDestinations !== 'function') return '';
-  const options = getRegionDestinations()[route.offMap.side].map((destination) => `
+  const options = getFerryDestinations(route.offMap.side).map((destination) => `
     <option value="${ferryUiEscape(destination.id)}" ${destination.id === route.offMap.destination ? 'selected' : ''}>${ferryUiEscape(getRegionDestinationName(destination.id))}${destination.km > 0 ? ` · ${destination.km} km` : ''}</option>`).join('');
   const tiles = typeof getFerryOffMapLegTiles === 'function' ? getFerryOffMapLegTiles(route.offMap) : 0;
   return `
@@ -43,6 +47,22 @@ function renderFerryOffMapPicker(route) {
 function handleFerryUiChange(event) {
   const select = event.target?.closest?.('[data-ferry-offmap-route]');
   if (!select) return false;
+  const route = getFerryState().routes.find((r) => r.id === select.dataset.ferryOffmapRoute);
+  const next = route && getFerryRouteClass({ offMap: { destination: select.value } });
+  if (route?.offMap && next !== getFerryRouteClass(route)) {
+    // to or from 澳門: another kind of vessel, so the fleet is exchanged
+    const fleet = getFerryRouteVessels(route).length;
+    const vars = { place: getRegionDestinationName(select.value), vessel: ferryClassName(next), n: fleet, price: next.vesselPrice.toLocaleString() };
+    if (fleet && typeof window !== 'undefined' && !window.confirm(ferryT('ferry.confirmExchange', '去「{place}」要用{vessel}：原有 {n} 艘船會即刻賣出，再買一艘新船（${price}）。繼續？', vars))) return true;
+    setFerryRouteOffMapDestination(route.id, select.value);
+    const done = getLastFerryExchange();
+    if (done?.sold) {
+      const text = { ...vars, value: Math.round(done.value).toLocaleString() };
+      if (done.bought) ferryUiToast(ferryT('ferry.toast.exchanged', '航線改用{vessel}：舊船收返 ${value}，買咗一艘新船（${price}）。', text), 'success');
+      else ferryUiToast(ferryT('ferry.toast.exchangedNoFunds', '航線改用{vessel}：舊船收返 ${value}，但公司資金唔夠買新船（${price}）。', text), 'warning');
+    }
+    return true;
+  }
   setFerryRouteOffMapDestination(select.dataset.ferryOffmapRoute, select.value);
   return true;
 }
@@ -101,7 +121,7 @@ function renderFerryRouteCard(route, state) {
         ? `<div class="transport-empty">${ferryUiEscape(ferryT('ferry.route.noFerries', '未有船：撳「加船」。'))}</div>`
         : s.fleet.map((v) => `
           <button class="transport-route-vehicle" type="button" data-transport-action="ferry-inspect" data-ferry-id="${ferryUiEscape(v.id)}">
-            <span>⛴ ${ferryUiEscape(v.id)}</span>
+            <span>${getFerryRouteClass(route).icon} ${ferryUiEscape(v.id)}</span>
             <span>${ferryUiEscape(ferryVesselStatusText(v))}</span>
             <span>👤 ${v.aboard}</span>
             <span>${ferryUiEscape(typeof transportFormatPercent === 'function' ? transportFormatPercent(v.condition) : `${Math.round(v.condition * 100)}%`)}</span>
@@ -112,7 +132,7 @@ function renderFerryRouteCard(route, state) {
     <article class="transport-route" style="--route-color:${ferryUiEscape(route.color)}">
       <div class="transport-route-head">
         <div>
-          <div class="transport-route-name">⛴ ${ferryUiEscape(getFerryRouteName(route, state))}</div>
+          <div class="transport-route-name">${getFerryRouteClass(route).icon} ${ferryUiEscape(getFerryRouteName(route, state))}</div>
           <button class="transport-route-fleet-toggle${expanded ? ' is-open' : ''}" type="button" data-transport-action="ferry-toggle-fleet" data-route-id="${id}">${s.fleet.length} ⛴ ${expanded ? '▴' : '▾'}</button>
         </div>
         ${typeof renderTransportSparkline === 'function' ? renderTransportSparkline(route.history, route.color) : ''}
@@ -127,7 +147,7 @@ function renderFerryRouteCard(route, state) {
           : ''}
       <div class="transport-metrics">${metrics}</div>
       <div class="transport-actions">
-        <button class="transport-btn primary" type="button" data-transport-action="ferry-buy" data-route-id="${id}">${ferryUiEscape(ferryT('ferry.route.buy', '加船（${price}）', { price: FERRY.vesselPrice.toLocaleString() }))}</button>
+        <button class="transport-btn primary" type="button" data-transport-action="ferry-buy" data-route-id="${id}">${ferryUiEscape(ferryT('ferry.route.buy', '加船（${price}）', { price: getFerryRouteClass(route).vesselPrice.toLocaleString() }))}</button>
         <button class="transport-btn" type="button" data-transport-action="ferry-sell-one" data-route-id="${id}"${s.fleet.length ? '' : ' disabled'}>${ferryUiEscape(ferryT('ferry.route.sellOne', '減船'))}</button>
         <button class="transport-btn" type="button" data-transport-action="ferry-toggle" data-route-id="${id}">${ferryUiEscape(typeof t === 'function' ? t(suspended ? 'transport.resume' : 'transport.suspend') : (suspended ? 'Resume' : 'Suspend'))}</button>
         <button class="transport-btn danger" type="button" data-transport-action="ferry-delete" data-route-id="${id}">${ferryUiEscape(typeof t === 'function' ? t('transport.delete') : 'Delete')}</button>
@@ -157,7 +177,7 @@ function renderFerryFleetSection() {
   const rows = state.vessels.map((v) => {
     const route = state.routes.find((r) => r.id === v.routeId);
     return `<tr>
-      <td><strong>⛴ ${ferryUiEscape(v.id)}</strong></td>
+      <td><strong>${getFerryRouteClass(route).icon} ${ferryUiEscape(v.id)}</strong></td>
       <td>${route ? `<span class="transport-line-cell"><i class="transport-line-swatch" style="--route-color:${ferryUiEscape(route.color)}"></i>${ferryUiEscape(getFerryRouteName(route, state))}</span>` : '—'}</td>
       <td>${ferryUiEscape(ferryVesselStatusText(v))}</td>
       <td>👤 ${Math.round(v.aboard || 0)}</td>
@@ -175,11 +195,13 @@ function ferryUiToast(text, kind = 'info') {
   if (typeof showToast === 'function') showToast(text, kind);
 }
 
-function ferryBuyToast(result) {
-  if (result.ok) return ferryUiToast(ferryT('ferry.toast.bought', '買咗一艘天星小輪（${price}）。', { price: FERRY.vesselPrice.toLocaleString() }), 'success');
+function ferryBuyToast(result, vesselClass = FERRY_STAR) {
+  const price = vesselClass.vesselPrice.toLocaleString();
+  if (result.ok && vesselClass.id === 'jetfoil') return ferryUiToast(ferryT('ferry.toast.boughtJetfoil', '買咗一艘噴射水翼船（${price}）。', { price }), 'success');
+  if (result.ok) return ferryUiToast(ferryT('ferry.toast.bought', '買咗一艘天星小輪（${price}）。', { price }), 'success');
   const why = {
     full: ferryT('ferry.toast.full', '每條航線最多 {n} 艘船。', { n: FERRY.maxVesselsPerRoute }),
-    funds: ferryT('ferry.toast.funds', '公司資金唔夠買船（要 ${price}）。', { price: FERRY.vesselPrice.toLocaleString() }),
+    funds: ferryT('ferry.toast.funds', '公司資金唔夠買船（要 ${price}）。', { price }),
   }[result.code] || ferryT('ferry.toast.buyFailed', '買唔到船。');
   return ferryUiToast(why, 'warning');
 }
@@ -234,7 +256,7 @@ function handleFerryUiAction(action, button) {
   if (action === 'ferry-toggle-fleet') {
     ferryUiState.expandedRouteId = ferryUiState.expandedRouteId === routeId ? '' : routeId;
   } else if (action === 'ferry-buy' && route) {
-    ferryBuyToast(buyFerry(route.id));
+    ferryBuyToast(buyFerry(route.id), getFerryRouteClass(route));
   } else if (action === 'ferry-sell-one' && route) {
     // the most worn of its ferries
     const fleet = getFerryRouteVessels(route, state).filter((v) => !v.sellAtNextPier).sort((a, b) => a.condition - b.condition);
@@ -318,7 +340,7 @@ function refreshFerryInspectorBody(root, kind, id) {
   const v = state.vessels.find((x) => x.id === id);
   if (!v) return false;
   const route = state.routes.find((r) => r.id === v.routeId);
-  title.textContent = `⛴ ${v.id}`;
+  title.textContent = `${getFerryRouteClass(route).icon} ${v.id}`;
   const serviceEvery = typeof TRANSPORT_SERVICE_INTERVAL_MINUTES === 'number' ? TRANSPORT_SERVICE_INTERVAL_MINUTES : 4 * 1440;
   const nextService = Math.max(0, serviceEvery - v.minutesSinceService) / 1440;
   const legs = route && getFerryRouteLegs(route);
@@ -334,7 +356,7 @@ function refreshFerryInspectorBody(root, kind, id) {
     [ferryT('ferry.vessel.route', '航線'), route ? getFerryRouteName(route, state) : '—'],
     [ferryT('ferry.vessel.status', '狀態'), ferryVesselStatusText(v)],
     [ferryT('ferry.vessel.where', '位置'), where],
-    [ferryT('ferry.vessel.aboard', '船上乘客'), `👤 ${v.aboard} / ${FERRY.capacity}`],
+    [ferryT('ferry.vessel.aboard', '船上乘客'), `👤 ${v.aboard} / ${getFerryRouteClass(route).capacity}`],
     [ferryT('ferry.vessel.condition', '狀況'), `${Math.round(v.condition * 100)}%`],
     [ferryT('ferry.vessel.nextService', '下次保養'), ferryT('ferry.vessel.days', '{n} 日後', { n: nextService.toFixed(1) })],
     [ferryT('ferry.vessel.age', '船齡'), ferryT('ferry.vessel.months', '{n} 個月', { n: v.ageMonths })],

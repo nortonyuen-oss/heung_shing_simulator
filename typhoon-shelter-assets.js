@@ -80,6 +80,10 @@ const TYPHOON_SHELTER_PARTS = Object.freeze([
   // 渡海小輪 (ferry.js), rendered from vehicle-models-draft/boats/starferry.py: she is the same seen from either end, so
   // one view per diagonal serves both headings on it
   ...typhoonShelterPart('starFerry', 'boat', '天星小輪', [['a', null, { facing: 'se' }], ['c', null, { facing: 'sw' }]], { mirror: false, rendered: true }),
+  // 噴射水翼船「海燕」, the 港澳航線's (ferry.js), afloat and up on her foils: vehicle-models-draft/boats/jetfoil.py
+  ...[['jetfoil1', '噴射水翼船「海燕」'], ['jetfoil1fly', '噴射水翼船「海燕」（翼走）']].flatMap(([id, label]) => typhoonShelterPart(id, 'boat', label, [
+    ['a', null, { facing: 'se' }], ['b', null, { facing: 'nw' }], ['c', null, { facing: 'sw' }], ['d', null, { facing: 'ne' }],
+  ], { mirror: false, rendered: true })),
   // 帆船, the ketch 海風 under sail and the sloop 追風 with hers furled: vehicle-models-draft/boats/ketch.py, sloop.py
   ...[['sailboat1', '帆船 1 (雙桅)'], ['sailboat2', '帆船 2 (單桅)']].flatMap(([id, label]) => typhoonShelterPart(id, 'boat', label, [
     ['a', null, { facing: 'se' }], ['b', null, { facing: 'nw' }], ['c', null, { facing: 'sw' }], ['d', null, { facing: 'ne' }],
@@ -416,7 +420,7 @@ const TYPHOON_SHELTER_OBJECTS = Object.freeze([
   typhoonShelterObject('causeway2', '防波堤燈塔', 'pier', 'water', { causeway2_a: 'se', causeway2_b: 'se' }, 2, 2, { verified: true }),
 
   ...['fishingBoat1', 'fishingBoat2', 'homeBoat1', 'homeBoat2', 'kaido1', 'speedboat1', 'speedboat2', 'speedboat4',
-    'speedboat5', 'sailboat1', 'sailboat2', 'starFerry', 'redJunk']
+    'speedboat5', 'sailboat1', 'sailboat2', 'starFerry', 'jetfoil1', 'jetfoil1fly', 'redJunk']
     .map((s) => typhoonShelterSheetObject(s, 'water', 2, 1)),
   typhoonShelterSheetObject('superYacht1', 'water', 3, 1),
   typhoonShelterSheetObject('oilTanker1', 'water', 9, 2),
@@ -499,6 +503,7 @@ const TYPHOON_SHELTER_REAL_SIZES = Object.freeze({
   kaido1: { lengthM: 22 },                                   // 街渡
   speedboat1: { lengthM: 22.35 }, speedboat2: { lengthM: 22.35 },  // 遊艇
   starFerry: { lengthM: 36.8 }, ferryPier: { lengthM: 28 },  // 渡海小輪 (the pier straddles its 2 x 2 lot's shoreline)
+  jetfoil1: { lengthM: 27.4 }, jetfoil1fly: { lengthM: 27.4 },  // 噴射水翼船
   speedboat4: { lengthM: 7 }, speedboat5: { lengthM: 12 },
   superYacht1: { lengthM: 60 },
   oilTanker1: { lengthM: 170.7 },

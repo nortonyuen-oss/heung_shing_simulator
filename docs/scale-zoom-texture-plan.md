@@ -106,3 +106,7 @@
 ### 二期國金款（第三座，已入遊戲，未發佈）
 
 4×4，頂 412 米，取代原本 `commercialBuilding4-09-UH`。量度同估計見 `building-models-draft/ifc/README.md`。
+
+### 康樂大廈款（第四座，已入遊戲，未發佈）
+
+3×3，頂 178.5 米，取代原本 `commercialBuilding3-08-H`。量度同估計見 `building-models-draft/connaught/README.md`。

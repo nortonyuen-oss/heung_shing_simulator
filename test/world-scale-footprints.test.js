@@ -296,6 +296,14 @@ test('香城銀行 (滙豐總行) grows true to scale on 4x4; the small 3x3 one 
   assert.match(source('model-assets.js'), /config\.keptFiles \?\? \[\]\)\) model\.kept = true;/);
 });
 
+test('康樂大廈款 is drawn true to scale, 178.5 m, in the slot of the small round-windowed block it replaces', () => {
+  const size = (file) => { const b = fs.readFileSync(path.join(ROOT, file)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+  const name = 'commercialBuilding3-08-H';
+  assert.deepEqual(size(`Models/commercial/3x3/${name}.png`), [1024, 4096]);
+  assert.deepEqual(size(`scripts/source-art/connaughtTower/night/${name}.png`), [1024, 4096]);
+  assert.ok(require('../scripts/painted-night.js').AS_PAINTED.has(name));
+});
+
 test('二期國金款 is drawn true to scale, 412 m, in the slot of the small blue tower it replaces', () => {
   const size = (file) => { const b = fs.readFileSync(path.join(ROOT, file)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
   const name = 'commercialBuilding4-09-UH';

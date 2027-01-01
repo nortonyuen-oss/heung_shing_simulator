@@ -1085,15 +1085,12 @@ const BUILDING_LIGHT_HERO_PROFILES = {
     lamps: [{ x: 0.596, y: 0.817, r: 0.05 }, { x: 0.412, y: 0.818, r: 0.05 }, { x: 0.278, y: 0.821, r: 0.05 }, { x: 0.188, y: 0.786, r: 0.05 }, { x: 0.103, y: 0.747, r: 0.05 }, { x: 0.703, y: 0.831, r: 0.05 }, { x: 0.808, y: 0.786, r: 0.05 }, { x: 0.892, y: 0.743, r: 0.05 }, { x: 0.548, y: 0.896, r: 0.05 }, { x: 0.45, y: 0.897, r: 0.05 }],
     christmasWalls: [{"asset":"Models/festivals/Christmas/buildingDeco/BuildingDeco16.png","c":[[0.3536,0.532],[0.66,0.5303],[0.6584,0.7581],[0.3491,0.7554]]},{"asset":"Models/festivals/Christmas/buildingDeco/BuildingDeco27.png","c":[[0.0725,0.5416],[0.26,0.6196],[0.2603,0.7999],[0.0702,0.7112]]},{"asset":"Models/festivals/Christmas/buildingDeco/BuildingDeco31.png","c":[[0.7365,0.6256],[0.9396,0.5363],[0.9328,0.7058],[0.735,0.7993]]}],
   }),
+  // 康樂大廈款: painted too (scripts/source-art/connaughtTower/night)
   "commercialBuilding3-08-H": makeBuildingLightProfile({
     class: 'off',
-    panels: [
-      { c: [[0.25, 0.153], [0.487, 0.258], [0.483, 0.679], [0.253, 0.575]], rows: 13, cols: 8 },
-      { c: [[0.516, 0.258], [0.69, 0.173], [0.688, 0.562], [0.517, 0.655]], rows: 12, cols: 7 },
-      { c: [[0.513, 0.697], [0.749, 0.577], [0.75, 0.639], [0.514, 0.763]], rows: 1, cols: 5, on: false },
-    ],
-    lamps: [{ x: 0.517, y: 0.819, r: 0.1 }, { x: 0.364, y: 0.76, r: 0.09 }, { x: 0.653, y: 0.769, r: 0.09 }, { x: 0.179, y: 0.686, r: 0.09 }, { x: 0.274, y: 0.724, r: 0.09 }, { x: 0.809, y: 0.694, r: 0.09 }, { x: 0.312, y: 0.641, r: 0.05 }, { x: 0.397, y: 0.677, r: 0.05 }, { x: 0.496, y: 0.712, r: 0.05 }, { x: 0.245, y: 0.611, r: 0.05 }, { x: 0.704, y: 0.618, r: 0.05 }, { x: 0.605, y: 0.664, r: 0.05 }],
-    christmasWalls: [{"asset":"Models/festivals/Christmas/buildingDeco/BuildingDeco31.png","c":[[0.1668,0.0686],[0.5641,0.2509],[0.562,0.7337],[0.1621,0.5621]]},{"asset":"Models/festivals/Christmas/buildingDeco/BuildingDeco46.png","c":[[0.4841,0.2566],[0.7154,0.1374],[0.7249,0.5581],[0.4817,0.6916]]}],
+    panels: [],
+    lamps: [],
+    christmasWalls: [{"asset":"Models/festivals/Christmas/buildingDeco/BuildingDeco30.png","c":[[0.2967,0.8227],[0.4967,0.8477],[0.4967,0.8997],[0.2967,0.8747]]}],
   }),
   "commercialBuilding3-12-M": makeBuildingLightProfile({
     class: 'off',

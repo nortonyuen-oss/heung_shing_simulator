@@ -93,7 +93,9 @@ test('every painted night is found by the bake, named as its day art', () => {
     // 香城銀行 (building-models-draft/hsbc)
     'commercialBuilding4-10-UH',
     // 二期國金款 (building-models-draft/ifc)
-    'commercialBuilding4-09-UH'];
+    'commercialBuilding4-09-UH',
+    // 康樂大廈款 (building-models-draft/connaught)
+    'commercialBuilding3-08-H'];
   assert.deepEqual([...found.keys()].sort(), expected.sort());
   const bake = source('scripts/bake-night-textures.js');
   assert.match(bake, /require\('\.\/painted-night\.js'\)/);
@@ -128,6 +130,25 @@ test('painted lights: each window and the shop front found as a light, the wall 
   assert.notEqual(at(11, 23), at(27, 43), 'separate windows are separate lights');
   assert.equal(lights[at(20, 93)].street, true, 'the shop front is the street\'s');
   assert.equal(lights[at(11, 23)].street, false);
+});
+
+test('a wall floodlit all over stays lit all night; only its lit panes go out, and look as the dark panes do', () => {
+  const name = 'commercialBuilding3-08-H';
+  const { luma: litLuma, pane } = painted.FLOODLIT[name];
+  const W = 80; const H = 200;
+  const day = Buffer.alloc(W * H * 4); const night = Buffer.alloc(W * H * 4);
+  const fill = (x0, y0, x1, y1, d, n) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { day.set([...d, 255], (y * W + x) * 4); night.set([...n, 255], (y * W + x) * 4); } };
+  fill(5, 5, 75, 200, [190, 192, 192], [70, 80, 95]);
+  fill(8, 10, 72, 60, [200, 200, 200], [160, 175, 185]);      // the floodlit part: far brighter than the wall, no lamp of its own
+  fill(18, 18, 22, 22, [70, 90, 95], [245, 250, 245]);        // a lit pane in it
+  const { id, lights } = painted.paintedNightLights(day, night, W, H, 1, litLuma);
+  assert.equal(lights.length - 1, 1, 'one light: the pane');
+  assert.equal(id[12 * W + 10], 0, 'the floodlit wall is none');
+  const { variants } = painted.paintedNightVariants(day, night, W, H, name);
+  const at = (buf, x, y) => [...buf.subarray((y * W + x) * 4, (y * W + x) * 4 + 3)];
+  assert.ok(at(variants.__night, 20, 20)[0] > 200, 'lit at the peak');
+  assert.ok(at(variants.__nightlamps, 20, 20)[0] < 80 && pane[0] < 80, 'dark with the last lamps');
+  assert.ok(at(variants.__nightlamps, 10, 12)[0] > 130, 'the wall round it still floodlit');
 });
 
 test('painted night variants: the bake\'s facade, the day\'s alpha, lights nested from lamps to the peak', () => {

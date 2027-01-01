@@ -67,6 +67,8 @@ Norton 決定：#1 residential4-01-M-MD → 3×3（另剪走地面巴士站車�
 
 二期國金款真比例（2027-01-01）：`building-models-draft/ifc`，頂 412m，4×4，直接取代原本約 170m 嘅藍色高樓（`commercialBuilding4-09-UH`），舊存檔嗰啲讀檔後都係新樓。
 
+康樂大廈款真比例（2027-01-01）：`building-models-draft/connaught`，頂 178.5m，3×3，直接取代原本嘅圓窗白樓（`commercialBuilding3-08-H`），舊存檔嗰啲讀檔後都係新樓。
+
 舊城市過渡（方案 B）：舊佔地的住宅／商業／工業模型（legacy）每月 3% 機會原址重建為同佔地的現行模型（盡量保持財富等級；約兩年遊戲時間換走一半），地段、等級、人口不變（`renewLegacyModelBuildings`）。學校及醫院不自動更改，由玩家拆卸重建；5×5 屋苑沒有同佔地的現行模型，亦只能由玩家拆卸。走馬燈在仍有舊佔地建築時以【市區重建】【校舍檢討】【醫療設施】頭條建議玩家「都更」。
 
 巴士／巴士站檢查（2026-10-17，155 個模型）：residential4-02-M-MD 移走巴士、上蓋、站牌及巴士站車位，沿右前邊改為連續路邊欄杆；industrialBuilding1-01 移走「BUS STOP 巴士站」車位（補回行人路及路邊石）及圓形站牌，上蓋保留。未處理：九款工業大廈及醫院的行人路上蓋／站牌、commercialBuilding1-02-M 路邊黃線、residential5-03-L-HD 閘口斑馬線。

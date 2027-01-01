@@ -77,7 +77,7 @@ const FESTIVAL_BUILDING_SPOTS = Object.freeze({
     ['3x3', 'commercialBuilding3-04-H.png', [307, 768], 'christmasGiftArch'],
     ['3x3', 'commercialBuilding3-05-UH.png', [384, 794], 'christmasGiftArch'],
     ['3x3', 'commercialBuilding3-07-M.png', [360, 780], 'christmasTree'],      // the harbourfront mall
-    ['3x3', 'commercialBuilding3-08-H.png', [620, 900], 'christmasGiftArch'],
+    ['3x3', 'commercialBuilding3-08-H.png', [290, 3943], 'christmasGiftArch'],   // 康樂大廈款: before the covered way
     ['3x3', 'commercialBuilding3-09-M.png', [330, 850], 'christmasTree'],
     ['3x3', 'commercialBuilding3-10-M.png', [470, 860], 'christmasGiftArch'],
     ['3x3', 'commercialBuilding3-11-H.png', [430, 860], 'christmasGiftArch'],

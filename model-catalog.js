@@ -385,7 +385,7 @@ const COMMERCIAL_BUILDING_MODEL_SETS = [
       'commercialBuilding3-11-H.png',
       'commercialBuilding3-01-H.png',
       'commercialBuilding3-05-UH.png',
-      'commercialBuilding3-08-H.png',
+      'commercialBuilding3-08-H.png',   // 康樂大廈款, 178.5 m, true to scale (building-models-draft/connaught)
       'commercialBuilding3-12-M.png',
       'commercialBuilding3-13-H.png',
       // Grade A offices (scripts/source-art/gradeAOffices)
@@ -407,7 +407,7 @@ const COMMERCIAL_BUILDING_MODEL_SETS = [
       'commercialBuilding3-11-H.png',
       'commercialBuilding3-01-H.png',
       'commercialBuilding3-05-UH.png',
-      'commercialBuilding3-08-H.png',
+      'commercialBuilding3-08-H.png',   // 康樂大廈款, 178.5 m, true to scale (building-models-draft/connaught)
       'commercialBuilding3-12-M.png',
       'commercialBuilding3-13-H.png',
       // Grade A offices (scripts/source-art/gradeAOffices)

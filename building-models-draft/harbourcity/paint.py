@@ -238,7 +238,7 @@ def dress(M, obs, coll, look, T):
         glowing(M, 'lamp', (1.0, .80, .50), 2.2)
         for k, at in enumerate(dict.fromkeys(city.LAMPS)):
             d = bpy.data.lights.new(f'Street {k}', 'SPOT'); d.energy = 1500; d.color = WARM; d.spot_size = math.radians(140); d.spot_blend = .8; d.shadow_soft_size = .4; o = bpy.data.objects.new(d.name, d); o.location = V(at) - V((0, 0, .15)); coll.objects.link(o)
-        (round_night if hasattr(T, 'ROUND') else crowned_night if hasattr(T, 'CROWNED') else hung_night if hasattr(T, 'HUNG') else braced_night if hasattr(T, 'NEON') else terminal_night if pier else centre_night if arc else gateway_night)(M, obs, coll, T)
+        (T.lights if hasattr(T, 'lights') else round_night if hasattr(T, 'ROUND') else crowned_night if hasattr(T, 'CROWNED') else hung_night if hasattr(T, 'HUNG') else braced_night if hasattr(T, 'NEON') else terminal_night if pier else centre_night if arc else gateway_night)(M, obs, coll, T)
     ship_age.age(M, .9, AGE, ()); city.dress(M); city.weather(M, WALLS, ROOFS); city.weather(M, ('wall', 'frame') if hasattr(T, 'CROWNED') else ('wall', 'fin', 'frame'), (), .70); city.weather(M, ('white',), (), .50 if arc else .35)
     if hasattr(T, 'HUNG'): city.weather(M, ('panel', 'panel2', 'rib', 'ledge'), (), .55)
     if hasattr(T, 'CROWNED'): city.weather(M, ('spandrel', 'line'), (), .45)

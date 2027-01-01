@@ -149,7 +149,7 @@ def dress(M, age_k=.9):
 
 
 # ── the finished picture ──
-def ink(rgb, z, n, k, names, skip=('mull', 'pane', 'seam', 'leaf', 'soil', 'rail', 'fan', 'trunk', 'Sign'), far=5000, step=1.1):
+def ink(rgb, z, n, k, names, skip=('mull', 'pane', 'seam', 'leaf', 'soil', 'rail', 'fan', 'trunk', 'Sign'), far=5000, step=1.1, bare=()):
     """darken the picture where the depth jumps (an outline) and, lightly, where a wall turns a corner. rgb 0..1; z, n, k: depth, normal, which object."""
     fine = np.array([any(q.startswith(s) for s in skip) for q in names] + [True]); idx = np.clip(k - 1, -1, len(names) - 1); soft = fine[idx]
     a = lambda A, i, ax: np.roll(A, -i, ax); line, edge = np.zeros(z.shape, np.float32), np.zeros(z.shape, np.float32)
@@ -157,6 +157,7 @@ def ink(rgb, z, n, k, names, skip=('mull', 'pane', 'seam', 'leaf', 'soil', 'rail
         jump = np.abs(a(z, 1, ax) - z); bend = np.abs(a(z, 1, ax) - 2 * z + a(z, -1, ax)); line = np.maximum(line, (bend > step) & (jump > step))
         edge = np.maximum(edge, ((a(n, 1, ax) * n).sum(-1) < .80) & ~soft & ~a(soft, 1, ax))
     import cv2
+    if bare: thin = np.array([any(q.startswith(s) for s in bare) for q in names] + [False])[idx].astype(np.uint8); line = line * (1 - .8 * cv2.dilate(thin, np.ones((3, 3), np.uint8)))         # lattices too fine to outline: they would turn black
     line = cv2.GaussianBlur(line.astype(np.float32), (0, 0), .7); edge = cv2.GaussianBlur(edge.astype(np.float32), (0, 0), .6)
     return rgb * np.clip(1 - .55 * np.minimum(line * 1.25, 1) - .28 * np.minimum(edge * 1.25, 1), .2, 1)[..., None]
 

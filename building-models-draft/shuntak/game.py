@@ -84,8 +84,9 @@ def main():
                 sc.render.filepath = os.path.join(a.out, f'm{os.getpid()}.exr'); bpy.ops.render.render(write_still=True); got.append(L.read(sc.render.filepath, (W, H)))
             os.remove(os.path.join(a.out, f'm{os.getpid()}.exr')); z = got[0][..., 0].copy(); z[z <= 0] = 5000; n = got[1] * 2 - 1; k = np.rint(got[2][..., 0]).astype(int)
             rgb, al = im[..., :3], im[..., 3]
-            if look == 'day': rgb = city.grade(city.ink(rgb, z, n, k, named), (al > .5))
-            else: rgb = city.ink(rgb, z, n, k, named)
+            bare = getattr(M, 'BARE', ())
+            if look == 'day': rgb = city.grade(city.ink(rgb, z, n, k, named, bare=bare), (al > .5))
+            else: rgb = city.ink(rgb, z, n, k, named, bare=bare)
             halo = getattr(M, 'GLOW', None) if look == 'night' else None
             for lamps, tint in (halo if halo and isinstance(halo[0], tuple) else [halo] if halo else []): rgb, al = bloom(rgb, al, k, named, lamps, tint)
             # where each visible point stands: back along the ray
@@ -97,7 +98,7 @@ def main():
             for q, (a0, b0, a1, b1) in enumerate(cuts):
                 m = cv2.dilate((part == q).astype(np.uint8), np.ones((5, 5), np.uint8)).astype(np.float32); A = al * m                       # two pixels over its neighbours': no seam
                 cs = [pix((x0 + s * TILE, y0 + t * TILE, base)) for s, t in ((a0, b0), (a1, b0), (a1, b1), (a0, b1))]
-                left, right, front = min(cs), max(cs), max(cs, key=lambda c: c[1]); cw, ch = (512, 512) if (a1 - a0) * (b1 - b0) <= 4 else (1024, getattr(M, 'HIGH', 2048 if tall > 60 else 1024))
+                left, right, front = min(cs), max(cs), max(cs, key=lambda c: c[1]); cw, ch = (512, 512) if (a1 - a0) * (b1 - b0) <= 4 else (getattr(M, 'WIDE', 1024), getattr(M, 'HIGH', 2048 if tall > 60 else 1024))
                 X, Y = round((left[0] + right[0]) / 2 - cw / 2), round(front[1] + 8 + drop - ch); out = np.zeros((ch, cw, 4), np.float32); sy, sx = max(0, Y), max(0, X); ey, ex = min(H, Y + ch), min(W, X + cw)
                 out[sy - Y:ey - Y, sx - X:ex - X] = np.dstack([rgb, A])[sy:ey, sx:ex]; name = f'{a.model}-{v}{q + 1}'
                 Image.fromarray((out * 255 + .5).clip(0, 255).astype(np.uint8)).save(os.path.join(a.out, *(['night'] if look == 'night' else []), name + '.png'), optimize=True)

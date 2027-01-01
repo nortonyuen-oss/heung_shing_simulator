@@ -30,10 +30,10 @@ BAYS = 17                                                   # of a roof
 FEET, LEAN, CROWN = (-122.5, 119.0), (30.5, 40.4), 57.0     # an arch: its feet, its distance from the middle at the foot and at the top, its height
 P = lambda u, v, z: (CX + u, CY + v, z)
 
-DAY = {'turf': ((.085, .21, .035), .95), 'turf2': ((.070, .175, .03), .95), 'line': ((.80, .82, .80), .8), 'track': ((.045, .05, .055), .9), 'seat': ((.018, .075, .055), .5), 'seat2': ((.025, .095, .07), .5), 'tread': ((.40, .40, .38), .85), 'aisle': ((.56, .53, .44), .85), 'fascia': ((.60, .60, .57), .6), 'wall': ((.52, .51, .47), .7), 'tile': ((.58, .56, .51), .6),
-       'membrane': ((.80, .80, .78), .45), 'membrane2': ((.72, .72, .70), .45), 'under': ((.62, .58, .42), .7), 'truss': ((.76, .77, .77), .4), 'pylon': ((.66, .68, .70), .5), 'step': ((.56, .53, .44), .85), 'riser': ((.43, .41, .35), .9), 'floor': ((.50, .47, .42), .9), 'brick': ((.34, .13, .08), .9), 'red': ((.52, .035, .02), .45), 'redrail': ((.60, .03, .03), .35),
+DAY = {'turf': ((.085, .21, .035), .95), 'turf2': ((.070, .175, .03), .95), 'line': ((.80, .82, .80), .8), 'track': ((.045, .05, .055), .9), 'seat': ((.026, .105, .078), .5), 'seat2': ((.036, .13, .097), .5), 'tread': ((.40, .40, .38), .85), 'aisle': ((.56, .53, .44), .85), 'fascia': ((.60, .60, .57), .6), 'wall': ((.52, .51, .47), .7), 'tile': ((.58, .56, .51), .6),
+       'membrane': ((.60, .60, .58), .5), 'membrane2': ((.52, .52, .50), .5), 'under': ((.62, .58, .42), .7), 'truss': ((.76, .77, .77), .4), 'pylon': ((.66, .68, .70), .5), 'step': ((.56, .53, .44), .85), 'riser': ((.43, .41, .35), .9), 'floor': ((.50, .47, .42), .9), 'brick': ((.34, .13, .08), .9), 'red': ((.52, .035, .02), .45), 'redrail': ((.60, .03, .03), .35),
        'white': ((.74, .75, .75), .45), 'glass': ((.05, .16, .14), .08), 'glass2': ((.07, .20, .17), .08), 'mull': ((.55, .57, .57), .4), 'dark': ((.035, .04, .045), .5), 'screen': ((.015, .02, .03), .25), 'steel': ((.34, .35, .36), .45), 'rail': ((.60, .62, .62), .4), 'grass': ((.085, .17, .04), .95), 'net': ((.78, .78, .78), .7), 'lampglass': ((.80, .82, .80), .3), 'louvre': ((.05, .055, .06), .5),
-       'ring1': ((.03, .20, .55), .35), 'ring2': ((.02, .30, .12), .35), 'ring3': ((.75, .30, .02), .35), 'ring4': ((.55, .03, .03), .35), 'ring5': ((.38, .40, .42), .35), 'banner': ((.55, .03, .03), .7), 'deck': ((.48, .47, .44), .8), 'pod': ((.42, .42, .40), .6)}
+       'ring1': ((.03, .20, .55), .35), 'ring2': ((.02, .30, .12), .35), 'ring3': ((.75, .30, .02), .35), 'ring4': ((.55, .03, .03), .35), 'ring5': ((.38, .40, .42), .35), 'banner': ((.55, .03, .03), .7), 'deck': ((.48, .47, .44), .8), 'pod': ((.42, .42, .40), .6), 'shop': ((.1, .1, .1), .3)}
 DAY.update({f'{n}_{k}': DAY[n] for n in ('glass', 'glass2') for k in looks.LIT})
 
 out = lambda v: 89.0 - 29.0 * (abs(v) / VE) ** 2.1          # the outer edge of a side stand
@@ -158,7 +158,7 @@ def roof(b, s):
         v0 = -VE + step * k
         def at(i, j, dz=0): f = i / I; q = skin(v0 + step * f, .03 + .97 * j / J, s); q.z += dz + .95 * (1 - f) - 1.5 * math.sin(math.pi * f) * math.sin(math.pi * min(1, .15 + .85 * j / J)) ** .5; return q
         for i in range(I):
-            for j in range(J): quad = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]; b.poly('membrane' if i else 'membrane2', quad); b.poly('under', [q - V((0, 0, .12)) for q in quad[::-1]])
+            for j in range(J): e, f, g, h = at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1); [(b.poly('membrane' if i else 'membrane2', tri), b.poly('under', [q - V((0, 0, .2)) for q in tri[::-1]])) for tri in ((e, f, g), (e, g, h))]
         for j in range(J): b.poly('membrane', [at(0, j), at(0, j + 1), at(0, j + 1, -.95), at(0, j, -.95)])                               # the lap over the next bay
     for k in range(BAYS + 1):                                                                    # ribs under it, and the ladder along the outer edge
         v = -VE + step * k; hi = [skin(v, t / 9, s) - V((0, 0, 1.5)) for t in range(10)]; lo = [skin(v, (t + .5) / 9, s) - V((0, 0, 2.6 * math.sin(math.pi * (t + .5) / 9) ** .6 + 1.5)) for t in range(9)]; b.tube('truss', hi, .17, 5); b.tube('truss', lo, .15, 5)
@@ -271,6 +271,79 @@ def signs(coll, M):
         for k, ch in enumerate(('HEUNG', 'SHING', 'STADIUM')): z = 6.0 - .75 * k; yy = y - 1.1 - (10.9 - z) * lean - .06; K.letters(ch, looks.SANS, .33, lambda u, v, yy=yy, z=z, x=x: V((x + 1.15 + u, yy + v * lean, z + v)), M['dark'], coll, f'Name en {s}{k}')
 
 
+# ── thirty years of weather ──
+AGED = {'truss': (.05, .55, .30, .03), 'pylon': (.05, .55, .10, 0), 'tile': (.10, .55, .05, 0), 'fascia': (.10, .6, .06, 0), 'red': (.35, .5, .12, .08), 'redrail': (.35, .45, .2, .1), 'pod': (.1, .6, .2, 0), 'seat': (.25, .35, 0, 0), 'seat2': (.45, .35, 0, 0), 'mull': (.1, .5, .15, 0), 'steel': (.1, .5, .4, 0),
+        'rail': (.1, .4, .3, 0), 'banner': (.3, .3, 0, 0), **{f'ring{k}': (.35, .4, .2, .08) for k in range(1, 6)}}
+
+
+def wear(M):
+    import ship_age
+    for n in ('tile', 'fascia', 'pylon', 'riser', 'red'): C.weather(M, (n,), (), .75 if n in ('tile', 'riser') else .55)
+    C.weather(M, (), ('floor', 'aisle', 'brick', 'tread'), .55)
+    for n in ('membrane', 'membrane2'):                          # rain runs down the slope: streaks across the roof, dust settled in the hollows, dark toward the gutters
+        m = M[n]; s = m.node_tree.nodes['Principled BSDF'].inputs['Base Color']; q = ship_age.Nodes(m); mul = lambda a, c, q=q: q.math('MULTIPLY', a, c); out = s.links[0].from_socket if s.links else tuple(s.default_value)[:3]
+        far = q.ramp(q.math('ABSOLUTE', q.math('SUBTRACT', q.x, CX)), 48, 92); out = q.mix(.8, out, q.mix(q.ramp(q.noise(.07, (1, 1, 1), 5, .6, off=7), .34, .66), (.66, .62, .55), (1.05, 1.04, 1.01)), 'MULTIPLY')
+        out = q.mix(mul(q.ramp(q.noise(.62, (.07, 1, .07), 5, .66, off=19), .45, .66), q.math('ADD', .42, mul(far, .42))), out, (.20, .185, .155)); out = q.mix(mul(q.ramp(q.noise(.5, detail=7, rough=.72, off=41), .54, .66), .42), out, (.22, .20, .155))
+        a = q.n.new('ShaderNodeAmbientOcclusion'); a.samples = 6; a.inputs['Distance'].default_value = 1.8; out = q.mix(mul(q.ramp(a.outputs['AO'], .45, .95, 1.0, 0.0), .55), out, (.10, .095, .08)); q.l.new(out, s)
+        q.l.new(q.mix(1.0, out, (1.0, .93, .74), 'MULTIPLY'), m.node_tree.nodes['Principled BSDF'].inputs['Emission Color'])       # after dark the light comes through the dirt as well
+    for n in ('turf', 'turf2', 'grass'): paint.lawn(M[n], .72)
+    for n in ('turf', 'turf2'):                                  # worn in front of the goals, along the middle and where the linesmen run
+        s = M[n].node_tree.nodes['Principled BSDF'].inputs['Base Color']; q = ship_age.Nodes(M[n]); v = q.math('ABSOLUTE', q.math('SUBTRACT', q.y, CY)); u = q.math('ABSOLUTE', q.math('SUBTRACT', q.x, CX)); mul = lambda a, c, q=q: q.math('MULTIPLY', a, c)
+        goal = mul(q.ramp(v, 38, 51), q.ramp(u, 4, 15, 1.0, 0.0)); mid = mul(q.ramp(v, 1, 9, 1.0, 0.0), .5); out = q.mix(mul(q.math('ADD', q.math('ADD', goal, mid), .18, True), q.ramp(q.noise(.35, detail=6, rough=.7, off=53), .46, .66)), s.links[0].from_socket, (.20, .18, .07)); q.l.new(out, s)
+
+
+# ── a match night: the floodlights, the boxes and decks, the red wall under its lamps; all of them steady ──
+NEON = 1.0
+WHITE = (.93, 1.0, .95)
+
+
+def lights(M, obs, coll, T):
+    from looks import COOL, TUBE, WARM, glowing
+    import ship_age
+    paint.windows(M, obs, {'glass': 1.15, 'glass2': 1.15}, {'lampglass': ((.95, 1.0, 1.0), 9.0)}); strip = looks.strips(coll); at = lambda q: V(P(*q))
+    glowing(M, 'under', (1.0, .95, .74), .34); glowing(M, 'truss', (.90, .96, 1.0), .16)
+    for n, k in (('membrane', 1.25), ('membrane2', 1.05)):         # the light under the cloth comes through it, most by the arch
+        glowing(M, n, (1.0, .93, .70), k); q = ship_age.Nodes(M[n]); far = q.ramp(q.math('ABSOLUTE', q.math('SUBTRACT', q.x, CX)), 38, 92, 1.0, .50); q.l.new(q.math('MULTIPLY', q.math('MULTIPLY', far, q.ramp(q.noise(.06, detail=2, off=3), .3, .7, .75, 1.1)), k), M[n].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'])
+    step = 2 * VE / 8
+    for s in (-1, 1):
+        for k in range(8):
+            v0, v1 = -VE + step * (k + .1), -VE + step * (k + .9); a, c = skin(v0, .26, s) - V((0, 0, 3.2)), skin(v1, .26, s) - V((0, 0, 3.2)); m = (a + c) / 2; strip(a, c, at((s * 6, (v0 + v1) * .32, PZ)) - m, 330, WHITE, 1.2)      # across the pitch
+            strip(a, c, (s * .75, 0, -1), 40, WHITE, 1.2)        # and down on the seats
+        for k in range(5): v = -62 + 31 * k; a, c = arch(v - 8, s) - V((0, 0, 3)), arch(v + 8, s) - V((0, 0, 3)); strip(a, c, at((-s * 8, v * .7, PZ)) - (a + c) / 2, 210, WHITE, 1.0)
+        for z in (CZ + .05, 15.0, 21.5, 28.0):                   # the decks behind the stands
+            for k in range(7):
+                v0, v1 = -VE + 24 * k, -VE + 24 * (k + 1)
+                if min(ztop(v0), ztop(v1)) - 4 > z: strip(P(s * (out(v0) - 2.2), v0 + .6, z + 4.6), P(s * (out(v1) - 2.2), v1 - .6, z + 4.6), (0, 0, -1), 15, WARM if z > 20 else TUBE)
+        for k in range(7):                                       # the boxes' balcony
+            v0 = -VE + 24 * k; strip(P(s * (U0 + 1.5), v0, Z0 - 2.1), P(s * (U0 + 1.5), v0 + 24, Z0 - 2.1), (0, 0, -1), 6, WARM)
+        for k in range(5):                                       # the red wall, lit under its eaves on both sides; the steps below it
+            u0, u1 = 8 + 13.4 * k, 8 + 13.4 * (k + 1); f = lambda d, z: (P(s * u0, wall(u0) + d, z), P(s * u1, wall(u1) + d, z)); strip(*f(-1.1, CZ + 2.95), (0, .55, -1), 30, WARM, .3); strip(*f(2.3, CZ + 3.2), (0, .5, -1), 20, WARM, .3); strip(*f(-12, 11), (0, 0, -1), 7, WARM, 2)
+        x, y = CX + s * LEAN[0], CY + FEET[0]; strip((x - 2, y - 9, .8), (x + 2, y - 9, .8), (0, 1, .75), 65, COOL); strip((x - s * 7, y - 1, 6.0), (x - s * 7, y + 2, 6.0), (s, 0, .2), 120, COOL)
+        u, v = 15.0 * .5, wall(8) - 18; strip(P(s * 4, v + 5, 4.6), P(s * 11, v - 3, 4.6), (0, 0, -1), 20, WARM)
+    strip(P(-43, HV + OFF + 32, 36), P(43, HV + OFF + 32, 36), (0, -.9, -1), 16, WHITE, 1.2); strip(P(-5, wall(0) + 1.5, CZ + 4.2), P(5, wall(0) + 1.5, CZ + 4.2), (0, -.6, -1), 30, WARM)
+    for k in range(6): a = 2 * math.pi * k / 6; paint.spots(coll, [(P(2.9 * math.cos(a), wall(0) - 21.5 + 2.9 * math.sin(a), 1.0), (-.12 * math.cos(a), -.12 * math.sin(a), 1))], 420, (1.0, .97, .92), 70)
+    for k in range(1, 6): glowing(M, f'ring{k}', DAY[f'ring{k}'][0], .55)
+    for a, c in (((-60, -92), (-30, -90)), ((30, -90), (42, -90)), ((66, -88), (74, -82))): strip(P(*a, CZ + 7), P(*c, CZ + 7), (0, 0, -1), 14, WARM, 2)
+    board(coll)
+
+
+def board(coll):
+    """the two screens: the pitch as a camera sees it, and the score of the city's own match."""
+    import bpy, boat_look as Y
+    vb = HV + OFF + 2.2 + ROW * NB; z0 = LOW + 1.1 + .48 * NB + 3.4; h, w = 7.8, 16.8; b = Batch(); col = {'g1': (.10, .42, .08), 'g2': (.13, .50, .10), 'w': (.95, .97, .95), 'blue': (.02, .07, .30), 'bar': (.55, .03, .05), 'crowd': (.10, .11, .14), 'amber': (1.0, .62, .08)}; M = {}
+    for n, c in col.items(): m = M[n] = K.material('Board ' + n, c, .5); paint.lit(m, 1.1 if n != 'crowd' else .8)
+    def at(cu, u, v, d=.02): return P(cu - w / 2 + u * w, vb + 1.1 - d, z0 + v * h)
+    def q(n, cu, pts, d): b.poly(n, [at(cu, u, v, d) for u, v in pts])
+    L, R = -12.2, 12.2; q('crowd', L, ((0, .74), (1, .74), (1, 1), (0, 1)), .02)
+    for k in range(8): a, c = k / 8, (k + 1) / 8; f = lambda t: (.5 + (t - .5) * 1.5, .5 + (t - .5) * 1.0); q('g1' if k % 2 else 'g2', L, ((max(0, min(1, f(a)[0])), 0), (max(0, min(1, f(c)[0])), 0), (f(c)[1], .74), (f(a)[1], .74)), .02)
+    for p in (((.49, 0), (.51, 0), (.506, .74), (.494, .74)), ((0, .715), (1, .715), (1, .74), (0, .74))): q('w', L, p, .04)
+    ring_ = [(.5 + .15 * math.cos(t), .36 + .13 * math.sin(t)) for t in [2 * math.pi * k / 24 for k in range(25)]]; ins = [(.5 + .138 * math.cos(t), .36 + .112 * math.sin(t)) for t in [2 * math.pi * k / 24 for k in range(25)]]
+    for k in range(24): q('w', L, (ring_[k], ring_[k + 1], ins[k + 1], ins[k]), .04)
+    q('blue', R, ((0, 0), (1, 0), (1, 1), (0, 1)), .02); q('bar', R, ((0, .78), (1, .78), (1, 1), (0, 1)), .04); b.write(M, coll)
+    def put(t, u, v, s, m, font): K.letters(t, font, s, lambda x, y: V(P(R - w / 2 + u * w + x, vb + 1.0, z0 + v * h + y)), M[m], coll, 'Board ' + t, weight=.02, solid=True)
+    put('香城', .18, .48, 2.1, 'w', Y.ZH); put('曼城', .82, .48, 2.1, 'w', Y.ZH); put('2-1', .5, .48, 2.5, 'amber', looks.SANS); put('78:00', .5, .15, 1.3, 'w', looks.SANS); put('香城大球場', .5, .89, 1.15, 'w', Y.ZH)
+
+
 def build(look='grey', pose='port'):
     import bpy
     K.reset_scene(40); coll = bpy.data.collections.new('Stadium'); bpy.context.scene.collection.children.link(coll); b = Batch(); rnd, late = random.Random(1994), random.Random(40)
@@ -278,16 +351,20 @@ def build(look='grey', pose='port'):
     for s in (-1, 1): upper(b, s, late); roof(b, s); span(b, s)
     B.GREY = {'turf': .42, 'turf2': .38, 'line': .75, 'track': .18, 'seat': .20, 'seat2': .25, 'tread': .48, 'aisle': .62, 'fascia': .62, 'wall': .48, 'tile': .56, 'membrane': .60, 'membrane2': .54, 'under': .55, 'truss': .68, 'pylon': .60, 'step': .60, 'riser': .40, 'floor': .54, 'brick': .36, 'red': .26, 'redrail': .30, 'white': .66, 'mull': .5, 'dark': .07, 'screen': .05, 'steel': .36, 'rail': .55, 'grass': .36, 'net': .7, 'lampglass': .7, 'louvre': .07, 'banner': .3, 'pod': .4, 'deck': .5,
               **{f'ring{k}': .28 + .07 * k for k in range(1, 6)}, **{n + k: g for n, g in (('glass', .12), ('glass2', .15)) for k in ('', *('_' + q for q in looks.LIT))}}
-    M = B.materials({**DAY, **C.MATS}, look); obs = b.write(M, coll); signs(coll, M)
-    if look != 'grey': paint.dress(M, obs, coll, look, sys.modules[__name__])
+    paint.AGE.update(AGED); M = B.materials({**DAY, **C.MATS}, look); obs = b.write(M, coll); signs(coll, M)
+    if look != 'grey': paint.dress(M, obs, coll, look, sys.modules[__name__]); wear(M)
     return coll
 
 
 LOT, BASE, TALL, PIECES = (0.0, 0.0, WID, LEN), 0.0, 70, ((0, 0, 10, 13),)
+ACROSS, HIGH, WIDE = 2048 * 8 / 23, 2048, 2048                # the game's picture: 2048 pixels across the 10 x 13 tiles
+BARE = 'truss', 'ring', 'net'
+GLOW = {'lampglass': .9, 'glass2_warm': .22, 'glass2_cool': .22, 'glass_warm': .15, 'lamp': .5}, (1.0, .97, .88)
 PAGE = dict(title='香城大球場　線稿', note='一格地 20 米，成幅地 10 × 13 格（200 × 260 米）', box=(-14, 214, -14, 274, -3, 66), scale=5, names={'north': '正面（大樓梯同入口）', 'west': '側面（右看台）', 'top': '俯視（下邊係正面）'}, dims=[
     ('north', (-8, 0, 0), (-8, 0, CROWN), '拱頂 57 米', 0, 0), ('west', (0, CY + FEET[0], 62), (0, CY + FEET[1], 62), '拱跨 241.5 米', 0, -16), ('top', (0, -6, 0), (WID, -6, 0), '200 米（10 格）', 0, 16), ('top', (-5, 0, 0), (-5, LEN, 0), '260 米', 0, 0), ('top', (CX - 93.2, 266, 0), (CX + 93.2, 266, 0), '兩邊屋頂外沿 186 米', 0, -16)])
 VIEWS = {
     **{f'g_{n}': ((x * .612, y * .612, .5), 330, (100, 130, 14), (2200, 1500)) for n, x, y in (('a', 1, -1), ('b', -1, -1))},
+    'board': ((.30, -.88, .36), 66, (100, 250, 36), (2000, 900)),
     'gate': ((.25, -.88, .40), 120, (104, 40, 12), (2000, 1100)), 'bowl': ((.35, -.72, .60), 190, (100, 138, 12), (2000, 1200)), 'side': ((.94, -.22, .30), 200, (170, 120, 18), (2000, 1000)),
 }
 

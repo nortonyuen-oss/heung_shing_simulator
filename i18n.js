@@ -2244,7 +2244,7 @@ const I18N = {
     'policy.transportOperatingSubsidy.desc': 'Each month the government pays the transport company 30% of the running costs of the month before, easing the strain of running buses and ferries.',
     'policy.nightBazaarWeekend.title': 'Hong Kong Night Bloom Weekends',
     'policy.footballLeagueSystem.title': 'City Super League Football Act',
-    'policy.footballLeagueSystem.desc': 'Sets up a standing football league: a match at the stadium every March, June, September and December, with lifts to happiness, tourism and trade that month and heavier traffic. Needs the League Stadium. Typhoon signal No. 8 or above calls a match off.',
+    'policy.footballLeagueSystem.desc': 'Sets up a standing football league: a match at the stadium every March, June, September and December, with lifts to happiness, tourism and trade that month and heavier traffic. Needs Heung Shing Stadium. Typhoon signal No. 8 or above calls a match off.',
     'footballLeague.kickOff': '⚽ City Super League match day - the gates are open',
     'footballLeague.cancelled': 'City Super League match called off for the typhoon signal',
     'streetFood.inspectTitle': 'Night Bloom dai pai dong',

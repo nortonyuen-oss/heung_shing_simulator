@@ -92,6 +92,8 @@ const CITY_POLICY_DEFS = [
   // costs each month (transport-expansion.js settleTransportMonth); monthlyBase is the admin on top.
   { id: 'transportOperatingSubsidy', titleKey: 'policy.transportOperatingSubsidy.title', descKey: 'policy.transportOperatingSubsidy.desc', monthlyBase: 40, unlockPopulation: 10000, category: 'safetyTransport', moverId: 'treasury_head' },
   { id: 'nightBazaarWeekend', titleKey: 'policy.nightBazaarWeekend.title', descKey: 'policy.nightBazaarWeekend.desc', monthlyBase: 140, unlockPopulation: 10000, category: 'financeEconomy', moverId: 'councillor_tourism' },
+  // 城超聯足球聯賽制度 (Norton 2027-01-01): a match at the stadium every third month (football-stadium.js)
+  { id: 'footballLeagueSystem', titleKey: 'policy.footballLeagueSystem.title', descKey: 'policy.footballLeagueSystem.desc', monthlyBase: 180, unlockPopulation: 10000, requiresBuildingTypes: ['football_stadium'], category: 'financeEconomy', moverId: 'culture_head' },
   // 福利法案 (welfare.js, docs/campaign-p4-design.md §3.1): each reaches a group of residents; the
   // cost grows with the people reached (welfare.js WELFARE_POLICIES), monthlyBase is the base of it
   { id: 'elderlyLivingAllowance', titleKey: 'policy.elderlyLivingAllowance.title', descKey: 'policy.elderlyLivingAllowance.desc', monthlyBase: 200, unlockPopulation: 10000, category: 'socialWelfare', moverId: 'councillor_religion' },
@@ -816,6 +818,11 @@ const BUILDING_GROUND_CORNERS = {
     [`Models/specialSites/6x5/oceanCentre6-${view}1.png`, turn % 2
       ? { left: [0, 783.3], front: [465.5, 1016], right: [1024, 736.7], oblong: true } : { left: [0, 736.7], front: [558.5, 1016], right: [1024, 783.3], oblong: true }],
   ])),
+  // 香城大球場 (building-models-draft/stadium): its oblong lot, the long side on the right in view a and on the left in b
+  ...Object.fromEntries(['', '-match'].flatMap((day) => [
+    [`Models/specialSites/10x13/footballStadium10-a${day}.png`, { left: [0, 1594.78], front: [890.43, 2040], right: [2048, 1461.22], oblong: true }],
+    [`Models/specialSites/10x13/footballStadium10-b${day}.png`, { left: [0, 1461.22], front: [1157.57, 2040], right: [2048, 1594.78], oblong: true }],
+  ])),
   // Accepted civic replacements: fit their parcel, not the transparent canvas.
   'Models/parks/park2x2/sportField3-02.png': { left: [240, 792.7], front: [814.1, 1079.7], right: [1360, 806.8] },
   'Models/parks/park3x3/swimmingPool3-01.png': { left: [200, 809.55], front: [780.02, 1100], right: [1400, 789.92] },
@@ -1204,11 +1211,12 @@ const SPECIAL_BUILDING_MODELS = {
     footprintCols: 8,
     footprintRows: 8,
   },
+  // 香城大球場 (football-stadium.js): its four pictures are FOOTBALL_STADIUM_MODELS
   football_stadium: {
-    spriteKey: 'football_stadium_4x4',
-    path: 'Models/specialSites/4x4/footballStadium4-02.png',
-    footprintCols: 4,
-    footprintRows: 4,
+    spriteKey: 'football_stadium_10x13_a',
+    path: 'Models/specialSites/10x13/footballStadium10-a.png',
+    footprintCols: 10,
+    footprintRows: 13,
   },
   airport: {
     spriteKey: 'airport_12x12',
@@ -1423,6 +1431,13 @@ const HARBOUR_CITY_MODELS = Object.freeze(Object.fromEntries([
 SPECIAL_BUILDING_MODELS.gateway_towers = HARBOUR_CITY_MODELS.gateway_towers[1];
 SPECIAL_BUILDING_MODELS.ocean_centre = HARBOUR_CITY_MODELS.ocean_centre[0];
 SPECIAL_BUILDING_MODELS.ocean_terminal = HARBOUR_CITY_MODELS.ocean_terminal[0];
+// 香城大球場's pictures: two views of a 10x13 lot, empty and on a match day (football-stadium.js).
+const FOOTBALL_STADIUM_MODELS = Object.freeze(['', '_match'].flatMap((day) => [['a', 10, 13], ['b', 13, 10]].map(([view, footprintCols, footprintRows]) => Object.freeze({
+  spriteKey: `football_stadium_10x13_${view}${day}`,
+  path: `Models/specialSites/10x13/footballStadium10-${view}${day.replace('_', '-')}.png`,
+  footprintCols,
+  footprintRows,
+}))));
 const RACECOURSE_HALF_MODELS = Object.freeze([
   ['racecourse_6x6b', 'Models/specialSites/6x6/racecourse6-01b.png'],
   ['racecourse_6x6a_m', 'Models/specialSites/6x6/racecourse6-01a_m.png'],
@@ -1494,6 +1509,8 @@ const LEGACY_SPECIAL_BUILDING_MODELS = {
   space_museum: [{ spriteKey: 'space_museum_2x2', textureKey: 'space_museum_3x3', path: 'Models/specialSites/2x2/spaceMuseum2-01.png', footprintCols: 2, footprintRows: 2, legacy: true }],
   cultural_center: [{ spriteKey: 'cultural_center_4x4', textureKey: 'cultural_center_6x6', path: 'Models/specialSites/4x4/culturalCentre4-01.png', footprintCols: 4, footprintRows: 4, legacy: true }],
   indoor_coliseum: [{ spriteKey: 'indoor_coliseum_3x3', textureKey: 'indoor_coliseum_5x5', path: 'Models/specialSites/3x3/hungHomColiseum3-01_fixed.png', footprintCols: 3, footprintRows: 3, legacy: true }],
+  // (the stadium's with its own picture)
+  football_stadium: [{ spriteKey: 'football_stadium_4x4', path: 'Models/specialSites/4x4/footballStadium4-02.png', footprintCols: 4, footprintRows: 4, legacy: true }],
   // 城寨 parks built 2026-11-20 on the stand-in's 6x6 lot: the same picture over their old ground
   walled_city_park: [{ spriteKey: 'walled_city_park_6x6', textureKey: 'walled_city_park_4x4', path: 'Models/specialSites/4x4/walledCityPark4-01.png', footprintCols: 6, footprintRows: 6, legacy: true }],
 };
@@ -1553,6 +1570,7 @@ function getAllSpecialBuildingModels(buildingType) {
   if (buildingType === 'ocean_park') return [...models, LEGACY_OCEAN_PARK_MODEL];
   if (buildingType === 'cruise_terminal') return [...models, ...CRUISE_TERMINAL_FACING_MODELS];
   if (buildingType === 'racecourse') return [...models, ...RACECOURSE_HALF_MODELS];
+  if (buildingType === 'football_stadium') return [...models, ...FOOTBALL_STADIUM_MODELS.slice(1)];
   if (buildingType === 'shun_tak_centre') return [...SHUN_TAK_MODELS];
   if (buildingType === 'macau_terminal') return [...MACAU_TERMINAL_MODELS];
   if (HARBOUR_CITY_MODELS[buildingType]) return [...HARBOUR_CITY_MODELS[buildingType]];

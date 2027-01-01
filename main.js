@@ -322,6 +322,8 @@ function updateGameFrame(time, delta) {
   if (typeof updateRacecourses === 'function') updateRacecourses(this);
   // 信德中心: its three pieces' art, by how the map is turned (shun-tak.js)
   if (typeof updateShunTak === 'function') updateShunTak(this);
+  // 香城大球場: its picture, by the map's turn and whether a match is on (football-stadium.js)
+  if (typeof updateFootballStadium === 'function') updateFootballStadium(this);
   // 地鐵 lines, stations and trains drawn over the map in Transport Mode (metro.js)
   if (typeof updateMetroOverlay === 'function') updateMetroOverlay(this);
   // and the trains on the surface track (metro-surface-lines.js)
@@ -2201,6 +2203,7 @@ function getSelectedPlacementFootprint(row, col) {
   }
   // 沙田馬場: its 6x12 lot, the long side as drawn at this turn of the map (racecourse.js)
   if (landmarkType === 'racecourse' && typeof getRacecourseFootprint === 'function') return getRacecourseFootprint();
+  if (landmarkType === 'football_stadium' && typeof getFootballStadiumFootprint === 'function') return getFootballStadiumFootprint();
   // 信德中心: its 12x4 lot, the sea side to the sea when that is near (shun-tak.js)
   if (landmarkType === 'shun_tak_centre' && typeof getShunTakPlan === 'function') return getShunTakPlan(row, col);
   // 港澳碼頭: 12x8 of sea off the nearest shore (macau-terminal.js)

@@ -636,6 +636,7 @@ function localizeForumTopicJapanese(topic, context) {
     'UI/news/sideNewsNewYearEvent.webp': [`${business}、新春写真でセンター争い　獅子舞に議員が倒される`, `記念撮影は大混乱。掲示板では「政策より立ち位置が重要なのか」との声が相次いだ。`, '結局、一番きれいに写ったのは獅子だった。'],
     'UI/news/northPolePenguin.webp': [`${tourism}、北極ペンギン保護区を実現`, '観光の新名所として期待される一方、交通費と運営費を心配する声も出ている。', '北極まで2ドル優待は使えますか。'],
     'UI/news/nightBazaarWeekend.webp': [`【香城夜繽週】開幕　${chief}が視察し「昼も夜も繽紛週！」と豪語`, `イベント広場は毎晩、屋台と折りたたみテーブルと電球の列で満席に。商店主は売上3割増と話し、${culture}は清掃と人流管理の強化を約束した。`, '昼も夜も繽紛週なら、いつ寝ればいいの。'],
+    'UI/news/cityLeagueMatch.webp': ['城超聯開幕、香城スタジアムは満員　「香城勁揪」の大合唱', `3・6・9・12月に試合を開催。サポーターは巨大な横断幕を掲げた。${culture}は歓迎し、${police}は試合後の混雑に注意を呼びかけた。`, '試合より、帰りのバスに乗れるかが本当の勝負。'],
     'UI/news/busSeatBeltAct.webp': ['バスのシートベルトが外れず消防隊出動', `着席客だけ固定され、立っている客はそのままなのかと市民が疑問視。${police}は運用を検討するとした。`, '安全すぎて消防士がいないと降りられない。'],
     'UI/news/elderyCitizenBusFareSubsidary.webp': ['高齢者、2ドル運賃でゲームジム巡り　財政当局は渋い顔', `高齢者は行動範囲が広がったと歓迎。${treasury}は利用増による公費負担を注視している。`, '2ドルで終点まで行けるなら、ゲーム課金より安い。'],
     'UI/news/chiefPoliceActingInFlim.webp': [`${police}、政策PRに警察映画の前日譚を提案`, '掲示板では、改名されたどの政府高官が潜入捜査官役に向くかで盛り上がっている。', '公費で三部作だけはやめてほしい。'],
@@ -716,6 +717,11 @@ function generateMonthlyForumPost(monthIndex = getCityMonthIndex()) {
     zh ? zw(`【香城夜繽週】正式開鑼　${chief}親自巡視放豪言：「日夜都繽週！」`, `【香城夜繽週】正式開跑　${chief}親自巡視放話：「日夜都繽週！」`) : `Night Bloom Weekends opens as ${chief} tours the stalls: "Bloom by day and by night!"`,
     zh ? zw(`活動空地晚晚開大排檔，車仔檔、摺枱同燈串坐滿街坊；商戶話生意升逾三成，${culture}就表示會加強清潔同人流管理。`, `活動空地每晚都開大排檔，小吃攤、摺疊桌和燈串坐滿街坊；商家說生意成長三成以上，${culture}則表示會加強清潔和人流管理。`) : `Event grounds fill every night with hawker carts, folding tables and string lights; stallholders report business up more than 30%, and ${culture} promises more cleaning and crowd control.`,
     zh ? zw('日夜都繽週，咁我幾點瞓？', '日夜都繽週，那我到底幾點睡？') : 'Blooming day and night - so when do I sleep?', 'UI/news/nightBazaarWeekend.webp'));
+  // 城超聯足球聯賽制度: the league's match day at the stadium (football-stadium.js)
+  if (policyActive('footballLeagueSystem') && typeof hasBuildingType === 'function' && hasBuildingType('football_stadium')) topics.push(forumStory('體育台',
+    zh ? zw('城超聯開季　香城大球場坐無虛席　全場大嗌「香城勁揪」', '城超聯開季　香城大球場座無虛席　全場齊喊「香城勁揪」') : 'City Super League kicks off to a full house at Heung Shing Stadium',
+    zh ? zw(`逢三、六、九、十二月開波，球迷拉起巨型橫額打氣；${culture}話足球有得睇，${police}就提醒散場嗰陣唔好迫埋一齊搭車。`, `每逢三、六、九、十二月開賽，球迷拉起巨型橫幅打氣；${culture}說足球有得看了，${police}則提醒散場時別全擠著搭同一班車。`) : `With a match every March, June, September and December, fans unfurled giant banners; ${culture} hailed the league while ${police} asked the crowd not to all leave at once.`,
+    zh ? zw('睇波唔緊要，最緊要係散場有車搭。', '看球不要緊，要緊的是散場有車搭。') : 'The football is fine. Getting a bus home is the real contest.', 'UI/news/cityLeagueMatch.webp'));
   if (policyActive('busSeatbeltMandate')) topics.push(forumStory('交通台',
     zh ? zw('巴士乘客被安全帶卡住　消防員到場解困', '公車乘客被安全帶卡住　消防員到場救援') : 'Bus passenger trapped by mandatory seat belt; firefighters called',
     zh ? zw(`市民質疑座位乘客被綁實，但企位乘客反而沒有保障；${police}表示會研究執行情況。`, `市民質疑坐著的乘客被綁得死死的，站著的反而沒有保障；${police}表示會研究執行情況。`) : `Users question why seated passengers are restrained while standing passengers remain unprotected; ${police} promised a review.`,

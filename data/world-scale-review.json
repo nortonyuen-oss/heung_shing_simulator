@@ -78,7 +78,7 @@
     {"files":["tample3-01"],"lot":[4,4],"confidence":"低","action":"放大地盤、覆量","reason":"多殿宇寺院及廣場，80m地盤；按柱高、門口及樓梯覆核。"},
     {"files":["culturalCentre4-01"],"lot":[6,6],"confidence":"低","action":"放大地盤、覆量","reason":"多個表演廳及廣場，建議120m作文化設施核心地盤，無實測建築尺寸。"},
     {"files":["exhibitionCentre4-01"],"lot":[10,10],"confidence":"低","action":"放大／拆會展模組","reason":"多層大型展覽館連外圍通道，200m方形作一個展館模組；若要實景會展中心，需另外量度及拼接。"},
-    {"files":["footballStadium4-02"],"lot":[10,10],"confidence":"中","action":"重排球場／看台","reason":"標準105×68m球場已佔5.25×3.4格，另有看台及疏散帶；建議200m方形地盤，球場與看台分開放置。不是把現圖直接放大2.5倍。"},
+    {"files":["footballStadium4-02"],"lot":[4,4],"confidence":"高","action":"舊存檔專用（2027-01-01）","reason":"新起嘅用真比例3D模型 building-models-draft/stadium（footballStadium10，10×13，200×260m）；4×4舊圖只畀已經起咗嘅球場。"},
     {"files":["goldCoastHotel4-01"],"lot":[4,4],"confidence":"中","action":"保留地盤、微調本體","reason":"舊量度按酒店3.2m約20.6m一格，理想約4.12格；差約3%，保留80m地盤微調本體，與day圖共用校正。"},
     {"files":["oceanPark4-01"],"lot":[20,20],"confidence":"低","action":"拆遊樂設施模組","reason":"現圖把摩天輪、過山車、水族館和高塔濃縮，8格不能全體同尺。400m方形只作精簡城市樂園設計地盤，不是實景海洋公園面積；需拆件，完整公園可繼續擴建。"},
     {"files":["eventGround"],"lot":[1,1],"confidence":"高","action":"保留、連片使用","reason":"純地磚模組，每格20×20m；15款邊緣遮罩同尺，活動空間由多格組成。"},

@@ -49,6 +49,8 @@ function createDefaultCouncilState(activePolicies = {}) {
     activePrograms: [],
     resolutionHistory: [],
     policyNewsSchedules: [],
+    stadiumMatch: null,                // a match day the council passed, and the last league one (football-stadium.js)
+    footballLeagueMonthIndex: -1,
     forumEventState: {
       labExplosionLastMonthIndex: -1,
       kirinLastYear: -1,
@@ -215,6 +217,9 @@ function normalizeCouncilState(rawCouncil, activePolicies = {}) {
       .filter((record) => record && typeof record === 'object' && COUNCIL_RESOLUTION_IDS.includes(record.resolutionId))
       .slice(-50),
     policyNewsSchedules,
+    stadiumMatch: Number.isFinite(raw.stadiumMatch?.from) && Number.isFinite(raw.stadiumMatch?.until) && COUNCIL_RESOLUTION_IDS.includes(raw.stadiumMatch.resolutionId)
+      ? { resolutionId: raw.stadiumMatch.resolutionId, from: raw.stadiumMatch.from, until: raw.stadiumMatch.until } : null,
+    footballLeagueMonthIndex: Math.floor(clampCouncilNumber(raw.footballLeagueMonthIndex, -1, Number.MAX_SAFE_INTEGER, -1)),
     forumEventState,
     annualFortuneState,
     lastTimedMonthIndex: Math.floor(clampCouncilNumber(raw.lastTimedMonthIndex, -1, Number.MAX_SAFE_INTEGER, -1)),

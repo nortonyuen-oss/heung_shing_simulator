@@ -110,3 +110,7 @@
 ### 康樂大廈款（第四座，已入遊戲，未發佈）
 
 3×3，頂 178.5 米，取代原本 `commercialBuilding3-08-H`。量度同估計見 `building-models-draft/connaught/README.md`。
+
+### 香城大球場（第五座，已入遊戲，未發佈）
+
+10×13（200 × 260 米），兩個角度、冇人同比賽日各一張。舊存檔 4×4 嗰座照留。量度同估計見 `building-models-draft/stadium/README.md`。

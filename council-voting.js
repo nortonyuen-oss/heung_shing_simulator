@@ -298,6 +298,8 @@ function decideCouncilSession(approve) {
       resolutionResult = { outcome: 'scheduled', readiness: getCouncilResolutionReadiness(session.itemId, 'programme') };
     } else {
       resolutionResult = resolveCouncilResolutionOutcome(session.itemId);
+      // 城超聯主場日 / 梅建國: the match itself, at the stadium (football-stadium.js)
+      if (typeof scheduleFootballMatch === 'function') scheduleFootballMatch(session.itemId);
       // 洋紫荊勳章: held, failed, during a typhoon, absurd (medals.js)
       if (typeof noteMedalResolutionOutcome === 'function') noteMedalResolutionOutcome(session.itemId, resolutionResult.outcome);
       city.council.resolutionHistory.push({

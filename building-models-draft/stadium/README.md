@@ -20,6 +20,8 @@
 
 比賽日版本（`match.py`，人同橫條喺 `crowd.py`）：約兩萬個觀眾坐喺真座位上（紅色香城球迷，後看台右邊係天藍色客隊球迷），場上 22 人、球證同兩個旁證，香城攻向正門嗰邊龍門。看台拉「香城勁揪」（紅黑底白字）同「香城加油」（黃底黑字），圓徽係自己嘅「香」字，唔係任何球會或足總徽號；毛筆字係 `kit/fonts/sign-running.ttf`（SIL 開源字體授權）。計分牌改做「香城 2-1 曼城 78:00」，日場都着。
 
-遊戲圖：`../shuntak/game.py stadium OUT --only a`（比賽日：`match`），2048 × 2048，10 × 13 格一張過。
+遊戲圖：`../shuntak/game.py stadium OUT --only a`（比賽日：`match`），2048 × 2048，10 × 13 格一張過。地圖轉咗就用 `--only b` 嗰張（正門朝右下；對面看台同樣掛住兩條大橫條，戰況搬去睇得見嗰邊）。
+
+入咗遊戲（`football-stadium.js`）：冇比賽用冇人嗰張，開波先載入比賽日嗰張。舊存檔 4 × 4 嗰座照用舊圖。
 
 出圖：`python stadium.py --look grey|day|night --out out`；線稿 `../shuntak/lines.py OUT.png stadium`。參考相係人哋嘅作品，冇放入 repo。

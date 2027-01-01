@@ -2,6 +2,7 @@
 import math
 import os
 import random
+import sys
 
 import numpy as np
 from mathutils import Vector as V
@@ -63,6 +64,7 @@ PLAYERS = [(-1.5, -51.0, 'keeper2', 120, 'set'), (-7.0, -45.0, 'visit', 125, 'ru
            (-29.0, -28.5, 'home', 305, 'kick'), (-10.0, -43.0, 'home', 290, 'run'), (-17.5, -38.5, 'home', 300, 'run'), (-4.5, -37.0, 'home', 265, 'run2'), (-12.5, -33.5, 'home', 280, 'run2'), (-24.5, -20.5, 'home', 275, 'run'), (-16.0, -20.5, 'home', 270, 'run'), (-31.0, -12.5, 'home', 280, 'run2'), (-19.0, 2.0, 'home', 275, 'run2'), (-28.5, 17.0, 'home', 275, 'set'), (0.0, 47.0, 'keeper', 270, 'set'),
            (-20.0, -25.0, 'ref', 285, 'run'), (-35.0, -36.5, 'ref', 0, 'flag'), (35.0, 12.0, 'ref', 180, 'flag')]
 BALL = (-27.6, -31.0, .5)
+WING = -1 if '--only' in sys.argv and sys.argv[sys.argv.index('--only') + 1:][:1] == ['b'] else 1          # the game's view b sees the other wing: the attack goes down that one
 
 
 def man(b, at, side, heading, act):
@@ -120,16 +122,19 @@ def match(T, rows, coll, look):
     glow = .13 if look == 'night' else 0; P = T.P; ROW, UP = T.ROW, T.UP
     # where the two long banners lie: on the left stand, and on the back stand
     mid, r0, r1 = 12.0, 5, 15; d = ROW * (r0 + r1) / 2; side = (P(-(T.inn(mid) + d), mid, T.Z0 + UP * ((r0 + r1) / 2 + .5) + 1.15), (0, 1, 0), (-ROW, 0, UP), 43.0, (r1 - r0) * math.hypot(ROW, UP) - .6)
+    far = [(text, kind, v, P(T.inn(v) + d, v, side[0][2])) for text, kind, v in (('香城勁揪', 'towel', 34.0), ('香城加油', 'gold', -14.0))]                       # and facing them on the right stand, for the city seen the other way round
     vb, zb = T.HV + T.OFF + 2.2, T.LOW + 1.1; q0, q1, ub = 15, 25, -21.5; back = (P(ub, vb + ROW * (q0 + q1) / 2, zb + .48 * ((q0 + q1) / 2 + .5) + 1.15), (1, 0, 0), (0, ROW, .48), 42.0, (q1 - q0) * math.hypot(ROW, .48) - .6)
     def clear(x, y, z):
         u, v = x - T.CX, y - T.CY
         if z < T.LOW + 1.2 and abs(u) > T.inn(v) - 1.95 and abs(v) < T.VE and z > T.LOW - 2.4: return True                 # under the boxes' balcony
         if v > vb + ROW * 8.5 and v < vb + ROW * 13.6 and any(abs(u - (43 + 11 * .22) * q) < 1.9 for q in (-.72, -.44, -.15, .15, .44, .72)): return True          # the ways in
-        return (u < 0 and abs(v - mid) < 21.7 and ROW * r0 < -u - T.inn(v) < ROW * r1 and z_upper(u)) or (abs(u - ub) < 21.2 and vb + ROW * q0 < v < vb + ROW * q1)
+        return (ROW * r0 < abs(u) - T.inn(v) < ROW * r1 and z_upper(u) and any(abs(v - m) < 21.7 for m in ([mid] if u < 0 else [f[2] for f in far]))) or (abs(u - ub) < 21.2 and vb + ROW * q0 < v < vb + ROW * q1)
     z_upper = lambda u: abs(u) > T.U0 - 3
     at, turn = seats([((*a[:2], a[2]), c, f) for a, c, f in rows], coll, clear); print('spectators', len(at))
     banner(coll, 'side', '香城勁揪', *side, 7.6, look, glow=glow or .10); banner(coll, 'back', '香城加油', *back, 7.2, look, kind='gold', glow=glow)
     for k, (v, w) in enumerate(((-58, '香城加油'), (-36, '香城勁揪'), (38, '香城加油'), (60, '香城勁揪'))): banner(coll, f'small {k}', w, P(-(T.inn(v) - .5) + .22, v, T.Z0 - .45), (0, 1, 0), (0, 0, 1), 13.0, 2.6, 2.3, look, .02, ('gold', 'towel')[k % 2], glow)
+    for text, kind, v, o in far: banner(coll, 'far ' + kind, text, o, (0, -1, 0), (ROW, 0, UP), *side[3:], (7.6, 7.2)[kind == 'gold'], look, kind=kind, glow=glow or (.10 if kind == 'towel' else 0))
+    for k, (v, w) in enumerate(((-58, '香城加油'), (-36, '香城勁揪'), (38, '香城加油'), (60, '香城勁揪'))): banner(coll, f'far small {k}', w, P(T.inn(v) - .5 - .22, v, T.Z0 - .45), (0, -1, 0), (0, 0, 1), 13.0, 2.6, 2.3, look, .02, ('gold', 'towel')[k % 2], glow)
     banner(coll, 'visitors', '曼城', P(30, vb - .15, zb - .1), (1, 0, 0), (0, 0, 1), 8.0, 2.0, 1.9, look, .02, 'sky', glow)
     rnd = random.Random(3); b = Batch()
     for i in rnd.sample(range(len(at)), 90):                     # flags on sticks
@@ -137,7 +142,7 @@ def match(T, rows, coll, look):
         for q, c in zip(g, g[1:]): b.poly('fan flag ' + w, [q, c, c - V((0, 0, 1.1)), q - V((0, 0, 1.1))])
     for i in rnd.sample(range(len(at)), 420):                    # towels held up over the head
         p = V(at[i]); a = turn[i]; f = V((math.cos(a), math.sin(a), 0)); s = V((-f.y, f.x, 0)); q = p + f * .12 + V((0, 0, 1.06)); w = 'sky' if away(p.x - T.CX, p.y - T.CY) else rnd.choice(('blood', 'blood', 'red', 'white')); c = [q + s * x + V((0, 0, z)) for x, z in ((-.62, 0), (.62, 0), (.62, .34), (-.62, .34))]; b.poly('fan flag ' + w, c); b.poly('fan flag ' + w, c[::-1]); c = [q + f * .02 + s * x + V((0, 0, z)) for x, z in ((-.38, .11), (.38, .11), (.38, .23), (-.38, .23))]; b.poly('fan flag ' + ('red' if w == 'white' else 'white'), c)
-    for u, v, side_, head, act in PLAYERS: man(b, P(u, v, T.PZ), side_, head, act)
-    b.ball('fan kit white', P(*BALL[:2], T.PZ + BALL[2]), .15, 10, 7)
+    for u, v, side_, head, act in PLAYERS: man(b, P(u * WING, v, T.PZ), side_, head if WING > 0 else 180 - head, act)
+    b.ball('fan kit white', P(BALL[0] * WING, BALL[1], T.PZ + BALL[2]), .15, 10, 7)
     col = {**{f'fan flag {k}': c for k, c in SHIRT.items()}, 'fan flag blood': (.16, .008, .012), 'fan pole': (.45, .43, .38), 'fan kit skin': SKIN[0], 'fan kit boot': (.02, .018, .017), 'fan kit red': (.62, .015, .02), 'fan kit sky': (.25, .58, .88), 'fan kit white': (.80, .80, .78), 'fan kit lime': (.45, .75, .03), 'fan kit orange': (.90, .28, .02), 'fan kit dark': (.05, .06, .08), 'fan kit black': (.02, .02, .022)}
     b.write({n: K.material(n, col[n], .7) for n in b.m}, coll)

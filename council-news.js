@@ -467,6 +467,7 @@ function getResolutionForumImage(resolutionId, outcome) {
   if (resolutionId === 'fantasyFingHeungShing') {
     return outcome === 'success' ? 'UI/news/nightDroneShowSucceed.webp' : 'UI/news/nightDroneShowFailed.webp';
   }
+  if (resolutionId === 'leagueMatchday' && outcome === 'success') return 'UI/news/cityLeagueMatch.webp';
   return images[resolutionId] || '';
 }
 

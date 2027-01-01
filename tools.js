@@ -510,6 +510,10 @@ function getInfraPlacementQuote(row, col, buildingType, buildingModel, options =
     // its 6x12 lot (racecourse.js), quoted whole so the touch preview shows all of it
     ({ footprintCols, footprintRows } = getRacecourseFootprint());
     reason = whyNotRacecourse(row, col) || '';
+  } else if (buildingType === 'football_stadium' && typeof getFootballStadiumFootprint === 'function') {
+    // 香城大球場: its 10x13 lot, the long side as drawn at this turn of the map (football-stadium.js)
+    ({ footprintCols, footprintRows } = getFootballStadiumFootprint());
+    if (!canPlaceBuildingFootprint(row, col, footprintCols, footprintRows)) reason = t('mobile.blocked');
   } else if (buildingType === 'shun_tak_centre' && typeof getShunTakPlan === 'function') {
     // its 12x4 lot, turned to the sea when that is near (shun-tak.js)
     ({ footprintCols, footprintRows } = getShunTakPlan(row, col));
@@ -569,13 +573,14 @@ function placeInfraBuilding(scene, row, col, buildingType, placementModel = null
   }
 
   const key = buildingModel.spriteKey;
-  const opts = POWER_PLANT_MODELS[buildingType]
+  let opts = POWER_PLANT_MODELS[buildingType]
     ? (powerPlantModelMetadata[buildingType] ?? buildingModel)
     : SERVICE_BUILDING_MODELS[buildingType]
       ? (serviceBuildingModelMetadata[key] ?? buildingModel)
       : SPECIAL_BUILDING_MODELS[buildingType]
         ? (specialBuildingModelMetadata[key] ?? buildingModel)
         : {};
+  if (buildingType === 'football_stadium') opts = { ...opts, footprintCols, footprintRows };      // (its lot lies either way)
   placeSpriteBuilding(scene, row, col, key, opts);
 
   const id = getTileId(row, col);

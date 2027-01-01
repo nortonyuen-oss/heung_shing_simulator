@@ -182,6 +182,7 @@ const city = {
     arcticPenguinReserve: false,
     busSeatbeltMandate: false,
     nightBazaarWeekend: false,
+    footballLeagueSystem: false,
     transportOperatingSubsidy: false,
     elderlyLivingAllowance: false,
     lowIncomeFamilySubsidy: false,
@@ -395,6 +396,7 @@ function resetGameState() {
     arcticPenguinReserve: false,
     busSeatbeltMandate: false,
     nightBazaarWeekend: false,
+    footballLeagueSystem: false,
     transportOperatingSubsidy: false,
     elderlyLivingAllowance: false,
     lowIncomeFamilySubsidy: false,
@@ -574,6 +576,7 @@ const CITY_STATE_POLICY_IDS = Object.freeze([
   'tourismPromotion', 'foreignInvestmentIncentive', 'districtCouncilElection',
   'icac', 'legislativeCouncilElection', 'stockExchangeAct', 'elderlyTwoDollarFare',
   'arcticPenguinReserve', 'busSeatbeltMandate', 'nightBazaarWeekend', 'transportOperatingSubsidy',
+  'footballLeagueSystem',
   'elderlyLivingAllowance', 'lowIncomeFamilySubsidy', 'publicHousingRentSupport', 'communityHealthSubsidy',
   'youthEmploymentScheme',
 ]);

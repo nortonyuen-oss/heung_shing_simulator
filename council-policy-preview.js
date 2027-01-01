@@ -26,6 +26,7 @@ const COUNCIL_POLICY_METADATA = Object.freeze({
   publicHousingRentSupport: { issues: { governance: 0.75, finance: -0.75 }, tags: ['welfare', 'subsidy', 'community'], leadOfficialIds: ['councillor_democracy', 'treasury_head'] },
   communityHealthSubsidy: { issues: { health: 2, finance: -0.75 }, tags: ['healthcare', 'welfare', 'subsidy'], leadOfficialIds: ['councillor_religion', 'treasury_head'] },
   youthEmploymentScheme: { issues: { business: 1, education: 0.5, finance: -0.5 }, tags: ['education', 'welfare', 'volunteer'], leadOfficialIds: ['councillor_liberty', 'treasury_head'] },
+  footballLeagueSystem: { issues: { parks_culture: 1.5, tourism: 1, business: 0.75, public_safety: -0.5 }, tags: ['football', 'sports_event', 'city_super_league', 'community', 'crowding'], leadOfficialIds: ['culture_head', 'police_head'] },
   nightBazaarWeekend: { issues: { tourism: 1.5, business: 1, parks_culture: 0.75, public_safety: -0.25, environment: -0.25 }, tags: ['food', 'night_view', 'festival', 'community', 'crowding'], leadOfficialIds: ['culture_head', 'treasury_head'] },
 });
 

@@ -58,6 +58,9 @@ def ring(off, n=7):
     return full
 
 
+SEATS = []                                                  # every stretch of seats, for the crowd: from, to, which way they face
+
+
 def row(b, a, c, z, rise, seats, mat='seat'):
     """one row between two lines of points (inner a, outer c): the riser, the tread, and the seats on the stretches named in seats."""
     for i in range(len(a) - 1):
@@ -67,6 +70,7 @@ def row(b, a, c, z, rise, seats, mat='seat'):
         t0, t1 = (g if seats[i] & 2 else 0), 1 - (g if seats[i] & 4 else 0)
         if t1 - t0 < .05: continue
         f0, f1, k0, k1 = m(m(a[i], a[i + 1], t0), m(c[i], c[i + 1], t0), .42), m(m(a[i], a[i + 1], t1), m(c[i], c[i + 1], t1), .42), m(m(a[i], a[i + 1], t0), m(c[i], c[i + 1], t0), .86), m(m(a[i], a[i + 1], t1), m(c[i], c[i + 1], t1), .86); s, h = z + .40, z + .78
+        q0, q1 = m(f0, k0, .5), m(f1, k1, .5); SEATS.append((P(*q0, s), P(*q1, s), math.atan2(f0[1] - k0[1], f0[0] - k0[0])))
         b.poly(mat, [P(*f0, z + .22), P(*f1, z + .22), P(*f1, s), P(*f0, s)]); b.poly(mat, [P(*f0, s), P(*f1, s), P(*k1, s), P(*k0, s)]); b.poly(mat + '2' if mat == 'seat' else mat, [P(*k0, s), P(*k1, s), P(*k1, h), P(*k0, h)])
         b.poly(mat, [P(*k0, h), P(*k1, h), P(*m(k1, f1, -.2), h), P(*m(k0, f0, -.2), h)])
         for p, q, e in ((f0, k0, t0), (f1, k1, t1)): b.poly(mat, [P(*p, z + .2), P(*q, z + .2), P(*q, h), P(*p, s)])
@@ -324,11 +328,10 @@ def lights(M, obs, coll, T):
     for k in range(6): a = 2 * math.pi * k / 6; paint.spots(coll, [(P(2.9 * math.cos(a), wall(0) - 21.5 + 2.9 * math.sin(a), 1.0), (-.12 * math.cos(a), -.12 * math.sin(a), 1))], 420, (1.0, .97, .92), 70)
     for k in range(1, 6): glowing(M, f'ring{k}', DAY[f'ring{k}'][0], .55)
     for a, c in (((-60, -92), (-30, -90)), ((30, -90), (42, -90)), ((66, -88), (74, -82))): strip(P(*a, CZ + 7), P(*c, CZ + 7), (0, 0, -1), 14, WARM, 2)
-    board(coll)
 
 
-def board(coll):
-    """the two screens: the pitch as a camera sees it, and the score of the city's own match."""
+def board(coll, live):
+    """the two screens: the pitch as a camera sees it, and the score of the city's own match, or who plays next."""
     import bpy, boat_look as Y
     vb = HV + OFF + 2.2 + ROW * NB; z0 = LOW + 1.1 + .48 * NB + 3.4; h, w = 7.8, 16.8; b = Batch(); col = {'g1': (.10, .42, .08), 'g2': (.13, .50, .10), 'w': (.95, .97, .95), 'blue': (.02, .07, .30), 'bar': (.55, .03, .05), 'crowd': (.10, .11, .14), 'amber': (1.0, .62, .08)}; M = {}
     for n, c in col.items(): m = M[n] = K.material('Board ' + n, c, .5); paint.lit(m, 1.1 if n != 'crowd' else .8)
@@ -341,35 +344,43 @@ def board(coll):
     for k in range(24): q('w', L, (ring_[k], ring_[k + 1], ins[k + 1], ins[k]), .04)
     q('blue', R, ((0, 0), (1, 0), (1, 1), (0, 1)), .02); q('bar', R, ((0, .78), (1, .78), (1, 1), (0, 1)), .04); b.write(M, coll)
     def put(t, u, v, s, m, font): K.letters(t, font, s, lambda x, y: V(P(R - w / 2 + u * w + x, vb + 1.0, z0 + v * h + y)), M[m], coll, 'Board ' + t, weight=.02, solid=True)
-    put('香城', .18, .48, 2.1, 'w', Y.ZH); put('曼城', .82, .48, 2.1, 'w', Y.ZH); put('2-1', .5, .48, 2.5, 'amber', looks.SANS); put('78:00', .5, .15, 1.3, 'w', looks.SANS); put('香城大球場', .5, .89, 1.15, 'w', Y.ZH)
+    put('香城', .18, .48, 2.1, 'w', Y.ZH); put('曼城', .82, .48, 2.1, 'w', Y.ZH); put('2-1', .5, .48, 2.5, 'amber', looks.SANS) if live else put('對', .5, .48, 1.5, 'amber', Y.ZH)
+    if live: put('78:00', .5, .15, 1.3, 'w', looks.SANS)
+    put('香城大球場' if live else '下一場', .5, .89, 1.15, 'w', Y.ZH)
 
 
 def build(look='grey', pose='port'):
     import bpy
-    K.reset_scene(40); coll = bpy.data.collections.new('Stadium'); bpy.context.scene.collection.children.link(coll); b = Batch(); rnd, late = random.Random(1994), random.Random(40)
+    K.reset_scene(40); coll = bpy.data.collections.new('Stadium'); bpy.context.scene.collection.children.link(coll); b = Batch(); rnd, late = random.Random(1994), random.Random(40); SEATS.clear()
     pitch(b); lower(b); ground(b, rnd); plaza(b, rnd); club(b, late)
     for s in (-1, 1): upper(b, s, late); roof(b, s); span(b, s)
     B.GREY = {'turf': .42, 'turf2': .38, 'line': .75, 'track': .18, 'seat': .20, 'seat2': .25, 'tread': .48, 'aisle': .62, 'fascia': .62, 'wall': .48, 'tile': .56, 'membrane': .60, 'membrane2': .54, 'under': .55, 'truss': .68, 'pylon': .60, 'step': .60, 'riser': .40, 'floor': .54, 'brick': .36, 'red': .26, 'redrail': .30, 'white': .66, 'mull': .5, 'dark': .07, 'screen': .05, 'steel': .36, 'rail': .55, 'grass': .36, 'net': .7, 'lampglass': .7, 'louvre': .07, 'banner': .3, 'pod': .4, 'deck': .5,
               **{f'ring{k}': .28 + .07 * k for k in range(1, 6)}, **{n + k: g for n, g in (('glass', .12), ('glass2', .15)) for k in ('', *('_' + q for q in looks.LIT))}}
     paint.AGE.update(AGED); M = B.materials({**DAY, **C.MATS}, look); obs = b.write(M, coll); signs(coll, M)
+    if pose == 'match': import crowd; crowd.match(sys.modules[__name__], SEATS, coll, look)
+    if look == 'night' or (look == 'day' and pose == 'match'): board(coll, pose == 'match')
     if look != 'grey': paint.dress(M, obs, coll, look, sys.modules[__name__]); wear(M)
     return coll
 
 
 LOT, BASE, TALL, PIECES = (0.0, 0.0, WID, LEN), 0.0, 70, ((0, 0, 10, 13),)
 ACROSS, HIGH, WIDE = 2048 * 8 / 23, 2048, 2048                # the game's picture: 2048 pixels across the 10 x 13 tiles
-BARE = 'truss', 'ring', 'net'
+BARE = 'truss', 'ring', 'net', 'fan '
 GLOW = {'lampglass': .9, 'glass2_warm': .22, 'glass2_cool': .22, 'glass_warm': .15, 'lamp': .5}, (1.0, .97, .88)
 PAGE = dict(title='香城大球場　線稿', note='一格地 20 米，成幅地 10 × 13 格（200 × 260 米）', box=(-14, 214, -14, 274, -3, 66), scale=5, names={'north': '正面（大樓梯同入口）', 'west': '側面（右看台）', 'top': '俯視（下邊係正面）'}, dims=[
     ('north', (-8, 0, 0), (-8, 0, CROWN), '拱頂 57 米', 0, 0), ('west', (0, CY + FEET[0], 62), (0, CY + FEET[1], 62), '拱跨 241.5 米', 0, -16), ('top', (0, -6, 0), (WID, -6, 0), '200 米（10 格）', 0, 16), ('top', (-5, 0, 0), (-5, LEN, 0), '260 米', 0, 0), ('top', (CX - 93.2, 266, 0), (CX + 93.2, 266, 0), '兩邊屋頂外沿 186 米', 0, -16)])
 VIEWS = {
     **{f'g_{n}': ((x * .612, y * .612, .5), 330, (100, 130, 14), (2200, 1500)) for n, x, y in (('a', 1, -1), ('b', -1, -1))},
     'board': ((.30, -.88, .36), 66, (100, 250, 36), (2000, 900)),
+    'play': ((.10, -.72, .62), 56, (78, 108, 3), (2000, 1200)), 'end': ((.35, -.80, .42), 85, (100, 232, 26), (2000, 1000)), 'fans': ((.80, -.42, .42), 105, (48, 150, 22), (2000, 1100)),
     'gate': ((.25, -.88, .40), 120, (104, 40, 12), (2000, 1100)), 'bowl': ((.35, -.72, .60), 190, (100, 138, 12), (2000, 1200)), 'side': ((.94, -.22, .30), 200, (170, 120, 18), (2000, 1000)),
 }
 
-if __name__ == '__main__':
+def main(build, name):
     B.views = lambda *a: {}; stage = K.stage
     def lowered(*a): st = stage(*a); st.objects['Floor'].location.z = -.85; return st
     K.stage = lowered
-    B.REACH = 900; B.run(build, 'stadium', 200, 260, 60, VIEWS, HERE)
+    B.REACH = 900; B.run(build, name, 200, 260, 60, VIEWS, HERE)
+
+
+if __name__ == '__main__': main(build, 'stadium')

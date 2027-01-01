@@ -13,6 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path
 import shuntak as T
 import ferry as F
 import looks
+import paint
 import boat_kit as B
 import vehicle_kit as K
 from ship_kit import Batch
@@ -26,8 +27,8 @@ EN, ES, EX = 5.0, 64.0, 320.0                               # the new wing: nort
 DRUM = 20.0, -27.0, 18.2, 20.4                              # the spiral ramp: middle, radius, top
 LAND = -19.0                                                # as much of the shore as goes with it
 
-DAY = {**F.DAY, 'wall': ((.70, .70, .67), .7), 'fin': ((.66, .67, .66), .6), 'tint': ((.05, .17, .17), .12), 'tint2': ((.09, .25, .24), .12), 'lawn': ((.13, .20, .03), .95), 'hedge': ((.07, .16, .03), .95), 'clear': ((.30, .38, .40), .1), 'tarmac': ((.25, .24, .23), .95),
-       'car1': ((.02, .022, .028), .3), 'car2': ((.72, .72, .70), .3), 'car3': ((.25, .26, .28), .3), 'car4': ((.38, .02, .02), .3), 'flag': ((.50, .02, .04), .8), 'screen': ((.03, .03, .035), .3), 'paving': ((.38, .37, .36), .9), 'frame': ((.78, .78, .76), .5)}
+DAY = {**F.DAY, 'white': ((.84, .85, .84), .6), 'wall': ((.80, .80, .77), .7), 'fin': ((.80, .81, .79), .6), 'tint': ((.05, .17, .17), .12), 'tint2': ((.09, .25, .24), .12), 'lawn': ((.115, .135, .030), .95), 'hedge': ((.07, .115, .025), .95), 'clear': ((.30, .38, .40), .1), 'tarmac': ((.25, .24, .23), .95),
+       'car1': ((.02, .022, .028), .3), 'car2': ((.72, .72, .70), .3), 'car3': ((.25, .26, .28), .3), 'car4': ((.38, .02, .02), .3), 'carglass': ((.03, .04, .05), .15), 'flag': ((.50, .02, .04), .8), 'screen': ((.03, .03, .035), .3), 'paving': ((.38, .37, .36), .9), 'frame': ((.78, .78, .76), .5)}
 DAY.update({f'{n}_{k}': DAY[n] for n in ('tint', 'tint2') for k in looks.LIT})
 
 
@@ -47,7 +48,7 @@ def wall(b, s, rnd, late):
     f.box('wall', *u(a0, X1), Q, LEDGE - .35, -.5, d); f.box('deck', *u(a0 - .3, X1 + .3), LEDGE - .35, LEDGE, -.5, d + .5)
     bays = int((X1 - a0) / BAY); start = X1 - bays * BAY
     for k in range(bays):
-        x = start + k * BAY; f.box('wall', *u(x - .62, x + .62), LEDGE, 18.9, 0, 1.5); lo = 14.6 if rnd.random() < .22 else 11.2; m = rnd.choice(('tint', 'tint', 'tint2')); on = looks.floor(late, 5)
+        x = start + k * BAY; f.box('wall', *u(x - .62, x + .62), LEDGE, 18.9, 0, 1.5); lo = 14.6 if rnd.random() < .22 else 11.2; m = rnd.choice(('tint', 'tint', 'tint2')); on = paint.shop(late, 5)
         for j in range(5):
             a, c = x + .62 + j * (BAY - 1.24) / 5, x + .62 + (j + 1) * (BAY - 1.24) / 5; q = u(a, c); b.poly(f'{m}_{on[j]}' if on[j] else m, [f.p(p, v, .05) for p, v in ((q[0], lo), (q[1], lo), (q[1], 18.9), (q[0], 18.9))])
             if j: f.box('mull', *u(a - .05, a + .05), lo, 18.9, .04, .14)
@@ -68,11 +69,11 @@ def wall(b, s, rnd, late):
 
 
 def car(b, x, y, a, rnd):
-    m = rnd.choice(('car1', 'car1', 'car1', 'car2', 'car2', 'car3', 'car3', 'car4')); c, s = math.cos(a), math.sin(a); l, w = rnd.uniform(2.1, 2.4), .9; van = rnd.random() < .12
+    m = rnd.choice((*['car1'] * 6, *['car2'] * 5, *['car3'] * 5, 'car4')); c, s = math.cos(a), math.sin(a); l, w = rnd.uniform(2.1, 2.4), .9; van = rnd.random() < .12
     P = lambda u, v, z: (x + u * c - v * s, y + u * s + v * c, ROOF + z)
     b.plate(m, [P(-l, -w, .3), P(l, -w, .3), P(l, w, .3), P(-l, w, .3)], (0, 0, .6)); h = 1.95 if van else 1.45; a0, a1, c0, c1 = (-l + .1, l - .7, -l + .2, l - 1.1) if van else (-l + .5, l - 1.2, -l + 1.1, l - 2.0)
     lo = [P(a0, -w + .06, .88), P(a1, -w + .06, .88), P(a1, w - .06, .88), P(a0, w - .06, .88)]; hi = [P(c0, -w + .2, h), P(c1, -w + .2, h), P(c1, w - .2, h), P(c0, w - .2, h)]
-    for k in range(4): q = (k + 1) % 4; b.poly('smoke', [lo[k], lo[q], hi[q], hi[k]])
+    for k in range(4): q = (k + 1) % 4; b.poly('carglass', [lo[k], lo[q], hi[q], hi[k]])
     b.plate(m, hi, (0, 0, .06))
 
 
@@ -123,7 +124,7 @@ def terraces(b, late):
         b.box('dark', (x0, y0 + .2, z0), (x1 - .2, y1 - .2, z1))
         for s, o, a, c in (('n', y0, x0, x1), ('w', x1, y0, y1), ('s', y1, -x1, -x0)):
             if s == 'n' and not north: continue
-            f = F.side(b, s, o, o); n = max(1, round((c - a) / 1.6)); on = looks.floor(late, n + 6)
+            f = F.side(b, s, o, o); n = max(1, round((c - a) / 1.6)); on = sum((paint.shop(late, 5) for _ in range(n // 5 + 1)), [])
             for k in range(n): m = f'pane2_{on[k]}' if on[k] else 'pane2'; p, q = a + k * (c - a) / n, a + (k + 1) * (c - a) / n; b.poly(m, [f.p(u, v, .02) for u, v in ((p, z0), (q, z0), (q, z1), (p, z1))]); f.box('black' if k % 2 else 'mull', p - .09, p + .09, z0, z1, 0, .16)
     zs, xs = [s[0] for s in SLABS], [s[1] for s in SLABS]; NW, SW = 28.5, 41.0
     slab(EX, xs[0], EN, ES, zs[0]); slab(EX, xs[1], EN, ES, zs[1]); slab(EX, xs[2], EN, ES, zs[2]); slab(EX, xs[3], EN, NW, zs[3], 'lawn'); slab(EX, xs[3], SW, ES, zs[3])
@@ -156,7 +157,7 @@ def drum(b, late):
     for z0, z1 in ((.7, 3.4), (9.6, 12.6), (18.6, h + .9)): b.lathe('wall', cx, cy, [(r - 1.5, z0), (r, z0), (r, z1), (r - .5, z1), (r - .5, z1 - .9)], 64)
     for z0, z1 in ((3.4, 9.6), (12.6, 18.6)):
         for k in range(n):
-            on = looks.floor(late, 2)
+            on = paint.shop(late, 2)
             for j in range(2): a, c = k + j / 2, k + (j + 1) / 2; b.poly(('tint_' + on[j]) if on[j] else 'tint', [P(r - .75, c, z0), P(r - .75, a, z0), P(r - .75, a, z1), P(r - .75, c, z1)][::-1])
             b.plate('wall', [P(r - .8, k - .13, z0 - .01), P(r - .8, k + .13, z0 - .01), P(r + .25, k + .12, z0 - .01), P(r + .25, k - .12, z0 - .01)], (0, 0, z1 - z0 + .02)); b.plate('mull', [P(r - .8, k + .48, z0), P(r - .8, k + .52, z0), P(r - .55, k + .52, z0), P(r - .55, k + .48, z0)], (0, 0, z1 - z0)); b.plate('mull', [P(r - .8, k + .1, (z0 + z1) / 2), P(r - .8, k + .9, (z0 + z1) / 2), P(r - .55, k + .9, (z0 + z1) / 2), P(r - .55, k + .1, (z0 + z1) / 2)], (0, 0, .2))
     b.lathe('tarmac', cx, cy, [(r - .55, h + .05), (r - .6, h + .12), (5.5, h + .5)], 64); b.mesh('dark', [P(q, k / 2, h + .62 - .03 * q) for k in range(3, 18) for q in (7.2, 13.5)], [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(14)]); [b.poly('wall', [P(q, k / 2, h + .1), P(q, k / 2 + .5, h + .1), P(q, k / 2 + .5, h + 1.3), P(q, k / 2, h + 1.3)]) for k in range(3, 17) for q in (7.1, 13.6)]; b.lathe('wall', cx, cy, [(5.6, h - 2), (5.6, h + 1.6), (5.1, h + 1.6), (5.1, h + .6), (.02, h + .6)], 32); b.lathe('deck', cx, cy, [(5.0, h + .7), (.02, h + 1.0)], 32)
@@ -174,7 +175,7 @@ def door(b, late):
     # the glass rooms at the corner
     b.box('wall', (2, S - 1, 9.4), (24, 68.4, 10)); b.box('wall', (2, S - 1, 20.4), (24, 68.4, 21.2)); b.box('wall', (2, S - 1, 15), (24, 68.4, 15.6)); b.box('dark', (2.3, S - 1, 10), (23.7, 67.9, 20.4)); b.box('brown', (3, S + 1, Q), (23, 67, 9.4))
     for z0, z1 in ((10, 15), (15.6, 20.4)):
-        h = F.side(b, 's', 0, 68.1); on = looks.floor(late, 20)
+        h = F.side(b, 's', 0, 68.1); on = sum((paint.shop(late, 4) for _ in range(5)), [])
         for k in range(12): a = -24 + 22 * k / 12; b.poly('tint2_' + on[k] if on[k] else 'tint2', [h.p(u, v, .02) for u, v in ((a, z0), (a + 22 / 12, z0), (a + 22 / 12, z1), (a, z1))]); h.box('mull', a - .06, a + .06, z0, z1, 0, .16)
         b.box('tint2', (23.9, S - 1, z0), (24.02, 68.1, z1))
     # the porch: two rows of square columns, the steps, the sign
@@ -187,13 +188,27 @@ def door(b, late):
     for x in (x1 - 5.8, x1 - 3.9): b.plate('steel', [(x, y1 - 1.6, Q + .1), (x, S, Q + 4.6), (x, S, Q + 5.5), (x, y1 - 1.6, Q + 1)], (1.5, 0, 0))
 
 
+def town(b):
+    """a working quay: lorries, crates, lamps; plant on the old roof's landward end."""
+    import city as C
+    rnd = random.Random(14); C.roof(b, X0 + 1.5, N + 3, 0, S - 3, ROOF, 9, (), 1.1); C.hut(b, 300, 33, ROOF, 4, 3.4, 2.8)
+    for x, y, a in ((72, 4.0, 1), (131, 4.2, 1), (182, 3.9, -1), (286, 4.1, 1), (330, 3.6, 1), (343, 3.6, 1), (96, 70, -1), (172, 70.2, 1), (246, 69.8, -1), (327, 69.6, 1), (341, 69.6, 1)):          # lorries
+        m = rnd.choice(('car2', 'car2', 'white', 'yellow', 'blue')); b.box(m, (x - 3.4, y - 1.2, Q + 1.0), (x + 2.2 * 1, y + 1.2, Q + 3.7)); b.box('dark', (x - 3.3, y - 1.0, Q + .25), (x + 4.3, y + 1.0, Q + 1.0)); b.box('car2', (x + 2.4, y - 1.1, Q + .6), (x + 4.4, y + 1.1, Q + 2.9)); b.box('carglass', (x + 3.3, y - 1.13, Q + 1.8), (x + 4.44, y + 1.13, Q + 2.6))
+    for x, y in ((112, 5), (158, 4.6), (213, 5.2), (262, 4.8), (58, 69), (128, 69.6), (206, 69.4), (290, 69.8), (313, 5), (313, 69)):
+        for _ in range(4): u, v = x + rnd.uniform(-3, 3), y + rnd.uniform(-1, 1); w, h = rnd.uniform(.9, 1.9), rnd.uniform(.7, 1.6); b.box(rnd.choice(('blue', 'green', 'white', 'brown', 'yellow')), (u - w / 2, v - .6, Q), (u + w / 2, v + .6, Q + h))
+    for k in range(9): C.light(b, 46 + 33 * k, 2.2, Q, (0, 1), 8); C.light(b, 46 + 33 * k, W - 2.2, Q, (0, -1), 8)
+    C.fence(b, (LAND + .5, .4), (-.5, .4), Q + .12, 'rail')
+    for x, y in ((-15, 4.5), (-8, 4.5)): C.tree(b, x, y, Q + .12, 5, rnd)
+
+
 def build(look='grey', pose='port'):
     import bpy
     import city
     K.reset_scene(40); coll = bpy.data.collections.new('Ocean Terminal'); bpy.context.scene.collection.children.link(coll); b = Batch(); rnd, late = random.Random(21), random.Random(5)
-    pier(b); wall(b, 'n', rnd, late); wall(b, 's', rnd, late); roof(b); terraces(b, late); drum(b, late); door(b, late)
-    B.GREY = {'smoke': .10, 'black': .09, 'dark': .05, 'screen': .07, **{n + k: g for n, g in (('pane2', .15), ('tint', .12), ('tint2', .17)) for k in ('', *('_' + q for q in looks.LIT))}}
-    M = B.materials({**DAY, **city.MATS}, look); b.write(M, coll)
+    pier(b); wall(b, 'n', rnd, late); wall(b, 's', rnd, late); roof(b); terraces(b, late); drum(b, late); door(b, late); town(b)
+    B.GREY = {'carglass': .10, 'smoke': .10, 'black': .09, 'dark': .05, 'screen': .07, **{n + k: g for n, g in (('pane2', .15), ('tint', .12), ('tint2', .17)) for k in ('', *('_' + q for q in looks.LIT))}}
+    M = B.materials({**DAY, **city.MATS}, look); obs = b.write(M, coll)
+    if look != 'grey': paint.dress(M, obs, coll, look, sys.modules[__name__])
     return coll
 
 

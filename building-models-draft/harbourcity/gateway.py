@@ -12,6 +12,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', 'shuntak')]
 import ferry as F
 import looks
+import paint
 import boat_kit as B
 import vehicle_kit as K
 from mathutils import Vector as V
@@ -24,7 +25,7 @@ G = (208.0, 35.5)                                           # the green one's
 GATE = (32.0, 106.0, 12.5, 32.0, 21.5, 65.0), (54.4, 83.6, 53.4)      # x, x, y, y, foot, top; the opening: x, x, head
 PITCH = 74 / 18
 
-DAY = {**F.DAY, 'pink': ((.50, .27, .20), .75), 'pink2': ((.44, .23, .17), .75), 'band': ((.60, .46, .38), .5), 'belt': ((.24, .24, .25), .6), 'deep': ((.012, .035, .055), .10), 'deep2': ((.02, .06, .09), .10), 'sea': ((.01, .20, .15), .12), 'sea2': ((.03, .30, .23), .12), 'sea3': ((.006, .09, .075), .12),
+DAY = {**F.DAY, 'pink': ((.60, .37, .29), .75), 'pink2': ((.53, .32, .25), .75), 'band': ((.60, .46, .38), .5), 'belt': ((.24, .24, .25), .6), 'deep': ((.012, .035, .055), .10), 'deep2': ((.02, .06, .09), .10), 'sea': ((.01, .20, .15), .12), 'sea2': ((.03, .30, .23), .12), 'sea3': ((.006, .09, .075), .12),
        'tan': ((.42, .33, .26), .9), 'paving': ((.40, .30, .25), .9), 'road': ((.19, .19, .19), .95), 'wall': ((.70, .70, .67), .7)}
 DAY.update({f'{n}_{k}': DAY[n] for n in ('deep', 'deep2', 'sea', 'sea2', 'sea3') for k in looks.LIT})
 
@@ -75,7 +76,7 @@ def tower(b, at, z0, floors, seed, green):
     b.tube('steel', [(cx + 14, cy, zr + 5.2), (cx + 14, cy, zr + 12)], [.22, .08], 6)
 
 
-def gate(b):
+def gate(b, late):
     """the pink gate: a wall of square windows, bowed in toward the land, with a way through it."""
     (x0, x1, y0, y1, z0, z1), (a, c, head) = GATE; n = 18; row = (z1 - z0) / 11; mid, half = (x0 + x1) / 2, (x1 - x0) / 2
     bow = lambda x: 8.0 * (1 - ((x - mid) / half) ** 2); X = [x0 + PITCH * k for k in range(n + 1)]; hole = lambda k, r: 6 <= k < 12 and r < 8          # (the opening is six windows wide and eight high)
@@ -86,7 +87,7 @@ def gate(b):
             if hole(k, r): continue
             lo, hi = Z[r], Z[r + 1]; q, t = l * .25, (hi - lo) * .25
             for s in ((0, q, lo, hi), (l - q, l, lo, hi), (q, l - q, lo, lo + t), (q, l - q, hi - t, hi)): f.box('pink', *s, -.7, 0)
-            b.poly('smoke', [f.p(p, v, -.6) for p, v in ((q, lo + t), (l - q, lo + t), (l - q, hi - t), (q, hi - t))])
+            on = late.random(); b.poly('deep_warm' if on < .25 else 'deep_cool' if on < .38 else 'deep', [f.p(p, v, -.6) for p, v in ((q, lo + t), (l - q, lo + t), (l - q, hi - t), (q, hi - t))])
         r0 = 8 if 6 <= k < 12 else 0; back = y1 + bow((ax + bx) / 2) * .0; b.mesh('pink2', [(ax, ay + .65, Z[r0]), (bx, by + .65, Z[r0]), (bx, back, Z[r0]), (ax, back, Z[r0]), (ax, ay + .65, z1 - .9), (bx, by + .65, z1 - .9), (bx, back, z1 - .9), (ax, back, z1 - .9)], [(0, 3, 2, 1), (4, 5, 6, 7), (2, 3, 7, 6), (0, 1, 5, 4)] + ([(3, 0, 4, 7)] if k in (0, 12) else []) + ([(1, 2, 6, 5)] if k in (5, 17) else []))
         b.box('pink', (ax, back - .6, z1 - .9), (bx, back, z1))
     b.box('tan', (62, 21.5, z1 - .9), (77, y1 - .7, z1 - .8))
@@ -133,9 +134,10 @@ def build(look='grey', pose='port'):
     import bpy
     import city
     K.reset_scene(40); coll = bpy.data.collections.new('The Gateway'); bpy.context.scene.collection.children.link(coll); b = Batch(); late = random.Random(5)
-    mall(b, late); tower(b, D1, 24.4, 28, 1, False); tower(b, D2, 24.4, 28, 2, False); tower(b, G, 22.5, 33, 3, True); gate(b); town(b)
+    mall(b, late); tower(b, D1, 24.4, 28, 1, False); tower(b, D2, 24.4, 28, 2, False); tower(b, G, 22.5, 33, 3, True); gate(b, late); town(b)
     B.GREY = {'smoke': .10, 'dark': .05, **{n + k: g for n, g in (('deep', .09), ('deep2', .12), ('sea', .17), ('sea2', .21), ('sea3', .13)) for k in ('', *('_' + q for q in looks.LIT))}}
-    M = B.materials({**DAY, **city.MATS}, look); b.write(M, coll)
+    M = B.materials({**DAY, **city.MATS}, look); obs = b.write(M, coll)
+    if look != 'grey': paint.dress(M, obs, coll, look, sys.modules[__name__])
     return coll
 
 

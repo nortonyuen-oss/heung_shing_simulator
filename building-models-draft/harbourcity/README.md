@@ -23,14 +23,18 @@
 
 估計嘅地方：海運大廈南面嘅上船通道、正門嘅準確位置（執位放入 20 × 4 格）；港威向廣東道嗰邊、地下嗰層同天台機房。
 
-參考相係其他人嘅作品，冇放入呢個 repo。商標同屏幕廣告留空。
+參考相係其他人嘅作品，冇放入呢個 repo。正門招牌寫「海港城 HARBOUR CITY」；大屏幕係自己畫嘅海港日落，其他商標冇放。
 
 ## 用法
 
 ```
-python terminal.py --look grey --out DIR [--only a_nw,terrace] [--save]    # gateway.py 一樣
+python terminal.py --look grey|day|night --out DIR [--only a_nw,terrace] [--save]    # gateway.py 一樣
 python ../shuntak/lines.py OUT.png terminal|gateway                        # 線稿
 python ../shuntak/sheet.py DIR grey OUT.jpg 標題 terminal|gateway          # 砌成一頁
 ```
 
-進度：線稿同灰模等確認。
+## 塗裝同夜燈
+
+`paint.py`：塗色、舊化（用 `../shuntak/city.py` 同一套雨水漬同天台雜物）同夜燈。舊樓翼片有射燈、柱腳有紫光，新翼每層邊有一條白光，塔樓係寫字樓窗燈。所有燈長亮，冇閃燈。
+
+進度：線稿、灰模已確認；日景夜景等確認。

@@ -1,10 +1,10 @@
-"""Faces lying in one plane on top of each other come out black in a render: python flush.py [ferry] lists those in the open."""
+"""Faces lying in one plane on top of each other come out black in a render: python flush.py [ferry|terminal|gateway] lists those in the open."""
 import collections
 import sys
 
 import importlib
 
-M = importlib.import_module("ferry" if "ferry" in sys.argv else "shuntak")
+sys.path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "harbourcity")); M = importlib.import_module(sys.argv[1] if len(sys.argv) > 1 else "shuntak")
 from mathutils import Vector as V
 import bpy
 

@@ -170,7 +170,8 @@ test('Christmas at the malls: a tree at the big malls\' doors, the gift display 
   // every spot names a model file that exists, with a point inside its art
   Object.values(FESTIVAL_BUILDING_SPOTS).forEach((entry) => {
     assert.ok(fs.existsSync(path.join(ROOT, entry.path)), entry.path);
-    Object.values(entry.spots).forEach(([x, y]) => assert.ok(x > 0 && x < 1024 && y > 0 && y < 1200, `${entry.path} ${x},${y}`));
+    const head = fs.readFileSync(path.join(ROOT, entry.path)); const [w, h] = [head.readUInt32BE(16), head.readUInt32BE(20)];
+    Object.values(entry.spots).forEach(([x, y]) => assert.ok(x > 0 && x < w && y > 0 && y < h, `${entry.path} ${x},${y}`));
   });
 });
 

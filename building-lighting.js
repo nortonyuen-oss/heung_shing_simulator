@@ -1148,18 +1148,14 @@ const BUILDING_LIGHT_HERO_PROFILES = {
     ],
     lamps: [{ x: 0.463, y: 0.882, r: 0.06 }, { x: 0.559, y: 0.85, r: 0.06 }, { x: 0.657, y: 0.804, r: 0.06 }, { x: 0.739, y: 0.76, r: 0.06 }, { x: 0.468, y: 0.796, r: 0.06 }, { x: 0.568, y: 0.753, r: 0.06 }, { x: 0.646, y: 0.714, r: 0.06 }, { x: 0.389, y: 0.758, r: 0.06 }, { x: 0.481, y: 0.715, r: 0.06 }, { x: 0.57, y: 0.676, r: 0.06 }, { x: 0.289, y: 0.711, r: 0.06 }, { x: 0.401, y: 0.664, r: 0.06 }, { x: 0.489, y: 0.631, r: 0.06 }, { x: 0.333, y: 0.832, r: 0.06 }, { x: 0.152, y: 0.743, r: 0.06 }, { x: 0.845, y: 0.763, r: 0.06 }],
   }),
+  // 中銀, true to scale: its lights are painted (scripts/source-art/bankOfChina/night); only the Christmas wall is set here
   "commercialBuilding5-01-UH": makeBuildingLightProfile({
     class: 'off',
-    panels: [
-      { c: [[0.411, 0.606], [0.495, 0.527], [0.492, 0.841], [0.415, 0.796]], rows: 12, cols: 12 },
-      { c: [[0.424, 0.327], [0.498, 0.357], [0.496, 0.52], [0.427, 0.495]], rows: 8, cols: 9 },
-      { c: [[0.5, 0.361], [0.572, 0.336], [0.575, 0.503], [0.502, 0.54]], rows: 11, cols: 7 },
-      { c: [[0.503, 0.545], [0.573, 0.51], [0.569, 0.804], [0.496, 0.845]], rows: 11, cols: 8 },
-    ],
-    lamps: [{ x: 0.5, y: 0.9, r: 0.08 }, { x: 0.338, y: 0.819, r: 0.08 }, { x: 0.264, y: 0.764, r: 0.08 }, { x: 0.678, y: 0.793, r: 0.08 }, { x: 0.631, y: 0.688, r: 0.04 }],
-    christmasWalls: [{"asset":"Models/festivals/Christmas/buildingDeco/BuildingDeco1.png","c":[[0.4135,0.7014],[0.496,0.7414],[0.4998,0.8428],[0.4141,0.8013]]}],
+    panels: [],
+    lamps: [],
+    christmasWalls: [{"asset":"Models/festivals/Christmas/buildingDeco/BuildingDeco1.png","c":[[0.3105,0.8657],[0.4255,0.8801],[0.4255,0.9161],[0.3105,0.9017]]}],
   }),
-  // 中銀 (garden cut, 5x5; 9x9 legacy): commercialBuilding5-01-UH's windows, lamps on the kept lot and Christmas wall, moved to the cut art's packaged layout (2026-10-17)
+  // 中銀 (garden cut, 5x5; 9x9 legacy): the first 5x5 art's windows, lamps and Christmas wall, moved to the cut art's packaged layout (2026-10-17)
   "commercialBuilding9-01-UH": makeBuildingLightProfile({
     class: 'off',
     panels: [

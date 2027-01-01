@@ -277,7 +277,7 @@ test('estate lots: every anchor scanned monthly, open blocks held, each estate i
   assert.equal(held('12:12', 49), true, 'a year on it may be held again');
 });
 
-test('中銀 is the garden cut of its art at 5x5, as wide as its neighbours; 9x9 and the original stay for saved cities', () => {
+test('中銀 stands true to scale on 5x5; the garden cut stays only for the 9x9 ones in saved cities', () => {
   const context = vm.createContext({});
   vm.runInContext(source('model-catalog.js'), context, { filename: 'model-catalog.js' });
   vm.runInContext(sliceFunctions('model-assets.js', 'sortModelFiles', 'createModelEntries'), context);
@@ -292,11 +292,22 @@ test('中銀 is the garden cut of its art at 5x5, as wide as its neighbours; 9x9
   ]))`, context);
   const describe = (models) => Array.from(models, (m) => `${m.logicalPath}:${m.footprintCols}:${m.legacy ? 'legacy' : 'grows'}`);
   assert.deepEqual(describe(sets[5]), [
-    'Models/commercial/5x5/commercialBuilding5-01-UH.png:5:legacy',
-    'Models/commercial/9x9/commercialBuilding9-01-UH.png:5:grows',
+    'Models/commercial/5x5/commercialBuilding5-01-UH.png:5:grows',
   ]);
   assert.deepEqual(describe(sets[9]), ['Models/commercial/9x9/commercialBuilding9-01-UH.png:9:legacy']);
-  assert.equal(sets[5][1].assetId, 'zone:commercial/5x5/commercialBuilding9-01-UH.png', 'saved by the lot it stands on');
+  // a garden-cut tower saved on a 5x5 lot is the true-scale one now; on 9x9 it stays what it was
+  const save = source('save.js');
+  const migrate = vm.runInNewContext(`${save.slice(save.indexOf('const LEGACY_COMMERCIAL_FILE_MIGRATIONS'), save.indexOf('function getMigratedResidentialFileName'))}
+    ${save.slice(save.indexOf('function getMigratedCommercialFileName'), save.indexOf('}\n', save.indexOf('function getMigratedCommercialFileName')) + 1)}; getMigratedCommercialFileName`);
+  const saved = (cols, folder) => migrate({ type: 'commercial', sourceFileName: 'commercialBuilding9-01-UH.png', footprintCols: cols, assetId: `zone:commercial/${folder}/commercialBuilding9-01-UH.png` });
+  assert.equal(saved(5, '5x5'), 'commercialBuilding5-01-UH.png');
+  assert.equal(saved(undefined, '5x5'), 'commercialBuilding5-01-UH.png');
+  assert.equal(saved(9, '9x9'), 'commercialBuilding9-01-UH.png');
+  // painted by day and by night on one canvas, the lot across the whole of it; its frame of lights never goes out
+  const size = (file) => { const b = fs.readFileSync(path.join(ROOT, file)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+  assert.deepEqual(size('Models/commercial/5x5/commercialBuilding5-01-UH.png'), [1024, 4096]);
+  assert.deepEqual(size('scripts/source-art/bankOfChina/night/commercialBuilding5-01-UH.png'), [1024, 4096]);
+  assert.ok(require('../scripts/painted-night.js').AS_PAINTED.has('commercialBuilding5-01-UH'));
   assert.match(source('sim-growth.js'), /if \(m\.legacy\) return false;/, 'the commercial picker skips legacy art');
   assert.match(source('sim-growth.js'), /LARGE_COMMERCIAL_LOT_SIZES = Object\.freeze\(\[\]\)/, 'no 9x9 commercial lots');
   assert.match(source('scripts/prepare-release-assets.js'), /LANDMARK_PREFIXES = \['commercial\/9x9\/'/, 'staged at 1024');

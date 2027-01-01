@@ -29,4 +29,4 @@ python ../shuntak/lines.py OUT.png boc
 
 日夜圖：`python ../shuntak/game.py boc OUT --only a --whole`。夜燈跟夜景相：撐、柱邊、中柱、桅杆長亮，外牆頂橫線冇燈，寫字樓得天花一行幼光；入遊戲時 `scripts/painted-night.js` 照原畫處理（AS_PAINTED）。
 
-進度：線稿、灰模已確認；上色同夜燈等確認。
+進度：全部確認，已入遊戲（`Models/commercial/5x5/commercialBuilding5-01-UH.png`，夜圖 `scripts/source-art/bankOfChina/night`）。

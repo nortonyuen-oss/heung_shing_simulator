@@ -545,6 +545,23 @@ async function main() {
   };
 
   let written = 0;
+  // The seasonal art: a model's Christmas walls laid on its deep-night picture, at full size.
+  const writeChristmasWalls = async (slug, logicalPath, entry, { raw, width, height }, walls) => {
+    const data = Buffer.from(raw);
+    for (const wall of walls) {
+      const packaged = manifest.entries[wall.asset]?.packagedPath;
+      const art = await sharp(packaged ? path.join(STAGE_ROOT, packaged) : path.join(ROOT, wall.asset)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      compositeChristmasWall(data, width, height, art.data, art.info.width, art.info.height, wall.c);
+    }
+    if (sampleOnly.length) {
+      await sharp(data, { raw: { width, height, channels: 4, premultiplied: false } }).png().toFile(path.join(SAMPLE_DIR, `${slug}__nightchristmas.png`));
+    } else {
+      await stageNight(manifest, entry, logicalPath, '__nightchristmas', require('crypto').createHash('sha256').update(data).digest('hex'), { data, width, height });
+      const hash = manifest.entries[logicalPath.replace(/\.[^.]+$/, '__nightchristmas.png')].hash;
+      await writeMirrored(slug, '__nightchristmas', data, width, height, `__nightchristmas${hash.slice(0, 12)}`);
+    }
+    written += 1;
+  };
   for (const slug of paintedTargets) {
     const { logicalPath, entry } = staged.get(slug);
     const { day, exponent, pixel } = await bakeCanvas(logicalPath, entry);
@@ -568,6 +585,8 @@ async function main() {
       if (await writeMirrored(slug, variant.suffix, raw, width, height, `${variant.suffix}${paintedHash}`)) written += 1;
       written += 1;
     }
+    const walls = wallProfiles[slug] || normalizeChristmasWalls(profiles[slug]?.christmasWalls);
+    if (walls.length) await writeChristmasWalls(slug, logicalPath, entry, { raw: variants.__nightdeep, width, height }, walls);
     console.log(`${slug}: painted night, ${lights} lights (${Object.entries(stats).map(([s, v]) => `${s.slice(7) || 'night'} ${v.lights}`).join(', ')})`);
   }
   for (const slug of targets) {
@@ -612,21 +631,7 @@ async function main() {
         const baked = await bakeOne(day, profile, deepVariant, windowIds, pixel);
         deepFull = { raw: baked.raw, width: baked.width, height: baked.height };
       }
-      const base = { data: Buffer.from(deepFull.raw), info: { width: deepFull.width, height: deepFull.height } };
-      const { width, height } = base.info;
-      for(const wall of walls) {
-        const packaged = manifest.entries[wall.asset]?.packagedPath;
-        const art = await sharp(packaged ? path.join(STAGE_ROOT, packaged) : path.join(ROOT,wall.asset)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-        compositeChristmasWall(base.data,width,height,art.data,art.info.width,art.info.height,wall.c);
-      }
-      const img = sharp(base.data,{ raw: { width,height,channels:4,premultiplied:false } });
-      if(sampleOnly.length) await img.png().toFile(path.join(SAMPLE_DIR,`${slug}__nightchristmas.png`));
-      else {
-        await stageNight(manifest, entry, logicalPath, '__nightchristmas',
-          require('crypto').createHash('sha256').update(base.data).digest('hex'), { data: base.data, width, height });
-        await writeMirrored(slug, '__nightchristmas', base.data, width, height, `__nightchristmas${manifest.entries[christmasLogical].hash.slice(0, 12)}`);
-      }
-      written++;
+      await writeChristmasWalls(slug, logicalPath, entry, deepFull, walls);
     }
     console.log(`${slug}: ${christmasOnly ? `${walls.length} Christmas wall(s)` : counts.join(', ') + ' lit windows'}`);
   }

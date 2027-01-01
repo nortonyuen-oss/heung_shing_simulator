@@ -87,7 +87,9 @@ test('every painted night is found by the bake, named as its day art', () => {
   const pieces = (name, count) => ['a', 'b', 'c', 'd'].flatMap((view) => Array.from({ length: count }, (_, i) => `${name}4-${view}${i + 1}`));
   const expected = [...Object.values(ASSETS).map((spec) => spec.name), ...pieces('shunTak', 3), ...pieces('macauTerminal', 6),
     // 海港城's three (harbour-city.js)
-    ...pieces('gateway', 3), ...pieces('oceanTerminal', 6), ...pieces('oceanCentre', 1).map((n) => n.replace('4-', '6-'))];
+    ...pieces('gateway', 3), ...pieces('oceanTerminal', 6), ...pieces('oceanCentre', 1).map((n) => n.replace('4-', '6-')),
+    // 中銀 (building-models-draft/bankofchina)
+    'commercialBuilding5-01-UH'];
   assert.deepEqual([...found.keys()].sort(), expected.sort());
   const bake = source('scripts/bake-night-textures.js');
   assert.match(bake, /require\('\.\/painted-night\.js'\)/);

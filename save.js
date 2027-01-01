@@ -1130,6 +1130,9 @@ function getMigratedCommercialFileName(record) {
   if (record?.type !== 'commercial') return null;
   const assetFileName = String(record.assetId ?? '').split('/').pop();
   const sourceFileName = record.sourceFileName || assetFileName;
+  // 中銀's garden-cut art on a 5x5 lot (until 2027-01) is the true-scale tower now; on 9x9 it stays
+  if (sourceFileName === 'commercialBuilding9-01-UH.png'
+    && (record.footprintCols === 5 || String(record.assetId ?? '').includes('commercial/5x5/'))) return 'commercialBuilding5-01-UH.png';
   return LEGACY_COMMERCIAL_FILE_MIGRATIONS[sourceFileName] ?? sourceFileName ?? null;
 }
 

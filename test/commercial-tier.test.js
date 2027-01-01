@@ -49,7 +49,7 @@ test('every renamed commercial model is catalogued with its grade', () => {
     };
   })()`, context);
 
-  // 27: the 中銀 garden cut (commercial/9x9, grown at 5x5) is the 5x5 art with its garden ring cut off;
+  // 27: the 中銀 garden cut (commercial/9x9, for saved cities) is the first 5x5 art with its garden ring cut off;
   // +23 Grade A offices (scripts/source-art/gradeAOffices): 19 H and 4 UH;
   // +15 彌敦道 buildings (scripts/source-art/nathanRoad): 3 L, 6 M and 6 H
   assert.equal(result.files.length, 65);

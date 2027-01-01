@@ -41,9 +41,9 @@ const FIXED_GROUND_TILE_PREFIXES = ['metroTrack/', 'metroViaduct/', 'metroPlatfo
 // bonnet (Norton 2026-12-23: 點解呢架的士比其他車細架咁多). Trim + pad alone keep the canvas as drawn.
 const KEEP_CANVAS_SCALE_PREFIXES = ['traffic/'];
 
-// Zone folders whose one model is shown landmark-sized (中銀, the tallest tower: some 500 px wide at zoom 1 on 5x5), and the
+// Zone folders whose one model is shown landmark-sized (中銀, the tallest tower: some 500 px wide and 1,300 tall at zoom 1), and the
 // 珍寶海鮮舫 (76 m, some 250 px wide at zoom 1; one view of it is loaded at a time).
-const LANDMARK_PREFIXES = ['commercial/9x9/', 'typhoonShelter/ts_floatingRestaurant', 'typhoonShelter/ts_superYacht', 'typhoonShelter/ts_oilTanker', 'vessels/cargoShip01'];
+const LANDMARK_PREFIXES = ['commercial/9x9/', 'commercial/5x5/commercialBuilding5-01', 'typhoonShelter/ts_floatingRestaurant', 'typhoonShelter/ts_superYacht', 'typhoonShelter/ts_oilTanker', 'vessels/cargoShip01'];
 
 function maxDimensionFor(relativeFromModels) {
   const top = relativeFromModels.split('/')[0];

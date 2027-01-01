@@ -597,7 +597,7 @@ function getFerryPierAt(row, col) {
 }
 
 // Tiles no pier may take and no ferry may cross: typhoon shelter water and its breakwaters, and a
-// 海鮮舫 out at sea.
+// 海鮮舫 or the 海運大廈 (harbour-city.js) out at sea.
 function getFerryShelterTiles() {
   const out = new Set();
   if (typeof getTyphoonShelterAnalyses !== 'function') return out;
@@ -608,6 +608,7 @@ function getFerryShelterTiles() {
   (typeof city !== 'undefined' && city.typhoonShelters?.moorings || []).forEach((m) => {
     for (let r = m.row; r < m.row + m.rows; r++) for (let c = m.col; c < m.col + m.cols; c++) out.add(`${r}:${c}`);
   });
+  if (typeof addOceanTerminalTiles === 'function') addOceanTerminalTiles(out);
   return out;
 }
 

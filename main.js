@@ -691,6 +691,9 @@ function getBuildingTypeLabel(type) {
     racecourse: 'building.racecourse',
     shun_tak_centre: 'building.shunTakCentre',
     macau_terminal: 'building.macauTerminal',
+    gateway_towers: 'building.gatewayTowers',
+    ocean_centre: 'building.oceanCentre',
+    ocean_terminal: 'building.oceanTerminal',
     park_small: 'building.smallPark',
     park_large: 'building.largePark',
     airport: 'building.airport',
@@ -2194,6 +2197,8 @@ function getSelectedPlacementFootprint(row, col) {
   // 港澳碼頭: 12x8 of sea off the nearest shore (macau-terminal.js)
   if (landmarkType === 'macau_terminal' && typeof getMacauTerminalPlan === 'function' && Number.isInteger(row)) return getMacauTerminalPlan(row, col);
   if (landmarkType === 'macau_terminal') return { footprintCols: 12, footprintRows: 8 };
+  // 海港城's three: turned to the sea, and the pier fitted to the shore (harbour-city.js)
+  if (typeof isHarbourCityType === 'function' && isHarbourCityType(landmarkType)) return getHarbourCityPlan(landmarkType, row, col);
   if (landmarkType) {
     const model = SPECIAL_BUILDING_MODELS[landmarkType];
     return {

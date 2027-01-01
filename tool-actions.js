@@ -379,8 +379,8 @@ function previewTouchToolAction(scene, draft) {
   } else if (TOUCH_BUILDING_TYPES[draft.tool]) {
     const type = TOUCH_BUILDING_TYPES[draft.tool];
     Object.assign(plan, getInfraPlacementQuote(row, col, type, draft.options.model));
-    // (the 港澳碼頭 fits itself round the press: plan.site)
-    plan.tiles = getFootprintTiles(plan.site?.row ?? row, plan.site?.col ?? col, plan.footprintCols || 1, plan.footprintRows || 1).map(([r, c]) => ({ row: r, col: c }));
+    // (the 港澳碼頭 fits itself round the press: plan.site; 海港城's know their own tiles)
+    plan.tiles = plan.site?.tiles?.map(([r, c]) => ({ row: r, col: c })) ?? getFootprintTiles(plan.site?.row ?? row, plan.site?.col ?? col, plan.footprintCols || 1, plan.footprintRows || 1).map(([r, c]) => ({ row: r, col: c }));
     identity = plan.tiles.map((tile) => touchTileIdentity(scene, tile.row, tile.col));
   } else if (draft.tool === 'road') {
     const pathInfo = getStraightDragPath(draft.start, draft.end);

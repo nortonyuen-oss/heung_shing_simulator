@@ -18,8 +18,12 @@ const SHUN_TAK_SEA_REACH = 3;          // tiles out from the lot's side in which
 const SHUN_TAK_SEA_SHARE = 0.3;        // of that strip, to turn to it
 const SHUN_TAK_DIRS = Object.freeze({ n: [-1, 0], e: [0, 1], s: [1, 0], w: [0, -1] });
 const SHUN_TAK_RIGHT_HAND = Object.freeze({ n: 'e', e: 's', s: 'w', w: 'n' });
-// The buildings drawn this way, by type: their art's keys (the 港澳碼頭 is six such pieces: macau-terminal.js).
-const SHUN_TAK_ART = Object.freeze({ shun_tak_centre: 'shun_tak_4x4', macau_terminal: 'macau_terminal_4x4' });
+// The buildings drawn this way, by type: their art's keys (the 港澳碼頭 is six such pieces: macau-terminal.js; the three
+// of 海港城: harbour-city.js).
+const SHUN_TAK_ART = Object.freeze({
+  shun_tak_centre: 'shun_tak_4x4', macau_terminal: 'macau_terminal_4x4',
+  gateway_towers: 'gateway_4x4', ocean_centre: 'ocean_centre_6x5', ocean_terminal: 'ocean_terminal_4x4',
+});
 let shunTakStamp = '';
 
 // Where a map direction points on screen at this turn of the map, as the art's view.
@@ -104,10 +108,12 @@ function placeShunTak(scene, row, col) {
   return true;
 }
 
+// pieces: [row, col] of each, and its [cols, rows] when it is not four by four.
 function placeShunTakPieces(scene, type, pieces, { lot, facing }) {
-  pieces.forEach(([r, c], i) => {
+  pieces.forEach(([r, c, cols = SHUN_TAK_PART_TILES, rows = SHUN_TAK_PART_TILES], i) => {
     const key = getShunTakArtKey(facing, i + 1, type);
-    const { model, opts } = getShunTakRecordArt(key);
+    const { model, opts: fit } = getShunTakRecordArt(key);
+    const opts = { ...fit, footprintCols: cols, footprintRows: rows };      // (a lot not square lies either way)
     placeSpriteBuilding(scene, r, c, key, opts);
     buildingData[getTileId(r, c)] = {
       type,
@@ -116,8 +122,8 @@ function placeShunTakPieces(scene, type, pieces, { lot, facing }) {
       age: 0,
       spriteKey: key,
       assetId: model.path,
-      footprintCols: SHUN_TAK_PART_TILES,
-      footprintRows: SHUN_TAK_PART_TILES,
+      footprintCols: cols,
+      footprintRows: rows,
       shunTakLot: lot,
       shunTakFacing: facing,
       shunTakPart: i + 1,
@@ -146,7 +152,7 @@ function removeShunTakPieces(scene, lotId, options = {}, type = 'shun_tak_centre
 // Each frame: the pieces' art for the map's turn, when it turns or a centre comes or goes.
 function updateShunTak(scene) {
   if (!scene?.buildingSprites || typeof buildingData === 'undefined') return;
-  const count = typeof getBuildingCount === 'function' ? getBuildingCount('shun_tak_centre') * 10 + getBuildingCount('macau_terminal') : 0;
+  const count = typeof getBuildingCount === 'function' ? Object.keys(SHUN_TAK_ART).reduce((sum, type) => sum * 10 + getBuildingCount(type), 0) : 0;
   const stamp = count ? `${mapRotation}|${count}` : '';
   if (stamp === shunTakStamp) return;
   shunTakStamp = stamp;
@@ -177,7 +183,7 @@ function setShunTakPieceArt(scene, id, record, key) {
   const { model, opts } = getShunTakRecordArt(key);
   if (!model) return;
   const fit = typeof applyBuildingGroundFit === 'function'
-    ? applyBuildingGroundFit(scene, key, { ...opts, footprintCols: SHUN_TAK_PART_TILES, footprintRows: SHUN_TAK_PART_TILES }) : opts;
+    ? applyBuildingGroundFit(scene, key, { ...opts, footprintCols: record.footprintCols ?? SHUN_TAK_PART_TILES, footprintRows: record.footprintRows ?? SHUN_TAK_PART_TILES }) : opts;
   Object.assign(record, {
     spriteKey: key, assetId: model.path,
     originX: fit.originX, originY: fit.originY, scale: fit.scale, scaleX: fit.scaleX, scaleY: fit.scaleY,

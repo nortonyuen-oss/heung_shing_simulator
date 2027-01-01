@@ -612,6 +612,9 @@ const TRANSPORT_DESTINATION_UNITS = Object.freeze({
   racecourse: 200,
   shun_tak_centre: 110,
   macau_terminal: 20,
+  gateway_towers: 110,
+  ocean_centre: 160,
+  ocean_terminal: 60,
 });
 
 const GAME_EXPANSION_REGISTRY = Object.freeze({

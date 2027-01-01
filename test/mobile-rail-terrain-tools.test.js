@@ -99,7 +99,7 @@ test('C3 adds exactly eleven tools to the touch catalog (and the light rail\'s t
   const c = setup();
   assert.equal(vm.runInContext('TOUCH_RAIL_TOOLS.length', c), 8);
   assert.equal(vm.runInContext('TOUCH_TERRAIN_MARINE_TOOLS.length', c), 5);
-  assert.equal(vm.runInContext('new Set(TOUCH_SUPPORTED_TOOLS).size', c), 78, 'with the 信德中心 (shun-tak.js), the 港澳碼頭 (macau-terminal.js), the nine 機場配套 (AIRPORT_PART_TYPES), the 機場跑道 (airport_runway), the 機場客運大樓 (airport-routes.js), the 社區中心 (welfare.js), the 郵輪碼頭 (cruise-terminal.js), the 城寨園區 (walled-city.js), the 濕地公園, the 沙田馬場 (racecourse.js), the 輕鐵 track and station and the 機場區 (airport-estate.js)');
+  assert.equal(vm.runInContext('new Set(TOUCH_SUPPORTED_TOOLS).size', c), 81, 'with the 信德中心 (shun-tak.js), the 港澳碼頭 (macau-terminal.js), the three of 海港城 (harbour-city.js), the nine 機場配套 (AIRPORT_PART_TYPES), the 機場跑道 (airport_runway), the 機場客運大樓 (airport-routes.js), the 社區中心 (welfare.js), the 郵輪碼頭 (cruise-terminal.js), the 城寨園區 (walled-city.js), the 濕地公園, the 沙田馬場 (racecourse.js), the 輕鐵 track and station and the 機場區 (airport-estate.js)');
 });
 
 test('undersea tunnel: a drag across open sea prices both bores and the two portals, built once', () => {

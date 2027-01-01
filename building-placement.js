@@ -30,11 +30,11 @@ function applyBuildingGroundFit(scene, key, options) {
   const footprintCols = options.footprintCols ?? 1;
   const footprintRows = options.footprintRows ?? 1;
   // The fit centres the lot between its side corners, which is the front corner only for a
-  // square footprint.
-  if (footprintCols !== footprintRows || typeof fitBuildingToGroundCorners !== 'function') return options;
+  // square footprint. An oblong lot's corners say so (`oblong`), and it stands by its front corner.
+  if (typeof fitBuildingToGroundCorners !== 'function') return options;
   const logicalPath = getBuildingModelLogicalPath(key);
   const corners = getBuildingGroundCorners(logicalPath);
-  if (!corners) return options;
+  if (!corners || (footprintCols !== footprintRows && !corners.oblong)) return options;
   const textureKey = getSpriteBuildingTextureKey(key);
   if (!scene?.textures?.exists?.(textureKey)) return options;
   const source = scene.textures.get(textureKey)?.getSourceImage?.();
@@ -50,7 +50,7 @@ function applyBuildingGroundFit(scene, key, options) {
   const baseScale = options.scale || 1;
   return {
     ...options,
-    originX: fit.originX / source.width,
+    originX: (corners.oblong ? toTexture(corners.front)[0] : fit.originX) / source.width,
     originY: fit.originY / source.height,
     scale: fit.scale,
     scaleX: fit.scale * ((options.scaleX ?? baseScale) / baseScale),
@@ -607,6 +607,8 @@ function removeBuilding(scene, row, col, options = {}) {
     removeShunTakPieces(scene, record.shunTakLot, options, 'macau_terminal');
     removeMacauTerminalPier(record.shunTakLot);
   }
+  // 海港城's: all the pieces of the one building (harbour-city.js)
+  if (record?.shunTakLot && typeof isHarbourCityType === 'function' && isHarbourCityType(record.type)) removeHarbourCity(scene, record, options);
   return true;
 }
 

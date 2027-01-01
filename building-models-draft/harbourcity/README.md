@@ -41,4 +41,16 @@ python ../shuntak/sheet.py DIR grey OUT.jpg 標題 terminal|gateway|centre      
 
 `paint.py`：塗色、舊化（用 `../shuntak/city.py` 同一套雨水漬同天台雜物）同夜燈。舊樓翼片有射燈、柱腳有紫光，新翼每層邊有一條白光，塔樓係寫字樓窗燈。所有燈長亮，冇閃燈。
 
-進度：線稿、灰模已確認；已加返綠化、店鋪、冷氣機、窗框等細節，同遊戲現有建築並排睇過；日景夜景等確認。海洋中心：線稿同灰模等確認。
+## 入遊戲
+
+`harbour-city.js`：三座分開起，玩家自己砌返 L 型（由北至南：港威大廈、一格馬路、海洋中心，再由海洋中心向海伸出海運大廈）。
+
+| 建築 | 佔地 | 件數 | 圖 |
+|---|---|---|---|
+| 港威大廈 `gateway_towers` | 12 × 4 | 三件 4 × 4 | `Models/specialSites/4x4/gateway4-<方向><件>.png` |
+| 海洋中心 `ocean_centre` | 6 × 5 | 一件 | `Models/specialSites/6x5/oceanCentre6-<方向>1.png` |
+| 海運大廈 `ocean_terminal` | 20 × 4（1 格岸、19 格海），加 2 × 2 圓筒車道 | 五件 4 × 4，一件 2 × 2 | `Models/specialSites/4x4/oceanTerminal4-<方向><件>.png` |
+
+夜景喺 `scripts/source-art/harbourCity/night/`。更新模型之後行 `../shuntak/game.py terminal|gateway|centre OUT`，改名放返入去，再行 `scripts/bake-night-textures.js`。
+
+進度：三座線稿、灰模已確認；海運大廈、港威大廈日景夜景已確認；海洋中心日景夜景等確認。

@@ -798,6 +798,15 @@ const BUILDING_GROUND_CORNERS = {
     `Models/specialSites/4x4/macauTerminal4-${view}${part}.png`,
     { left: [192, 746], front: [512, 906], right: [832, 746] },
   ]))),
+  // 海港城's (building-models-draft/harbourcity): 港威大廈 as the 信德中心; 海運大廈's pier and its two by two car ramp; 海洋中心's
+  // lot of six by five, whose front corner is off the middle
+  ...Object.fromEntries(['a', 'b', 'c', 'd'].flatMap((view, turn) => [
+    ...[1, 2, 3].map((part) => [`Models/specialSites/4x4/gateway4-${view}${part}.png`, { left: [0, 1784], front: [512, 2040], right: [1024, 1784] }]),
+    ...[1, 2, 3, 4, 5].map((part) => [`Models/specialSites/4x4/oceanTerminal4-${view}${part}.png`, { left: [0, 760], front: [512, 1016], right: [1024, 760] }]),
+    [`Models/specialSites/4x4/oceanTerminal4-${view}6.png`, { left: [0, 376], front: [256, 504], right: [512, 376] }],
+    [`Models/specialSites/6x5/oceanCentre6-${view}1.png`, turn % 2
+      ? { left: [0, 783.3], front: [465.5, 1016], right: [1024, 736.7], oblong: true } : { left: [0, 736.7], front: [558.5, 1016], right: [1024, 783.3], oblong: true }],
+  ])),
   // Accepted civic replacements: fit their parcel, not the transparent canvas.
   'Models/parks/park2x2/sportField3-02.png': { left: [240, 792.7], front: [814.1, 1079.7], right: [1360, 806.8] },
   'Models/parks/park3x3/swimmingPool3-01.png': { left: [200, 809.55], front: [780.02, 1100], right: [1400, 789.92] },
@@ -1390,6 +1399,21 @@ const MACAU_TERMINAL_MODELS = Object.freeze(['a', 'b', 'c', 'd'].flatMap((view) 
   footprintRows: 4,
 }))));
 SPECIAL_BUILDING_MODELS.macau_terminal = MACAU_TERMINAL_MODELS[4];
+// 海港城 (harbour-city.js), the same way: 港威大廈 in three 4x4 pieces; 海洋中心 in one, 6x5; 海運大廈 in five 4x4 and its
+// car ramp, 2x2. The models are the middle tower, the building, and the end with the front door.
+const HARBOUR_CITY_MODELS = Object.freeze(Object.fromEntries([
+  ['gateway_towers', 'gateway_4x4', '4x4/gateway4', [[4, 4], [4, 4], [4, 4]]],
+  ['ocean_centre', 'ocean_centre_6x5', '6x5/oceanCentre6', [[6, 5]]],
+  ['ocean_terminal', 'ocean_terminal_4x4', '4x4/oceanTerminal4', [[4, 4], [4, 4], [4, 4], [4, 4], [4, 4], [2, 2]]],
+].map(([type, key, path, parts]) => [type, Object.freeze(['a', 'b', 'c', 'd'].flatMap((view) => parts.map(([footprintCols, footprintRows], i) => Object.freeze({
+  spriteKey: `${key}_${view}${i + 1}`,
+  path: `Models/specialSites/${path}-${view}${i + 1}.png`,
+  footprintCols,
+  footprintRows,
+}))))])));
+SPECIAL_BUILDING_MODELS.gateway_towers = HARBOUR_CITY_MODELS.gateway_towers[1];
+SPECIAL_BUILDING_MODELS.ocean_centre = HARBOUR_CITY_MODELS.ocean_centre[0];
+SPECIAL_BUILDING_MODELS.ocean_terminal = HARBOUR_CITY_MODELS.ocean_terminal[0];
 const RACECOURSE_HALF_MODELS = Object.freeze([
   ['racecourse_6x6b', 'Models/specialSites/6x6/racecourse6-01b.png'],
   ['racecourse_6x6a_m', 'Models/specialSites/6x6/racecourse6-01a_m.png'],
@@ -1522,6 +1546,7 @@ function getAllSpecialBuildingModels(buildingType) {
   if (buildingType === 'racecourse') return [...models, ...RACECOURSE_HALF_MODELS];
   if (buildingType === 'shun_tak_centre') return [...SHUN_TAK_MODELS];
   if (buildingType === 'macau_terminal') return [...MACAU_TERMINAL_MODELS];
+  if (HARBOUR_CITY_MODELS[buildingType]) return [...HARBOUR_CITY_MODELS[buildingType]];
   return models;
 }
 
@@ -1773,6 +1798,10 @@ const SPECIAL_BUILDING_UNLOCKS = {
   // (three pieces, three records: one centre reaches the limit)
   shun_tak_centre:    { unlockPopulation: 35000, maxCount: 1 },
   macau_terminal:     { unlockPopulation: 25000, maxCount: 1 },
+  // 海港城's three (harbour-city.js)
+  gateway_towers:     { unlockPopulation: 40000, maxCount: 1 },
+  ocean_centre:       { unlockPopulation: 20000, maxCount: 1 },
+  ocean_terminal:     { unlockPopulation: 15000, maxCount: 1 },
   football_stadium:   { unlockPopulation: 40000, maxCount: 1 },
   airport:            { requiresResolution: 'roseGardenAirportProject', hideUntilApproved: true, maxCount: 1 },
   // 機場客運大樓: only beside a built airport (airport-routes.js: each lifts the routes' daily cap)
@@ -1817,6 +1846,11 @@ const SPECIAL_BUILDING_EFFECTS = {
   shun_tak_centre:    { attractivenessBonus: 2, landValueBonus: 0.05, landValueRadius: 8, revenue: 420, upkeep: 260 },
   // each of its six pieces (macau-terminal.js); what it earns is its jetfoils' fares
   macau_terminal:     { attractivenessBonus: 0.5, landValueBonus: 0.005, landValueRadius: 6, upkeep: 60 },
+  // 海港城 (harbour-city.js): offices over shops, each of its three pieces; offices over a mall, one piece; and the mall on
+  // the pier, each of its six
+  gateway_towers:     { attractivenessBonus: 2, landValueBonus: 0.05, landValueRadius: 8, revenue: 460, upkeep: 290 },
+  ocean_centre:       { attractivenessBonus: 4, landValueBonus: 0.06, landValueRadius: 8, revenue: 760, upkeep: 460 },
+  ocean_terminal:     { attractivenessBonus: 1.2, landValueBonus: 0.01, landValueRadius: 6, happinessBonus: 0.001, revenue: 190, upkeep: 120 },
   public_market:      { landValueBonus: 0.02, landValueRadius: 6, upkeep: 80 },
   exhibition_center: { attractivenessBonus: 6,  landValueBonus: 0.10, landValueRadius: 10, revenue: 260, upkeep: 900 },
   cultural_center:    { attractivenessBonus: 5,  landValueBonus: 0.08, landValueRadius: 8,  happinessBonus: 0.015, upkeep: 520 },
@@ -1878,6 +1912,9 @@ const SPECIAL_BUILDING_COSTS = {
   racecourse:         24000,
   shun_tak_centre:    36000,
   macau_terminal:     28000,
+  gateway_towers:     40000,
+  ocean_centre:       22000,
+  ocean_terminal:     32000,
   public_market:      3200,
   exhibition_center: 15000,
   cultural_center:    9000,
@@ -2000,6 +2037,9 @@ const BUILDING_POWER_DEMAND = {
   racecourse: 12,
   shun_tak_centre: 14,
   macau_terminal: 3,
+  gateway_towers: 15,
+  ocean_centre: 24,
+  ocean_terminal: 7,
   seafood_restaurant: 4,
   fish_loading_bay: 1,
   yacht_club: 5,

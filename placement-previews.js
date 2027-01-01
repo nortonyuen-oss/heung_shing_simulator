@@ -185,6 +185,11 @@ function updateBuildingPlacementGuide(scene, pointer) {
     drawFootprintGuide(scene, footprint.row, footprint.col, footprintCols, footprintRows, footprint.ok);
     return;
   }
+  // 海港城's three: the tiles they would take, the pier and its ramp from the nearest shore (harbour-city.js)
+  if (typeof HARBOUR_CITY_TOOLS !== 'undefined' && HARBOUR_CITY_TOOLS[selectedTool]) {
+    drawHarbourCityGuide(scene, HARBOUR_CITY_TOOLS[selectedTool], tile);
+    return;
+  }
   // 海鮮舫: green on the 4 x 3 it would moor on (it fits itself round the pointer), red where it may not
   if (selectedTool === 'floating-restaurant' && typeof getTyphoonShelterFloatingRestaurantPlacement === 'function') {
     const { site } = getTyphoonShelterFloatingRestaurantPlacement(tile.row, tile.col);

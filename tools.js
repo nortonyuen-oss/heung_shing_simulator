@@ -49,6 +49,9 @@ const LANDMARK_TOOL_BUILDING_TYPES = {
   'racecourse':        'racecourse',
   'shun-tak-centre':   'shun_tak_centre',
   'macau-terminal':    'macau_terminal',
+  'gateway-towers':    'gateway_towers',
+  'ocean-centre':      'ocean_centre',
+  'ocean-terminal':    'ocean_terminal',
   'heritage-temple':   'heritage_temple',
   'grand-temple':      'grand_temple',
   'heritage-church':   'heritage_church',
@@ -515,6 +518,10 @@ function getInfraPlacementQuote(row, col, buildingType, buildingModel, options =
     // 12x8 of sea off the nearest shore, wherever in it the press was (macau-terminal.js)
     site = getMacauTerminalQuote(row, col);
     ({ footprintCols, footprintRows, reason } = site);
+  } else if (typeof isHarbourCityType === 'function' && isHarbourCityType(buildingType)) {
+    // 海港城: turned to the sea, and the pier fitted to the shore (harbour-city.js)
+    site = getHarbourCityQuote(buildingType, row, col);
+    ({ footprintCols, footprintRows, reason } = site);
   } else if (!canPlaceBuildingFootprint(row, col, footprintCols, footprintRows)) reason = t('mobile.blocked');
   if (!reason && buildingType === 'gold_coast_hotel') reason = whyNotGoldCoastHotel(row, col, footprintCols, footprintRows) || '';
   return { ok: !reason, reason, cost: INFRA_COSTS[buildingType], footprintCols, footprintRows, ...(site ? { site } : {}) };
@@ -550,6 +557,13 @@ function placeInfraBuilding(scene, row, col, buildingType, placementModel = null
   // 港澳碼頭: six pieces on the sea, and its line to 澳門 opened with them (macau-terminal.js)
   if (buildingType === 'macau_terminal') {
     placeMacauTerminal(scene, quote.site);
+    refreshInfrastructureEffects(scene);
+    return true;
+  }
+
+  // 海港城's three: one piece, three or six (harbour-city.js)
+  if (typeof isHarbourCityType === 'function' && isHarbourCityType(buildingType)) {
+    placeHarbourCity(scene, buildingType, quote.site);
     refreshInfrastructureEffects(scene);
     return true;
   }

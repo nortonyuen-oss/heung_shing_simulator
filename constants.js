@@ -1432,11 +1432,13 @@ SPECIAL_BUILDING_MODELS.gateway_towers = HARBOUR_CITY_MODELS.gateway_towers[1];
 SPECIAL_BUILDING_MODELS.ocean_centre = HARBOUR_CITY_MODELS.ocean_centre[0];
 SPECIAL_BUILDING_MODELS.ocean_terminal = HARBOUR_CITY_MODELS.ocean_terminal[0];
 // 香城大球場's pictures: two views of a 10x13 lot, empty and on a match day (football-stadium.js).
+// `onDemand`: fetched when first shown, on the desktop too (main.js preload).
 const FOOTBALL_STADIUM_MODELS = Object.freeze(['', '_match'].flatMap((day) => [['a', 10, 13], ['b', 13, 10]].map(([view, footprintCols, footprintRows]) => Object.freeze({
   spriteKey: `football_stadium_10x13_${view}${day}`,
   path: `Models/specialSites/10x13/footballStadium10-${view}${day.replace('_', '-')}.png`,
   footprintCols,
   footprintRows,
+  onDemand: view === 'b' || day !== '',
 }))));
 const RACECOURSE_HALF_MODELS = Object.freeze([
   ['racecourse_6x6b', 'Models/specialSites/6x6/racecourse6-01b.png'],

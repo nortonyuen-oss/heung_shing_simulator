@@ -32,7 +32,7 @@ P = lambda u, v, z: (CX + u, CY + v, z)
 
 DAY = {'turf': ((.085, .21, .035), .95), 'turf2': ((.070, .175, .03), .95), 'line': ((.80, .82, .80), .8), 'track': ((.045, .05, .055), .9), 'seat': ((.026, .105, .078), .5), 'seat2': ((.036, .13, .097), .5), 'tread': ((.40, .40, .38), .85), 'aisle': ((.56, .53, .44), .85), 'fascia': ((.60, .60, .57), .6), 'wall': ((.52, .51, .47), .7), 'tile': ((.58, .56, .51), .6),
        'membrane': ((.60, .60, .58), .5), 'membrane2': ((.52, .52, .50), .5), 'under': ((.62, .58, .42), .7), 'truss': ((.76, .77, .77), .4), 'pylon': ((.66, .68, .70), .5), 'step': ((.56, .53, .44), .85), 'riser': ((.43, .41, .35), .9), 'floor': ((.50, .47, .42), .9), 'brick': ((.34, .13, .08), .9), 'red': ((.52, .035, .02), .45), 'redrail': ((.60, .03, .03), .35),
-       'white': ((.74, .75, .75), .45), 'glass': ((.05, .16, .14), .08), 'glass2': ((.07, .20, .17), .08), 'mull': ((.55, .57, .57), .4), 'dark': ((.035, .04, .045), .5), 'screen': ((.015, .02, .03), .25), 'steel': ((.34, .35, .36), .45), 'rail': ((.60, .62, .62), .4), 'grass': ((.085, .17, .04), .95), 'net': ((.78, .78, .78), .7), 'lampglass': ((.80, .82, .80), .3), 'louvre': ((.05, .055, .06), .5),
+       'white': ((.74, .75, .75), .45), 'glass': ((.05, .16, .14), .08), 'glass2': ((.07, .20, .17), .08), 'mull': ((.55, .57, .57), .4), 'dark': ((.035, .04, .045), .5), 'screen': ((.015, .02, .03), .25), 'steel': ((.34, .35, .36), .45), 'rail': ((.60, .62, .62), .4), 'grass': ((.085, .17, .04), .95), 'net': ((.78, .78, .78), .7), 'lampglass': ((.80, .82, .80), .3), 'flood': ((.86, .90, .92), .25), 'louvre': ((.05, .055, .06), .5),
        'ring1': ((.03, .20, .55), .35), 'ring2': ((.02, .30, .12), .35), 'ring3': ((.75, .30, .02), .35), 'ring4': ((.55, .03, .03), .35), 'ring5': ((.38, .40, .42), .35), 'banner': ((.55, .03, .03), .7), 'deck': ((.48, .47, .44), .8), 'pod': ((.42, .42, .40), .6), 'shop': ((.1, .1, .1), .3)}
 DAY.update({f'{n}_{k}': DAY[n] for n in ('glass', 'glass2') for k in looks.LIT})
 
@@ -184,6 +184,13 @@ def span(b, s):
     for k in range(N):
         for p, q in ((A, D), (D, E), (E, A)): b.tube('truss', [p[k], q[k]], .10, 4, False); b.tube('truss', [p[k], q[k + 1]] if k % 2 else [q[k], p[k + 1]], .10, 4, False)
     for k in range(8, N - 7, 2): q = E[k] - V((0, 0, .5)); b.box('steel', q - V((.45, .9, .35)), q + V((.45, .9, .35))); b.box('lampglass', q + V((-s * .45 - .06, -.8, -.3)), q + V((-s * .45 + .06, .8, .25)))
+    if MATCH:                                                # a match's floodlights: banks of lamps hung along the arch, turned down at the pitch
+        for k in range(9, N - 8, 3):
+            q = E[k] - V((0, 0, 1.6)); t = (mid[k + 1] - mid[k - 1]).normalized(); n = V((-s * .93, 0, -.37)); u = n.cross(t).normalized(); u = u if u.z > 0 else -u; at = lambda i, j, d=0.0: q + t * i + u * j + n * (.5 + d)
+            b.poly('steel', [at(-3.3, -1.45), at(3.3, -1.45), at(3.3, 1.45), at(-3.3, 1.45)]); b.poly('steel', [at(-3.3, 1.45), at(3.3, 1.45), at(3.3, -1.45), at(-3.3, -1.45)])
+            FLARES.append((tuple(q + n * .8), (CX - s * 14, CY + (q.y - CY) * .62, PZ), 1.0, s))
+            for i in range(5):
+                for j in (-.68, .68): c = -2.56 + 1.28 * i; e = [at(c + .56 * math.cos(w), j + .56 * math.sin(w), .06) for w in [2 * math.pi * m / 10 for m in range(10)]]; b.poly('flood', e); b.poly('flood', e[::-1])
     f = mid[0]; x, y = f.x, f.y; r = lambda wx, wy, z, dy=0: [(x - wx, y - wy + dy, z), (x + wx, y - wy + dy, z), (x + wx, y + wy + dy, z), (x - wx, y + wy + dy, z)]; lo, hi = r(3.0, 4.6, 0, -1.0), r(.95, 1.1, 10.9)
     for k in range(4): m = (k + 1) % 4; b.poly('pylon', [lo[k], lo[m], hi[m], hi[k]])
     b.poly('pylon', hi); b.ball('steel', (x, y, 11.0), .85, 10, 6)
@@ -304,16 +311,16 @@ WHITE = (.93, 1.0, .95)
 def lights(M, obs, coll, T):
     from looks import COOL, TUBE, WARM, glowing
     import ship_age
-    paint.windows(M, obs, {'glass': 1.15, 'glass2': 1.15}, {'lampglass': ((.95, 1.0, 1.0), 9.0)}); strip = looks.strips(coll); at = lambda q: V(P(*q))
+    paint.windows(M, obs, {'glass': 1.15, 'glass2': 1.15}, {'lampglass': ((.95, 1.0, 1.0), 9.0), **({'flood': ((.95, 1.0, 1.0), 14.0)} if MATCH else {})}); up = 2.1 if MATCH else 1.0; strip = looks.strips(coll); at = lambda q: V(P(*q))
     glowing(M, 'under', (1.0, .95, .74), .34); glowing(M, 'truss', (.90, .96, 1.0), .16)
     for n, k in (('membrane', 1.25), ('membrane2', 1.05)):         # the light under the cloth comes through it, most by the arch
         glowing(M, n, (1.0, .93, .70), k); q = ship_age.Nodes(M[n]); far = q.ramp(q.math('ABSOLUTE', q.math('SUBTRACT', q.x, CX)), 38, 92, 1.0, .50); q.l.new(q.math('MULTIPLY', q.math('MULTIPLY', far, q.ramp(q.noise(.06, detail=2, off=3), .3, .7, .75, 1.1)), k), M[n].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'])
     step = 2 * VE / 8
     for s in (-1, 1):
         for k in range(8):
-            v0, v1 = -VE + step * (k + .1), -VE + step * (k + .9); a, c = skin(v0, .26, s) - V((0, 0, 3.2)), skin(v1, .26, s) - V((0, 0, 3.2)); m = (a + c) / 2; strip(a, c, at((s * 6, (v0 + v1) * .32, PZ)) - m, 330, WHITE, 1.2)      # across the pitch
-            strip(a, c, (s * .75, 0, -1), 40, WHITE, 1.2)        # and down on the seats
-        for k in range(5): v = -62 + 31 * k; a, c = arch(v - 8, s) - V((0, 0, 3)), arch(v + 8, s) - V((0, 0, 3)); strip(a, c, at((-s * 8, v * .7, PZ)) - (a + c) / 2, 210, WHITE, 1.0)
+            v0, v1 = -VE + step * (k + .1), -VE + step * (k + .9); a, c = skin(v0, .26, s) - V((0, 0, 3.2)), skin(v1, .26, s) - V((0, 0, 3.2)); m = (a + c) / 2; strip(a, c, at((s * 6, (v0 + v1) * .32, PZ)) - m, 330 * up, WHITE, 1.2)      # across the pitch
+            strip(a, c, (s * .75, 0, -1), 40 * (1 + (up - 1) * .5), WHITE, 1.2)        # and down on the seats
+        for k in range(5): v = -62 + 31 * k; a, c = arch(v - 8, s) - V((0, 0, 3)), arch(v + 8, s) - V((0, 0, 3)); strip(a, c, at((-s * 8, v * .7, PZ)) - (a + c) / 2, 210 * up, WHITE, 1.0)
         for z in (CZ + .05, 15.0, 21.5, 28.0):                   # the decks behind the stands
             for k in range(7):
                 v0, v1 = -VE + 24 * k, -VE + 24 * (k + 1)
@@ -349,12 +356,18 @@ def board(coll, live):
     put('香城大球場' if live else '下一場', .5, .89, 1.15, 'w', Y.ZH)
 
 
+FLARES = []                                                  # a match's floodlights: where each bank hangs, the turf it is turned at, how bright, the arch's side
+MATCH = False                                                # a match day, and its floodlights
+
+
 def build(look='grey', pose='port'):
+    global MATCH
     import bpy
+    MATCH = pose == 'match'; FLARES.clear()
     K.reset_scene(40); coll = bpy.data.collections.new('Stadium'); bpy.context.scene.collection.children.link(coll); b = Batch(); rnd, late = random.Random(1994), random.Random(40); SEATS.clear()
     pitch(b); lower(b); ground(b, rnd); plaza(b, rnd); club(b, late)
     for s in (-1, 1): upper(b, s, late); roof(b, s); span(b, s)
-    B.GREY = {'turf': .42, 'turf2': .38, 'line': .75, 'track': .18, 'seat': .20, 'seat2': .25, 'tread': .48, 'aisle': .62, 'fascia': .62, 'wall': .48, 'tile': .56, 'membrane': .60, 'membrane2': .54, 'under': .55, 'truss': .68, 'pylon': .60, 'step': .60, 'riser': .40, 'floor': .54, 'brick': .36, 'red': .26, 'redrail': .30, 'white': .66, 'mull': .5, 'dark': .07, 'screen': .05, 'steel': .36, 'rail': .55, 'grass': .36, 'net': .7, 'lampglass': .7, 'louvre': .07, 'banner': .3, 'pod': .4, 'deck': .5,
+    B.GREY = {'turf': .42, 'turf2': .38, 'line': .75, 'track': .18, 'seat': .20, 'seat2': .25, 'tread': .48, 'aisle': .62, 'fascia': .62, 'wall': .48, 'tile': .56, 'membrane': .60, 'membrane2': .54, 'under': .55, 'truss': .68, 'pylon': .60, 'step': .60, 'riser': .40, 'floor': .54, 'brick': .36, 'red': .26, 'redrail': .30, 'white': .66, 'mull': .5, 'dark': .07, 'screen': .05, 'steel': .36, 'rail': .55, 'grass': .36, 'net': .7, 'lampglass': .7, 'flood': .8, 'louvre': .07, 'banner': .3, 'pod': .4, 'deck': .5,
               **{f'ring{k}': .28 + .07 * k for k in range(1, 6)}, **{n + k: g for n, g in (('glass', .12), ('glass2', .15)) for k in ('', *('_' + q for q in looks.LIT))}}
     paint.AGE.update(AGED); M = B.materials({**DAY, **C.MATS}, look); obs = b.write(M, coll); signs(coll, M)
     if pose == 'match': import crowd; crowd.match(sys.modules[__name__], SEATS, coll, look)
@@ -366,7 +379,7 @@ def build(look='grey', pose='port'):
 LOT, BASE, TALL, PIECES = (0.0, 0.0, WID, LEN), 0.0, 70, ((0, 0, 10, 13),)
 ACROSS, HIGH, WIDE = 2048 * 8 / 23, 2048, 2048                # the game's picture: 2048 pixels across the 10 x 13 tiles
 BARE = 'truss', 'ring', 'net', 'fan '
-GLOW = {'lampglass': .9, 'glass2_warm': .22, 'glass2_cool': .22, 'glass_warm': .15, 'lamp': .5}, (1.0, .97, .88)
+GLOW = {'lampglass': .9, 'flood': 2.6, 'glass2_warm': .22, 'glass2_cool': .22, 'glass_warm': .15, 'lamp': .5}, (1.0, .97, .88)
 PAGE = dict(title='香城大球場　線稿', note='一格地 20 米，成幅地 10 × 13 格（200 × 260 米）', box=(-14, 214, -14, 274, -3, 66), scale=5, names={'north': '正面（大樓梯同入口）', 'west': '側面（右看台）', 'top': '俯視（下邊係正面）'}, dims=[
     ('north', (-8, 0, 0), (-8, 0, CROWN), '拱頂 57 米', 0, 0), ('west', (0, CY + FEET[0], 62), (0, CY + FEET[1], 62), '拱跨 241.5 米', 0, -16), ('top', (0, -6, 0), (WID, -6, 0), '200 米（10 格）', 0, 16), ('top', (-5, 0, 0), (-5, LEN, 0), '260 米', 0, 0), ('top', (CX - 93.2, 266, 0), (CX + 93.2, 266, 0), '兩邊屋頂外沿 186 米', 0, -16)])
 VIEWS = {

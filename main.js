@@ -864,6 +864,7 @@ function preload() {
   const queuedFixedTextureKeys = new Set();
   fixedBuildingModels.forEach((model) => {
     if (globalThis.HEUNG_SHING_CONFIG?.platform === 'web') return;
+    if (model.onDemand) return;
     const textureKey = getFixedBuildingTextureKey(model);
     if (!textureKey || queuedFixedTextureKeys.has(textureKey)) return;
     queuedFixedTextureKeys.add(textureKey);

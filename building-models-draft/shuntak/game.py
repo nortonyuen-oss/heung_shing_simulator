@@ -52,6 +52,19 @@ def bloom(rgb, al, k, named, lamps, tint):
     a = np.maximum(al, np.where(soft > .012, soft, 0)); return np.clip(out / np.maximum(a, 1e-3)[..., None], 0, 1), a
 
 
+def flares(rgb, al, banks, pix, tint):
+    """floodlights seen from the town: a glare at each bank that faces the viewer, and a thin shaft of light down to the turf it is turned at."""
+    import cv2
+    H, W = al.shape; u = PX / 7.24; core, air, shaft = (np.zeros((H, W), np.float32) for _ in range(3))
+    for p, q, e in banks:
+        a, c = np.array(pix(p)[:2], np.float64), np.array(pix(q)[:2], np.float64); cv2.circle(core, tuple(int(round(v)) for v in a), max(1, round(4.5 * u)), float(e), -1); cv2.circle(air, tuple(int(round(v)) for v in a), max(1, round(13 * u)), float(e), -1)
+        d = c - a; n = np.array((-d[1], d[0])) / max(1, np.hypot(*d)); one = np.zeros((H, W), np.float32)
+        for k in range(14): s0, s1 = k / 14, (k + 1) / 14; w0, w1 = (5 + 40 * s0) * u, (5 + 40 * s1) * u; cv2.fillConvexPoly(one, np.array([a + d * s0 + n * w0, a + d * s1 + n * w1, a + d * s1 - n * w1, a + d * s0 - n * w0]).round().astype(np.int32), float(e * (1 - s0) ** 1.3))
+        shaft = 1 - (1 - shaft) * (1 - .10 * cv2.GaussianBlur(one, (0, 0), 5 * u))
+    soft = (.95 * cv2.GaussianBlur(core, (0, 0), 2.2 * u) + .60 * cv2.GaussianBlur(air, (0, 0), 11 * u) + .45 * cv2.GaussianBlur(air, (0, 0), 30 * u) + shaft).clip(0, 1) * np.where(al > .5, 1, .6)
+    g = soft[..., None] * np.array(tint, np.float32); out = 1 - (1 - rgb * al[..., None]) * (1 - g); a = np.maximum(al, np.where(soft > .012, soft, 0)); return np.clip(out / np.maximum(a, 1e-3)[..., None], 0, 1), a
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('model'); ap.add_argument('out'); ap.add_argument('--only', default='a,b,c,d'); ap.add_argument('--looks', default='day,night'); ap.add_argument('--samples', type=int, default=32); ap.add_argument('--whole', action='store_true', help='keep the uncut picture too'); ap.add_argument('--reuse', action='store_true', help='cut again the pictures already rendered in OUT')
     a = ap.parse_args(); M = importlib.import_module(a.model); import looks; looks.ground()
@@ -89,6 +102,7 @@ def main():
             else: rgb = city.ink(rgb, z, n, k, named, bare=bare)
             halo = getattr(M, 'GLOW', None) if look == 'night' else None
             for lamps, tint in (halo if halo and isinstance(halo[0], tuple) else [halo] if halo else []): rgb, al = bloom(rgb, al, k, named, lamps, tint)
+            if look == 'night' and getattr(M, 'FLARES', None): rgb, al = flares(rgb, al, [(p, q, e) for p, q, e, s in M.FLARES if (1 if v == 'a' else -1) * s < 0], pix, (.96, 1.0, .97))
             # where each visible point stands: back along the ray
             R = np.array(cam.matrix_world.to_3x3()); o = np.array(cam.matrix_world.translation); u = (np.arange(W) + .5 - W / 2) / PX; w = (H / 2 - np.arange(H) - .5) / PX
             P = o + u[None, :, None] * R[:, 0] + w[:, None, None] * R[:, 1] - np.where(z < 4000, z, 900)[..., None] * R[:, 2]

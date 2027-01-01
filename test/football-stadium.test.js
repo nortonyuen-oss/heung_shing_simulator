@@ -155,6 +155,9 @@ test('the four pictures, their lots and ground corners agree; the 4x4 is for old
   const models = run(c, "getAllSpecialBuildingModels('football_stadium')");
   assert.deepEqual([...models].map((m) => m.spriteKey).sort(), ['football_stadium_10x13_a', 'football_stadium_10x13_a_match', 'football_stadium_10x13_b', 'football_stadium_10x13_b_match', 'football_stadium_4x4']);
   assert.equal(models.find((m) => m.spriteKey === 'football_stadium_4x4').legacy, true);
+  // only the plain view is loaded at the start
+  assert.deepEqual([...models].filter((m) => m.onDemand).length, 3);
+  assert.match(source('main.js'), /if \(model\.onDemand\) return;/);
   models.filter((m) => !m.legacy).forEach((m) => {
     c.path = m.path;
     const g = run(c, 'BUILDING_GROUND_CORNERS[path]');

@@ -16,11 +16,12 @@ from mathutils import Vector as V
 from ship_kit import Batch
 
 T = 20.0
+FLAGS, SIGNS, FLOODS = [], [], []                           # where the town's flag flies, the boards to letter, the floodlights: park_paint.py
 MEN = []                                                    # a man of 1.7 m here and there, for the drawing only
 DAY = {'pavers': ((.40, .15, .10), .9), 'pavers2': ((.34, .13, .09), .9), 'stone': ((.52, .47, .38), .9), 'stone2': ((.44, .40, .33), .9), 'lawn': ((.09, .19, .04), .95), 'hedge': ((.05, .13, .025), .9), 'rubber': ((.42, .12, .08), .9), 'rubber2': ((.05, .16, .34), .9), 'sand': ((.62, .48, .28), .95), 'asphalt': ((.30, .30, .28), .9),
        'court': ((.05, .22, .15), .8), 'courtred': ((.42, .10, .05), .8), 'line': ((.80, .82, .80), .8), 'track': ((.44, .12, .07), .9), 'water': ((.02, .30, .48), .06), 'tile': ((.62, .68, .68), .4), 'lane': ((.02, .05, .25), .6),
        'wood': ((.26, .13, .05), .6), 'iron': ((.04, .05, .05), .5), 'green': ((.03, .14, .08), .5), 'red': ((.52, .035, .02), .4), 'yellow': ((.72, .42, .02), .4), 'blue': ((.03, .12, .42), .4), 'orange': ((.70, .20, .02), .4), 'steel': ((.45, .47, .48), .3), 'white': ((.74, .75, .74), .5), 'wall': ((.60, .55, .43), .8), 'deck': ((.44, .43, .40), .9),
-       'roof': ((.04, .11, .22), .5), 'roof2': ((.03, .17, .13), .5), 'board': ((.66, .64, .56), .6), 'boardpost': ((.05, .10, .08), .5), 'dark': ((.035, .04, .045), .5), 'glass': ((.05, .12, .14), .1), 'bronze': ((.09, .065, .035), .35), 'granite': ((.40, .38, .34), .7), 'rope': ((.10, .10, .12), .7), 'flower': ((.60, .05, .04), .8), 'flower2': ((.62, .22, .30), .8), 'net': ((.75, .75, .75), .7), 'flag': ((.55, .03, .03), .7), 'flag2': ((.02, .05, .30), .7), 'man': ((.6, .05, .04), .6), 'mesh': ((.06, .16, .11), .5)}
+       'roof': ((.04, .11, .22), .5), 'roof2': ((.03, .17, .13), .5), 'board': ((.66, .64, .56), .6), 'boardpost': ((.05, .10, .08), .5), 'dark': ((.035, .04, .045), .5), 'glass': ((.05, .12, .14), .1), 'bronze': ((.09, .065, .035), .35), 'granite': ((.40, .38, .34), .7), 'rope': ((.10, .10, .12), .7), 'flower': ((.46, .045, .03), .8), 'flower2': ((.62, .22, .30), .8), 'net': ((.75, .75, .75), .7), 'man': ((.6, .05, .04), .6), 'mesh': ((.13, .25, .19), .5)}
 
 
 class At:
@@ -75,8 +76,8 @@ def lamp(b, x, y, z=0, h=4.2):
     C.LAMPS.append((x, y, z + h + .22)); b.tube('boardpost', [(x, y, z), (x, y, z + .5), (x, y, z + h)], [.11, .07, .05], 8); b.ball('lamp', (x, y, z + h + .22), .24, 10, 8)
 
 
-def sign(b, x, y, a, w=1.8, h=1.0, top=2.2, z=0):
-    at = turn(x, y, a); prism(b, 'board', at, -w / 2, -.04, z + top - h, w / 2, .04, z + top)
+def sign(b, x, y, a, w=1.8, h=1.0, top=2.2, z=0, text=''):
+    at = turn(x, y, a); SIGNS.append((at, w, h, z + top - h / 2, text, 'dark')); prism(b, 'board', at, -w / 2, -.04, z + top - h, w / 2, .04, z + top)
     for s in (-1, 1): prism(b, 'boardpost', at, s * w / 2 - .05, -.06, z, s * w / 2 + .05, .06, z + top + .08)
 
 
@@ -84,7 +85,7 @@ def kerb(b, x0, y0, x1, y1, h=.45, w=.25, m='curb', fill='soil'): b.box(m, (x0, 
 
 
 def shrubs(b, x0, y0, x1, y1, z, rnd, n, r=(.35, .6), flowers=.0):
-    for _ in range(n): q = rnd.uniform(*r); b.ball(rnd.choice(('flower', 'flower2')) if rnd.random() < flowers else rnd.choice(('leaf', 'leaf2', 'leaf3')), (rnd.uniform(x0 + .3, x1 - .3), rnd.uniform(y0 + .3, y1 - .3), z + q * .55), q, 7, 5, .8)
+    for _ in range(n): q = rnd.uniform(*r); u, v = rnd.uniform(x0 + .3, x1 - .3), rnd.uniform(y0 + .3, y1 - .3); b.ball(rnd.choice(('leaf', 'leaf2', 'leaf3')), (u, v, z + q * .55), q, 7, 5, .8); [b.ball(m, (u + q * .8 * math.cos(k * 1.05 + u), v + q * .8 * math.sin(k * 1.05 + u) * (k > 0), z + q * (.75 + .5 * (k % 2))), q * .30, 5, 4) for m in [rnd.choice(('flower', 'flower2'))] for k in range(6)] if rnd.random() < flowers * 2 else None
 
 
 def hedge(b, x0, y0, x1, y1, z0=0, h=.8):
@@ -94,7 +95,7 @@ def hedge(b, x0, y0, x1, y1, z0=0, h=.8):
 def flame(b, x, y, z, h, rnd):
     """a flame tree: wide, flat and red on top."""
     b.tube('trunk', [(x, y, z), (x + .1, y, z + h * .55)], [.24, .15], 7); [b.tube('trunk', [(x + .1, y, z + h * .52), (x + .1 + math.cos(a) * h * .26, y + math.sin(a) * h * .26, z + h * .74)], [.13, .06], 5) for a in (.4, 1.9, 3.3, 4.9)]
-    for k in range(16): a, q = rnd.uniform(0, 6.28), rnd.random() ** .6; b.ball('flower' if k % 3 else 'leaf2', (x + math.cos(a) * h * .42 * q, y + math.sin(a) * h * .42 * q, z + h * (.70 + .16 * (1 - q))), h * rnd.uniform(.10, .15), 7, 5, .6)
+    for k in range(64): a, q = rnd.uniform(0, 6.28), rnd.random() ** .55; up = rnd.random(); b.ball('flower' if up > .38 else rnd.choice(('leaf', 'leaf2')), (x + math.cos(a) * h * .44 * q, y + math.sin(a) * h * .44 * q, z + h * (.68 + .17 * (1 - q * q) + .07 * up)), h * rnd.uniform(.055, .09), 6, 4, .7)
 
 
 def palm(b, x, y, z, rnd, h=None):
@@ -218,11 +219,11 @@ def basketball(b, cx, cy, z=.03, L=28.0, W=15.0, m='line', w=.05):
 
 def flood(b, x, y, a, h=10.0):
     """a court's floodlight: two lamps on a 10 m pole."""
-    at = turn(x, y, a); b.tube('steel', [at(0, 0, 0), at(0, 0, h)], [.14, .08], 8); b.tube('steel', [at(0, -.7, h), at(0, .7, h)], .05, 5)
+    at = turn(x, y, a); FLOODS.append((at(.35, 0, h + .1), at(14, 0, 0))); b.tube('steel', [at(0, 0, 0), at(0, 0, h)], [.14, .08], 8); b.tube('steel', [at(0, -.7, h), at(0, .7, h)], .05, 5)
     for v in (-.5, .5): prism(b, 'steel', at, .0, v - .26, h + .02, .30, v + .26, h + .30); prism(b, 'lamp', at, .30, v - .22, h + .05, .33, v + .22, h + .27)
 
 
-def flagpole(b, x, y, h, m, z=0): b.tube('white', [(x, y, z), (x, y, z + h)], [.07, .04], 7); b.poly(m, [(x + .05, y, z + h - .15), (x + 1.85, y - .2, z + h - .25), (x + 1.85, y - .2, z + h - 1.45), (x + .05, y, z + h - 1.35)]); b.poly(m, [(x + .05, y, z + h - 1.35), (x + 1.85, y - .2, z + h - 1.45), (x + 1.85, y - .2, z + h - .25), (x + .05, y, z + h - .15)])
+def flagpole(b, x, y, h, z=0): b.tube('white', [(x, y, z), (x, y, z + h)], [.07, .04], 7); b.ball('yellow', (x, y, z + h + .08), .11, 8, 6); FLAGS.append((x, y, z + h - .15))
 
 
 def springer(b, x, y, a, m): at = turn(x, y, a); b.tube('steel', [at(0, 0, 0), at(0, 0, .35)], .10, 8); prism(b, m, at, -.42, -.12, .35, .42, .12, .62); prism(b, m, at, .22, -.08, .6, .42, .08, .95); b.tube('iron', [at(.18, -.25, .82), at(.18, .25, .82)], .02, 4)
@@ -248,7 +249,7 @@ def sitting_out(b, rnd):
     for x in (7.5, 10.5): bench(b, x, 12.55, 0)
     bench(b, 5.9, 8.0, math.pi / 2); bench(b, 17.4, 8.4, -math.pi / 2); bench(b, 17.4, 5.6, -math.pi / 2); litter(b, 12.6, 12.6); litter(b, 17.3, 3.2); vending(b, 14.0, 19.2, 0); sign(b, 6.0, 4.0, 0)
     for x in (7.9, 12.1): b.box('wall', (x - .25, .35, 0), (x + .25, .85, 2.5))
-    b.poly('wall', [(7.5, .3, 2.5), (12.5, .3, 2.5), (10, .3, 3.5)]); b.poly('wall', [(12.5, .9, 2.5), (7.5, .9, 2.5), (10, .9, 3.5)]); b.poly('red', [(7.4, .2, 2.5), (10, .2, 3.6), (10, 1.0, 3.6), (7.4, 1.0, 2.5)]); b.poly('red', [(10, .2, 3.6), (12.6, .2, 2.5), (12.6, 1.0, 2.5), (10, 1.0, 3.6)]); b.box('board', (8.5, .24, 2.45), (11.5, .32, 2.95))
+    b.poly('wall', [(7.5, .3, 2.5), (12.5, .3, 2.5), (10, .3, 3.5)]); b.poly('wall', [(12.5, .9, 2.5), (7.5, .9, 2.5), (10, .9, 3.5)]); b.poly('red', [(7.4, .2, 2.5), (10, .2, 3.6), (10, 1.0, 3.6), (7.4, 1.0, 2.5)]); b.poly('red', [(10, .2, 3.6), (12.6, .2, 2.5), (12.6, 1.0, 2.5), (10, 1.0, 3.6)]); b.box('board', (8.5, .24, 2.45), (11.5, .32, 2.95)); SIGNS.append((turn(10, .28, 0), 3.0, .5, 2.70, '香城休憩處', 'dark'))
     lamp(b, 6.2, 12.3); lamp(b, 17.3, 10.6); man(b, 10.0, 4.0); man(b, 13.0, 9.0)
 
 
@@ -261,7 +262,7 @@ def pavilion_park(b, rnd):
     for x, y, a in ((3.1, 5.4, math.pi / 2), (3.1, 8.8, math.pi / 2), (12.9, 14.6, 0), (17.3, 14.6, 0), (18.4, 9.6, -math.pi / 2), (18.4, 6.2, -math.pi / 2)): bench(b, x, y, a)
     litter(b, 15.1, 14.7); litter(b, 3.1, 7.1); litter(b, 18.4, 4.0); vending(b, 10.7, 19.0, 0, 'white')
     for x in (7.9, 12.1): b.tube('iron', [(x, .55, 0), (x, .55, 3.0)], .07, 7)
-    b.tube('iron', [(7.9, .55, 2.5), (12.1, .55, 2.5)], .05, 5); b.tube('iron', [(7.9 + 4.2 * k / 12, .55, 3.0 + .55 * math.sin(math.pi * k / 12)) for k in range(13)], .05, 5); b.box('dark', (8.6, .5, 2.5), (11.4, .6, 3.15)); sign(b, 14.6, 1.4, 0, 1.2, .8, 1.7)
+    b.tube('iron', [(7.9, .55, 2.5), (12.1, .55, 2.5)], .05, 5); b.tube('iron', [(7.9 + 4.2 * k / 12, .55, 3.0 + .55 * math.sin(math.pi * k / 12)) for k in range(13)], .05, 5); b.box('dark', (8.6, .5, 2.5), (11.4, .6, 3.15)); SIGNS.append((turn(10, .55, 0), 2.8, .65, 2.82, '香城涼亭公園', 'gold')); sign(b, 14.6, 1.4, 0, 1.2, .8, 1.7)
     lamp(b, 10.2, 11.4); lamp(b, 18.4, 12.2); lamp(b, 4.0, 3.0); man(b, 9.6, 5.6); man(b, 9.2, 13.2)
 
 
@@ -283,7 +284,7 @@ def playground(b, rnd):
     for x0, y0, x1, y1 in ((.3, .3, 7.8, .7), (12.2, .3, 19.7, .7), (19.3, .71, 19.7, 19.29), (.3, .71, .7, 19.29), (.3, 19.3, 19.7, 19.7)): b.box('curb', (x0, y0, 0), (x1, y1, .44))
     kerb(b, .7, 16.6, 13.4, 19.3); hedge(b, 1.0, 18.2, 13.1, 19.0, .45, 1.0); palm(b, 3.0, 17.5, .45, rnd, 6.0); palm(b, 11.6, 17.5, .45, rnd, 7.0); shrubs(b, 1.0, 16.8, 13.1, 18.1, .45, rnd, 22, (.3, .45), .3); kerb(b, .7, 2.2, 2.0, 9.0); hedge(b, .95, 2.5, 1.75, 8.7, .45, .7); C.tree(b, 1.35, 5.6, .45, 5.4, rnd)
     b.poly('rubber2', rounded(3.0, 9.4, 17.6, 15.9, 1.6, .02)); slide(b, 6.0, 13.0, 0); roundabout(b, 13.9, 12.7); b.poly('rubber', rounded(4.2, 2.6, 11.4, 7.6, 1.4, .02)); springer(b, 5.8, 5.0, .4, 'yellow'); springer(b, 7.9, 5.8, -.5, 'red'); springer(b, 9.8, 4.5, .9, 'blue')
-    sign(b, 16.4, 18.4, 0, 2.4, 1.5, 2.9); bench(b, 18.4, 4.6, -math.pi / 2); bench(b, 18.4, 8.0, -math.pi / 2); bench(b, 14.2, 1.5, math.pi); bench(b, 2.9, 11.0, math.pi / 2); litter(b, 18.5, 6.3); litter(b, 14.0, 18.6); lamp(b, 18.4, 10.6); lamp(b, 2.9, 8.3); hedge(b, 12.6, 2.4, 17.0, 3.1, 0, .7); man(b, 12.6, 7.6); man(b, 10.8, 13.6)
+    sign(b, 16.4, 18.4, 0, 2.4, 1.5, 2.9, text='香城兒童\n遊樂場'); bench(b, 18.4, 4.6, -math.pi / 2); bench(b, 18.4, 8.0, -math.pi / 2); bench(b, 14.2, 1.5, math.pi); bench(b, 2.9, 11.0, math.pi / 2); litter(b, 18.5, 6.3); litter(b, 14.0, 18.6); lamp(b, 18.4, 10.6); lamp(b, 2.9, 8.3); hedge(b, 12.6, 2.4, 17.0, 3.1, 0, .7); man(b, 12.6, 7.6); man(b, 10.8, 13.6)
 
 
 def tower(b, x, y, a):
@@ -311,7 +312,7 @@ def community(b, rnd):
     for x, y, a in ((5.5, 12.0, math.pi / 2), (5.5, 17.5, math.pi / 2), (35.9, 12.0, -math.pi / 2), (35.9, 17.0, -math.pi / 2), (35.9, 26.0, -math.pi / 2), (9.0, 33.9, 0), (16.0, 33.9, 0), (10.0, 4.2, math.pi), (30.5, 4.2, math.pi)): bench(b, x, y, a)
     for x, y in ((5.5, 14.8), (35.9, 14.5), (12.5, 33.9), (24.6, 2.4)): litter(b, x, y)
     for x, y in ((22.5, 34.0), (35.6, 21.5), (5.6, 21.0), (14.6, 6.6), (26.0, 6.6), (22.0, 20.4)): lamp(b, x, y)
-    chess(b, 11.0, 10.0); chess(b, 14.4, 10.0); chess(b, 11.0, 13.4); chess(b, 14.4, 13.4); sign(b, 5.4, 6.0, math.pi / 2, 2.0, 1.2, 2.3); sign(b, 29.6, 36.6, 0, 2.2, 1.3, 2.4); man(b, 20.0, 6.0); man(b, 19.0, 18.0); man(b, 23.0, 31.0)
+    chess(b, 11.0, 10.0); chess(b, 14.4, 10.0); chess(b, 11.0, 13.4); chess(b, 14.4, 13.4); sign(b, 24.9, 2.9, 0, 2.2, 1.3, 2.4, text='社區\n遊樂場'); sign(b, 29.6, 36.6, 0, 2.2, 1.3, 2.4); man(b, 20.0, 6.0); man(b, 19.0, 18.0); man(b, 23.0, 31.0)
 
 
 def memorial(b, rnd):
@@ -336,7 +337,7 @@ def memorial(b, rnd):
     z = 3.55; b.box('dark', (c - .55, c - .87, 1.7), (c + .55, c - .85, 2.6))                 # a standing figure, 2.3 m
     for s in (-1, 1): b.tube('bronze', [(c + s * .14, c, z), (c + s * .13, c, z + .55), (c + s * .11, c, z + 1.1)], [.10, .11, .15], 8); b.ball('bronze', (c + s * .14, c - .10, z + .05), .13, 8, 5, .6)
     b.tube('bronze', [(c, c, z + .55), (c, c, z + 1.05), (c, c, z + 1.5), (c, c, z + 1.88)], [.40, .27, .31, .13], 10); b.ball('bronze', (c, c, z + 2.10), .17, 10, 8, 1.2); b.tube('bronze', [(c - .30, c, z + 1.78), (c - .42, c - .05, z + 1.35), (c - .28, c - .25, z + 1.15)], [.10, .09, .07], 7); b.tube('bronze', [(c + .30, c, z + 1.78), (c + .46, c - .03, z + 1.35), (c + .40, c - .15, z + .95)], [.10, .09, .07], 7)
-    for x, y, h, m in ((4.0, 32.0, 9, 'flag2'), (8.0, 36.0, 11, 'flag'), (32.0, 36.0, 11, 'flag'), (36.0, 32.0, 9, 'flag2')): b.box('granite', (x - .45, y - .45, 0), (x + .45, y + .45, .4)); flagpole(b, x, y, h, m, .4)
+    for x, y, h in ((4.0, 32.0, 9), (8.0, 36.0, 11), (32.0, 36.0, 11), (36.0, 32.0, 9)): b.box('granite', (x - .45, y - .45, 0), (x + .45, y + .45, .4)); flagpole(b, x, y, h, .4)
     for x, y in ((6, 20), (6, 27), (13, 35), (27, 35), (34, 27), (34, 20), (6, 11), (34, 11)): kerb(b, x - 1.3, y - 1.3, x + 1.3, y + 1.3, .5, .2, 'granite'); C.tree(b, x, y, .5, rnd.uniform(4.8, 6.0), rnd); shrubs(b, x - 1.2, y - 1.2, x + 1.2, y + 1.2, .5, rnd, 7, (.25, .4), .2)
     for x, y, a in ((6, 23.5, math.pi / 2), (34, 23.5, -math.pi / 2), (17, 36.5, 0), (23, 36.5, 0), (6, 15.5, math.pi / 2), (34, 15.5, -math.pi / 2)): bench(b, x, y, a)
     for x, y in ((11, 11), (29, 11), (11, 29), (29, 29), (20, 34.5), (15, 3), (25, 3)):
@@ -392,7 +393,7 @@ def big_playground(b, rnd):
     for x, y, a in ((7.4, 14, math.pi / 2), (7.4, 21, math.pi / 2), (7.4, 28, math.pi / 2), (12, 31.5, 0), (26, 31.5, 0), (53.8, 12, -math.pi / 2), (53.8, 20, -math.pi / 2), (53.8, 36, -math.pi / 2), (53.8, 44, -math.pi / 2), (14, 51.4, 0), (24, 51.4, 0), (38, 51.4, 0), (47, 51.4, 0), (12, 6.4, math.pi), (19, 6.4, math.pi), (42, 6.4, math.pi), (50, 6.4, math.pi), (39.5, 22, math.pi / 2)): bench(b, x, y, a)
     for x, y in ((7.4, 17.5), (53.8, 16), (53.8, 40), (19, 51.4), (42.5, 51.4), (15.5, 6.6), (46, 6.6), (30, 30.8)): litter(b, x, y)
     for x, y in ((26, 7.5), (34, 7.5), (26, 28.5), (39, 34.5), (9, 32), (32, 50.6), (52.5, 33.5), (40, 12), (12, 12), (52.5, 51)): lamp(b, x, y)
-    vending(b, 52.5, 28.6, 0); vending(b, 53.8, 28.6, 0, 'blue'); sign(b, 24.2, 7.2, 0, 2.4, 1.4, 2.6); sign(b, 39.5, 27.0, 0, 1.6, 1.0, 2.1); [chess(b, x, y) for x, y in ((44, 11), (48, 11), (44, 14.5), (48, 14.5))]; [b.box('granite', (x - .4, .3, 0), (x + .4, 1.1, 2.3)) for x in (26, 34)]; man(b, 30, 5); man(b, 26, 25); man(b, 33, 44); man(b, 40, 17)
+    vending(b, 52.5, 28.6, 0); vending(b, 53.8, 28.6, 0, 'blue'); sign(b, 24.2, 7.2, 0, 2.4, 1.4, 2.6, text='香城\n遊樂場'); sign(b, 39.5, 27.0, 0, 1.6, 1.0, 2.1); [chess(b, x, y) for x, y in ((44, 11), (48, 11), (44, 14.5), (48, 14.5))]; [b.box('granite', (x - .4, .3, 0), (x + .4, 1.1, 2.3)) for x in (26, 34)]; man(b, 30, 5); man(b, 26, 25); man(b, 33, 44); man(b, 40, 17)
 
 
 def athletics(b, rnd):
@@ -405,7 +406,7 @@ def athletics(b, rnd):
         for s in (-1, 1): patch(b, 'courtred', cx + u - 2.45, cy + s * 10 - (0 if s < 0 else 5.8), cx + u + 2.45, cy + s * 10 + (5.8 if s < 0 else 0), .028); line(b, [(cx + u - 2.45, cy + s * 10), (cx + u - 2.45, cy + s * 4.2), (cx + u + 2.45, cy + s * 4.2), (cx + u + 2.45, cy + s * 10)], .036, .05, 'yellow'); hoop(b, cx + u, cy + s * 9.6, -s * math.pi / 2)
     n = 5
     for k in range(n): b.box('curb', (17, 49.0 + .8 * k, 0), (43, 49.0 + .8 * (k + 1) if k < n - 1 else 53.8, .42 * (k + 1)))
-    rails(b, lambda u, v, z: (u, v, z), [(17 + 26 * k / 10, 53.7, 2.1) for k in range(11)], 1.0, 'blue'); flagpole(b, 14.0, 52.5, 9.5, 'flag2')
+    rails(b, lambda u, v, z: (u, v, z), [(17 + 26 * k / 10, 53.7, 2.1) for k in range(11)], 1.0, 'blue'); flagpole(b, 14.0, 52.5, 9.5)
     fence(b, [(26, .7), (.7, .7), (.7, 59.3), (59.3, 59.3), (59.3, .7), (34, .7)], 2.4, 'blue', .6); [b.box('granite', (x - .5, .2, 0), (x + .5, 1.2, 2.9)) for x in (26, 34)]
     for k in range(2): fence(b, [(26.5, .7), (29.9, .7)] if k == 0 else [(30.1, .7), (33.5, .7)], 2.2, 'blue', .3)
     for x0, y0, x1, y1, m in ((1.3, 55, 58.7, 58.7, 8), (1.3, 1.3, 24, 4.2, 4), (36, 1.3, 58.7, 4.2, 4), (1.3, 46, 9, 54, 2), (51, 46, 58.7, 54, 2)):
@@ -413,7 +414,7 @@ def athletics(b, rnd):
     for x, y, a in ((11.2, 51, 0), (47.5, 51, 0), (15, 5.1, math.pi), (21, 5.1, math.pi), (39, 5.1, math.pi), (45, 5.1, math.pi)): bench(b, x, y, a)
     for x, y in ((24.5, 5.4), (35.5, 5.4), (15.5, 48.6), (44.6, 48.6)): litter(b, x, y)
     for x, y, a in ((1.6, 6, math.pi / 4), (58.4, 6, 3 * math.pi / 4), (1.6, 44.6, -math.pi / 4), (58.4, 44.6, -3 * math.pi / 4)): flood(b, x, y, a, 12)
-    sign(b, 37.6, 5.6, 0, 1.8, 1.0, 2.2); man(b, 30, 6); man(b, 24, 25); man(b, 46, 30)
+    sign(b, 37.6, 5.6, 0, 2.2, 1.0, 2.2, text='運動場'); man(b, 30, 6); man(b, 24, 25); man(b, 46, 30)
 
 
 def pool(b, rnd):
@@ -427,7 +428,7 @@ def pool(b, rnd):
     b.box('wall', (5, 6, 0), (30, 15, 3.6)); b.box('deck', (4.6, 5.6, 3.6), (30.4, 15.4, 3.85)); b.box('wall', (4.6, 5.6, 3.85), (30.4, 5.85, 4.3)); b.box('wall', (4.6, 15.15, 3.85), (30.4, 15.4, 4.3)); b.box('wall', (4.6, 5.85, 3.85), (4.85, 15.15, 4.3)); b.box('wall', (30.15, 5.85, 3.85), (30.4, 15.15, 4.3))
     for x in (7, 10.5, 21.5, 25): b.box('glass', (x, 5.94, 2.0), (x + 2.2, 6.02, 2.9))
     for y in (7.4, 11.0): b.box('glass', (29.98, y, 2.0), (30.06, y + 2.2, 2.9))
-    b.box('green', (15.5, 5.92, 0), (18.5, 6.02, 2.5)); b.box('deck', (14.6, 3.6, 2.8), (19.4, 6, 3.0)); [b.tube('white', [(x, 3.9, 0), (x, 3.9, 2.8)], .09, 7) for x in (15, 19)]; C.tank(b, 9, 11.5, 3.85); C.chiller(b, 20, 9.5, 3.85); [C.vent(b, x, 13, 3.85) for x in (13, 16, 25)]
+    b.box('green', (15.5, 5.92, 0), (18.5, 6.02, 2.5)); b.box('deck', (14.6, 3.6, 2.5), (19.4, 6, 3.6)); [b.tube('white', [(x, 3.9, 0), (x, 3.9, 2.5)], .09, 7) for x in (15, 19)]; C.tank(b, 9, 11.5, 3.85); C.chiller(b, 20, 9.5, 3.85); [C.vent(b, x, 13, 3.85) for x in (13, 16, 25)]
     fence(b, [(14.5, .7), (.7, .7), (.7, 59.3), (59.3, 59.3), (59.3, .7), (19.5, .7)], 2.4, 'green', .6)
     for k in range(3): b.box('curb', (14, 52.4 + .8 * k, 0), (46, 53.2 + .8 * k, .42 * (k + 1)))
     for x, y in ((20, 27.2), (40, 50.8), (33, 14)):                                                      # the life guards' chairs
@@ -436,7 +437,7 @@ def pool(b, rnd):
         kerb(b, x0, y0, x1, y1, .4); shrubs(b, x0, y0, x1, y1, .4, rnd, round((x1 - x0) * (y1 - y0) * .4), (.35, .65), .08); [C.tree(b, x0 + (x1 - x0) * (k + .5) / m, (y0 + y1) / 2, .4, rnd.uniform(4.2, 5.2) if y1 < 9 else rnd.uniform(5.6, 7.8), rnd) for k in range(m)]
     for x, y, a in ((8, 51.4, 0), (51, 51.4, 0), (8, 17, math.pi), (14, 17, math.pi), (20, 17, math.pi), (26, 17, math.pi), (57.5, 12, -math.pi / 2), (57.5, 17, -math.pi / 2)): bench(b, x, y, a, m='white')
     for x, y, a in ((2.4, 25, 0), (2.4, 53, -math.pi / 4), (57.6, 53, -3 * math.pi / 4), (57.6, 25, math.pi), (33, 5, math.pi / 2)): flood(b, x, y, a, 10)
-    [litter(b, x, y) for x, y in ((11, 17.2), (56, 21), (11, 51.5))]; [b.tube('steel', [(x, y, 0), (x, y, .9), (x + d, y, .9), (x + d, y, 0)], .03, 5) for x, y, d in ((4.6, 30.2, .9), (4.6, 47.8, .9), (54.5, 30.2, .9), (54.5, 47.8, .9))]; sign(b, 22, 4.4, 0, 2.0, 1.1, 2.3); man(b, 17, 2.4); man(b, 33, 24); man(b, 47, 22)
+    [litter(b, x, y) for x, y in ((11, 17.2), (56, 21), (11, 51.5))]; [b.tube('steel', [(x, y, 0), (x, y, .9), (x + d, y, .9), (x + d, y, 0)], .03, 5) for x, y, d in ((4.6, 30.2, .9), (4.6, 47.8, .9), (54.5, 30.2, .9), (54.5, 47.8, .9))]; SIGNS.append((turn(17, 3.55, 0), 4.6, 1.0, 3.05, '香城泳池', 'board')); man(b, 17, 2.4); man(b, 33, 24); man(b, 47, 22)
 
 
 # the key in the game, its name, tiles a side, how it is made, where it stands on the table
@@ -447,14 +448,15 @@ PARKS = (('sportField3-01', '小型運動場', 3, athletics, (0, 0)), ('swimming
 
 def build(look='grey', pose='port', only=None):
     import bpy
-    K.reset_scene(40); coll = bpy.data.collections.new('Parks'); bpy.context.scene.collection.children.link(coll); b = Batch(); MEN.clear(); C.LAMPS.clear()
+    K.reset_scene(40); FLAGS.clear(); SIGNS.clear(); FLOODS.clear(); coll = bpy.data.collections.new('Parks'); bpy.context.scene.collection.children.link(coll); b = Batch(); MEN.clear(); C.LAMPS.clear()
     for n, _, s, make, (x, y) in PARKS:
         if only and n not in only: continue
         k = len(MEN); make(At(b, x, y) if not only or len(only) > 1 else b, random.Random(n)); MEN[k:] = [(x + p, y + q) for p, q in MEN[k:]]
     if look == 'grey' and not os.environ.get('NOBODY'):
         for x, y in MEN: b.tube('man', [(x, y, .85), (x, y, 1.15), (x, y, 1.45)], [.15, .17, .09], 8); b.ball('man', (x, y, 1.58), .12, 8, 6); [b.tube('man', [(x + s * .1, y, 0), (x + s * .09, y, .85)], [.07, .09], 6) for s in (-1, 1)]
     B.GREY = {'lawn': .40, 'hedge': .30, 'leaf': .33, 'leaf2': .39, 'leaf3': .27, 'flower': .48, 'flower2': .52, 'pavers': .46, 'stone': .56, 'stone2': .48, 'deck': .54, 'curb': .62, 'soil': .22, 'water': .30, 'lane': .12, 'court': .34, 'courtred': .42, 'track': .40, 'rubber': .36, 'rubber2': .32, 'sand': .50, 'line': .80, 'mesh': .22, 'lamp': .85, 'white': .74, 'dark': .08, 'glass': .10, 'man': .75}
-    M = B.materials({**DAY, **C.MATS}, look); b.write(M, coll)
+    M = B.materials({**DAY, **C.MATS}, look); obs = b.write(M, coll); import park_paint as paint; paint.flags(coll, FLAGS, look)
+    if look != 'grey': paint.dress(M, obs, coll, look, sys.modules[__name__])
     if look == 'grey' and 'man' in M: M['man'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.75, .05, .03, 1)
     return coll
 

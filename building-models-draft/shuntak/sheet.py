@@ -1,4 +1,4 @@
-"""One page of the rendered views: python sheet.py VIEWS_DIR LOOK OUT.jpg TITLE [ferry|terminal|gateway]"""
+"""One page of the rendered views: python sheet.py VIEWS_DIR LOOK OUT.jpg TITLE [ferry|terminal|gateway|centre]"""
 import sys
 
 from PIL import Image, ImageDraw, ImageFont
@@ -16,6 +16,9 @@ if sys.argv[5:] == ['terminal']:
 if sys.argv[5:] == ['gateway']:
     ROWS = [[('a_nw', '西北'), ('a_ne', '東北')], [('a_sw', '西南'), ('a_se', '東南')], [('gate', '拱門'), ('mall', '海邊平台')], [('north', '西面（向海）'), ('west', '南面')], [('head', '塔頂'), ('top', '俯視（下邊係海）')]]; NOTE = '240 × 79 米　塔頂 129 米'
     if look != 'grey': ROWS = ROWS[:3] + [[('north', '西面（向海）'), ('head', '塔頂')]]
+if sys.argv[5:] == ['centre']:
+    ROWS = [[('a_nw', '西北'), ('a_ne', '東北')], [('a_sw', '西南'), ('a_se', '東南')], [('court', '平台花園同餐廳'), ('mall', '海邊商場')], [('north', '西面（向海）'), ('south', '東面（廣東道，估計）')], [('top', '俯視（下邊係海）'), ('west', '南面')]]; NOTE = '120 × 100 米　頂 65 米　17 層'
+    if look != 'grey': ROWS = ROWS[:4]
 y, placed = 110, []
 for r in ROWS:
     p = [Image.open(f'{D}/{look}_{n}.png').convert('RGB') for n, _ in r]; h = (W - G * (len(r) + 1)) / sum(i.width / i.height for i in p); x = G

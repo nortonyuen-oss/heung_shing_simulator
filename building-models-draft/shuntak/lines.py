@@ -1,4 +1,4 @@
-"""The line drawing from the measured model: python lines.py OUT.png [shuntak|ferry|terminal|gateway] (the last two are in ../harbourcity). The boats' own way of drawing (boats/lines.py), four sides and the roof."""
+"""The line drawing from the measured model: python lines.py OUT.png [shuntak|ferry|terminal|gateway|centre] (the last three are in ../harbourcity). The boats' own way of drawing (boats/lines.py), four sides and the roof."""
 import os
 import sys
 
@@ -13,7 +13,7 @@ spec = importlib.util.spec_from_file_location('boat_lines', os.path.join(HERE, '
 K, SS, G = M.PAGE.get('scale', 9), 2, 70                                        # pixels a metre, drawn twice as large, the gaps
 P = M.PAGE; X0, X1, Y0, Y1, Z0, Z1 = P['box']
 L.REACH, L.FAR, L.STEP = 420, 900, .2
-L.TINT = {'pane': (222, 231, 239), 'pane2': (230, 237, 243), 'pane3': (212, 222, 232), **{n: (222, 231, 239) for n in ('deep', 'sea', 'tint')}, **{n: (230, 237, 243) for n in ('deep2', 'sea2', 'tint2')}, 'sea3': (212, 222, 232), 'lawn': (232, 240, 226), 'hedge': (220, 232, 212), 'screen': (200, 206, 214), 'open': (120, 128, 138), 'smoke': (205, 214, 223), 'infill': (225, 226, 228), 'louvre': (236, 237, 239), 'red': (255, 246, 246)}
+L.TINT = {'pane': (222, 231, 239), 'pane2': (230, 237, 243), 'pane3': (212, 222, 232), **{n: (222, 231, 239) for n in ('deep', 'sea', 'tint', 'bronze')}, **{n: (230, 237, 243) for n in ('deep2', 'sea2', 'tint2', 'bronze2')}, 'sea3': (212, 222, 232), 'lawn': (232, 240, 226), 'hedge': (220, 232, 212), 'screen': (200, 206, 214), 'open': (120, 128, 138), 'smoke': (205, 214, 223), 'infill': (225, 226, 228), 'louvre': (236, 237, 239), 'red': (255, 246, 246)}
 coll = M.build('grey'); obs = [o for o in coll.objects if o.type == 'MESH']; names = [o.data.materials[0].name.split('.')[0] for o in obs]
 mats = [L.flat('Depth', L.depth), L.flat('Normal', L.normal), L.flat('Which', L.which(obs))]
 w, d, h = (X1 - X0) * K, (Y1 - Y0) * K, (Z1 - Z0) * K; c = ((X0 + X1) / 2, (Y0 + Y1) / 2, (Z0 + Z1) / 2); px = K * SS

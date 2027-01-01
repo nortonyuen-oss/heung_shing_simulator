@@ -140,7 +140,8 @@ test('day and night calibrated meshes share floor geometry and use each frame pi
       festivalPlacement:{partId:'lnyStallBlossoms',footprintM:{width:4,depth:5},maxHeightM:4,mirrored:true,anchorMode:'ground-center'},
       festivalStallRenderMode:'mesh',festivalSeed:0,texture:{key:''},frame:{width:256,height:512},
       setTexture(key){this.texture.key=key;},clear(){},setSize(){},setOrtho(){},
-      addVertices(vertices,uvs){result.vertices=vertices;result.uvs=uvs;},
+      addVertices(vertices,uvs){result.vertices=vertices;result.uvs=uvs;result.ready=false;},
+      preUpdate(){result.ready=this.ignoreDirtyCache===true;},
       setScale(x,y){result.scale=[x,y];},setPosition(x,y){result.position=[x,y];},
       setDepth(){},setVisible(){},clearTint(){},
     };
@@ -156,6 +157,7 @@ test('day and night calibrated meshes share floor geometry and use each frame pi
     assert.deepEqual(result.scale,[1,1]);
     assert.deepEqual(result.position,[100,200]);
     assert.ok(result.vertices.length>0);
+    assert.equal(result.ready,true,'its screen points are worked out at once: else the stall is gone for a frame');
     result.floor=sprite.festivalStallGeometry.groundCorners;
     results.push(result);
   }

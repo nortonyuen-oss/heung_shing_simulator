@@ -1083,7 +1083,8 @@ const BUILDING_LIGHT_HERO_PROFILES = {
     class: 'off',
     panels: [],
     lamps: [],
-    christmasWalls: [{"asset":"Models/festivals/Christmas/buildingDeco/BuildingDeco30.png","c":[[0.2967,0.8227],[0.4967,0.8477],[0.4967,0.8997],[0.2967,0.8747]]}],
+    // (shares of the PACKAGED picture, 1:2 - the empty top half of the 1024 x 4096 source is trimmed off)
+    christmasWalls: [{"asset":"Models/festivals/Christmas/buildingDeco/BuildingDeco30.png","c":[[0.2967,0.6454],[0.4967,0.6954],[0.4967,0.7994],[0.2967,0.7494]]}],
   }),
   "commercialBuilding3-12-M": makeBuildingLightProfile({
     class: 'off',

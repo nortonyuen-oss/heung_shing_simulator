@@ -525,22 +525,37 @@ function getBuildingNightTextureKey(sprite, variant = 'night') {
 // Load on demand, one at a time, reusing the zone-texture loader's discipline
 // of never starting a load while another is in flight.
 const pendingNightTextureLoads = new Set();
+// The asked-for pictures wait in a queue and go in batches: one loader run each was several frames a
+// picture, and a city of eighty models stood unlit long after dark on a slow device.
+const NIGHT_TEXTURE_BATCH = 6;
+const nightTextureQueue = [];   // { key, path }
+let nightTextureQueueWaiting = false;
+
+function drainBuildingNightTextureQueue(scene) {
+  if (nightTextureQueueWaiting || !nightTextureQueue.length) return;
+  const wait = () => {
+    nightTextureQueueWaiting = true;
+    scene.load.once('complete', () => {
+      nightTextureQueueWaiting = false;
+      drainBuildingNightTextureQueue(scene);
+    });
+  };
+  if (scene.load.isLoading()) { wait(); return; }
+  const batch = nightTextureQueue.splice(0, NIGHT_TEXTURE_BATCH);
+  batch.forEach(({ key, path }) => scene.load.image(key, path));
+  scene.load.once('complete', () => batch.forEach(({ key }) => pendingNightTextureLoads.delete(key)));
+  wait();
+  scene.load.start();
+}
+
 function requestBuildingNightTexture(scene, slug) {
   const key = BUILDING_NIGHT_TEXTURE_PREFIX + slug;
   if (scene.textures.exists(key) || pendingNightTextureLoads.has(key)) return;
   const logicalPath = buildBuildingNightTextureIndex().get(slug);
   if (!logicalPath) return;
   pendingNightTextureLoads.add(key);
-  const start = () => {
-    if (scene.load.isLoading()) {
-      scene.load.once('complete', start);
-      return;
-    }
-    scene.load.image(key, resolveModelAssetPath(logicalPath));
-    scene.load.once('complete', () => pendingNightTextureLoads.delete(key));
-    scene.load.start();
-  };
-  start();
+  nightTextureQueue.push({ key, path: resolveModelAssetPath(logicalPath) });
+  drainBuildingNightTextureQueue(scene);
 }
 
 // The night art a saved city will wear the moment it appears: one key per

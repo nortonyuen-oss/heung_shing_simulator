@@ -300,6 +300,11 @@ function positionFestivalStallGeometry(scene, sprite, shape, file, key, mapping,
       sprite.hideCCW = false;
       sprite.addVertices(buffers.vertices, buffers.uvs, buffers.indices);
       sprite.setScale(1, 1);
+      // Phaser works out a Mesh's screen points in its preUpdate, which has already run this frame: without
+      // this a stall vanished for the frame of every change of its lights, most frames on a slow device.
+      sprite.ignoreDirtyCache = true;
+      sprite.preUpdate?.();
+      sprite.ignoreDirtyCache = false;
     } else {
       sprite.festivalStallCanvasEntry = getFestivalStallCanvasTexture(scene, file, key, shape, mapping, frame, buffers);
     }

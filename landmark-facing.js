@@ -291,9 +291,11 @@ function drawLandmarkFrontArrow(scene, g, { row, col, facing, footprintCols: col
   // from the middle of the front edge: out (along the way it looks) and across
   const point = (out, across) => at((rows - 1) / 2 + fr * (rows / 2 + out) + fc * across, (cols - 1) / 2 + fc * (cols / 2 + out) + fr * across);
   const size = Math.max(0.8, Math.min(1.6, Math.min(cols, rows) / 4));
-  const [tip, left, right] = [point(0.3 + size, 0), point(0.3, -size * 0.8), point(0.3, size * 0.8)];
+  // with a shaft: lying on the ground a mere triangle is so flat that it seems to point along the edge
+  const arrow = [[0.3, -0.16], [0.9, -0.16], [0.9, -0.42], [1.75, 0], [0.9, 0.42], [0.9, 0.16], [0.3, 0.16]]
+    .map(([out, across]) => point(0.3 + (out - 0.3) * size, across * size));
   g.fillStyle(color, 0.95).lineStyle(1.5, 0x12332c, 0.9).beginPath();
-  g.moveTo(tip.x, tip.y).lineTo(left.x, left.y).lineTo(right.x, right.y);
+  arrow.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)));
   g.closePath().fillPath().strokePath();
 }
 

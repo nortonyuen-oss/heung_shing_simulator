@@ -10,6 +10,8 @@
 | `box20` | 白 | 單個 20 呎藍櫃 | 雙軸短架，黃 |
 | `bare` | 白 | 冇 | 三軸，黃 |
 
+塗裝圖 `out/paint.jpg`（日、夜）、`out/paint_turns.jpg`（24 個姿勢）。夜圖：`python night.py 輸出資料夾 hsl40 box40`；入遊戲後車燈由交通程式畫，同其他車一樣。
+
 灰模：`greyBox40`、`greyTwin20`、`greyBox20`、`greyBare`。
 
 ```

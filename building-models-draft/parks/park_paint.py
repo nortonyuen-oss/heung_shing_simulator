@@ -25,13 +25,13 @@ AGE = {'stone': (.1, .55, 0, 0), 'stone2': (.1, .6, 0, 0), 'deck': (.1, .55, 0, 
        'walk': (.1, .6, 0, 0), 'canvas': (.1, .45, 0, 0), 'vault': (.15, .6, .12, .03), 'tennis': (.3, .45, 0, .05), 'tennisout': (.3, .45, 0, .05), 'sail': (.05, .2, 0, 0)}
 
 
-def flags(coll, at, look):
-    """the town's flag in the wind, 2.7 x 1.8 m, its foot toward the viewer's right."""
+def flags(coll, at, look, way=(.80, .60)):
+    """the town's flag in the wind, 2.7 x 1.8 m, its foot toward the viewer's right; way: where the wind blows it."""
     if not at: return
     m = K.material('Flag', (.02, .06, .33), .8); n, l = m.node_tree.nodes, m.node_tree.links; p = n['Principled BSDF']
     if look != 'grey': t = n.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(FLAG, check_existing=True); t.extension = 'EXTEND'; l.new(t.outputs['Color'], p.inputs['Base Color']); l.new(t.outputs['Color'], p.inputs['Emission Color']); p.inputs['Emission Strength'].default_value = .10 if look == 'day' else .02
     for k, (x, y, z) in enumerate(at):
-        N, W, H_ = 16, 2.7, 1.8; dx, dy = .80, .60; vs, fs = [], []
+        N, W, H_ = 16, 2.7, 1.8; dx, dy = way; vs, fs = [], []
         for i in range(N + 1):
             u = i / N; s = .20 * u ** .7 * math.sin(7.5 * u + k); q = (x + .06 + dx * W * u * .95 - dy * s, y + dy * W * u * .95 + dx * s, z - .38 * u * u - .05 * math.sin(7 * u + k)); vs += [q, (q[0], q[1], q[2] - H_)]
         for i in range(N): fs.append((2 * i + 1, 2 * i + 3, 2 * i + 2, 2 * i))

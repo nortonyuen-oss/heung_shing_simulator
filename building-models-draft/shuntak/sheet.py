@@ -19,6 +19,9 @@ if sys.argv[5:] == ['gateway']:
 if sys.argv[5:] == ['centre']:
     ROWS = [[('a_nw', '西北'), ('a_ne', '東北')], [('a_sw', '西南'), ('a_se', '東南')], [('court', '平台花園同餐廳'), ('mall', '海邊商場')], [('north', '西面（向海）'), ('south', '東面（廣東道，估計）')], [('top', '俯視（下邊係海）'), ('west', '南面')]]; NOTE = '120 × 100 米　頂 65 米　17 層'
     if look != 'grey': ROWS = ROWS[:4]
+if sys.argv[5:] == ['legco']:
+    ROWS = [[('g_b', '遊戲角度（正面向右下，建議用）'), ('g_a', '另一個角度（正面向左下）')], [('air', '半空望正面'), ('dome', '圓頂、四角小塔、正義女神')], [('porch', '正面拱廊同山花'), ('corner', '愛奧尼柱、陽台')], [('back', '背面（中間一段係估計）')]]; NOTE = '70 × 38 米　頂 38.8 米　地 4 × 3 格'
+    if look != 'grey': ROWS = ROWS[:3]
 y, placed = 110, []
 for r in ROWS:
     p = [Image.open(f'{D}/{look}_{n}.png').convert('RGB') for n, _ in r]; h = (W - G * (len(r) + 1)) / sum(i.width / i.height for i in p); x = G

@@ -144,7 +144,7 @@ def front(b, late):
     w = side(b, 0, 0, (1, 0, 0), (0, -1, 0))
     for s in (-1, 1):
         a, c = sorted((s * 36, s * 16.2)); loggia(w, a, c, 7, late, door=(3,)); parapet(w, a, c, 7); [w.box('stucco', min(u, u + s2 * .5), max(u, u + s2 * .5), F1, CAP + .4, -3, 0) for u, s2 in ((a, -1), (c, 1))]
-        pavilion(b, s * 39, -1.0, (0, -1), 3.0, late); cupola(b, s * 39, 2.2, TOP, True)
+        pavilion(b, s * 39.5, -1.0, (0, -1), 3.5, late); cupola(b, s * 39, 2.2, TOP, True)
     m = side(b, 0, -1.2, (1, 0, 0), (0, -1, 0))
     for s in (-1, 1):
         a, c = sorted((s * 16.2, s * 11.4)); ground(m, a, c, 1, late); quoins(m, a, a + .9, F1, CAP + .4, .1); quoins(m, c - .9, c, F1, CAP + .4, .1); u = (a + c) / 2
@@ -172,7 +172,7 @@ def front(b, late):
 def flank(b, s, late):
     """a long side: pavilion, colonnade, a brick bay under a gable, colonnade, the taller rooms at the back."""
     w = side(b, s * HALF, 0, (0, s, 0), (s, 0, 0)); R = lambda a, c: (a, c) if s > 0 else (-c, -a)                    # (the left side is read from the back to the front)
-    pavilion(b, s * (HALF + 1.0), 2.2, (s, 0), 3.2, late)
+    pavilion(b, s * (HALF + 1.0), 2.45, (s, 0), 2.94, late)
     for a, c, n in ((6, 25, 7), (36, 55, 7)): a, c = R(a, c); loggia(w, a, c, n, late, door=(3,)); parapet(w, a, c, n); [w.box('stucco', u - .25, u + .25, F1, CAP + .4, -3, 0) for u in (a, c)]
     a, c = R(25, 36); g = side(b, s * (HALF + .8), 0, (0, s, 0), (s, 0, 0)); ground(g, a, c, 3, late); brickwork(g, a + 1.1, c - 1.1, 3, late); quoins(g, a, a + 1.1, F1, CAP + .4, .06); quoins(g, c - 1.1, c, F1, CAP + .4, .06); g.box('stucco', a, c, CAP + .35, ENT - .6, -.7, .1); g.box('trim', a - .3, c + .3, ENT - .62, ENT - .25, -.7, .55); g.box('trim', a - .4, c + .4, ENT - .25, ENT, -.7, .8); gable(g, (a + c) / 2, 4.2, ENT + .02, 2.3, .3, -.85); g.box('stucco', a, c, ENT + .01, TOP, -.8, -.1)
     a, c = R(55, 78); ground(w, a, c, 7, late); brickwork(w, a, c, 7, late); parapet(w, a, c, 7)
@@ -225,7 +225,7 @@ def tower(b, late):
     b.box('stucco', (CX - 6.4, FY + 7.2, ENT), (CX + 6.4, FY + 17.6, 19.6)); b.box('roof', (CX - 6.6, FY + 7.0, 19.6), (CX + 6.6, FY + 17.8, 19.9)); w = side(b, 0, 7.2, (1, 0, 0), (0, -1, 0)); w.box('wood', -.7, .7, ENT, ENT + 2.5, 0, .05); [pane(w, u, .8, ENT + .9, ENT + 2.7, .03, late) for u in (-4.4, 4.4)]
     bx('brick', H, 16, 26.0); bx('stucco', H + .12, 16, 20.6); bx('trim', H + .3, 20.6, 20.9)
     for n in ((0, -1), (1, 0), (0, 1), (-1, 0)):
-        w = Side(b, (CX + n[0] * H, FY + Yc + n[1] * H, 0), (-n[1], n[0], 0), (*n, 0)); [quoins(w, a, a + .85, 20.9, 26.0, .12) for a in (-H - .1, H - .75)]
+        w = Side(b, (CX + n[0] * H, FY + Yc + n[1] * H, 0), (-n[1], n[0], 0), (*n, 0)); [quoins(w, a, a + .85, 20.9, 25.6, .12) for a in (-H - .1, H - .75)]
         w.box('stucco', -H - .1, H + .1, 25.6, 30.0, -.4, .12); rustic(w, -H - .1, H + .1, 25.8, 30.0, .12); w.b.tube('trim', [w.p(0, 27.9, .1), w.p(0, 27.9, .32)], 1.72, 32); w.b.tube('face', [w.p(0, 27.9, .3), w.p(0, 27.9, .36)], 1.45, 32)
         for k in range(12): a = math.pi * 2 * k / 12; w.b.tube('gilt', [w.p(1.12 * math.sin(a), 27.9 + 1.12 * math.cos(a), .38), w.p(1.34 * math.sin(a), 27.9 + 1.34 * math.cos(a), .38)], .055, 4)
         for a, L, r in ((math.radians(305), .8, .07), (math.radians(60), 1.15, .05)): w.b.tube('gilt', [w.p(0, 27.9, .4), w.p(L * math.sin(a), 27.9 + L * math.cos(a), .4)], r, 4)

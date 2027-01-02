@@ -1,6 +1,6 @@
-# 香城模擬器 (Heung Shing Simulator) v6.14.0 — 【飛翔船】
+# 香城模擬器 (Heung Shing Simulator) v6.15.0 — 【比例大修正】
 
-香城模擬器 (Heung Shing Simulator) v6.14.0 — 【飛翔船】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
+香城模擬器 (Heung Shing Simulator) v6.15.0 — 【比例大修正】 is a SimCity 2000-style city builder inspired by Hong Kong: an 18-district story campaign, isometric pixel-art buildings, a real day/night cycle with per-building lighting, Hong Kong weather and typhoon signals, a Legislative Council, a player-run transport company with trams, a light rail, a container port and an airport, a local SQLite save system and a classic windowed UI. Free, no in-app purchases.
 
 Website and downloads: https://nortonyuen-oss.github.io/heung_shing_simulator/
 
@@ -9,6 +9,10 @@ Read public posts and replies on the website; sign in to GitHub to confirm a new
 post or reply. Website messages are tracked with the `website-feedback` issue label.
 
 ![The Heung Shing skyline at night, zoomed out: dense lights, the airport and the harbour](docs/assets/gameplay/nightSkyline.webp)
+
+## New in v6.15.0 — 【比例大修正】 / 【True to Scale】
+
+The city's landmarks now share one ruler: a tile is 20 metres, and how tall a building stands and how much ground it takes follow the real thing. The Bank of China tower's roof is at 315 m and the IFC-style tower at 412 m, so beside the Connaught-style tower and Heung Shing Bank you can finally see which is taller. A set of older buildings is redrawn from 3D models, by day and by night: Heung Shing Hospital, Heung Shing University, Heung Shing Polytechnic University, the Convention Centre, the Legislative Council, the Grand Temple, St John's Cathedral and Murray House. Harbour City opens in three parts, each built on its own: Ocean Terminal, Ocean Centre and The Gateway. Ocean Terminal is a whole pier, 19 tiles out to sea. They unlock at populations of 15,000, 20,000 and 40,000. The Waterfront, a grand hotel, opens: a fountain court with a tower behind it, on 4x5 tiles, from a population of 25,000. The football ground is now Heung Shing Stadium, on 10x13 tiles, from a population of 40,000. Pass the City Super League Football Act and there is a match every March, June, September and December, with a full house and the fans' banners out. Typhoon signal No. 8 or above calls it off. The Macau Ferry Terminal sails to more than Macau: click it to open jetfoil routes to Shekou, Zhuhai, Zhongshan, Nansha and Shunde, each with its own berth. Parks, sports grounds and the swimming pool are redrawn at their real size, Victoria Park too. Heung Shing also has a flag of its own: the incense tree's flower on blue. A tidier picture: the new 1x shows twice as far across, and every building comes in far, middle and near pictures, so zooming right out no longer loads the large ones. On a sharp screen you can pick High in the View menu. Old saves still load. An old convention centre, hospital, university, church or Murray House with empty land beside it is rebuilt at true size for free; one without room stays where it is with the new look. None of your roads or buildings are cleared. Old stadiums and grand temples keep their old look. Fixed: after the map was turned, distant roads could lag at the old angle, so buildings looked as if they stood on them. The view also no longer drifts as it turns, and new and old buildings are now equally bright at night.
 
 ## New in v6.14.0 — 【飛翔船】 / 【Flying to Macau】
 

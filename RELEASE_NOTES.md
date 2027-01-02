@@ -1,3 +1,35 @@
+# Heung Shing Simulator v6.15.0 — 【比例大修正】
+
+- 廣東話：【比例大修正】
+- 台灣中文：【比例大修正】
+- English: 【True to Scale】
+- 日本語：【縮尺大改正】
+
+## 比例大修正：一格 20 米，地標照真實尺寸
+
+- **全城地標跟返同一把尺：一格 20 米，樓有幾高、佔幾大，照真實尺寸重做。中銀天台 315 米、二期國金款 412 米，企埋康樂大廈款同香城銀行，終於高矮分明。**
+- 一批舊樓由 3D 模型重新畫過，日夜都有新圖：香城醫院、香城大學、香城理工大學、會展、立法局大樓、大型寺廟、聖約翰座堂同美利樓。
+- 海港城開張：海運大廈、海洋中心同港威大廈三座分開起，海運大廈成條碼頭伸出海 19 格。人口 15,000、20,000、40,000 逐座解鎖。
+- 海濱大酒店 The Waterfront 新開張：噴水池前庭加後座高樓，佔 4×5 格，人口 25,000 解鎖。
+- 城超聯主場變咗「香城大球場」，佔 10×13 格，人口 40,000 解鎖。通過「城超聯足球聯賽制度」，三、六、九、十二月就有比賽，全場坐滿，球迷仲會拉橫額。八號風球或以上會取消。
+- 港澳碼頭唔止去澳門：撳碼頭可以加開蛇口、珠海、中山、南沙同順德嘅水翼船，各有自己泊位。
+- 公園、球場同泳池照真實大細重畫，維園都係。香城亦有咗自己支旗：藍底香樹花。
+- 畫面重新整理：新嘅 1× 睇到嘅範圍闊咗一倍，每座建築有遠、中、近三款圖，縮到最細唔使再載入大圖。螢幕夠靚可以喺「檢視」選單揀「高清」。
+- 舊存檔照讀得到：舊會展、醫院、大學、教堂同美利樓旁邊有吉地，就會免費換成真比例新樓；冇位就留喺原地換新樣。你起嘅路同樓唔會被拆，大球場同大型寺廟嘅舊樓照留舊樣。
+- 修正：轉動地圖之後，遠景馬路有陣仲停留喺舊方向，睇落似樓宇踩住條路；轉動時畫面亦唔會再飄走。夜晚新舊建築嘅明暗而家一致。
+
+**台灣中文：** 全城地標統一用同一把尺：一格 20 公尺，樓有多高、占地多大，都照真實尺寸重做。中銀屋頂 315 公尺、二期國金款 412 公尺，與康樂大廈款、香城銀行站在一起，終於高矮分明。一批舊建築由 3D 模型重新繪製，日夜都有新圖：香城醫院、香城大學、香城理工大學、會展、立法局大樓、大型寺廟、聖約翰座堂與美利樓。海港城開幕：海運大廈、海洋中心與港威大廈三座分開蓋，海運大廈整條碼頭伸出海面 19 格。人口 15,000、20,000、40,000 逐座解鎖。海濱大酒店 The Waterfront 新開幕：噴水池前庭加上後方高樓，占 4×5 格，人口 25,000 解鎖。城超聯主場改為「香城大球場」，占 10×13 格，人口 40,000 解鎖。通過「城超聯足球聯賽制度」後，三、六、九、十二月就有比賽，全場滿座，球迷還會拉橫幅。八號以上風球會取消。港澳碼頭不只去澳門：點選碼頭可以加開蛇口、珠海、中山、南沙與順德的水翼船，各有自己的船位。公園、球場與泳池照真實大小重新繪製，維園也是。香城也有了自己的旗幟：藍底香樹花。畫面重新整理：新的 1× 看到的範圍寬了一倍，每座建築有遠、中、近三款圖，縮到最小不必再載入大圖。螢幕夠好的話，可以在「檢視」選單選「高清」。舊存檔照樣能讀：舊會展、醫院、大學、教堂與美利樓旁邊有空地，就會免費換成真實比例的新樓；沒有空間就留在原地換上新外觀。你蓋的道路與建築不會被拆，大球場與大型寺廟的舊建築保留舊外觀。修正：轉動地圖後，遠景道路有時還停在舊方向，看起來像建築踩在路上；轉動時畫面也不會再飄走。夜晚新舊建築的明暗現在一致。
+
+**English:** The city's landmarks now share one ruler: a tile is 20 metres, and how tall a building stands and how much ground it takes follow the real thing. The Bank of China tower's roof is at 315 m and the IFC-style tower at 412 m, so beside the Connaught-style tower and Heung Shing Bank you can finally see which is taller. A set of older buildings is redrawn from 3D models, by day and by night: Heung Shing Hospital, Heung Shing University, Heung Shing Polytechnic University, the Convention Centre, the Legislative Council, the Grand Temple, St John's Cathedral and Murray House. Harbour City opens in three parts, each built on its own: Ocean Terminal, Ocean Centre and The Gateway. Ocean Terminal is a whole pier, 19 tiles out to sea. They unlock at populations of 15,000, 20,000 and 40,000. The Waterfront, a grand hotel, opens: a fountain court with a tower behind it, on 4x5 tiles, from a population of 25,000. The football ground is now Heung Shing Stadium, on 10x13 tiles, from a population of 40,000. Pass the City Super League Football Act and there is a match every March, June, September and December, with a full house and the fans' banners out. Typhoon signal No. 8 or above calls it off. The Macau Ferry Terminal sails to more than Macau: click it to open jetfoil routes to Shekou, Zhuhai, Zhongshan, Nansha and Shunde, each with its own berth. Parks, sports grounds and the swimming pool are redrawn at their real size, Victoria Park too. Heung Shing also has a flag of its own: the incense tree's flower on blue. A tidier picture: the new 1x shows twice as far across, and every building comes in far, middle and near pictures, so zooming right out no longer loads the large ones. On a sharp screen you can pick High in the View menu. Old saves still load. An old convention centre, hospital, university, church or Murray House with empty land beside it is rebuilt at true size for free; one without room stays where it is with the new look. None of your roads or buildings are cleared. Old stadiums and grand temples keep their old look. Fixed: after the map was turned, distant roads could lag at the old angle, so buildings looked as if they stood on them. The view also no longer drifts as it turns, and new and old buildings are now equally bright at night.
+
+**日本語:** 街のランドマークが同じ物差しにそろいました：1マスは20メートル。建物の高さも敷地も実際の寸法に合わせて作り直しました。中国銀行タワーの屋上は315m、国際金融中心風タワーは412m。康楽大廈風タワーや香城銀行と並べると、高さの違いがはっきり分かります。以前からある建物を3Dモデルから描き直し、昼も夜も新しい絵になりました：香城病院、香城大学、香城理工大学、コンベンションセンター、立法局ビル、大型寺院、聖ヨハネ座堂、マレーハウス。ハーバーシティが開業：オーシャンターミナル、オーシャンセンター、ゲートウェイを別々に建てられます。オーシャンターミナルは海へ19マス延びる桟橋そのもの。人口15,000、20,000、40,000で順に解放。ザ・ウォーターフロントが開業：噴水の前庭と奥の高層棟を持つ大型ホテル。4×5マス、人口25,000で解放。サッカー場は「香城スタジアム」になり、10×13マス、人口40,000で解放。「城超聯サッカーリーグ制度」を可決すると、3・6・9・12月に試合が開かれ、満員の観客とサポーターの横断幕が見られます。台風シグナル8以上では中止です。マカオフェリーターミナルの行き先が増えました：ターミナルを押すと、蛇口、珠海、中山、南沙、順徳行きのジェットフォイル航路を開設でき、それぞれ専用の乗り場があります。公園、運動場、プールを実際の大きさで描き直しました。ビクトリアパークも同じです。香城には独自の旗もできました：青地に香木の花。画面を整理しました：新しい1×では見える幅が2倍になり、建物ごとに遠・中・近の3種類の絵を用意したので、縮小しても大きな絵を読み込みません。高精細な画面では「表示」メニューで「高精細」を選べます。以前のセーブもそのまま読み込めます。古いコンベンションセンター、病院、大学、教会、マレーハウスは、隣に空き地があれば無料で実寸大に建て替わり、なければその場所のまま新しい姿になります。道路や建物が取り壊されることはありません。古いスタジアムと大型寺院は以前の姿のままです。修正：地図を回したあと、遠くの道路が古い向きのまま残り、建物が道路に乗っているように見えることがありました。回転中に画面がずれる問題も直し、夜の新旧の建物の明るさもそろえました。
+
+## 下載
+
+macOS Apple Silicon / Intel DMG；Windows 安裝版／免安裝版 EXE；Android APK；官網瀏覽器版。
+
+---
+
 # Heung Shing Simulator v6.14.0 — 【飛翔船】
 
 - 廣東話：【飛翔船】

@@ -1,7 +1,7 @@
 const I18N_STORAGE_KEY = 'citybuilder.language';
-let appVersion = '6.14.0';
-let appReleaseTheme = '【飛翔船】';
-const APP_RELEASE_THEMES = {"en":"【Flying to Macau】","zhHant":"【飛翔船】","zhTW":"【飛翔船】","ja":"【飛翔船】"};
+let appVersion = '6.15.0';
+let appReleaseTheme = '【比例大修正】';
+const APP_RELEASE_THEMES = {"en":"【True to Scale】","zhHant":"【比例大修正】","zhTW":"【比例大修正】","ja":"【縮尺大改正】"};
 function localizedReleaseTheme() {
   if (currentLanguage === 'zhHant' && /^zh-(hk|mo)\b/i.test(navigator.language || '')) return appReleaseTheme;
   return APP_RELEASE_THEMES[currentLanguage] || appReleaseTheme;

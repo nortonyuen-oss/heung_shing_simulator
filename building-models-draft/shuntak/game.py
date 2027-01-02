@@ -78,7 +78,9 @@ def main():
         if look == 'day':
             st = B.K.stage(300, B.K.material('Unused', (.3, .3, .3))); bpy.data.objects.remove(st.objects['Floor']); sun, fill = st.objects['Sun'], st.objects['Fill']; sun.data.energy = 3.3; sun.data.angle = math.radians(1.5)
         W = round((nx + ny) * PX * DIAG / 2); H = round(W / 2 + tall * math.cos(math.radians(30)) * PX) + 40; H += H % 2; lot = W; W += 2 * edge; H += drop
-        kept = {}
+        kept = {}; layers = M.LAYERS(coll) if hasattr(M, 'LAYERS') else [('', None)]                                # LAYERS: the model in parts that are drawn apart, each lit and shaded by the rest: [(name, its objects)]
+        if hasattr(M, 'LAYERS'): obs = [o for o in coll.objects if o.type == 'MESH']; named = [o.data.materials[0].name.split('.')[0] for o in obs]
+        def only(part, rest): [setattr(o, rest, (o in part) == (rest == 'visible_camera')) for o in obs] if part is not None else None
         for v in a.only.split(','):
             at = VIEWS[v]; c = V(((x0 + x1) / 2, (y0 + y1) / 2, base)); up = (H / 2 - lot / 4 - 20 - drop) / PX                # the lot's front corner 20 px from the foot of the picture
             cam, way = rig(at, c + V((0, 0, up / math.cos(math.radians(30)))), (W, H)); inv = cam.matrix_world.inverted()
@@ -86,11 +88,12 @@ def main():
             if look == 'day':
                 r = V((-at[1], at[0], 0)).normalized(); f = V((-at[0], -at[1], 0)).normalized()                       # the light from the viewer's left, as on the game's buildings
                 sun.rotation_euler = (r * .75 + f * .55 + V((0, 0, -1.15))).to_track_quat('-Z', 'Y').to_euler(); fill.rotation_euler = (-r * .8 + f * .6 + V((0, 0, -.5))).to_track_quat('-Z', 'Y').to_euler()
-            kept[v] = shot(os.path.join(a.out, f'{a.model}-{v}-{look}-raw.png'), a.samples, a.reuse), cam, pix
+            for layer, part in layers: only(part, 'visible_camera'); kept[v, layer] = shot(os.path.join(a.out, f'{a.model}{layer}-{v}-{look}-raw.png'), a.samples, a.reuse), cam, pix, part
+        if hasattr(M, 'LAYERS'): [setattr(o, 'visible_camera', True) for o in obs]
         # depth, normals and which material, from the same cameras
         mats = [L.flat('Depth', L.depth), L.flat('Normal', L.normal), L.flat('Which', L.which(obs))]; sc.render.film_transparent = False
-        for v, (im, cam, pix) in kept.items():
-            sc.camera = cam; sc.cycles.samples = 1; sc.render.filter_size = .01; sc.cycles.use_denoising = False; sc.world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0; sc.view_settings.view_transform = 'Raw'
+        for (v, layer), (im, cam, pix, part) in kept.items():
+            only(part, 'hide_render'); sc.camera = cam; sc.cycles.samples = 1; sc.render.filter_size = .01; sc.cycles.use_denoising = False; sc.world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0; sc.view_settings.view_transform = 'Raw'
             keep = sc.render.image_settings.file_format; sc.render.image_settings.file_format = 'OPEN_EXR'; sc.render.image_settings.color_depth = '32'; got = []
             for m in mats:
                 for o in obs: o.data.materials.clear(); o.data.materials.append(m)
@@ -108,17 +111,18 @@ def main():
             P = o + u[None, :, None] * R[:, 0] + w[:, None, None] * R[:, 1] - np.where(z < 4000, z, 900)[..., None] * R[:, 2]
             tx, ty = (P[..., 0] - x0) / TILE, (P[..., 1] - y0) / TILE; part = np.argmin([np.hypot(np.maximum(0, np.maximum(a0 - tx, tx - a1)), np.maximum(0, np.maximum(b0 - ty, ty - b1))) for a0, b0, a1, b1 in cuts], 0); part[(z > 4000) & (len(cuts) > 1)] = -1          # the piece it stands on, or the nearest
             import cv2
-            if a.whole: Image.fromarray((np.dstack([rgb, al]) * 255 + .5).clip(0, 255).astype(np.uint8)).save(os.path.join(a.out, f'{a.model}-{v}-{look}.png'))
+            if a.whole: Image.fromarray((np.dstack([rgb, al]) * 255 + .5).clip(0, 255).astype(np.uint8)).save(os.path.join(a.out, f'{a.model}{layer}-{v}-{look}.png'))
             for q, (a0, b0, a1, b1) in enumerate(cuts):
                 m = cv2.dilate((part == q).astype(np.uint8), np.ones((5, 5), np.uint8)).astype(np.float32); A = al * m                       # two pixels over its neighbours': no seam
                 cs = [pix((x0 + s * TILE, y0 + t * TILE, base)) for s, t in ((a0, b0), (a1, b0), (a1, b1), (a0, b1))]
                 left, right, front = min(cs), max(cs), max(cs, key=lambda c: c[1]); cw, ch = (getattr(M, 'WIDE', 512), getattr(M, 'HIGH', 512)) if (a1 - a0) * (b1 - b0) <= 4 else (getattr(M, 'WIDE', 1024), getattr(M, 'HIGH', 2048 if tall > 60 else 1024))
                 X, Y = round((left[0] + right[0]) / 2 - cw / 2), round(front[1] + 8 + drop - ch); out = np.zeros((ch, cw, 4), np.float32); sy, sx = max(0, Y), max(0, X); ey, ex = min(H, Y + ch), min(W, X + cw)
-                out[sy - Y:ey - Y, sx - X:ex - X] = np.dstack([rgb, A])[sy:ey, sx:ex]; name = f'{a.model}-{v}{q + 1}'
+                out[sy - Y:ey - Y, sx - X:ex - X] = np.dstack([rgb, A])[sy:ey, sx:ex]; name = f'{a.model}{layer}-{v}{q + 1}'
+                if hasattr(M, 'FINISH'): out = M.FINISH(layer, out, [(x - X, y - Y) for x, y in cs])
                 Image.fromarray((out * 255 + .5).clip(0, 255).astype(np.uint8)).save(os.path.join(a.out, *(['night'] if look == 'night' else []), name + '.png'), optimize=True)
                 corners[name] = {s: [round(e[0] - X, 2), round(e[1] - Y, 2)] for s, e in (('left', left), ('front', front), ('right', right))} | {'size': [cw, ch]}
             sc.render.image_settings.file_format = keep
-            print('view', v, look, flush=True)
+            print('view', v, layer, look, flush=True)
     json.dump(corners, open(os.path.join(a.out, f'{a.model}-{"".join(a.only.split(","))}.json'), 'w'), indent=1)
 
 

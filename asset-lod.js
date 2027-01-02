@@ -64,6 +64,7 @@ function getWantedLodTier(camera, held = null) {
   const tier = getLodTierForView((Number(camera?.zoom) || 1) * getCanvasPixelRatio(), held);
   if (tier === 'near' && isLodLowMemory()
     && typeof gpuTexturesEnabled === 'function' && !gpuTexturesEnabled(activeScene?.game?.renderer)) return 'mid';
+  if (tier === 'near' && typeof getGraphicsSettings === 'function' && !getGraphicsSettings().nearArt) return 'mid';
   return tier;
 }
 

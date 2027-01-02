@@ -1220,8 +1220,14 @@ function getTrafficLaneKind(tile, deltaRow, deltaCol, lane = 'outer') {
   return lane === 'inner' ? 'dualInner' : 'dualOuter';
 }
 
+// A phone, or 低階 on anything (graphics-quality.js).
+function isTrafficLean() {
+  return (typeof getMemoryProfile === 'function' && getMemoryProfile() === 'low')
+    || (typeof getGraphicsSettings === 'function' && getGraphicsSettings().lean);
+}
+
 // The most vehicles for a view at this camera zoom.
-function getTrafficVehicleCap(zoom, low = typeof getMemoryProfile === 'function' && getMemoryProfile() === 'low', config = TRAFFIC_VISUAL_CONFIG) {
+function getTrafficVehicleCap(zoom, low = isTrafficLean(), config = TRAFFIC_VISUAL_CONFIG) {
   const wide = 1 / Math.max(0.0001, Math.min(1, Number(zoom) || 1)) ** 1.2;
   return Math.round(config.maxVehicles * Math.min(low ? config.maxVehiclesWideLow : config.maxVehiclesWide, wide));
 }

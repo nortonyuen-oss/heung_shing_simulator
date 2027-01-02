@@ -111,5 +111,5 @@ test('夜晚亮度: three levels, 明亮 by default, and a rainy night no longer
   // a View menu item steps through the levels, and the phone lists it with the display settings
   assert.match(source('index.html'), /data-menu-action="toggle-night-brightness" id="menu-night-brightness"/);
   assert.match(source('topbar.js'), /case 'toggle-night-brightness':\s*if \(typeof cycleNightBrightness === 'function'\) cycleNightBrightness\(\);/);
-  assert.match(source('mobile-ui.js'), /'building-lights', 'night-brightness', 'night-remote-darkness',/);
+  assert.match(source('mobile-ui.js'), /'bus-stop-signs', 'night-brightness',/);
 });

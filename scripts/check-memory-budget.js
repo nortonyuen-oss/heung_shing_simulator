@@ -105,8 +105,12 @@ async function main() {
     const page = await context.newPage();
     page.on('pageerror', (e) => errors.push(e.message));
     const cdp = await context.newCDPSession(page);
+    // 普通 (graphics-quality.js): 低階, a phone's first level, holds fewer and smaller pictures
+    await page.addInitScript(() => localStorage.setItem('citybuilder.graphicsQuality', 'normal'));
     await page.goto(url, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction('typeof gameReady !== "undefined" && gameReady', null, { timeout: 240000 });
+    // (this machine draws without a graphics card: slow, and not to be moved down a level for it)
+    await page.evaluate(() => { activeScene.graphicsSettledAt = Infinity; });
     const setup = await page.evaluate(async () => {
       if (typeof leaveAttractMode === 'function') { try { leaveAttractMode('player'); } catch {} }
       const file = await (await fetch(ATTRACT_CITY_URL)).json();

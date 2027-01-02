@@ -1097,7 +1097,7 @@ function updateHighBridgeLights(scene) {
 // The bridges' light in the sea: with their lamps, and only with the shore reflections setting on
 // (water-effects.js).
 function highBridgeReflectionStrength(scene) {
-  if (typeof isShoreReflectionsEnabled === 'function' && !isShoreReflectionsEnabled()) return 0;
+  if (typeof areWaterEffectsShown === 'function' && !areWaterEffectsShown()) return 0;
   return highBridgeLightStrength(scene);
 }
 

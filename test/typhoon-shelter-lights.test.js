@@ -176,12 +176,8 @@ test('boats and buoys ride the swell: a pixel or two, more on a rough sea and fo
     const b = getTyphoonShelterBob(0, 11, 10, 0);
     assert.equal(a.dy, b.dy);
     assert.notEqual(getTyphoonShelterBob(0, 10, 10, 0).dy, a.dy);
-    globalThis.isSeaFlowEnabled = () => false;
-    tier = 'extreme';
-    const still = peak({ lengthM: 8 });
-    assert.ok(still.dy > 0.5 && still.dy < 1.5 && still.roll > 0.005 && still.roll < 0.02, `a little, whatever the weather, with the sea set to still: ${still.dy}`);
   } finally {
-    ['SEA_FLOW_TIER_CONFIG', 'SEA_FLOW_FRAME_COUNT', 'getSeaStateTier', 'isSeaFlowEnabled'].forEach((k) => delete globalThis[k]);
+    ['SEA_FLOW_TIER_CONFIG', 'SEA_FLOW_FRAME_COUNT', 'getSeaStateTier'].forEach((k) => delete globalThis[k]);
   }
 });
 

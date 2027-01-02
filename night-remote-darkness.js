@@ -31,7 +31,6 @@ const NIGHT_REMOTE_DARKNESS_LIMITS = Object.freeze({
   litRadius: [0, 12],
   fadeTiles: [1, 40],
 });
-const NIGHT_REMOTE_DARKNESS_SETTING_KEY = 'citybuilder.nightRemoteDarkness.v1';
 const NIGHT_REMOTE_DARKNESS_CALIBRATION_KEY = 'night-remote-darkness-calibration:v1';
 const NIGHT_REMOTE_DARKNESS_TEXTURE_KEY = 'fx_night_remote_darkness';
 const NIGHT_REMOTE_DARKNESS_COLOR = 0x020713; // same as the ground / atmosphere passes
@@ -43,7 +42,7 @@ const NIGHT_REMOTE_DARKNESS_RESCAN_MS = 10000;
 const NIGHT_REMOTE_DARKNESS_PREVIEW_COLOR = 0xff2a8a;
 const NIGHT_REMOTE_DARKNESS_PREVIEW_ALPHA = 0.7;
 
-let nightRemoteDarknessEnabledCache = null;
+let nightRemoteDarknessEnabled = true;
 let nightRemoteDarknessPreview = false;
 const nightRemoteDarknessOverrides = loadNightRemoteDarknessOverrides();
 
@@ -108,23 +107,14 @@ function setNightRemoteDarknessSettings(patch, scene = typeof activeScene !== 'u
 }
 
 function isNightRemoteDarknessEnabled() {
-  if (nightRemoteDarknessEnabledCache !== null) return nightRemoteDarknessEnabledCache;
-  try {
-    const raw = globalThis.localStorage?.getItem(NIGHT_REMOTE_DARKNESS_SETTING_KEY);
-    nightRemoteDarknessEnabledCache = raw === null || raw === undefined ? true : JSON.parse(raw) !== false;
-  } catch {
-    nightRemoteDarknessEnabledCache = true;
-  }
-  return nightRemoteDarknessEnabledCache;
+  return nightRemoteDarknessEnabled;
 }
 
+// For the calibrator: every player has it (graphics-quality.js).
 function setNightRemoteDarknessEnabled(enabled, scene = typeof activeScene !== 'undefined' ? activeScene : null) {
-  nightRemoteDarknessEnabledCache = !!enabled;
-  try {
-    globalThis.localStorage?.setItem(NIGHT_REMOTE_DARKNESS_SETTING_KEY, JSON.stringify(!!enabled));
-  } catch { /* storage unavailable */ }
+  nightRemoteDarknessEnabled = !!enabled;
   if (scene) refreshNightRemoteDarkness(scene);
-  return nightRemoteDarknessEnabledCache;
+  return nightRemoteDarknessEnabled;
 }
 
 function isNightRemoteDarknessPreviewActive() {

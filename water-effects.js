@@ -11,8 +11,6 @@
 //   - reflections just above the ground night passes (they are light) and below every object, in
 //     additive blend - one more draw call for all of them.
 
-const VESSEL_WAKES_SETTING_KEY = 'citybuilder.vesselWakes.v1';
-const SHORE_REFLECTIONS_SETTING_KEY = 'citybuilder.shoreReflections.v1';
 
 const WATER_EFFECT_FRAMES = 3;
 const VESSEL_WAKE_TEXTURE_KEY = '__vessel_wake';
@@ -65,39 +63,9 @@ const SHORE_REFLECTION = Object.freeze({
   ]),
 });
 
-// ── Settings ────────────────────────────────────────────────────────────────
-
-const waterEffectSettingCache = new Map();
-
-function readWaterEffectSetting(key) {
-  if (waterEffectSettingCache.has(key)) return waterEffectSettingCache.get(key);
-  let value = true;
-  try {
-    const raw = localStorage.getItem(key);
-    value = raw === null ? true : JSON.parse(raw) !== false;
-  } catch {}
-  waterEffectSettingCache.set(key, value);
-  return value;
-}
-
-function writeWaterEffectSetting(key, enabled) {
-  waterEffectSettingCache.set(key, !!enabled);
-  try { localStorage.setItem(key, JSON.stringify(!!enabled)); } catch {}
-}
-
-function isVesselWakesEnabled() { return readWaterEffectSetting(VESSEL_WAKES_SETTING_KEY); }
-function isShoreReflectionsEnabled() { return readWaterEffectSetting(SHORE_REFLECTIONS_SETTING_KEY); }
-
-function setVesselWakesEnabled(enabled) {
-  writeWaterEffectSetting(VESSEL_WAKES_SETTING_KEY, enabled);
-  const scene = typeof activeScene !== 'undefined' ? activeScene : null;
-  if (!enabled && scene) clearVesselWakes(scene);
-}
-
-function setShoreReflectionsEnabled(enabled) {
-  writeWaterEffectSetting(SHORE_REFLECTIONS_SETTING_KEY, enabled);
-  const scene = typeof activeScene !== 'undefined' ? activeScene : null;
-  if (!enabled && scene) clearShoreReflections(scene);
+// Wakes and the shore's lights in the water: in 普通 and 高清 (graphics-quality.js).
+function areWaterEffectsShown() {
+  return typeof getGraphicsSettings !== 'function' || getGraphicsSettings().waterEffects;
 }
 
 // ── Shared ──────────────────────────────────────────────────────────────────
@@ -422,7 +390,7 @@ function getVesselWakeStore(scene) {
 // its berth) raises no wake. `screenOffset` ({x, y} world px) moves the wake with a hull drawn off
 // the vessel's point (a container ship's packaged art: vessel-visuals.js getVesselDrawnHullOffset).
 function trackVesselWake(scene, owner, col, row, lengthTiles, visible = true, axis = null, screenOffset = null) {
-  if (!scene || !owner || !isVesselWakesEnabled() || !Number.isFinite(col) || !Number.isFinite(row)) return;
+  if (!scene || !owner || !areWaterEffectsShown() || !Number.isFinite(col) || !Number.isFinite(row)) return;
   const store = getVesselWakeStore(scene);
   const now = scene.time?.now || 0;
   let wake = store.get(owner);
@@ -517,7 +485,7 @@ function placeVesselWake(scene, wake, owner = null) {
 function updateVesselWakes(scene, time) {
   const store = scene?.vesselWakes;
   if (!store?.size) return;
-  if (!isVesselWakesEnabled()) {
+  if (!areWaterEffectsShown()) {
     clearVesselWakes(scene);
     return;
   }
@@ -739,7 +707,7 @@ function updateShoreReflections(scene, time) {
   const state = scene.shoreReflections || (scene.shoreReflections = { sites: [], sprites: [], signature: '', builtAt: -Infinity, nextAt: 0, shown: false, tick: 0 });
   if (time < state.nextAt) return;
   state.nextAt = time + SHORE_REFLECTION.tickMs;
-  const strength = isShoreReflectionsEnabled() ? getShoreReflectionStrength(scene) : 0;
+  const strength = areWaterEffectsShown() ? getShoreReflectionStrength(scene) : 0;
   if (strength <= 0) {
     if (state.shown) {
       state.sprites.forEach((s) => s.setVisible(false));

@@ -20,12 +20,13 @@ function fresh(saved = {}, globals = {}) {
 test('高清 follows the screen up to two, within what the device can fill', () => {
   const { api, done } = fresh();
   try {
-    const ratio = (w, h, screenRatio, phone = false, level = 'high') => api.computeCanvasPixelRatio(w, h, { level, screenRatio, phone });
+    const ratio = (w, h, screenRatio, phone = false, limit = 2) => api.computeCanvasPixelRatio(w, h, { limit, screenRatio, phone });
     assert.equal(ratio(1440, 900, 1), 1);
     assert.equal(ratio(1440, 900, 1.5), 1.5);
     assert.equal(ratio(1440, 900, 2), 2);
     assert.equal(ratio(393, 852, 3, true), 2, 'a phone has two at the most');
-    assert.equal(ratio(393, 852, 3, true, 'standard'), 1);
+    assert.equal(ratio(393, 852, 3, true, 1.5), 1.5, '普通 on a phone');
+    assert.equal(ratio(393, 852, 3, true, 1), 1);
     const big = ratio(2560, 1440, 2);
     assert.ok(big > 1.25 && big < 2 && big * big * 2560 * 1440 <= api.CANVAS_RESOLUTION.maxPixels.computer * 1.001);
     assert.equal(ratio(3840, 2160, 2), 1, 'no half measures worth nothing');
@@ -50,6 +51,8 @@ test('only the graphics card hears of the finer pixels', () => {
   const { api, done } = fresh({}, { devicePixelRatio: 2, document: { addEventListener() {}, visibilityState: 'visible' } });
   try {
     const game = fakeGame();
+    let limit = 2;
+    globalThis.getGraphicsSettings = () => ({ canvas: { computer: limit, phone: limit } });
     assert.equal(api.installCanvasResolution(game), true);
     assert.equal(game.canvas._w, 800); assert.equal(game.canvas._h, 1600);
     assert.equal(game.canvas.width, 400, 'to the game the canvas is the page\'s size');
@@ -65,27 +68,8 @@ test('only the graphics card hears of the finer pixels', () => {
     game.gl.bindFramebuffer(1, null);
     game.canvas.width = 500;
     assert.equal(game.canvas._w, 1000);
-    api.setCanvasResolution('standard');
+    limit = 1;
+    api.applyCanvasResolution();
     assert.equal(game.canvas._w, 500); assert.equal(globalThis.heungShingCanvasPixelRatio, 1);
-  } finally { done(); }
-});
-
-test('a phone closed by its browser in 高清 starts in 標準', () => {
-  const { api, store, done } = fresh({ 'citybuilder.canvasResolutionRunning': '1' }, { devicePixelRatio: 3, getMemoryProfile: () => 'low' });
-  try {
-    const game = fakeGame();
-    api.installCanvasResolution(game);
-    assert.equal(api.getCanvasResolution(), 'standard');
-    assert.equal(store.get('citybuilder.canvasResolution'), 'auto-standard');
-    assert.equal(game.canvas._w, 400);
-  } finally { done(); }
-});
-
-test('the picture\'s item is in both menus, in three languages', () => {
-  assert.match(source('index.html'), /data-menu-action="toggle-canvas-resolution" id="menu-canvas-resolution"/);
-  assert.match(source('topbar.js'), /case 'toggle-canvas-resolution':\s*if \(typeof cycleCanvasResolution === 'function'\) cycleCanvasResolution\(\);/);
-  assert.match(source('mobile-ui.js'), /'canvas-resolution', 'sea-flow'/);
-  for (const key of ['menu.canvasResolution', 'menu.canvasResolution.standard', 'menu.canvasResolution.high', 'canvasResolution.movedToStandard', 'canvasResolution.crashedToStandard']) {
-    assert.equal(source('i18n.js').split(`'${key}':`).length - 1, 3, key);
-  }
+  } finally { delete globalThis.getGraphicsSettings; done(); }
 });

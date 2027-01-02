@@ -16,30 +16,11 @@ const YULAN_MAX_WISPS = 20;
 const YULAN_SMOKE_PER_FIRE = 2;
 const YULAN_NIGHT_COLOUR = 0x020713;                           // matches day-night-lighting.js's own overlay colour
 const YULAN_GHOST_NIGHT_COLOUR = 0x03160f;                     // a little toward green
-const YULAN_TINT_SETTING_KEY = 'citybuilder.yulanNightTint.v1';
 // Used to ride day-night-lighting.js's atmosphere pass (reusing scene.nightOverlay directly), back
 // when that pass had a non-zero share of the night darkening. That share is now 0 so lamps and lit
 // building windows keep their full baked brightness (Norton 2026-11-14), so this tint drives its
 // own overlay instead, at the same share that pass used to carry.
 const YULAN_NIGHT_OVERLAY_SHARE = 0.226;
-let yulanTintEnabledCache = null;
-
-function isYulanNightTintEnabled() {
-  if (yulanTintEnabledCache !== null) return yulanTintEnabledCache;
-  try {
-    const raw = localStorage.getItem(YULAN_TINT_SETTING_KEY);
-    yulanTintEnabledCache = raw === null ? true : JSON.parse(raw) !== false;
-  } catch {
-    yulanTintEnabledCache = true;
-  }
-  return yulanTintEnabledCache;
-}
-
-function setYulanNightTintEnabled(enabled) {
-  yulanTintEnabledCache = !!enabled;
-  try { localStorage.setItem(YULAN_TINT_SETTING_KEY, JSON.stringify(!!enabled)); } catch {}
-}
-
 // ── What the layout needs from the map ───────────────────────────────────────
 
 let yulanMapCache = null; // { key, kerbSlots, districtOf }
@@ -583,10 +564,10 @@ function updateYulanWisps(scene, time, mine, sky, add) {
   });
 }
 
-// The deep night of the 盂蘭 month, a little green (eased in over an hour; View → 盂蘭夜色).
+// The deep night of the 盂蘭 month, a little green (eased in over an hour).
 function updateYulanNightColour(scene, sky) {
   if (!scene) return;
-  if (!isYulanNightTintEnabled() || sky < YULAN_GHOST_TIME[0] || sky >= YULAN_GHOST_TIME[1]) {
+  if (sky < YULAN_GHOST_TIME[0] || sky >= YULAN_GHOST_TIME[1]) {
     restoreYulanNightColour(scene);
     return;
   }

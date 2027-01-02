@@ -568,7 +568,9 @@ function mobileRenderPage() {
     if (typeof updateViewMenu === 'function') updateViewMenu();
     body.innerHTML = `<h3>${mobileText('file')}</h3><div class="m-list">${rows.map(([action, key, icon]) => mobileRow(`data-mobile-menu="${action}"`, mobileText(key), '', icon)).join('')}${mobileRow('data-mobile-action="rename"', mobileText('rename'), '', '✏️')}</div>
       <h3>${mobileText('settings')}</h3><div class="m-list">${mobileRow('data-mobile-native="jukebox"', t('jukebox.title'), '', '🎵')}${mobileRow('data-mobile-native="roads"', t('roadTileSet.windowTitle'), '', '🛣️')}${dialogs.map(([action, key, icon]) => mobileRow(`data-mobile-dialog="${action}"`, document.querySelector(`[data-menu-action="${action}"]`)?.textContent || t(key), '', icon)).join('')}</div>
-      <h3>${mobileText('display')}</h3><div class="m-list">${['district-signs', 'bus-stop-signs', 'weather-effects', 'dynamic-lighting', 'building-lights', 'night-brightness', 'night-remote-darkness', 'canvas-resolution', 'sea-flow', 'vessel-wakes', 'shore-reflections', 'yulan-night-tint', 'auto-replace-plants', 'festivals', 'transport-expansion', 'attract-mode'].map((key) => {
+      <h3>${mobileText('display')}</h3>
+      <label>${t('menu.graphicsQuality')} <select data-mobile-graphics-quality>${GRAPHICS_QUALITY_ORDER.map(level => `<option value="${level}" ${getGraphicsQuality() === level ? 'selected' : ''}>${t(`menu.graphicsQuality.${level}`)}</option>`).join('')}</select></label>
+      <div class="m-list">${['district-signs', 'bus-stop-signs', 'night-brightness', 'auto-replace-plants', 'festivals', 'transport-expansion', 'attract-mode'].map((key) => {
         const source = document.getElementById(`menu-${key}`);
         return source && source.style.display !== 'none' ? mobileRow(`data-mobile-setting="toggle-${key}" aria-pressed="${source.classList.contains('menu-checked')}"`, source.textContent.trim(), '', source.classList.contains('menu-checked') ? '✓' : '○') : '';
       }).join('')}${mobileRow(`data-mobile-setting="toggle-mobile-ticker" aria-pressed="${isMobileTickerEnabled()}"`, mobileText('showTicker'), '', isMobileTickerEnabled() ? '✓' : '○')}</div>
@@ -788,6 +790,7 @@ function setupMobileUi() {
     if (event.target.matches('[data-mobile-profile]')) setUiProfilePreference(event.target.value);
     if (event.target.matches('[data-mobile-language]')) setLanguage(event.target.value);
     if (event.target.matches('[data-mobile-bus-stop-sign-style]')) setBusStopSignStyle(event.target.value);
+    if (event.target.matches('[data-mobile-graphics-quality]')) setGraphicsQuality(event.target.value);
     if (event.target.matches('[data-mobile-building-view]')) setBuildingViewMode(event.target.value);
   });
   // Reachable from the existing desktop Settings menu (not shown on the landing screen itself).

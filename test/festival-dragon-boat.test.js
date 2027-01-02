@@ -212,7 +212,6 @@ test('rotating the map immediately selects the opposite spectator view and mirro
 
 test('water props use the fishing swell without changing their base, size or race position',()=>{
  const c=browser();vm.runInContext(fs.readFileSync('typhoon-shelter-sprites.js','utf8'),c);
- let seaFlow=true;c.isSeaFlowEnabled=()=>seaFlow;
  for(const partId of ['dbredNW','dbgreenSW','dbrescueBoat','dbraceBuoy','dbstartMarker','dbgoalMarker','dbguardLine','dbpier']){
   const p={id:partId,partId,row:31.5,col:12.25},profile=db.getDragonBoatFloatProfile(partId);
   const sprite={festivalPlacement:p,x:100,y:200,depth:42,scale:1.7,rotation:0,
@@ -229,8 +228,6 @@ test('water props use the fishing swell without changing their base, size or rac
   }
   assert.ok(maxDy>.3&&maxDy<2);assert.equal(maxRoll>0,profile.roll>0);
   assert.deepEqual(sprite.festivalPlacement,p);
-  seaFlow=false;sprite.setPosition(100,200);vm.runInContext('applyDragonBoatBobbing(sprite,1200)',c);
-  assert.ok(sprite.y!==200&&Math.abs(sprite.y-200)<2,'still rises and falls a little with the sea set to still');seaFlow=true;
  }
  for(const partId of ['dbceremonyStage','dbchampionStand1','dbviewersStage','dbspectatorsFront1','dbspectatorsBack2']){
   assert.equal(db.getDragonBoatFloatProfile(partId),null);

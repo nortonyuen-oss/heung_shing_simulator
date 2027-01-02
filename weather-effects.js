@@ -383,9 +383,8 @@ function dropSeaFlowTextures(scene) {
 // tile into land (or back) is picked up; working the key out again for every tile on every step
 // was some 3 MB of garbage a second on a phone (2026-11-29).
 function updateSeaFlowAnimation(scene, time) {
-  if (!scene?.activeTerrainSpriteIds?.size || !isSeaFlowEnabled()) return;
-  if (typeof tellSeaWaterCrashed === 'function' && document.getElementById('landing-screen')?.style.display === 'none') tellSeaWaterCrashed();
-  if (typeof isSeaWaterDrawn === 'function' && isSeaWaterDrawn()) { watchSeaWaterFrameRate(scene, time); return; }
+  if (!scene?.activeTerrainSpriteIds?.size ) return;
+  if (typeof isSeaWaterDrawn === 'function' && isSeaWaterDrawn()) { paceSeaWaterFrames(scene.sys.game); return; }
   const tier = typeof getSeaStateTier === 'function' ? getSeaStateTier() : 'moderate';
   const tierConfig = SEA_FLOW_TIER_CONFIG[tier] || SEA_FLOW_TIER_CONFIG.moderate;
   if (scene.seaFlowNextTickAt === undefined) scene.seaFlowNextTickAt = 0;
@@ -514,12 +513,10 @@ function spawnRainRipple(scene) {
   });
 }
 
-// Rides the same isWeatherEffectsEnabled() toggle that already gates rain
-// particles/lightning (main.js:104) - ripples are visual load tied directly to rain,
-// so a player turning that off to save performance should lose these too, not need
-// a second switch for the same storm.
+// Not in 低階 (graphics-quality.js).
 function updateRainRipples(scene, time) {
   if (!scene || !isWeatherEffectsEnabled()) return;
+  if (typeof getGraphicsSettings === 'function' && !getGraphicsSettings().waterEffects) return;
   if (typeof isSeaWaterDrawn === 'function' && isSeaWaterDrawn()) return; // (the full sea draws its own rings)
   const tier = typeof getRainEffectTier === 'function' ? getRainEffectTier() : 'none';
   const config = RAIN_RIPPLE_CONFIG[tier];

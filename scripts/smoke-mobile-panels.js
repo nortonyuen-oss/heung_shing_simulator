@@ -124,7 +124,7 @@ async function checkPanelLayouts(page, cdp) {
     await back();
     check('back from a layer returns to all layer choices', await page.locator('[data-mobile-overlay]').count() === 11);
     await open('more');
-    const setting = page.locator('[data-mobile-setting="toggle-weather-effects"]');
+    const setting = page.locator('[data-mobile-setting="toggle-district-signs"]');
     const previousSetting = await setting.getAttribute('aria-pressed');
     await setting.click();
     check('settings toggle updates and remains on the same page', await setting.getAttribute('aria-pressed') !== previousSetting && await page.evaluate(() => mobilePage === 'more'));

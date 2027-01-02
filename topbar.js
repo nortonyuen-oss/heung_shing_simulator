@@ -180,63 +180,18 @@ function handleMenuAction(action) {
       if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
       updateSettingsMenu();
       break;
-    case 'toggle-weather-effects':
-      if (typeof setWeatherEffectsEnabled === 'function') {
-        setWeatherEffectsEnabled(!isWeatherEffectsEnabled());
-      }
-      updateViewMenu();
-      break;
-    case 'toggle-dynamic-lighting':
-      if (typeof setDynamicLightingEnabled === 'function') {
-        setDynamicLightingEnabled(!isDynamicLightingEnabled());
-      }
-      updateViewMenu();
-      break;
-    case 'toggle-building-lights':
-      if (typeof setBuildingLightsEnabled === 'function') {
-        setBuildingLightsEnabled(!isBuildingLightsEnabled());
-      }
-      updateViewMenu();
+    case 'graphics-low':
+    case 'graphics-normal':
+    case 'graphics-high':
+      setGraphicsQuality(action.slice('graphics-'.length));
       break;
     case 'toggle-night-brightness':
       if (typeof cycleNightBrightness === 'function') cycleNightBrightness();
       updateViewMenu();
       break;
-    case 'toggle-yulan-night-tint':
-      if (typeof setYulanNightTintEnabled === 'function') setYulanNightTintEnabled(!isYulanNightTintEnabled());
-      updateViewMenu();
-      break;
     // Mobile-only (no desktop menu checkbox to refresh here - see isMobileTickerEnabled).
     case 'toggle-mobile-ticker':
       if (typeof setMobileTickerEnabled === 'function') setMobileTickerEnabled(!isMobileTickerEnabled());
-      break;
-    case 'toggle-night-remote-darkness':
-      if (typeof setNightRemoteDarknessEnabled === 'function') {
-        setNightRemoteDarknessEnabled(!isNightRemoteDarknessEnabled());
-      }
-      updateViewMenu();
-      break;
-    case 'toggle-canvas-resolution':
-      if (typeof cycleCanvasResolution === 'function') cycleCanvasResolution();
-      updateViewMenu();
-      break;
-    case 'toggle-sea-flow':
-      if (typeof setSeaWaterLevel === 'function') {
-        setSeaWaterLevel(SEA_WATER_LEVELS[(SEA_WATER_LEVELS.indexOf(getSeaWaterLevel()) + 1) % SEA_WATER_LEVELS.length]);
-      }
-      updateViewMenu();
-      break;
-    case 'toggle-vessel-wakes':
-      if (typeof setVesselWakesEnabled === 'function') {
-        setVesselWakesEnabled(!isVesselWakesEnabled());
-      }
-      updateViewMenu();
-      break;
-    case 'toggle-shore-reflections':
-      if (typeof setShoreReflectionsEnabled === 'function') {
-        setShoreReflectionsEnabled(!isShoreReflectionsEnabled());
-      }
-      updateViewMenu();
       break;
     case 'open-ai-news-settings':
       if (typeof openAiNewsSettings === 'function') openAiNewsSettings();
@@ -344,12 +299,6 @@ function updateViewMenu() {
   document.getElementById('menu-windowed-btn')  ?.classList.toggle('menu-checked', !fs);
   document.getElementById('menu-district-signs')
     ?.classList.toggle('menu-checked', typeof areDistrictSignsVisible !== 'function' || areDistrictSignsVisible());
-  document.getElementById('menu-weather-effects')
-    ?.classList.toggle('menu-checked', typeof isWeatherEffectsEnabled !== 'function' || isWeatherEffectsEnabled());
-  document.getElementById('menu-dynamic-lighting')
-    ?.classList.toggle('menu-checked', typeof isDynamicLightingEnabled !== 'function' || isDynamicLightingEnabled());
-  document.getElementById('menu-building-lights')
-    ?.classList.toggle('menu-checked', typeof isBuildingLightsEnabled !== 'function' || isBuildingLightsEnabled());
   // 夜晚亮度: one item that steps through 標準 / 明亮 / 最亮, showing the one in use
   const brightness = document.getElementById('menu-night-brightness');
   if (brightness && typeof getNightBrightness === 'function') {
@@ -357,28 +306,11 @@ function updateViewMenu() {
     brightness.textContent = t('menu.nightBrightness', { level: t(`menu.nightBrightness.${level}`) });
     brightness.classList.toggle('menu-checked', level !== 'standard');
   }
-  document.getElementById('menu-night-remote-darkness')
-    ?.classList.toggle('menu-checked', typeof isNightRemoteDarknessEnabled !== 'function' || isNightRemoteDarknessEnabled());
-  document.getElementById('menu-yulan-night-tint')
-    ?.classList.toggle('menu-checked', typeof isYulanNightTintEnabled !== 'function' || isYulanNightTintEnabled());
-  const picture = document.getElementById('menu-canvas-resolution');
-  if (picture && typeof getCanvasResolution === 'function') {
-    // (a screen with one pixel to the page's draws the same either way: there is nothing to pick)
-    const can = canCanvasBeHigh(), level = can ? getCanvasResolution() : 'standard';
-    picture.textContent = t('menu.canvasResolution', { level: t(`menu.canvasResolution.${level}`) });
-    picture.classList.toggle('menu-checked', level === 'high');
-    picture.style.display = can ? '' : 'none';
+  // 畫質 (graphics-quality.js)
+  if (typeof getGraphicsQuality === 'function') {
+    GRAPHICS_QUALITY_ORDER.forEach((level) => document.getElementById(`menu-graphics-${level}`)
+      ?.classList.toggle('menu-checked', getGraphicsQuality() === level));
   }
-  const sea = document.getElementById('menu-sea-flow');
-  if (sea && typeof getSeaWaterLevel === 'function') {
-    const level = getSeaWaterLevel();
-    sea.textContent = t('menu.seaFlow', { level: t(`menu.seaFlow.${level}`) });
-    sea.classList.toggle('menu-checked', level !== 'off');
-  }
-  document.getElementById('menu-vessel-wakes')
-    ?.classList.toggle('menu-checked', typeof isVesselWakesEnabled !== 'function' || isVesselWakesEnabled());
-  document.getElementById('menu-shore-reflections')
-    ?.classList.toggle('menu-checked', typeof isShoreReflectionsEnabled !== 'function' || isShoreReflectionsEnabled());
 }
 
 // Keep the checkmarks live as the user presses F11 or Esc

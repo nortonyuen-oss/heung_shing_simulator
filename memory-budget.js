@@ -64,7 +64,9 @@ function getMemoryProfile() {
 function getMemoryBudgetBytes(kind) {
   const table = MEMORY_BUDGET_MB[kind];
   if (!table) return Infinity;
-  return (table[getMemoryProfile()] ?? table.desktop) * 1024 * 1024;
+  // (低階, graphics-quality.js: a phone's share on any device)
+  const lean = typeof getGraphicsSettings === 'function' && getGraphicsSettings().lean;
+  return (table[lean ? 'low' : getMemoryProfile()] ?? table.desktop) * 1024 * 1024;
 }
 
 // The bytes a texture holds on the GPU: four a pixel, a third more with its mip chain (power-of-two

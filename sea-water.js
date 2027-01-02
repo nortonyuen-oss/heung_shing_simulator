@@ -6,14 +6,12 @@
 // pixel lies on the map, so they run on from tile to tile. No pictures are kept for them, and no tile is touched as
 // they move: the simple sea (weather-effects.js) holds eight pictures a sea state and swaps every tile in view.
 //
-// 海面 in the 檢視 menu: full (this), simple (weather-effects.js) or off. Until the player picks one, computers get full and
-// phones simple. A device that cannot keep up with it is moved to simple (watchSeaWaterFrameRate), and so is a phone whose
-// browser closed the game while it was drawn (watchSeaWaterCrash). On a phone the shader is a lighter one (SEA_LITE): five
-// waves for eight, one layer of sparks for two, no ripples too fine for its screen - and thirty pictures a second (paceSeaWaterFrames).
+// This is the sea of 高清; 普通 and 低階 have the simple one (weather-effects.js). The level, and who is moved down from it, is
+// graphics-quality.js. On a phone the shader is a lighter one (SEA_LITE): five waves for eight, one layer of sparks for
+// two, no ripples too fine for its screen - and thirty pictures a second (paceSeaWaterFrames).
 
 const SEA_WATER_TINT = 3; // water beside land: only what is blue-green
 const SEA_WATER_OPEN_TINT = 4; // open sea: all of it (no line of the tile's earth side between tiles)
-const SEA_WATER_LEVELS = Object.freeze(['full', 'simple', 'off']);
 // what share of the rings' places the rain is falling on (getRainEffectTier)
 const SEA_WATER_RAIN = Object.freeze({ none: 0, light: 0.18, moderate: 0.38, heavy: 0.7, extreme: 1 });
 // how rough (0 calm .. 1 typhoon) for each sea state (getSeaStateTier, sim-weather.js)
@@ -173,32 +171,10 @@ function isSeaWaterPhone() {
 }
 
 let seaWaterShaders = null; // the sprite pipelines' shaders the sea was added to
-let seaWaterLevelCache = null;
 
-function readSeaWaterChoice() {
-  try { return JSON.parse(localStorage.getItem(SEA_FLOW_SETTING_KEY)); } catch { return null; }
-}
-
-// 'full' | 'simple' | 'off'. (Saved as the old on/off setting was, true and false still read.)
+// 'full' | 'simple'
 function getSeaWaterLevel() {
-  if (seaWaterLevelCache) return seaWaterLevelCache;
-  const saved = readSeaWaterChoice();
-  if (saved === false) seaWaterLevelCache = 'off';
-  else if (SEA_WATER_LEVELS.includes(saved)) seaWaterLevelCache = saved;
-  else if (saved === 'auto-simple') seaWaterLevelCache = 'simple';
-  else {
-    const touch = typeof isTouchUiProfile === 'function' ? isTouchUiProfile() : false;
-    seaWaterLevelCache = touch ? 'simple' : 'full';
-  }
-  return seaWaterLevelCache;
-}
-
-function setSeaWaterLevel(level, { auto = false } = {}) {
-  if (!SEA_WATER_LEVELS.includes(level)) return;
-  seaWaterLevelCache = level;
-  try { localStorage.setItem(SEA_FLOW_SETTING_KEY, JSON.stringify(auto ? `auto-${level}` : level)); } catch {}
-  markSeaWaterRunning();
-  if (typeof activeScene !== 'undefined' && activeScene) applySeaWaterLevel(activeScene);
+  return typeof getGraphicsSettings === 'function' ? getGraphicsSettings().sea : 'simple';
 }
 
 // Whether the sea is drawn by the shader now.
@@ -295,41 +271,11 @@ function applySeaWaterLevel(scene) {
   if (!scene) return;
   if (getSeaWaterLevel() === 'full') installSeaWater(scene);
   const drawn = isSeaWaterDrawn();
-  if (drawn || getSeaWaterLevel() === 'off') dropSeaFlowTextures(scene);
+  if (drawn) dropSeaFlowTextures(scene);
   scene.tileSprites?.forEach((tile, id) => markSeaWaterTile(tile, Math.floor(id / MAP_WIDTH), id % MAP_WIDTH, drawn));
   scene.regionalLandscape?.containers?.forEach((container) => container.list?.forEach((image) => {
     if (image.texture?.key === 'landscape_sea') image.tintFill = drawn ? SEA_WATER_OPEN_TINT : false;
   }));
-}
-
-// A phone whose browser closes the game while the full sea is drawn gives no warning, and going back in with the same sea
-// would only close it again (2026-12-31: the evening's gold light and the waves together). So a mark is kept while the
-// full sea is on screen, taken away whenever the page is hidden or left in the ordinary way; found at the next start, the
-// game was closed under the player, and the sea is the simple one from then on, until they pick the full one again.
-const SEA_WATER_RUNNING_KEY = 'citybuilder.seaWaterRunning.v1';
-let seaWaterCrashed = false;
-function markSeaWaterRunning(shown = typeof document === 'undefined' || document.visibilityState !== 'hidden') {
-  try {
-    if (shown && isSeaWaterPhone() && isSeaWaterDrawn()) localStorage.setItem(SEA_WATER_RUNNING_KEY, '1');
-    else localStorage.removeItem(SEA_WATER_RUNNING_KEY);
-  } catch {}
-}
-
-function watchSeaWaterCrash() {
-  let mark = null;
-  try { mark = localStorage.getItem(SEA_WATER_RUNNING_KEY); localStorage.removeItem(SEA_WATER_RUNNING_KEY); } catch {}
-  if (mark && isSeaWaterPhone() && getSeaWaterLevel() === 'full') {
-    seaWaterCrashed = true;
-    setSeaWaterLevel('simple', { auto: true });
-  }
-  if (typeof document === 'undefined' || !document.addEventListener) return;
-  document.addEventListener('visibilitychange', () => markSeaWaterRunning());
-  globalThis.addEventListener?.('pagehide', () => markSeaWaterRunning(false));
-  globalThis.addEventListener?.('pageshow', () => markSeaWaterRunning());
-  // (the graphics card taken back from the game: the page reloads itself, platform-ui.js)
-  document.addEventListener('webglcontextlost', () => {
-    if (isSeaWaterPhone() && isSeaWaterDrawn()) try { localStorage.setItem(SEA_FLOW_SETTING_KEY, JSON.stringify('auto-simple')); } catch {}
-  }, true);
 }
 
 // A phone draws thirty pictures a second, not sixty, while the full sea is on screen: half the work for its graphics card.
@@ -349,41 +295,6 @@ function paceSeaWaterFrames(game) {
   raf.callback = paced;
 }
 
-// Told once, when there is a city to see it in.
-function tellSeaWaterCrashed() {
-  if (!seaWaterCrashed) return;
-  seaWaterCrashed = false;
-  if (typeof showToast === 'function') showToast(t('seaWater.crashedToSimple'), 'info');
-}
-
-// Slow with the full sea for ten seconds together: moved to the simple one. A computer whose player picked it keeps it; a
-// phone does not, and is moved after four.
-const SEA_WATER_SLOW_FPS = 24;
-const SEA_WATER_SLOW_SECONDS = Object.freeze({ computer: 10, phone: 4 });
-function watchSeaWaterFrameRate(scene, time) {
-  if (!isSeaWaterDrawn() || scene.seaWaterWatched) return;
-  if (scene.seaWaterWatchAt && time < scene.seaWaterWatchAt) return;
-  scene.seaWaterWatchAt = time + 1000;
-  const phone = isSeaWaterPhone();
-  if (phone) { markSeaWaterRunning(); paceSeaWaterFrames(scene.sys.game); }
-  if (!phone && readSeaWaterChoice() === 'full') { scene.seaWaterWatched = true; return; }
-  const hidden = typeof document !== 'undefined' && (document.hidden || !document.hasFocus?.());
-  let slow = !hidden && time > 20000 && scene.sys.game.loop.actualFps < SEA_WATER_SLOW_FPS;
-  if (slow) {
-    // (only where the sea is a good part of the view: elsewhere it is not what is slow)
-    let water = 0;
-    for (const id of scene.activeTerrainSpriteIds) if (scene.tileSprites.get(id)?.tintFill >= SEA_WATER_TINT) water++;
-    slow = water > scene.activeTerrainSpriteIds.size * 0.3;
-  }
-  scene.seaWaterSlowSeconds = slow ? (scene.seaWaterSlowSeconds || 0) + 1 : 0;
-  if (scene.seaWaterSlowSeconds < SEA_WATER_SLOW_SECONDS[phone ? 'phone' : 'computer']) return;
-  scene.seaWaterWatched = !phone;
-  scene.seaWaterSlowSeconds = 0;
-  setSeaWaterLevel('simple', { auto: true });
-  if (typeof showToast === 'function') showToast(t('seaWater.movedToSimple'), 'info');
-  if (typeof updateViewMenu === 'function') updateViewMenu();
-}
-
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { SEA_WATER_TINT, SEA_WATER_LEVELS, SEA_WATER_ROUGHNESS, addSeaWaterToShader, markSeaWaterTile };
+  module.exports = { SEA_WATER_TINT, SEA_WATER_ROUGHNESS, addSeaWaterToShader, markSeaWaterTile };
 }

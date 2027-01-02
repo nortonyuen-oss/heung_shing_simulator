@@ -60,29 +60,29 @@ let lastKnownTile  = null;   // {row,col} last valid tile from pointermove — z
 let activeScene = null;
 let currentSeed = createSeed();
 
-// Weather visual effects (rain particles + lightning) toggle — persisted so players on
-// slower machines can disable the heavier bits. The sky-darkening overlay stays on
-// regardless, since a single tinted rectangle costs essentially nothing to render.
-const WEATHER_EFFECTS_SETTING_KEY = 'citybuilder.weatherEffects.v1';
-let weatherEffectsEnabledCache = null;
+// Rain and lightning, the sun, clouds and night, and lit windows: on for every player (their 畫質 is graphics-quality.js);
+// the switches are for the tools and the smoke checks.
+let weatherEffectsEnabled = true;
+let dynamicLightingEnabled = true;
+let buildingLightsEnabled = true;
 
-function isWeatherEffectsEnabled() {
-  if (weatherEffectsEnabledCache !== null) return weatherEffectsEnabledCache;
-  try {
-    const raw = localStorage.getItem(WEATHER_EFFECTS_SETTING_KEY);
-    weatherEffectsEnabledCache = raw === null ? true : JSON.parse(raw) !== false;
-  } catch {
-    weatherEffectsEnabledCache = true;
-  }
-  return weatherEffectsEnabledCache;
-}
+function isWeatherEffectsEnabled() { return weatherEffectsEnabled; }
+function isDynamicLightingEnabled() { return dynamicLightingEnabled; }
+function isBuildingLightsEnabled() { return buildingLightsEnabled; }
 
 function setWeatherEffectsEnabled(enabled) {
-  weatherEffectsEnabledCache = !!enabled;
-  try {
-    localStorage.setItem(WEATHER_EFFECTS_SETTING_KEY, JSON.stringify(!!enabled));
-  } catch {}
+  weatherEffectsEnabled = !!enabled;
   if (activeScene) applyWeatherEffectsEnabledState(activeScene);
+}
+
+function setDynamicLightingEnabled(enabled) {
+  dynamicLightingEnabled = !!enabled;
+  if (activeScene) updateDynamicLighting(activeScene);
+}
+
+function setBuildingLightsEnabled(enabled) {
+  buildingLightsEnabled = !!enabled;
+  if (!buildingLightsEnabled && activeScene && typeof clearBuildingLights === 'function') clearBuildingLights(activeScene);
 }
 
 function applyWeatherEffectsEnabledState(scene) {
@@ -98,65 +98,6 @@ function applyWeatherEffectsEnabledState(scene) {
   } else {
     scene.currentRainTier = null; // force re-application on the next tier check
   }
-}
-
-// Dynamic lighting (sun-angle tint on clear days + drifting cloud shadows on cloudy
-// days, zoomed out below 1.2x) — persisted like the other visual toggles above.
-const DYNAMIC_LIGHTING_SETTING_KEY = 'citybuilder.dynamicLighting.v1';
-let dynamicLightingEnabledCache = null;
-
-function isDynamicLightingEnabled() {
-  if (dynamicLightingEnabledCache !== null) return dynamicLightingEnabledCache;
-  try {
-    const raw = localStorage.getItem(DYNAMIC_LIGHTING_SETTING_KEY);
-    dynamicLightingEnabledCache = raw === null ? true : JSON.parse(raw) !== false;
-  } catch {
-    dynamicLightingEnabledCache = true;
-  }
-  return dynamicLightingEnabledCache;
-}
-
-function setDynamicLightingEnabled(enabled) {
-  dynamicLightingEnabledCache = !!enabled;
-  try {
-    localStorage.setItem(DYNAMIC_LIGHTING_SETTING_KEY, JSON.stringify(!!enabled));
-  } catch {}
-  if (activeScene) updateDynamicLighting(activeScene);
-}
-
-// Night building lighting (lit windows, entrance and street-lamp glow after
-// dark). The heaviest of the visual toggles in a large, dense city — every
-// on-screen building draws a retained glow — so it gets its own opt-out,
-// independent of the day/night sky and vehicle lamps above.
-const BUILDING_LIGHTS_SETTING_KEY = 'citybuilder.buildingLights.v1';
-let buildingLightsEnabledCache = null;
-
-function isBuildingLightsEnabled() {
-  if (buildingLightsEnabledCache !== null) return buildingLightsEnabledCache;
-  try {
-    const raw = localStorage.getItem(BUILDING_LIGHTS_SETTING_KEY);
-    buildingLightsEnabledCache = raw === null ? true : JSON.parse(raw) !== false;
-  } catch {
-    buildingLightsEnabledCache = true;
-  }
-  return buildingLightsEnabledCache;
-}
-
-function setBuildingLightsEnabled(enabled) {
-  buildingLightsEnabledCache = !!enabled;
-  try {
-    localStorage.setItem(BUILDING_LIGHTS_SETTING_KEY, JSON.stringify(!!enabled));
-  } catch {}
-  if (!buildingLightsEnabledCache && activeScene && typeof clearBuildingLights === 'function') {
-    clearBuildingLights(activeScene);
-  }
-}
-
-// The sea's movement: full, simple or off (sea-water.js). Its setting, once on or off.
-const SEA_FLOW_SETTING_KEY = 'citybuilder.seaFlow.v1';
-
-function isSeaFlowEnabled() {
-  return typeof getSeaWaterLevel !== 'function' || getSeaWaterLevel() !== 'off';
 }
 
 let selectedHouseIndices = {};
@@ -357,7 +298,7 @@ function updateGameFrame(time, delta) {
   if (typeof updateGroundChunks === 'function') updateGroundChunks(this);
   // each building's picture at the size this view needs (asset-lod.js)
   if (typeof updateBuildingLod === 'function') updateBuildingLod(this);
-  if (typeof updateCanvasResolution === 'function') updateCanvasResolution(this, time);
+  if (typeof updateGraphicsQuality === 'function') updateGraphicsQuality(this, time);
   if (typeof updateBuildingLights === 'function'
     && (typeof isBuildingLightsEnabled !== 'function' || isBuildingLightsEnabled())
     && !(typeof isAttractLightsSuppressed === 'function' && isAttractLightsSuppressed())) {
@@ -1003,6 +944,7 @@ function create() {
   installAdaptiveDepthSort(this.sys?.displayList);
   if (typeof installCanvasResolution === 'function') installCanvasResolution(this.game);
   packStreetPropTextures(this);
+  if (typeof watchGraphicsCrash === 'function') watchGraphicsCrash();
   activeScene = this;
   if (typeof setupVisualRoutePerformanceHooks === 'function') {
     setupVisualRoutePerformanceHooks(this);
@@ -1068,7 +1010,6 @@ function create() {
   // for every subsequent city load), not hardcoded here to this one startup moment.
   resetTileSpritesForNewMap(this);
 
-  if (typeof watchSeaWaterCrash === 'function') watchSeaWaterCrash();
   if (typeof getSeaWaterLevel === 'function' && getSeaWaterLevel() === 'full') installSeaWater(this);
   if (typeof generateRippleRingTexture === 'function') generateRippleRingTexture(this);
 

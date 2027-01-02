@@ -9,8 +9,8 @@
 // power, visitors (isLandmarkWing) - so a building in pieces is worth what it was in one.
 //
 // The front is turned to a road beside it when there is one; otherwise it faces the viewer's lower left, and turning the
-// map first turns the lot. Churches and Murray Houses built before these keep their old pictures on their old square lots
-// (constants.js LEGACY_SPECIAL_BUILDING_MODELS): they have no landmarkLot.
+// map first turns the lot. Churches and Murray Houses built before these stand on square lots (constants.js
+// LEGACY_SPECIAL_BUILDING_MODELS) and have no landmarkLot, until landmark-renewal.js finds room for the true one.
 
 // pieces: [x, y, size] in tiles; x from the right-hand end of someone looking out of the front, y back from the front.
 const LANDMARK_LOTS = Object.freeze({
@@ -91,8 +91,7 @@ function getLandmarkLotArtKey(type, facing, part) {
 }
 
 // All the pieces at once, on a lot the tool's quote has already found clear (tools.js placeInfraBuilding).
-function placeLandmarkLot(scene, type, row, col) {
-  const { facing } = getLandmarkLotPlan(type, row, col);
+function placeLandmarkLot(scene, type, row, col, facing = getLandmarkLotPlan(type, row, col).facing) {
   const pieces = getLandmarkLotPieces(type, row, col, facing);
   pieces.forEach(({ row: r, col: c, size }, i) => {
     const key = getLandmarkLotArtKey(type, facing, i + 1);

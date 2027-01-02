@@ -23,16 +23,17 @@ const PARKS = ['park1-01', 'park1-02', 'park1-03', 'park1-04', 'park2-02', 'park
 // 立法局大樓 (legislative-council.js), its arcades and dome, and 大型寺廟, its roofs and lanterns: floodlit till morning.
 // And 香城醫院, 香城大學, 香城理工大學 and 香城會議展覽中心.
 const CIVIC = ['legislativeCouncil4-a', 'legislativeCouncil4-b', 'grandTemple4-01', 'hospital6-01', 'university6-01', 'university6-02', 'exhibitionCentre10-01'];
-// A building known by its lights (中銀大廈's braces, 香城銀行's trusses, 二期國金款's crown, 康樂大廈款's rings, Norton 2027-01-01) is shown as it was painted: its glass
-// nearly black (only a little of the bake's facade in it, so that the dusk swap does not jolt), the halo of
-// its lamps reaching out past the walls, and its large lights, the frame itself, burning in every variant.
+// A building known by its lights (中銀大廈's braces, 香城銀行's trusses, 二期國金款's crown, 康樂大廈款's rings, Norton 2027-01-01) keeps every light of
+// its painting: the spill of its lamps down the walls, their halo reaching out past them, and its large lights, the
+// frame itself, burning in every variant. All of it is laid over the bake's own night facade, as bright as every other
+// building's (Norton 2027-01-02: 全部新起既夜景要跟返之前既明暗度; these had their paintings' walls, half as bright).
 const AS_PAINTED = new Set(['commercialBuilding5-01-UH', 'commercialBuilding4-10-UH', 'commercialBuilding4-09-UH', 'commercialBuilding3-08-H', ...STADIUM, ...PARKS, ...CIVIC]);
 // A wall floodlit all over (康樂大廈款, every window rim a silver ring) is no light that goes out room by room: only
-// what is nearly white, the lit panes, is (however small), and one that is off looks as the dark panes beside it do;
+// what is nearly white, the lit panes, is;
 // the rest of the painting burns all night. `allNight`: and the stadium's every light does, its roofs as white as its panes; and a park's lamps.
-const FLOODLIT = Object.freeze({ 'commercialBuilding3-08-H': Object.freeze({ luma: Object.freeze([178, 210]), pane: Object.freeze([46, 58, 74]) }),
+const FLOODLIT = Object.freeze({ 'commercialBuilding3-08-H': Object.freeze({ luma: Object.freeze([178, 210]) }),
   ...Object.fromEntries([...STADIUM, ...PARKS, ...CIVIC].map((k) => [k, Object.freeze({ allNight: true })])) });
-const AS_PAINTED_FACADE = 0.78;      // the painting's share of the facade
+const SPILL_OVER_FACADE = 1.2;       // lamplight on a wall: what the painting has beyond this much of its dark facade
 const FRAME_SHARE = 0.002;           // a light of this much of the silhouette is the frame's
 // the bake's night facade (scripts/bake-night-textures.js VARIANTS / DIM_TINT)
 const PAINTED_NIGHT_TINT = Object.freeze([0x8f, 0x99, 0xb0]);
@@ -52,7 +53,6 @@ const LIT_LUMA = Object.freeze([30, 90]);
 // they stand out of it as they do out of the painting
 const BAKED_FACADE_LEVEL = 0.7;
 const LIGHT_GAIN_MAX = 2.4;
-const OFF_PANE = Object.freeze([16, 24, 44]);  // a window of such a building with its light off
 const LIT_CORE = 0.5;        // the mask level a light's own pixels reach; below it, its glow
 const GLOW_REACH = 4;        // px: a glow pixel belongs to the light within this reach
 const STREET_SHARE = 0.2;    // a light centred in the lowest fifth of the silhouette is the street's
@@ -168,7 +168,7 @@ function paintedNightLights(day, night, W, H, pixel = 1, litLuma = LIT_LUMA) {
 // The four night variants (raw RGBA, the day art's alpha) of a model with painted night art.
 function paintedNightVariants(day, night, W, H, seed = '', pixel = 1) {
   const { mask, id, lights, facade } = paintedNightLights(day, night, W, H, pixel, FLOODLIT[seed]?.luma);
-  const own = AS_PAINTED.has(seed) ? AS_PAINTED_FACADE : 0;
+  const own = AS_PAINTED.has(seed);
   if (own) {
     let area = 0;
     for (let p = 0; p < W * H; p += 1) if (day[p * 4 + 3] > 127) area += 1;
@@ -176,8 +176,6 @@ function paintedNightVariants(day, night, W, H, seed = '', pixel = 1) {
   }
   const flood = FLOODLIT[seed];
   if (flood?.allNight) lights.forEach((light) => { if (light) light.street = true; });
-  const offPane = flood?.pane ?? OFF_PANE;
-  const offSize = flood ? 1 : 12 * pixel * pixel;
   const gain = own ? 1 : Math.min(LIGHT_GAIN_MAX, Math.max(1, BAKED_FACADE_LEVEL / facade));
   const out = {};
   const stats = {};
@@ -188,10 +186,12 @@ function paintedNightVariants(day, night, W, H, seed = '', pixel = 1) {
     for (let p = 0; p < W * H; p++) {
       const i = p * 4;
       const m = mask[p] > 0 && on[id[p]] ? mask[p] : 0;
+      const spill = !own || (id[p] && !on[id[p]]) ? 0
+        : day[i + 3] > 127 ? Math.max(0, 1 - facade * SPILL_OVER_FACADE * luma(day, i) / Math.max(1, luma(night, i))) : 1;
       const k = m > 0 ? Math.min(gain, 255 / Math.max(1, night[i], night[i + 1], night[i + 2])) : 1;
       for (let c = 0; c < 3; c++) {
         let wall = day[i + c] * (1 - v.dim) + day[i + c] * (PAINTED_NIGHT_TINT[c] / 255) * v.dim;
-        if (own) wall += (Math.min(night[i + c], id[p] && !on[id[p]] && lights[id[p]].size >= offSize && !(flood && mask[p] < 0.15) ? offPane[c] : 255) - wall) * (day[i + 3] > 127 ? own : 1);
+        if (spill) wall = 255 - (255 - wall) * (1 - night[i + c] * spill / 255);      // (light on light, never past white)
         raw[i + c] = Math.min(255, Math.round(wall * (1 - m) + night[i + c] * k * m));
       }
       raw[i + 3] = own ? Math.max(day[i + 3], night[i + 3]) : day[i + 3];

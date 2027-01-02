@@ -98,6 +98,19 @@ def murray(b):
     for z in(.35,.65,.95): b.fbox('mark',f,0,79.2,z,z+.05,-.03,.03)
     for x in np.arange(0,79.3,2.2): b.fbox('unit',f,x-.06,x+.06,0,1.0,-.06,.06)
     fence(b,(70.8,24.1),(-8.4,24.1),step=4.4)
+def garden(b,x0,x1,y0,y1,seed):
+    """a strip of public garden along a lot: planting, two rows of trees, lamps and seats"""
+    rnd=random.Random(seed);lot(b,x0,x1,y0,y1);n=5;w=(x1-x0-4)/n
+    for k in range(n):
+        a=x0+2+k*w;bed(b,a,a+w-3,y0+1.6,y0+7.2,seed+k,flowers=.2);bed(b,a,a+w-3,y1-7.2,y1-1.6,seed+20+k,flowers=.2)
+        for y,s in((y0+4.4,0),(y1-4.4,40)): tree(b,a+(w-3)*rnd.uniform(.3,.7),y,rnd.uniform(7.2,8.8),seed+s+k,spread=.46)
+    for k in range(4): x=x0+2+(k+1)*w-1.5;lamp(b,x,(y0+y1)/2-1,4.6);bench(b,x-5,(y0+y1)/2+1.4)
+def stjohn4(b):
+    stjohn(b)
+    for y in(-40,20): garden(b,-9.85,70.15,y,y+20,90+y)
+def murray4(b):
+    murray(b)
+    for y in(-35.5,24.5): garden(b,-8.8,71.2,y,y+20,90+int(y))
 def waterfront3(b):
     waterfront(b,50)
     for s in(-1,1):

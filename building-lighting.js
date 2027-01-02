@@ -447,26 +447,10 @@ const BUILDING_LIGHT_HERO_PROFILES = {
   university_6x6: makeBuildingLightProfile({ class: 'svc', panels: [], lamps: [] }),
   university_6x6_alt: makeBuildingLightProfile({ class: 'svc', panels: [], lamps: [] }),
   exhibition_center_10x10: makeBuildingLightProfile({ class: 'svc', panels: [], lamps: [] }),
-  university_4x4: makeBuildingLightProfile({
-    class: 'off', service: true,
-    panels: [
-      { c: [[0.255, 0.457], [0.386, 0.501], [0.384, 0.576], [0.252, 0.528]], rows: 2, cols: 6 },
-      { c: [[0.493, 0.537], [0.561, 0.513], [0.564, 0.624], [0.496, 0.653]], rows: 3, cols: 3 },
-      { c: [[0.566, 0.503], [0.727, 0.572], [0.724, 0.655], [0.566, 0.585]], rows: 2, cols: 9 },
-      { c: [[0.792, 0.605], [0.934, 0.547], [0.933, 0.615], [0.79, 0.676]], rows: 2, cols: 8 },
-    ],
-    lamps: [{ x: 0.391, y: 0.821, r: 0.05 }, { x: 0.585, y: 0.818, r: 0.05 }, { x: 0.531, y: 0.729, r: 0.04 }, { x: 0.449, y: 0.73, r: 0.04 }, { x: 0.345, y: 0.682, r: 0.04 }, { x: 0.59, y: 0.702, r: 0.04 }, { x: 0.265, y: 0.681, r: 0.04 }, { x: 0.65, y: 0.698, r: 0.04 }, { x: 0.423, y: 0.628, r: 0.03 }, { x: 0.358, y: 0.605, r: 0.03 }, { x: 0.257, y: 0.552, r: 0.03 }],
-  }),
-  hospital_4x4: makeBuildingLightProfile({
-    class: 'svc', service: true,
-    panels: [
-      { c: [[0.119, 0.467], [0.189, 0.499], [0.191, 0.614], [0.117, 0.579]], rows: 6, cols: 3 },
-      { c: [[0.533, 0.627], [0.613, 0.665], [0.615, 0.794], [0.528, 0.756]], rows: 6, cols: 3 },
-      { c: [[0.662, 0.662], [0.785, 0.607], [0.781, 0.747], [0.66, 0.803]], rows: 7, cols: 4 },
-      { c: [[0.29, 0.462], [0.35, 0.486], [0.346, 0.605], [0.287, 0.577]], rows: 6, cols: 3 },
-    ],
-    lamps: [{ x: 0.55, y: 0.906, r: 0.05 }, { x: 0.288, y: 0.803, r: 0.05 }, { x: 0.195, y: 0.758, r: 0.05 }, { x: 0.812, y: 0.773, r: 0.03 }, { x: 0.916, y: 0.725, r: 0.03 }, { x: 0.461, y: 0.904, r: 0.02 }, { x: 0.395, y: 0.876, r: 0.02 }, { x: 0.114, y: 0.722, r: 0.05 }],
-  }),
+  heritage_church_3x3: makeBuildingLightProfile({ class: 'svc', panels: [], lamps: [] }),
+  murray_house_2x2: makeBuildingLightProfile({ class: 'svc', panels: [], lamps: [] }),
+
+
   "commercialBuilding3-03-M": makeBuildingLightProfile({
     class: 'off',
     panels: [
@@ -489,14 +473,7 @@ const BUILDING_LIGHT_HERO_PROFILES = {
     lamps: [{ x: 0.396, y: 0.771, r: 0.06 }, { x: 0.521, y: 0.808, r: 0.06 }, { x: 0.652, y: 0.758, r: 0.06 }, { x: 0.276, y: 0.708, r: 0.06 }, { x: 0.737, y: 0.709, r: 0.06 }],
     christmasWalls: [{"asset":"Models/festivals/Christmas/buildingDeco/BuildingDeco34.png","c":[[0.3179,0.2767],[0.5314,0.364],[0.5313,0.6906],[0.3217,0.5886]]},{"asset":"Models/festivals/Christmas/buildingDeco/BuildingDeco39.png","c":[[0.4703,0.3651],[0.672,0.2772],[0.6725,0.5858],[0.4692,0.6815]]}],
   }),
-  heritage_church_3x3: makeBuildingLightProfile({
-    class: 'svc',
-    panels: [
-      { c: [[0.323, 0.213], [0.349, 0.23], [0.351, 0.522], [0.332, 0.51]], rows: 3, cols: 1 },
-      { c: [[0.56, 0.558], [0.687, 0.44], [0.687, 0.519], [0.559, 0.643]], rows: 1, cols: 4 },
-    ],
-    lamps: [{ x: 0.493, y: 0.736, r: 0.042 }, { x: 0.374, y: 0.687, r: 0.042 }, { x: 0.329, y: 0.485, r: 0.042 }, { x: 0.71, y: 0.591, r: 0.042 }, { x: 0.614, y: 0.68, r: 0.042 }],
-  }),
+
   park_large: makeBuildingLightProfile({ class: 'off', panels: [], lamps: [] }),   // painted (scripts/source-art/parks/night)
   library_2x2: makeBuildingLightProfile({
     class: 'off', service: true,
@@ -1439,16 +1416,7 @@ const BUILDING_LIGHT_HERO_PROFILES = {
     ],
     lamps: [{ x: 0.407, y: 0.861, r: 0.04 }, { x: 0.584, y: 0.861, r: 0.04 }, { x: 0.305, y: 0.822, r: 0.04 }, { x: 0.634, y: 0.825, r: 0.04 }, { x: 0.668, y: 0.754, r: 0.04 }, { x: 0.268, y: 0.765, r: 0.04 }],
   }),
-  university_4x4_alt: makeBuildingLightProfile({
-    class: 'svc', service: true,
-    panels: [
-      { c: [[0.066, 0.59], [0.172, 0.633], [0.173, 0.687], [0.067, 0.639]], rows: 3, cols: 5 },
-      { c: [[0.572, 0.479], [0.624, 0.501], [0.625, 0.554], [0.57, 0.532]], rows: 3, cols: 5 },
-      { c: [[0.254, 0.643], [0.379, 0.588], [0.379, 0.624], [0.252, 0.68]], rows: 2, cols: 6 },
-      { c: [[0.688, 0.662], [0.778, 0.675], [0.778, 0.724], [0.69, 0.715]], rows: 3, cols: 5 },
-    ],
-    lamps: [{ x: 0.528, y: 0.86, r: 0.04 }, { x: 0.38, y: 0.852, r: 0.04 }, { x: 0.529, y: 0.755, r: 0.04 }, { x: 0.282, y: 0.751, r: 0.04 }, { x: 0.244, y: 0.739, r: 0.04 }, { x: 0.156, y: 0.721, r: 0.04 }, { x: 0.511, y: 0.584, r: 0.04 }, { x: 0.629, y: 0.63, r: 0.04 }, { x: 0.42, y: 0.615, r: 0.04 }, { x: 0.716, y: 0.791, r: 0.04 }, { x: 0.067, y: 0.703, r: 0.04 }, { x: 0.925, y: 0.708, r: 0.04 }],
-  }),
+
   sports_ground_2x2: makeBuildingLightProfile({ class: 'svc', service: true, panels: [], lamps: [] }),   // painted (scripts/source-art/parks/night)
   sports_ground_3x3: makeBuildingLightProfile({ class: 'svc', service: true, panels: [], lamps: [] }),   // painted (scripts/source-art/parks/night)
   // painted (scripts/source-art/legislativeCouncil/night)
@@ -1489,16 +1457,7 @@ const BUILDING_LIGHT_HERO_PROFILES = {
     ],
     lamps: [{ x: 0.501, y: 0.77, r: 0.07 }, { x: 0.356, y: 0.71, r: 0.07 }],
   }),
-  murray_house_2x2: makeBuildingLightProfile({
-    class: 'res',
-    panels: [
-      { c: [[0.351, 0.321], [0.496, 0.204], [0.494, 0.288], [0.35, 0.41]], rows: 1, cols: 5 },
-      { c: [[0.684, 0.389], [0.797, 0.292], [0.793, 0.484], [0.683, 0.585]], rows: 2, cols: 5 },
-      { c: [[0.254, 0.264], [0.338, 0.328], [0.336, 0.506], [0.255, 0.443]], rows: 2, cols: 2 },
-      { c: [[0.423, 0.463], [0.572, 0.583], [0.575, 0.668], [0.424, 0.553]], rows: 1, cols: 4 },
-    ],
-    lamps: [{ x: 0.59, y: 0.738, r: 0.044 }, { x: 0.418, y: 0.651, r: 0.044 }, { x: 0.232, y: 0.477, r: 0.044 }, { x: 0.577, y: 0.517, r: 0.035 }, { x: 0.461, y: 0.429, r: 0.035 }, { x: 0.778, y: 0.576, r: 0.044 }, { x: 0.536, y: 0.318, r: 0.026 }, { x: 0.581, y: 0.349, r: 0.026 }],
-  }),
+
   space_museum_2x2: makeBuildingLightProfile({
     class: 'off',
     panels: [
@@ -1534,16 +1493,7 @@ const BUILDING_LIGHT_HERO_PROFILES = {
     ],
     lamps: [{ x: 0.562, y: 0.823, r: 0.04 }, { x: 0.481, y: 0.746, r: 0.04 }, { x: 0.387, y: 0.667, r: 0.04 }, { x: 0.257, y: 0.563, r: 0.04 }, { x: 0.565, y: 0.745, r: 0.04 }, { x: 0.624, y: 0.786, r: 0.04 }, { x: 0.868, y: 0.555, r: 0.02 }, { x: 0.823, y: 0.617, r: 0.02 }, { x: 0.723, y: 0.728, r: 0.02 }, { x: 0.694, y: 0.713, r: 0.02 }, { x: 0.156, y: 0.511, r: 0.02 }, { x: 0.503, y: 0.668, r: 0.03 }, { x: 0.559, y: 0.664, r: 0.03 }],
   }),
-  exhibition_center_4x4: makeBuildingLightProfile({
-    class: 'off',
-    panels: [
-      { c: [[0.198, 0.605], [0.283, 0.643], [0.282, 0.716], [0.2, 0.677]], rows: 4, cols: 5 },
-      { c: [[0.799, 0.627], [0.909, 0.576], [0.906, 0.649], [0.797, 0.7]], rows: 6, cols: 6 },
-      { c: [[0.479, 0.639], [0.579, 0.634], [0.581, 0.696], [0.475, 0.704]], rows: 3, cols: 6 },
-      { c: [[0.383, 0.614], [0.479, 0.64], [0.481, 0.706], [0.385, 0.685]], rows: 3, cols: 6 },
-    ],
-    lamps: [{ x: 0.608, y: 0.855, r: 0.04 }, { x: 0.372, y: 0.842, r: 0.04 }, { x: 0.725, y: 0.806, r: 0.04 }, { x: 0.87, y: 0.729, r: 0.04 }, { x: 0.278, y: 0.803, r: 0.04 }, { x: 0.113, y: 0.738, r: 0.04 }, { x: 0.538, y: 0.794, r: 0.02 }, { x: 0.412, y: 0.781, r: 0.02 }, { x: 0.644, y: 0.773, r: 0.02 }, { x: 0.334, y: 0.754, r: 0.02 }, { x: 0.474, y: 0.791, r: 0.02 }],
-  }),
+
   football_stadium_4x4: makeBuildingLightProfile({
     class: 'off',
     panels: [
@@ -2028,7 +1978,11 @@ const BUILDING_LIGHT_KEY_ALIASES = Object.freeze({
   secondary_school_4x4: 'secondary_school_2x2',
   secondary_school_4x4_alt: 'secondary_school_2x2_alt',
   library_3x3: 'library_2x2',
-  hospital_5x5: 'hospital_4x4',
+  hospital_5x5: 'hospital_6x6',
+  hospital_4x4: 'hospital_6x6',
+  university_4x4: 'university_6x6',
+  university_4x4_alt: 'university_6x6_alt',
+  exhibition_center_4x4: 'exhibition_center_10x10',
   power_plant_nuclear_12x12: 'power_plant_nuclear_4x4',
   space_museum_3x3: 'space_museum_2x2',
   cultural_center_6x6: 'cultural_center_4x4',

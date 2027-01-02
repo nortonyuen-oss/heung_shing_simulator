@@ -1342,6 +1342,8 @@ async function loadSaveById(id, scene) {
     if (typeof activeTerrainProfileType !== 'undefined') activeTerrainProfileType = 'custom';
     if (typeof setTerrainEditorUiActive === 'function') setTerrainEditorUiActive(false);
     applySaveData(readyScene, save);
+    // old convention centres, hospitals, universities, churches and Murray Houses take their true lots where there is room
+    if (typeof renewOldLandmarks === 'function') renewOldLandmarks(readyScene);
     if (typeof startCoastalWeatherSession === 'function') startCoastalWeatherSession();
     // An autosave remembers which manual slot it came from. Loading it must not
     // make a later Ctrl+S overwrite the autosave slot itself.

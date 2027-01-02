@@ -858,7 +858,6 @@ const BUILDING_GROUND_CORNERS = {
   'Models/government/3x3/college3-01.png': { left: [162, 862.3], front: [528.8, 1036.5], right: [860, 867.6] },
   'Models/government/3x3/college3-02.png': { left: [162, 859.7], front: [515.7, 1034.8], right: [860, 867.8] },
   'Models/government/3x3/college3-03.png': { left: [158, 858.5], front: [519.5, 1033.9], right: [865, 861.2] },
-  'Models/government/4x4/hospital4.png': { left: [-43, 680.6], front: [549.1, 980.4], right: [1110.8, 691.1] },
   'Models/industrial/1x1/industrialBuilding1-01.png': { left: [72, 789.3], front: [485.3, 996], right: [936, 741.6] },
   'Models/industrial/1x1/industrialBuilding1-02.png': { left: [70, 774.5], front: [545.3, 1005], right: [1004, 773.3] },
   'Models/industrial/2x2/industrialBuilding2-04.png': { left: [20, 783.5], front: [507.7, 1027.4], right: [1006, 783.3] },
@@ -879,7 +878,8 @@ const BUILDING_GROUND_CORNERS = {
   'Models/residential/house3x3/residential3-05-UH-LD.png': { left: [-82.9, 698.2], front: [516.2, 1001.6], right: [1103.8, 711.6] },
   'Models/residential/house4x4/residential4-02-M-MD.png': { left: [22.7, 684.9], front: [497.8, 926], right: [1001, 675] },
   'Models/residential/house5x5/residential5-01-H-MD.png': { left: [21, 717.9], front: [523.7, 966.7], right: [1008, 722.2] },
-  'Models/specialSites/2x2/murrayHouse2-01.png': { left: [3, 708.9], front: [521.4, 968.1], right: [1021, 718.3] },
+  'Models/specialSites/2x2/murrayHouse2-02.png': { left: [0, 759.76], front: [512, 1015.76], right: [1024, 759.76] },
+  'Models/specialSites/3x3/stJohnsCathedral3-01.png': { left: [0, 760.15], front: [512, 1016.15], right: [1024, 760.15] },
   'Models/specialSites/2x2/tample2-01.png': { left: [21, 718.3], front: [518.2, 966.9], right: [1002, 724.9] },
   'Models/specialSites/3x3/hungHomColiseum3-01_fixed.png': { left: [18, 720.6], front: [519.8, 971.4], right: [1006, 728.3] },
   'Models/specialSites/3x3/tample3-01.png': { left: [9, 699.6], front: [563.6, 971.4], right: [1012, 753.9] },
@@ -1140,14 +1140,14 @@ const LEGACY_SERVICE_BUILDING_MODELS = {
   library: [
     { spriteKey: 'library_2x2', textureKey: 'library_3x3', path: 'Models/government/2x2/library2-01.png', footprintCols: 2, footprintRows: 2, legacy: true },
   ],
-  // (the hospital's and the universities' with their own pictures, before the ones drawn true to scale, 2027-01-02)
+  // (the new ones' pictures on the lots they had; landmark-renewal.js gives a loaded one its true lot where there is room)
   hospital: [
-    { spriteKey: 'hospital_5x5', path: 'Models/government/4x4/hospital4.png', footprintCols: 5, footprintRows: 5, legacy: true },
-    { spriteKey: 'hospital_4x4', textureKey: 'hospital_5x5', path: 'Models/government/4x4/hospital4.png', footprintCols: 4, footprintRows: 4, legacy: true },
+    { spriteKey: 'hospital_5x5', textureKey: 'hospital_6x6', path: 'Models/government/6x6/hospital6-01.png', footprintCols: 5, footprintRows: 5, legacy: true },
+    { spriteKey: 'hospital_4x4', textureKey: 'hospital_6x6', path: 'Models/government/6x6/hospital6-01.png', footprintCols: 4, footprintRows: 4, legacy: true },
   ],
   university: [
-    { spriteKey: 'university_4x4', path: 'Models/government/4x4/university4-01.png', footprintCols: 4, footprintRows: 4, legacy: true },
-    { spriteKey: 'university_4x4_alt', path: 'Models/government/4x4/university4-02.png', footprintCols: 4, footprintRows: 4, legacy: true },
+    { spriteKey: 'university_4x4', textureKey: 'university_6x6', path: 'Models/government/6x6/university6-01.png', footprintCols: 4, footprintRows: 4, legacy: true },
+    { spriteKey: 'university_4x4_alt', textureKey: 'university_6x6_alt', path: 'Models/government/6x6/university6-02.png', footprintCols: 4, footprintRows: 4, legacy: true },
   ],
   // (with their own pictures)
   legislative_council: [
@@ -1577,13 +1577,15 @@ const LEGACY_SPECIAL_BUILDING_MODELS = {
   space_museum: [{ spriteKey: 'space_museum_2x2', textureKey: 'space_museum_3x3', path: 'Models/specialSites/2x2/spaceMuseum2-01.png', footprintCols: 2, footprintRows: 2, legacy: true }],
   cultural_center: [{ spriteKey: 'cultural_center_4x4', textureKey: 'cultural_center_6x6', path: 'Models/specialSites/4x4/culturalCentre4-01.png', footprintCols: 4, footprintRows: 4, legacy: true }],
   indoor_coliseum: [{ spriteKey: 'indoor_coliseum_3x3', textureKey: 'indoor_coliseum_5x5', path: 'Models/specialSites/3x3/hungHomColiseum3-01_fixed.png', footprintCols: 3, footprintRows: 3, legacy: true }],
-  // (the stadium's, the exhibition centre's and the temple's with their own pictures)
-  exhibition_center: [{ spriteKey: 'exhibition_center_4x4', path: 'Models/specialSites/4x4/exhibitionCentre4-01.png', footprintCols: 4, footprintRows: 4, legacy: true }],
+  // (the new centre's picture on the old lot: landmark-renewal.js gives a loaded one its true lot where there is room)
+  exhibition_center: [{ spriteKey: 'exhibition_center_4x4', textureKey: 'exhibition_center_10x10', path: 'Models/specialSites/10x10/exhibitionCentre10-01.png', footprintCols: 4, footprintRows: 4, legacy: true }],
+  // (the stadium's and the temple's with their own pictures)
   football_stadium: [{ spriteKey: 'football_stadium_4x4', path: 'Models/specialSites/4x4/footballStadium4-02.png', footprintCols: 4, footprintRows: 4, legacy: true }],
   grand_temple: [{ spriteKey: 'grand_temple_3x3', path: 'Models/specialSites/3x3/tample3-01.png', cacheVersion: '20260808-temple3-v1', footprintCols: 3, footprintRows: 3, legacy: true }],
-  // churches and Murray Houses built before their true-size lots (2027-01-02, landmark-lots.js) keep their pictures
-  heritage_church: [{ spriteKey: 'heritage_church_3x3', path: 'Models/specialSites/3x3/church3-01.png', footprintCols: 3, footprintRows: 3, legacy: true }],
-  murray_house: [{ spriteKey: 'murray_house_2x2', path: 'Models/specialSites/2x2/murrayHouse2-01.png', footprintCols: 2, footprintRows: 2, legacy: true }],
+  // churches and Murray Houses built before their true-size lots (2027-01-02, landmark-lots.js): the same models with a garden
+  // down both sides, 80 m square (building-models-draft/landmarks, stjohn4 and murray4)
+  heritage_church: [{ spriteKey: 'heritage_church_3x3', path: 'Models/specialSites/3x3/stJohnsCathedral3-01.png', footprintCols: 3, footprintRows: 3, legacy: true }],
+  murray_house: [{ spriteKey: 'murray_house_2x2', path: 'Models/specialSites/2x2/murrayHouse2-02.png', footprintCols: 2, footprintRows: 2, legacy: true }],
   // 城寨 parks built 2026-11-20 on the stand-in's 6x6 lot: the same picture over their old ground
   walled_city_park: [{ spriteKey: 'walled_city_park_6x6', textureKey: 'walled_city_park_4x4', path: 'Models/specialSites/4x4/walledCityPark4-01.png', footprintCols: 6, footprintRows: 6, legacy: true }],
 };

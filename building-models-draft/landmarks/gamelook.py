@@ -1,5 +1,5 @@
 """The game's pictures of a landmark on a lot that is not square, cut into the square pieces the map sorts.
-python gamelook.py stjohn|murray|waterfront|waterfront3 OUT [views] [day,night] [--ss 2]"""
+python gamelook.py stjohn|murray|waterfront|waterfront3|stjohn4|murray4 OUT [views] [day,night] [--ss 2]"""
 import sys,os,json,math,importlib,time,zlib
 import numpy as np,cv2,rt
 from numba import njit,prange
@@ -11,7 +11,10 @@ CFG={'stjohn':dict(lot=(-9.85,-20,4,2),flip=True,px=1024/(2*DIAG),pieces=[(0,0,2
 'murray':dict(lot=(-8.8,-15.5,4,2),flip=False,px=1024/(2*DIAG),pieces=[(0,0,2),(2,0,2)],name='murrayHouse2r'),
 'waterfront':dict(lot=(-40,-7.7,4,5),flip=False,px=1024/(4*DIAG),pieces=[(0,0,1),(1,0,1),(2,0,1),(3,0,1),(0,1,4)],name='waterfrontHotel'),
 # the same hotel with planting down both sides, 100 m square, for the 3x3 commercial lots that had another hotel's picture
-'waterfront3':dict(model='waterfront',lot=(-50,-7.7,5,5),flip=False,px=1024/(5*DIAG),pieces=[(0,0,5)],name='commercialBuilding3-13-H',crop=True)}
+'waterfront3':dict(model='waterfront',lot=(-50,-7.7,5,5),flip=False,px=1024/(5*DIAG),pieces=[(0,0,5)],name='commercialBuilding3-13-H',crop=True),
+# the church and Murray House with a garden down both sides, 80 m square, for the square lots old saves have them on
+'stjohn4':dict(model='stjohn',lot=(-9.85,-40,4,4),flip=True,px=1024/(4*DIAG),pieces=[(0,0,4)],name='stJohnsCathedral3-01',crop='square'),
+'murray4':dict(model='murray',lot=(-8.8,-35.5,4,4),flip=False,px=1024/(4*DIAG),pieces=[(0,0,4)],name='murrayHouse2-02',crop='square')}
 VIEWS={'a':(1,-1),'b':(-1,-1),'c':(-1,1),'d':(1,1)}
 @njit(fastmath=True)
 def h3(a,b,c): q=math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return q-math.floor(q)
@@ -147,7 +150,7 @@ def main(name,out,views='abcd',looks=('day','night'),SS=2,parts=True):
                 part[g(m)<0]=-1
                 for i,(a0,b0,sz) in enumerate(cfg['pieces']):
                     mk=cv2.dilate((part==i).astype(np.uint8),np.ones((5,5),np.uint8)).astype(np.float32);cc=[pix(np.array([x0+(a0+j*sz)*T,y0+(b0+k*sz)*T,BASE])) for j,k in((0,0),(1,0),(1,1),(0,1))];lf,rg,fr=min(cc),max(cc),max(cc,key=lambda c:c[1])
-                    cw=1024 if sz>1 else 512;ys=np.where((A_*mk).max(1)>0)[0];tall=fr[1]+8-ys[0];ch=int(tall+4) if cfg.get('crop') else next(k for k in(256,512,1024,2048,4096) if k>=tall+2)
+                    cw=1024 if sz>1 else 512;ys=np.where((A_*mk).max(1)>0)[0];tall=fr[1]+8-ys[0];ch=int(tall+4) if cfg.get('crop') is True else next(k for k in(256,512,1024,2048,4096) if k>=tall+2)
                     Xo,Yo=round((lf[0]+rg[0])/2-cw/2),round(fr[1]+8-ch);o=np.zeros((ch,cw,4),np.float32);sy,sx=max(0,Yo),max(0,Xo);ey,ex=min(h,Yo+ch),min(w,Xo+cw);o[sy-Yo:ey-Yo,sx-Xo:ex-Xo]=np.dstack([C,A_*mk])[sy:ey,sx:ex]
                     fn=cfg['name'] if cfg.get('crop') else f"{cfg['name']}-{v}{i+1}";meta[fn]=dict(left=[round(lf[0]-Xo,2),round(lf[1]-Yo,2)],front=[round(fr[0]-Xo,2),round(fr[1]-Yo,2)],right=[round(rg[0]-Xo,2),round(rg[1]-Yo,2)],size=[cw,ch])
                     Image.fromarray((o*255+.5).clip(0,255).astype(np.uint8)).save(f"{out}/{'night/' if look=='night' else ''}{fn}.png",optimize=True)

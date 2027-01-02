@@ -110,7 +110,9 @@ test('every painted night is found by the bake, named as its day art', () => {
     // and the landmarks on lots that are not square (landmark-lots.js)
     ...[['stJohnsCathedral2', 2], ['murrayHouse2r', 2], ['waterfrontHotel', 5]].flatMap(([name, count]) => ['a', 'b', 'c', 'd'].flatMap((view) => Array.from({ length: count }, (_, i) => `${name}-${view}${i + 1}`))),
     // and the same hotel on the 3x3 lots that had another's picture
-    'commercialBuilding3-13-H'];
+    'commercialBuilding3-13-H',
+    // and the church and Murray House on the square lots of old saves
+    'stJohnsCathedral3-01', 'murrayHouse2-02'];
   assert.deepEqual([...found.keys()].sort(), expected.sort());
   const bake = source('scripts/bake-night-textures.js');
   assert.match(bake, /require\('\.\/painted-night\.js'\)/);
@@ -149,7 +151,7 @@ test('painted lights: each window and the shop front found as a light, the wall 
 
 test('a wall floodlit all over stays lit all night; only its lit panes go out, and look as the dark panes do', () => {
   const name = 'commercialBuilding3-08-H';
-  const { luma: litLuma, pane } = painted.FLOODLIT[name];
+  const { luma: litLuma } = painted.FLOODLIT[name];
   const W = 80; const H = 200;
   const day = Buffer.alloc(W * H * 4); const night = Buffer.alloc(W * H * 4);
   const fill = (x0, y0, x1, y1, d, n) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { day.set([...d, 255], (y * W + x) * 4); night.set([...n, 255], (y * W + x) * 4); } };
@@ -162,7 +164,7 @@ test('a wall floodlit all over stays lit all night; only its lit panes go out, a
   const { variants } = painted.paintedNightVariants(day, night, W, H, name);
   const at = (buf, x, y) => [...buf.subarray((y * W + x) * 4, (y * W + x) * 4 + 3)];
   assert.ok(at(variants.__night, 20, 20)[0] > 200, 'lit at the peak');
-  assert.ok(at(variants.__nightlamps, 20, 20)[0] < 80 && pane[0] < 80, 'dark with the last lamps');
+  assert.ok(at(variants.__nightlamps, 20, 20)[0] < 80, 'dark with the last lamps');
   assert.ok(at(variants.__nightlamps, 10, 12)[0] > 130, 'the wall round it still floodlit');
 });
 
@@ -190,6 +192,20 @@ test('painted night variants: the bake\'s facade, the day\'s alpha, lights neste
   for (let v = 1; v < sets.length; v++) for (const k of sets[v - 1]) assert.ok(sets[v].has(k), `${order[v - 1]} ⊆ ${order[v]}`);
   assert.equal(stats.__night.lights, lights.length - 1, 'every light at the peak');
   assert.equal(stats.__nightlamps.lights, lights.filter((light) => light?.street).length, 'only the street at dusk');
+});
+
+test('every new building is as bright at night as the rest of the town, its lamps\' spill on its walls', () => {
+  const { W, H, day, night } = syntheticModel();
+  for (let x = 20; x < 30; x++) night.set([85, 80, 70], (70 * W + x) * 4);       // a lamp's light on the wall, no light itself
+  const spot = (70 * W + 25) * 4; const wall = (20 * 60 + 20) * 4;
+  for (const name of painted.AS_PAINTED) {
+    const { variants } = painted.paintedNightVariants(day, night, W, H, name);
+    for (const [suffix, { dim }] of Object.entries(painted.PAINTED_NIGHT_VARIANTS)) {
+      const facade = Math.round(180 * (1 - dim) + 180 * (0x8f / 255) * dim);
+      assert.equal(variants[suffix][wall], facade, `${name}${suffix}`);
+      assert.ok(variants[suffix][spot] > facade + 3, `${name}${suffix} spill`);
+    }
+  }
 });
 
 test('a light keeps its colour, lifted with the brighter facade', () => {

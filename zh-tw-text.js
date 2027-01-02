@@ -4,6 +4,7 @@
 // translated here; edit the Taiwan text freely.
 registerTaiwanChinese({
   "呢個地盤：{odds}": "這個地段：{odds}",
+  "{count} 座舊地標換咗真比例新樓。旁邊唔夠位嘅就留喺原地，一樣換咗新樣。": "{count} 座舊地標已換成真實比例的新樓。旁邊空間不夠的就留在原地，一樣換上新外觀。",
   "起樓機會：{odds}": "蓋樓機率：{odds}",
   "丙類（低密度）用地最高 M 級；條件夠 {grade} 級": "丙類（低密度）用地最高 M 級；條件已達 {grade} 級",
   "UH 級要甲類（高密度）用地": "UH 級需要甲類（高密度）用地",

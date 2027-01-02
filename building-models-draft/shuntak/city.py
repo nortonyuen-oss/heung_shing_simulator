@@ -92,6 +92,16 @@ def tree(b, x, y, z, h, rnd):
         b.ball(('leaf3', 'leaf', 'leaf', 'leaf2')[min(3, int(u * 4))], (x + math.cos(a) * r * .75 * q * (1.15 - u * .7), y + math.sin(a) * r * .75 * q * (1.15 - u * .7), z + h * (.48 + .42 * u)), s * rnd.uniform(.75, 1.05), 7, 5, .85)
 
 
+def broadleaf(b, x, y, z, h, rnd):
+    """a street tree with a crown of many small tufts, darker below: for the pictures where a tree is large enough to be looked at."""
+    top = (x + rnd.uniform(-.2, .2), y, z + h * .5); b.tube('trunk', [(x, y, z), top], [.24, .15], 7); r = h * .36; lobes = [(rnd.uniform(0, 6.28), rnd.uniform(.35, .62), rnd.uniform(.50, .80)) for _ in range(6)]
+    for a, q, v in lobes: b.tube('trunk', [top, (x + math.cos(a) * r * q, y + math.sin(a) * r * q, z + h * v)], [.10, .04], 5)
+    for a, q, v in lobes + [(0, 0, .84)]:
+        cx, cy, cz = x + math.cos(a) * r * q, y + math.sin(a) * r * q, z + h * v
+        for _ in range(20):
+            t, u = rnd.uniform(0, 6.28), rnd.uniform(-.9, 1); w = math.sqrt(1 - u * u); e = r * .52; b.ball('leaf2' if u > .55 and rnd.random() < .7 else 'leaf3' if u < -.1 or rnd.random() < .2 else 'leaf', (cx + e * w * math.cos(t), cy + e * w * math.sin(t), cz + e * u * .78), h * rnd.uniform(.035, .062), 6, 4, .75)
+
+
 def bed(b, x0, y0, x1, y1, z, rnd, trees=0):
     """a raised bed: a low wall, soil, shrubs, now and then a tree."""
     b.box('curb', (x0, y0, z), (x1, y1, z + .75)); b.box('soil', (x0 + .3, y0 + .3, z + .7), (x1 - .3, y1 - .3, z + .82)); n = round((x1 - x0) * (y1 - y0) / 1.5)

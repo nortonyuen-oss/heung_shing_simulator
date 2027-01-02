@@ -12,6 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path
 import ferry as F
 import city as C
 import looks
+import parks
 import boat_kit as B
 import vehicle_kit as K
 from mathutils import Vector as V
@@ -24,11 +25,11 @@ FLOOR, RAIL, CAP, ENT, CORN, TOP = 6.3, 7.65, 9.72, 10.45, 11.95, 14.25        #
 DECK = 11.95; WIN = 30.1, 14.85, 4.9, 33.1                  # a wing's roof storey: out, in, front, back
 EAVE, RIDGE = 15.6, 21.0; EX0, EX1, EY0, EY1, RX, RY0, RY1 = 13.9, 32.1, 3.2, 35.2, 22.9, 10.3, 28.1
 BX, BY0, BY1, BTOP = 11.5, 10.3, 38.0, 19.2                 # the block under the dome
-DY, DRUM, RIM, CUP = 19.0, 18.3, 25.4, 33.2                 # the dome: its middle, foot, springing, the foot of the lantern
+DY, DFOOT, RIM, CUP = 19.0, 18.3, 25.4, 33.2                 # the dome: its middle, foot, springing, the foot of the lantern
 PEAK = 16.25
 
-DAY = {'granite': ((.56, .51, .44), .8), 'granite2': ((.50, .455, .39), .8), 'trim': ((.62, .575, .50), .75), 'joint': ((.20, .18, .15), .9), 'inner': ((.47, .43, .37), .85), 'floor': ((.30, .15, .10), .8), 'deck': ((.36, .35, .33), .85), 'tile': ((.060, .050, .048), .55), 'hiptile': ((.20, .085, .055), .6), 'ridge': ((.040, .036, .036), .5),
-       'bracket': ((.045, .028, .02), .7), 'slab': ((.36, .33, .27), .8), 'dome': ((.235, .20, .165), .7), 'rib': ((.33, .29, .24), .7), 'glass': ((.03, .04, .045), .1), 'wood': ((.10, .045, .025), .6), 'statue': ((.50, .47, .42), .7), 'white': ((.74, .74, .73), .5), 'yellow': ((.60, .42, .08), .5), 'pale': ((.52, .50, .46), .9), 'bench': ((.36, .18, .07), .6), 'iron': ((.03, .035, .035), .5), 'glaze': ((.10, .22, .21), .1)}
+DAY = {'granite': ((.64, .585, .50), .8), 'granite2': ((.55, .50, .43), .8), 'trim': ((.70, .65, .565), .75), 'joint': ((.20, .18, .15), .9), 'inner': ((.47, .43, .37), .85), 'floor': ((.30, .15, .10), .8), 'deck': ((.36, .35, .33), .85), 'rooftile': ((.060, .050, .048), .55), 'hiptile': ((.20, .085, .055), .6), 'ridge': ((.040, .036, .036), .5),
+       'bracket': ((.045, .028, .02), .7), 'slab': ((.36, .33, .27), .8), 'dome': ((.235, .20, .165), .7), 'rib': ((.33, .29, .24), .7), 'glass': ((.03, .04, .045), .1), 'wood': ((.10, .045, .025), .6), 'statue': ((.50, .47, .42), .7), 'white': ((.74, .74, .73), .5), 'yellow': ((.60, .42, .08), .5), 'pale': ((.52, .50, .46), .9), 'bench': ((.36, .18, .07), .6), 'iron': ((.03, .035, .035), .5), 'glaze': ((.045, .075, .072), .15)}
 DAY.update({f'glass_{k}': DAY['glass'] for k in looks.LIT})
 POLES = []                                                  # where the town's flag flies
 
@@ -159,7 +160,7 @@ def wing(b, s, late):
         for k in range(round(half * 2 / 1.9) + 1): u = -half + .4 + (half * 2 - .8) * k / round(half * 2 / 1.9); w.plate('bracket', [(u - .11, EAVE - 1.0), (u + .11, EAVE - 1.0), (u + .11, EAVE - .16), (u - .11, EAVE - .16)], 0, .45); w.box('bracket', u - .11, u + .11, EAVE - .42, EAVE - .14, 0, 1.5)
     ex0, ex1 = sorted((s * EX0, s * EX1)); rx = s * RX; box(b, 'bracket', ex0, EY0, EAVE - .16, ex1, EY1, EAVE - .02); z, t = EAVE, RIDGE
     A, D, E, G = (ex0, EY0, z), (ex1, EY0, z), (ex1, EY1, z), (ex0, EY1, z); P, Q = (rx, RY0, t), (rx, RY1, t)
-    slope(b, 'hiptile', A, D, P, P); slope(b, 'tile', D, E, Q, P); slope(b, 'hiptile', E, G, Q, Q); slope(b, 'tile', G, A, P, Q)
+    slope(b, 'hiptile', A, D, P, P); slope(b, 'rooftile', D, E, Q, P); slope(b, 'hiptile', E, G, Q, Q); slope(b, 'rooftile', G, A, P, Q)
     at = lambda p, h=.08: (CX + p[0], FY + p[1], p[2] + h)
     for p, q in ((A, P), (D, P), (E, Q), (G, Q), (P, Q)): b.tube('ridge', [at(p), at(q)], .24, 6)
     for p, q in ((A, D), (D, E), (E, G), (G, A)): b.tube('ridge', [at(p, -.02), at(q, -.02)], .13, 5)
@@ -167,7 +168,7 @@ def wing(b, s, late):
         box(b, 'granite', rx - 1.0, y - o * .2 - .65, t - 1.2, rx + 1.0, y - o * .2 + .65, t + 1.75); box(b, 'trim', rx - 1.2, y - o * .2 - .85, t + 1.75, rx + 1.2, y - o * .2 + .85, t + 2.05); [box(b, 'joint', rx - .75 + .55 * k, y - o * .2 - .67, t + .9, rx - .4 + .55 * k, y - o * .2 + .67, t + 1.45) for k in range(3)]
         # the small gable that airs the roof, half way down the end slope
         q = y + o * 1.9; zz = t - .75; r = [(rx - 1.3, q, zz - .75), (rx + 1.3, q, zz - .75), (rx, q, zz + .25)]; back = (rx, y + o * .3, zz + .25); pt = lambda p: (CX + p[0], FY + p[1], p[2])
-        b.poly('bracket', [pt(p) for p in r]); [b.poly('tile', [pt(r[2]), pt((rx + i * 1.75, q + o * .35, zz - 1.02)), pt((rx + i * 1.3, y + o * .3, zz - .75)), pt(back)]) for i in (-1, 1)]; [b.tube('ridge', [pt((rx, q + o * .35, zz + .30)), pt((rx + i * 1.75, q + o * .35, zz - .98))], .10, 5) for i in (-1, 1)]
+        b.poly('bracket', [pt(p) for p in r]); [b.poly('rooftile', [pt(r[2]), pt((rx + i * 1.75, q + o * .35, zz - 1.02)), pt((rx + i * 1.3, y + o * .3, zz - .75)), pt(back)]) for i in (-1, 1)]; [b.tube('ridge', [pt((rx, q + o * .35, zz + .30)), pt((rx + i * 1.75, q + o * .35, zz - .98))], .10, 5) for i in (-1, 1)]
         box(b, 'bracket', rx - 1.2, q - .1, zz - 1.55, rx + 1.2, q + .1, zz - .7)
 
 
@@ -197,25 +198,25 @@ def pediment(b):
 
 def block(b, late):
     """the square block that carries the dome: a step in front, round windows, big arched lights on its sides, a balustrade at the back."""
-    box(b, 'granite', -BX, BY0, DECK, BX, Y1 - .6, DRUM); box(b, 'granite', -BX, Y1 - .7, ENT, BX, BY1 - .6, DRUM); box(b, 'deck', -BX + .6, BY0 + .6, DRUM, BX - .6, BY1 - 1.1, DRUM + .06)
+    box(b, 'granite', -BX, BY0, DECK, BX, Y1 - .6, DFOOT); box(b, 'granite', -BX, Y1 - .7, ENT, BX, BY1 - .6, DFOOT); box(b, 'deck', -BX + .6, BY0 + .6, DFOOT, BX - .6, BY1 - 1.1, DFOOT + .06)
     for o, z0, z1 in ((.18, 17.1, 17.3), (.34, 17.3, 17.55)): box(b, 'trim', -BX - o, BY0 - o, z0, BX + o, BY1 - .6 + o, z1)
-    for x0, y0, x1, y1, e in ((-BX, BY0, BX, BY0 + .55, 0), (-BX + .005, BY0 + .5, -BX + .55, 27, .015), (BX - .55, BY0 + .5, BX - .005, 27, .015)): box(b, 'granite', x0, y0, DRUM, x1, y1, BTOP - .2); box(b, 'trim', x0 - .1, y0 - .1, BTOP - .2, x1 + .1, y1 + .1, BTOP - e)
+    for x0, y0, x1, y1, e in ((-BX, BY0, BX, BY0 + .55, 0), (-BX + .005, BY0 + .5, -BX + .55, 27, .015), (BX - .55, BY0 + .5, BX - .005, 27, .015)): box(b, 'granite', x0, y0, DFOOT, x1, y1, BTOP - .2); box(b, 'trim', x0 - .1, y0 - .1, BTOP - .2, x1 + .1, y1 + .1, BTOP - e)
     for w, us in ((Wall(b, 0, BY1 - .9, (0, 1)), [-11.2 + 22.4 * k / 5 for k in range(6)]), *((Wall(b, s * (BX - .28), 32.2, (s, 0)), [-5.0, -.4, 4.2]) for s in (-1, 1))):
-        for a, c in zip(us, us[1:]): balusters(w, a + .5, c - .5, DRUM, BTOP - .05, 0)
-        for u in us: w.box('granite', u - .5, u + .5, DRUM, BTOP + .1 + .01 * (w.n.x + 1), -.3 - .01 * w.n.x, .3 + .01 * w.n.x)
+        for a, c in zip(us, us[1:]): balusters(w, a + .5, c - .5, DFOOT, BTOP - .05, 0)
+        for u in us: w.box('granite', u - .5, u + .5, DFOOT, BTOP + .1 + .01 * (w.n.x + 1), -.3 - .01 * w.n.x, .3 + .01 * w.n.x)
     box(b, 'granite', -7.9, 8.1, DECK, 7.9, BY0 + .1, 17.5); box(b, 'trim', -8.1, 7.9, 16.5, 8.1, BY0, 16.75); [box(b, 'granite', *q) for q in ((-7.9, 8.1, 17.5, 7.9, 8.6, 18.4), (-7.9, 8.6, 17.5, -7.4, BY0 - .1, 18.4), (7.4, 8.6, 17.5, 7.9, BY0 - .1, 18.4))]; box(b, 'deck', -7.4, 8.6, 17.5, 7.4, BY0, 17.56)
     w = Wall(b, 0, BY0, (0, -1)); [(b.tube('trim', [w.p(s * 9.0, 16.1, 0), w.p(s * 9.0, 16.1, .1)], .82, 18), b.tube('glass_warm', [w.p(s * 9.0, 16.1, .1), w.p(s * 9.0, 16.1, .12)], .62, 18)) for s in (-1, 1)]
     w = Wall(b, 0, BY1 - .6, (0, 1)); [(sash(w, BAY * k, .8, 13.3, 15.4, .05, 'glass' + ('_warm' if late.random() < .5 else '')), w.box('trim', BAY * (k + .5) - .5, BAY * (k + .5) + .5, CORN + .3, 17.1, 0, .22)) for k in range(-2, 3)]
     for s in (-1, 1):
         w = Wall(b, s * BX, DY, (s, 0)); sash(w, -4.6, 1.3, DECK + .4, 15.0, .05, 'glass'); sash(w, 0, 1.6, DECK + .4, 15.0, .05, 'glass_warm', 14); sash(w, 4.6, 1.3, DECK + .4, 15.0, .05, 'glass')
         x0, x1 = sorted((s * BX, s * WIN[1])); box(b, 'deck', x0, 15.5, 14.0, x1, 22.5, 14.3); [box(b, 'glaze', x0 if s < 0 else x1 - .1, y, DECK, x0 + .1 if s < 0 else x1, y + 9, EAVE - .6) for y in (5, 24)]        # the link to the wing, the glass screens of later years
-    rnd = random.Random(7); [C.chiller(b, CX + x, FY + y, DRUM + .05, 2.6, 1.8, 1.4) for x, y in ((-8.2, 34.4), (-4.9, 34.4), (-1.6, 34.4), (6.4, 34.2))]; C.pipes(b, [(CX - 9.5, FY + 31.8, DRUM), (CX + 4, FY + 31.8, DRUM), (CX + 4, FY + 33.4, DRUM)], 3); C.vent(b, CX + 9.2, FY + 32.5, DRUM)
+    rnd = random.Random(7); [C.chiller(b, CX + x, FY + y, DFOOT + .05, 2.6, 1.8, 1.4) for x, y in ((-8.2, 34.4), (-4.9, 34.4), (-1.6, 34.4), (6.4, 34.2))]; C.pipes(b, [(CX - 9.5, FY + 31.8, DFOOT), (CX + 4, FY + 31.8, DFOOT), (CX + 4, FY + 33.4, DFOOT)], 3); C.vent(b, CX + 9.2, FY + 32.5, DFOOT)
 
 
 def dome(b):
     """the drum with its engaged columns and lights, the ribbed dome, the lantern; four pylons with balls round it."""
     c = lambda r, a, z: (CX + r * math.cos(a), FY + DY + r * math.sin(a), z); up = lambda m, prof, n=48: b.tube(m, [(CX, FY + DY, z) for _, z in prof], [r for r, _ in prof], n)
-    up('granite', [(8.0, DRUM), (8.0, DRUM + 1.5)]); up('trim', [(8.1, DRUM + 1.5), (7.9, DRUM + 1.8)]); up('granite', [(7.05, DRUM + 1.8), (7.05, 24.3)]); up('trim', [(7.65, 24.2), (7.65, 24.55)]); up('trim', [(7.9, 24.75), (8.05, 25.1)]); up('trim', [(7.65, 24.55), (7.65, 24.75)]); up('trim', [(7.7, 25.1), (7.7, RIM)])
+    up('granite', [(8.0, DFOOT), (8.0, DFOOT + 1.5)]); up('trim', [(8.1, DFOOT + 1.5), (7.9, DFOOT + 1.8)]); up('granite', [(7.05, DFOOT + 1.8), (7.05, 24.3)]); up('trim', [(7.65, 24.2), (7.65, 24.55)]); up('trim', [(7.9, 24.75), (8.05, 25.1)]); up('trim', [(7.65, 24.55), (7.65, 24.75)]); up('trim', [(7.7, 25.1), (7.7, RIM)])
     for k in range(16):
         a = math.pi * 2 * (k + .5) / 16; b.tube('trim', [c(7.3, a, z) for z in (20.1, 20.4, 23.8, 24.2)], [.36, .30, .27, .38], 10); m = math.pi * 2 * k / 16; n = V((math.cos(m), math.sin(m), 0)); f = Face(b, c(7.06, m, 0), (-n.y, n.x, 0), n)
         pts = [(-.42, 21.2), (.42, 21.2)] + [(.42 * math.cos(math.pi * i / 8), 22.9 + .42 * math.sin(math.pi * i / 8)) for i in range(9)]; f.b.poly('glass_warm', [f.p(*q, .03) for q in pts]); [b.tube('trim', [f.p(*p, .02), f.p(*q, .02)], .07, 4) for p, q in zip(pts, pts[1:] + pts[:1])]
@@ -226,7 +227,7 @@ def dome(b):
     for k in range(8): a = math.pi * 2 * (k + .5) / 8; b.tube('trim', [c(1.02, a, CUP + .7), c(1.02, a, CUP + 2.6)], .17, 6); b.ball('trim', c(1.1, a, CUP + 3.2), .14, 6, 5)
     for sx in (-1, 1):
         for sy in (-1, 1):
-            x, y = sx * 6.95, DY + sy * 7.1; box(b, 'granite', x - 1.0, y - 1.0, DRUM, x + 1.0, y + 1.0, 20.9); box(b, 'trim', x - 1.2, y - 1.2, 20.9, x + 1.2, y + 1.2, 21.2); b.tube('trim', [(CX + x, FY + y, 21.2), (CX + x, FY + y, 21.6)], [.8, .45], 12); b.ball('trim', (CX + x, FY + y, 22.2), .68, 12, 8); [b.ball('trim', (CX + x + i * .85, FY + y + j * .85, 21.45), .26, 7, 5) for i in (-1, 1) for j in (-1, 1)]
+            x, y = sx * 6.95, DY + sy * 7.1; box(b, 'granite', x - 1.0, y - 1.0, DFOOT, x + 1.0, y + 1.0, 20.9); box(b, 'trim', x - 1.2, y - 1.2, 20.9, x + 1.2, y + 1.2, 21.2); b.tube('trim', [(CX + x, FY + y, 21.2), (CX + x, FY + y, 21.6)], [.8, .45], 12); b.ball('trim', (CX + x, FY + y, 22.2), .68, 12, 8); [b.ball('trim', (CX + x + i * .85, FY + y + j * .85, 21.45), .26, 7, 5) for i in (-1, 1) for j in (-1, 1)]
 
 
 def foot(b, rnd):
@@ -235,9 +236,9 @@ def foot(b, rnd):
     for k in range(5): b.box('pale', (1.2, 2.6 + 2.2 * k, 0), (LX - 1.2, 2.9 + 2.2 * k, .03))
     for s in (-1, 1):
         for k in range(3): x = CX + s * (10 + 8.6 * k); C.bed(b, x - 3, 9.2, x + 3, 10.5, 0, rnd); bench(b, x, 7.9)
-        C.bed(b, *sorted((CX + s * 38.6, CX + s * 24))[:1], 1.2, sorted((CX + s * 38.6, CX + s * 24))[1], 4.6, 0, rnd, 2)
+        C.bed(b, *sorted((CX + s * 38.6, CX + s * 24))[:1], 1.2, sorted((CX + s * 38.6, CX + s * 24))[1], 4.6, 0, rnd); C.broadleaf(b, CX + s * 35.2, 2.9, .7, 7.6, rnd); parks.palm(b, CX + s * 28.5, 2.9, .7, rnd, 7.2); C.broadleaf(b, CX + s * 31.6, 2.6, .7, 5.0, rnd)
         for v in (6.5, 54.5): C.light(b, CX + s * 36.8, v, 0, (-s, 0), 5.2)
-    for x0, x1 in ((3, 27), (30, 50), (53, 77)): C.bed(b, x0, 54.3, x1, 58.4, 0, rnd, 4)
+    for x0, x1 in ((3, 27), (30, 50), (53, 77)): C.bed(b, x0, 54.3, x1, 58.4, 0, rnd); [C.broadleaf(b, x0 + (x1 - x0) * (k + .5) / 4, 56.3, .7, rnd.uniform(6.6, 8.2), rnd) for k in range(4)]
     for s in (-1, 1): C.bed(b, *sorted((CX + s * 36.3, CX + s * 38.9))[:1], 19, sorted((CX + s * 36.3, CX + s * 38.9))[1], 46, 0, rnd)
     for v in (17.2, 22.5): x, y = CX - 32.4, FY + v; b.tube('white', [(x, y, DECK + .2), (x, y, DECK + 9.0)], [.10, .05], 7); b.ball('yellow', (x, y, DECK + 9.1), .14, 8, 6); POLES.append((x, y, DECK + 8.8))
 
@@ -251,11 +252,16 @@ def build(look='grey', pose='port'):
     import bpy
     K.reset_scene(40); coll = bpy.data.collections.new('Legislative council'); bpy.context.scene.collection.children.link(coll); b = Batch(); rnd, late = random.Random(1912), random.Random(85); POLES.clear()
     shell(b, late); parapet(b); [wing(b, s, late) for s in (-1, 1)]; pediment(b); block(b, late); dome(b); foot(b, rnd)
-    B.GREY = {'granite': .60, 'granite2': .55, 'trim': .68, 'joint': .32, 'inner': .48, 'floor': .30, 'deck': .44, 'tile': .24, 'hiptile': .33, 'ridge': .18, 'bracket': .12, 'slab': .50, 'dome': .36, 'rib': .46, 'wood': .14, 'statue': .64, 'bench': .3, 'iron': .1, 'glaze': .22, **{n: .10 for n in DAY if n.startswith('glass')}}
+    B.GREY = {'granite': .60, 'granite2': .55, 'trim': .68, 'joint': .32, 'inner': .48, 'floor': .30, 'deck': .44, 'rooftile': .24, 'hiptile': .33, 'ridge': .18, 'bracket': .12, 'slab': .50, 'dome': .36, 'rib': .46, 'wood': .14, 'statue': .64, 'bench': .3, 'iron': .1, 'glaze': .22, **{n: .10 for n in DAY if n.startswith('glass')}}
     M = B.materials({**DAY, **C.MATS}, look); obs = b.write(M, coll); import park_paint; park_paint.flags(coll, POLES, look, (.80, -.60))
+    if look != 'grey':
+        import legco_paint; legco_paint.dress(M, obs, coll, look, sys.modules[__name__])
     return coll
 
 
+ACROSS, WIDE, HIGH = 1024 * 8 / 7, 1024, 1024               # the game's picture: 1024 pixels across the four tiles by three
+LOT, BASE, TALL, PIECES = (0.0, 0.0, LX, LY), 0.0, 41, ((0, 0, 4, 3),)
+GLOW = {'glass_warm': .22}, (1.0, .70, .34)                 # what shines enough at night to have a halo (game.py)
 PAGE = dict(title='立法局大樓　線稿', note='一格地 20 米，成幅地 4 × 3 格；左右兩翼一樣', box=(-3, 83, -3, 63, -2, 42), scale=14, names={'north': '正面', 'west': '側面', 'south': '背面（中間一段係估計）', 'east': '另一側', 'top': '俯視（下邊係正面）'}, dims=[
     ('north', (1.2, 0, 0), (1.2, 0, 38.8), '38.8 米', 58, -60), ('north', (78.6, 0, 0), (78.6, 0, TOP), '14.25 米', -14, -130), ('top', (5, 12, 0), (75, 12, 0), '大樓 70 米', 0, 22), ('top', (1, FY - .3, 0), (1, FY + 38.4, 0), '38 米', 34, -215), ('top', (0, -1.5, 0), (80, -1.5, 0), '地 80 米', 0, 20)])
 VIEWS = {**{f'g_{n}': ((x * .612, y * .612, .5), 100, (40, 30, 12), (1900, 1450)) for n, x, y in (('a', 1, -1), ('b', -1, -1))},

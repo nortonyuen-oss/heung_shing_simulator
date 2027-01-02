@@ -448,7 +448,8 @@ test('the parks and sports grounds: one picture size for a lot, its corners wher
   const c = vm.createContext({});
   vm.runInContext(source('constants.js'), c);
   const corners = vm.runInContext('BUILDING_GROUND_CORNERS', c);
-  const parks = { 'park1x1/park1-01': 512, 'park1x1/park1-02': 512, 'park1x1/park1-03': 512, 'park1x1/park1-04': 512, 'park2x2/park2-02': 1024, 'park2x2/park2-03-highScore': 1024, 'park2x2/sportField3-02': 1024, 'park3x3/park3-01': 1024, 'park3x3/sportField3-01': 1024, 'park3x3/swimmingPool3-01': 1024 };
+  const parks = { 'park1x1/park1-01': 512, 'park1x1/park1-02': 512, 'park1x1/park1-03': 512, 'park1x1/park1-04': 512, 'park2x2/park2-02': 1024, 'park2x2/park2-03-highScore': 1024, 'park2x2/sportField3-02': 1024, 'park3x3/park3-01': 1024, 'park3x3/sportField3-01': 1024, 'park3x3/swimmingPool3-01': 1024,
+    ...Object.fromEntries(['01', 'module01', 'module02', 'module03', 'module04', 'module05', 'module06'].map((n) => [`park4x4/victoriaPark4-${n}`, 1024])) };
   Object.entries(parks).forEach(([name, px]) => {
     const file = `Models/parks/${name}.png`;
     assert.deepEqual(size(file), [px, px], name);

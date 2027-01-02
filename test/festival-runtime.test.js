@@ -143,7 +143,7 @@ test('Christmas layout: the tree stands on the lawn module, never the replacemen
   assert.equal(placements[0].mode, 'building');
   assert.equal(placements[0].buildingId, '4:6');
   assert.equal(placements[0].partId, 'christmasTree');
-  assert.deepEqual([...placements[0].point], [550, 710]);
+  assert.deepEqual([...placements[0].point], [570, 747], 'the middle of the lawn (building-models-draft/parks/victoria.py)');
 });
 
 test('real size: height in metres at 5 px each, or length along a diagonal at 2.5 px each', () => {

@@ -1927,8 +1927,7 @@ const BUILDING_LIGHT_HERO_PROFILES = {
   park_small_garden: makeBuildingLightProfile({ class: 'off', panels: [], lamps: [] }),   // painted (scripts/source-art/parks/night)
   park_large_pool: makeBuildingLightProfile({ class: 'off', panels: [], lamps: [] }),   // painted (scripts/source-art/parks/night)
   park_large_highscore: makeBuildingLightProfile({ class: 'off', panels: [], lamps: [] }),   // painted (scripts/source-art/parks/night)
-  // Replacement modules have different lamps/buildings. Discard the old park's
-  // glow coordinates until each new module has its own calibration.
+  // painted too (scripts/source-art/parks/night)
   ...Object.fromEntries([
     'park_flagship_victoria',
     ...Array.from({ length: 5 }, (_, index) => `park_flagship_victoria_module0${index + 2}`),

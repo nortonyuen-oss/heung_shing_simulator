@@ -1,5 +1,7 @@
 # 維多利亞公園：六組 4×4 模組
 
+> 2027-01-02 起遊戲改用真比例 3D 模型（`building-models-draft/parks/victoria.py`，日夜圖由 `park_paint.py victoria` 出）。以下係舊手繪版嘅記錄，只作參考；舊圖嘅校準程式同 `victoriaPark-modules.json` 已刪除。
+
 以舊版 `victoriaPark4-01.png` 作風格基準，使用內建 `image_gen` 分別生成六張透明 PNG，按康文署地圖濃縮主要設施的相對位置，再校準成相同的 2:1 等角地面投影。舊圖已備份至 `legacy/victoriaPark4-01.png`；Models 內同名檔案已改為第 1 組。
 
 ## 尺寸與拼法

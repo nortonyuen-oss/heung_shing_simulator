@@ -28,20 +28,19 @@ const FESTIVAL_BUILDING_SPOTS = Object.freeze({
   }),
   park_flagship_victoria_module03: Object.freeze({
     path: 'Models/parks/park4x4/victoriaPark4-module03.png',
-    spots: Object.freeze({ centre: Object.freeze([550, 710]) }),
+    spots: Object.freeze({ centre: Object.freeze(parkArtPoint(4, [40, 49.6])) }),      // the middle of the lawn
   }),
-  // Remembrance keeps these west-pitch areas. The New Year fair has its own
-  // six-pitch layout below, with no performance stage on the middle pitch.
+  // Remembrance keeps these west-pitch areas: the three pitches, each inside its touchlines.
+  // The New Year fair has its own layout below.
   park_flagship_victoria_module05: Object.freeze({
     path: 'Models/parks/park4x4/victoriaPark4-module05.png',
-    pxPerM: Math.hypot(504, 252) / 80,
+    pxPerM: parkArtPxPerM(4),
     spots: Object.freeze({}),
     areas: Object.freeze({
-      pitch: Object.freeze({ left: [213, 661], top: [460, 538], right: [586, 609] }),
-      plaza: Object.freeze({ left: [473, 798], top: [712, 681], right: [837, 752] }),
-      lawn: Object.freeze({ left: [344, 730], top: [590, 612], right: [710, 679] }),
+      pitch: parkArtArea(4, [8.5, 35], [27.5, 74]),
+      plaza: parkArtArea(4, [52.5, 35], [71.5, 74]),
+      lawn: parkArtArea(4, [30.5, 35], [49.5, 74]),
     }),
-    way: Object.freeze({ gate: Object.freeze([527, 933]), map: Object.freeze([484, 912]), booth: Object.freeze([575, 911]) }),
   }),
   park_flagship_victoria_module06: Object.freeze({
     path: 'Models/parks/park4x4/victoriaPark4-module06.png',
@@ -357,7 +356,7 @@ const VICTORIA_LNY_STALL_SPECS = Object.freeze({
   dryLarge: Object.freeze({ width: 4.5, depth: 2, maxHeightM: 2.6, goods: LNY_DRY_GOODS }),
   food: Object.freeze({ width: 5, depth: 4, maxHeightM: 3, goods: LNY_FOOD }),
 });
-const VICTORIA_LNY_PX_PER_M = Math.hypot(504, 252) / 80;
+const VICTORIA_LNY_PX_PER_M = parkArtPxPerM(4);
 const VICTORIA_LNY_MODULE_OFFSETS = Object.freeze(Object.fromEntries(Array.from({ length: 6 }, (_, i) => [
   i === 0 ? 'park_flagship_victoria' : `park_flagship_victoria_module0${i + 1}`,
   Object.freeze([Math.floor(i / 2) * 4, i % 2 * 4]),
@@ -367,12 +366,9 @@ const VICTORIA_LNY_MODULE_OFFSETS = Object.freeze(Object.fromEntries(Array.from(
 const VICTORIA_LNY_MODULES = Object.freeze({
   park_flagship_victoria_module05: Object.freeze({
     side: 'west',
-    fields: Object.freeze([
-      { left: [235, 660], top: [461, 547], right: [571, 602] },
-      { left: [366, 729], top: [594, 615], right: [698, 667] },
-      { left: [494, 796], top: [712, 687], right: [820, 741] },
-    ]),
-    gate: Object.freeze([46, 716]),
+    // the three pitches of 40 x 20 m, in the metres of the lot, a little inside their touchlines
+    fields: Object.freeze([parkArtArea(4, [8.5, 35], [27.5, 74]), parkArtArea(4, [30.5, 35], [49.5, 74]), parkArtArea(4, [52.5, 35], [71.5, 74])]),
+    gate: Object.freeze(parkArtPoint(4, [40, 5.4])),       // the way in to the plaza before them
   }),
   // Only the module with the three big pitches holds the fair (Norton 2026-10-31: 維園既花市，只放最大
   // 的3個球場既款式就好) - module06's smaller pitches beside the basketball courts no longer do.
@@ -692,39 +688,24 @@ function layoutLunarNewYear(ctx) {
 // open ground of whichever module it has, best first - module06's pitches, module03's lawn, module02's
 // greens, the boat garden's stage plaza (module01, the one every park starts with), module04's main
 // court. The pillar stands at the front of the first ground, the crowd fills out from it.
-const JUNE4_VICTORIA_PX_PER_M = Math.hypot(504, 252) / 80;
+const JUNE4_VICTORIA_PX_PER_M = parkArtPxPerM(4);
+// Grounds in the metres of the 80 m lots (building-models-draft/parks/victoria.py).
 const JUNE4_VENUES = Object.freeze({
+  // the three pitches, as the New Year fair's (VICTORIA_LNY_MODULES), the middle one first
   park_flagship_victoria_module05: Object.freeze({
-    // the three pitches, as the New Year fair's (VICTORIA_LNY_MODULES), the middle one first
-    fields: Object.freeze([
-      Object.freeze({ left: [366, 729], top: [594, 615], right: [698, 667] }),
-      Object.freeze({ left: [235, 660], top: [461, 547], right: [571, 602] }),
-      Object.freeze({ left: [494, 796], top: [712, 687], right: [820, 741] }),
-    ]),
+    fields: Object.freeze([parkArtArea(4, [30.5, 35], [49.5, 74]), parkArtArea(4, [8.5, 35], [27.5, 74]), parkArtArea(4, [52.5, 35], [71.5, 74])]),
   }),
   park_flagship_victoria_module06: Object.freeze({
-    fields: Object.freeze([
-      Object.freeze({ left: [300, 609], top: [374, 572], right: [518, 644] }),
-      Object.freeze({ left: [205, 660], top: [267, 629], right: [393, 692] }),
-      Object.freeze({ left: [423, 552], top: [495, 516], right: [637, 587] }),
-    ]),
+    fields: Object.freeze([parkArtArea(4, [29.5, 35], [48.5, 74]), parkArtArea(4, [7.5, 35], [26.5, 74])]),
   }),
-  park_flagship_victoria_module03: Object.freeze({
-    fields: Object.freeze([Object.freeze({ left: [400, 615], top: [510, 560], right: [850, 730] })]),
-  }),
+  park_flagship_victoria_module03: Object.freeze({ fields: Object.freeze([parkArtArea(4, [13, 32.6], [67, 66.6])]) }),
   park_flagship_victoria_module02: Object.freeze({
-    fields: Object.freeze([
-      Object.freeze({ left: [505, 725], top: [665, 652], right: [818, 723] }),
-      Object.freeze({ left: [295, 640], top: [460, 563], right: [600, 632] }),
-    ]),
+    fields: Object.freeze([parkArtArea(4, [43.4, 40.2], [71.2, 73.8]), parkArtArea(4, [8.8, 40.2], [36.6, 73.8])]),
   }),
-  park_flagship_victoria: Object.freeze({
-    // the boat garden: the paved plaza before the tented stage, and its steps
-    fields: Object.freeze([Object.freeze({ left: [300, 640], top: [345, 615], right: [430, 650] })]),
-  }),
-  park_flagship_victoria_module04: Object.freeze({
-    fields: Object.freeze([Object.freeze({ left: [255, 710], top: [405, 632], right: [560, 752] })]),
-  }),
+  // the boat garden: the seats before the bandstand
+  park_flagship_victoria: Object.freeze({ fields: Object.freeze([parkArtArea(4, [14, 47], [32, 54])]) }),
+  // the near half of the courts, this side of their nets
+  park_flagship_victoria_module04: Object.freeze({ fields: Object.freeze([parkArtArea(4, [9, 5.6], [71, 20.4])]) }),
 });
 const JUNE4_VENUE_ORDER = Object.freeze([
   'park_flagship_victoria_module05', 'park_flagship_victoria_module06', 'park_flagship_victoria_module03',

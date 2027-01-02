@@ -12,7 +12,7 @@
       corners: { left: [200, 800], front: [800, 1100], right: [1400, 800] } }),
     park4: Object.freeze({ id: 'park4', name: '維園地段', width: 4, height: 4, cost: 5000,
       texture: 'world-park', path: 'Models/parks/park4x4/victoriaPark4-01.png', sourceWidth: 1024, sourceHeight: 1024,
-      corners: { left: [8, 716], front: [512, 968], right: [1016, 716] } }),
+      corners: { left: [32, 776], front: [512, 1016], right: [992, 776] } }),
   });
   return { WORLD_BUILDINGS };
 });

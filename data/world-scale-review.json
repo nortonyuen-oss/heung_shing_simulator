@@ -88,7 +88,7 @@
     {"files":["park3-01"],"lot":[3,3],"confidence":"低","action":"已重製（2027-01-02）","reason":"真比例3D模型 building-models-draft/parks；60m複合遊樂場。"},
     {"files":["sportField3-01"],"lot":[3,3],"confidence":"低","action":"已重製（2027-01-02）","reason":"真比例3D模型 building-models-draft/parks；四線短跑道包住五人足球／籃球場，60m地盤，唔係400m田徑場。"},
     {"files":["swimmingPool3-01"],"lot":[3,3],"confidence":"中","action":"已重製（2027-01-02）","reason":"真比例3D模型 building-models-draft/parks；50×20m八線池、訓練池同更衣室，60m地盤。"},
-    {"files":["victoriaPark4-01","victoriaPark4-module01","victoriaPark4-module02","victoriaPark4-module03","victoriaPark4-module04","victoriaPark4-module05","victoriaPark4-module06"],"lot":[4,4],"confidence":"中","action":"保留模組、校場地尺寸","reason":"每模組80×80m，六模組共38,400m²，只能代表精簡公園。按網球／泳池／五人場尺寸核對各模組，不聲稱等於真實維園約19公頃。"},
+    {"files":["victoriaPark4-01","victoriaPark4-module01","victoriaPark4-module02","victoriaPark4-module03","victoriaPark4-module04","victoriaPark4-module05","victoriaPark4-module06"],"lot":[4,4],"confidence":"中","action":"已重製（2027-01-02）","reason":"真比例3D模型 building-models-draft/parks/victoria.py；每模組80×80m，六模組共38,400m²，係精簡公園，唔係真實維園約19公頃。設施本身真尺寸：網球場23.77×10.97m、泳池50×25m、五人場40×20m、滾球場35×29m。"},
     {"files":["coalPowerPlant"],"lot":[16,16],"confidence":"低","action":"重製燃煤電廠","reason":"320m方形是精簡工業電廠設計預留，非現圖量度。現圖兩層樓、變電設備和巨型工人只是小發電站／變電站造型，可另改名放1–2格；不能放大成真實燃煤廠。"},
     {"files":["solarPowerPlant"],"lot":[2,2],"confidence":"低","action":"改為太陽能站模組、校內部比例","reason":"40m小型太陽能站，主樓與工人需縮小重排；大規模電站以2×2面板模組擴展，發電量跟面板面積而非一圖定值。"},
     {"files":["nuclearPower4x4"],"lot":[40,40],"confidence":"低","action":"重製／拆反應堆模組","reason":"800m方形屬核電工業區概念預留，非實際電站測繪。4格圖內冷卻塔、反應堆與人車不在同尺，須分件重新設定高度、間距及附屬區。"},

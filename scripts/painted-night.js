@@ -18,7 +18,8 @@ const PAINTED_NIGHT_DIRS = Object.freeze(['scripts/source-art/nathanRoad/night',
 // 香城大球場's four (football-stadium.js): its roofs, stands and pitch lie under the floodlights.
 const STADIUM = ['footballStadium10-a', 'footballStadium10-b', 'footballStadium10-a-match', 'footballStadium10-b-match'];
 // The parks and sports grounds (building-models-draft/parks): lamps and floodlights over open ground, lit till morning.
-const PARKS = ['park1-01', 'park1-02', 'park1-03', 'park1-04', 'park2-02', 'park2-03-highScore', 'park3-01', 'sportField3-01', 'sportField3-02', 'swimmingPool3-01'];
+const PARKS = ['park1-01', 'park1-02', 'park1-03', 'park1-04', 'park2-02', 'park2-03-highScore', 'park3-01', 'sportField3-01', 'sportField3-02', 'swimmingPool3-01',
+  'victoriaPark4-01', ...[1, 2, 3, 4, 5, 6].map((n) => `victoriaPark4-module0${n}`)];
 // A building known by its lights (中銀大廈's braces, 香城銀行's trusses, 二期國金款's crown, 康樂大廈款's rings, Norton 2027-01-01) is shown as it was painted: its glass
 // nearly black (only a little of the bake's facade in it, so that the dusk swap does not jolt), the halo of
 // its lamps reaching out past the walls, and its large lights, the frame itself, burning in every variant.

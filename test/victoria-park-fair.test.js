@@ -63,7 +63,7 @@ function verifyGeometry(parks, placements) {
     assert.ok(Array.isArray(p.point) && p.point.length === 2 && p.point.every(Number.isFinite));
     const [x, y] = p.point;
     assert.ok(x >= 0 && x < 1024 && y >= 0 && y < 1024, `${p.id}: source coordinates remain in its own asset`);
-    assert.ok(y >= 464 + Math.abs(x - 512) / 2 - 1 && y <= 968 - Math.abs(x - 512) / 2 + 1,
+    assert.ok(y >= 536 + Math.abs(x - 512) / 2 - 1 && y <= 1016 - Math.abs(x - 512) / 2 + 1,
       `${p.id}: prop stays on the source ground diamond`);
     if (!p.stall) continue;
     const spec = EXPECTED_SPECS[p.stallType];

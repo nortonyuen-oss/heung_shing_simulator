@@ -8,7 +8,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE]
 import parks as P
-from parks import B, C, K, V, arc, band, basketball, bench, cage, circle, disc, fence, flood, goal, hedge, hoop, kerb, lamp, line, litter, man, net, patch, pavilion, prism, rounded, roundabout, sign, springer, swings, tubes, turn, vending
+from parks import B, C, K, V, arc, band, basketball, bench, circle, disc, fence, flood, goal, hedge, hoop, kerb, lamp, line, litter, man, net, patch, pavilion, prism, rounded, roundabout, sign, springer, swings, tubes, turn, vending
 
 W, EDGE = 80.0, 3.2                                         # a lot, and the walk round it
 P.DAY.update({'pond': ((.03, .22, .24), .08), 'turf': ((.16, .30, .05), .95), 'bowl': ((.13, .32, .07), .95), 'tennis': ((.04, .17, .38), .8), 'tennisout': ((.05, .24, .14), .8), 'canvas': ((.80, .80, .76), .6), 'vault': ((.56, .60, .62), .35), 'walk': ((.50, .44, .35), .9), 'sail': ((.80, .78, .72), .6)})
@@ -60,6 +60,12 @@ class Lot:
             for x, y, a in ((t, EDGE + .5, math.pi), (t, W - EDGE - .5, 0), (EDGE + .5, t, math.pi / 2), (W - EDGE - .5, t, -math.pi / 2)):
                 lamp(self.b, x, y); u, v = (x + 5, y) if y in (EDGE + .5, W - EDGE - .5) else (x, y + 5)
                 if k < 4: patch(self.b, 'walk', u - 1.3, v - 1.3, u + 1.3, v + 1.3, .018); bench(self.b, u, v, a); self.rect(u - 1.2, v - 1.2, u + 1.2, v + 1.2, 0)
+
+
+def cage(b, pts, h=4.0, gap=2.6):
+    """a court's fence of posts and rails: at this lot's 9 px a metre its wire would only be specks."""
+    for p, q in zip(pts, pts[1:]):
+        p, q = V((*p, 0)), V((*q, 0)); n = max(1, round((q - p).length / gap)); up = V((0, 0, h)); [b.tube('mesh', [p.lerp(q, k / n), p.lerp(q, k / n) + up], .045, 5) for k in range(n + 1)]; [b.tube('mesh', [p + up * t, q + up * t], .032, 4) for t in (.03, .35, .68, 1)]
 
 
 def shelter(b, x, y, a, l=8.0, w=3.0, m='roof2'):

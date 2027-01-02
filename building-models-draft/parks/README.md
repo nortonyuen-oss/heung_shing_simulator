@@ -30,11 +30,12 @@ python park_paint.py OUT [--only …]               # 遊戲圖：日景同夜�
 
 ## 維園（六塊 4 × 4，合共 8 × 12 格）
 
-狀態：灰模等確認（2027-01-02）。遊戲仲係用緊舊圖。
+狀態：已入遊戲（2027-01-02）。日景喺 `Models/parks/park4x4/`，夜景喺 `scripts/source-art/parks/night/`。
 
 ```
 python victoria.py --out DIR [--only all,victoriaPark4-01,…]   # 灰模；all 係六塊砌埋
 python lines.py OUT.png victoria                               # 線稿
+python park_paint.py victoria OUT [--only …]                   # 遊戲圖：日景同夜景
 ```
 
 真維園超過 19 公頃，六塊得 3.84 公頃，所以係「設施真尺寸、數目減少」。位置跟康文署平面圖嘅左右前後次序。

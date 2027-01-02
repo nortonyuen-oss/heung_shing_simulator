@@ -1,4 +1,4 @@
-"""The parks in colour, and the game's pictures of them, day and night: python park_paint.py OUT [--only park1-01,..] [--looks day,night] [--samples 48]
+"""The parks in colour, and the game's pictures of them, day and night: python park_paint.py [victoria] OUT [--only park1-01,..] [--looks day,night] [--samples 48]
 
 Paving, grass and water, the town's flag, the boards' words, the wear of some years out of doors, and the lamps after dark (all of them steady)."""
 import math
@@ -21,7 +21,8 @@ from looks import COOL, WARM, glowing
 FLAG = os.path.join(HERE, '..', 'flag', 'flag-B.png')
 # faded, grime, rust, flaking paint, as ship_age.AGE
 AGE = {'stone': (.1, .55, 0, 0), 'stone2': (.1, .6, 0, 0), 'deck': (.1, .55, 0, 0), 'rubber': (.35, .5, 0, .05), 'rubber2': (.35, .5, 0, .05), 'sand': (.1, .35, 0, 0), 'court': (.30, .45, 0, .06), 'courtred': (.30, .45, 0, .06), 'track': (.30, .5, 0, .04), 'line': (.1, .5, 0, .05), 'wood': (.35, .5, 0, .05), 'iron': (.2, .4, .35, 0), 'green': (.3, .4, .3, .08), 'red': (.35, .35, .2, .06),
-       'yellow': (.35, .35, .2, .06), 'blue': (.35, .35, .2, .06), 'orange': (.35, .35, .1, .04), 'steel': (.1, .45, .35, 0), 'white': (.1, .4, .15, .03), 'wall': (.15, .65, .05, .05), 'roof': (.25, .6, .05, .04), 'roof2': (.3, .6, .05, .05), 'board': (.2, .4, 0, 0), 'granite': (.1, .6, 0, 0), 'bronze': (.15, .6, 0, 0), 'hedge': (0, .2, 0, 0), 'tile': (.1, .4, 0, 0)}
+       'yellow': (.35, .35, .2, .06), 'blue': (.35, .35, .2, .06), 'orange': (.35, .35, .1, .04), 'steel': (.1, .45, .35, 0), 'white': (.1, .4, .15, .03), 'wall': (.15, .65, .05, .05), 'roof': (.25, .6, .05, .04), 'roof2': (.3, .6, .05, .05), 'board': (.2, .4, 0, 0), 'granite': (.1, .6, 0, 0), 'bronze': (.15, .6, 0, 0), 'hedge': (0, .2, 0, 0), 'tile': (.1, .4, 0, 0),
+       'walk': (.1, .6, 0, 0), 'canvas': (.1, .45, 0, 0), 'vault': (.15, .6, .12, .03), 'tennis': (.3, .45, 0, .05), 'tennisout': (.3, .45, 0, .05), 'sail': (.05, .2, 0, 0)}
 
 
 def flags(coll, at, look):
@@ -60,10 +61,18 @@ def bricks(m, a, c, mortar, size=(.44, .22), turn=.7854):
 
 def dress(M, obs, coll, look, T):
     ship_age.age(M, .9, {k: v for k, v in AGE.items() if k in M}, ()); C.dress(M)
-    C.weather(M, [n for n in ('wall', 'granite', 'roof', 'roof2') if n in M], [n for n in ('deck', 'stone', 'track', 'court', 'courtred', 'rubber', 'rubber2') if n in M], .55)
+    C.weather(M, [n for n in ('wall', 'granite', 'roof', 'roof2') if n in M], [n for n in ('deck', 'stone', 'track', 'court', 'courtred', 'rubber', 'rubber2', 'walk', 'tennis', 'tennisout') if n in M], .55)
     if 'pavers' in M: bricks(M['pavers'], (.30, .105, .070), (.225, .080, .058), (.15, .085, .065))
     for n in ('lawn', 'hedge'):
         if n in M: H.lawn(M[n], .62)
+    for n, a, c, w in (('turf', (.105, .20, .035), (.17, .265, .06), 0), ('bowl', (.075, .21, .045), (.115, .27, .06), 2.4)):   # the mown lawn; the greens, rolled in stripes
+        if n not in obs: continue
+        q = ship_age.Nodes(M[n]); f = q.ramp(q.noise(.22, detail=6, rough=.68, off=9), .36, .66)
+        if w:
+            s = q.n.new('ShaderNodeSeparateXYZ'); q.l.new(q.pos, s.inputs[0]); f = q.mix(.45, f, q.ramp(q.math('FRACT', q.math('DIVIDE', s.outputs['X'], 2 * w)), .48, .52))
+        q.l.new(q.mix(f, a, c), M[n].node_tree.nodes['Principled BSDF'].inputs['Base Color'])
+    if 'pond' in obs:
+        q = ship_age.Nodes(M['pond']); q.l.new(q.mix(q.ramp(q.noise(.16, detail=5, rough=.6, off=5), .36, .66), (.018, .15, .17), (.04, .235, .24)), M['pond'].node_tree.nodes['Principled BSDF'].inputs['Base Color'])
     if 'water' in obs:
         q = ship_age.Nodes(M['water']); p = M['water'].node_tree.nodes['Principled BSDF']; a = q.ramp(q.noise(.9, detail=3, rough=.5, off=3), .44, .56); q.l.new(q.mix(a, (.015, .25, .44), (.05, .42, .58)), p.inputs['Base Color'])
     words(coll, T.SIGNS, look)
@@ -75,7 +84,9 @@ def dress(M, obs, coll, look, T):
     if T.FLOODS: H.spots(coll, [(a, [q - p for p, q in zip(a, c)]) for a, c in T.FLOODS], 8500 if 'track' not in obs else 9500, (.93, .97, 1.0), 120)
     if 'water' in obs: q = M['water'].node_tree.nodes['Principled BSDF']; q.inputs['Emission Color'].default_value = (.03, .55, .62, 1); q.inputs['Emission Strength'].default_value = .42; obs['water'].visible_diffuse = False
     if 'glass' in obs: glowing(M, 'glass', (1.0, .86, .62), .8)
-    for at, watts in {'park1-02': [((6, 14.6, 2.7), 120)], 'park3-01': [((46.5, 20.5, 2.7), 150), ((43, 27.2, 2.6), 90), ((48, 27.2, 2.6), 90)], 'swimmingPool3-01': [((17, 4.6, 2.3), 160), ((31, 9, 3.2), 140)]}.get(T.ONE, []):
+    for at, watts in {'park1-02': [((6, 14.6, 2.7), 120)], 'park3-01': [((46.5, 20.5, 2.7), 150), ((43, 27.2, 2.6), 90), ((48, 27.2, 2.6), 90)], 'swimmingPool3-01': [((17, 4.6, 2.3), 160), ((31, 9, 3.2), 140)],
+                      'victoriaPark4-01': [((23, 64, 4.4), 520), ((60, 59, 5.3), 130)], 'victoriaPark4-module02': [((58, 18, 2.7), 130), ((15, 16, 7), 750), ((28, 20, 7), 750), *(((x, 35.2, 2.5), 60) for x in (19, 26, 54, 61))], 'victoriaPark4-module03': [*(((x, 22.4, 2.5), 60) for x in (14, 18, 62, 66)), ((40, 13, 1.4), 90)],
+                      'victoriaPark4-module04': [((x, y, 4.6), 900) for x in (14, 27, 40, 53, 66) for y in (47, 58, 69)], 'victoriaPark4-module05': [((x, 27, 2.5), 90) for x in (33, 40, 47)], 'victoriaPark4-module06': [((62, 27, 2.7), 130), ((32.2, 12.6, 3.4), 420), ((30.4, 11.6, 5.2), 340)]}.get(T.ONE, []):
         d = bpy.data.lights.new('Inside', 'POINT'); d.energy = watts; d.color = WARM; d.shadow_soft_size = .2; o = bpy.data.objects.new(d.name, d); o.location = at; coll.objects.link(o); o.visible_camera = False
 
 
@@ -86,6 +97,7 @@ def main():
     import parks as P
     import game
     args = sys.argv[1:]; names = [p[0] for p in P.PARKS]
+    if args[0] == 'victoria': import victoria; P.PARKS = victoria.PARKS; names = [p[0] for p in P.PARKS]; args = args[1:]
     if '--only' in args: i = args.index('--only'); names = args[i + 1].split(','); del args[i:i + 2]
     out, args = args[0], args[1:]
     for n in names:

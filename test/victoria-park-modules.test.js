@@ -91,9 +91,9 @@ test('replacement sources are power-of-two RGBA textures and all six use the sam
     assert.equal(meta.hasAlpha, true);
     const fitted = c.applyBuildingGroundFit(scene, model.spriteKey, { footprintCols: 4, footprintRows: 4 });
     assert.equal(fitted.groundFit, true);
-    assert.equal(fitted.scale, 400 / 1008);
+    assert.equal(fitted.scale, 400 / 960);
     assert.equal(fitted.originX, 0.5);
-    assert.equal(fitted.originY, 968 / 1024);
+    assert.equal(fitted.originY, 1016 / 1024);
   }
   assert.deepEqual(fs.readFileSync(path.join(ROOT, models[0].path)),
     fs.readFileSync(path.join(ROOT, 'Models/parks/park4x4/victoriaPark4-module01.png')),

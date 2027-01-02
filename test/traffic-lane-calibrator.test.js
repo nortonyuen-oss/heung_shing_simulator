@@ -85,7 +85,7 @@ test('the test-mode panel keeps every calibration tool in one collapsible, group
   const end = panel.indexOf("'</div></details>'", start);
   assert.ok(start > 0 && end > start, 'tool section exists');
   const section = panel.slice(start, end);
-  for (const cls of ['trafficlane', 'trafficsignal', 'busstop', 'trafficlight', 'airport', 'roadline', 'streetlamp', 'bridgeparapet', 'pedestrianrailing', 'streetfurniture', 'buildinglight', 'livelights']) {
+  for (const cls of ['trafficlane', 'trafficsignal', 'busstop', 'trafficlight', 'airport', 'streetlamp', 'bridgeparapet', 'pedestrianrailing', 'streetfurniture', 'buildinglight', 'livelights']) {
     assert.ok(section.includes(`class="vrp-${cls}-btn"`), `${cls} button lives in the tool section`);
   }
   const outside = panel.slice(panel.indexOf('root.innerHTML ='), start);

@@ -1,144 +1,142 @@
-// Decides which printed road-line variant (busStop/zebraCrossing/arrow.../...), if any, a
-// placed road tile should show - the "where does each variant go" half of the system, kept
-// separate from "what does that variant look like" (road-line-markings.js
-// getRoadLineTextureKey), the same split bridge-parapets.js draws between
-// computeBridgeParapetPlacements (where) and bridgeParapetTextureKey (what).
+// Which of the road's pictures (road-pieces.js) a tile wears: its shape is getTileKey's; this says which variant of it -
+// a bus stop's box, the stop line and arrow before a junction, parking bays, which half of a wide road, ...
 //
 // PURE PER-TILE, NOT A WHOLE-MAP CACHE
-// An earlier version of this file precomputed a whole-map Map of every tile's variant, the way
-// computeBridgeParapetPlacements does for a comparatively tiny set of bridge segments. Road
-// tiles are the densest thing on the map (2,439 in 旺角 alone - road-line-markings.js's header
-// comment) and, worse, getRoadCarriagewayBand's own classification of one tile can depend on
-// tiles up to CARRIAGEWAY_MAX_BAND_WIDTH away (main.js) - exactly the kind of dependency that
-// made the carriageway-band refresh radius bug (docs/road-widening-plan.md) so easy to get
-// subtly wrong with a cache that isn't invalidated over a wide enough area. So this now mirrors
-// getRoadCarriagewayBand itself: a plain function of (row, col) that only ever reads a handful
-// of nearby tiles, recomputed fresh every time a tile's texture key is resolved (cheap, and
-// nothing to invalidate).
+// Road tiles are the densest thing on the map, and one tile's answer can depend on tiles far along the road (a run's
+// crossings) or CARRIAGEWAY_MAX_BAND_WIDTH across it: a cache would have to be let go over an area easy to get wrong. So
+// this is a plain function of (row, col), worked out afresh whenever a tile's picture is (main.js refreshTileSprite), and
+// what must be refreshed with it is refreshRoadLineRunsLeaving's business.
 //
-// THE RULES (2026-09-27 product decisions)
-//   - busStop: a tile with a bus stop shows its bus-stop marking, full stop - this OVERRIDES
-//     every other rule below, because a bus stop is a deliberate, singular placement a player
-//     made on purpose, while the other rules are conditions the road geometry happens to meet.
-//   - junction approach: the straight tile on each side of a yellow-box junction (road_cross /
-//     road_t_*) that leads into it. Named by the side of the junction the tile sits on
-//     (dualLaneStopN = north of the junction, arrows pointing south into it):
-//       - dual carriageway (a band tile): dualLaneStop{N,S,E,W} - two same-direction lanes with
-//         straight-or-turn arrows - only on the carriageway whose one-way direction enters the
-//         junction; the carriageway leaving it stays plain. A shared (odd-width middle) lane
-//         never gets one.
-//       - single carriageway (one lane each way): singleCrossStop{N,S,E,W} - stop line and arrow
-//         on the keep-left half. A one-tile stub between two junctions takes the first of
-//         north/south (or east/west) in map terms, since one tile can only show one approach.
-//   - zebraCrossing: a single-lane (non-band) straight tile with 3 plain straight tiles on both
-//     sides (same orientation, non-band, no bus stop, not a junction approach) - and none of
-//     those 3 may be a zebra either. That makes it a property of the whole straight run, not of
-//     the tile's immediate neighbours: zebras are laid out every 4th tile along the run, centred
-//     (isRoadLineZebraIndex). Callers must therefore refresh an entire straight run when any
-//     tile in it changes - see refreshRoadLineRunsLeaving, main.js.
-// Priority: busStop, then junction approach, then zebraCrossing. A variant is only ever returned
-// if that (tile shape, variant) pair actually has calibrated placements
-// (roadTileVariantHasLineMarkings) - an uncalibrated variant silently falls back to the plain
-// tile, never a missing-texture pop.
+// THE RULES (Norton 2027-01-02, "OK 全部按建議"; the markings' own in docs/road-tiles.md)
+//   junctions    the sides where the junction goes on into the next tile are one yellow box ('open_<sides>'); a T whose
+//                side street only leads to a dead end or a port's gate gives way, and has no lights ('giveWay')
+//   corners      a stop line at an end that meets a junction with lights
+//   straights    1. a bus stop's box, over everything else
+//                2. one way of a wide road: the arrows before a junction, lights for people to cross every
+//                   ROAD_LINE_CROSSING_SPACING tiles of a long stretch, else the lane line
+//                3. a two-way road: the stop line and arrow before lights (either end, or both on a tile between two), or
+//                   the give-way triangle at the end of a side street
+//                4. a zebra crossing beside a tram stop, and every 4th tile of a run, 3 clear either side
+//                5. parking bays along quiet homes
+//                6. the centre line: two tiles that take turns, one in six mended
+// Directions are worked out on the map and turned to the screen's (rotation) at the end.
 
 const ROAD_LINE_MIDBLOCK_CLEARANCE = 3; // tiles required plain on each side for a zebra crossing
+const ROAD_LINE_ZEBRA_SPACING = ROAD_LINE_MIDBLOCK_CLEARANCE + 1;
+const ROAD_LINE_CROSSING_SPACING = 8;   // lights for people on a wide road: 160 m apart
+const ROAD_LINE_MAX_RUN_SCAN = 512;     // safety bound; far larger than any map side
+const ROAD_LINE_MAX_JUNCTION = 64;      // tiles of one junction block looked at
+const ROAD_LINE_SIDE_STREET_SCAN = 40;  // how far a side street is followed to its end
 
-const ROAD_LINE_DIRECTION_DELTA = Object.freeze({
-  north: { row: -1, col: 0 },
-  south: { row: 1, col: 0 },
-  east: { row: 0, col: 1 },
-  west: { row: 0, col: -1 },
+const ROAD_LINE_DELTA = Object.freeze({
+  n: Object.freeze({ row: -1, col: 0 }), e: Object.freeze({ row: 0, col: 1 }),
+  s: Object.freeze({ row: 1, col: 0 }), w: Object.freeze({ row: 0, col: -1 }),
 });
+const ROAD_LINE_COMPASS = Object.freeze(['n', 'e', 's', 'w']);
+const ROAD_LINE_BAND_TO = Object.freeze({ north: 'n', east: 'e', south: 's', west: 'w' });
+const ROAD_LINE_ARMS = Object.freeze({
+  road_cross: 'nesw', road_t_n: 'new', road_t_e: 'nes', road_t_s: 'esw', road_t_w: 'nsw',
+  road_straight_v: 'ns', road_straight_h: 'ew',
+  road_corner_ne: 'ne', road_corner_se: 'es', road_corner_sw: 'sw', road_corner_nw: 'nw',
+  // (named by the way a slope goes down)
+  road_hill_n: 'ns', road_hill_s: 'ns', road_hill_e: 'ew', road_hill_w: 'ew',
+});
+const roadLineOpposite = (to) => ROAD_LINE_COMPASS[(ROAD_LINE_COMPASS.indexOf(to) + 2) % 4];
+const roadLineRightOf = (to) => ROAD_LINE_COMPASS[(ROAD_LINE_COMPASS.indexOf(to) + 1) % 4];
+const roadLineLeftOf = (to) => ROAD_LINE_COMPASS[(ROAD_LINE_COMPASS.indexOf(to) + 3) % 4];
+const roadLineTurned = (to, rotation) => ROAD_LINE_COMPASS[(ROAD_LINE_COMPASS.indexOf(to) + (((rotation || 0) % 4) + 4)) % 4];
+// several sides turned together, in the order the pictures are named by
+const roadLineSides = (sides, rotation) => { const on = [...sides].map((side) => roadLineTurned(side, rotation)); return ROAD_LINE_COMPASS.filter((side) => on.includes(side)).join(''); };
 
 function isRoadLineRealJunctionKey(key) {
   return key === 'road_cross' || (typeof key === 'string' && key.startsWith('road_t_'));
 }
 
-// `corners` is an array of already rotation-resolved visual corners ('ur'|'ul'|'lr'|'ll') where
-// this tile has a bus stop - see getBusStopVisualCorner, main.js. A vertical road's two possible
-// stop corners are ur/ll (NE/SW); a horizontal road's are ul/lr (NW/SE) - same pairing
-// BUS_STOP_ROAD_ORIENTATIONS uses, just already rotated by the caller.
+// `corners` is an array of already rotation-resolved visual corners ('ur'|'ul'|'lr'|'ll') where this tile has a bus stop -
+// see getBusStopVisualCorner, main.js. A vertical road's two possible stop corners are ur/ll (NE/SW); a horizontal road's
+// are ul/lr (NW/SE) - same pairing BUS_STOP_ROAD_ORIENTATIONS uses, just already rotated by the caller.
 function resolveRoadLineBusStopVariant(logicalKey, corners) {
   if (!Array.isArray(corners) || corners.length === 0) return null;
-  if (logicalKey === 'road_straight_v') {
-    const hasNE = corners.includes('ur');
-    const hasSW = corners.includes('ll');
-    if (hasNE && hasSW) return 'busStopBoth2';
-    if (hasNE) return 'busStopNE';
-    if (hasSW) return 'busStopSW';
-    return null;
-  }
-  if (logicalKey === 'road_straight_h') {
-    const hasNW = corners.includes('ul');
-    const hasSE = corners.includes('lr');
-    if (hasNW && hasSE) return 'busStopBoth1';
-    if (hasNW) return 'busStopNW';
-    if (hasSE) return 'busStopSE';
-    return null;
-  }
-  return null;
+  const pairs = { road_straight_v: [['ur', 'busStopNE'], ['ll', 'busStopSW'], 'busStopBoth2'], road_straight_h: [['ul', 'busStopNW'], ['lr', 'busStopSE'], 'busStopBoth1'] }[logicalKey];
+  if (!pairs) return null;
+  const on = pairs.slice(0, 2).filter(([corner]) => corners.includes(corner));
+  return on.length === 2 ? pairs[2] : on[0]?.[1] ?? null;
 }
+// the way the traffic heads (on screen) that a corner's stop serves
+const ROAD_LINE_STOP_HEADING = Object.freeze({ ur: 'n', ll: 's', ul: 'w', lr: 'e' });
 
-// `towardJunction` is the ON-SCREEN direction from this tile to the junction (already rotated),
-// matched against the RENDERED key; the variant is named for the junction side the tile is on.
-function resolveRoadLineApproachVariant(logicalKey, towardJunction, dual) {
-  const prefix = dual ? 'dualLaneStop' : 'singleCrossStop';
-  const side = logicalKey === 'road_straight_v'
-    ? { north: 'S', south: 'N' }[towardJunction]
-    : logicalKey === 'road_straight_h'
-      ? { east: 'W', west: 'E' }[towardJunction]
-      : null;
-  return side ? `${prefix}${side}` : null;
-}
-
-const ROAD_LINE_ZEBRA_SPACING = ROAD_LINE_MIDBLOCK_CLEARANCE + 1;
-const ROAD_LINE_MAX_RUN_SCAN = 512; // safety bound; far larger than any map side
-
-// Which indices of a `length`-tile plain straight run get a zebra crossing. Every zebra needs
-// ROAD_LINE_MIDBLOCK_CLEARANCE plain tiles on both sides that are NOT themselves zebras, so
-// they sit ROAD_LINE_ZEBRA_SPACING apart; the pattern is centred so any slack is split
-// evenly between the two ends of the run.
-function isRoadLineZebraIndex(index, length) {
-  const clearance = ROAD_LINE_MIDBLOCK_CLEARANCE;
-  const span = length - 1 - 2 * clearance;
+// Which indices of a `length`-tile plain straight run get a crossing: ROAD_LINE_MIDBLOCK_CLEARANCE tiles clear at each end,
+// `spacing` apart, the slack split evenly between the two ends of the run.
+function isRoadLineCrossingIndex(index, length, spacing = ROAD_LINE_ZEBRA_SPACING) {
+  const span = length - 1 - 2 * ROAD_LINE_MIDBLOCK_CLEARANCE;
   if (span < 0) return false;
-  const count = Math.floor(span / ROAD_LINE_ZEBRA_SPACING) + 1;
-  const first = clearance + Math.floor((span - (count - 1) * ROAD_LINE_ZEBRA_SPACING) / 2);
-  const offset = index - first;
-  return offset >= 0 && offset % ROAD_LINE_ZEBRA_SPACING === 0 && offset / ROAD_LINE_ZEBRA_SPACING < count;
+  const count = Math.floor(span / spacing) + 1;
+  const offset = index - ROAD_LINE_MIDBLOCK_CLEARANCE - Math.floor((span - (count - 1) * spacing) / 2);
+  return offset >= 0 && offset % spacing === 0 && offset / spacing < count;
 }
 
-// Counts consecutive plain tiles from (row, col) stepping by (deltaRow, deltaCol), not
-// counting (row, col) itself.
+// Counts consecutive plain tiles from (row, col) stepping by (deltaRow, deltaCol), not counting (row, col) itself.
 function countRoadLinePlainRun(isPlainAt, row, col, deltaRow, deltaCol) {
   let count = 0;
-  while (count < ROAD_LINE_MAX_RUN_SCAN && isPlainAt(row + deltaRow * (count + 1), col + deltaCol * (count + 1))) {
-    count++;
-  }
+  while (count < ROAD_LINE_MAX_RUN_SCAN && isPlainAt(row + deltaRow * (count + 1), col + deltaCol * (count + 1))) count++;
   return count;
 }
 
-const ROAD_LINE_COMPASS = ['north', 'east', 'south', 'west'];
-
-// Map-frame compass direction -> the direction it appears as on screen at `rotation` quarter
-// turns, matching rotateTileKey's n->e->s->w step (main.js).
-function rotateRoadLineDirection(direction, rotation) {
-  const index = ROAD_LINE_COMPASS.indexOf(direction);
-  if (index < 0) return direction;
-  return ROAD_LINE_COMPASS[(index + (((rotation || 0) % 4) + 4)) % 4];
+// The sides roads leave a junction by, taking touching junction tiles as one (two wide roads crossing are a block of them).
+function getRoadLineJunctionArms(row, col, keyAt) {
+  const seen = new Set([`${row}:${col}`]), stack = [[row, col]], arms = new Set();
+  while (stack.length && seen.size <= ROAD_LINE_MAX_JUNCTION) {
+    const [r, c] = stack.pop();
+    for (const arm of ROAD_LINE_ARMS[keyAt(r, c)] || '') {
+      const nr = r + ROAD_LINE_DELTA[arm].row, nc = c + ROAD_LINE_DELTA[arm].col;
+      if (!isRoadLineRealJunctionKey(keyAt(nr, nc))) { arms.add(arm); continue; }
+      if (seen.has(`${nr}:${nc}`)) continue;
+      seen.add(`${nr}:${nc}`);
+      stack.push([nr, nc]);
+    }
+  }
+  return arms;
 }
 
-// The single decision point. Two key lookups, because geometry and texture live in different
-// frames once the view is rotated (rotateTileKey swaps road_straight_v/_h on every odd turn):
-//   - `baseRoadKeyAt(row, col)` is the UNROTATED map-frame key (main.js getBaseTileKey). All
-//     geometry - which axis the road runs along, whether neighbours are plain/junctions - is
-//     read through this, since row/col deltas are map-frame.
-//   - `roadKeyAt(row, col)` is the CURRENTLY RENDERED key (getTileKey), used only to pick which
-//     texture variant to show (road_straight_v vs _h bakes, arrow direction on screen).
-// `rotation` is mapRotation, used to turn a map-frame lane direction into its on-screen one.
-// `busStopVisualCornersAt(row, col)` returns the tile's bus stop sides already converted to
-// rotation-resolved corners (getBusStopSides through getBusStopVisualCorner) or null.
-// `carriagewayBandAt(row, col)` is getRoadCarriagewayBand (map frame) - falsy means "not a band".
+// What traffic heading `to` may do at a junction with these arms: 'a'head, 'l'eft, 'r'ight, in that order.
+function getRoadLineMoves(arms, to) {
+  return (arms.has(to) ? 'a' : '') + (arms.has(roadLineLeftOf(to)) ? 'l' : '') + (arms.has(roadLineRightOf(to)) ? 'r' : '');
+}
+
+// A T that gives way (讓路): one tile, its side street leading nowhere but to a dead end or a gate off the road.
+//   keyAt(r, c): the map's own road key there, or null off the road. bandAt: getRoadCarriagewayBand.
+function isRoadGiveWayTee(row, col, keyAt, bandAt = () => null) {
+  const key = keyAt(row, col);
+  if (typeof key !== 'string' || !key.startsWith('road_t_')) return false;
+  for (const arm of ROAD_LINE_ARMS[key]) if (isRoadLineRealJunctionKey(keyAt(row + ROAD_LINE_DELTA[arm].row, col + ROAD_LINE_DELTA[arm].col))) return false;
+  let to = key.slice(7), r = row, c = col;
+  for (let k = 0; k < ROAD_LINE_SIDE_STREET_SCAN; k++) {
+    r += ROAD_LINE_DELTA[to].row; c += ROAD_LINE_DELTA[to].col;
+    const next = keyAt(r, c);
+    if (!next?.startsWith('road_')) return k === 0;   // a gate off the road (a port's: port-estate-city.js); further on, the edge of the map
+    if (next.startsWith('road_end_')) return true;
+    const from = roadLineOpposite(to), arms = ROAD_LINE_ARMS[next];
+    if (!arms || isRoadLineRealJunctionKey(next) || !arms.includes(from) || bandAt(r, c)) return false;
+    to = [...arms].find((arm) => arm !== from);
+  }
+  return false;
+}
+
+// The same of the map as it is.
+function isRoadGiveWayTile(row, col, keyAt = getBaseTileKey) {
+  return isRoadGiveWayTee(row, col, keyAt, typeof getRoadCarriagewayBand === 'function' ? getRoadCarriagewayBand : undefined);
+}
+
+const roadLineHash = (row, col) => { let h = Math.imul(row, 374761393) ^ Math.imul(col, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+
+// The single decision point.
+//   - `roadKeyAt(row, col)` is the CURRENTLY RENDERED key (main.js getTileKey), which way the tile lies on screen;
+//   - `baseRoadKeyAt(row, col)` the UNROTATED map-frame key (getBaseTileKey), which all the geometry is read from;
+//   - `rotation` is mapRotation;
+//   - `busStopVisualCornersAt(row, col)`: the tile's bus stop sides as rotation-resolved corners, or null;
+//   - `carriagewayBandAt(row, col)`: getRoadCarriagewayBand (map frame), null on an ordinary road;
+//   - `giveWayAt(row, col)`: a T without lights; `trackAt`: tram or light rail track on the tile;
+//   - `parkingSidesAt(row, col)`: the kerbs (map frame, 'n'...) with homes quiet enough for parking bays.
 function getRoadLineVariantAt(row, col, {
   roadKeyAt,
   baseRoadKeyAt = roadKeyAt,
@@ -146,77 +144,120 @@ function getRoadLineVariantAt(row, col, {
   busStopVisualCornersAt = () => null,
   carriagewayBandAt = () => null,
   tramStopZebraAt = () => false,
+  giveWayAt = (r, c) => isRoadGiveWayTee(r, c, baseRoadKeyAt, carriagewayBandAt),
+  trackAt = () => false,
+  parkingSidesAt = () => null,
 }) {
   const logicalKey = roadKeyAt(row, col);
-  if (logicalKey !== 'road_straight_v' && logicalKey !== 'road_straight_h') return null;
   const baseKey = baseRoadKeyAt(row, col);
-  const hasMarkings = typeof roadTileVariantHasLineMarkings === 'function'
-    ? roadTileVariantHasLineMarkings
-    : () => false;
+  const arms = ROAD_LINE_ARMS[baseKey];
+  if (!arms || typeof logicalKey !== 'string' || logicalKey.startsWith('road_hill')) return null;
+  const toward = (r, c, to) => [r + ROAD_LINE_DELTA[to].row, c + ROAD_LINE_DELTA[to].col];
+  const junctionToward = (r, c, to) => isRoadLineRealJunctionKey(baseRoadKeyAt(...toward(r, c, to)));
+  const lightsToward = (r, c, to) => junctionToward(r, c, to) && !giveWayAt(...toward(r, c, to));
+  const turned = (to) => roadLineTurned(to, rotation);
 
-  const busStopVariant = resolveRoadLineBusStopVariant(logicalKey, busStopVisualCornersAt(row, col));
-  if (busStopVariant && hasMarkings(logicalKey, busStopVariant)) return busStopVariant;
+  if (isRoadLineRealJunctionKey(baseKey)) {
+    if (giveWayAt(row, col)) return 'giveWay';
+    const open = [...arms].filter((arm) => junctionToward(row, col, arm));
+    return open.length ? `open_${roadLineSides(open, rotation)}` : null;
+  }
+  if (baseKey.startsWith('road_corner_')) {
+    const stops = [...arms].filter((arm) => lightsToward(row, col, arm));
+    return stops.length ? `stop_${roadLineSides(stops, rotation)}` : null;
+  }
 
-  const junctionToward = (r, c, direction) => {
-    const delta = ROAD_LINE_DIRECTION_DELTA[direction];
-    return isRoadLineRealJunctionKey(baseRoadKeyAt(r + delta.row, c + delta.col));
-  };
-  const approachVariant = (direction, dual) => {
-    const variant = resolveRoadLineApproachVariant(logicalKey, rotateRoadLineDirection(direction, rotation), dual);
-    return variant && hasMarkings(logicalKey, variant) ? variant : null;
+  const moves = (to) => getRoadLineMoves(getRoadLineJunctionArms(...toward(row, col, to), baseRoadKeyAt), to);
+  const corners = busStopVisualCornersAt(row, col);
+  const hasStop = (r, c) => { const at = busStopVisualCornersAt(r, c); return Array.isArray(at) && at.length > 0; };
+  const along = baseKey === 'road_straight_v' ? 's' : 'e';
+  const { row: dr, col: dc } = ROAD_LINE_DELTA[along];
+  const crossingHere = (isPlainAt, spacing) => {
+    if (!isPlainAt(row, col)) return false;
+    const before = countRoadLinePlainRun(isPlainAt, row, col, -dr, -dc);
+    return isRoadLineCrossingIndex(before, before + 1 + countRoadLinePlainRun(isPlainAt, row, col, dr, dc), spacing);
   };
 
   const band = carriagewayBandAt(row, col);
   if (band) {
-    if (band.direction === 'shared' || !ROAD_LINE_DIRECTION_DELTA[band.direction]) return null;
-    return junctionToward(row, col, band.direction) ? approachVariant(band.direction, true) : null;
+    const to = ROAD_LINE_BAND_TO[band.direction];
+    if (!to) return 'shared';
+    const outer = band.index === 0 || band.index === band.width - 1, side = outer ? 'o' : 'i';
+    if (outer && Array.isArray(corners) && corners.some((corner) => ROAD_LINE_STOP_HEADING[corner] === turned(to))) return `dualBus_${turned(to)}`;
+    if (lightsToward(row, col, to)) {
+      let may = moves(to);
+      // two tiles or more each way: the one by the kerb turns left, the one by the middle right
+      if (band.width >= 4 && may.includes('a')) may = may.replace(outer ? 'r' : 'l', '');
+      return `dualStop_${turned(to)}_${side}_${may || 'a'}`;
+    }
+    // (right across the road: every tile of it must have the same stretch to itself, and no track)
+    const across = band.orientation === 'v' ? [0, 1] : [1, 0];
+    const isPlainAt = (r, c) => {
+      for (let k = 0; k < band.width; k++) {
+        const br = r + across[0] * (k - band.index), bc = c + across[1] * (k - band.index), there = carriagewayBandAt(br, bc);
+        if (!there || there.width !== band.width || there.index !== k || there.orientation !== band.orientation) return false;
+        if (baseRoadKeyAt(br, bc) !== baseKey || hasStop(br, bc) || trackAt(br, bc)) return false;
+        if (junctionToward(br, bc, along) || junctionToward(br, bc, roadLineOpposite(along))) return false;
+      }
+      return true;
+    };
+    if (crossingHere(isPlainAt, ROAD_LINE_CROSSING_SPACING)) return `dualCross_${turned(to)}_${side}`;
+    return `dual_${turned(to)}_${side}`;
   }
 
-  const axis = baseKey === 'road_straight_v' ? ['north', 'south'] : ['east', 'west'];
-  const junctionSide = axis.find((direction) => junctionToward(row, col, direction));
-  if (junctionSide) return approachVariant(junctionSide, false);
+  const busStop = resolveRoadLineBusStopVariant(logicalKey, corners);
+  if (busStop) return busStop;
 
-  // "Plain" = same straight orientation, single lane, no bus stop, not a junction approach.
-  const isPlainAt = (r, c) => {
-    if (baseRoadKeyAt(r, c) !== baseKey || carriagewayBandAt(r, c)) return false;
-    if (axis.some((direction) => junctionToward(r, c, direction))) return false;
-    const corners = busStopVisualCornersAt(r, c);
-    return !(Array.isArray(corners) && corners.length > 0);
-  };
+  // (the picture's own order, n or e first, as they lie on screen)
+  const ends = [along, roadLineOpposite(along)].sort((a, b) => ROAD_LINE_COMPASS.indexOf(turned(a)) - ROAD_LINE_COMPASS.indexOf(turned(b)));
+  const lights = ends.filter((to) => lightsToward(row, col, to));
+  if (lights.length === 2) return `stopBoth_${moves(lights[0])}_${moves(lights[1])}`;
+  if (lights.length === 1) return `stop_${turned(lights[0])}_${moves(lights[0])}`;
+  const yields = ends.find((to) => junctionToward(row, col, to) && baseRoadKeyAt(...toward(row, col, to)) === `road_t_${roadLineOpposite(to)}`);
+  if (yields) return `giveWay_${turned(yields)}`;
+
+  // "Plain" = same straight orientation, single lane, no bus stop, not beside a junction.
+  const isPlainAt = (r, c) => baseRoadKeyAt(r, c) === baseKey && !carriagewayBandAt(r, c)
+    && !ends.some((to) => junctionToward(r, c, to)) && !hasStop(r, c);
+  const zebra = logicalKey === 'road_straight_v' ? 'zebraCrossingNS' : 'zebraCrossing';
   // the crossing beside a tram stop on a narrow road (tram-lines.js isTramStopZebraTile)
-  if (tramStopZebraAt(row, col)) {
-    const zebraVariant = logicalKey === 'road_straight_v' ? 'zebraCrossingNS' : 'zebraCrossing';
-    if (hasMarkings(logicalKey, zebraVariant)) return zebraVariant;
+  if (tramStopZebraAt(row, col) || crossingHere(isPlainAt)) return zebra;
+
+  if (isPlainAt(row, col) && !trackAt(row, col)) {
+    const parking = parkingSidesAt(row, col);
+    if (parking?.length) return `park_${roadLineSides(parking, rotation)}`;
   }
-  if (!isPlainAt(row, col)) return null;
-  const [dr, dc] = baseKey === 'road_straight_v' ? [1, 0] : [0, 1];
-  const before = countRoadLinePlainRun(isPlainAt, row, col, -dr, -dc);
-  const after = countRoadLinePlainRun(isPlainAt, row, col, dr, dc);
-  if (isRoadLineZebraIndex(before, before + 1 + after)) {
-    const zebraVariant = logicalKey === 'road_straight_v' ? 'zebraCrossingNS' : 'zebraCrossing';
-    if (hasMarkings(logicalKey, zebraVariant)) return zebraVariant;
-  }
-  return null;
+  const phase = (along === 's' ? row : col) & 1 ? 'b' : 'a';
+  if (roadLineHash(row, col) < 1 / 6) return `${phase}2`;
+  return phase === 'b' ? 'b' : null;
+}
+
+// The kerbs of an ordinary straight road with parking bays: homes of low or middling density along it, on one side at a
+// time (the side changes from street to street), two tiles in every three.
+//   homesAt(r, c): the density of the homes zoned there (1...), or 0
+function getRoadParkingSides(row, col, baseKey, homesAt) {
+  const v = baseKey === 'road_straight_v', line = v ? col : row, place = v ? row : col;
+  if ((((place + line) % 3) + 3) % 3 === 0) return null;
+  const quiet = (side) => { const d = homesAt(row + ROAD_LINE_DELTA[side].row, col + ROAD_LINE_DELTA[side].col); return d >= 1 && d <= 2; };
+  const sides = v ? ['w', 'e'] : ['n', 's'];
+  if (line & 1) sides.reverse();
+  const side = sides.find(quiet);
+  return side ? [side] : null;
 }
 
 const roadLineVariantsTestApi = {
   ROAD_LINE_MIDBLOCK_CLEARANCE,
-  ROAD_LINE_DIRECTION_DELTA,
+  ROAD_LINE_CROSSING_SPACING,
+  ROAD_LINE_ARMS,
   isRoadLineRealJunctionKey,
   resolveRoadLineBusStopVariant,
-  resolveRoadLineApproachVariant,
-  isRoadLineZebraIndex,
+  isRoadLineCrossingIndex,
   countRoadLinePlainRun,
-  rotateRoadLineDirection,
+  getRoadLineJunctionArms,
+  getRoadLineMoves,
+  isRoadGiveWayTee,
   getRoadLineVariantAt,
+  getRoadParkingSides,
 };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = roadLineVariantsTestApi;
-
-if (typeof globalThis !== 'undefined') {
-  Object.assign(globalThis, {
-    resolveRoadLineBusStopVariant,
-    resolveRoadLineApproachVariant,
-    getRoadLineVariantAt,
-  });
-}

@@ -352,6 +352,7 @@ function onLightRailTracksChanged(scene) {
   if (!scene) return;
   // (the 地鐵's viaduct over it: its piers stand or not - metro-surface.js metroDeckSpansTrack)
   if (typeof syncMetroTracks === 'function' && typeof getMetroTrackElev === 'function' && Object.keys(getMetroTrackElev()).length) syncMetroTracks(scene);
+  if (typeof scheduleRoadVariantRefresh === 'function') scheduleRoadVariantRefresh(scene);
   if (typeof scheduleTrafficSignalRefresh === 'function') scheduleTrafficSignalRefresh(scene);
   if (typeof scheduleStreetLampRefresh === 'function') scheduleStreetLampRefresh(scene);
   if (typeof schedulePedestrianRailingRefresh === 'function') schedulePedestrianRailingRefresh(scene);
@@ -1242,7 +1243,7 @@ function syncLightRailTracks(scene = typeof activeScene !== 'undefined' ? active
     pictures.add(picture.key);
     const sprite = spriteFor(key, picture.key, 'roadLayer');
     sprite.__deckLiftPx = 0;
-    sprite.setOrigin(road.originX, road.originY).setScale(road.scaleX, road.scaleY).setPosition(road.x, road.y);
+    sprite.setOrigin(0.5, 1).setScale(TRAM_TRACK_PICTURE_SCALE).setPosition(road.x, road.y);
     sprite.setDepth(road.depth + 0.5);
     if (typeof applyNightPropTint === 'function') applyNightPropTint(scene, sprite);
   });

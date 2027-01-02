@@ -553,6 +553,9 @@ const TRAFFIC_SIGNAL_TIMING = Object.freeze({
   crossGreenMs: 8000,
   teeThroughGreenMs: 10000,
   teeSideGreenMs: 5000,
+  // lights halfway along a wide road, for people to cross it
+  crossingRoadGreenMs: 16000,
+  crossingPeopleGreenMs: 6000,
   // Green man flashes for the last pedFlashMs of the crossing traffic's green.
   pedFlashMs: 3000,
   pedFlashPeriodMs: 500,
@@ -566,6 +569,9 @@ const TRAFFIC_SIGNAL_TIMING = Object.freeze({
 // per unit of headwayFactor above a car's (0.55), TRAFFIC_SIGNAL_STOP_LONG_VEHICLE_SETBACK
 // tiles more (a bus, factor 1, waits at the approach tile centre).
 const TRAFFIC_SIGNAL_STOP_PROGRESS = 0.10;
+// At a crossing halfway along a wide road the stop line is on the crossing's own tile, 6.8 m over its edge.
+const TRAFFIC_CROSSING_STOP_PROGRESS = 0.69;
+const TRAFFIC_CROSSING_POLE_FORWARD = -0.1;
 const TRAFFIC_SIGNAL_STOP_CAR_HEADWAY_FACTOR = 0.55;
 const TRAFFIC_SIGNAL_STOP_LONG_VEHICLE_SETBACK = 0.10;
 const TRAFFIC_SIGNAL_STOP_MIN_PROGRESS = 0.02;

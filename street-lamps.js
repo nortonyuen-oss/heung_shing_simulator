@@ -291,6 +291,7 @@ function rebuildStreetLampSprites(scene) {
       colStart: bounds.colStart,
       roadKeyAt,
       carriagewayBandAt: typeof getRoadCarriagewayBand === 'function' ? getRoadCarriagewayBand : undefined,
+      giveWayAt: (row, col) => isRoadGiveWayTile(row, col, roadKeyAt),
     })
     : [];
   const placements = computeStreetLampPlacements({

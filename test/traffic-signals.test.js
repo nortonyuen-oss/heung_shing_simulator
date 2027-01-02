@@ -317,6 +317,44 @@ test('a vehicle waits at the stop line on red, drives through on green, and comm
   assert.equal(hold(null, fromWest, junctionTile, 0.1, car), null);
 });
 
+test('a side street that gives way has no lights, and its junction is no cluster', () => {
+  const run = createContext();
+  const rows = ['.......', '-------', '...|...', '...|...'];
+  const roadKeyAt = roadKeyAtFor(rows);
+  const compute = run('computeTrafficSignalPlacements');
+  const size = { mapWidth: 7, mapHeight: 4, roadKeyAt };
+  assert.equal(compute(size).length, 3);
+  assert.equal(compute({ ...size, giveWayAt: (r, c) => r === 1 && c === 3 }).length, 0);
+  assert.equal(run('computeTrafficSignalJunctionClusters')({ ...size, giveWayAt: () => true }).clusterByTile?.size ?? 0, 0);
+});
+
+test('a crossing halfway along a wide road: a pole each way, and the traffic stops for people', () => {
+  const run = createContext();
+  const timing = toPlain(run('TRAFFIC_SIGNAL_TIMING'));
+  const band = (r, c) => (c < 4 ? { orientation: 'v', width: 4, index: c, direction: c < 2 ? 'north' : 'south' } : null);
+  const { placements, blocks } = toPlain(run('computeTrafficCrossingPlacements')({ mapWidth: 5, mapHeight: 9, crossingAt: (r, c) => r === 4 && c < 4, carriagewayBandAt: band }));
+  assert.deepEqual(placements.map((p) => `${p.row}:${p.col}:${p.travel}`), ['4:0:n', '4:3:s']);
+  assert.equal(blocks.length, 1);
+  assert.equal(blocks[0].tiles.length, 4);
+  const crossing = run('describeTrafficSignalCrossing')(4, 0, ['n', 's']);
+  const phase = run('getTrafficSignalPhase');
+  const clock = (ms) => ms - crossing.offsetMs;
+  const road = timing.redAmberMs + 1000, people = crossing.starts[1] + timing.redAmberMs + 1000;
+  for (const arm of ['n', 's']) {
+    assert.equal(phase(crossing, arm, clock(road)).vehicle, 'green');
+    assert.equal(phase(crossing, arm, clock(road)).ped, 'red');
+    assert.equal(phase(crossing, arm, clock(people)).vehicle, 'red');
+    assert.equal(phase(crossing, arm, clock(people)).ped, 'green');
+  }
+  // A car heading north from row 5 waits over the crossing's own tile, before the stripes.
+  const hold = run('getTrafficSignalHoldProgress'), stopFor = run('trafficCrossingStopProgress');
+  const scene = { trafficSignalJunctions: new Map([['4:0', crossing]]), trafficSignalClockMs: clock(people) };
+  assert.ok(stopFor(0.55) > 0.5 && stopFor(1) < stopFor(0.55), 'on that tile, a bus further back');
+  assert.equal(hold(scene, { row: 5, col: 0 }, { row: 4, col: 0 }, 0.2, 0.55), stopFor(0.55));
+  scene.trafficSignalClockMs = clock(road);
+  assert.equal(hold(scene, { row: 5, col: 0 }, { row: 4, col: 0 }, 0.2, 0.55), null);
+});
+
 function createIceCreamSignalContext() {
   const run = createContext();
   run(source('traffic-visuals.js'));

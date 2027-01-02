@@ -32,35 +32,6 @@ const ROAD_TILE_LOGICAL_FILES = {
   road_bridge_v: 'bridgeEW_iso21_shoulders_top.png',
 };
 
-const NEW_ROAD_TILE_LOGICAL_FILES = {
-  road_straight_h: 'roadNS_fixed.png',
-  road_straight_v: 'roadEW_fixed.png',
-  road_cross: 'crossRoad_fixed.png',
-  road_corner_ne: 'roadES_fixed.png',
-  road_corner_nw: 'roadNE_fixed.png',
-  road_corner_se: 'roadSW_fixed.png',
-  road_corner_sw: 'roadNW_fixed.png',
-  road_t_n: 'crossroadNES_fixed.png',
-  road_t_e: 'crossroadESW_fixed.png',
-  road_t_s: 'crossroadNSW_fixed.png',
-  road_t_w: 'crossroadNEW_fixed.png',
-  road_hill_n: 'roadHillE_fixed.png',
-  road_hill_e: 'roadHillS_fixed.png',
-  road_hill_s: 'roadHillW_fixed.png',
-  road_hill_w: 'roadHillN_fixed.png',
-  road_hill2_n: 'roadHill2E_fixed.png',
-  road_hill2_e: 'roadHill2S_fixed.png',
-  road_hill2_s: 'roadHill2W_fixed.png',
-  road_hill2_w: 'roadHill2N_fixed.png',
-  road_end_n: 'endW_fixed.png',
-  road_end_e: 'endN_fixed.png',
-  road_end_s: 'endE_fixed.png',
-  road_end_w: 'endS_fixed.png',
-  road_isolated: 'road_fixed.png',
-  road_bridge_h: 'bridgeNS_iso21_shoulders_top_fixed.png',
-  road_bridge_v: 'bridgeEW_iso21_shoulders_top_fixed.png',
-};
-
 const ROAD_TILE_SETS = [
   {
     id: 'classic',
@@ -77,16 +48,11 @@ const ROAD_TILE_SETS = [
   {
     id: 'newRoadTiles',
     texturePrefix: 'roads_new',
-    folder: 'newRoadTiles/',
     labelKey: 'roadTileSet.new',
     descriptionKey: 'roadTileSet.newDesc',
-    canvasWidth: 160,
-    canvasHeight: 80,
-    renderScale: 1,
     bridgeRampMode: 'hill2',
-    files: NEW_ROAD_TILE_LOGICAL_FILES,
-    // the only set scripts/bake-road-line-textures.js bakes line markings for
-    bakedLines: true,
+    // its pictures are road-pieces.js's, by shape and variant, at three sizes (asset-lod.js)
+    pieces: true,
   },
 ];
 
@@ -126,26 +92,25 @@ function getRoadTileTextureKey(logicalKey, tileSetId = currentRoadTileSetId) {
 function getRoadTileAssetPath(logicalKey, tileSetId = currentRoadTileSetId) {
   if (!isRoadTileLogicalKey(logicalKey)) return null;
   const set = getRoadTileSet(tileSetId);
-  const file = set.files?.[logicalKey] ?? ROAD_TILE_LOGICAL_FILES[logicalKey];
-  return `${set.folder}${file}`;
+  if (set.pieces) {
+    const path = getRoadPiecePath(logicalKey);
+    return typeof resolveModelAssetPath === 'function' ? resolveModelAssetPath(path) : path;
+  }
+  return `${set.folder}${set.files[logicalKey]}`;
 }
 
 function getRoadTileSetBridgeRampMode(tileSetId = currentRoadTileSetId) {
   return getRoadTileSet(tileSetId).bridgeRampMode ?? 'hill2';
 }
 
-// A set's art may be drawn above its on-screen footprint (canvasWidth) so baked line markings
-// stay crisp when zoomed in - e.g. newRoadTiles at 512×256 for a 160×80 footprint. Returns the
-// sprite scale that draws `texture` (a Phaser Texture) back at footprint size; 1 for anything
-// that isn't an oversized road texture. Derived canvas textures (bridge ramp surfaces) carry
-// the set's prefix and their source's size, so they scale the same way.
+// The sprite scale that draws `texture` (a Phaser Texture) at a tile's size: a road piece's canvas is a tile wide and a
+// hair over, however many pixels it has (its frame keeps the staged canvas's size, whatever level is held); 1 for anything else.
 function getRoadTextureDisplayScale(texture) {
   const key = texture?.key;
-  const width = texture?.source?.[0]?.width;
+  const width = texture?.frames?.__BASE?.width ?? texture?.source?.[0]?.width;
   if (!key || !width) return 1;
   const set = ROAD_TILE_SETS.find((candidate) => key.startsWith(`${candidate.texturePrefix}_`));
-  if (!set || width <= set.canvasWidth) return 1;
-  return set.canvasWidth / width;
+  return set?.pieces ? TILE_WIDTH * ROAD_PIECE_WIDTH_TILES / width : 1;
 }
 
 function getRoadTilePreviewAssets(tileSetId = currentRoadTileSetId) {
@@ -157,14 +122,9 @@ function getRoadTilePreviewAssets(tileSetId = currentRoadTileSetId) {
     ? resolveBundledAssetPath(asset) : asset);
 }
 
-// Node-side consumers (scripts/bake-road-line-textures.js, tests) need these as a plain
-// require() - everything above already works as a browser global via plain top-level
-// declarations, this just also exposes them under module.exports the way every other
-// feature module in this codebase does (e.g. bridge-parapets.js).
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     ROAD_TILE_LOGICAL_FILES,
-    NEW_ROAD_TILE_LOGICAL_FILES,
     ROAD_TILE_SETS,
     getRoadTileSets,
     getRoadTileSet,

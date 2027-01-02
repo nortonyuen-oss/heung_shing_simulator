@@ -81,6 +81,16 @@ test('about 40% of residential streets at medium density get a posting box', () 
   assert.ok(share > 0.3 && share < 0.5, `share ${share}`);
 });
 
+test('a parking meter stands beside the bays painted along a street of homes, on their kerb', () => {
+  const homes = () => ({ type: 'residential', level: 2 });
+  const meters = (extra) => computeStreetFurniturePlacements({ ...street({ built: homes }), baysAt: (r) => (r % 3 ? ['w'] : null), rates: rates({ meterMax: 0, meterMinDensity: 0.3 }), ...extra })
+    .filter((p) => p.kind === 'parkingMeter');
+  const on = meters();
+  assert.ok(on.length >= 12, `${on.length}`);
+  assert.ok(on.every((p) => p.side === 'w' && p.row % 3));
+  assert.equal(meters({ frontageAt: () => null }).length, 0, 'not out in the fields');
+});
+
 test('parking meters: kerbside of a low-traffic dual carriageway with buildings along it', () => {
   const band = { orientation: 'v', direction: 'south' };
   const shops = () => ({ type: 'commercial', level: 2 });

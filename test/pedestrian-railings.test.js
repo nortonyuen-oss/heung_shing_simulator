@@ -8,20 +8,20 @@ const {
   pedestrianRailingId,
 } = require('../pedestrian-railings.js');
 
-// ASCII map: '+' cross, 'T' T-junction, '|' / '-' straight (n-s / e-w), 'Z' a straight showing a
-// zebra crossing whose stripe-free half is `zebraFarSide`, '.' not road.
-function mapFrom(rows, { zebraAxis = 'v', zebraFarSide = 's' } = {}) {
+// ASCII map: '+' cross, 'T' T-junction, 'Y' one whose side street gives way (no lights), '|' / '-'
+// straight (n-s / e-w), 'Z' a straight people cross in the middle of, '.' not road.
+function mapFrom(rows, { zebraAxis = 'v' } = {}) {
   const at = (r, c) => (r >= 0 && c >= 0 && r < rows.length && c < rows[0].length ? rows[r][c] : '.');
   const roadKeyAt = (r, c) => {
     const ch = at(r, c);
     if (ch === '+') return 'road_cross';
-    if (ch === 'T') return 'road_t_n';
+    if (ch === 'T' || ch === 'Y') return 'road_t_n';
     if (ch === '|') return 'road_straight_v';
     if (ch === '-') return 'road_straight_h';
     if (ch === 'Z') return zebraAxis === 'v' ? 'road_straight_v' : 'road_straight_h';
     return null;
   };
-  return { mapWidth: rows[0].length, mapHeight: rows.length, roadKeyAt, zebraFarSideAt: (r, c) => (at(r, c) === 'Z' ? zebraFarSide : null) };
+  return { mapWidth: rows[0].length, mapHeight: rows.length, roadKeyAt, crossingAt: (r, c) => at(r, c) === 'Z', giveWayAt: (r, c) => at(r, c) === 'Y' };
 }
 
 const ids = (placements) => placements.map(pedestrianRailingId).sort();
@@ -53,15 +53,16 @@ test('a T junction fences its three approaches; tiles two away from the junction
   assert.ok(placements.every((p) => Math.abs(p.row - 2) + Math.abs(p.col - 2) === 1));
 });
 
-test('a zebra crossing is fenced on both kerbs: the straights either side, and its own stripe-free half', () => {
+test('a junction without lights is not fenced: the corner of a quiet side street', () => {
+  assert.deepEqual(computePedestrianRailingPlacements(mapFrom(['..|..', '..|..', '--Y--', '.....'])), []);
+});
+
+test('a crossing is fenced on both kerbs of the straights either side, its own tile left open', () => {
   const placements = computePedestrianRailingPlacements(mapFrom(['.|.', '.|.', '.Z.', '.|.', '.|.']));
   assert.deepEqual(ids(placements), [
     '1:1:e:s', '1:1:w:s', // before it, towards the crossing
-    '2:1:e:s', '2:1:w:s', // the zebra tile, over its half clear of the stripes
     '3:1:e:n', '3:1:w:n', // after it, towards the crossing
   ]);
-  const other = computePedestrianRailingPlacements(mapFrom(['.|.', '.|.', '.Z.', '.|.', '.|.'], { zebraFarSide: 'n' }));
-  assert.ok(ids(other).includes('2:1:e:n') && !ids(other).includes('2:1:e:s'), 'follows whichever half is clear');
 });
 
 test('no railing on a kerb that faces more road (a dual carriageway median), nor on a bus stop tile', () => {
@@ -95,14 +96,11 @@ test('a run faces the screen edge of its kerb and follows the view rotation', ()
 });
 
 test('touching half-tile runs on one kerb merge into one full-tile run; others stay apart', () => {
-  // Zebra at row 2 with its clear half to the south: kerb e gets row 1 (south half), row 2
-  // (south half) and row 3 (north half). Rows 2S and 3N touch; 1S and 2S do not (2N is the
-  // stripes).
-  const placements = computePedestrianRailingPlacements(mapFrom(['.|.', '.|.', '.Z.', '.|.', '.|.']));
+  // One straight tile between two junctions: both its halves, on both kerbs.
+  const placements = computePedestrianRailingPlacements(mapFrom(['.|.', '-+-', '.|.', '-+-', '.|.']));
   const runs = mergePedestrianRailingRuns(placements);
-  assert.equal(runs.length, 4, 'six half-tile runs become four sprites');
   const east = runs.filter((run) => run.side === 'e').map((run) => run.cells.map((c) => `${c.row}${c.toward}`));
-  assert.deepEqual(east.sort(), [['1s'], ['2s', '3n']]);
+  assert.deepEqual(east.sort(), [['0s'], ['2n', '2s'], ['4n']]);
   assert.equal(runs.reduce((sum, run) => sum + run.cells.length, 0), placements.length, 'every half tile is still covered');
 });
 

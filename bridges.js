@@ -65,6 +65,9 @@ function prepareBridgeLayerTextures(scene) {
 }
 
 function getBridgeRampSurfaceTextureKey(scene, key, visualDirection) {
+  // (a road piece of its own, where the set has them: road-pieces.js)
+  const piece = getRoadLineTextureKey(key, 'top', getCurrentRoadTileSetId());
+  if (piece && scene.textures.exists(piece)) return piece;
   const sourceKey = resolveTileTextureKey(key);
   const surfaceKey = `${sourceKey}_bridge_ramp_surface_${visualDirection}`;
   if (scene.textures.exists(surfaceKey)) return surfaceKey;

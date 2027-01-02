@@ -90,6 +90,7 @@ function isTramReservationSide(row, col, side) {
 function onTramTracksChanged(scene = typeof activeScene !== 'undefined' ? activeScene : null) {
   if (!scene) return;
   if (typeof scheduleStreetLampRefresh === 'function') scheduleStreetLampRefresh(scene);
+  if (typeof scheduleRoadVariantRefresh === 'function') scheduleRoadVariantRefresh(scene);
   if (typeof queueCityChangeAutosave === 'function') queueCityChangeAutosave();
 }
 
@@ -636,7 +637,8 @@ function buildTramTrackGeometry(tracks, bandAt = () => null, isRoadAt = () => tr
 
 // ── Drawing (each tile's share of the lines, over its road tile in the road's frame) ─────────────────
 //
-// A tile's picture is drawn when first needed, 512 x 256 as the road's (its face a diamond from
+const TRAM_TRACK_PICTURE_SCALE = 160 / 512;   // drawn on the map 160 wide, its tile's face 100
+// A tile's picture is drawn when first needed, 512 x 256 (its face a diamond from
 // (96, 129) to (416, 129), top corner (256, 49)), and shared by every tile drawn the same: the
 // reservation's paving under (scripts/prepare-tram-track-assets.py: concrete and its yellow line),
 // the rails over - Hong Kong's 1,067 mm gauge grooved into the road, a light head and a dark groove
@@ -783,8 +785,8 @@ function syncTramTracks(scene = typeof activeScene !== 'undefined' ? activeScene
       sprite.__nightNone = false;
       scene.tramTrackSprites.set(key, sprite);
     } else if (sprite.texture.key !== picture.key) sprite.setTexture(picture.key);
-    // laid on the road tile: its place, its anchor, its scale (the 512 x 256 picture at its footprint)
-    sprite.setOrigin(road.originX, road.originY).setScale(road.scaleX, road.scaleY).setPosition(road.x, road.y);
+    // laid on the road tile, at its place: the 512 x 256 picture's foot is the road picture's
+    sprite.setOrigin(0.5, 1).setScale(TRAM_TRACK_PICTURE_SCALE).setPosition(road.x, road.y);
     sprite.setDepth(road.depth + 0.5);
     if (typeof applyNightPropTint === 'function') applyNightPropTint(scene, sprite);
   });

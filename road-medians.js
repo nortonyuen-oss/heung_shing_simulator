@@ -157,7 +157,7 @@ function isRoadMedianBlockedAt(scene, row, col) {
   if (lrt && lrt[`${row}:${col}`]) return true;
   if (typeof bridgeMap !== 'undefined' && bridgeMap.get(id) != null) return true;
   if (typeof getUnderseaTunnelTile === 'function' && getUnderseaTunnelTile(row, col)) return true;
-  if (scene && typeof getTileSprite === 'function' && /__lines_zebra/.test(getTileSprite(scene, row, col)?.texture?.key ?? '')) return true;
+  if (scene && isRoadCrossingVariant(getRoadTileVariant(scene, row, col))) return true;
   return false;
 }
 

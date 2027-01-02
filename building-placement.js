@@ -219,6 +219,7 @@ function placeSpriteBuilding(scene, row, col, key, options = {}) {
   const textureKey = getSpriteBuildingTextureKey(key);
   const footprintCols = options.footprintCols ?? 1;
   const footprintRows = options.footprintRows ?? 1;
+  scheduleRoadParkingRefresh(scene, row, col, footprintCols, footprintRows);
   removeTreesInFootprint(scene, row, col, footprintCols, footprintRows);
   removeDebrisInFootprint(scene, row, col, footprintCols, footprintRows);
   const anchor = getBuildingAnchor(row, col, footprintCols, footprintRows, options.anchorMode);
@@ -557,6 +558,7 @@ function removeBuilding(scene, row, col, options = {}) {
   // Clean up simulation data keyed to anchor tile
   const anchorId = getTileId(building.mapRow, building.mapCol);
   const record   = buildingData[anchorId];
+  scheduleRoadParkingRefresh(scene, building.mapRow, building.mapCol, building.footprintCols ?? 1, building.footprintRows ?? 1);
   const removedHarborSide = record?.type === HARBOR_BUILDING_TYPE && !record.portEstate
     ? getHarborRecordWaterSide(building.mapRow, building.mapCol, record)
     : '';

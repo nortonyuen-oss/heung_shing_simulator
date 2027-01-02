@@ -5,6 +5,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 const sharp = require('sharp');
 const scale = require('../asset-scale.js');
+const { getRoadPieceVariants, getRoadPiecePath } = require('../road-pieces.js');
+const ROAD_PLAIN_KEYS = Object.keys(require('../road-tile-sets.js').ROAD_TILE_LOGICAL_FILES);
 
 const ROOT = path.resolve(__dirname, '..');
 // (bump when a level's pixels are made another way: cached levels are keyed by it)
@@ -14,7 +16,7 @@ const NEAR_WEBP = Object.freeze({ quality: 92, alphaQuality: 100, smartSubsample
 const LOSSLESS_WEBP = Object.freeze({ lossless: true, effort: 4 });
 
 let lotsCache = null;
-// logical picture path -> { cols, rows, scale }: every building the game can put on a lot. A picture used on
+// logical picture path -> { cols, rows, scale }: every building the game can put on a lot, and every piece of road. A picture used on
 // more than one lot is sized for the biggest.
 function getBuildingPictureLots() {
   if (lotsCache) return lotsCache;
@@ -55,6 +57,10 @@ function getBuildingPictureLots() {
     // (the picture of it drawn mirrored: zone-mirror-art.js)
     const mirrored = logical.replace(/(\.[^.]+)$/, '_m$1');
     if (fs.existsSync(path.join(ROOT, mirrored))) put(mirrored, lot);
+  });
+  // the road's pieces, a tile each (road-pieces.js)
+  Object.entries({ ...getRoadPieceVariants() }).concat(ROAD_PLAIN_KEYS.map((key) => [key, []])).forEach(([key, variants]) => {
+    [null, ...variants].forEach((variant) => put(getRoadPiecePath(key, variant), { cols: 1, rows: 1, scale: 1 }));
   });
   lotsCache = lots;
   return lots;

@@ -93,13 +93,13 @@ async function main() {
     console.log(`GPU textures: ${todo.length} building pictures as ASTC ${gpu.COMPRESSED_TEXTURE_SETTINGS.block} (${fresh} encoded, ${Math.round((Date.now() - started) / 1000)} s)`);
   }
   await add('build/icon.png', path.join(ROOT, 'build/icon.png'));
-  const directories = ['UI', 'Music', 'Sounds', 'data', 'newRoadTiles', 'kenney_isometric-roads'];
+  const directories = ['UI', 'Music', 'Sounds', 'data', 'kenney_isometric-roads'];
   for (const dir of directories) for (const file of walk(path.join(ROOT, dir))) {
     const logical = path.relative(ROOT, file).split(path.sep).join('/');
     if (logical.startsWith('UI/storyBoardGraphics/')) continue; // Artist source boards; forum-ready exports live in UI/news.
     if (!/\.(png|webp|jpe?g|m4a|mp3|wav|ogg|json)$/i.test(file)) continue;
     await add(logical, file, dir === 'UI');
-    if (['newRoadTiles', 'kenney_isometric-roads'].includes(dir)) output(logical, fs.readFileSync(file));
+    if (dir === 'kenney_isometric-roads') output(logical, fs.readFileSync(file));
   }
   const folderLists = new Map();
   for (const logical of Object.keys(models.entries)) {
@@ -157,14 +157,14 @@ async function main() {
       // Forum images are the exception: their logical path is stored in saves and
       // validated by normalizeForumImagePath, so it is resolved at display time
       // (resolveForumImageSrc) rather than baked into the script as a hashed name.
-      source = source.replace(/(['"])((?:UI|Music|Sounds|data|newRoadTiles|kenney_isometric-roads)\/[^'"\r\n]+)\1/g,
+      source = source.replace(/(['"])((?:UI|Music|Sounds|data|kenney_isometric-roads)\/[^'"\r\n]+)\1/g,
         (match, quote, logical) => resources[logical] && !logical.startsWith('UI/news/') ? `${quote}${resources[logical]}${quote}` : match);
     }
     const target = `assets/${hash(source)}.js`; output(target, source); immutableScripts.push(target);
     html = html.replace(`src="${script}"`, `src="${target}"`);
     if (script === 'platform-config.js') html = html.replace(`<script src="${target}">`, `<script src="${resourceScript}"></script>\n  <script src="${target}">`);
   }
-  html = html.replace(/(['"])((?:UI|Music|Sounds|data|build|newRoadTiles|kenney_isometric-roads)\/[^'"\r\n]+)\1/g,
+  html = html.replace(/(['"])((?:UI|Music|Sounds|data|build|kenney_isometric-roads)\/[^'"\r\n]+)\1/g,
     (match, quote, logical) => resources[logical] ? `${quote}${resources[logical]}${quote}` : match);
   output('index.html', html);
   const world = await require('./world-release-assets').bundleWorldWeb({ output, add });

@@ -149,7 +149,9 @@ function installAssetLod() {
       if (entry) {
         watchLodTextures(this.textureManager);
         const camera = typeof activeScene !== 'undefined' ? activeScene?.cameras?.main : null;
-        const tier = resolveLodTier(entry, isLodLowMemory() || (camera && getWantedLodTier(camera) === 'far') ? 'far' : 'mid');
+        // (the road's pictures are small and few, and all over the view: never begun at far on a phone)
+        const begunFar = isLodLowMemory() && !entry.packagedPath.startsWith(ROAD_PIECE_FOLDER);
+        const tier = resolveLodTier(entry, begunFar || (camera && getWantedLodTier(camera) === 'far') ? 'far' : 'mid');
         lodPendingFits.set(key, { entry, tier });
         const query = url.includes('loadAttempt=') ? `&loadAttempt=${url.split('loadAttempt=')[1]}` : '';
         return innerImage.call(this, key, getLodUrl(entry, tier) + query, xhrSettings);
@@ -246,6 +248,7 @@ async function changeLodTier(scene, key, tier) {
     if (lodTextures.get(key) !== record || !scene.textures.exists(key)) { scene.textures.remove(tempKey); return false; }
     swapLodPixels(scene, key, temp, tempKey);
     record.tier = tier;
+    if (tier !== 'far' && record.entry.packagedPath.startsWith(ROAD_PIECE_FOLDER)) refreshLandscapeRoadTexture(scene, key);
     return true;
   } catch {
     record.failedAt = lodClock();
@@ -286,8 +289,29 @@ function collectLodNeeds(scene, now) {
       }
     });
   });
+  collectRoadLodNeeds(scene, views, needs, now);
   needs.forEach((need, key) => { const r = lodTextures.get(key); if (lodRank(need.tier) >= lodRank(r.tier)) r.neededAt = now; });
   return needs;
+}
+
+// The road pieces on the tiles in view and on the bridges: the whole view is full of each, so what one needs they all do.
+function collectRoadLodNeeds(scene, views, needs, now) {
+  const seen = new Set();
+  const look = (sprite) => {
+    const key = sprite?.texture?.key;
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    const record = lodTextures.get(key);
+    if (!record) return;
+    record.seenAt = now;
+    const tier = views.map((view) => resolveLodTier(record.entry, getWantedLodTier(view.camera, record.tier)))
+      .reduce((a, b) => (lodRank(b) > lodRank(a) ? b : a));
+    needs.set(key, { tier, distance: 0 });
+  };
+  scene.activeTerrainSpriteIds?.forEach((id) => look(scene.tileSprites.get(id)));
+  scene.bridgeSprites?.forEach((entry) => {
+    if (entry?.texture) { if (entry.visible) look(entry); } else if (entry?.body?.visible) { look(entry.body); look(entry.top); }
+  });
 }
 
 function updateBuildingLod(scene, force = false) {

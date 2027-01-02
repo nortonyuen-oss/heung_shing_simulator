@@ -1121,7 +1121,6 @@ function createVisualRoutePerformancePanel(scene) {
     + '<button type="button" class="vrp-trafficlight-btn">車燈位置微調</button>'
     + '<button type="button" class="vrp-airport-btn">機場路線校正</button>'
     + '</div><div class="vrp-group-label">街道</div><div class="vrp-grid">'
-    + '<button type="button" class="vrp-roadline-btn">馬路劃線位置校正</button>'
     + '<button type="button" class="vrp-streetlamp-btn">路燈位置微調</button>'
     + '<button type="button" class="vrp-bridgeparapet-btn">天橋護欄位置微調</button>'
     + '<button type="button" class="vrp-pedestrianrailing-btn">行人路欄杆位置微調</button>'
@@ -1247,9 +1246,6 @@ function createVisualRoutePerformancePanel(scene) {
   });
   root.querySelector('.vrp-buildingscale-btn')?.addEventListener?.('click', () => {
     if (typeof toggleBuildingScaleSurvey === 'function') toggleBuildingScaleSurvey(scene);
-  });
-  root.querySelector('.vrp-roadline-btn')?.addEventListener?.('click', () => {
-    if (typeof toggleRoadLineCalibrator === 'function') toggleRoadLineCalibrator(scene);
   });
   document.body.appendChild(root);
   return root;

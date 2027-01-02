@@ -122,29 +122,42 @@ function ensureLandscapeRoadTexture(scene, textureKey, axis) {
   const key = `landscape_road_${textureKey}_${axis}`;
   if (scene.textures.exists(key)) return key;
   if (!scene.textures.exists(textureKey)) return null;
-  const frame = scene.textures.getFrame(textureKey);
-  const source = frame?.source?.image;
-  if (!source) return null;
-  // the tile's face inside the picture (drawn at this scale, its foot at the tile image's foot)
-  const scale = typeof getRoadTextureDisplayScale === 'function' ? getRoadTextureDisplayScale(scene.textures.get(textureKey)) || 1 : 1;
-  const w = TILE_WIDTH / scale;
-  const face = w / 2;
-  const x0 = frame.cutWidth / 2 - w / 2;
-  const y0 = frame.cutHeight - TILE_IMAGE_HEIGHT / scale;
-  const size = LANDSCAPE_ROAD_PX;
   const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d');
-  const k1 = face / size;
-  const k2 = face / 2 / size;
-  ctx.setTransform(1 / (2 * k1), -1 / (2 * k1), 1 / (2 * k2), 1 / (2 * k2), -face / (2 * k1), face / (2 * k1));
-  const along = axis === 'u' ? [[face, -w / 4], [-face, w / 4]] : [[-face, -w / 4], [face, w / 4]];
-  for (const [dx, dy] of [...along, [0, 0]]) {
-    ctx.drawImage(source, frame.cutX + x0, frame.cutY + y0, w, face, dx, dy, w, face);
-  }
+  canvas.width = canvas.height = LANDSCAPE_ROAD_PX;
+  if (!drawLandscapeRoadFace(scene, textureKey, axis, canvas)) return null;
   scene.textures.addCanvas(key, canvas);
   return key;
+}
+
+function drawLandscapeRoadFace(scene, textureKey, axis, canvas) {
+  const texture = scene.textures.get(textureKey), frame = texture.get();
+  const whole = document.createElement('canvas');
+  whole.width = frame.width;
+  whole.height = frame.height;
+  if (!drawTexturePicture(whole.getContext('2d'), texture)) return false;
+  // the tile's face inside the picture (drawn at this scale, its foot at the tile image's foot)
+  const scale = getRoadTextureDisplayScale(texture);
+  const w = TILE_WIDTH / scale;
+  const face = w / 2;
+  const x0 = frame.width / 2 - w / 2;
+  const y0 = frame.height - TILE_IMAGE_HEIGHT / scale;
+  const ctx = canvas.getContext('2d');
+  const k1 = face / canvas.width;
+  const k2 = face / 2 / canvas.width;
+  ctx.setTransform(1 / (2 * k1), -1 / (2 * k1), 1 / (2 * k2), 1 / (2 * k2), -face / (2 * k1), face / (2 * k1));
+  const along = axis === 'u' ? [[face, -w / 4], [-face, w / 4]] : [[-face, -w / 4], [face, w / 4]];
+  for (const [dx, dy] of [...along, [0, 0]]) ctx.drawImage(whole, x0, y0, w, face, dx, dy, w, face);
+  return true;
+}
+
+// A road's picture has come at another size (asset-lod.js): the ring's is drawn from it again.
+function refreshLandscapeRoadTexture(scene, textureKey) {
+  for (const axis of ['u', 'v']) {
+    const key = `landscape_road_${textureKey}_${axis}`;
+    if (!scene.textures.exists(key)) continue;
+    const texture = scene.textures.get(key);
+    if (drawLandscapeRoadFace(scene, textureKey, axis, texture.getSourceImage())) texture.refresh();
+  }
 }
 
 // The ring's land (0 sea .. 1 land) at a ring tile: from the map edge it faces, smoothed along that

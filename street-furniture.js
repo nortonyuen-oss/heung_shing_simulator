@@ -154,11 +154,12 @@ function streetFurnitureDensity(row, col, straight, frontageAt) {
 //   signalPlacements      computeTrafficSignalPlacements output (one cabinet per junction block)
 //   railingRuns           mergePedestrianRailingRuns output: a street name plate may be bolted to one
 //   zebraAt(r, c)         the tile shows a zebra crossing (no plate over it)
+//   baysAt(r, c)          the kerbs with parking bays painted along them, or null (road-line-variants.js)
 // Returns [{ kind, row, col, side, half }].
 function computeStreetFurniturePlacements({
   mapWidth, mapHeight, roadKeyAt, bandAt = () => null, frontageAt: readFrontage = () => null,
   busStopAt = () => false, occupiedAt = () => false, railingTileAt = () => false,
-  trafficAt = () => 0, signalPlacements = [], railingRuns = [], zebraAt = () => false, rates = STREET_FURNITURE_RATES,
+  trafficAt = () => 0, signalPlacements = [], railingRuns = [], zebraAt = () => false, baysAt = () => null, rates = STREET_FURNITURE_RATES,
   rowStart = 0, colStart = 0,
 }) {
   const inside = (r, c) => r >= rowStart && c >= colStart && r < rowStart + mapHeight && c < colStart + mapWidth;
@@ -501,9 +502,12 @@ function computeStreetFurniturePlacements({
   // 6. Parking meters: kerbside of a low-traffic dual carriageway that has buildings along it
   //    (meters serve the frontage - a quiet road through empty land has no one to park for),
   //    clear of junctions, zebra crossings and bus stops, one meter per tile on a built-up kerb
-  //    (Hong Kong: ~1.8 metered spaces per meter).
+  //    (Hong Kong: ~1.8 metered spaces per meter). And one beside the bays painted along a street of
+  //    homes, where it is built up enough.
   straightTiles.forEach(({ row, col, straight }) => {
     const band = bandAt(row, col);
+    const bays = band ? null : baysAt(row, col);
+    if (bays?.length && densityAt(row, col, straight) >= rates.meterMinDensity) claimOnTile('parkingMeter', row, col, bays, straight.along);
     if (!band || band.direction === 'shared' || railingTileAt(row, col)) return;
     if (densityAt(row, col, straight) < rates.meterMinDensity) return;
     const builtKerbs = straight.kerbs.filter((side) => builtSide(row, col, side));
@@ -753,8 +757,8 @@ function rebuildStreetFurnitureSprites(scene, { recomputeTraffic = true } = {}) 
     trafficAt,
     signalPlacements,
     railingRuns: typeof mergePedestrianRailingRuns === 'function' ? mergePedestrianRailingRuns(scene.pedestrianRailingPlacements ?? []) : [],
-    // a zebra crossing is read off the tile's rendered texture, as the railings read it
-    zebraAt: (row, col) => /__lines_zebra/.test(getTileSprite(scene, row, col)?.texture?.key ?? ''),
+    zebraAt: (row, col) => isRoadCrossingVariant(getRoadTileVariant(scene, row, col)),
+    baysAt: (row, col) => (/^park_/.test(getRoadTileVariant(scene, row, col) || '') ? getRoadParkingSidesAt(row, col) : null),
   });
   // Nothing on a 天橋 or 懸索橋 (deck or ramp): the furniture stands at ground level, and stood in the
   // sea or the ground under the deck (Norton, 2026-11-28: 條橋還有兩個位穿模 - a 路牌 by a tower).

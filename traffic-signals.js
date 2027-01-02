@@ -1,6 +1,7 @@
 // Junction traffic signals.
 //
-// Every T and cross junction gets one signal pole per approach, standing on the approach tile
+// Every T and cross junction - but a T whose side street leads nowhere, which gives way
+// (road-line-variants.js) - gets one signal pole per approach, standing on the approach tile
 // (the straight or curved road leading into the junction), at the end nearest the junction and
 // on the driver's left — Hong Kong traffic keeps left, so the near-side kerb is the left one —
 // with its heads facing the traffic coming towards it. Nothing here is saved: the set of poles
@@ -114,10 +115,11 @@ const TRAFFIC_SIGNAL_BAND_TRAVEL = Object.freeze({ north: 'n', east: 'e', south:
 // Map of "row:col" (every junction tile) -> cluster { row, col, tiles, arms }, where row/col is
 // the block's first tile in row-major order (a lone tile is its own anchor, so a one-tile
 // junction keeps exactly its old timing offset) and `arms` are the sides roads leave it by.
-function computeTrafficSignalJunctionClusters({ mapWidth, mapHeight, roadKeyAt, rowStart = 0, colStart = 0 }) {
+// A junction whose side street gives way (giveWayAt, road-line-variants.js) has no lights and is no cluster.
+function computeTrafficSignalJunctionClusters({ mapWidth, mapHeight, roadKeyAt, giveWayAt = () => false, rowStart = 0, colStart = 0 }) {
   const clusters = new Map();
   const isJunction = (row, col) => row >= rowStart && row < rowStart + mapHeight && col >= colStart && col < colStart + mapWidth
-    && Boolean(TRAFFIC_SIGNAL_JUNCTION_ARMS[roadKeyAt(row, col)]);
+    && Boolean(TRAFFIC_SIGNAL_JUNCTION_ARMS[roadKeyAt(row, col)]) && !giveWayAt(row, col);
   for (let row = rowStart; row < rowStart + mapHeight; row++) {
     for (let col = colStart; col < colStart + mapWidth; col++) {
       if (clusters.has(`${row}:${col}`) || !isJunction(row, col)) continue;
@@ -151,8 +153,8 @@ function computeTrafficSignalJunctionClusters({ mapWidth, mapHeight, roadKeyAt, 
 // enters the junction gets a pole - the one leaving it carries no traffic towards a signal, and
 // its "driver's left" kerb would be the central median - and only on its kerbside tile, so a
 // carriageway several tiles wide shares one pole on the pavement side.
-function computeTrafficSignalPlacements({ mapWidth, mapHeight, roadKeyAt, carriagewayBandAt = () => null, clusters = null, rowStart = 0, colStart = 0 }) {
-  clusters = clusters ?? computeTrafficSignalJunctionClusters({ mapWidth, mapHeight, roadKeyAt, rowStart, colStart });
+function computeTrafficSignalPlacements({ mapWidth, mapHeight, roadKeyAt, carriagewayBandAt = () => null, giveWayAt = () => false, clusters = null, rowStart = 0, colStart = 0 }) {
+  clusters = clusters ?? computeTrafficSignalJunctionClusters({ mapWidth, mapHeight, roadKeyAt, giveWayAt, rowStart, colStart });
   const inbound = (row, col, travel) => {
     const band = carriagewayBandAt(row, col);
     return !band || TRAFFIC_SIGNAL_BAND_TRAVEL[band.direction] === travel;
@@ -163,6 +165,7 @@ function computeTrafficSignalPlacements({ mapWidth, mapHeight, roadKeyAt, carria
       const arms = TRAFFIC_SIGNAL_JUNCTION_ARMS[roadKeyAt(row, col)];
       if (!arms) continue;
       const cluster = clusters.get(`${row}:${col}`);
+      if (!cluster) continue;
       for (const arm of arms) {
         const delta = TRAFFIC_SIGNAL_DIRECTION_DELTA[arm];
         const approachRow = row + delta.row;
@@ -194,6 +197,48 @@ function computeTrafficSignalPlacements({ mapWidth, mapHeight, roadKeyAt, carria
   return placements;
 }
 
+// Pure: the lights halfway along a wide road where people cross it (road-line-variants.js 'dualCross', `crossingAt`).
+// A crossing lies right across the road: each way's kerbside tile has a pole, and every tile of it is one junction's.
+// Returns { placements, blocks } - a block: { row, col, arms, tiles }.
+function computeTrafficCrossingPlacements({ mapWidth, mapHeight, crossingAt, carriagewayBandAt = () => null, rowStart = 0, colStart = 0 }) {
+  const placements = [], blocks = [];
+  for (let row = rowStart; row < rowStart + mapHeight; row++) {
+    for (let col = colStart; col < colStart + mapWidth; col++) {
+      if (!crossingAt(row, col)) continue;
+      const band = carriagewayBandAt(row, col);
+      if (!band || band.index !== 0) continue;
+      const across = band.orientation === 'v' ? { row: 0, col: 1 } : { row: 1, col: 0 };
+      const tiles = Array.from({ length: band.width }, (_, k) => ({ row: row + across.row * k, col: col + across.col * k }));
+      blocks.push({ row, col, arms: band.orientation === 'v' ? ['n', 's'] : ['e', 'w'], tiles });
+      const ends = band.width > 1 ? [tiles[0], tiles[tiles.length - 1]] : tiles;
+      ends.forEach((tile) => {
+        const travel = TRAFFIC_SIGNAL_BAND_TRAVEL[carriagewayBandAt(tile.row, tile.col)?.direction];
+        if (!travel) return;
+        placements.push({ row: tile.row, col: tile.col, travel, junctionRow: tile.row, junctionCol: tile.col, clusterRow: row, clusterCol: col, crossing: true });
+      });
+    }
+  }
+  return { placements, blocks };
+}
+
+// Its description: traffic both ways, then people. Shaped as a junction's (describeTrafficSignalJunctionArms), its
+// second stage with no arm of its own.
+function describeTrafficSignalCrossing(row, col, arms, timing = TRAFFIC_SIGNAL_TIMING) {
+  const overheadMs = timing.redAmberMs + timing.amberMs + timing.allRedMs;
+  const greens = [timing.crossingRoadGreenMs, timing.crossingPeopleGreenMs];
+  const cycleMs = overheadMs * 2 + greens[0] + greens[1];
+  return {
+    row, col, arms, crossing: true, groups: [arms, []], greens, starts: [0, overheadMs + greens[0]], cycleMs,
+    offsetMs: ((row * 7 + col * 11) * timing.offsetStepMs) % cycleMs, armGroup: { [arms[0]]: 0, [arms[1]]: 0 },
+  };
+}
+
+// Where a vehicle waits at one: its stop line is a third of the way over the crossing's own tile.
+function trafficCrossingStopProgress(headwayFactor = 1) {
+  const extra = Math.max(0, (Number(headwayFactor) || 1) - TRAFFIC_SIGNAL_STOP_CAR_HEADWAY_FACTOR);
+  return Math.max(0.3, TRAFFIC_CROSSING_STOP_PROGRESS - 0.27 * extra);
+}
+
 function trafficSignalId(placement) {
   return `${placement.row}:${placement.col}:${placement.travel}`;
 }
@@ -203,9 +248,11 @@ function trafficSignalId(placement) {
 function trafficSignalLogicalPoint(placement, inset = TRAFFIC_SIGNAL_LOGICAL_INSET) {
   const forward = TRAFFIC_SIGNAL_DIRECTION_DELTA[placement.travel];
   const left = trafficSignalLeftOf(placement.travel);
+  // (at a crossing: beside its stop line)
+  const ahead = placement.crossing ? TRAFFIC_CROSSING_POLE_FORWARD : inset.forward;
   return {
-    col: placement.col + forward.col * inset.forward + left.col * inset.left,
-    row: placement.row + forward.row * inset.forward + left.row * inset.left,
+    col: placement.col + forward.col * ahead + left.col * inset.left,
+    row: placement.row + forward.row * ahead + left.row * inset.left,
   };
 }
 
@@ -344,7 +391,8 @@ function getTrafficSignalHoldProgress(scene, current, next, progress, headwayFac
   if (junctions.get(trafficSignalJunctionKey(current.row, current.col)) === junction) return null;
   // (at a 輕鐵 crossing the stop line is on the crossing's own tile: light-rail.js)
   const stop = junction.lightRail && typeof lightRailCrossingStopProgress === 'function'
-    ? lightRailCrossingStopProgress(headwayFactor) : trafficSignalStopProgressFor(headwayFactor);
+    ? lightRailCrossingStopProgress(headwayFactor)
+    : junction.crossing ? trafficCrossingStopProgress(headwayFactor) : trafficSignalStopProgressFor(headwayFactor);
   if (progress > stop + 1e-6) return null;
   const arm = trafficSignalDirectionForDelta(current.row - next.row, current.col - next.col);
   const phase = getTrafficSignalPhase(junction, arm, scene.trafficSignalClockMs || 0);
@@ -582,20 +630,24 @@ function rebuildTrafficSignalSprites(scene) {
     : (row, col) => (isRoadLikeTile(row, col) ? getRoadKey(row, col) : null);
   const carriagewayBandAt = typeof getRoadCarriagewayBand === 'function' ? getRoadCarriagewayBand : undefined;
   const bounds = typeof getActiveSweepBounds === 'function' ? getActiveSweepBounds() : { rowStart: 0, colStart: 0, rowCount: MAP_HEIGHT, colCount: MAP_WIDTH };
-  const mapSize = { mapWidth: bounds.colCount, mapHeight: bounds.rowCount, rowStart: bounds.rowStart, colStart: bounds.colStart, roadKeyAt };
+  const mapSize = { mapWidth: bounds.colCount, mapHeight: bounds.rowCount, rowStart: bounds.rowStart, colStart: bounds.colStart, roadKeyAt,
+    giveWayAt: (row, col) => isRoadGiveWayTile(row, col, roadKeyAt) };
   // The junction blocks feed both the pole placements and the registry below.
   const clusters = computeTrafficSignalJunctionClusters(mapSize);
   const placements = computeTrafficSignalPlacements({ ...mapSize, carriagewayBandAt, clusters });
   // and the 輕鐵's level crossings' poles (light-rail.js)
   const crossingPlacements = typeof getLightRailCrossingSignalPlacements === 'function' ? getLightRailCrossingSignalPlacements() : [];
   placements.push(...crossingPlacements);
+  // and the lights for people halfway along a wide road
+  const midblock = computeTrafficCrossingPlacements({ ...mapSize, carriagewayBandAt, crossingAt: (row, col) => /^dualCross_/.test(getRoadTileVariant(scene, row, col) || '') });
+  placements.push(...midblock.placements);
   // Street lamps step aside for these poles; they read this list rather than recomputing it.
   scene.trafficSignalPlacements = placements;
   // The junction registry the phase queries read: every tile of a junction block maps to the
   // block's one shared description. A block only counts once it has a pole.
   const junctions = new Map();
   placements.forEach((placement) => {
-    if (junctions.has(trafficSignalJunctionKey(placement.junctionRow, placement.junctionCol))) return;
+    if (placement.crossing || junctions.has(trafficSignalJunctionKey(placement.junctionRow, placement.junctionCol))) return;
     if (placement.lightRailCrossing) {
       junctions.set(trafficSignalJunctionKey(placement.junctionRow, placement.junctionCol), { row: placement.junctionRow, col: placement.junctionCol, lightRail: true });
       return;
@@ -604,6 +656,10 @@ function rebuildTrafficSignalSprites(scene) {
     const junction = cluster && describeTrafficSignalJunctionArms(cluster.row, cluster.col, cluster.arms);
     if (!junction) return;
     cluster.tiles.forEach((tile) => junctions.set(trafficSignalJunctionKey(tile.row, tile.col), junction));
+  });
+  midblock.blocks.forEach((block) => {
+    const crossing = describeTrafficSignalCrossing(block.row, block.col, block.arms);
+    block.tiles.forEach((tile) => junctions.set(trafficSignalJunctionKey(tile.row, tile.col), crossing));
   });
   // (every 輕鐵 crossing holds its traffic, a pole beside it or not)
   if (typeof getLightRailCrossings === 'function') {
@@ -661,6 +717,9 @@ const trafficSignalsTestApi = {
   TRAFFIC_SIGNAL_SOURCE_ANCHOR,
   computeTrafficSignalJunctionClusters,
   computeTrafficSignalPlacements,
+  computeTrafficCrossingPlacements,
+  describeTrafficSignalCrossing,
+  trafficCrossingStopProgress,
   trafficSignalId,
   trafficSignalLeftOf,
   trafficSignalLogicalPoint,

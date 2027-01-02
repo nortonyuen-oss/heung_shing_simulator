@@ -5,14 +5,13 @@
 // straight tile leading into a yellow-box junction (road_cross / road_t_*) and the straight
 // tiles immediately before and after a zebra crossing each get a run of railing along both
 // kerbs, over the half of the tile nearest the junction or crossing - two ~5 m sets, 10 m, half
-// a tile. The zebra tile itself is fenced too, over the half its stripes are not painted on
-// (PEDESTRIAN_RAILING_ZEBRA_FAR_SIDE). A kerb whose neighbour across it is road (the other carriageway of a dual
+// a tile. (Not before a side street that gives way: a quiet corner, no crossing on it.) A kerb whose
+// neighbour across it is road (the other carriageway of a dual
 // carriageway, a parallel street) has no pavement to fence, and a tile with a bus stop keeps
 // its kerb open. Like the signals and lamps the set is derived from the map and never saved.
 //
-// Half-tile runs that touch along the same kerb (a zebra tile's stripe-free half and the tile
-// after it) are merged into one full-tile run (mergePedestrianRailingRuns), so a crossing costs
-// fewer sprites. Each run is one static Image (scripts/bake-pedestrian-railing-textures.js): _h
+// Half-tile runs that touch along the same kerb are merged into one full-tile run
+// (mergePedestrianRailingRuns), so a crossing costs fewer sprites. Each run is one static Image (scripts/bake-pedestrian-railing-textures.js): _h
 // along screen NW-SE for the NE and SW kerbs, _v along SW-NE for the SE and NW kerbs, _long for
 // a full tile, anchored at the run's base-line midpoint. Depth follows the bridge parapets: a run along a near (SE/SW) kerb sorts
 // at its nearest end and one along a far (NE/NW) kerb at its farthest, so traffic draws in
@@ -41,38 +40,30 @@ const PEDESTRIAN_RAILING_STRAIGHTS = Object.freeze({
   road_straight_h: { kerbs: ['n', 's'], along: ['e', 'w'] },
 });
 
-// Which half of a zebra tile is clear of the stripes, as an ON-SCREEN direction per rendered
-// tile axis: the calibrated chevronCorridor_crossing art (road-line-markings.js) paints them on
-// the NE half of a SW-NE (road_straight_v) tile and the NW half of a NW-SE (road_straight_h)
-// one. Recalibrating that marking to the other half means flipping these.
-const PEDESTRIAN_RAILING_ZEBRA_FAR_SIDE = Object.freeze({ v: 's', h: 'e' });
-
 function isPedestrianRailingJunctionKey(key) {
   return key === 'road_cross' || (typeof key === 'string' && key.startsWith('road_t_'));
 }
 
 // Pure: every run the map calls for. `roadKeyAt(row, col)` is getRoadKey (map frame) or null
-// off-road; `zebraFarSideAt(row, col)` is null unless the tile shows a zebra crossing, then the
-// map direction of its half clear of the stripes; `hasBusStopAt(row, col)` says it has a bus
-// stop. Each placement is a tile, the kerb `side` it stands on and the direction `toward` the
-// half of the tile it covers (towards the junction or crossing it guards).
-function computePedestrianRailingPlacements({ mapWidth, mapHeight, roadKeyAt, zebraFarSideAt = () => null, hasBusStopAt = () => false, rowStart = 0, colStart = 0 }) {
+// off-road; `crossingAt(row, col)` says people cross in the middle of that tile (a zebra, the lights
+// on a wide road), `giveWayAt(row, col)` that a junction has no lights; `hasBusStopAt(row, col)` says
+// it has a bus stop. Each placement is a tile, the kerb `side` it stands on and the direction
+// `toward` the half of the tile it covers (towards the junction or crossing it guards).
+function computePedestrianRailingPlacements({ mapWidth, mapHeight, roadKeyAt, crossingAt = () => false, giveWayAt = () => false, hasBusStopAt = () => false, rowStart = 0, colStart = 0 }) {
   const inside = (row, col) => row >= rowStart && col >= colStart && row < rowStart + mapHeight && col < colStart + mapWidth;
   const keyAt = (row, col) => (inside(row, col) ? roadKeyAt(row, col) : null);
   const placements = [];
   for (let row = rowStart; row < rowStart + mapHeight; row++) {
     for (let col = colStart; col < colStart + mapWidth; col++) {
       const straight = PEDESTRIAN_RAILING_STRAIGHTS[keyAt(row, col)];
-      if (!straight || hasBusStopAt(row, col)) continue;
+      if (!straight || hasBusStopAt(row, col) || crossingAt(row, col)) continue;
       const towards = straight.along.filter((toward) => {
         const ahead = PEDESTRIAN_RAILING_DELTA[toward];
         const aheadRow = row + ahead.row;
         const aheadCol = col + ahead.col;
-        return isPedestrianRailingJunctionKey(keyAt(aheadRow, aheadCol))
-          || (inside(aheadRow, aheadCol) && zebraFarSideAt(aheadRow, aheadCol) !== null);
+        return (isPedestrianRailingJunctionKey(keyAt(aheadRow, aheadCol)) && !giveWayAt(aheadRow, aheadCol))
+          || (inside(aheadRow, aheadCol) && crossingAt(aheadRow, aheadCol));
       });
-      const farSide = zebraFarSideAt(row, col);
-      if (straight.along.includes(farSide) && !towards.includes(farSide)) towards.push(farSide);
       for (const toward of towards) {
         for (const side of straight.kerbs) {
           const across = PEDESTRIAN_RAILING_DELTA[side];
@@ -236,22 +227,17 @@ function clearPedestrianRailingSprites(scene) {
   sprites.clear();
 }
 
-// Reconcile the railing sprites with what the map calls for now. A zebra crossing is read off
-// the tile's rendered texture: railings go where a crossing is actually painted (a tile set
-// without baked zebra art gets none), and road-line refreshes run before this rebuild.
+// Reconcile the railing sprites with what the map calls for now. A crossing is read off the
+// tile's sprite (getRoadTileVariant): railings go where one is actually painted (a tile set
+// without them gets none), and the roads' refreshes run before this rebuild.
 function rebuildPedestrianRailingSprites(scene) {
   const sprites = ensurePedestrianRailingSprites(scene);
   if (!sprites || typeof getRoadKey !== 'function' || typeof isRoadLikeTile !== 'function') return;
   const roadKeyAt = typeof createRoadKeyReader === 'function'
     ? createRoadKeyReader()
     : (row, col) => (isRoadLikeTile(row, col) ? getRoadKey(row, col) : null);
-  const rotation = typeof mapRotation !== 'undefined' ? mapRotation : 0;
-  const zebraFarSideAt = (row, col) => {
-    const match = /road_straight_([vh])__lines_zebra/.exec(getTileSprite(scene, row, col)?.texture?.key ?? '');
-    if (!match) return null;
-    const screenSide = PEDESTRIAN_RAILING_ZEBRA_FAR_SIDE[match[1]];
-    return typeof rotateDirection === 'function' ? rotateDirection(screenSide, -rotation) : screenSide;
-  };
+  const crossingAt = (row, col) => isRoadCrossingVariant(getRoadTileVariant(scene, row, col));
+  const giveWayAt = (row, col) => isRoadGiveWayTile(row, col, roadKeyAt);
   const hasBusStopAt = (row, col) => {
     const sides = typeof getBusStopSides === 'function' ? getBusStopSides(row, col) : null;
     // (and none where 輕鐵 track runs across the pavement: a level crossing, a turn off the road)
@@ -260,7 +246,7 @@ function rebuildPedestrianRailingSprites(scene) {
   const bounds = typeof getActiveSweepBounds === 'function' ? getActiveSweepBounds() : { rowStart: 0, colStart: 0, rowCount: MAP_HEIGHT, colCount: MAP_WIDTH };
   // (none on a 天橋 or 懸索橋, deck or ramp: they stand at ground level and its deck has its parapets)
   const placements = computePedestrianRailingPlacements({
-    mapWidth: bounds.colCount, mapHeight: bounds.rowCount, rowStart: bounds.rowStart, colStart: bounds.colStart, roadKeyAt, zebraFarSideAt, hasBusStopAt,
+    mapWidth: bounds.colCount, mapHeight: bounds.rowCount, rowStart: bounds.rowStart, colStart: bounds.colStart, roadKeyAt, crossingAt, giveWayAt, hasBusStopAt,
   }).filter((p) => !(typeof isHighBridgeTile === 'function' && isHighBridgeTile(p.row, p.col)));
   // Roadside furniture reads the half-tile cells to keep its props out of the railings.
   scene.pedestrianRailingPlacements = placements;
@@ -305,7 +291,6 @@ const pedestrianRailingsTestApi = {
   PEDESTRIAN_RAILING_TEXTURE_FILES,
   PEDESTRIAN_RAILING_SOURCE_CANVAS,
   PEDESTRIAN_RAILING_SOURCE_ANCHOR,
-  PEDESTRIAN_RAILING_ZEBRA_FAR_SIDE,
   computePedestrianRailingPlacements,
   mergePedestrianRailingRuns,
   pedestrianRailingId,

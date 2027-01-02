@@ -390,8 +390,8 @@ function resolveTileTextureKey(logicalKey) {
   return resolveCanonicalTextureKey(logicalKey);
 }
 
-// Call after any setTexture on a terrain/road sprite: oversized road-set art is drawn back
-// down to its footprint (getRoadTextureDisplayScale, road-tile-sets.js); everything else is 1.
+// Call after any setTexture on a terrain/road sprite: a road piece is drawn at a tile's size
+// (getRoadTextureDisplayScale, road-tile-sets.js); everything else is 1.
 function applyTileTextureDisplayScale(sprite) {
   if (!sprite) return;
   const scale = typeof getRoadTextureDisplayScale === 'function'
@@ -828,24 +828,7 @@ function preload() {
   this.load.image('dirt_full', `${roadPath}dirtDouble.png`);
   if (typeof getRoadTileSets === 'function') {
     getRoadTileSets().forEach((set) => {
-      Object.keys(ROAD_TILE_LOGICAL_FILES).forEach((logicalKey) => {
-        this.load.image(`${set.texturePrefix}_${logicalKey}`, getRoadTileAssetPath(logicalKey, set.id));
-        // Baked line-marking variants (road-line-markings.js) for this (tile shape, road tile
-        // set) - only whichever variants are actually calibrated for this shape, so a shape
-        // with none queues nothing. Loading one that has no baked file on disk (e.g. a variant
-        // calibrated for newRoadTiles but not classic) just 404s silently: applyRoadLineTexture
-        // already checks scene.textures.exists() before ever using it, the same defensive check
-        // applyBuildingNightTexture uses for a building's night bake.
-        // only for a set the line bake covers (road-tile-sets.js bakedLines): asking for the others'
-        // files just fills the console with 404s
-        if (set.bakedLines && typeof getRoadLineVariantIds === 'function') {
-          getRoadLineVariantIds(logicalKey).forEach((variantId) => {
-            const lineKey = getRoadLineTextureKey(logicalKey, variantId, set.id);
-            const lineAssetPath = getRoadLineBakedAssetPath(logicalKey, variantId, set.id);
-            if (lineKey && lineAssetPath) this.load.image(lineKey, lineAssetPath);
-          });
-        }
-      });
+      getRoadPiecePreloads(set.id).forEach(({ key, path }) => this.load.image(key, path));
     });
   }
   if (typeof getRailwayTrackAssets === 'function') {
@@ -2928,13 +2911,24 @@ function getRoadLineBusStopCornersAt(row, col) {
   return sides ? sides.map(getBusStopVisualCorner) : null;
 }
 
-// Swaps a road tile's sprite onto its calibrated line-marking variant (busStop/arrow/
-// zebraCrossing — see road-line-variants.js), or restores the plain tile when none applies.
-// `key` is the tile's current (rotated) getTileKey result — only road_straight_v/h can have a
-// variant, and getRoadLineVariantAt itself no-ops for anything else, so this is a cheap call
-// for every other tile shape.
+// Tram or light rail track on a road tile, and the kerbs with parking bays (road-line-variants.js).
+function isRoadTrackAt(row, col) {
+  const id = `${row}:${col}`;
+  return !!(typeof getTramState === 'function' && getTramState()?.tracks?.[id])
+    || !!(typeof getTransportExpansionState === 'function' && getTransportExpansionState()?.lightRail?.tracks?.[id]);
+}
+
+function getRoadParkingSidesAt(row, col) {
+  const buildings = activeScene?.buildingSprites;
+  if (!buildings?.size) return null;
+  return getRoadParkingSides(row, col, getBaseTileKey(row, col),
+    (r, c) => (zoneMap[r]?.[c] === ZONE_RES && buildings.has(getTileId(r, c)) ? zoneDensityMap[r][c] : 0));
+}
+
+// Gives a road tile's sprite the picture its place calls for (road-line-variants.js), or the plain one of its shape.
+// `key` is the tile's current (rotated) getTileKey result.
 function applyRoadLineVariantForTile(scene, sprite, row, col, key, baseTextureKey) {
-  if (typeof getRoadLineVariantAt !== 'function' || typeof applyRoadLineTexture !== 'function') return;
+  if (!key?.startsWith('road_')) { sprite.__roadVariant = null; sprite.__roadWantedKey = undefined; return; }
   const variantId = getRoadLineVariantAt(row, col, {
     roadKeyAt: getTileKey,
     baseRoadKeyAt: getBaseTileKey,
@@ -2942,9 +2936,55 @@ function applyRoadLineVariantForTile(scene, sprite, row, col, key, baseTextureKe
     busStopVisualCornersAt: getRoadLineBusStopCornersAt,
     carriagewayBandAt: typeof getRoadCarriagewayBand === 'function' ? getRoadCarriagewayBand : undefined,
     tramStopZebraAt: typeof isTramStopZebraTile === 'function' ? isTramStopZebraTile : undefined,
+    trackAt: isRoadTrackAt,
+    parkingSidesAt: getRoadParkingSidesAt,
   });
-  const tileSetId = typeof getCurrentRoadTileSetId === 'function' ? getCurrentRoadTileSetId() : undefined;
-  applyRoadLineTexture(scene, sprite, key, variantId, tileSetId, baseTextureKey);
+  applyRoadLineTexture(scene, sprite, key, variantId, getCurrentRoadTileSetId(), baseTextureKey);
+}
+
+// What a road tile wears worked out again, and its picture changed if that is another. True when it is.
+function refreshRoadVariant(scene, id) {
+  const row = Math.floor(id / MAP_WIDTH), col = id % MAP_WIDTH, sprite = scene.tileSprites.get(id);
+  if (!sprite || !isInsideMap(row, col)) return false;
+  const before = sprite.__roadWantedKey, key = getTileKey(row, col);
+  applyRoadLineVariantForTile(scene, sprite, row, col, key, resolveTileTextureKey(key));
+  if (sprite.__roadWantedKey === before) return false;
+  applyTileTextureDisplayScale(sprite);
+  if (typeof markGroundChunkTile === 'function') markGroundChunkTile(scene, sprite);
+  return true;
+}
+
+// Track laid on the roads or taken up: no parking bays and no lights for people to cross on it (every road, in one go).
+function scheduleRoadVariantRefresh(scene) {
+  if (!scene || scene.__roadVariantTimer) return;
+  scene.__roadVariantTimer = setTimeout(() => {
+    scene.__roadVariantTimer = null;
+    if (!scene.sys || !scene.tileSprites) return;
+    let changed = false;
+    scene.tileSprites.forEach((sprite, id) => { if (sprite.__roadWantedKey !== undefined && refreshRoadVariant(scene, id)) changed = true; });
+    if (!changed) return;
+    scheduleTrafficSignalRefresh(scene);
+    schedulePedestrianRailingRefresh(scene);
+  }, 50);
+}
+
+// Homes built or gone beside a road: its parking bays follow, all the changes of a while in one go.
+const ROAD_PARKING_REFRESH_MS = 1200;
+function scheduleRoadParkingRefresh(scene, row, col, cols = 1, rows = 1) {
+  if (!scene || zoneMap[row]?.[col] !== ZONE_RES || zoneDensityMap[row][col] > DENSITY_MED) return;
+  const dirty = (scene.__roadParkingDirty ??= new Set());
+  const note = (r, c) => { if (isInsideMap(r, c) && getBaseTileType(r, c) === ROAD) dirty.add(r * MAP_WIDTH + c); };
+  for (let c = col; c < col + cols; c++) { note(row - 1, c); note(row + rows, c); }
+  for (let r = row; r < row + rows; r++) { note(r, col - 1); note(r, col + cols); }
+  if (!dirty.size || scene.__roadParkingTimer) return;
+  scene.__roadParkingTimer = setTimeout(() => {
+    scene.__roadParkingTimer = null;
+    const ids = [...dirty];
+    dirty.clear();
+    if (!scene.sys || !scene.tileSprites) return;
+    // (and the meters beside them)
+    if (ids.filter((id) => refreshRoadVariant(scene, id)).length) scheduleStreetFurnitureRefresh(scene, { recomputeTraffic: false });
+  }, ROAD_PARKING_REFRESH_MS);
 }
 
 // MAP_WIDTH/MAP_HEIGHT can change on any city load (setMapDimensions), but the scene derived
@@ -3043,13 +3083,17 @@ function ensureTileSprite(scene, row, col) {
     const existing = scene.tileSprites.get(row * MAP_WIDTH + col); if (existing) return existing;
     const sprite = createTerrainTileSprite(scene, row, col), key = getTileKey(row, col);
     applyRoadLineVariantForTile(scene, sprite, row, col, key, resolveTileTextureKey(key));
+    applyTileTextureDisplayScale(sprite);
     return sprite;
   }
   const id = row * MAP_WIDTH + col;
   const existing = scene.tileSprites.get(id);
   if (existing) return existing;
   if (typeof ensureTerritoryChunkGenerated === 'function') ensureTerritoryChunkGenerated(scene, row, col);
-  return createTerrainTileSprite(scene, row, col);
+  const sprite = createTerrainTileSprite(scene, row, col), key = getTileKey(row, col);
+  if (key.startsWith('road_')) applyRoadLineVariantForTile(scene, sprite, row, col, key, resolveTileTextureKey(key));
+  applyTileTextureDisplayScale(sprite);
+  return sprite;
 }
 
 function refreshTileSprite(scene, tileRow, tileCol) {
@@ -3137,28 +3181,31 @@ function refreshTileArea(scene, row, col) {
   if (typeof syncRegionConnectionSigns === 'function') syncRegionConnectionSigns(scene);
 }
 
-// Zebra crossings are laid out per straight run (road-line-variants.js), so a change anywhere
-// in a run can move zebras at its far end, past any fixed refresh radius. After a rectangular
-// refresh, follow every straight run that crosses the rectangle's edge outward to its end:
-// any run whose layout changed must pass through the refreshed rectangle.
+// What a road tile wears can hang on tiles far along the road (road-line-variants.js): a run's crossings are laid out
+// over the whole of it, and a junction has lights or none by where its side street ends. So after a rectangular refresh
+// every road leaving the rectangle is followed, round its corners, to the junction at its end, that junction and the
+// tiles about it too.
 function refreshRoadLineRunsLeaving(scene, rowMin, rowMax, colMin, colMax) {
   const rMin = Math.max(0, rowMin), rMax = Math.min(MAP_HEIGHT - 1, rowMax);
   const cMin = Math.max(0, colMin), cMax = Math.min(MAP_WIDTH - 1, colMax);
   const tiles = [];
-  // road_straight_v runs along rows, road_straight_h along columns (getRoadKey).
-  const walk = (row, col, dr, dc, key) => {
-    for (let r = row + dr, c = col + dc; isInsideMap(r, c) && getBaseTileKey(r, c) === key; r += dr, c += dc) {
+  const follow = (row, col, to) => {
+    let arms = ROAD_LINE_ARMS[getBaseTileKey(row, col)];
+    if (!arms?.includes(to)) return;
+    for (let r = row, c = col, k = 0; k < ROAD_LINE_MAX_RUN_SCAN; k++) {
+      r += ROAD_LINE_DELTA[to].row; c += ROAD_LINE_DELTA[to].col;
+      const key = getBaseTileKey(r, c);
+      arms = ROAD_LINE_ARMS[key];
+      if (!arms) return;
       tiles.push([r, c]);
+      if (isRoadLineRealJunctionKey(key)) { [...arms].forEach((arm) => tiles.push([r + ROAD_LINE_DELTA[arm].row, c + ROAD_LINE_DELTA[arm].col])); return; }
+      const from = roadLineOpposite(to);
+      if (!arms.includes(from)) return;
+      to = [...arms].find((arm) => arm !== from);
     }
   };
-  for (let r = rMin; r <= rMax; r++) {
-    walk(r, cMin, 0, -1, 'road_straight_h');
-    walk(r, cMax, 0, 1, 'road_straight_h');
-  }
-  for (let c = cMin; c <= cMax; c++) {
-    walk(rMin, c, -1, 0, 'road_straight_v');
-    walk(rMax, c, 1, 0, 'road_straight_v');
-  }
+  for (let r = rMin; r <= rMax; r++) { follow(r, cMin, 'w'); follow(r, cMax, 'e'); }
+  for (let c = cMin; c <= cMax; c++) { follow(rMin, c, 'n'); follow(rMax, c, 's'); }
   refreshTileList(scene, tiles);
 }
 

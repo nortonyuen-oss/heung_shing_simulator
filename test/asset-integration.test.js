@@ -298,9 +298,12 @@ test('sciencePark3-02 delayed texture load preserves the old building until succ
 
 test('both road sets provide every logical road topology', () => {
   const roadSets = loadScriptValues('road-tile-sets.js', 'ROAD_TILE_SETS');
+  const { getRoadPiecePath } = require('../road-pieces.js');
   roadSets.forEach((set) => {
-    assert.equal(Object.keys(set.files).length, 26, set.id);
-    Object.values(set.files).forEach((fileName) => assertAssetExists(`${set.folder}${fileName}`));
+    // (the new set's pictures are road-pieces.js's, one for each of the classic set's shapes)
+    const keys = Object.keys(set.pieces ? roadSets[0].files : set.files);
+    assert.equal(keys.length, 26, set.id);
+    keys.forEach((key) => assertAssetExists(set.pieces ? getRoadPiecePath(key) : `${set.folder}${set.files[key]}`));
   });
 });
 

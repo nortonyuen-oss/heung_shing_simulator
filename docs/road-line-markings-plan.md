@@ -1,5 +1,7 @@
 # 馬路劃線（road-line markings）接駁計劃
 
+> **舊做法，留底。** 2027-01-02 起劃線同路磚一齊畫，貼紙、校位工具同 `scripts/bake-road-line-textures.js` 已經拆走；現況睇 [road-tiles.md](road-tiles.md)。
+
 狀態：**已接駁去 main.js 並用真實 Electron app 驗證過**（2026-09-27）。之前呢套系統（`road-line-markings.js`／`road-line-variants.js`／`road-line-calibrator.js`／`scripts/bake-road-line-textures.js`）已經寫好、bake 咗 16 張圖，但 `main.js` 完全冇call 過 `applyRoadLineTexture`——即係話一直得個ologic，畫面上冇任何效果。今次做咗：(1) 決定邏輯由「whole-map cache」改寫做「per-tile 純函數」，(2) 真正接駁去 main.js（preload + 每次重畫 tile 都call），(3) 加咗三條新規則，(4) 新增 4 張 arrow 貼圖。
 
 ## 1. 三條規則（用戶 2026-09-27 直接指示）

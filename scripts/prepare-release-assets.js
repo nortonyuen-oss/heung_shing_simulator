@@ -34,7 +34,7 @@ const SMALL_PROP_PREFIXES = ['trafficLight/', 'traffic/lightPost/', 'roadAssesso
 // (and the 霓虹招牌's two 1024-px sheets: their frames are set on the canvas -
 // scripts/source-art/neonSigns/prep.py)
 // (and the container lorries' sheets, 120 cells of one: port-lorries.js)
-const FIXED_GROUND_TILE_PREFIXES = ['metroTrack/', 'metroViaduct/', 'metroPlatform/', 'tramways/', 'lightRail/', 'lightRailViaduct/', 'neonSigns/', 'traffic/lorry/'];
+const FIXED_GROUND_TILE_PREFIXES = ['metroTrack/', 'metroViaduct/', 'metroPlatform/', 'tramways/', 'lightRail/', 'lightRailViaduct/', 'neonSigns/', 'traffic/lorry/', 'roads/'];
 
 // Road vehicles: drawn at one fixed scale against their source canvas (traffic-visuals.js
 // setScale(model.scale), lamps at calibrated offsets), so they are never shrunk to fit a power of two -

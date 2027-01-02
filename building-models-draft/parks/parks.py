@@ -445,6 +445,8 @@ PARKS = (('sportField3-01', '小型運動場', 3, athletics, (0, 0)), ('swimming
          ('park2-02', '社區遊樂場', 2, community, (0, 72)), ('park2-03-highScore', '紀念廣場', 2, memorial, (48, 72)), ('sportField3-02', '籃球場', 2, basket, (96, 72)),
          ('park1-01', '休憩處', 1, sitting_out, (146, 72)), ('park1-02', '涼亭小公園', 1, pavilion_park, (172, 72)), ('park1-03', '花園', 1, garden, (146, 98)), ('park1-04', '兒童遊樂場', 1, playground, (172, 98)))
 
+SHADES = {'lawn': .40, 'hedge': .30, 'leaf': .33, 'leaf2': .39, 'leaf3': .27, 'flower': .48, 'flower2': .52, 'pavers': .46, 'stone': .56, 'stone2': .48, 'deck': .54, 'curb': .62, 'soil': .22, 'water': .30, 'lane': .12, 'court': .34, 'courtred': .42, 'track': .40, 'rubber': .36, 'rubber2': .32, 'sand': .50, 'line': .80, 'mesh': .22, 'lamp': .85, 'white': .74, 'dark': .08, 'glass': .10, 'man': .75}
+
 
 def build(look='grey', pose='port', only=None):
     import bpy
@@ -454,7 +456,7 @@ def build(look='grey', pose='port', only=None):
         k = len(MEN); make(At(b, x, y) if not only or len(only) > 1 else b, random.Random(n)); MEN[k:] = [(x + p, y + q) for p, q in MEN[k:]]
     if look == 'grey' and not os.environ.get('NOBODY'):
         for x, y in MEN: b.tube('man', [(x, y, .85), (x, y, 1.15), (x, y, 1.45)], [.15, .17, .09], 8); b.ball('man', (x, y, 1.58), .12, 8, 6); [b.tube('man', [(x + s * .1, y, 0), (x + s * .09, y, .85)], [.07, .09], 6) for s in (-1, 1)]
-    B.GREY = {'lawn': .40, 'hedge': .30, 'leaf': .33, 'leaf2': .39, 'leaf3': .27, 'flower': .48, 'flower2': .52, 'pavers': .46, 'stone': .56, 'stone2': .48, 'deck': .54, 'curb': .62, 'soil': .22, 'water': .30, 'lane': .12, 'court': .34, 'courtred': .42, 'track': .40, 'rubber': .36, 'rubber2': .32, 'sand': .50, 'line': .80, 'mesh': .22, 'lamp': .85, 'white': .74, 'dark': .08, 'glass': .10, 'man': .75}
+    B.GREY = SHADES
     M = B.materials({**DAY, **C.MATS}, look); obs = b.write(M, coll); import park_paint as paint; paint.flags(coll, FLAGS, look)
     if look != 'grey': paint.dress(M, obs, coll, look, sys.modules[__name__])
     if look == 'grey' and 'man' in M: M['man'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.75, .05, .03, 1)
@@ -466,9 +468,13 @@ def near(n):
     _, _, s, _, (x, y) = next(p for p in PARKS if p[0] == n); w = s * T; c = (x + w / 2, y + w / 2, 2.5 + .3 * s); return (.612, -.612, .5), w * 1.50, c, (1500, 1000)
 
 
-if __name__ == '__main__':
+def main(name='parks', size=(200, 132), whole=((.612, -.612, .5), 250, (98, 59, 2), (3000, 1750))):
+    global PARKS
     B.views = lambda *a: {}; stage = K.stage
     def lowered(*a): st = stage(*a); st.objects['Floor'].location.z = -.65; return st
     K.stage = lowered; B.REACH = 600
     if os.environ.get('APART'): PARKS = tuple((*p[:4], (130 * (k % 4), 130 * (k // 4))) for k, p in enumerate(PARKS))     # one park to a picture
-    B.run(build, 'parks', 200, 132, 12, {**{n: near(n) for n, *_ in PARKS}, 'all': ((.612, -.612, .5), 250, (98, 59, 2), (3000, 1750))}, HERE)
+    B.run(build, name, *size, 12, {**{n: near(n) for n, *_ in PARKS}, 'all': whole}, HERE)
+
+
+if __name__ == '__main__': main()

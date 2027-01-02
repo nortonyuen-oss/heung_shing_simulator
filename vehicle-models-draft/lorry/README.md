@@ -36,3 +36,7 @@ python turns.py greyBox40 OUT.png      # 8 個方向 × 直行、拗左、拗右
 拖頭同拖架喺大王銷（`PIN`，後軸前 0.3 米）連住。`--bend` 轉拖頭，正數係向左。遊戲圖每款 8 個方向，每個方向有直行、拗左 45 度、拗右 45 度，即 24 張。
 
 冇車廠標誌，車牌同車身名都係虛構。相片冇放入 repo。
+
+## 出遊戲圖
+
+`python atlas.py OUT OUT/poses.js`：五款 × 24 個姿勢拼成一張圖，三個大細。`OUT/portLorries-{near,mid,far}.png` 放去 `Models/traffic/lorry/`，`poses.js` 放去 repo 根目錄做 `port-lorry-poses.js`（大王銷同車燈位置）。太慢可以用 `--only` 分開出，最後 `--pack` 拼埋。遊戲點揸：`port-lorries.js`。

@@ -142,6 +142,27 @@ test('the road outside the gate forks for the lorries, and is as it was when the
   }
 });
 
+test('the quay meets the sea with no bank before its wall, and the bank is back when it is gone', () => {
+  for (const side of SIDES) for (const rotation of [0, 1, 2, 3]) {
+    const c = setup({ side, rotation });
+    c.isHarborFrontageTile = () => false;
+    c.isOnMapEdge = () => false;
+    const keys = () => [20, 27, 31, 40].map((p) => { const { row, col } = c.at(p, -1); return c.run(`getWaterPatternKey(${row}, ${col})`); });
+    const bare = keys();
+    assert.ok(bare.every((key) => key === bare[0] && key !== 'water_full'), 'a bank all along');
+    assert.ok(c.commitPortEstateDrag(c.scene, c.at(20, 0), c.at(35, 8)));
+    assert.ok(c.refreshed.includes(Object.values(c.at(20, -1)).join(':')), 'drawn again');
+    const quays = c.run('[...getPortEstateQuayFront().keys()]').length;
+    assert.ok(quays >= 4, 'the first phase has a quay');
+    const along = Array.from({ length: 16 }, (_, i) => { const { row, col } = c.at(20 + i, -1); return c.run(`getWaterPatternKey(${row}, ${col})`); });
+    assert.equal(along.filter((key) => key === 'water_full').length, quays, 'no bank before what is built, only there');
+    assert.equal(keys()[3], bare[3], 'the shore beyond is as it was');
+    const [row, col] = c.getPortEstateGateId('port1').split(':').map(Number);
+    c.removeBuilding(c.scene, row, col, {});
+    assert.deepEqual(keys(), bare);
+  }
+});
+
 test('two lanes side by side outside the gate are a junction there', () => {
   const c = setup();
   for (let k = 0; k < MAP; k++) c.mapData[30][k] = c.run('ROAD');

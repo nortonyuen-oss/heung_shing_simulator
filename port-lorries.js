@@ -567,12 +567,14 @@ function refreshPortLorries(scene, state, roads, rect, time, share = 1) {
       // the port works through the night, if slower
       const busy = Math.max(0.5, Math.min(1, share));
       const onRoad = () => lorries.list.filter((lorry) => !lorry.yard).length;
-      if (onRoad() < Math.min(caps.road, Math.ceil(carried / PORT_LORRY.trucksPerLorry / 4 * busy))) spawnPortLorryOnRoad(scene, state, freight, routes);
+      // (those that have driven out of a yard are on the roads till they are home or gone: all of them together are never more than the two numbers)
+      const room = () => lorries.list.length < caps.road + caps.yard;
+      if (room() && onRoad() < Math.min(caps.road, Math.ceil(carried / PORT_LORRY.trucksPerLorry / 4 * busy))) spawnPortLorryOnRoad(scene, state, freight, routes);
       inView.forEach(({ site }) => {
         const port = freight.ports.find((entry) => entry.estate === site.root.id);
         if (!port?.teu) return;
         const want = Math.min(caps.yard, Math.ceil((1 + site.quays.length) * busy * Math.min(1, 0.4 + port.teu / Math.max(1, port.capacity))));
-        if (countPortLorriesInYard(state, site.root.id) < want) spawnPortLorryInYard(scene, state, site, rect);
+        if (room() && countPortLorriesInYard(state, site.root.id) < want) spawnPortLorryInYard(scene, state, site, rect);
       });
     }
   }

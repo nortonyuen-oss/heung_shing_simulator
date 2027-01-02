@@ -42,3 +42,7 @@ python port_game.py MODULE|terminal OUT --crane red|navy --only a,b,c,d --looks 
 每塊模組兩端各留 8.5 米，兩塊拼埋就係一條 17 米闊、由閘口直通岸線嘅路；另外兩邊各留 4 米，行與行之間 8 米；每部龍門吊下面有一條貨櫃車道。全部靠左行，箭嘴跨模組對得返。燈塔、樹、欄杆都避開車路。
 
 相片只用嚟量尺寸，冇放入 repo；船公司、碼頭公司嘅名同標誌一律冇用。
+
+## 出遊戲圖
+
+`install.py OUT` 將 `OUT` 入面嘅日圖放去 `Models/containerPort/estate/`，夜圖放去 `scripts/source-art/containerPort/night/`，再行 `node scripts/prepare-release-assets.js && node scripts/bake-night-textures.js`。地腳位喺 `constants.js` 嘅 `BUILDING_GROUND_CORNERS`。

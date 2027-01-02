@@ -62,7 +62,8 @@ def parted(coll, mine):
 
 
 def layers(coll):
-    if NAME == 'crane': boom, frame = parted(coll, lambda lo, hi: lo[:, 1] < port.RAIL - OVER_SEA); return [('b', boom), ('u', frame)]
+    if NAME == 'crane':                                                            # (not the cable's drum, low on the leg: the ship hides it)
+        boom, frame = parted(coll, lambda lo, hi: (lo[:, 1] < port.RAIL - OVER_SEA) & ((lo[:, 2] > 20) | (hi[:, 1] < port.RAIL - 5))); return [('b', boom), ('u', frame)]
     low, high = parted(coll, lambda lo, hi: hi[:, 2] < GROUND); return [('g', low)] + ([('u', high)] if high else [])
 
 

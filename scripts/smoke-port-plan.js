@@ -61,7 +61,9 @@ const OUT = process.env.PORT_SMOKE_OUT || path.join(ROOT, 'test-results/port-pla
       requestAnimationFrame(step);
     }), n);
     const settled = () => page.waitForFunction(() => pendingZoneTextureLoads.size === 0 && !activeScene.load.isLoading(), null, { timeout: 60000 });
-    const shot = async (name) => { await frames(8); await settled().catch(() => {}); await frames(20); await page.screenshot({ path: path.join(OUT, `${name}.png`) }); };
+    const shot = async (name) => {
+      if (process.env.PORT_SMOKE_FAST && !/^0[125-7]/.test(name)) return;     // the steps alone, without the pictures from every side
+      await frames(8); await settled().catch(() => {}); await frames(20); await page.screenshot({ path: path.join(OUT, `${name}.png`) }); };
     const view = (row, col, zoom) => page.evaluate(([r, c, z]) => {
       activeScene.cameras.main.setZoom(z);
       centerCameraOnTile(activeScene, r, c);
@@ -144,20 +146,32 @@ const OUT = process.env.PORT_SMOKE_OUT || path.join(ROOT, 'test-results/port-pla
     }, null, { timeout: 30000 }).then((h) => h.jsonValue());
     assert.equal(booms, 10, 'five cranes, each with its boom over the ship');
 
-    // the lorries: every pose they are seen in, and how often one goes through the gate, all the while from here
-    await page.evaluate(() => {
-      const seen = window.seenLorries = { poses: {}, through: 0, most: 0, was: {} };
-      setInterval(() => {
-        const list = activeScene.trafficVisualState?.lorries?.list ?? [];
+    // the lorries: two minutes of the traffic run through at once (a browser without a graphics card draws a few frames a second)
+    await view(31, 21, 0.62);
+    await page.waitForFunction(() => activeScene.trafficVisualState?.lorries?.sheets.tier, null, { timeout: 30000 });
+    const lorries = await page.evaluate(() => {
+      const scene = activeScene;
+      const seen = { poses: {}, liveries: {}, through: 0, most: 0, astray: [] };
+      const was = new Map();
+      let time = scene.time.now + 1000;
+      for (let k = 0; k < 2400; k += 1) {
+        time += 50;
+        updateTrafficVisuals.call(scene, time, 50);
+        const list = scene.trafficVisualState.lorries.list;
         seen.most = Math.max(seen.most, list.length);
         list.forEach((l) => {
           seen.poses[l.textureDirection] = true;
-          if (l.id in seen.was && seen.was[l.id] !== !!l.yard) seen.through += 1;
-          seen.was[l.id] = !!l.yard;
+          seen.liveries[l.model.livery] = true;
+          if (was.has(l.id) && was.get(l.id) !== !!l.yard) seen.through += 1;
+          was.set(l.id, !!l.yard);
+          if (!l.yard && l.current.layer !== 'port' && mapData[l.current.row][l.current.col] !== ROAD) seen.astray.push(`${l.current.row}:${l.current.col}`);
         });
-      }, 100);
+      }
+      return { ...seen, poses: Object.keys(seen.poses).length, bent: Object.keys(seen.poses).filter((p) => Number(p.slice(1)) >= 8).length, liveries: Object.keys(seen.liveries).length, lorries: was.size };
     });
-    await page.waitForFunction(() => (activeScene.trafficVisualState?.lorries?.list ?? []).some((l) => l.yard), null, { timeout: 30000 });
+    assert.deepEqual(lorries.astray, [], 'on the roads');
+    assert.ok(lorries.through >= 4 && lorries.bent >= 4 && lorries.liveries >= 4, `in and out at the gate, bent on the corners: ${JSON.stringify(lorries)}`);
+    assert.ok(lorries.most <= 14, `no more than their number: ${JSON.stringify(lorries)}`);
 
     for (const turn of [0, 1, 2, 3]) {
       if (turn) await page.evaluate(() => rotateMap(activeScene, 1));
@@ -184,16 +198,11 @@ const OUT = process.env.PORT_SMOKE_OUT || path.join(ROOT, 'test-results/port-pla
     }
     await page.evaluate(() => rotateMap(activeScene, 1));
     await clock(13);
-    await speed('NORMAL');
-    await view(31, 21, 0.62);
-    await page.waitForFunction(() => Object.keys(window.seenLorries.poses).some((p) => Number(p.slice(1)) >= 8), null, { timeout: 60000 }); // bent on a corner
-    await page.waitForFunction(() => window.seenLorries.through > 0, null, { timeout: 60000 });
-    const lorries = await page.evaluate(() => ({ poses: Object.keys(window.seenLorries.poses).length, through: window.seenLorries.through, most: window.seenLorries.most }));
-    assert.ok(lorries.most <= 14, `no more than their number: ${lorries.most}`);
     await speed('PAUSED');
 
     // longer by another drag along the quay; it has no gate of its own
     const longer = await page.evaluate(() => {
+      city.population = 60000;              // (nobody lives here: they have left since, and the port with them off the unlocked list)
       const why = getPortEstateDrag({ row: 27, col: 32 }, { row: 35, col: 39 }).reason;
       const ok = commitPortEstateDrag(activeScene, { row: 27, col: 32 }, { row: 35, col: 39 });
       const root = getPortEstates()[0];

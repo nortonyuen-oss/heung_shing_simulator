@@ -215,6 +215,41 @@ function refreshPortEstateGateRoad(scene, estate) {
   if (typeof markTrafficNetworkDirty === 'function') markTrafficNetworkDirty([gate.road]);
 }
 
+// ── the shore ──
+// The built quays' front tiles: 'row:col' → the sea's side. Their wall meets the water square, with no bank before it (tile-keys.js).
+let portEstateQuayCache = null;
+function getPortEstateQuayFront() {
+  const list = getPortEstates();
+  if (!portEstateQuayCache || portEstateQuayCache.revision !== portEstateRevision || portEstateQuayCache.list !== list) {
+    const tiles = new Map();
+    list.forEach((estate) => {
+      const frame = getPortEstateFrame(estate, estate.sea);
+      getPortEstatePlan(estate).modules.filter((m) => m.kind.startsWith('quay')).forEach((m) => {
+        const lot = getPortEstateLot(frame, m);
+        if (!buildingData[getTileId(lot.row, lot.col)]?.portEstate) return;
+        for (let p = m.p; p < m.p + m.w; p += 1) { const tile = getPortEstateTile(frame, p, 0); tiles.set(`${tile.row}:${tile.col}`, estate.sea); }
+      });
+    });
+    portEstateQuayCache = { revision: portEstateRevision, list, tiles };
+  }
+  return portEstateQuayCache.tiles;
+}
+
+// Whether a quay's wall stands on the `direction` side (n/e/s/w) of a tile of sea.
+function isPortEstateQuayBeside(row, col, direction) {
+  if (typeof city === 'undefined' || !city.portEstates?.length) return false;
+  const [dr, dc, sea] = { n: [-1, 0, 's'], s: [1, 0, 'n'], e: [0, 1, 'w'], w: [0, -1, 'e'] }[direction];
+  return getPortEstateQuayFront().get(`${row + dr}:${col + dc}`) === sea;
+}
+
+function refreshPortEstateShore(scene, estate) {
+  const frame = getPortEstateFrame(estate, estate.sea);
+  for (let p = 0; p < frame.length; p += 1) {
+    const { row, col } = getPortEstateTile(frame, p, -1);
+    if (isInsideMap(row, col) && typeof refreshTileArea === 'function') refreshTileArea(scene, row, col);
+  }
+}
+
 // ── the drag ──
 const isPortEstateRoad = (row, col) => isInsideMap(row, col) && mapData[row][col] === ROAD && !isBridgeTile(row, col);
 
@@ -413,6 +448,7 @@ function buildPortEstatePhase(scene, estate, phase) {
   const frame = getPortEstateFrame(estate, estate.sea);
   getPortEstatePlan(estate).modules.filter((m) => m.phase === phase).forEach((m) => placePortEstateModule(scene, estate, frame, m));
   portEstateRevision += 1;
+  refreshPortEstateShore(scene, estate);
   if (typeof invalidatePortFreightState === 'function') invalidatePortFreightState();
   if (typeof refreshInfrastructureEffects === 'function') refreshInfrastructureEffects(scene);
 }
@@ -501,6 +537,7 @@ function onPortEstateModuleRemoved(scene, record, options = {}) {
   const standing = (e) => Object.keys(buildingData).filter((id) => buildingData[id]?.portEstate === e.id);
   const drop = (e) => { const list = getPortEstates(); const i = list.indexOf(e); if (i >= 0) list.splice(i, 1); portEstateRevision += 1; };
   if (record.portModule !== 'gate') {
+    refreshPortEstateShore(scene, estate);
     if (!standing(estate).length) drop(estate);
     return;
   }
@@ -510,6 +547,7 @@ function onPortEstateModuleRemoved(scene, record, options = {}) {
     const [row, col] = id.split(':').map(Number);
     removeBuilding(scene, row, col, { ...options, refreshInfrastructure: false });
   }));
+  group.forEach((e) => refreshPortEstateShore(scene, e));
   refreshPortEstateGateRoad(scene, estate);
 }
 

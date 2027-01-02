@@ -434,7 +434,8 @@ function getWaterPatternKey(row, col) {
   if (isOnMapEdge(row, col)) return 'water_full';
   // a quay wall meets the water square, as a container port's does: no bank toward it
   const quayEdges = [['n', -1, 0], ['e', 0, 1], ['s', 1, 0], ['w', 0, -1]]
-    .filter(([, dr, dc]) => isTyphoonShelterQuayTileSafe(row + dr, col + dc)).map(([direction]) => direction);
+    .filter(([direction, dr, dc]) => isTyphoonShelterQuayTileSafe(row + dr, col + dc)
+      || (typeof isPortEstateQuayBeside === 'function' && isPortEstateQuayBeside(row, col, direction))).map(([direction]) => direction);
   const connectedEdges = getAdjacentEdges(row, col, WATER)
     .concat(getAdjacentEdges(row, col, BEACH), quayEdges);
   const openEdges = ['n', 'e', 's', 'w'].filter((direction) => !connectedEdges.includes(direction));

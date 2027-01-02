@@ -110,6 +110,14 @@ async function verifyLevels(logicalPath, entry, plan) {
     const box = findGeometry(data, info.width, info.height, 0);
     // (the region is in the staged canvas's whole pixels, up to eight of an H's; and a crane's outermost rope is fainter than one of them)
     const slack = Math.max(3, Math.ceil(info.width / 100));
+    if (logicalPath.startsWith('Models/roads/')) {
+      // a piece of road is drawn in its tile's frame, not up to its own edges: it must sit in the frame as it was drawn
+      const drawn = await sharp(path.join(ROOT, ...logicalPath.split('/'))).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      const source = findGeometry(drawn.data, drawn.info.width, drawn.info.height, 0); const k = info.width / drawn.info.width;
+      assert.equal(info.height, Math.round(drawn.info.height * k), `${logicalPath}: ${tier} is not the whole frame`);
+      assert.ok(box && source && ['minX', 'maxX', 'bottomY'].every((edge) => Math.abs(box[edge] + .5 - (source[edge] + .5) * k) <= 2), `${logicalPath}: ${tier} moved in its frame`);
+      continue;
+    }
     assert.ok(box && box.minX <= slack && box.maxX >= info.width - 1 - slack && box.bottomY >= info.height - 1 - slack,
       `${logicalPath}: ${tier} does not fill its width`);
   }

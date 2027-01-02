@@ -160,6 +160,7 @@ def halls(b, late, rnd):
         for run in (L(BOW), L([(28.6, 42), (e, 42.0)]), L([(-e, 42.0), (-28.6, 42)])):
             dd = d if len(run) > 2 else d - .05; belt(b, run, z, z + 1.9, dd, 'band', back=.2); belt(b, run, z + .9, z + .96, dd + .02, 'seam', back=-dd)
             P = [V((*p, 0)) for p in run]; T = [(P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized() for i in range(len(P))]; rail = [p + V((t.y, -t.x, 0)) * (dd - .25) for p, t in zip(P, T)]; b.tube('steel', [p + V((0, 0, z + 2.75)) for p in rail], .06, 4); [b.tube('steel', [p + V((0, 0, z + 1.9)), p + V((0, 0, z + 2.75))], .05, 4) for p in rail]
+        [b.box('deck', (CX + min(s * 20, s * (e - .3)), Y0 + 41.5 - (d - .5), z + .6), (CX + max(s * 20, s * (e - .3)), Y0 + 42.2, z + .75)) for s in (1, -1)]
     # the sides: white blades over blue glass, three halls high, with a plain shoulder at either end
     for s in (1, -1):
         e = (lambda p: p) if s > 0 else mirror; flank = L(e(fine(FLANK[8:] + SIDE[1:12], 24))); glass(b, [(x + s * 1.6, y) for x, y in flank], 7.4, 25.4, late, step=4.5, rise=6.0, lit=.3)
@@ -174,6 +175,7 @@ def halls(b, late, rnd):
     # the back: plain, towards whatever is linked to it later
     y = Y0 + 166; f = Face(b, (CX + 60, y, 0), (-1, 0, 0), (0, 1, 0)); b.box('grey', (CX - 60, y - 1, 0), (CX + 60, y, 30)); [f.box('seam', 0, 120, z - .04, z + .04, 0, .03) for z in np.arange(2, 30, 2)]; [f.box('dark', 8 + 12 * k, 15 + 12 * k, 0, 5, 0, .05) for k in range(9)]; [f.box('band', 7.5 + 12 * k, 15.5 + 12 * k, 5, 5.5, 0, .8) for k in range(9)]
     for a, c in ((-60, -38), (-38, -14), (-14, 14), (14, 38), (38, 60)): glass(b, [(CX + c, y - .4), (CX + a, y - .4)], 30, over, late, step=4, lit=.3)
+    b.box('skin2', (CX - 33, Y0 + 138, 42.6), (CX + 33, Y0 + 166.5, 43.7))                     # the flat roof at the back, between the wings' roots
     # the long dark window between the wings
     for s in (1, -1):
         ys = np.linspace(49, 164, 40); line = [(CX + s * (REACH(v) - 4.2), Y0 + v) for v in ys]; line = line if s > 0 else line[::-1]
@@ -238,7 +240,7 @@ def build(look='grey', pose='port'):
 
 ACROSS, WIDE, HIGH = 2048, 2048, 2048                       # the game's picture
 LOT, BASE, TALL, PIECES = (0.0, 0.0, LX, LY), 0.0, 66, ((0, 0, 10, 10),)
-PAGE = dict(title='香城會議展覽中心　線稿', note='一格地 20 米，成幅地 10 × 10 格；左右對稱', box=(-6, 206, -6, 206, -2, 64), scale=5.6, names={'north': '正面（鳥喙向前）', 'west': '右面', 'south': '背面（估計）', 'east': '左面', 'top': '俯視（下邊係正面）'}, dims=[
+PAGE = dict(title='香城會議展覽中心　線稿', note='一格地 20 米，成幅地 10 × 10 格；左右對稱', box=(-6, 206, -6, 206, -2, 64), scale=6, names={'north': '正面（鳥喙向前）', 'west': '右面', 'south': '背面（估計）', 'east': '左面', 'top': '俯視（下邊係正面）'}, dims=[
     ('north', (-3, 0, 0), (-3, 0, 62.5), '頂 62 米', 62, 0), ('north', (12, 0, -1), (188, 0, -1), '屋頂闊 176 米', 0, 26), ('west', (0, 7, 1), (0, 194, 1), '屋頂長 187 米', 0, 34), ('top', (0, -3, 0), (200, -3, 0), '地 200 米', 0, 18)])
 VIEWS = {**{f'g_{n}': ((x * .612, y * .612, .5), 262, (100, 100, 12), (1900, 1500)) for n, x, y in (('a', 1, -1), ('b', -1, -1))},
          'sea': ((.30, -.93, .20), 215, (100, 90, 26), (1900, 1000)), 'air': ((.78, -.48, .42), 230, (102, 100, 20), (1900, 1100)), 'front': ((.42, -.86, .30), 105, (100, 36, 26), (1700, 1250)), 'flank': ((.90, -.34, .28), 110, (172, 100, 20), (1700, 1250)), 'back': ((.55, .72, .48), 250, (100, 104, 14), (1900, 1300)), 'top': ((0, -.02, 1), 215, (100, 100, 0), (1300, 1300))}

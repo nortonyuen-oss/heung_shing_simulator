@@ -214,7 +214,7 @@ test('its art and its place in the game', async () => {
   for (const view of 'abcd') for (let part = 1; part <= 6; part++) {
     for (const file of [`Models/specialSites/4x4/macauTerminal4-${view}${part}.png`, `scripts/source-art/macauTerminal/night/macauTerminal4-${view}${part}.png`]) {
       const { width, height } = await sharp(path.join(ROOT, file)).metadata();
-      assert.deepEqual([width, height], [1024, 1024], file);
+      assert.deepEqual([width, height], [2048, 2048], file);
     }
   }
   const html = source('index.html');

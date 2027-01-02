@@ -804,10 +804,10 @@ const BUILDING_GROUND_CORNERS = {
     `Models/specialSites/4x4/shunTak4-${view}${part}.png`,
     { left: [0, 1784], front: [512, 2040], right: [1024, 1784] },
   ]))),
-  // the 港澳碼頭's: a smaller scale, with room for what reaches out of its lot
+  // the 港澳碼頭's: the same scale, with room for what reaches out of its lot
   ...Object.fromEntries(['a', 'b', 'c', 'd'].flatMap((view) => [1, 2, 3, 4, 5, 6].map((part) => [
     `Models/specialSites/4x4/macauTerminal4-${view}${part}.png`,
-    { left: [192, 746], front: [512, 906], right: [832, 746] },
+    { left: [512, 1608], front: [1024, 1864], right: [1536, 1608] },
   ]))),
   // 海港城's (building-models-draft/harbourcity): 港威大廈 as the 信德中心; 海運大廈's pier and its two by two car ramp; 海洋中心's
   // lot of six by five, whose front corner is off the middle
@@ -1416,6 +1416,7 @@ SPECIAL_BUILDING_MODELS.shun_tak_centre = SHUN_TAK_MODELS[2];
 const MACAU_TERMINAL_MODELS = Object.freeze(['a', 'b', 'c', 'd'].flatMap((view) => [1, 2, 3, 4, 5, 6].map((part) => Object.freeze({
   spriteKey: `macau_terminal_4x4_${view}${part}`,
   path: `Models/specialSites/4x4/macauTerminal4-${view}${part}.png`,
+  cacheVersion: '20270102-wider',
   footprintCols: 4,
   footprintRows: 4,
 }))));

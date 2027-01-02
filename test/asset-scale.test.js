@@ -43,7 +43,6 @@ test('the view picks the level, and does not flicker on the line between two', (
 // new art is drawn at least as wide as its lot's M (better its H).
 const TO_BE_REDRAWN = new Set([
   'Models/commercial/9x9/commercialBuilding9-01-UH.png',
-  ...['a2', 'a3', 'a6', 'b1', 'b3', 'b6', 'c3', 'c6', 'd1', 'd3', 'd6'].map((p) => `Models/specialSites/4x4/macauTerminal4-${p}.png`),
 ]);
 
 test('every building picture stands on a known lot, and its art is sharp enough for M', async () => {

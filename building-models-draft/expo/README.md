@@ -16,4 +16,4 @@
 
 進度：已入遊戲（`exhibition_center_10x10`，正面向左下）。舊存檔嗰啲保留舊圖同舊地盤。
 
-塗裝、舊化、夜燈喺 `expo_paint.py`：大堂玻璃透光、露台底暖光、銀色金屬屋頂淡淡月光色；舊化輕手，全部固定唔閃。參考相冇夜景，夜燈係自己設計。遊戲圖：`../shuntak/game.py MODEL OUT --only a`。真比例 3D 檔：`out/expo_{day,night}.{blend,glb}`，1 單位 = 1 米。
+塗裝、舊化、夜燈喺 `expo_paint.py`：大堂玻璃透光、露台底暖光、銀色金屬屋頂淡淡月光色；舊化輕手，全部固定唔閃。參考相冇夜景，夜燈係自己設計。遊戲圖：`../shuntak/game.py MODEL OUT --only a`。真比例 3D 檔：`out/expo_day.{blend,glb}`、`out/expo_night.blend`，1 單位 = 1 米（夜間嘅 glb 由 blend 匯出就有，唔重複存）。

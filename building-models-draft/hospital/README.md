@@ -18,4 +18,4 @@
 
 進度：已入遊戲（`hospital_6x6`，正面向左下）。舊存檔嗰啲保留舊圖同舊地盤。
 
-塗裝、舊化、夜燈喺 `hospital_paint.py`：白色招牌同紅色急症室字、病房冷暖白光、救護車口，全部固定唔閃。參考相冇夜景，夜燈係自己設計。遊戲圖：`../shuntak/game.py MODEL OUT --only a`。真比例 3D 檔：`out/hospital_{day,night}.{blend,glb}`，1 單位 = 1 米。
+塗裝、舊化、夜燈喺 `hospital_paint.py`：白色招牌同紅色急症室字、病房冷暖白光、救護車口，全部固定唔閃。參考相冇夜景，夜燈係自己設計。遊戲圖：`../shuntak/game.py MODEL OUT --only a`。真比例 3D 檔：`out/hospital_day.{blend,glb}`、`out/hospital_night.blend`，1 單位 = 1 米（夜間嘅 glb 由 blend 匯出就有，唔重複存）。

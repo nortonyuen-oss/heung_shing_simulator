@@ -22,6 +22,9 @@ if sys.argv[5:] == ['centre']:
 if sys.argv[5:] == ['legco']:
     ROWS = [[('g_b', '遊戲角度（正面向右下，建議用）'), ('g_a', '另一個角度（正面向左下）')], [('air', '半空望正面'), ('dome', '圓頂、四角小塔、正義女神')], [('porch', '正面拱廊同山花'), ('corner', '愛奧尼柱、陽台')], [('back', '背面（中間一段係估計）')]]; NOTE = '70 × 38 米　頂 38.8 米　地 4 × 3 格'
     if look != 'grey': ROWS = ROWS[:3]
+if sys.argv[5:] == ['temple']:
+    ROWS = [[('g_a', '遊戲角度（正面向左下，建議用）'), ('g_b', '另一個角度（正面向右下）')], [('gate', '牌坊、石級、十二生肖'), ('hall', '大殿同內院')], [('side', '右邊：綠頂樓、銅亭、八角亭'), ('air', '半空望正面')]]; NOTE = '地 4 × 4 格（80 × 80 米）　大殿頂 21.7 米'
+    if look != 'grey': ROWS = ROWS[:2]
 y, placed = 110, []
 for r in ROWS:
     p = [Image.open(f'{D}/{look}_{n}.png').convert('RGB') for n, _ in r]; h = (W - G * (len(r) + 1)) / sum(i.width / i.height for i in p); x = G

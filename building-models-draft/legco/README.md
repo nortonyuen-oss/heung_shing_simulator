@@ -18,6 +18,6 @@
 
 出圖：`python legco.py --look grey --out out`；線稿 `../shuntak/lines.py OUT.png legco`。參考相係人哋嘅作品，冇放入 repo。
 
-遊戲圖：`../shuntak/game.py legco OUT --only b`（正面向右下），1,024 像素闊，4 × 3 格。塗裝同夜燈喺 `legco_paint.py`：拱廊同陽台暖黃光、圓頂金色射燈，照夜景相，全部固定。
+遊戲圖：`../shuntak/game.py legco OUT --only a,b`（b 正面向右下、a 正面向左下），1,024 像素闊，4 × 3 格。塗裝同夜燈喺 `legco_paint.py`：拱廊同陽台暖黃光、圓頂金色射燈，照夜景相，全部固定。
 
-進度：線稿、灰模、4 × 3 格同角度已確認；日夜景等確認。
+進度：全部已確認，已入遊戲（`legislative-council.js`）。地圖轉咗 90 度時用另一張圖（正面向左下）。舊存檔 2 × 2 嗰座保留舊圖。

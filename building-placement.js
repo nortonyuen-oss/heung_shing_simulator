@@ -340,6 +340,11 @@ function placeSpriteBuilding(scene, row, col, key, options = {}) {
   if (typeof invalidateOverlayCache === 'function') invalidateOverlayCache();
 }
 
+// An oblong lot lying the other way from its model's (海洋中心, harbour-city.js; 立法局大樓, legislative-council.js) keeps the way it lies.
+function getTurnedLot({ footprintCols, footprintRows }, lot) {
+  return lot.footprintCols !== lot.footprintRows && footprintCols === lot.footprintRows && footprintRows === lot.footprintCols ? { footprintCols, footprintRows } : {};
+}
+
 function normalizeSpriteBuildingOptions(key, options = {}) {
   const houseModel = getHouseModelBySpriteKey(key);
   if (houseModel?.metadata) {
@@ -386,12 +391,11 @@ function normalizeSpriteBuildingOptions(key, options = {}) {
     const buildingType = getServiceBuildingTypeBySpriteKey(key);
     const model = getServiceBuildingModelBySpriteKey(key) ?? SERVICE_BUILDING_MODELS[buildingType];
     const metadata = serviceBuildingModelMetadata[key];
-    return {
-      ...options,
+    const lot = {
       footprintCols: model?.footprintCols ?? metadata?.footprintCols ?? 2,
       footprintRows: model?.footprintRows ?? metadata?.footprintRows ?? 2,
-      ...metadata,
     };
+    return { ...options, ...lot, ...metadata, ...getTurnedLot(options, lot) };
   }
 
   if (isSpecialBuildingSpriteKey(key)) {
@@ -402,15 +406,7 @@ function normalizeSpriteBuildingOptions(key, options = {}) {
       footprintCols: model?.footprintCols ?? metadata?.footprintCols ?? 1,
       footprintRows: model?.footprintRows ?? metadata?.footprintRows ?? 1,
     };
-    // an oblong lot lying the other way (海洋中心, harbour-city.js) keeps the way it lies
-    const turned = lot.footprintCols !== lot.footprintRows
-      && options.footprintCols === lot.footprintRows && options.footprintRows === lot.footprintCols;
-    return {
-      ...options,
-      ...lot,
-      ...metadata,
-      ...(turned ? { footprintCols: options.footprintCols, footprintRows: options.footprintRows } : {}),
-    };
+    return { ...options, ...lot, ...metadata, ...getTurnedLot(options, lot) };
   }
 
   if (HARBOR_MODELS[key]) {

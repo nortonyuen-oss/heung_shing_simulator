@@ -60,7 +60,7 @@
     {"files":["industrialBuilding3-01","industrialBuilding3-02","sciencePark3-01","sciencePark3-02"],"lot":[4,4],"confidence":"低","action":"放大地盤、覆量","reason":"多跨貨倉／研究園區，80m地盤含車行及卸貨空間；按跨距、貨車與4–4.5m層高覆核。"},
     {"files":["fireStation2-01","firestation2-02"],"lot":[2,2],"confidence":"中","action":"縮本體補地台","reason":"消防局層高按4.5m；第二款由12.3m重算18.45m一格，2格本體約92%。首款需另以車庫門覆量。"},
     {"files":["policeStation2-01","policeStation2-02","library2-01"],"lot":[2,2],"confidence":"低","action":"保留地盤、覆量","reason":"社區警署／圖書館，40m地盤起點；政府樓層3.6–4m，車庫與入口另校。"},
-    {"files":["legislativeCouncil2-01","legislativeCouncil2-02"],"lot":[3,3],"confidence":"低","action":"放大地盤、覆量","reason":"歷史議會建築連柱廊及廣場，建議60m地盤；以門柱和樓層校，不能由旗桿總高定比例。"},
+    {"files":["legislativeCouncil2-01","legislativeCouncil2-02"],"lot":[2,2],"confidence":"高","action":"舊存檔專用（2027-01-02）","reason":"新起嘅用真比例3D模型 building-models-draft/legco（legislativeCouncil4，4×3，80×60m）；2×2舊圖只畀已經起咗嘅立法局。"},
     {"files":["primarySchool2-01"],"lot":[3,3],"confidence":"中","action":"縮本體補地台","reason":"按7層×3.6m、目前地面邊界重算，理想約2.72格；3格內本體約91%，覆核層數。"},
     {"files":["secondarySchool2-01","secondarySchool2-02"],"lot":[4,4],"confidence":"中","action":"縮本體補地台","reason":"首款按7層×3.6m，理想約3.44格；4格內本體約86%。第二款是近似設計，沿用地盤但須獨立量度。"},
     {"files":["college3-01","college3-02","college3-03","college3-04"],"lot":[3,3],"confidence":"低","action":"保留地盤、覆量","reason":"單座專上學院／培訓大樓，60m地盤，不代表整個校園；以3.6–4m層高及入口覆核。"},

@@ -23,14 +23,15 @@ LX = LY = 80.0; CX = 30.0                                   # the lot; the line 
 UP, HALL = 3.0, 3.9                                         # the court above the forecourt; the hall's own floor
 FRONT, STEP0 = 28.0, 17.0                                   # the court's front wall; the foot of the steps
 GY = 29.4                                                   # the gateway
-NAMES = {'hall': '香城大仙祠', 'gate': ('納福', '香城福地', '呈祥'), 'round': '師道經', 'pair': ('勸善', '存心'), 'annex': '善緣堂', 'green': '香城福苑'}
+NAMES = {'hall': '大雄寶殿', 'gate': ('納福', '香城福地', '呈祥'), 'round': '師道經', 'pair': ('勸善', '存心'), 'annex': '善緣堂', 'green': '香城福苑'}
 
-DAY = {'stone': ((.60, .565, .50), .8), 'stone2': ((.48, .45, .40), .85), 'white': ((.74, .72, .67), .7), 'flag': ((.50, .47, .43), .8), 'flag2': ((.42, .39, .36), .8), 'joint': ((.30, .28, .25), .9), 'mat': ((.50, .33, .31), .85),
-       'otile': ((.72, .235, .035), .45), 'oridge': ((.60, .16, .025), .45), 'gtile': ((.015, .24, .175), .4), 'gridge': ((.02, .17, .13), .45), 'btile': ((.33, .21, .06), .5), 'bridge2': ((.50, .33, .08), .4), 'red': ((.52, .025, .02), .5), 'fascia': ((.48, .03, .02), .5), 'soffit': ((.05, .09, .10), .8),
-       'column': ((.50, .02, .018), .35), 'beam': ((.015, .16, .16), .5), 'blue': ((.02, .07, .26), .5), 'gold': ((.68, .42, .07), .35), 'lattice': ((.13, .035, .02), .6), 'dark': ((.03, .018, .014), .8), 'cream': ((.66, .58, .44), .75), 'sign': ((.45, .015, .02), .5), 'panel': ((.62, .57, .47), .7), 'carved': ((.10, .125, .11), .65),
+DAY = {'stone': ((.56, .505, .42), .8), 'stone2': ((.45, .405, .34), .85), 'white': ((.66, .62, .54), .7), 'flag': ((.43, .375, .30), .8), 'flag2': ((.37, .325, .265), .8), 'joint': ((.17, .145, .115), .9), 'mat': ((.36, .255, .22), .85), 'gable': ((.27, .022, .016), .6), 'pot': ((.14, .17, .20), .5),
+       'otile': ((.74, .295, .04), .45), 'oridge': ((.58, .20, .03), .45), 'gtile': ((.015, .24, .175), .4), 'gridge': ((.02, .17, .13), .45), 'btile': ((.33, .21, .06), .5), 'bridge2': ((.50, .33, .08), .4), 'red': ((.52, .025, .02), .5), 'fascia': ((.48, .03, .02), .5), 'soffit': ((.05, .09, .10), .8),
+       'column': ((.50, .02, .018), .35), 'beam': ((.015, .16, .16), .5), 'blue': ((.02, .07, .26), .5), 'gold': ((.68, .42, .07), .35), 'lattice': ((.13, .035, .02), .6), 'dark': ((.03, .018, .014), .8), 'cream': ((.66, .58, .44), .75), 'sign': ((.36, .012, .014), .5), 'panel': ((.62, .57, .47), .7), 'carved': ((.10, .125, .11), .65),
        'bronze': ((.085, .075, .05), .45), 'relief': ((.20, .26, .215), .7), 'lamp_r': ((.72, .03, .02), .5), 'lamp_y': ((.82, .56, .05), .5), 'pad': ((.42, .02, .035), .6), 'water': ((.03, .075, .065), .08), 'rock': ((.33, .31, .28), .9), 'glass': ((.05, .075, .08), .1), 'mural': ((.55, .26, .05), .6), 'cloth': ((.80, .78, .72), .7), 'wire': ((.06, .06, .06), .6), 'plaster': ((.60, .55, .46), .8), 'deck': ((.40, .39, .37), .85), **{n: parks.DAY[n] for n in ('flower', 'flower2')}}
 DAY.update({f'glass_{k}': DAY['glass'] for k in looks.LIT})
 SEEN = set()                                                # where a post already stands, so that two runs of railing share their corner
+LAMPS = []                                                  # and the garden's stone lamps
 LANTERNS = []                                               # where the lanterns hang, for the night
 
 
@@ -60,7 +61,7 @@ def ridge(b, mat, a, c, h=.55, w=.34, gourd=True, curl=.9):
             q = [p + e * L * t + V((0, 0, h + .16 + .20 * abs(math.sin(t * 40)))) for t in [.10 + .30 * k / 12 for k in range(13)]]; b.tube(mat, q, [.07] + [.15] * 11 + [.2], 5)
 
 
-def tiled(b, eave, top, z0, z1, mat='otile', rid='oridge', sag=.25, lift=.5, run=3.0, horn=(.55, .75), pitch=.42, sides=('front', 'back', 'left', 'right'), hips=('fl', 'fr', 'bl', 'br'), r=.14, steps=4):
+def tiled(b, eave, top, z0, z1, mat='otile', rid='oridge', sag=.25, lift=.5, run=3.0, horn=(.55, .75), pitch=.54, sides=('front', 'back', 'left', 'right'), hips=('fl', 'fr', 'bl', 'br'), r=.14, steps=4):
     m = Mapped(b, {'gold': rid, 'red': 'fascia'}); q = Roof(m, eave, top, z0, z1, sag, lift, run, horn, pitch)
     for s in sides: q.side(s, mat=mat, eave_bulbs=False, steps=steps)
     for c in hips:
@@ -70,21 +71,25 @@ def tiled(b, eave, top, z0, z1, mat='otile', rid='oridge', sag=.25, lift=.5, run
     return q
 
 
-def xieshan(b, eave, z0, along='x', d1=.42, slope=.48, mat='otile', rid='oridge', inset=None, lift=.5, h=.5, gourd=True, pitch=.42, run=3.0, horn=(.55, .75), over=.55):
+def xieshan(b, eave, z0, along='x', d1=.42, slope=.48, mat='otile', rid='oridge', inset=None, lift=.5, h=.5, gourd=True, pitch=.54, run=3.0, horn=(.55, .75), over=.55):
     """a hip-and-gable roof: hipped skirts all round, and from their top two slopes up to the ridge with a gable at each end. Returns the ridge's height."""
     x0, y0, x1, y1 = eave; half = ((y1 - y0) if along == 'x' else (x1 - x0)) / 2; a = half * d1; i = a * .9 if inset is None else inset
     mid = (x0 + i, y0 + a, x1 - i, y1 - a) if along == 'x' else (x0 + a, y0 + i, x1 - a, y1 - i); z1 = z0 + a * slope; z2 = z1 + (half - a) * slope * 1.5
     tiled(b, eave, mid, z0, z1, mat, rid, .2, lift, run, horn, pitch); m = Mapped(b, {'gold': rid, 'red': 'fascia'})
+    def gable(at, lo, hi, c):
+        """the wall under the ends of the two slopes, cut to their sagging line."""
+        T = (.06, .25, .5, .75, 1); top = lambda t: max(z1 + .02, q.z(t, 9) - .22)
+        return [[at(e + (c - e) * t, z1), at(e + (c - e) * w, z1), at(e + (c - e) * w, top(w)), at(e + (c - e) * t, top(t))][::1 if e == lo else -1] for e in (lo, hi) for t, w in zip(T, T[1:])]
     if along == 'x':
         c = (y0 + y1) / 2; e = (mid[0] - over, mid[1], mid[2] + over, mid[3]); q = Roof(m, e, (e[0], c, e[2], c), z1, z2, .2, 0, 1, (0, 0), pitch); [q.side(s, mat=mat, eave_bulbs=False, steps=4) for s in ('front', 'back')]
         for x, s in ((mid[0], -1), (mid[2], 1)):
-            b.plate('red', [(x, mid[1] + .2, z1), (x, mid[3] - .2, z1), (x, c, z2 - .1)], (-s * .2, 0, 0)); b.plate('gold', [(x + s * .05, c - .8, z1 + (z2 - z1) * .38), (x + s * .05, c + .8, z1 + (z2 - z1) * .38), (x + s * .05, c, z1 + (z2 - z1) * .74)], (-s * .1, 0, 0))
+            [b.plate('gable', p, (-s * .2, 0, 0)) for p in gable(lambda u, z: (x, u, z), mid[1], mid[3], c)]; b.plate('gold', [(x + s * .05, c - .8, z1 + (z2 - z1) * .38), (x + s * .05, c + .8, z1 + (z2 - z1) * .38), (x + s * .05, c, z1 + (z2 - z1) * .74)], (-s * .1, 0, 0))
             for ya in (mid[1], mid[3]): b.tube(rid, [(x + s * over * .9, ya + (c - ya) * t, q.z(t, 9) + .12) for t in (0, .2, .4, .6, .8, 1)], .15, 6)
         ridge(b, rid, (e[0], c, z2 - .1), (e[2], c, z2 - .1), h, .34, gourd)
     else:
         c = (x0 + x1) / 2; e = (mid[0], mid[1] - over, mid[2], mid[3] + over); q = Roof(m, e, (c, e[1], c, e[3]), z1, z2, .2, 0, 1, (0, 0), pitch); [q.side(s, mat=mat, eave_bulbs=False, steps=4) for s in ('left', 'right')]
         for y, s in ((mid[1], -1), (mid[3], 1)):
-            b.plate('red', [(mid[0] + .2, y, z1), (mid[2] - .2, y, z1), (c, y, z2 - .1)], (0, -s * .2, 0))
+            [b.plate('gable', p, (0, -s * .2, 0)) for p in gable(lambda u, z: (u, y, z), mid[0], mid[2], c)]
             for xa in (mid[0], mid[2]): b.tube(rid, [(xa + (c - xa) * t, y + s * over * .9, q.z(t, 9) + .12) for t in (0, .2, .4, .6, .8, 1)], .15, 6)
         ridge(b, rid, (c, e[1], z2 - .1), (c, e[3], z2 - .1), h, .34, gourd)
     return z2 + h
@@ -137,8 +142,8 @@ def steps(b, x0, x1, y0, z0, y1, z1, mat='stone', rise=.16):
 def paved(b, x0, y0, x1, y1, z, t, mat='flag', gap=2.0):
     """a paved floor with its joints."""
     b.box(mat, (x0, y0, z - t), (x1, y1, z))
-    for k in range(1, round((x1 - x0) / gap)): x = x0 + k * (x1 - x0) / round((x1 - x0) / gap); b.box('joint', (x - .025, y0 + .05, z - .05), (x + .025, y1 - .05, z + .006))
-    for k in range(1, round((y1 - y0) / gap)): y = y0 + k * (y1 - y0) / round((y1 - y0) / gap); b.box('joint', (x0 + .05, y - .025, z - .05), (x1 - .05, y + .025, z + .006))
+    for k in range(1, round((x1 - x0) / gap)): x = x0 + k * (x1 - x0) / round((x1 - x0) / gap); b.box('joint', (x - .055, y0 + .05, z - .05), (x + .055, y1 - .05, z + .006))
+    for k in range(1, round((y1 - y0) / gap)): y = y0 + k * (y1 - y0) / round((y1 - y0) / gap); b.box('joint', (x0 + .05, y - .055, z - .05), (x1 - .05, y + .055, z + .006))
 
 
 def lattice(b, w, u0, u1, z0, z1, d=0.0, leaves=4):
@@ -175,6 +180,16 @@ def lion(b, x, y, z, s=1, k=1.0, mat='carved'):
     for e in (-1, 1): b.tube(mat, [(x + e * .22 * k, y - .45 * k, z), (x + e * .2 * k, y - .4 * k, z + .8 * k)], .12 * k, 5)
 
 
+def lamp(b, x, y, z):
+    """a stone garden lamp: a post, a lit chamber, a little roof."""
+    LAMPS.append((x, y, z + 1.75)); b.box('carved', (x - .28, y - .28, z), (x + .28, y + .28, z + .2)); b.tube('carved', [(x, y, z + .2), (x, y, z + 1.4)], .13, 8); b.box('carved', (x - .30, y - .30, z + 1.4), (x + .30, y + .30, z + 1.52)); b.box('lamp', (x - .21, y - .21, z + 1.52), (x + .21, y + .21, z + 1.95)); b.lathe('carved', x, y, [(.46, z + 1.95), (.40, z + 2.05), (.10, z + 2.35), (.03, z + 2.55)], 4)
+
+
+def potted(b, x, y, z, rnd):
+    """a clipped shrub in a glazed pot."""
+    b.lathe('pot', x, y, [(.34, z), (.48, z + .35), (.50, z + .62), (.42, z + .66)], 10); [b.ball(m, (x + rnd.uniform(-.2, .2), y + rnd.uniform(-.2, .2), z + h), r, 7, 5) for m, h, r in (('leaf3', .9, .46), ('leaf', 1.2, .44), ('leaf2', 1.55, .32))]
+
+
 def rockery(b, x, y, z, rnd, n=7, r=1.0):
     for _ in range(n): q = rnd.uniform(.4, 1) * r; b.ball('rock', (x + rnd.uniform(-1, 1) * r * 1.6, y + rnd.uniform(-1, 1) * r * 1.2, z + q * .5), q, 6, 4, rnd.uniform(.9, 1.7))
 
@@ -201,10 +216,10 @@ def hall(b):
     for s, x in ((-1, inner[0]), (1, inner[2])):
         w = Face(b, (x, inner[1 if s > 0 else 3], 0), (0, s, 0), (s, 0, 0)); [w.box('cream', u0, u1, z, eave - 1.5, -.1, .05) for u0, u1 in ((0, 12.9),)]
         for k in range(3): lattice(b, w, 1.2 + 3.9 * k, 4.1 + 3.9 * k, z + 1.3, beam - 1.2, .05, 4)
-    top = (20.2, 62.0, 39.8, 72.6); tiled(b, ex, top, eave, 13.7, lift=.75, run=4.5, horn=(.8, 1.0), pitch=.44); uw = (21.0, 62.8, 39.0, 71.8); ue = (17.6, 59.4, 42.4, 75.2); uz = 15.9
+    top = (20.2, 62.0, 39.8, 72.6); tiled(b, ex, top, eave, 13.7, lift=.75, run=4.5, horn=(.8, 1.0), pitch=.62); uw = (21.0, 62.8, 39.0, 71.8); ue = (17.6, 59.4, 42.4, 75.2); uz = 15.9
     b.box('beam', (uw[0], uw[1], 13.0), (uw[2], uw[3], uz + .8)); b.box('oridge', (uw[0] - .5, uw[1] - .5, 13.5), (uw[2] + .5, uw[3] + .5, 13.95)); under(b, uw, (18.6, 60.4, 41.4, 74.2), 14.0, uz, 1.15)
     for x in (21.0, 25.4, 34.6, 39.0): b.tube('column', [(x, uw[1] - .1, 13.9), (x, uw[1] - .1, 14.9)], .24, 8)
-    return xieshan(b, ue, uz, 'x', .44, .50, inset=3.0, lift=.8, run=4.5, horn=(.8, 1.05), h=.7, pitch=.44, over=.7)
+    return xieshan(b, ue, uz, 'x', .44, .50, inset=3.0, lift=.8, run=4.5, horn=(.8, 1.05), h=.7, pitch=.62, over=.7)
 
 
 def gallery(b, s, rnd):
@@ -216,7 +231,7 @@ def gallery(b, s, rnd):
     for k in range(n): y = 33.8 + 22.6 * (k + .5) / n; b.box('gold', (inn - .20, y - .8, ez - .34), (inn + .20, y + .8, ez - .22))
     b.box('plaster', (out - .15, 31, 0 if s < 0 else z), (out + .15, 57, ez + .3))
     for k in range(n): y = 33.8 + 22.6 * (k + .5) / n; w = Face(b, (out + s * .15, y + s * -1.0, 0), (0, s, 0), (s, 0, 0)); lattice(b, w, 0, 2.0, z + 1.1, z + 2.7, 0, 4); w = Face(b, (out - s * .15, y + s * 1.0, 0), (0, -s, 0), (-s, 0, 0)); w.box('mural', 0, 2.0, z + .7, z + 2.8, 0, .05)
-    m = Mapped(b, {'gold': 'oridge', 'red': 'fascia'}); q = Roof(m, e, (x, e[1], x, e[3]), ez, ez + 1.75, .2, 0, 1, (0, 0), .42); [q.side(k, mat='otile', eave_bulbs=False, steps=4) for k in ('left', 'right')]; ridge(b, 'oridge', (x, e[1], ez + 1.65), (x, e[3], ez + 1.65), .32, .28, False, .3)
+    m = Mapped(b, {'gold': 'oridge', 'red': 'fascia'}); q = Roof(m, e, (x, e[1], x, e[3]), ez, ez + 1.75, .2, 0, 1, (0, 0), .54); [q.side(k, mat='otile', eave_bulbs=False, steps=4) for k in ('left', 'right')]; ridge(b, 'oridge', (x, e[1], ez + 1.65), (x, e[3], ez + 1.65), .32, .28, False, .3)
 
 
 def shrine(b, s, coll, mats):
@@ -268,9 +283,13 @@ sign.k = 0
 
 def boards(b, coll, mats):
     """the hall's name over the middle bay, three round boards, the couplets on the columns."""
-    w = Face(b, (CX, 58.75, 0), (1, 0, 0), (0, -1, 0)); f = [(-3.1, 8.6), (3.1, 8.6), (3.1, 10.2), (-3.1, 10.2)]; w.plate('gold', f, .05, .25); w.box('sign', -2.85, 2.85, 8.8, 10.0, .25, .33); sign(NAMES['hall'], .98, (CX, 58.42, 9.4), (1, 0, 0), (0, -1, 0), 'gold', coll, mats)
+    w = Face(b, (CX, 58.75, 0), (1, 0, 0), (0, -1, 0))
+    t = math.radians(14); up, out = V((0, -math.sin(t), math.cos(t))), V((0, -math.cos(t), -math.sin(t))); at = V((CX, 57.15, 9.45)); x = V((1, 0, 0))       # the great board, hung from the eaves and tilted to those below it
+    def board(m, u, v, d0, d1): b.plate(m, [at + x * a + up * c + out * d0 for a, c in ((-u, -v), (u, -v), (u, v), (-u, v))], out * (d1 - d0))
+    board('gold', 3.85, 1.14, -.12, .06); board('sign', 3.58, .90, .06, .10); sign.k += 1
+    K.letters(NAMES['hall'], Y.ZH, 1.56, lambda a, c: at + x * a * 1.06 + up * c + out * .13, mats['gold'], coll, f'Sign {sign.k}', weight=.02, solid=True); [b.tube('wire', [at + x * e * 3.2 + up * 1.1, (CX + e * 3.2, 57.9, 11.0)], .05, 5) for e in (-1, 1)]
     for t, u in zip(NAMES['round'], (-5.65, 0, 5.65)):
-        v = 8.05 if u else 7.5; p = w.p(u, v, .1); b.tube('gold', [p, p + V((0, -.12, 0))], .92, 20); b.tube('sign', [p, p + V((0, -.18, 0))], .80, 20); sign(t, .95, (CX + u, 58.45, v), (1, 0, 0), (0, -1, 0), 'gold', coll, mats)
+        v = 8.05 if u else 7.0; p = w.p(u, v, .1); b.tube('gold', [p, p + V((0, -.12, 0))], .92, 20); b.tube('sign', [p, p + V((0, -.18, 0))], .80, 20); sign(t, .95, (CX + u, 58.45, v), (1, 0, 0), (0, -1, 0), 'gold', coll, mats)
     for x in (26.7, 33.3, 22.0, 38.0): b.box('dark', (x - .30, 58.72, HALL + .6), (x + .30, 58.80, 8.2)); [b.box('gold', (x - .16, 58.68, HALL + .9 + .47 * k), (x + .16, 58.73, HALL + 1.2 + .47 * k)) for k in range(7)]
 
 
@@ -394,17 +413,23 @@ def octagon(b, x, y, z, r):
 
 def build(look='grey', pose='port'):
     import bpy
-    K.reset_scene(40); coll = bpy.data.collections.new('Great temple'); bpy.context.scene.collection.children.link(coll); b = Batch(); rnd = random.Random(1921); LANTERNS.clear(); SEEN.clear()
+    K.reset_scene(40); coll = bpy.data.collections.new('Great temple'); bpy.context.scene.collection.children.link(coll); b = Batch(); rnd = random.Random(1921); LANTERNS.clear(); LAMPS.clear(); SEEN.clear()
     B.GREY = {'stone': .60, 'stone2': .50, 'white': .72, 'flag': .50, 'flag2': .44, 'joint': .32, 'mat': .42, 'otile': .46, 'oridge': .34, 'gtile': .30, 'gridge': .22, 'btile': .36, 'bridge2': .42, 'red': .22, 'fascia': .20, 'soffit': .14, 'column': .24, 'beam': .28, 'blue': .18, 'gold': .66, 'lattice': .16, 'dark': .07, 'cream': .64, 'sign': .2, 'panel': .62, 'carved': .20, 'bronze': .16, 'relief': .38, 'lamp_r': .30, 'lamp_y': .62,
-              'pad': .26, 'water': .14, 'rock': .36, 'mural': .44, 'cloth': .7, 'wire': .1, 'plaster': .60, 'deck': .42, 'flower': .5, 'flower2': .6, **{n: .10 for n in DAY if n.startswith('glass')}}
+              'pad': .26, 'water': .14, 'rock': .36, 'mural': .44, 'cloth': .7, 'wire': .1, 'plaster': .60, 'deck': .42, 'gable': .2, 'pot': .3, 'flower': .5, 'flower2': .6, **{n: .10 for n in DAY if n.startswith('glass')}}
     M = B.materials({**DAY, **C.MATS}, look); west(b, rnd); hall(b); court(b, rnd); front(b, rnd); east(b, rnd, coll, M); gateway(b, coll, M); boards(b, coll, M)
     for s in (-1, 1): gallery(b, s, rnd); shrine(b, s, coll, M)
-    b.box('curb', (0, 0, -.8), (LX, 1.45, -.04)); b.box('curb', (0, 78.9, -.8), (LX, LY, -.04)); b.box('curb', (0, 1.46, -.8), (1.1, 78.89, -.04)); b.box('curb', (78.9, 1.46, -.8), (LX, 78.89, -.04)); obs = b.write(M, coll); build.obs = obs
+    for x, y in [(13.6 + 2.5 * k, 2.7) for k in range(5)] + [(36.6 + 2.5 * k, 2.7) for k in range(8)] + [(44.6, 13.0 + 2.6 * k) for k in range(4)] + [(x, 23.5) for x in (13.4, 15.8, 44.6)]: potted(b, x, y, 0, rnd)
+    for x, y in ((22.0, 31.2), (38.0, 31.2), (55.6, 45.2), (57.8, 52.4), (66.2, 44.9), (70.2, 44.9), (51.8, 68.9), (60.2, 68.9), (49.0, 17.0), (52.0, 17.0), (46.9, 20.4), (46.9, 25.4), (46.9, 30.4), (55.9, 22.0), (55.9, 27.0)): potted(b, x, y, UP, rnd)
+    for x, y, z in ((12.8, 22.6, 0), (17.6, 8.0, 0), (43.4, 8.0, 0), (43.0, 22.6, 0), (55.6, 11.0, 0), (62.0, 24.8, 0), (72.2, 12.6, 0), (64.6, 4.4, 0), (72.9, 26.4, 0), (4.8, 11.4, 0), (4.8, 27.6, 0), (57.4, 47.0, UP), (57.4, 58.0, UP), (77.6, 44.6, UP), (68.2, 40.2, UP), (60.4, 40.2, UP), (65.6, 66.4, UP), (76.4, 66.4, UP), (48.0, 66.6, UP), (47.2, 46.6, UP)): lamp(b, x, y, z)
+    b.box('curb', (0, 0, -.8), (LX, 1.45, -.04)); b.box('curb', (0, 78.9, -.8), (LX, LY, -.04)); b.box('curb', (0, 1.46, -.8), (1.1, 78.89, -.04)); b.box('curb', (78.9, 1.46, -.8), (LX, 78.89, -.04)); obs = b.write(M, coll)
+    if look != 'grey':
+        import temple_paint; temple_paint.dress(M, obs, coll, look, sys.modules[__name__])
     print('triangles', sum(len(o.data.loop_triangles) if o.data.calc_loop_triangles() is None else 0 for o in obs.values()))
     return coll
 
 
-ACROSS, WIDE, HIGH = 1024, 1024, 1024
+ACROSS, WIDE, HIGH = 1024, 1024, 1024                       # the game's picture
+GLOW = {'lamp_r': .5, 'lamp_y': .5, 'glass_warm': .2, 'lamp': .5}, (1.0, .66, .30)   # what shines enough at night to have a halo (game.py)
 LOT, BASE, TALL, PIECES = (0.0, 0.0, LX, LY), 0.0, 26, ((0, 0, 4, 4),)
 PAGE = dict(title='大型寺廟　線稿', note='一格地 20 米，成幅地 4 × 4 格', box=(-3, 83, -3, 83, -2, 25), scale=14, names={'north': '正面', 'west': '右側', 'south': '背面', 'east': '左側', 'top': '俯視（下邊係正面）'}, dims=[
     ('north', (1.0, 0, 0), (1.0, 0, 21.7), '21.7 米', 58, -60), ('north', (15, 0, 23.6), (45, 0, 23.6), '大殿 30 米', 0, -20), ('north', (16.2, 0, 0), (16.2, 0, UP), '3 米', -36, -4), ('west', (0, 1.2, 0), (0, 1.2, 14.2), '牌坊 14.2 米', 100, -60), ('top', (20.3, 34, 0), (39.7, 34, 0), '內院 19 米', 0, 22), ('top', (47.4, 56.8, 0), (47.4, 77.8, 0), '21 米', -44, -60), ('top', (0, -1.5, 0), (80, -1.5, 0), '地 80 × 80 米', 0, 20)])

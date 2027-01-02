@@ -1455,6 +1455,9 @@ const BUILDING_LIGHT_HERO_PROFILES = {
   }),
   sports_ground_2x2: makeBuildingLightProfile({ class: 'svc', service: true, panels: [], lamps: [] }),   // painted (scripts/source-art/parks/night)
   sports_ground_3x3: makeBuildingLightProfile({ class: 'svc', service: true, panels: [], lamps: [] }),   // painted (scripts/source-art/parks/night)
+  // painted (scripts/source-art/legislativeCouncil/night)
+  legislative_council_4x3_a: makeBuildingLightProfile({ class: 'svc', service: true, panels: [], lamps: [] }),
+  legislative_council_4x3_b: makeBuildingLightProfile({ class: 'svc', service: true, panels: [], lamps: [] }),
   legislative_council_2x2: makeBuildingLightProfile({
     class: 'ind', service: true,
     panels: [

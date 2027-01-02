@@ -98,6 +98,8 @@ test('every painted night is found by the bake, named as its day art', () => {
     'commercialBuilding3-08-H',
     // 香城大球場, an ordinary night and a match's, from two sides (building-models-draft/stadium)
     'footballStadium10-a', 'footballStadium10-a-match', 'footballStadium10-b', 'footballStadium10-b-match',
+    // 立法局大樓, from two sides (building-models-draft/legco)
+    'legislativeCouncil4-a', 'legislativeCouncil4-b',
     // the parks and sports grounds (building-models-draft/parks)
     'park1-01', 'park1-02', 'park1-03', 'park1-04', 'park2-02', 'park2-03-highScore', 'park3-01', 'sportField3-01', 'sportField3-02', 'swimmingPool3-01',
     'victoriaPark4-01', ...[1, 2, 3, 4, 5, 6].map((n) => `victoriaPark4-module0${n}`)];

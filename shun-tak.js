@@ -96,8 +96,10 @@ function getShunTakArtKey(facing, part, type = 'shun_tak_centre') {
 }
 
 function getShunTakRecordArt(key) {
-  const model = getSpecialBuildingModelBySpriteKey(key);
-  const opts = (typeof specialBuildingModelMetadata !== 'undefined' ? specialBuildingModelMetadata[key] : null) ?? model;
+  // (or a service building's: 立法局大樓, legislative-council.js)
+  const model = getSpecialBuildingModelBySpriteKey(key) ?? (typeof getServiceBuildingModelBySpriteKey === 'function' ? getServiceBuildingModelBySpriteKey(key) : null);
+  const opts = (typeof specialBuildingModelMetadata !== 'undefined' ? specialBuildingModelMetadata[key] : null)
+    ?? (typeof serviceBuildingModelMetadata !== 'undefined' ? serviceBuildingModelMetadata[key] : null) ?? model;
   return { model, opts };
 }
 

@@ -514,6 +514,10 @@ function getInfraPlacementQuote(row, col, buildingType, buildingModel, options =
     // 香城大球場: its 10x13 lot, the long side as drawn at this turn of the map (football-stadium.js)
     ({ footprintCols, footprintRows } = getFootballStadiumFootprint());
     if (!canPlaceBuildingFootprint(row, col, footprintCols, footprintRows)) reason = t('mobile.blocked');
+  } else if (buildingType === 'legislative_council' && typeof getLegislativeCouncilFootprint === 'function') {
+    // 立法局大樓: its 4x3 lot, the long side as drawn at this turn of the map (legislative-council.js)
+    ({ footprintCols, footprintRows } = getLegislativeCouncilFootprint());
+    if (!canPlaceBuildingFootprint(row, col, footprintCols, footprintRows)) reason = t('mobile.blocked');
   } else if (buildingType === 'shun_tak_centre' && typeof getShunTakPlan === 'function') {
     // its 12x4 lot, turned to the sea when that is near (shun-tak.js)
     ({ footprintCols, footprintRows } = getShunTakPlan(row, col));
@@ -580,7 +584,7 @@ function placeInfraBuilding(scene, row, col, buildingType, placementModel = null
       : SPECIAL_BUILDING_MODELS[buildingType]
         ? (specialBuildingModelMetadata[key] ?? buildingModel)
         : {};
-  if (buildingType === 'football_stadium') opts = { ...opts, footprintCols, footprintRows };      // (its lot lies either way)
+  if (buildingType === 'football_stadium' || buildingType === 'legislative_council') opts = { ...opts, footprintCols, footprintRows };      // (its lot lies either way)
   placeSpriteBuilding(scene, row, col, key, opts);
 
   const id = getTileId(row, col);

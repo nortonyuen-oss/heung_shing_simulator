@@ -823,6 +823,9 @@ const BUILDING_GROUND_CORNERS = {
     [`Models/specialSites/10x13/footballStadium10-a${day}.png`, { left: [0, 1594.78], front: [890.43, 2040], right: [2048, 1461.22], oblong: true }],
     [`Models/specialSites/10x13/footballStadium10-b${day}.png`, { left: [0, 1461.22], front: [1157.57, 2040], right: [2048, 1594.78], oblong: true }],
   ])),
+  // 立法局大樓 (building-models-draft/legco): its lot of four by three, the long side on the left in view a and on the right in b
+  'Models/government/4x3/legislativeCouncil4-a.png': { left: [0, 723.43], front: [585.14, 1016], right: [1024, 796.57], oblong: true },
+  'Models/government/4x3/legislativeCouncil4-b.png': { left: [0, 796.57], front: [438.86, 1016], right: [1024, 723.43], oblong: true },
   // The parks and sports grounds, drawn true to scale (building-models-draft/parks)
   ...Object.fromEntries(['park1-01', 'park1-02', 'park1-03', 'park1-04'].map((name) => [
     `Models/parks/park1x1/${name}.png`, { left: [32, 392], front: [256, 504], right: [480, 392] },
@@ -975,11 +978,12 @@ const SERVICE_BUILDING_MODELS = {
     footprintCols: 5,
     footprintRows: 5,
   },
+  // 立法局大樓 (legislative-council.js): LEGISLATIVE_COUNCIL_VIEW_MODEL is its picture with the map turned a quarter
   legislative_council: {
-    spriteKey: 'legislative_council_2x2',
-    path: 'Models/government/2x2/legislativeCouncil2-02.png',
-    footprintCols: 2,
-    footprintRows: 2,
+    spriteKey: 'legislative_council_4x3_b',
+    path: 'Models/government/4x3/legislativeCouncil4-b.png',
+    footprintCols: 3,
+    footprintRows: 4,
   },
   stock_exchange: {
     spriteKey: 'stock_exchange_4x4',
@@ -1064,15 +1068,6 @@ const SERVICE_BUILDING_MODEL_VARIANTS = {
       footprintRows: 4,
     },
   ],
-  legislative_council: [
-    SERVICE_BUILDING_MODELS.legislative_council,
-    {
-      spriteKey: 'legislative_council_2x2_alt',
-      path: 'Models/government/2x2/legislativeCouncil2-01.png',
-      footprintCols: 2,
-      footprintRows: 2,
-    },
-  ],
 };
 
 function getServiceBuildingModels(buildingType) {
@@ -1098,12 +1093,20 @@ const LEGACY_SERVICE_BUILDING_MODELS = {
   hospital: [
     { spriteKey: 'hospital_4x4', textureKey: 'hospital_5x5', path: 'Models/government/4x4/hospital4.png', footprintCols: 4, footprintRows: 4, legacy: true },
   ],
+  // (with their own pictures)
+  legislative_council: [
+    { spriteKey: 'legislative_council_2x2', path: 'Models/government/2x2/legislativeCouncil2-02.png', footprintCols: 2, footprintRows: 2, legacy: true },
+    { spriteKey: 'legislative_council_2x2_alt', path: 'Models/government/2x2/legislativeCouncil2-01.png', footprintCols: 2, footprintRows: 2, legacy: true },
+  ],
 };
+// 立法局大樓 with the map turned a quarter: fetched when first shown, on the desktop too (main.js preload)
+const LEGISLATIVE_COUNCIL_VIEW_MODEL = Object.freeze({ spriteKey: 'legislative_council_4x3_a', path: 'Models/government/4x3/legislativeCouncil4-a.png', footprintCols: 4, footprintRows: 3, onDemand: true });
 
 // Every model a service building of this type may be drawn with, legacy lots included: for
 // resolving saved sprite keys and loading their art.
 function getServiceBuildingModelsWithLegacy(buildingType) {
-  return [...getServiceBuildingModels(buildingType), ...(LEGACY_SERVICE_BUILDING_MODELS[buildingType] ?? [])];
+  const models = [...getServiceBuildingModels(buildingType), ...(LEGACY_SERVICE_BUILDING_MODELS[buildingType] ?? [])];
+  return buildingType === 'legislative_council' ? [...models, LEGISLATIVE_COUNCIL_VIEW_MODEL] : models;
 }
 
 // These frequently repeated civic buildings use every visual variant in a

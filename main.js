@@ -324,6 +324,8 @@ function updateGameFrame(time, delta) {
   if (typeof updateShunTak === 'function') updateShunTak(this);
   // 香城大球場: its picture, by the map's turn and whether a match is on (football-stadium.js)
   if (typeof updateFootballStadium === 'function') updateFootballStadium(this);
+  // 立法局大樓: its picture, by the map's turn (legislative-council.js)
+  if (typeof updateLegislativeCouncil === 'function') updateLegislativeCouncil(this);
   // 地鐵 lines, stations and trains drawn over the map in Transport Mode (metro.js)
   if (typeof updateMetroOverlay === 'function') updateMetroOverlay(this);
   // and the trains on the surface track (metro-surface-lines.js)
@@ -2188,6 +2190,8 @@ function getSelectedPlacementFootprint(row, col) {
     'stock-exchange': 'stock_exchange',
   };
   const infraType = infraTypeByTool[selectedTool];
+  // 立法局大樓: its 4x3 lot, the long side as drawn at this turn of the map (legislative-council.js)
+  if (infraType === 'legislative_council' && typeof getLegislativeCouncilFootprint === 'function') return getLegislativeCouncilFootprint();
   if (infraType) {
     const model = POWER_PLANT_MODELS[infraType] ?? SERVICE_BUILDING_MODELS[infraType];
     return {

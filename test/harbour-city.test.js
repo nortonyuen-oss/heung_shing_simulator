@@ -155,7 +155,7 @@ test('海洋中心 lying the other way keeps its own tiles, not a column of the 
     getSpecialBuildingTypeBySpriteKey: () => 'ocean_centre', getSpecialBuildingModelBySpriteKey: () => ({ footprintCols: 6, footprintRows: 5 }),
     specialBuildingModelMetadata: { x: { footprintCols: 6, footprintRows: 5, scale: 0.5 } }, SPECIAL_BUILDING_MODELS: {},
   });
-  vm.runInContext(fnSource('building-placement.js', 'normalizeSpriteBuildingOptions'), c);
+  vm.runInContext(fnSource('building-placement.js', 'getTurnedLot') + fnSource('building-placement.js', 'normalizeSpriteBuildingOptions'), c);
   const size = (cols, rows) => { const o = vm.runInContext(`normalizeSpriteBuildingOptions('x', { footprintCols: ${cols}, footprintRows: ${rows} })`, c); return [o.footprintCols, o.footprintRows, o.scale]; };
   assert.deepEqual(size(5, 6), [5, 6, 0.5]);
   assert.deepEqual(size(6, 5), [6, 5, 0.5]);

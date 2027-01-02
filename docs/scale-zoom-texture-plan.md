@@ -118,3 +118,7 @@
 ### 公園同球場（十款，已入遊戲，未發佈）
 
 1×1 四款、2×2 三款、3×3 三款，地盤不變，入面設施按真尺寸重排。見 `building-models-draft/parks/README.md`。
+
+### 立法局大樓（已入遊戲，未發佈）
+
+4×3（80 × 60 米），兩個角度。舊存檔 2×2 嗰座照留。量度同估計見 `building-models-draft/legco/README.md`。

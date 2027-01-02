@@ -28,6 +28,9 @@ if sys.argv[5:] == ['temple']:
 if sys.argv[5:] == ['hospital']:
     ROWS = [[('g_a', '遊戲角度（正面向左下，建議用）'), ('g_b', '另一個角度（正面向右下）')], [('air', '半空望正面'), ('back', '背面（估計）')], [('door', '急症室入口'), ('amb', '救護車入口')]]; NOTE = '地 6 × 6 格（120 × 120 米）　病房翼 34 米高，中間高座 43 米'
     if look != 'grey': ROWS = ROWS[:1] + ROWS[2:]
+if sys.argv[5:] == ['expo']:
+    ROWS = [[('g_a', '遊戲角度（鳥喙向左下，建議用）'), ('g_b', '另一個角度（左右對稱）')], [('sea', '好似由海面望')], [('front', '弧形玻璃大堂'), ('flank', '側面同簷篷')], [('back', '背面（估計）'), ('top', '俯視')]]; NOTE = '地 10 × 10 格（200 × 200 米）　頂 62 米'
+    if look != 'grey': ROWS = ROWS[:3]
 y, placed = 110, []
 for r in ROWS:
     p = [Image.open(f'{D}/{look}_{n}.png').convert('RGB') for n, _ in r]; h = (W - G * (len(r) + 1)) / sum(i.width / i.height for i in p); x = G

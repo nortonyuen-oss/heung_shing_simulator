@@ -17,4 +17,6 @@
 
 出圖：`python temple.py --look grey --out out`；線稿 `../shuntak/lines.py OUT.png temple`。參考相係人哋嘅作品，冇放入 repo。
 
-進度：線稿同灰模等確認。
+進度：全部已確認，已入遊戲（`grand_temple_4x4`，正面向左下）。舊存檔 3 × 3 嗰座保留舊圖。
+
+塗裝、舊化、夜燈喺 `temple_paint.py`。真比例 3D 檔（日、夜各一）：`out/temple_{day,night}.{blend,glb}`，1 單位 = 1 米。

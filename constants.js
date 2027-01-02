@@ -823,6 +823,7 @@ const BUILDING_GROUND_CORNERS = {
     [`Models/specialSites/10x13/footballStadium10-a${day}.png`, { left: [0, 1594.78], front: [890.43, 2040], right: [2048, 1461.22], oblong: true }],
     [`Models/specialSites/10x13/footballStadium10-b${day}.png`, { left: [0, 1461.22], front: [1157.57, 2040], right: [2048, 1594.78], oblong: true }],
   ])),
+  'Models/specialSites/4x4/grandTemple4-01.png': { left: [0, 760], front: [512, 1016], right: [1024, 760] },   // 大型寺廟 (building-models-draft/temple)
   // 立法局大樓 (building-models-draft/legco): its lot of four by three, the long side on the left in view a and on the right in b
   'Models/government/4x3/legislativeCouncil4-a.png': { left: [0, 723.43], front: [585.14, 1016], right: [1024, 796.57], oblong: true },
   'Models/government/4x3/legislativeCouncil4-b.png': { left: [0, 796.57], front: [438.86, 1016], right: [1024, 723.43], oblong: true },
@@ -1184,13 +1185,11 @@ const SPECIAL_BUILDING_MODELS = {
     footprintRows: 2,
   },
   grand_temple: {
-    spriteKey: 'grand_temple_3x3',
-    path: 'Models/specialSites/3x3/tample3-01.png',
-    // The source image was replaced without changing its filename. Version
-    // the request URL so a stale file:// cache can't keep serving the old art.
-    cacheVersion: '20260808-temple3-v1',
-    footprintCols: 3,
-    footprintRows: 3,
+    // at true size (building-models-draft/temple); the 3x3 one of older saves: LEGACY_SPECIAL_BUILDING_MODELS
+    spriteKey: 'grand_temple_4x4',
+    path: 'Models/specialSites/4x4/grandTemple4-01.png',
+    footprintCols: 4,
+    footprintRows: 4,
   },
   heritage_church: {
     spriteKey: 'heritage_church_3x3',
@@ -1519,8 +1518,9 @@ const LEGACY_SPECIAL_BUILDING_MODELS = {
   space_museum: [{ spriteKey: 'space_museum_2x2', textureKey: 'space_museum_3x3', path: 'Models/specialSites/2x2/spaceMuseum2-01.png', footprintCols: 2, footprintRows: 2, legacy: true }],
   cultural_center: [{ spriteKey: 'cultural_center_4x4', textureKey: 'cultural_center_6x6', path: 'Models/specialSites/4x4/culturalCentre4-01.png', footprintCols: 4, footprintRows: 4, legacy: true }],
   indoor_coliseum: [{ spriteKey: 'indoor_coliseum_3x3', textureKey: 'indoor_coliseum_5x5', path: 'Models/specialSites/3x3/hungHomColiseum3-01_fixed.png', footprintCols: 3, footprintRows: 3, legacy: true }],
-  // (the stadium's with its own picture)
+  // (the stadium's and the temple's with their own pictures)
   football_stadium: [{ spriteKey: 'football_stadium_4x4', path: 'Models/specialSites/4x4/footballStadium4-02.png', footprintCols: 4, footprintRows: 4, legacy: true }],
+  grand_temple: [{ spriteKey: 'grand_temple_3x3', path: 'Models/specialSites/3x3/tample3-01.png', cacheVersion: '20260808-temple3-v1', footprintCols: 3, footprintRows: 3, legacy: true }],
   // 城寨 parks built 2026-11-20 on the stand-in's 6x6 lot: the same picture over their old ground
   walled_city_park: [{ spriteKey: 'walled_city_park_6x6', textureKey: 'walled_city_park_4x4', path: 'Models/specialSites/4x4/walledCityPark4-01.png', footprintCols: 6, footprintRows: 6, legacy: true }],
 };

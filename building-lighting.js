@@ -510,6 +510,8 @@ const BUILDING_LIGHT_HERO_PROFILES = {
       { c: [[0.571, 0.635], [0.609, 0.593], [0.608, 0.66], [0.57, 0.698]], rows: 1, cols: 2 },
     ],
   }),
+  // painted (scripts/source-art/grandTemple/night)
+  grand_temple_4x4: makeBuildingLightProfile({ class: 'svc', panels: [], lamps: [] }),
   grand_temple_3x3: makeBuildingLightProfile({
     class: 'off',
     panels: [

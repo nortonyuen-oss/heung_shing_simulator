@@ -96,8 +96,8 @@ test('fixed building registries point at the current asset set', () => {
   assert.equal(registries.SERVICE_BUILDING_MODEL_VARIANTS.community_college.length, 4);
   assert.equal(registries.SERVICE_BUILDING_MODEL_VARIANTS.university.length, 2);
   assert.equal(registries.SPECIAL_BUILDING_MODEL_VARIANTS.heritage_temple.length, 2);
-  assert.equal(registries.SPECIAL_BUILDING_MODELS.grand_temple.footprintCols, 3);
-  assert.equal(registries.SPECIAL_BUILDING_MODELS.grand_temple.footprintRows, 3);
+  assert.equal(registries.SPECIAL_BUILDING_MODELS.grand_temple.footprintCols, 4);
+  assert.equal(registries.SPECIAL_BUILDING_MODELS.grand_temple.footprintRows, 4);
 });
 
 test('zone-model fallback catalogs contain only files that ship', () => {

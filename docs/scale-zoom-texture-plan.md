@@ -122,3 +122,7 @@
 ### 立法局大樓（已入遊戲，未發佈）
 
 4×3（80 × 60 米），兩個角度。舊存檔 2×2 嗰座照留。量度同估計見 `building-models-draft/legco/README.md`。
+
+### 大型寺廟（已入遊戲，未發佈）
+
+4×4（80 × 80 米），一個角度。舊存檔 3×3 嗰座照留。量度同估計見 `building-models-draft/temple/README.md`。

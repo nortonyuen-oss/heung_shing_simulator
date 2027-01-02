@@ -73,6 +73,7 @@ const FESTIVAL_BUILDING_SPOTS = Object.freeze({
   heritage_temple_2x2: Object.freeze({ path: 'Models/specialSites/2x2/tample2-01.png', spots: Object.freeze({ forecourt: Object.freeze([560, 880]) }) }),
   heritage_temple_2x2_alt: Object.freeze({ path: 'Models/specialSites/2x2/tample2-02.png', spots: Object.freeze({ forecourt: Object.freeze([500, 885]) }) }),
   grand_temple_3x3: Object.freeze({ path: 'Models/specialSites/3x3/tample3-01.png', spots: Object.freeze({ forecourt: Object.freeze([333, 819]) }) }),
+  grand_temple_4x4: Object.freeze({ path: 'Models/specialSites/4x4/grandTemple4-01.png', spots: Object.freeze({ forecourt: Object.freeze([306, 839]) }) }),   // the burner before the steps, on the hall's axis
   // 商場 (Norton 2026-10-11: the malls all dress up for Christmas, a tree at a 時代廣場's door):
   // the forecourt in front of each large commercial model's entrance. `christmas`: what stands there
   // - the big tree at the shopping malls and hotels, the gift display at the office towers.

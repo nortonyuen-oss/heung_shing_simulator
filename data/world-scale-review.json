@@ -75,7 +75,7 @@
     {"files":["buddha3-01"],"lot":[5,5],"confidence":"低","action":"放大地盤、覆量","reason":"大型佛像連階梯及環形平台，建議100m地盤；佛像及基座應另定高度，勿以樹高反推。"},
     {"files":["church3-01"],"lot":[4,4],"confidence":"低","action":"放大地盤、覆量","reason":"長形教堂及鐘樓連前庭，建議80m方形地盤；入口／中殿／尖塔分別定高。"},
     {"files":["hungHomColiseum3-01_fixed"],"lot":[6,6],"confidence":"低","action":"放大地盤、覆量","reason":"大型室內場館連外部疏散廣場，建議120m方形；圖內窗列及台階需核對。"},
-    {"files":["tample3-01"],"lot":[4,4],"confidence":"低","action":"放大地盤、覆量","reason":"多殿宇寺院及廣場，80m地盤；按柱高、門口及樓梯覆核。"},
+    {"files":["tample3-01"],"lot":[3,3],"confidence":"高","action":"舊存檔專用（2027-01-02）","reason":"新起嘅用真比例3D模型 building-models-draft/temple（grandTemple4-01，4×4，80×80m）；3×3舊圖只畀已經起咗嘅大型寺廟。"},
     {"files":["culturalCentre4-01"],"lot":[6,6],"confidence":"低","action":"放大地盤、覆量","reason":"多個表演廳及廣場，建議120m作文化設施核心地盤，無實測建築尺寸。"},
     {"files":["exhibitionCentre4-01"],"lot":[10,10],"confidence":"低","action":"放大／拆會展模組","reason":"多層大型展覽館連外圍通道，200m方形作一個展館模組；若要實景會展中心，需另外量度及拼接。"},
     {"files":["footballStadium4-02"],"lot":[4,4],"confidence":"高","action":"舊存檔專用（2027-01-01）","reason":"新起嘅用真比例3D模型 building-models-draft/stadium（footballStadium10，10×13，200×260m）；4×4舊圖只畀已經起咗嘅球場。"},

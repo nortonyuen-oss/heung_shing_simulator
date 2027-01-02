@@ -479,6 +479,7 @@ function buildBuildingNightTextureIndex() {
 }
 
 function getBuildingNightRecord(sprite) {
+  if (sprite.layerRecord) return sprite.layerRecord;     // one layer of a container port's module (port-estate-city.js)
   return typeof buildingData !== 'undefined' && typeof getTileId === 'function'
     ? buildingData[getTileId(sprite.mapRow, sprite.mapCol)] : null;
 }

@@ -1690,6 +1690,8 @@ function applySaveData(scene, save) {
   rebuildSceneFromSave(scene, save);
   // a saved old airport becomes the planned airport's first level (airport-estate.js)
   if (typeof convertLegacyAirportToEstate === 'function') convertLegacyAirportToEstate(scene);
+  // and a saved old container port the first of a port in modules, where there is room for one (port-estate-city.js)
+  if (typeof convertLegacyPorts === 'function') convertLegacyPorts(scene);
 
   // Refresh tile textures
   refreshAllTiles(scene);
@@ -1761,7 +1763,7 @@ function rebuildSceneFromSave(scene, save) {
     const [r, c] = id.split(':').map(Number);
     migrateAirportBuildingRecord(record);
     migrateOceanParkBuildingRecord(record);
-    if (record.type === HARBOR_BUILDING_TYPE && !record.harborWaterSide) {
+    if (record.type === HARBOR_BUILDING_TYPE && !record.portEstate && !record.harborWaterSide) {
       const coast = analyzeHarborCoast(
         r,
         c,
@@ -1773,7 +1775,7 @@ function rebuildSceneFromSave(scene, save) {
         record.harborCoastMode = coast.coastMode;
       }
     }
-    const key    = record.type === HARBOR_BUILDING_TYPE
+    const key    = record.type === HARBOR_BUILDING_TYPE && !record.portEstate
       ? getHarborVisualKey(
         r,
         c,

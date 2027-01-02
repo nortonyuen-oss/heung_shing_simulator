@@ -56,8 +56,9 @@ test('every building picture stands on a known lot, and its art is sharp enough 
     assert.ok(fs.existsSync(source), file);
     const { info } = await sharp(source).trim({ background: { r: 0, g: 0, b: 0, alpha: 0 }, threshold: 1 }).toBuffer({ resolveWithObject: true });
     const { mid } = scale.getLodPictureWidths(lot.cols, lot.rows, lot.scale);
-    // a slice of a landmark (landmark-lots.js) may show only a corner of its tile: its tile's own width is what counts
-    const corners = file.startsWith('Models/specialSites/lots/') && GROUND_CORNERS[file];
+    // a slice of a landmark (landmark-lots.js), or a layer of a port's module (port-estate-city.js), may show only a corner of its
+    // lot: the lot's own width in the picture is what counts
+    const corners = /^Models\/(specialSites\/lots|containerPort\/estate)\//.test(file) && GROUND_CORNERS[file];
     const width = corners ? Math.max(info.width, corners.right[0] - corners.left[0]) : info.width;
     const small = width < mid * 0.9;
     if (small && !TO_BE_REDRAWN.has(file)) thin.push(`${file}: ${info.width} px wide for a ${lot.cols}x${lot.rows} lot, which needs ${mid}`);

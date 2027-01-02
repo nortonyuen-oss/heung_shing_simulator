@@ -2863,6 +2863,7 @@ function getTransportTrafficAheadLimit(scene, current, next, tileProgress, vehic
   // the cars, and the other buses on screen (any route: where routes share a road or cross)
   const cars = [
     ...(scene?.trafficVisualState?.vehicles || []),
+    ...(scene?.trafficVisualState?.lorries?.list || []),
     ...(scene?.transportVisualState?.vehicles || []).filter((visual) => visual.vehicleId !== vehicleId),
   ];
   if (!cars.length || typeof trafficTileBucketKey !== 'function') return null;

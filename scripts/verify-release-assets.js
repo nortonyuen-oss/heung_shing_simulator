@@ -108,8 +108,8 @@ async function verifyLevels(logicalPath, entry, plan) {
     assert.ok(isPowerOfTwo(info.width) && isPowerOfTwo(info.height), `${logicalPath}: ${tier} is not mipmap-safe`);
     if (tier === 'far') continue;
     const box = findGeometry(data, info.width, info.height, 0);
-    // (the region is in the staged canvas's whole pixels, up to eight of an H's)
-    const slack = Math.max(3, Math.ceil(info.width / 128));
+    // (the region is in the staged canvas's whole pixels, up to eight of an H's; and a crane's outermost rope is fainter than one of them)
+    const slack = Math.max(3, Math.ceil(info.width / 100));
     assert.ok(box && box.minX <= slack && box.maxX >= info.width - 1 - slack && box.bottomY >= info.height - 1 - slack,
       `${logicalPath}: ${tier} does not fill its width`);
   }
@@ -180,8 +180,9 @@ async function verify() {
   for (const [dayLogical, variants] of nightVariantsByDay) {
     // __nightchristmas is extra: only the models with calibrated Christmas walls have it
     assert.deepStrictEqual(
-      [...variants].filter((v) => v !== '__nightchristmas').sort(), ['__night', '__nightdeep', '__nighthalf', '__nightlamps'],
-      `${dayLogical} must ship all four night variants`,
+      [...variants].filter((v) => v !== '__nightchristmas').sort(),
+      require('./painted-night.js').hasOneNight(path.posix.basename(dayLogical)) ? ['__night'] : ['__night', '__nightdeep', '__nighthalf', '__nightlamps'],
+      `${dayLogical} must ship all its night variants`,
     );
   }
 
@@ -280,7 +281,9 @@ async function verify() {
   // added afterwards by the bake step and verified separately above.
   assert.equal(mipmapEligibleCount, manifest.totals.files, 'not every staged model is mipmap eligible');
   const christmasCount = nightEntries.filter(([p]) => p.endsWith('__nightchristmas.png')).length;
-  assert.equal(nightEntries.length - christmasCount, nightVariantsByDay.size * 4, 'night variants must come in evening/half/deep/lamps sets');
+  // (a port works all night: one night picture a module, painted-night.js)
+  const oneNight = [...nightVariantsByDay.keys()].filter((p) => require('./painted-night.js').hasOneNight(path.posix.basename(p).replace(/\.[^.]+$/, ''))).length;
+  assert.equal(nightEntries.length - christmasCount, nightVariantsByDay.size * 4 - oneNight * 3, 'night variants must come in evening/half/deep/lamps sets');
 
   const registrySources = ['constants.js', 'main.js'];
   const referencedModels = new Set(registrySources.flatMap((fileName) => {

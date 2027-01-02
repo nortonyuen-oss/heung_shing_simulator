@@ -223,7 +223,7 @@ function placeSpriteBuilding(scene, row, col, key, options = {}) {
   removeDebrisInFootprint(scene, row, col, footprintCols, footprintRows);
   const anchor = getBuildingAnchor(row, col, footprintCols, footprintRows, options.anchorMode);
   const elevOffset = getBuildingElevationOffset(row, col, footprintCols, footprintRows);
-  const deferred = globalThis.HEUNG_SHING_CONFIG?.platform === 'web' && !scene.textures.exists(textureKey);
+  const deferred = !scene.textures.exists(textureKey) && (globalThis.HEUNG_SHING_CONFIG?.platform === 'web' || !!getFixedBuildingModelBySpriteKey(key)?.onDemand);
   const building = scene.add.image(
     anchor.x + scene.offsetX + (options.offsetX ?? 0),
     anchor.y + scene.offsetY - BUILDING_SURFACE_Y_OFFSET + elevOffset + (options.offsetY ?? 0),
@@ -336,6 +336,9 @@ function placeSpriteBuilding(scene, row, col, key, options = {}) {
   if (typeof syncZoneMirrorArt === 'function') syncZoneMirrorArt(scene, building);
   // 建築顯示: see-through or hidden from the start, when the setting says so (building-view.js)
   if (typeof applyBuildingViewOnPlace === 'function') applyBuildingViewOnPlace(scene, building);
+  // a container port's module: its ground, its crane (port-estate-city.js)
+  const portRecord = buildingData[getTileId(row, col)];
+  if (portRecord?.portEstate && typeof syncPortEstateSprite === 'function') syncPortEstateSprite(scene, building, portRecord);
   invalidateBuildingCountCache();
   if (typeof invalidateOverlayCache === 'function') invalidateOverlayCache();
 }
@@ -554,7 +557,7 @@ function removeBuilding(scene, row, col, options = {}) {
   // Clean up simulation data keyed to anchor tile
   const anchorId = getTileId(building.mapRow, building.mapCol);
   const record   = buildingData[anchorId];
-  const removedHarborSide = record?.type === HARBOR_BUILDING_TYPE
+  const removedHarborSide = record?.type === HARBOR_BUILDING_TYPE && !record.portEstate
     ? getHarborRecordWaterSide(building.mapRow, building.mapCol, record)
     : '';
   if (record) {
@@ -609,6 +612,8 @@ function removeBuilding(scene, row, col, options = {}) {
   if (record?.landmarkLot && typeof removeLandmarkLotPieces === 'function') {
     removeLandmarkLotPieces(scene, record.type, record.landmarkLot, options);
   }
+  // 模組化貨櫃碼頭: with its gate, the port (port-estate-city.js)
+  if (record?.portEstate && typeof onPortEstateModuleRemoved === 'function') onPortEstateModuleRemoved(scene, record, options);
   // 港澳碼頭: its other pieces, its pier and its lines (macau-terminal.js)
   if (record?.type === 'macau_terminal' && record.shunTakLot && typeof removeMacauTerminalPier === 'function') {
     removeShunTakPieces(scene, record.shunTakLot, options, 'macau_terminal');
@@ -688,7 +693,9 @@ function positionBuilding(scene, building) {
     anchor.x + scene.offsetX + (building.spriteOffsetX ?? 0),
     anchor.y + scene.offsetY - BUILDING_SURFACE_Y_OFFSET + elevOffset + (building.spriteOffsetY ?? 0),
   );
-  building.setDepth(getBuildingSpriteDepth(building.texture?.key, anchor.y, footprintCols, footprintRows, elevOffset));
+  // (a container port's layers: port-estate-city.js)
+  building.setDepth(building.portLayer ? getPortEstatePartDepth(building, anchor.y, footprintCols, footprintRows, elevOffset)
+    : getBuildingSpriteDepth(building.texture?.key, anchor.y, footprintCols, footprintRows, elevOffset));
 }
 
 function canPlaceBuilding(row, col) {

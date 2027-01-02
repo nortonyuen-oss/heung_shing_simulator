@@ -33,7 +33,8 @@ const SMALL_PROP_PREFIXES = ['trafficLight/', 'traffic/lightPost/', 'roadAssesso
 // scripts/prepare-tram-assets.py)
 // (and the 霓虹招牌's two 1024-px sheets: their frames are set on the canvas -
 // scripts/source-art/neonSigns/prep.py)
-const FIXED_GROUND_TILE_PREFIXES = ['metroTrack/', 'metroViaduct/', 'metroPlatform/', 'tramways/', 'lightRail/', 'lightRailViaduct/', 'neonSigns/'];
+// (and the container lorries' sheets, 120 cells of one: port-lorries.js)
+const FIXED_GROUND_TILE_PREFIXES = ['metroTrack/', 'metroViaduct/', 'metroPlatform/', 'tramways/', 'lightRail/', 'lightRailViaduct/', 'neonSigns/', 'traffic/lorry/'];
 
 // Road vehicles: drawn at one fixed scale against their source canvas (traffic-visuals.js
 // setScale(model.scale), lamps at calibrated offsets), so they are never shrunk to fit a power of two -
@@ -49,6 +50,7 @@ function maxDimensionFor(relativeFromModels) {
   const top = relativeFromModels.split('/')[0];
   if (SMALL_PROP_PREFIXES.some((prefix) => relativeFromModels.startsWith(prefix))) return SMALL_PROP_MAX_DIMENSION;
   if (LANDMARK_PREFIXES.some((prefix) => relativeFromModels.startsWith(prefix))) return LANDMARK_MAX_DIMENSION;
+  if (relativeFromModels.startsWith('traffic/lorry/')) return 2048;
   if (FIXED_GROUND_TILE_PREFIXES.some((prefix) => relativeFromModels.startsWith(prefix))) return LANDMARK_MAX_DIMENSION;
   return LANDMARK_FOLDERS.has(top) ? LANDMARK_MAX_DIMENSION : MAX_DIMENSION;
 }

@@ -35,3 +35,4 @@ True to scale, metres; X from the stern (0) to the bow, Z above the water. Built
 - `out/`: the finished models, true to scale (`.blend`, `.glb`; the names on the hulls are 永順發, 海利, 好順利, 香城漁 32, 星HEUNG SHING STAR香, 香城號 and, on the container ship, HEUNG SHING and 香城海運 HEUNG SHING LINE).
 
 The reference photographs are other people's work and are not kept here.
+- The night pictures `game.py` renders (a hull lit by her own lamps alone, a quarter to a half as bright as by day) are kept in `scripts/source-art/shipNights/`; `node scripts/relight-ship-nights.js` makes the game's `__lit`/`__litb` from them: the hull at the night level of every building, the lamps, their spill and the light on the water laid over it (`test/ship-nights.test.js`).

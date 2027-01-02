@@ -107,6 +107,8 @@ function getBaseTileType(row, col) {
 // a 天橋's deck or ramp joins only its own run, along it, and the road under a deck (立交) and the
 // deck over it are not joined (road-flyovers.js). Everything else as it always was.
 function roadTilesJoin(row, col, r2, c2) {
+  // (a container port's gate: the road outside it forks for the lorries, port-estate-city.js)
+  if (typeof isPortEstateGateTile === 'function' && isPortEstateGateTile(r2, c2)) return true;
   if (!isRoadLikeTile(r2, c2)) return false;
   if (typeof getBridgeInfo !== 'function') return true;
   return roadEdgeLevel(row, col, r2, c2) === roadEdgeLevel(r2, c2, row, col);
@@ -139,6 +141,11 @@ function roadEdgeLevel(row, col, r2, c2) {
 // strict through-connection on the travel axis (both neighbours present, not just one)
 // before a cell is even considered, only counts lateral neighbours that are themselves
 // parallel lanes, and bails if any other road touches the band's edge at that row.
+// (a container port's gate counts as a road that comes in from the side, so the lanes outside it are a junction)
+function isCarriagewayRoadTile(row, col) {
+  return isRoadLikeTile(row, col) || (typeof isPortEstateGateTile === 'function' && isPortEstateGateTile(row, col));
+}
+
 const CARRIAGEWAY_MAX_BAND_WIDTH = 12; // generous — real HK roads rarely exceed ~6 lanes each way
 
 // Status of a width range at one row/column: 'full' (every cell road), 'none' (none),
@@ -204,7 +211,7 @@ function getHorizontalCarriagewayCandidate(row, col, isRoad = isRoadLikeTile) {
 // horizontal band the north half is eastbound and the south half westbound. An
 // odd-width band's exact middle lane is a shared/reversible lane, not a fixed
 // direction — see docs/road-widening-plan.md section 3.
-function getRoadCarriagewayBand(row, col, isRoad = isRoadLikeTile) {
+function getRoadCarriagewayBand(row, col, isRoad = typeof isCarriagewayRoadTile === 'function' ? isCarriagewayRoadTile : isRoadLikeTile) {
   const v = getVerticalCarriagewayCandidate(row, col, isRoad);
   const h = getHorizontalCarriagewayCandidate(row, col, isRoad);
 

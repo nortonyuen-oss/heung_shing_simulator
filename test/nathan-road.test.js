@@ -112,12 +112,14 @@ test('every painted night is found by the bake, named as its day art', () => {
     // and the same hotel on the 3x3 lots that had another's picture
     'commercialBuilding3-13-H',
     // and the church and Murray House on the square lots of old saves
-    'stJohnsCathedral3-01', 'murrayHouse2-02'];
+    'stJohnsCathedral3-01', 'murrayHouse2-02',
+    // and every layer of the container port's modules (constants.js PORT_ESTATE_*), a night each
+    ...fs.readdirSync(path.join(ROOT, 'Models/containerPort/estate')).map((f) => f.replace(/\.png$/, ''))];
   assert.deepEqual([...found.keys()].sort(), expected.sort());
   const bake = source('scripts/bake-night-textures.js');
   assert.match(bake, /require\('\.\/painted-night\.js'\)/);
   assert.match(bake, /paintedNight\.stagePaintedNight\(sharp, paintedSources\.get\(slug\), entry, exponent\)/);
-  assert.match(bake, /for \(const variant of VARIANTS\) \{\n\s+const raw = variants\[variant\.suffix\];/);
+  assert.match(bake, /for \(const variant of VARIANTS\) \{\n(?:\s+\/\/.*\n|\s+if \(.*\) continue;.*\n)*\s+const raw = variants\[variant\.suffix\];/);
   // the four variants the game picks among, with the bake's own dims
   const bakeVariants = [...bake.matchAll(/\{ suffix: '(__night[a-z]*)', bucket: '[A-Za-z]+', dim: Number\(process\.env\.BAKE_DIM(?:_DEEP)? \|\| ([0-9.]+)\)/g)]
     .map((m) => [m[1], Number(m[2])]);

@@ -823,6 +823,24 @@ const BUILDING_GROUND_CORNERS = {
     [`Models/specialSites/10x13/footballStadium10-a${day}.png`, { left: [0, 1594.78], front: [890.43, 2040], right: [2048, 1461.22], oblong: true }],
     [`Models/specialSites/10x13/footballStadium10-b${day}.png`, { left: [0, 1461.22], front: [1157.57, 2040], right: [2048, 1594.78], oblong: true }],
   ])),
+  // the container port's (building-models-draft/port/port_game.py): a module's lot is 1024 across whichever way it lies, a half one's 512;
+  // the taller canvases are the offices' and the cranes', whose boom reaches past the lot
+  ...Object.fromEntries(['a', 'b', 'c', 'd'].flatMap((view, turn) => {
+    // [the lot's leftmost x, its span, how far the left corner, the front one and the right one are down, how far the front one is across], view a
+    const lot = (name, [x, span, left, front, right, across], layers = ['g', 'u']) => layers.map((layer) => [`Models/containerPort/estate/portEstate-${name}-${layer}-${view}.png`, {
+      left: [x, turn % 2 ? right : left], front: [x + (turn % 2 ? span - across : across), front], right: [x + span, turn % 2 ? left : right], oblong: true,
+    }]);
+    return [
+      ...['yard', 'yardb', 'yardc', 'empty', 'gate', 'cfs', 'park'].flatMap((name) => lot(name, [512, 1024, 723.43, 1016, 796.57, 585.14])),
+      ...lot('office', [512, 1024, 1747.43, 2040, 1820.57, 585.14]),
+      ...lot('quay', [512, 1024, 690.43, 983, 763.57, 585.14]),
+      ...['yardhalf', 'parkhalf'].flatMap((name) => lot(name, [0, 512, 401.6, 504, 350.4, 204.8])),
+      ...lot('quayhalf', [256, 512, 378.6, 481, 327.4, 204.8]),
+      ...['craneredup', 'cranenavyup', 'cranereddown', 'cranenavydown']
+        .flatMap((name) => lot(name, [512, 1024, 1706.43, 1999, 1779.57, 585.14], name.endsWith('down') && turn < 2 ? ['u', 'b'] : ['u'])),
+      [`Models/containerPort/estate/portEstate-lane-g-${view}.png`, { left: [0, 184], front: [128, 248], right: [256, 184] }],
+    ];
+  })),
   'Models/specialSites/4x4/grandTemple4-01.png': { left: [0, 760], front: [512, 1016], right: [1024, 760] },   // 大型寺廟 (building-models-draft/temple)
   // 香城醫院, 香城大學, 香城理工大學 and 香城會議展覽中心 (building-models-draft/hospital, university, expo)
   ...Object.fromEntries(['hospital6-01', 'university6-01', 'university6-02'].map((name) => [`Models/government/6x6/${name}.png`, { left: [0, 760], front: [512, 1016], right: [1024, 760] }])),
@@ -1473,6 +1491,31 @@ const LANDMARK_LOT_MODELS = Object.freeze(Object.fromEntries([
 Object.entries(LANDMARK_LOT_MODELS).forEach(([type, models]) => {
   SPECIAL_BUILDING_MODELS[type] = models[models.length / 4 - 1];
 });
+// 模組化貨櫃碼頭 (port-estate.js, port-estate-city.js): each module's lot, 4 x 3 or less, in the map's four views and in two layers
+// laid over each other - `g` the ground, under the lorries, and `u` what stands on it, over those behind it; and the quay
+// cranes, red or navy, boom up or down - down in the two views from the sea in two, `b` the boom over the ship at the berth and
+// `u` the frame behind her. One 3D model (building-models-draft/port). The gate is the port's own record, a container_port;
+// the rest are container_port_module. `onDemand`: fetched when first shown.
+const PORT_ESTATE_MODULE_ART = Object.freeze({
+  quay: 'gu', yard: 'gu', yardb: 'gu', yardc: 'gu', empty: 'gu', gate: 'gu', office: 'gu', cfs: 'gu', park: 'gu', quayhalf: 'gu', yardhalf: 'gu', parkhalf: 'gu', lane: 'g',
+});
+const PORT_ESTATE_MODULE_TYPE = 'container_port_module';
+const getPortEstateArtKey = (kind, layer, view) => `port_${kind}_${layer}_${view}`;
+// (a module lies along the quay or, seen from the side, across it: its lot's columns and rows are the record's own)
+const PORT_ESTATE_MODELS = Object.freeze([
+  ...Object.entries(PORT_ESTATE_MODULE_ART).flatMap(([kind, layers]) => [...layers].flatMap((layer) => ['a', 'b', 'c', 'd'].map((view) => [
+    kind, layer, view, kind === 'lane' ? 1 : kind.endsWith('half') ? 2 : 4, kind === 'lane' ? 1 : 3]))),
+  // (a crane's picture is as wide as its boom reaches, more than its quay's lot: its size goes by this, asset-scale.js)
+  ...['red', 'navy'].flatMap((colour) => [['down', 'u', 'a'], ['down', 'b', 'a'], ['down', 'u', 'b'], ['down', 'b', 'b'], ['down', 'u', 'c'], ['down', 'u', 'd'],
+    ...['a', 'b', 'c', 'd'].map((view) => ['up', 'u', view])].map(([pose, layer, view]) => [`crane${colour}${pose}`, layer, view, pose === 'up' ? 3 : 4, pose === 'up' ? 2 : 4])),
+].map(([kind, layer, view, footprintCols, footprintRows]) => Object.freeze({
+  spriteKey: getPortEstateArtKey(kind, layer, view),
+  path: `Models/containerPort/estate/portEstate-${kind}-${layer}-${view}.png`,
+  footprintCols,
+  footprintRows,
+  onDemand: true,
+})));
+SPECIAL_BUILDING_MODELS[PORT_ESTATE_MODULE_TYPE] = PORT_ESTATE_MODELS.find((model) => model.spriteKey === 'port_yard_u_a');
 // 港澳碼頭 (macau-terminal.js): six 4x4 pieces of a 12x8 lot of sea, the same way; the model is the piece with the helipad's sign.
 const MACAU_TERMINAL_MODELS = Object.freeze(['a', 'b', 'c', 'd'].flatMap((view) => [1, 2, 3, 4, 5, 6].map((part) => Object.freeze({
   spriteKey: `macau_terminal_4x4_${view}${part}`,
@@ -1649,6 +1692,7 @@ function getAllSpecialBuildingModels(buildingType) {
   if (buildingType === 'shun_tak_centre') return [...SHUN_TAK_MODELS];
   if (buildingType === 'macau_terminal') return [...MACAU_TERMINAL_MODELS];
   if (HARBOUR_CITY_MODELS[buildingType]) return [...HARBOUR_CITY_MODELS[buildingType]];
+  if (buildingType === PORT_ESTATE_MODULE_TYPE) return [...PORT_ESTATE_MODELS];
   if (LANDMARK_LOT_MODELS[buildingType]) return [...LANDMARK_LOT_MODELS[buildingType], ...(LEGACY_SPECIAL_BUILDING_MODELS[buildingType] ?? [])];
   return models;
 }
@@ -1928,6 +1972,7 @@ const SPECIAL_BUILDING_UNLOCKS = {
   airport_terminal_small:  { requiresResolution: 'roseGardenAirportProject', hideUntilApproved: true, maxCount: 3 },
   airport_terminal_medium: { requiresResolution: 'roseGardenAirportProject', hideUntilApproved: true, maxCount: 3 },
   container_port:     { unlockPopulation: 15000 },
+  container_port_module: { unlockPopulation: 15000 },
 };
 
 // Gameplay effects for each special building / the harbour. attractivenessBonus

@@ -446,8 +446,10 @@ function showInspectPanel(scene, row, col, pointer = null) {
         ${bData.type === 'stock_exchange' ? `<button class="insp-action-btn" type="button" onclick="openStockExchangeWindow()">${t('building.stockExchange')}</button>` : ''}
       </div>`;
     // 貨櫃碼頭 (port-freight.js)
-    if (bData.type === 'container_port') {
-      html += buildContainerPortInspectHtml(`${inspectRecord.anchorRow}:${inspectRecord.anchorCol}`);
+    if (bData.type === 'container_port' || bData.portEstate) {
+      html += buildContainerPortInspectHtml((bData.portEstate && getPortEstateGateId(bData.portEstate)) || `${inspectRecord.anchorRow}:${inspectRecord.anchorCol}`);
+      // 模組化 (port-estate-city.js): its quay, its phases and how to lengthen it
+      if (bData.portEstate) html += buildPortEstateInspectHtml(bData);
     }
     // 航班 (airport-routes.js): the routes, their daily flights and the night curfew
     const airportPart = typeof AIRPORT_PART_TYPES !== 'undefined' && !!AIRPORT_PART_TYPES[bData.type];

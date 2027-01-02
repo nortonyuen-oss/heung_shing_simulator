@@ -2057,6 +2057,7 @@ function clearTrafficVisuals(scene) {
   state.iceCreamCooldownMinutes = randomIceCreamCooldown(true);
   state.fishTrucks?.forEach(destroyTrafficVehicle);
   state.fishTrucks?.clear();
+  if (typeof clearPortLorries === 'function') clearPortLorries(state);
   state.dirty = true;
 }
 
@@ -2486,6 +2487,7 @@ function rebuildTrafficVehicleLegs(scene) {
     vehicle.leg = createTrafficLeg(scene, vehicle.previous, vehicle.current, vehicle.next, vehicle.bandLane);
     rebuilt++;
   });
+  if (typeof rebuildPortLorryLegs === 'function') rebuildPortLorryLegs(scene, scene.trafficVisualState);
   return rebuilt;
 }
 
@@ -3314,9 +3316,7 @@ function chooseTrafficModelForSpawn(scene, random = Math.random, road = null) {
 }
 
 function hasTrafficSpawnConflict(state, current, next, scene = null) {
-  const vehicles = state.iceCreamEvent
-    ? [...state.vehicles, state.iceCreamEvent]
-    : state.vehicles;
+  const vehicles = [...state.vehicles, ...(state.iceCreamEvent ? [state.iceCreamEvent] : []), ...(state.lorries?.list ?? [])];
   // not on a tile a tram is on, or about to be (tram-lines.js updateTramVehicles)
   const onTram = (tile) => tile && tile.row === current.row && tile.col === current.col;
   if (scene?.tramTrafficLeaders?.some((tram) => onTram(tram.current) || onTram(tram.next))) return true;
@@ -3418,11 +3418,12 @@ function refreshVisibleTraffic(scene, time) {
     ? getTrafficTimeOfDayMultiplier()
     : 1;
   const config = { ...TRAFFIC_VISUAL_CONFIG, maxVehicles: getTrafficVehicleCap(scene.cameras?.main?.zoom) };
+  const lorryCount = typeof refreshPortLorries === 'function' ? refreshPortLorries(scene, state, roads, rect, time, timeMultiplier) : 0;
   const ordinaryTarget = Math.max(0, computeTrafficVehicleTarget(
     roads.map((road) => road.baseLoad),
     config,
     timeMultiplier,
-  ) - managedCount);
+  ) - managedCount - lorryCount);
   const schoolBuses = state.vehicles.reduce((n, vehicle) => n + (vehicle.model?.schoolBus ? 1 : 0), 0);
   const stormy = isTrafficSevereWeather(typeof city === 'undefined' ? null : city.weather);
   const schoolBusQuota = stormy ? 0 : getTrafficSchoolBusQuota(ordinaryTarget);
@@ -3693,8 +3694,9 @@ function updateTrafficVisuals(time, delta) {
       && !(typeof hasActiveVehicleTrackers === 'function' && hasActiveVehicleTrackers(scene, 'traffic')))
     || (typeof isTerrainCreatorMode !== 'undefined' && isTerrainCreatorMode)
   ) {
-    if (state.vehicles.length > 0) {
+    if (state.vehicles.length > 0 || state.lorries?.list.length) {
       clearOrdinaryTrafficVisuals(state);
+      if (typeof clearPortLorries === 'function') clearPortLorries(state);
       state.dirty = true;
     }
     if (
@@ -3716,7 +3718,9 @@ function updateTrafficVisuals(time, delta) {
     refreshVisibleTraffic(scene, time);
   }
 
-  if (speedMultiplier <= 0 || state.vehicles.length === 0) return;
+  const lorries = state.lorries?.list ?? [];
+  if (lorries.length && speedMultiplier <= 0) updatePortLorries(scene, state, delta, 0, null);
+  if (speedMultiplier <= 0 || state.vehicles.length + lorries.length === 0) return;
 
   const viewRect = getTrafficCameraRect(scene, TRAFFIC_VISUAL_CONFIG.viewportPaddingTiles);
   // Real transport-company buses are on-screen obstacles too, not just other
@@ -3727,8 +3731,8 @@ function updateTrafficVisuals(time, delta) {
   // (and the 輕鐵's on a narrow road: light-rail-lines.js updateLightRailCars)
   const tramLeaders = [...(scene.tramTrafficLeaders || []), ...(scene.lightRailTrafficLeaders || [])];
   const leaders = state.iceCreamEvent
-    ? [...state.vehicles, state.iceCreamEvent, ...busLeaders, ...fishTruckLeaders, ...tramLeaders]
-    : [...state.vehicles, ...busLeaders, ...fishTruckLeaders, ...tramLeaders];
+    ? [...state.vehicles, state.iceCreamEvent, ...busLeaders, ...fishTruckLeaders, ...tramLeaders, ...lorries]
+    : [...state.vehicles, ...busLeaders, ...fishTruckLeaders, ...tramLeaders, ...lorries];
   const leaderBuckets = buildTrafficLegBuckets(leaders);
   state.vehicles = state.vehicles.filter((vehicle) => {
     if (trafficVehicleHasBlockingLeader(vehicle, leaderBuckets)) return true;
@@ -3813,6 +3817,8 @@ function updateTrafficVisuals(time, delta) {
     if (!keep) destroyTrafficVehicle(vehicle);
     return keep;
   });
+  // the container ports' lorries (port-lorries.js), in the same queues
+  if (lorries.length) updatePortLorries(scene, state, delta, speedMultiplier, leaderBuckets);
 }
 
 const trafficVisualTestApi = {

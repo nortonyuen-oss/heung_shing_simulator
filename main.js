@@ -269,6 +269,8 @@ function updateGameFrame(time, delta) {
   if (typeof updateLegislativeCouncil === 'function') updateLegislativeCouncil(this);
   // 聖約翰座堂, 美利樓 and the 海濱大酒店: their pieces' art the same way (landmark-lots.js)
   if (typeof updateLandmarkLots === 'function') updateLandmarkLots(this);
+  // 貨櫃碼頭: its modules' layers, by the map's turn and the ships alongside (port-estate-city.js)
+  if (typeof updatePortEstates === 'function') updatePortEstates(this);
   // 地鐵 lines, stations and trains drawn over the map in Transport Mode (metro.js)
   if (typeof updateMetroOverlay === 'function') updateMetroOverlay(this);
   // and the trains on the surface track (metro-surface-lines.js)
@@ -635,6 +637,8 @@ function getBuildingTypeLabel(type) {
     public_market: 'building.publicMarket',
     community_centre: 'building.communityCentre',
     cruise_terminal: 'building.cruiseTerminal',
+    container_port: 'building.containerPort',
+    container_port_module: 'building.containerPort',
     walled_city_park: 'building.walledCityPark',
     wetland_park: 'building.wetlandPark',
     racecourse: 'building.racecourse',
@@ -1099,8 +1103,8 @@ function create() {
       lastKnownTile = startTile ? { row: startTile.row, col: startTile.col } : null;
       // Roads are committed on pointerup so a drag can become a SimCity-style bridge span;
       // so is a 海底隧道, dragged from shore to shore.
-      // (and 地鐵路軌, metro-surface.js; and the 機場區, dragged out as a zone: airport-estate.js)
-      if (selectedTool !== 'road' && selectedTool !== 'undersea-tunnel' && selectedTool !== 'airfield-estate'
+      // (and 地鐵路軌, metro-surface.js; and the 機場區 and the container port, dragged out as zones: airport-estate.js, port-estate-city.js)
+      if (selectedTool !== 'road' && selectedTool !== 'undersea-tunnel' && selectedTool !== 'airfield-estate' && selectedTool !== 'harbor'
         && !METRO_DRAG_TOOLS.has(selectedTool)) applySelectedTool(this, pointer);
     } else if (pointer.button === 2) {
       this.isPanning = true;
@@ -1187,6 +1191,13 @@ function create() {
         if (cur && (!lastKnownTile || cur.row !== lastKnownTile.row || cur.col !== lastKnownTile.col)) {
           lastKnownTile = { row: cur.row, col: cur.col };
           if (typeof drawAirportEstateDragPreview === 'function') drawAirportEstateDragPreview(this, dragStartTile, cur);
+        }
+      } else if (selectedTool === 'harbor' && dragStartTile) {
+        // 貨櫃碼頭: the port the rectangle would make, or the port lengthened (port-estate-city.js)
+        const cur = pointerToTile(this, pointer);
+        if (cur && (!lastKnownTile || cur.row !== lastKnownTile.row || cur.col !== lastKnownTile.col)) {
+          lastKnownTile = { row: cur.row, col: cur.col };
+          drawPortEstateDragPreview(this, dragStartTile, cur);
         }
       } else if (selectedTool === 'typhoon-shelter') {
         // 避風塘 水域: preview the rectangle and the plan it would make; committed on pointerup.
@@ -2074,7 +2085,7 @@ function getSelectedPlacementFootprint(row, col) {
   if (selectedTool === 'tree') return { footprintCols: 1, footprintRows: 1 };
   if (selectedTool === 'promenade') return { footprintCols: 1, footprintRows: 1 };
   if (typeof AIRFIELD !== 'undefined' && AIRFIELD.toolKinds[selectedTool]) return { footprintCols: 1, footprintRows: 1 };
-  if (selectedTool === 'airfield-estate') return { footprintCols: 1, footprintRows: 1 };
+  if (selectedTool === 'airfield-estate' || selectedTool === 'harbor') return { footprintCols: 1, footprintRows: 1 };
   if (selectedTool === 'undersea-tunnel') return { footprintCols: 1, footprintRows: 1 };
   if (selectedTool === 'house') {
     const config = HOUSE_MODEL_SETS[selectedHouseSet] ?? HOUSE_MODEL_SETS.house;

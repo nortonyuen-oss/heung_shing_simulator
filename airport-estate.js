@@ -914,7 +914,7 @@ function airportEstateLandContext() {
   const has = (name) => typeof globalThis[name] === 'function';
   const fn = (name) => globalThis[name];
   const shelter = typeof getFerryShelterTiles === 'function' ? getFerryShelterTiles() : new Set();
-  const keepTypes = new Set(['airport', 'airport_terminal', 'airport_runway', 'cruise_terminal']);
+  const keepTypes = new Set(['airport', 'airport_terminal', 'airport_runway', 'cruise_terminal', 'container_port_module']);
   const typeKept = (type) => keepTypes.has(type)
     || (typeof HARBOR_BUILDING_TYPE !== 'undefined' && type === HARBOR_BUILDING_TYPE)
     || (typeof isTyphoonShelterBuildingType === 'function' && isTyphoonShelterBuildingType(type));

@@ -182,6 +182,7 @@ const BUILDING_NIGHT_INDUSTRIAL_TYPES = new Set([
 
 function getBuildingNightKind(record) {
   const t = record?.type;
+  if (record?.portEstate) return 'emergency';       // a port works all night under its masts, every module alike
   if (BUILDING_LIGHT_SERVICE_TYPES.has(t)) return 'emergency';
   if (BUILDING_NIGHT_LANDMARK_TYPES.has(t)) return 'landmark';
   if (BUILDING_LIGHT_RESIDENTIAL_TYPES.has(t)) return 'residential';

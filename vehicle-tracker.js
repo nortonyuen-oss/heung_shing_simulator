@@ -197,9 +197,8 @@ function resolveTransportTrackerTarget(scene, id) {
 function findVehicleTrackerVisualEvent(scene, type, id) {
   const targetId = String(id);
   if (type === 'traffic') {
-    const vehicles = scene?.trafficVisualState?.iceCreamEvent
-      ? [...(scene.trafficVisualState.vehicles || []), scene.trafficVisualState.iceCreamEvent]
-      : (scene?.trafficVisualState?.vehicles || []);
+    const traffic = scene?.trafficVisualState;
+    const vehicles = [...(traffic?.vehicles || []), ...(traffic?.lorries?.list || []), ...(traffic?.iceCreamEvent ? [traffic.iceCreamEvent] : [])];
     return vehicles.find((entry) => String(entry?.id) === targetId) || null;
   }
   if (type === 'vessel') {
@@ -558,7 +557,7 @@ function forEachVehicleTrackerDynamicObject(scene, visit) {
     visitVehicleLamps(vehicle);
   });
   const traffic = scene?.trafficVisualState;
-  traffic?.vehicles?.forEach((vehicle) => {
+  [...(traffic?.vehicles || []), ...(traffic?.lorries?.list || [])].forEach((vehicle) => {
     if (vehicle.sprite) visit(vehicle.sprite);
     visitVehicleLamps(vehicle);
   });

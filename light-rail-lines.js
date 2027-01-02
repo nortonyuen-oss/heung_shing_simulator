@@ -904,7 +904,7 @@ function advanceLightRailFleet(scene, delta, amount = null) {
       placed.push({ v, line, ...at, heading: tramAxisHeading(at.pos, at.heading, state.tracks) });
     });
   });
-  const traffic = scene ? [...(scene.trafficVisualState?.vehicles || []), ...(scene.transportVisualState?.vehicles || [])]
+  const traffic = scene ? [...(scene.trafficVisualState?.vehicles || []), ...(scene.trafficVisualState?.lorries?.list || []), ...(scene.transportVisualState?.vehicles || [])]
     .map(trafficVehicleMapPoint).filter(Boolean) : [];
   // the level crossings: their lights from where the sets are; and a set waits short of one with a
   // vehicle still on it (it had a green when it went in)
@@ -913,7 +913,7 @@ function advanceLightRailFleet(scene, delta, amount = null) {
   updateLightRailCrossings(about);
   const occupied = new Set();
   if (crossings.size && scene) {
-    [...(scene.trafficVisualState?.vehicles || []), ...(scene.transportVisualState?.vehicles || [])].forEach((o) => {
+    [...(scene.trafficVisualState?.vehicles || []), ...(scene.trafficVisualState?.lorries?.list || []), ...(scene.transportVisualState?.vehicles || [])].forEach((o) => {
       const k = lrtVehicleOnCrossing(o, crossings);
       if (k) occupied.add(k);
     });

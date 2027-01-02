@@ -89,12 +89,14 @@ function computePortFreightState({
   const inside = (r, c) => r >= 0 && c >= 0 && r < height && c < width;
   const portStates = ports.map((port) => ({
     id: port.id, row: port.row, col: port.col, active: port.active !== false,
-    gates: port.active === false ? [] : getPortFreightPerimeterRoads(port, (r, c) => inside(r, c) && isRoad(r, c)),
+    // (a port in modules has one gate, port-estate-city.js; an old one any road beside it)
+    gates: port.active === false ? [] : (port.gates ?? getPortFreightPerimeterRoads(port, () => true)).filter(([r, c]) => inside(r, c) && isRoad(r, c)),
+    estate: port.estate, berthTeu: port.berthTeu,
     capacity: 0, local: 0, transit: 0, source: 0, teu: 0,
   }));
   portStates.forEach((port) => {
     port.roadConnected = port.gates.length > 0;
-    port.capacity = port.roadConnected ? tuning.berthTeu : 0;
+    port.capacity = port.roadConnected ? port.berthTeu ?? tuning.berthTeu : 0;
   });
 
   // One search from every gate: each road tile learns its nearest port and the way back to it.
@@ -188,8 +190,8 @@ function computePortFreightState({
 
   const teu = portStates.reduce((sum, port) => sum + port.teu, 0);
   return {
-    ports: portStates.map(({ id, row, col, active, roadConnected, capacity, local, transit, source, teu: t }) => ({
-      id, row, col, active, roadConnected, capacity,
+    ports: portStates.map(({ id, row, col, active, estate, roadConnected, capacity, local, transit, source, teu: t }) => ({
+      id, row, col, active, estate, roadConnected, capacity,
       local: Math.round(local), transit: Math.round(transit), source: Math.round(source), teu: Math.round(t),
     })),
     teu: Math.round(teu),
@@ -204,6 +206,8 @@ function computePortFreightState({
     jobs: Math.round(teu / 1000 * tuning.jobsPerThousandTeu),
     dues: Math.round(teu * tuning.duesPerTeu),
     tiles: flow,
+    // the search itself, for the lorries to find their way by (port-lorries.js): how far each road tile is from the gate, and the next one to it
+    routes: { cost, prev },
   };
 }
 
@@ -245,7 +249,8 @@ function getPortFreightBuildings() {
     const [row, col] = id.split(':').map(Number);
     const lot = { id, row, col, rows: record.footprintRows || 1, cols: record.footprintCols || 1 };
     if (record.type === 'container_port') {
-      ports.push({ ...lot, active: (record.powerState ?? 'active') !== 'abandoned' });
+      ports.push({ ...lot, active: (record.powerState ?? 'active') !== 'abandoned',
+        ...(record.portEstate && typeof getPortEstateFreight === 'function' ? getPortEstateFreight(record.portEstate) : null) });
     } else if (!(typeof isScienceParkIndustrialRecord === 'function' && isScienceParkIndustrialRecord(record))) {
       industries.push({ ...lot, jobs: typeof getBuildingJobCapacity === 'function' ? getBuildingJobCapacity(record) : 0 });
     }

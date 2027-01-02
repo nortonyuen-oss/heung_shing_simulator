@@ -276,11 +276,30 @@ function requestVesselTexture(scene, state, key) {
 }
 
 function getVesselPortEntries() {
-  return typeof getBuildingFacilityEntries === 'function' ? getBuildingFacilityEntries('container_port') : [];
+  const ports = typeof getBuildingFacilityEntries === 'function' ? getBuildingFacilityEntries('container_port') : [];
+  // a port in modules has a berth for each length of its quay (port-estate-city.js)
+  return typeof getPortEstateBerthEntries === 'function' && ports.some((entry) => entry.record?.portEstate)
+    ? [...ports.filter((entry) => !entry.record?.portEstate), ...getPortEstateBerthEntries()] : ports;
+}
+
+// Whether the port of a berth still stands: its building, or its quay (an id "port1#2": port-estate-city.js).
+function vesselPortStands(portId) {
+  if (String(portId).includes('#')) return typeof getPortEstateBerthEntries === 'function' && getPortEstateBerthEntries().some((entry) => entry.id === portId);
+  const record = typeof buildingData === 'undefined' ? null : buildingData[portId];
+  return record?.type === 'container_port' && !record.portEstate;
+}
+
+// The ships at their berths: [{ portId, berth: { row, col } }].
+function getBerthedVessels(scene) {
+  const out = [];
+  scene?.vesselVisualState?.portStates?.forEach((port, portId) => {
+    if (port.event?.phase === 'cargo_exchange') out.push({ portId, berth: port.event.route.berth });
+  });
+  return out;
 }
 
 function getVesselFacilitySprite(scene, entry) {
-  return scene?.buildingSprites?.get?.(entry.id) ?? null;
+  return scene?.buildingSprites?.get?.(entry.anchorId ?? entry.id) ?? null;
 }
 
 function vesselFacilityIsNearView(scene, entry, rect) {
@@ -1067,9 +1086,7 @@ function updateVesselEvent(scene, state, portState, scaledDelta, random = Math.r
   const event = portState.event;
   if (!event) return;
   updateVesselEventSound(scene, event);
-  const recordStillExists = typeof buildingData !== 'undefined'
-    && buildingData[event.portId]?.type === 'container_port';
-  if (!recordStillExists || !event.portSprite?.active) {
+  if (!vesselPortStands(event.portId) || !event.portSprite?.active) {
     destroyVesselEvent(scene, event);
     portState.event = null;
     portState.cooldownMs = vesselRandomBetween(
@@ -1158,7 +1175,7 @@ function updateVesselPorts(scene, state, scaledDelta, eligiblePorts, rect, allPo
       updateVesselEvent(scene, state, portState, scaledDelta, random);
       continue;
     }
-    if (typeof buildingData === 'undefined' || buildingData[portId]?.type !== 'container_port') {
+    if (!vesselPortStands(portId)) {
       state.portStates.delete(portId);
       continue;
     }

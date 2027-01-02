@@ -99,6 +99,10 @@ function setupToolMenu() {
     if (isPainting && dragStartTile && selectedTool === 'airfield-estate' && activeScene && typeof commitAirportEstateDrag === 'function') {
       commitAirportEstateDrag(activeScene, dragStartTile, lastKnownTile ?? dragStartTile);
     }
+    // 貨櫃碼頭: the stretch of coast dragged out is the port, or lengthens one (port-estate-city.js)
+    if (isPainting && dragStartTile && selectedTool === 'harbor' && activeScene && typeof commitPortEstateDrag === 'function') {
+      commitPortEstateDrag(activeScene, dragStartTile, lastKnownTile ?? dragStartTile);
+    }
     // 避風塘 水域: a drag adds (or with Shift cuts) a rectangle; a click without a drag does nothing.
     if (isPainting && dragStartTile && activeScene && typeof isTyphoonShelterBasinDrag === 'function' && isTyphoonShelterBasinDrag()) {
       const endTile = lastKnownTile ?? dragStartTile;

@@ -87,13 +87,15 @@ function choosePortEstateGate(columns, length, isRoadAt = null) {
 }
 
 // Every module of a plot `length` tiles of coast by `depth`: [{ kind, p, q, w, h, phase }]. `gate` false is an
-// extension, which shares the gate of the port it joins. Phase 0 is the gate, the two quay modules by it and the
+// extension, which shares the gate of the port it joins and is built out from the end (`near`: 'low' or 'high') that port is at. Phase 0 is the gate, the two quay modules by it and the
 // stacks behind them; every column further out is a phase of its own, the nearest first.
-function layOutPortEstate(length, depth, { isRoadAt = null, gate = true } = {}) {
+function layOutPortEstate(length, depth, { isRoadAt = null, gate = true, near = null } = {}) {
   if (length < PORT_ESTATE_COLS || depth < PORT_ESTATE_MIN_DEPTH) return null;
   const columns = getPortEstateColumns(length);
   const rows = getPortEstateRows(depth);
   const at = choosePortEstateGate(columns, length, isRoadAt);
+  const wholes = columns.map((c, i) => (c.w === PORT_ESTATE_COLS ? i : -1)).filter((i) => i >= 0);
+  if (near) at.column = near === 'high' ? wholes.at(-1) : wholes[0];
   const wholeOut = columns
     .map((c, i) => ({ i, whole: c.w === PORT_ESTATE_COLS, off: Math.abs(c.p + c.w / 2 - columns[at.column].p - PORT_ESTATE_COLS / 2), p: c.p }))
     .sort((a, b) => a.off - b.off || a.p - b.p);

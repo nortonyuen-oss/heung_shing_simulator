@@ -1009,7 +1009,7 @@ function advanceTramFleet(scene, delta, amount = null) {
       placed.push({ v, line, ...at, heading: tramAxisHeading(at.pos, at.heading, state.tracks) });
     });
   });
-  const traffic = scene ? [...(scene.trafficVisualState?.vehicles || []), ...(scene.transportVisualState?.vehicles || [])]
+  const traffic = scene ? [...(scene.trafficVisualState?.vehicles || []), ...(scene.trafficVisualState?.lorries?.list || []), ...(scene.transportVisualState?.vehicles || [])]
     .map(trafficVehicleMapPoint).filter(Boolean) : [];
   placed.forEach((t) => {
     const plan = plans.get(t.line.id);

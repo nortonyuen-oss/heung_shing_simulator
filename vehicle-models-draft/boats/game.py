@@ -5,7 +5,11 @@ backwards): day, and night - for a fishing boat two frames in which every lamp i
 moved, for any other boat one steady picture. She is cut
 at the waterline; the night frames carry the light on the water round her, fading out within a few metres. Writes
 ts_<name>_<view>[__lit|__litb].png and <name>.json (her place on the water, in pixels). The ferry is the same seen
-from either end, so two views are all of her: --views a,c."""
+from either end, so two views are all of her: --views a,c.
+
+The night as rendered is her own lamps on a dark hull; the game's is made from it: put the night pictures in
+scripts/source-art/shipNights/ and the day ones in Models/, then node scripts/relight-ship-nights.js
+(the hull at the night level of every building, her lamps laid over it)."""
 import argparse
 import importlib
 import json

@@ -176,7 +176,7 @@ function addHarborFrontageToCache(row, col, record, side = '') {
 function rebuildHarborFrontageTileCache() {
   harborFrontageTileIds.clear();
   Object.entries(buildingData).forEach(([id, record]) => {
-    if (record?.type !== HARBOR_BUILDING_TYPE) return;
+    if (record?.type !== HARBOR_BUILDING_TYPE || record.portEstate) return;
     const [row, col] = id.split(':').map(Number);
     addHarborFrontageToCache(row, col, record);
   });
@@ -206,7 +206,7 @@ function refreshAllHarborFrontages(scene) {
 
 function refreshHarborSprites(scene) {
   Object.entries(buildingData).forEach(([id, record]) => {
-    if (record.type !== HARBOR_BUILDING_TYPE) return;
+    if (record.type !== HARBOR_BUILDING_TYPE || record.portEstate) return;
     const [row, col] = id.split(':').map(Number);
     const footprintCols = record.footprintCols ?? HARBOR_FOOTPRINT_COLS;
     const footprintRows = record.footprintRows ?? HARBOR_FOOTPRINT_ROWS;

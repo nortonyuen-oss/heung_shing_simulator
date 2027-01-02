@@ -155,6 +155,11 @@ function updateBuildingPlacementGuide(scene, pointer) {
     drawAirportEstatePlacementPreview(scene, tile.row, tile.col);
     return;
   }
+  // 貨櫃碼頭: the same (port-estate-city.js)
+  if (selectedTool === 'harbor' && typeof drawPortEstatePlacementPreview === 'function') {
+    drawPortEstatePlacementPreview(scene, tile.row, tile.col);
+    return;
+  }
   // 海底隧道: dragged from shore to shore (drawUnderseaTunnelDragPreview); before the drag, the
   // tile it would start from, green on land at sea level
   if (selectedTool === 'undersea-tunnel') {
@@ -197,9 +202,7 @@ function updateBuildingPlacementGuide(scene, pointer) {
     else drawFootprintGuide(scene, tile.row - Math.floor(footprintRows / 2), tile.col - Math.floor(footprintCols / 2), footprintCols, footprintRows, false);
     return;
   }
-  const canPlace = selectedTool === 'harbor' && typeof canPlaceHarborFootprint === 'function'
-    ? canPlaceHarborFootprint(tile.row, tile.col)
-    : selectedTool === 'bus-depot'
+  const canPlace = selectedTool === 'bus-depot'
       ? canPlaceOrRotateBusDepot(scene, tile.row, tile.col)
       : selectedTool === 'ferry-pier' && typeof whyNotFerryPier === 'function'
         ? !whyNotFerryPier(tile.row, tile.col)
@@ -475,6 +478,9 @@ function drawTouchPlacementPreview(scene, draft) {
   // 機場區: its runways, taxiways, aprons and buildings' lots over the land (airport-estate.js)
   if (draft.tool === 'airfield-estate' && draft.end && typeof drawAirportEstatePlan === 'function') {
     drawAirportEstatePlan(scene, g, getAirportEstateDrag(draft.start, draft.end));
+  }
+  if (draft.tool === 'harbor' && draft.end && typeof drawPortEstatePlan === 'function') {
+    drawPortEstatePlan(scene, g, getPortEstateDrag(draft.start, draft.end));
   }
   // 公屋／居屋: the estate it would plan - blocks, facilities and parks - with its summary in the status
   // line (housing-estates.js)

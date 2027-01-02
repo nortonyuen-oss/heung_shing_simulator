@@ -208,6 +208,7 @@ function mobileRenderDraft(draft) {
   if (draft.tool === 'promenade' && plan?.pierToggle) status.textContent = mobileText('pierToggleHint');
   // 機場區: the airport the rectangle makes - runways, terminals, flights - or what stops it (airport-estate.js)
   if (draft.tool === 'airfield-estate' && plan?.airportSummary) status.textContent = plan.airportSummary;
+  if (draft.tool === 'harbor' && plan?.portSummary) status.textContent = plan.portSummary;
   if (plan?.option) document.getElementById('mobile-build-name').textContent = t(plan.option.titleKey);
   status.style.color = plan && !plan.ok ? '#8d1f1e' : '#374451';
   document.getElementById('mobile-build-cost').textContent = plan ? formatMoney(plan.cost) : '—';
@@ -551,7 +552,7 @@ function mobileRenderPage() {
         const type = TOUCH_BUILDING_TYPES[tool];
         const lock = type ? getInfraPlacementLock(type) : { unlocked: true };
         const detail = lock.unlocked ? '' : describeSpecialBuildingLockReason(lock);
-        const cost = type ? formatMoney(INFRA_COSTS[type]) : tool === 'road' ? `${formatMoney(COST_ROAD)} / ▧`
+        const cost = tool === 'harbor' ? `${formatMoney(PORT_ESTATE_MIN_COST)}+` : type ? formatMoney(INFRA_COSTS[type]) : tool === 'road' ? `${formatMoney(COST_ROAD)} / ▧`
           : tool === 'bus-stop' ? formatMoney(COST_BUS_STOP) : tool === 'bus-depot' ? formatMoney(COST_BUS_DEPOT)
             : tool === 'dezone' ? t('toolRow.free') : tool === 'tree' ? formatMoney(COST_TREE)
               : tool === 'power-line' ? formatMoney(COST_POWER_LINE) : tool === 'district-sign' ? formatMoney(DISTRICT_SIGN_COST)

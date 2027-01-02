@@ -178,7 +178,7 @@ function updateBuildingView(scene, time) {
       seen.add(sprite);
       if (applyBuildingViewToSprite(sprite, mode) && !sprite.__viewHidden) shownAgain = true;
     }
-    if (sprite.__viewHidden) wanted.add(id);
+    if (sprite.__viewHidden && !sprite.portPart) wanted.add(id);
   });
 
   for (const [id, tile] of tiles) {

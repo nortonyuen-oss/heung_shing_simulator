@@ -838,6 +838,7 @@ function updateTransportVisuals(time, delta) {
   const leaderBuckets = buildTrafficLegBuckets([
     ...state.vehicles,
     ...(scene.trafficVisualState?.vehicles || []),
+    ...(scene.trafficVisualState?.lorries?.list || []),
     ...(scene.trafficVisualState?.iceCreamEvent ? [scene.trafficVisualState.iceCreamEvent] : []),
     // (the trams in the lanes of a narrow road: tram-lines.js)
     ...(scene.tramTrafficLeaders || []),

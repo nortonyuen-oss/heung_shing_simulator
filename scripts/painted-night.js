@@ -14,7 +14,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const PAINTED_NIGHT_DIRS = Object.freeze(['scripts/source-art/nathanRoad/night', 'scripts/source-art/shunTak/night', 'scripts/source-art/macauTerminal/night', 'scripts/source-art/harbourCity/night', 'scripts/source-art/bankOfChina/night', 'scripts/source-art/heungShingBank/night', 'scripts/source-art/ifcTower/night', 'scripts/source-art/connaughtTower/night', 'scripts/source-art/footballStadium/night', 'scripts/source-art/parks/night', 'scripts/source-art/legislativeCouncil/night', 'scripts/source-art/grandTemple/night', 'scripts/source-art/landmarks/night', 'scripts/source-art/civicLandmarks/night']);
+const PAINTED_NIGHT_DIRS = Object.freeze(['scripts/source-art/nathanRoad/night', 'scripts/source-art/shunTak/night', 'scripts/source-art/macauTerminal/night', 'scripts/source-art/harbourCity/night', 'scripts/source-art/bankOfChina/night', 'scripts/source-art/heungShingBank/night', 'scripts/source-art/ifcTower/night', 'scripts/source-art/connaughtTower/night', 'scripts/source-art/footballStadium/night', 'scripts/source-art/parks/night', 'scripts/source-art/legislativeCouncil/night', 'scripts/source-art/grandTemple/night', 'scripts/source-art/landmarks/night', 'scripts/source-art/civicLandmarks/night', 'scripts/source-art/containerPort/night']);
 // 香城大球場's four (football-stadium.js): its roofs, stands and pitch lie under the floodlights.
 const STADIUM = ['footballStadium10-a', 'footballStadium10-b', 'footballStadium10-a-match', 'footballStadium10-b-match'];
 // The parks and sports grounds (building-models-draft/parks): lamps and floodlights over open ground, lit till morning.
@@ -27,12 +27,16 @@ const CIVIC = ['legislativeCouncil4-a', 'legislativeCouncil4-b', 'grandTemple4-0
 // its painting: the spill of its lamps down the walls, their halo reaching out past them, and its large lights, the
 // frame itself, burning in every variant. All of it is laid over the bake's own night facade, as bright as every other
 // building's (Norton 2027-01-02: 全部新起既夜景要跟返之前既明暗度; these had their paintings' walls, half as bright).
-const AS_PAINTED = new Set(['commercialBuilding5-01-UH', 'commercialBuilding4-10-UH', 'commercialBuilding4-09-UH', 'commercialBuilding3-08-H', ...STADIUM, ...PARKS, ...CIVIC]);
+// 貨櫃碼頭's modules and cranes (port-estate-city.js): the yards and the quay lie under high masts, lit till morning.
+const PORT = (() => { try { return fs.readdirSync(path.join(__dirname, 'source-art/containerPort/night')).map((f) => f.replace(/\.png$/, '')); } catch { return []; } })();
+const AS_PAINTED = new Set(['commercialBuilding5-01-UH', 'commercialBuilding4-10-UH', 'commercialBuilding4-09-UH', 'commercialBuilding3-08-H', ...STADIUM, ...PARKS, ...CIVIC, ...PORT]);
 // A wall floodlit all over (康樂大廈款, every window rim a silver ring) is no light that goes out room by room: only
 // what is nearly white, the lit panes, is;
 // the rest of the painting burns all night. `allNight`: and the stadium's every light does, its roofs as white as its panes; and a park's lamps.
 const FLOODLIT = Object.freeze({ 'commercialBuilding3-08-H': Object.freeze({ luma: Object.freeze([178, 210]) }),
-  ...Object.fromEntries([...STADIUM, ...PARKS, ...CIVIC].map((k) => [k, Object.freeze({ allNight: true })])) });
+  ...Object.fromEntries([...STADIUM, ...PARKS, ...CIVIC, ...PORT].map((k) => [k, Object.freeze({ allNight: true })])) });
+// A port works all night: its modules wear `__night` from dusk to dawn (getBuildingNightKind), so they have no other variant.
+const hasOneNight = (name) => name.startsWith('portEstate-');
 const SPILL_OVER_FACADE = 1.2;       // lamplight on a wall: what the painting has beyond this much of its dark facade
 const FRAME_SHARE = 0.002;           // a light of this much of the silhouette is the frame's
 // the bake's night facade (scripts/bake-night-textures.js VARIANTS / DIM_TINT)
@@ -203,8 +207,31 @@ function paintedNightVariants(day, night, W, H, seed = '', pixel = 1) {
   return { variants: out, stats, lights: lights.length - 1, facade, gain };
 }
 
+// One night picture made the same way from a render of a model lit by its own lamps (the boats: relight-ship-nights.js): the day art
+// dimmed as every wall is, the lamps' light on it, and the lamps and the panes as they were rendered, never darker than the wall beside them.
+function relitNight(day, night, W, H) {
+  const { mask, facade } = paintedNightLights(day, night, W, H);
+  const { dim } = PAINTED_NIGHT_VARIANTS.__night;
+  const raw = Buffer.alloc(W * H * 4);
+  for (let p = 0; p < W * H; p += 1) {
+    const i = p * 4;
+    const alpha = Math.max(day[i + 3], night[i + 3]);
+    if (!alpha) continue;
+    const solid = day[i + 3] > 127;
+    const spill = solid ? Math.max(0, 1 - facade * SPILL_OVER_FACADE * luma(day, i) / Math.max(1, luma(night, i))) : 1;
+    for (let c = 0; c < 3; c += 1) {
+      // (past her outline: the render's own, the halo and the light on the water)
+      const wall = day[i + 3] ? day[i + c] * (1 - dim + dim * PAINTED_NIGHT_TINT[c] / 255) : 0;
+      const lit = 255 - (255 - wall) * (1 - night[i + c] * spill / 255);
+      raw[i + c] = Math.round(Math.max(lit, night[i + c] * mask[p]));
+    }
+    raw[i + 3] = alpha;
+  }
+  return raw;
+}
+
 module.exports = {
-  AS_PAINTED, FLOODLIT,
+  AS_PAINTED, FLOODLIT, hasOneNight,
   PAINTED_NIGHT_DIRS, PAINTED_NIGHT_VARIANTS, findPaintedNightSources, stagePaintedNight,
-  paintedNightLights, paintedNightVariants, lightDraw,
+  paintedNightLights, paintedNightVariants, relitNight, lightDraw,
 };

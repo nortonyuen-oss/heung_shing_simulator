@@ -574,6 +574,7 @@ async function main() {
     // (the painting is part of what the variants are made from: its own hash in theirs)
     const paintedHash = require('crypto').createHash('sha256').update(fs.readFileSync(paintedSources.get(slug))).digest('hex').slice(0, 12);
     for (const variant of VARIANTS) {
+      if (variant.suffix !== '__night' && paintedNight.hasOneNight(path.basename(logicalPath))) continue;
       const raw = variants[variant.suffix];
       if (sampleOnly.length) {
         await sharp(raw, { raw: { width, height, channels: 4, premultiplied: false } }).png()

@@ -134,6 +134,8 @@ const city = {
   airportRoutesSeeded: false,
   // 機場區 (airport-estate.js): null, or { row, col, rows, cols, axis, level, built, lastBuildMonth, blocked }
   airportEstate: null,
+  // 貨櫃碼頭 (port-estate-city.js): the stretches of coast dragged out for container ports
+  portEstates: [],
   airportHistory: [],
   // 九龍城寨文化園區 (walled-city.js): the film shooting, the films made
   walledCity: null,
@@ -529,6 +531,7 @@ function resetGameState() {
   city.airportRoutes = null;
   city.airportRoutesSeeded = false;
   city.airportEstate = null;
+  city.portEstates = [];
   city.airportHistory = [];
   city.walledCity = null;
   city.housingZones = {};

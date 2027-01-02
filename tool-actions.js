@@ -47,8 +47,7 @@ function getTouchToolOptions(tool) {
     return { turn: typeof typhoonShelterFloatingRestaurantTurn !== 'undefined' ? typhoonShelterFloatingRestaurantTurn : 'cols' };
   }
   const type = TOUCH_BUILDING_TYPES[tool];
-  const model = type === HARBOR_BUILDING_TYPE ? HARBOR_MODELS[Object.keys(HARBOR_MODELS)[0]]
-    : type ? selectInfraPlacementModel(type) : null;
+  const model = type === HARBOR_BUILDING_TYPE ? null : type ? selectInfraPlacementModel(type) : null;
   // 公屋／居屋 (housing-types.js): the residential tool starts on the type last picked, at the density it allows
   if (tool === 'zone-res') {
     const housingType = typeof getSelectedHousingType === 'function' ? getSelectedHousingType() : 'private';
@@ -350,6 +349,14 @@ function previewTouchToolAction(scene, draft) {
     plan.tiles = drag.site ? drag.newTiles.map(({ row: r, col: c }) => ({ row: r, col: c })) : [];
     plan.airportSummary = describeAirportEstateDrag(drag);
     identity = drag.site ? [drag.site, (drag.blocked || []).length, getAirportEstate()?.revision || 0, JSON.stringify(getAirportEstateRequest())] : [];
+  } else if (draft.tool === 'harbor') {
+    const drag = getPortEstateDrag(draft.start, draft.end);
+    plan.ok = !!drag.plan && !drag.reason;
+    plan.reason = plan.ok ? '' : drag.reason;
+    plan.cost = drag.cost || 0;
+    plan.tiles = touchRectTiles(draft.start, draft.end);
+    plan.portSummary = describePortEstateDrag(drag);
+    identity = [drag.rect, drag.sea || '', drag.blocked.length, drag.fill.length, portEstateRevision];
   } else if (draft.tool === 'promenade') {
     const tiles = touchRectTiles(draft.start, draft.end);
     const singleExisting = draft.start.row === draft.end.row && draft.start.col === draft.end.col && isPromenadeTile(row, col);
@@ -508,6 +515,8 @@ function commitTouchToolAction(scene, draft, plan) {
     ok = placeUnderseaTunnel(scene, draft.start, draft.end);
   } else if (draft.tool === 'airfield-estate') {
     ok = commitAirportEstateDrag(scene, draft.start, draft.end);
+  } else if (draft.tool === 'harbor') {
+    ok = commitPortEstateDrag(scene, draft.start, draft.end);
   } else if (draft.tool === 'typhoon-shelter') {
     ok = commitTyphoonShelterPlan(scene, plan.shelterPlan, plan.shelterAnalysis);
     // a basin only plans the shelter: its panel (開展工程, 擴建, 刪除) follows, as it does on the desktop -
@@ -532,8 +541,7 @@ function commitTouchToolAction(scene, draft, plan) {
     ok = placeTyphoonShelterFloatingRestaurant(scene, draft.start.row, draft.start.col);
   } else if (TOUCH_BUILDING_TYPES[draft.tool]) {
     const { row, col } = draft.start;
-    ok = draft.tool === 'harbor' ? placeHarborBuilding(scene, row, col)
-      : placeInfraBuilding(scene, row, col, TOUCH_BUILDING_TYPES[draft.tool], draft.options.model);
+    ok = placeInfraBuilding(scene, row, col, TOUCH_BUILDING_TYPES[draft.tool], draft.options.model);
   } else if (draft.tool === 'road') {
     commitRoadDrag(scene, draft.start, draft.end, draft.options?.bridge || 'ground');
   } else if (draft.tool.startsWith('zone-')) {

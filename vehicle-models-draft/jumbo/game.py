@@ -3,7 +3,8 @@
 Four views at the game's angle (30 degrees down, along the map's diagonals), on 1024 px squares: day, and night:
 two halves of her bulbs lit in turn, then put together (steady()), as she must not flicker (2026-12-29). The hull is cut at the waterline; the night frames carry the light on the
 water in front of the ship. Writes ts_floatingRestaurant1_<view>[__lit|__litb].png and views.json (where the ship meets the
-water, in pixels). A night frame needs the day picture of its view in OUT."""
+water, in pixels). A night frame needs the day picture of its view in OUT.
+The night pictures go in scripts/source-art/shipNights/; node scripts/relight-ship-nights.js makes the game's from them."""
 import argparse
 import json
 import math

@@ -111,7 +111,8 @@ function handleNewTool(scene, tile) {
   if (selectedTool === 'park-large')     return placePark(scene, row, col, { type: 'park_large', spriteKey: 'park_large', footprintCols: 3, footprintRows: 3 });
   if (selectedTool === 'sports-ground')  return placeSelectedSportsGround(scene, row, col);
   if (selectedTool === 'tree')           return plantTreeWithTool(scene, row, col);
-  if (selectedTool === 'harbor')         return placeHarborBuilding(scene, row, col);
+  // 貨櫃碼頭: dragged out along the coast and committed on pointerup (port-estate-city.js commitPortEstateDrag)
+  if (selectedTool === 'harbor')         return true;
   // 海鮮舫: moored on the sea, in a typhoon shelter or out of one (typhoon-shelter-fishery.js)
   if (selectedTool === 'floating-restaurant') return placeTyphoonShelterFloatingRestaurant(scene, row, col);
   if (LANDMARK_TOOL_BUILDING_TYPES[selectedTool] && selectedTool !== 'harbor') {
@@ -639,59 +640,6 @@ function placeInfraBuilding(scene, row, col, buildingType, placementModel = null
     announceStockExchangeBuiltNewspaper();
   }
 
-  return true;
-}
-
-// ── Container port ──────────────────────────────────────────────────────────
-// Footprint is fixed (HARBOR_FOOTPRINT_COLS x HARBOR_FOOTPRINT_ROWS) but the
-// sprite is picked per-tile from the coastline shape — see getHarborVisualKey
-// in main.js, which also keeps it correct across map rotations.
-
-function placeHarborBuilding(scene, row, col) {
-  if (!isInsideMap(row, col)) return false;
-  if (!isSpecialBuildingUnlocked(HARBOR_BUILDING_TYPE)) return false;
-  if (!canPlaceHarborFootprint(row, col)) {
-    showToast(t('toast.harborNeedsCoastline'), 'warning');
-    return false;
-  }
-
-  const coast = analyzeHarborCoast(row, col);
-  if (!coast) return false;
-
-  const cost = INFRA_COSTS[HARBOR_BUILDING_TYPE];
-  if (!spendBudget(cost)) {
-    showToast(t('toast.notEnoughFunds'), 'warning');
-    return false;
-  }
-
-  const key = getHarborVisualKey(row, col, HARBOR_FOOTPRINT_COLS, HARBOR_FOOTPRINT_ROWS, coast.side);
-  const opts = harborModelMetadata[key] ?? HARBOR_MODELS[key];
-  placeSpriteBuilding(scene, row, col, key, opts);
-
-  const id = getTileId(row, col);
-  buildingData[id] = {
-    type: HARBOR_BUILDING_TYPE,
-    level: 1,
-    population: 0,
-    age: 0,
-    spriteKey: key,
-    assetId: HARBOR_MODELS[key]?.path,
-    footprintCols: HARBOR_FOOTPRINT_COLS,
-    footprintRows: HARBOR_FOOTPRINT_ROWS,
-    harborWaterSide: coast.side,
-    harborCoastMode: coast.coastMode,
-    originX: opts.originX,
-    originY: opts.originY,
-    scale: opts.scale,
-    scaleX: opts.scaleX,
-    scaleY: opts.scaleY,
-    offsetX: opts.offsetX,
-    offsetY: opts.offsetY,
-    anchorMode: opts.anchorMode,
-  };
-  addHarborFrontageToCache(row, col, buildingData[id], coast.side);
-  refreshHarborCoastTiles(scene, row, col, coast.side);
-  refreshInfrastructureEffects(scene);
   return true;
 }
 

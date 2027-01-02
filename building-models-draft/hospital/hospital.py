@@ -277,7 +277,7 @@ def build(look='grey', pose='port'):
     return coll
 
 
-ACROSS, WIDE, HIGH = 1024, 1024, 1024                       # the game's picture
+ACROSS, WIDE, HIGH = 1024 * 4 / 6, 1024, 1024                       # the game's picture
 LOT, BASE, TALL, PIECES = (0.0, 0.0, LX, LY), 0.0, 52, ((0, 0, 6, 6),)
 PAGE = dict(title='香城醫院　線稿', note='一格地 20 米，成幅地 6 × 6 格；每層 4 米，每條邊都打直', box=(-4, 124, -4, 124, -2, 52), scale=9, names={'north': '正面', 'west': '右面（救護車入口）', 'south': '背面（估計）', 'east': '左面（估計）', 'top': '俯視（下邊係正面）'}, dims=[
     ('north', (-2, 0, 0), (-2, 0, POD + 8 * H + 2.5), '43 米', 52, 0), ('north', (121, 0, 0), (121, 0, POD + 6 * H + RIM), '34 米', -52, -60), ('top', (5, 32, 0), (104, 32, 0), '大樓 99 米', 0, 20), ('top', (2.5, 34, 0), (2.5, 115, 0), '81 米', 48, 0), ('top', (0, -2, 0), (120, -2, 0), '地 120 米', 0, 18)])

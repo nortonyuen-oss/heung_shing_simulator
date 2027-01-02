@@ -57,4 +57,6 @@ def indoors(M, e=.05):
 
 
 def weather(M, own, walls, roofs, k=.7):
-    ship_age.age(M, .9, {**AGE, **own}, ()); city.dress(M); city.weather(M, walls, roofs, k)
+    table = {**city.AGE, **AGE, **own}
+    if 'tile' in M: ship_age.age({'wall tile': M['tile']}, .9, {'wall tile': table.pop('tile')}, ())             # (ship_age's 'tile' is a mossy roof's)
+    ship_age.age(M, .9, table, ()); city.ground(M); city.weather(M, walls, roofs, k)

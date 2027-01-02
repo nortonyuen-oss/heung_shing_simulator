@@ -27,7 +27,7 @@ NAME, LATIN = '香城理工大學', ('THE', 'HEUNG SHING', 'POLYTECHNIC', 'UNIVE
 TALL_BLOCK = (34.0, 78.0, 66.0, 104.0, 13)                   # 李超人樓, after the campaign's tycoon
 RND = (100.0, 20.0, 6.0, 35.0)                               # the round tower: x, y, radius, top
 
-DAY = {'brick': ((.36, .125, .065), .85), 'brick2': ((.31, .10, .055), .85), 'plum': ((.19, .048, .038), .75), 'seam': ((.23, .075, .045), .9), 'seam2': ((.12, .035, .03), .9), 'glass': ((.03, .05, .06), .12), 'sky': ((.03, .17, .22), .10), 'sky2': ((.05, .23, .28), .12), 'mull': ((.07, .06, .055), .5), 'louvre': ((.085, .06, .045), .6), 'coping': ((.44, .36, .29), .8), 'concrete': ((.44, .42, .38), .85),
+DAY = {'sign': ((.80, .79, .75), .5), 'brick': ((.36, .125, .065), .85), 'brick2': ((.31, .10, .055), .85), 'plum': ((.19, .048, .038), .75), 'seam': ((.23, .075, .045), .9), 'seam2': ((.12, .035, .03), .9), 'glass': ((.03, .05, .06), .12), 'sky': ((.03, .17, .22), .10), 'sky2': ((.05, .23, .28), .12), 'mull': ((.07, .06, .055), .5), 'louvre': ((.085, .06, .045), .6), 'coping': ((.44, .36, .29), .8), 'concrete': ((.44, .42, .38), .85),
        'pave': ((.40, .21, .14), .9), 'pave2': ((.50, .35, .24), .9), 'joint': ((.23, .12, .08), .9), 'inner': ((.05, .05, .05), .8), 'deck': ((.27, .25, .22), .95), 'turf': ((.10, .20, .045), .95), 'canopy': ((.10, .27, .28), .15), 'white': ((.80, .79, .75), .5), 'steel': ((.44, .46, .47), .4), 'dark': ((.03, .032, .035), .7), 'black': ((.035, .037, .04), .5), 'red': ((.55, .03, .03), .5), 'road': ((.17, .17, .165), .9), 'line': ((.72, .70, .62), .8),
        'bench': ((.32, .17, .07), .6), 'iron': ((.03, .035, .035), .5), 'tile': ((.66, .65, .61), .55), 'tile2': ((.35, .15, .09), .85), 'sill': ((.72, .71, .675), .6)}
 DAY.update({f'{n}_{k}': DAY[n] for n in ('glass', 'sky', 'sky2') for k in looks.LIT})
@@ -179,7 +179,7 @@ def grounds(b, rnd):
 FLAGS = []
 
 
-def knot(f, u, v, r, mat='white', d=.35):
+def knot(f, u, v, r, mat='sign', d=.35):
     """the badge: the town's five petals, each a loop, laced into a ring."""
     for k in range(5):
         a = math.pi / 2 + math.pi * 2 * k / 5; c, s = math.cos(a), math.sin(a); pts = [(u + r * (p * c - q * s), v + r * (p * s + q * c)) for p, q in ((.52 + .44 * math.cos(t), .30 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 21))]; f.b.tube(mat, [f.p(p, q, on(p, q) + d) for p, q in pts], .17, 6)
@@ -193,24 +193,24 @@ def signs(b, coll, mats):
     x, y, r, top = RND; n = [0]; q = math.sqrt(.5)
     f = Face(b, (x + r * q, y - r * q, 0), (q, q, 0), (q, -q, 0))
     def put(text, font, h, f, u, v, m, bend=False, w=0): n[0] += 1; K.letters(text, font, h, lambda a, c: f.p(u + a, v + c, (on(u + a, 0) if bend else 0) + .06), mats[m], coll, f'Sign {n[0]}', weight=w, solid=w > 0)
-    knot(f, 0, top - 4.0, 2.1); [put(t, Y.ZH, 1.35, f, 0, top - 8.1 - 1.75 * k, 'white', True, .03) for k, t in enumerate(NAME)]; [put(t, looks.SONG, 1.05, f, 0, top - 19.4 - 1.65 * k, 'white', True, .02) for k, t in enumerate(LATIN)]
-    for s in 'fr': f, L = Q.sides(TALL_BLOCK[:4])[s]; k = L / 32; f = f.__class__(b, f.o + f.n * .22, f.r, f.n); put('李超人樓', Y.ZH, 2.2 * k, f, L * .22, POD + 4.6 + 13 * 3.9 + 1.5, 'white', w=.02); put('SUPERMAN LI TOWER', looks.SONG, 1.05 * k, f, L * .67, POD + 4.6 + 13 * 3.9 + 1.5, 'white', w=.01)
-    g = Face(b, (5, 8.5, 0), (1, 0, 0), (0, -1, 0)); put(NAME, Y.ZH, 1.5, g, 13.4, 3.6, 'white', w=.02); put(' '.join(LATIN), looks.SANS, .62, g, 11.5, 1.9, 'white')
+    knot(f, 0, top - 4.0, 2.1); [put(t, Y.ZH, 1.35, f, 0, top - 8.1 - 1.75 * k, 'sign', True, .03) for k, t in enumerate(NAME)]; [put(t, looks.SONG, 1.05, f, 0, top - 19.4 - 1.65 * k, 'sign', True, .02) for k, t in enumerate(LATIN)]
+    for s in 'fr': f, L = Q.sides(TALL_BLOCK[:4])[s]; k = L / 32; f = f.__class__(b, f.o + f.n * .22, f.r, f.n); put('李超人樓', Y.ZH, 2.2 * k, f, L * .22, POD + 4.6 + 13 * 3.9 + 1.5, 'sign', w=.02); put('SUPERMAN LI TOWER', looks.SONG, 1.05 * k, f, L * .67, POD + 4.6 + 13 * 3.9 + 1.5, 'sign', w=.01)
+    g = Face(b, (5, 8.5, 0), (1, 0, 0), (0, -1, 0)); put(NAME, Y.ZH, 1.5, g, 13.4, 3.6, 'sign', w=.02); put(' '.join(LATIN), looks.SANS, .62, g, 11.5, 1.9, 'sign')
 
 
 def build(look='grey', pose='port'):
     import bpy
     K.reset_scene(40); coll = bpy.data.collections.new('Polytechnic'); bpy.context.scene.collection.children.link(coll); b = Batch(); rnd, late = random.Random(1972), random.Random(94); C.LAMPS.clear(); Q.LAMPS.clear()
     grounds(b, rnd); podium_court(b, rnd); corner(b, late, rnd); tall(b, late, rnd); others(b, late, rnd)
-    x, y, r, top = RND; q = math.sqrt(.5); knot(Face(b, (x + r * q, y - r * q, 0), (q, q, 0), (q, -q, 0)), 0, top - 4.0, 2.1); w = Face(b, (5, 8.5, 0), (1, 0, 0), (0, -1, 0)); Q.blossom(w, b, 2.9, 3.3, 1.25, 'white')
-    B.GREY = {'brick': .48, 'brick2': .44, 'plum': .36, 'seam': .40, 'seam2': .28, 'mull': .24, 'louvre': .26, 'coping': .62, 'concrete': .58, 'pave': .50, 'pave2': .58, 'joint': .38, 'inner': .15, 'deck': .36, 'turf': .44, 'canopy': .3, 'white': .84, 'steel': .5, 'dark': .1, 'black': .1, 'red': .3, 'road': .3, 'line': .6, 'bench': .3, 'iron': .1, 'tile': .66, 'tile2': .44, 'sill': .7, **{n: .13 if n.startswith('glass') else .20 for n in DAY if n.split('_')[0] in ('glass', 'sky', 'sky2')}}
+    x, y, r, top = RND; q = math.sqrt(.5); knot(Face(b, (x + r * q, y - r * q, 0), (q, q, 0), (q, -q, 0)), 0, top - 4.0, 2.1); w = Face(b, (5, 8.5, 0), (1, 0, 0), (0, -1, 0)); Q.blossom(w, b, 2.9, 3.3, 1.25, 'sign')
+    B.GREY = {'brick': .48, 'brick2': .44, 'plum': .36, 'seam': .40, 'seam2': .28, 'mull': .24, 'louvre': .26, 'coping': .62, 'concrete': .58, 'pave': .50, 'pave2': .58, 'joint': .38, 'inner': .15, 'deck': .36, 'turf': .44, 'canopy': .3, 'white': .84, 'sign': .84, 'steel': .5, 'dark': .1, 'black': .1, 'red': .3, 'road': .3, 'line': .6, 'bench': .3, 'iron': .1, 'tile': .66, 'tile2': .44, 'sill': .7, **{n: .13 if n.startswith('glass') else .20 for n in DAY if n.split('_')[0] in ('glass', 'sky', 'sky2')}}
     M = B.materials({**parks.DAY, **DAY, **{k: v for k, v in C.MATS.items() if k not in DAY}}, look); signs(b, coll, M); obs = b.write(M, coll); import park_paint; park_paint.flags(coll, FLAGS, look)
     if look != 'grey':
         import poly_paint; poly_paint.dress(M, obs, coll, look, sys.modules[__name__])
     return coll
 
 
-ACROSS, WIDE, HIGH = 1024, 1024, 2048                       # the game's picture
+ACROSS, WIDE, HIGH = 1024 * 4 / 6, 1024, 1024                       # the game's picture
 LOT, BASE, TALL, PIECES = (0.0, 0.0, LX, LY), 0.0, 92, ((0, 0, 6, 6),)
 PAGE = dict(title='香城理工大學　線稿', note='一格地 20 米，成幅地 6 × 6 格；紅磚圓筒企喺轉角', box=(-4, 124, -4, 124, -2, 92), scale=9, names={'north': '正面（左下）', 'west': '右面（右下）', 'south': '背面（估計）', 'east': '左面（估計）', 'top': '俯視（右下角係圓筒）'}, dims=[
     ('north', (-2, 0, 0), (-2, 0, 82), '高座頂 82 米', 92, 0), ('north', (121, 0, 0), (121, 0, 35), '圓筒 35 米', -74, -60), ('top', (0, -2, 0), (120, -2, 0), '地 120 米', 0, 18)])

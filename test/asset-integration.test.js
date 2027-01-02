@@ -477,8 +477,8 @@ test('selected civic variants cycle in order and keep their saved sprite key', (
     'community_college_3x3', 'community_college_3x3_alt_2',
   ]);
   assert.deepEqual([...selection.universities], [
-    'university_4x4', 'university_4x4_alt',
-    'university_4x4', 'university_4x4_alt',
+    'university_6x6', 'university_6x6_alt',
+    'university_6x6', 'university_6x6_alt',
   ]);
   assert.match(tools, /selectServiceBuildingModel\(buildingType, existingServiceCount\)/);
   assert.match(tools, /buildingType === 'heritage_temple'[\s\S]*?existingSpecialCount % specialModels\.length/);

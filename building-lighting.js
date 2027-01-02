@@ -442,6 +442,11 @@ const BUILDING_LIGHT_HERO_PROFILES = {
     ],
     lamps: [{ x: 0.29492, y: 0.57227, r: 0.025 }, { x: 0.46582, y: 0.74609, r: 0.025 }],
   }),
+  // painted nights of their own (scripts/source-art/civicLandmarks/night)
+  hospital_6x6: makeBuildingLightProfile({ class: 'svc', panels: [], lamps: [] }),
+  university_6x6: makeBuildingLightProfile({ class: 'svc', panels: [], lamps: [] }),
+  university_6x6_alt: makeBuildingLightProfile({ class: 'svc', panels: [], lamps: [] }),
+  exhibition_center_10x10: makeBuildingLightProfile({ class: 'svc', panels: [], lamps: [] }),
   university_4x4: makeBuildingLightProfile({
     class: 'off', service: true,
     panels: [

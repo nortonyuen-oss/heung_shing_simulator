@@ -9,11 +9,11 @@ AGE = {'brick': (.16, .50, 0, 0), 'brick2': (.16, .55, 0, 0), 'plum': (.14, .45,
 
 def lights(M, obs, coll, T):
     P.rooms(M, obs, {'glass': 1.0, 'sky': .9, 'sky2': 1.0}, cool=(.84, .98, .96)); strip = strips(coll); W, warm = P.WHITE, P.WARM
-    glowing(M, 'white', (1.0, .97, .90), 1.15); M['white'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.5, .5, .48, 1); 'white' in obs and setattr(obs['white'], 'visible_diffuse', False)
+    glowing(M, 'sign', (1.0, .93, .80), 1.0); M['sign'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.5, .5, .48, 1); 'sign' in obs and setattr(obs['sign'], 'visible_diffuse', False)
     x, y, r, top = T.RND
-    for k in range(5): a = math.radians(-112 + 33.5 * k); q = lambda d, da=0: (x + (r + d) * math.cos(a + da), y + (r + d) * math.sin(a + da)); strip((*q(3.4, -.09), .9), (*q(3.4, .09), .9), (-math.cos(a) * .22, -math.sin(a) * .22, 1), 260, (1.0, .84, .66), .5)          # the round tower from its foot
+    for k in range(5): a = math.radians(-112 + 33.5 * k); q = lambda d, da=0: (x + (r + d) * math.cos(a + da), y + (r + d) * math.sin(a + da)); [strip((*q(d, -.06), z), (*q(d, .06), z), (-math.cos(a), -math.sin(a), k_), w, (1.0, .76, .46), 1) for d, z, k_, w in ((9, 7, .35, 230), (11, 17, .25, 260), (11, 28, -.05, 230))]          # the round tower, washed evenly from the road as in the night photographs
     # the ranges by the road: from the planting, and behind the piers under them
-    strip((38, 11.4, 1.3), (88, 11.4, 1.3), (0, .28, 1), 30, (1.0, .84, .66), .5); strip((108.6, 32, 1.3), (108.6, 90, 1.3), (-.28, 0, 1), 30, (1.0, .84, .66), .5)
+    strip((38, 11.4, 1.3), (88, 11.4, 1.3), (0, .28, 1), 52, (1.0, .74, .42), .5); strip((108.6, 32, 1.3), (108.6, 90, 1.3), (-.28, 0, 1), 52, (1.0, .74, .42), .5)
     strip((34, 14.8, 4.1), (90, 14.8, 4.1), (0, .3, -1), 22, W); strip((105.2, 32, 4.1), (105.2, 90, 4.1), (-.3, 0, -1), 22, W); strip((105.2, 98, 4.1), (105.2, 112, 4.1), (-.3, 0, -1), 22, W)
     # the court, the steps, the library's garden
     for y_ in (36, 50, 64, 76): strip((40, y_, T.POD + 5.5), (84, y_, T.POD + 5.5), (0, 0, -1), 13, warm, 2)

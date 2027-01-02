@@ -4,7 +4,14 @@ import math
 import civic_paint as P
 from looks import glowing, strips
 
-AGE = {'skin': (.05, .50, .10, 0), 'skin2': (.06, .55, .10, 0), 'rib': (.05, .4, .05, 0), 'fascia': (.05, .55, .08, 0), 'soffit': (.05, .4, 0, 0), 'band': (.05, .55, .06, 0), 'band2': (.06, .6, .06, 0), 'grey': (.1, .7, .08, 0), 'gold': (.05, .2, 0, 0)}
+# kept clean: a light hand (Norton 2027-01-02)
+AGE = {'skin': (0, .10, 0, 0), 'skin2': (0, .14, 0, 0), 'rib': (0, .15, 0, 0), 'fascia': (0, .18, 0, 0), 'soffit': (0, .2, 0, 0), 'band': (0, .18, 0, 0), 'band2': (0, .22, 0, 0), 'grey': (.04, .28, 0, 0), 'gold': (0, .1, 0, 0), 'deck': (.05, .35, 0, 0), 'flag': (.05, .25, 0, 0), 'panel': (0, .2, 0, 0), 'steel': (0, .15, 0, 0), 'white': (0, .15, 0, 0)}
+
+
+def silver(m, dark, pale, metal=.55, rough=.30):
+    """brushed metal sheets: cool, a soft sheen running down the curve, each sheet a little different."""
+    p = m.node_tree.nodes['Principled BSDF']; q = P.ship_age.Nodes(m); p.inputs['Metallic'].default_value = metal; p.inputs['Roughness'].default_value = rough
+    q.l.new(q.mix(q.ramp(q.noise(.035, (1, 1, 1), 2, .5, off=5), .34, .66), dark, pale), p.inputs['Base Color'])
 
 
 def lights(M, obs, coll, T):
@@ -21,8 +28,7 @@ def lights(M, obs, coll, T):
                 if p[1] > 66: strip(off(p, 7.5, 1.2), off(q, 7.5, 1.2), (-s * n[0], -n[1], 1.1), 26, W)                 # the white blades of the halls
         for y in (80, 90, 100): strip(at(s * 80, y, 8.6), at(s * 80, y + 9, 8.6), (0, 0, -1), 46, W, 2)
     # the roofs, faintly, from the flat one between them
-    for s in (-1, 1): strip(at(s * 40, 66, 52), at(s * 40, 150, 52), (s * .7, 0, -1), 16, (.80, .90, 1.0), 2)
-    strip(at(-20, 140, 64), at(20, 140, 64), (0, -.5, -1), 34, (.80, .90, 1.0), 3); strip(at(-30, 20, 76), at(30, 20, 76), (0, .25, -1), 24, (.80, .90, 1.0), 3)
+    for s in (-1, 1): strip(at(s * 55, 40, 110), at(s * 55, 160, 110), (-s * .3, 0, -1), 62, (.80, .90, 1.0), 6)
     # the gilt flower, the name
     for k in range(4): a = math.pi / 2 * k + .5; x, y = 100 + 5.2 * math.cos(a), 11.5 + 5.2 * math.sin(a); strip((x - .5, y, .6), (x + .5, y, .6), (-math.cos(a), -math.sin(a), 1.0), 190, W, .4)
     glowing(M, 'gold', (1.0, .62, .16), .12); strip((148, 21.5, .5), (172, 21.5, .5), (0, 1, .95), 26, W, .4)
@@ -37,4 +43,5 @@ def dress(M, obs, coll, look, T):
         if g in ('blue', 'blue2', 'clear'): P.sky(M[n], (.16, .42, .50) if g != 'clear' else (.24, .40, .42), .5)
     if look == 'day': P.indoors(M)
     if look == 'night': lights(M, obs, coll, T)
-    P.weather(M, AGE, ('band', 'band2', 'grey', 'fascia', 'hut', 'unit'), ('deck', 'flag'), .7); P.city.weather(M, (), ('skin', 'skin2'), .38)
+    P.weather(M, AGE, ('band', 'band2', 'grey', 'hut', 'unit'), ('deck', 'flag'), .22)
+    silver(M['skin'], (.33, .365, .40), (.48, .52, .56)); silver(M['skin2'], (.25, .28, .31), (.40, .435, .47)); silver(M['fascia'], (.28, .31, .34), (.36, .39, .42), .5, .35)

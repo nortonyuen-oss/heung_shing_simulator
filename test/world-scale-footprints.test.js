@@ -111,13 +111,14 @@ test('schools and the hospital take their survey footprints; saved ones keep the
   assert.deepEqual(sizes(values.models.secondary_school), ['secondary_school_3x3:3x3', 'secondary_school_3x3_alt:3x3'],
     'both designs are the same school: the preview footprint matches whichever is built');
   assert.deepEqual(sizes(values.models.library), ['library_3x3:3x3']);
-  assert.deepEqual(sizes(values.models.hospital), ['hospital_5x5:5x5']);
+  assert.deepEqual(sizes(values.models.hospital), ['hospital_6x6:6x6']);
   Object.entries(values.all).forEach(([type, models]) => {
     const current = values.models[type];
     const legacy = models.filter((model) => model.legacy);
     assert.ok(legacy.length > 0, `${type} keeps its old lot for saved cities`);
     legacy.forEach((model) => {
-      const twin = current.find((candidate) => candidate.path === model.path);
+      // (the hospital's two old lots share one old picture)
+      const twin = current.find((candidate) => candidate.path === model.path) ?? legacy.find((candidate) => candidate.path === model.path && !candidate.textureKey);
       // the same art shares its texture; the primary school's old lot keeps its own (unshrunk) art
       if (twin) assert.equal(values.textureKey(model), twin.spriteKey, `${model.spriteKey} shares the texture`);
       else assert.equal(values.textureKey(model), model.spriteKey, `${model.spriteKey} has its own texture`);

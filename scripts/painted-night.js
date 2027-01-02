@@ -14,14 +14,15 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const PAINTED_NIGHT_DIRS = Object.freeze(['scripts/source-art/nathanRoad/night', 'scripts/source-art/shunTak/night', 'scripts/source-art/macauTerminal/night', 'scripts/source-art/harbourCity/night', 'scripts/source-art/bankOfChina/night', 'scripts/source-art/heungShingBank/night', 'scripts/source-art/ifcTower/night', 'scripts/source-art/connaughtTower/night', 'scripts/source-art/footballStadium/night', 'scripts/source-art/parks/night', 'scripts/source-art/legislativeCouncil/night', 'scripts/source-art/grandTemple/night', 'scripts/source-art/landmarks/night']);
+const PAINTED_NIGHT_DIRS = Object.freeze(['scripts/source-art/nathanRoad/night', 'scripts/source-art/shunTak/night', 'scripts/source-art/macauTerminal/night', 'scripts/source-art/harbourCity/night', 'scripts/source-art/bankOfChina/night', 'scripts/source-art/heungShingBank/night', 'scripts/source-art/ifcTower/night', 'scripts/source-art/connaughtTower/night', 'scripts/source-art/footballStadium/night', 'scripts/source-art/parks/night', 'scripts/source-art/legislativeCouncil/night', 'scripts/source-art/grandTemple/night', 'scripts/source-art/landmarks/night', 'scripts/source-art/civicLandmarks/night']);
 // 香城大球場's four (football-stadium.js): its roofs, stands and pitch lie under the floodlights.
 const STADIUM = ['footballStadium10-a', 'footballStadium10-b', 'footballStadium10-a-match', 'footballStadium10-b-match'];
 // The parks and sports grounds (building-models-draft/parks): lamps and floodlights over open ground, lit till morning.
 const PARKS = ['park1-01', 'park1-02', 'park1-03', 'park1-04', 'park2-02', 'park2-03-highScore', 'park3-01', 'sportField3-01', 'sportField3-02', 'swimmingPool3-01',
   'victoriaPark4-01', ...[1, 2, 3, 4, 5, 6].map((n) => `victoriaPark4-module0${n}`)];
 // 立法局大樓 (legislative-council.js), its arcades and dome, and 大型寺廟, its roofs and lanterns: floodlit till morning.
-const CIVIC = ['legislativeCouncil4-a', 'legislativeCouncil4-b', 'grandTemple4-01'];
+// And 香城醫院, 香城大學, 香城理工大學 and 香城會議展覽中心.
+const CIVIC = ['legislativeCouncil4-a', 'legislativeCouncil4-b', 'grandTemple4-01', 'hospital6-01', 'university6-01', 'university6-02', 'exhibitionCentre10-01'];
 // A building known by its lights (中銀大廈's braces, 香城銀行's trusses, 二期國金款's crown, 康樂大廈款's rings, Norton 2027-01-01) is shown as it was painted: its glass
 // nearly black (only a little of the bake's facade in it, so that the dusk swap does not jolt), the halo of
 // its lamps reaching out past the walls, and its large lights, the frame itself, burning in every variant.

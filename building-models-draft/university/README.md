@@ -28,4 +28,6 @@
 
 出圖：`python campus.py --look grey --out out`、`python poly.py --look grey --out out`；線稿 `../shuntak/lines.py OUT.png campus`（或 `poly`）。參考相係人哋嘅作品，冇放入 repo。
 
-進度：線稿、灰模等確認。
+進度：已入遊戲（`university_6x6` 本部大樓、`university_6x6_alt` 理工，正面向左下）。舊存檔嗰啲保留舊圖同舊地盤。
+
+塗裝、舊化、夜燈喺 `campus_paint.py`、`poly_paint.py`：本部大樓迴廊暖光同鐘樓鐘面；理工白字招牌、課室、廣場，全部固定唔閃。夜燈照夜景相（迴廊琥珀黃光、鐘樓鐘面白光；理工磚牆淡淡街燈黃光）。遊戲圖：`../shuntak/game.py MODEL OUT --only a`。真比例 3D 檔：`out/campus_{day,night}.{blend,glb}`、`out/poly_{day,night}.{blend,glb}`，1 單位 = 1 米。

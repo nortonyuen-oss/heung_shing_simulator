@@ -276,7 +276,7 @@ def build(look='grey', pose='port'):
     return coll
 
 
-ACROSS, WIDE, HIGH = 1024, 1024, 1024                       # the game's picture
+ACROSS, WIDE, HIGH = 1024 * 4 / 6, 1024, 1024                       # the game's picture
 LOT, BASE, TALL, PIECES = (0.0, 0.0, LX, LY), 0.0, 50, ((0, 0, 6, 6),)
 PAGE = dict(title='香城大學（本部大樓）　線稿', note='一格地 20 米，成幅地 6 × 6 格；左右對稱', box=(-4, 124, -4, 124, -2, 50), scale=9, names={'north': '正面', 'west': '右面', 'south': '背面（估計）', 'east': '左面', 'top': '俯視（下邊係正面）'}, dims=[
     ('north', (-2, 0, 0), (-2, 0, 41.8), '鐘樓頂 42 米', 90, 0), ('north', (18, 0, -1), (102, 0, -1), '正面闊 84 米', 0, 26), ('west', (0, 30, 1), (0, 108, 1), '深 78 米', 0, 34), ('top', (0, -2, 0), (120, -2, 0), '地 120 米', 0, 18)])

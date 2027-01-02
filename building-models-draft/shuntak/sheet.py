@@ -25,6 +25,9 @@ if sys.argv[5:] == ['legco']:
 if sys.argv[5:] == ['temple']:
     ROWS = [[('g_a', '遊戲角度（正面向左下，建議用）'), ('g_b', '另一個角度（正面向右下）')], [('gate', '牌坊、石級、十二生肖'), ('hall', '大殿同內院')], [('side', '右邊：綠頂樓、銅亭、八角亭'), ('air', '半空望正面')]]; NOTE = '地 4 × 4 格（80 × 80 米）　大殿頂 21.7 米'
     if look != 'grey': ROWS = ROWS[:2]
+if sys.argv[5:] == ['hospital']:
+    ROWS = [[('g_a', '遊戲角度（正面向左下，建議用）'), ('g_b', '另一個角度（正面向右下）')], [('air', '半空望正面'), ('back', '背面（估計）')], [('door', '急症室入口'), ('amb', '救護車入口')]]; NOTE = '地 6 × 6 格（120 × 120 米）　病房翼 34 米高，中間高座 43 米'
+    if look != 'grey': ROWS = ROWS[:1] + ROWS[2:]
 y, placed = 110, []
 for r in ROWS:
     p = [Image.open(f'{D}/{look}_{n}.png').convert('RGB') for n, _ in r]; h = (W - G * (len(r) + 1)) / sum(i.width / i.height for i in p); x = G

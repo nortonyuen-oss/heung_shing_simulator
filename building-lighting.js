@@ -173,7 +173,7 @@ const BUILDING_NIGHT_LANDMARK_TYPES = new Set([
   'exhibition_center', 'cultural_center', 'space_museum', 'buddha_statue',
   'heritage_temple', 'grand_temple', 'heritage_church', 'indoor_coliseum',
   'murray_house', 'ocean_park', 'football_stadium', 'airport', 'airport_terminal', 'airport_runway', 'walled_city_park',
-  'wetland_park', 'racecourse', 'shun_tak_centre', 'macau_terminal',
+  'wetland_park', 'racecourse', 'shun_tak_centre', 'macau_terminal', 'waterfront_hotel',
 ]);
 const BUILDING_NIGHT_INDUSTRIAL_TYPES = new Set([
   'industrial', 'power_plant_coal', 'power_plant_solar', 'power_plant_nuclear',

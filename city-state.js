@@ -1112,7 +1112,7 @@ function getBuildingCount(type) {
     _estatePartCountCache = Object.create(null);
     for (const record of Object.values(buildingData)) {
       const recordType = record?.type;
-      if (!recordType) continue;
+      if (!recordType || record.landmarkWing) continue;   // a landmark in pieces is one building (landmark-lots.js)
       _buildingCountCache[recordType] = (_buildingCountCache[recordType] || 0) + 1;
       if (record.estate) _estatePartCountCache[recordType] = (_estatePartCountCache[recordType] || 0) + 1;
     }
@@ -1485,6 +1485,7 @@ function getBuildingPowerDemand(record) {
     return table[Math.max(1, Math.min(3, record.level ?? 1))] ?? table[1];
   }
 
+  if (record.landmarkWing) return 0;     // its building's last piece draws for all (landmark-lots.js)
   return BUILDING_POWER_DEMAND[record.type] ?? 0;
 }
 

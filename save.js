@@ -1820,6 +1820,10 @@ function deriveFallbackSpriteKey(record) {
   if (typeof SERVICE_BUILDING_MODELS !== 'undefined' && SERVICE_BUILDING_MODELS[record.type]) {
     return SERVICE_BUILDING_MODELS[record.type].spriteKey;
   }
+  // a church or Murray House from before its true-size lot (landmark-lots.js) is one square building, not a piece of one
+  if (typeof isLandmarkLotType === 'function' && isLandmarkLotType(record.type) && !record.landmarkLot && LEGACY_SPECIAL_BUILDING_MODELS[record.type]) {
+    return LEGACY_SPECIAL_BUILDING_MODELS[record.type][0].spriteKey;
+  }
   if (typeof SPECIAL_BUILDING_MODELS !== 'undefined' && SPECIAL_BUILDING_MODELS[record.type]) {
     return SPECIAL_BUILDING_MODELS[record.type].spriteKey;
   }
@@ -1855,7 +1859,7 @@ function deriveLoadedSpriteKey(record) {
     if (savedKey && typeof isSpecialBuildingSpriteKey === 'function' && isSpecialBuildingSpriteKey(savedKey)) {
       return savedKey;
     }
-    return SPECIAL_BUILDING_MODELS[record.type].spriteKey;
+    return deriveFallbackSpriteKey(record);
   }
   const savedModel = getSaveModelForRecord(record);
   if (savedModel) return savedModel.key;

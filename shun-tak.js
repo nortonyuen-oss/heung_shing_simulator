@@ -173,11 +173,12 @@ function refreshShunTakSprites(scene) {
   pieces.forEach(({ id, record, key }) => setShunTakPieceArt(scene, id, record, key));
 }
 
-function setShunTakPieceArt(scene, id, record, key) {
+// (tiles: the piece's side; landmark-lots.js turns its pieces with this too)
+function setShunTakPieceArt(scene, id, record, key, tiles = SHUN_TAK_PART_TILES) {
   const { model, opts } = getShunTakRecordArt(key);
   if (!model) return;
   const fit = typeof applyBuildingGroundFit === 'function'
-    ? applyBuildingGroundFit(scene, key, { ...opts, footprintCols: SHUN_TAK_PART_TILES, footprintRows: SHUN_TAK_PART_TILES }) : opts;
+    ? applyBuildingGroundFit(scene, key, { ...opts, footprintCols: tiles, footprintRows: tiles }) : opts;
   Object.assign(record, {
     spriteKey: key, assetId: model.path,
     originX: fit.originX, originY: fit.originY, scale: fit.scale, scaleX: fit.scaleX, scaleY: fit.scaleY,

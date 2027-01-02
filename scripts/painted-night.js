@@ -14,7 +14,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const PAINTED_NIGHT_DIRS = Object.freeze(['scripts/source-art/nathanRoad/night', 'scripts/source-art/shunTak/night', 'scripts/source-art/macauTerminal/night']);
+const PAINTED_NIGHT_DIRS = Object.freeze(['scripts/source-art/nathanRoad/night', 'scripts/source-art/shunTak/night', 'scripts/source-art/macauTerminal/night', 'scripts/source-art/landmarks/night']);
 // the bake's night facade (scripts/bake-night-textures.js VARIANTS / DIM_TINT)
 const PAINTED_NIGHT_TINT = Object.freeze([0x8f, 0x99, 0xb0]);
 const PAINTED_NIGHT_VARIANTS = Object.freeze({

@@ -956,10 +956,11 @@ const SERVICE_BUILDING_MODELS = {
     footprintRows: 3,
   },
   library: {
-    spriteKey: 'library_2x2',
+    // the 2x2 art as it is: a storey of 2.6 m on 2x2, 4 m on 3x3
+    spriteKey: 'library_3x3',
     path: 'Models/government/2x2/library2-01.png',
-    footprintCols: 2,
-    footprintRows: 2,
+    footprintCols: 3,
+    footprintRows: 3,
   },
   community_college: {
     spriteKey: 'community_college_3x3',
@@ -1090,6 +1091,9 @@ const LEGACY_SERVICE_BUILDING_MODELS = {
     // 4x4 for one day (2026-10-17) before it proved too big
     { spriteKey: 'secondary_school_4x4', textureKey: 'secondary_school_3x3', path: 'Models/government/2x2/secondarySchool2-01.png', footprintCols: 4, footprintRows: 4, legacy: true },
     { spriteKey: 'secondary_school_4x4_alt', textureKey: 'secondary_school_3x3_alt', path: 'Models/government/2x2/secondarySchool2-02.png', footprintCols: 4, footprintRows: 4, legacy: true },
+  ],
+  library: [
+    { spriteKey: 'library_2x2', textureKey: 'library_3x3', path: 'Models/government/2x2/library2-01.png', footprintCols: 2, footprintRows: 2, legacy: true },
   ],
   hospital: [
     { spriteKey: 'hospital_4x4', textureKey: 'hospital_5x5', path: 'Models/government/4x4/hospital4.png', footprintCols: 4, footprintRows: 4, legacy: true },

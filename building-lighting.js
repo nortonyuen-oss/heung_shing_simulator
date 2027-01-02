@@ -2033,6 +2033,7 @@ const BUILDING_LIGHT_KEY_ALIASES = Object.freeze({
   secondary_school_3x3_alt: 'secondary_school_2x2_alt',
   secondary_school_4x4: 'secondary_school_2x2',
   secondary_school_4x4_alt: 'secondary_school_2x2_alt',
+  library_3x3: 'library_2x2',
   hospital_5x5: 'hospital_4x4',
   power_plant_nuclear_12x12: 'power_plant_nuclear_4x4',
   space_museum_3x3: 'space_museum_2x2',

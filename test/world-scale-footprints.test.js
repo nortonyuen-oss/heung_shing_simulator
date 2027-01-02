@@ -100,8 +100,8 @@ test('a saved building resolves to the copy of its file it was built from', () =
 test('schools and the hospital take their survey footprints; saved ones keep the old lot and art', () => {
   const values = vm.runInContext(`${source('constants.js')}
     ;({
-      models: Object.fromEntries(['primary_school', 'secondary_school', 'hospital'].map((type) => [type, getServiceBuildingModels(type)])),
-      all: Object.fromEntries(['primary_school', 'secondary_school', 'hospital'].map((type) => [type, getServiceBuildingModelsWithLegacy(type)])),
+      models: Object.fromEntries(['primary_school', 'secondary_school', 'library', 'hospital'].map((type) => [type, getServiceBuildingModels(type)])),
+      all: Object.fromEntries(['primary_school', 'secondary_school', 'library', 'hospital'].map((type) => [type, getServiceBuildingModelsWithLegacy(type)])),
       textureKey: getFixedBuildingTextureKey,
     })`, vm.createContext({}), { filename: 'constants.js' });
   const sizes = (models) => Array.from(models, (model) => `${model.spriteKey}:${model.footprintCols}x${model.footprintRows}`);
@@ -110,6 +110,7 @@ test('schools and the hospital take their survey footprints; saved ones keep the
   assert.ok(fs.existsSync(path.join(ROOT, values.models.primary_school[0].path)));
   assert.deepEqual(sizes(values.models.secondary_school), ['secondary_school_3x3:3x3', 'secondary_school_3x3_alt:3x3'],
     'both designs are the same school: the preview footprint matches whichever is built');
+  assert.deepEqual(sizes(values.models.library), ['library_3x3:3x3']);
   assert.deepEqual(sizes(values.models.hospital), ['hospital_5x5:5x5']);
   Object.entries(values.all).forEach(([type, models]) => {
     const current = values.models[type];
@@ -141,6 +142,7 @@ test('the resized service buildings keep the lights calibrated under their old k
     secondary_school_3x3_alt: 'secondary_school_2x2_alt',
     secondary_school_4x4: 'secondary_school_2x2',
     secondary_school_4x4_alt: 'secondary_school_2x2_alt',
+    library_3x3: 'library_2x2',
     hospital_5x5: 'hospital_4x4',
     power_plant_nuclear_12x12: 'power_plant_nuclear_4x4',
     space_museum_3x3: 'space_museum_2x2',

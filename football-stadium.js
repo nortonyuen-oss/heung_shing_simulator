@@ -1,7 +1,7 @@
 // 香城大球場 (Norton 2027-01-01): the 城超聯主場 at true size, a 10x13 lot in one picture, empty or on a match day.
 //
-// The art (building-models-draft/stadium) is one 3D model in two views, for the lot's long side running up-right on
-// screen (a) or up-left (b), so that the front door always faces the viewer. Each has a match-day picture - the
+// The art (building-models-draft/stadium) is one 3D model in four views, a to d by where its front door looks on screen
+// (landmark-facing.js: its record's facing). Each has a match-day picture - the
 // full house, the players and the fans' banners - fetched only once a match is on. The 4x4 stadiums of older
 // saves keep their lot and picture, and have no match day.
 //
@@ -27,22 +27,8 @@ function isNewFootballStadium(record) {
   return record?.type === 'football_stadium' && record.spriteKey !== 'football_stadium_4x4' && Number(record.footprintCols) !== Number(record.footprintRows);
 }
 
-// Whether the lots' columns run up-right on screen at this turn of the map.
-function isFootballStadiumColsUpRight() {
-  const from = isoToScreen(0, 0);
-  const to = isoToScreen(1, 0);
-  return (to.x - from.x > 0) !== (to.y - from.y > 0);
-}
-
-// The lot a new one takes at this turn of the map: as in view a.
-function getFootballStadiumFootprint() {
-  const { short, long } = FOOTBALL_STADIUM_LOT;
-  return isFootballStadiumColsUpRight() ? { footprintCols: long, footprintRows: short } : { footprintCols: short, footprintRows: long };
-}
-
 function getFootballStadiumArtKey(record, match = isFootballMatchOn()) {
-  const view = isFootballStadiumColsUpRight() === (Number(record.footprintCols) > Number(record.footprintRows)) ? 'a' : 'b';
-  return `football_stadium_10x13_${view}${match ? '_match' : ''}`;
+  return `${getLandmarkViewKey('football_stadium', '', getLandmarkRecordFacing(record))}${match ? '_match' : ''}`;
 }
 
 // ── The fixtures ──────────────────────────────────────────────────────────────

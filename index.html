@@ -2330,6 +2330,24 @@
     #btn-map-music.is-muted .map-music-waves { display: none; }
     #btn-map-music:not(.is-muted) .map-music-slash { display: none; }
 
+    /* turns the landmark in hand (landmark-facing.js); a phone has its own button among the draft's */
+    #landmark-turn {
+      position: fixed;
+      left: 50%;
+      bottom: 64px;
+      transform: translateX(-50%);
+      z-index: 11;
+      padding: 7px 14px;
+      color: #1e2427;
+      background: #d4d0c3;
+      border: 2px solid #6f6b60;
+      border-radius: 8px;
+      font: 600 13px 'Courier New', monospace;
+      cursor: pointer;
+    }
+    #landmark-turn:hover { background: #e6e2d5; }
+    #landmark-turn[hidden], [data-ui-profile="touch"] #landmark-turn { display: none; }
+    #landmark-turn kbd { margin-left: 8px; padding: 0 5px; border: 1px solid #6f6b60; border-radius: 4px; font: inherit; }
     .map-zoom-control {
       /* Top-right of the city view, just under the topbar's City Rating
          card, instead of crowding the bottom-right rotate/mute cluster. */
@@ -8195,6 +8213,7 @@ Airport           Council project: population 80,000, income $12,000, surplus $2
   </aside>
 
   <!-- Map zoom (top-right, below the topbar's City Rating card) -->
+  <button type="button" id="landmark-turn" hidden onclick="turnLandmarkInHandAtPointer(activeScene, landmarkFacingAt); this.blur()"><span></span><kbd>R</kbd></button>
   <div class="map-zoom-control" role="group" aria-label="Map zoom" data-i18n-aria="tool.mapZoom">
     <button class="map-zoom-btn" id="btn-map-zoom-out" type="button" title="Zoom out" aria-label="Zoom out" data-i18n-title="overlay.zoomOut" data-i18n-aria="overlay.zoomOut">−</button>
     <span id="map-zoom-label" aria-live="polite">1×</span>
@@ -8991,6 +9010,8 @@ Airport           Council project: population 80,000, income $12,000, surplus $2
   <script src="football-stadium.js"></script>
   <script src="legislative-council.js"></script>
   <script src="landmark-lots.js"></script>
+  <script src="landmark-facing.js"></script>
+  <script src="placement-ghost.js"></script>
   <script src="port-estate-city.js"></script>
   <script src="port-lorry-poses.js"></script>
   <script src="port-lorries.js"></script>

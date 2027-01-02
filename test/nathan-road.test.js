@@ -96,14 +96,11 @@ test('every painted night is found by the bake, named as its day art', () => {
     'commercialBuilding4-09-UH',
     // 康樂大廈款 (building-models-draft/connaught)
     'commercialBuilding3-08-H',
-    // 香城大球場, an ordinary night and a match's, from two sides (building-models-draft/stadium)
-    'footballStadium10-a', 'footballStadium10-a-match', 'footballStadium10-b', 'footballStadium10-b-match',
-    // 立法局大樓, from two sides (building-models-draft/legco)
-    'legislativeCouncil4-a', 'legislativeCouncil4-b',
-    // 大型寺廟 (building-models-draft/temple)
-    'grandTemple4-01',
-    // 醫院, the two universities and 會展 (building-models-draft/hospital, university, expo)
-    'hospital6-01', 'university6-01', 'university6-02', 'exhibitionCentre10-01',
+    // the landmarks that can be turned (landmark-facing.js), from their four sides: 香城大球場, an ordinary night and a match's
+    // (building-models-draft/stadium), 立法局大樓 (legco),
+    ...['a', 'b', 'c', 'd'].flatMap((view) => [`footballStadium10-${view}`, `footballStadium10-${view}-match`, `legislativeCouncil4-${view}`]),
+    // 大型寺廟 (temple), 醫院, the two universities and 會展 (hospital, university, expo)
+    ...['grandTemple4-01', 'hospital6-01', 'university6-01', 'university6-02', 'exhibitionCentre10-01'].flatMap((name) => ['', '-b', '-c', '-d'].map((view) => `${name}${view}`)),
     // the parks and sports grounds (building-models-draft/parks)
     'park1-01', 'park1-02', 'park1-03', 'park1-04', 'park2-02', 'park2-03-highScore', 'park3-01', 'sportField3-01', 'sportField3-02', 'swimmingPool3-01',
     'victoriaPark4-01', ...[1, 2, 3, 4, 5, 6].map((n) => `victoriaPark4-module0${n}`),

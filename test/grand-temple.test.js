@@ -14,7 +14,8 @@ test('a new temple is 4x4 with its own night art; the 3x3 picture is for old sav
   const c = vm.createContext({});
   vm.runInContext(source('constants.js'), c);
   const models = [...vm.runInContext("getAllSpecialBuildingModels('grand_temple')", c)];
-  assert.deepEqual(models.map((m) => [m.spriteKey, m.footprintCols, m.footprintRows, !!m.legacy]), [['grand_temple_4x4', 4, 4, false], ['grand_temple_3x3', 3, 3, true]]);
+  assert.deepEqual(models.map((m) => [m.spriteKey, m.footprintCols, m.footprintRows, !!m.legacy]), [['grand_temple_4x4', 4, 4, false], ['grand_temple_3x3', 3, 3, true],
+    ...['b', 'c', 'd'].map((view) => [`grand_temple_4x4_${view}`, 4, 4, false])]);      // (from its other sides: landmark-facing.js)
   models.forEach((m) => assert.ok(fs.existsSync(path.join(ROOT, m.path)), m.path));
   const corners = vm.runInContext(`BUILDING_GROUND_CORNERS['${models[0].path}']`, c);
   assert.deepEqual(JSON.parse(JSON.stringify(corners)), { left: [0, 760], front: [512, 1016], right: [1024, 760] });

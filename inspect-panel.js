@@ -443,6 +443,7 @@ function showInspectPanel(scene, row, col, pointer = null) {
       <div class="insp-section">
         <button class="insp-action-btn" type="button" onclick="renameInspectedBuilding()">${t('inspect.renameBuilding')}</button>
         ${bData.type === 'legislative_council' ? `<button class="insp-action-btn" type="button" onclick="openLegislativeWindow()">${t('building.legislativeCouncil')}</button>` : ''}
+        ${typeof findTurnableLandmark === 'function' && findTurnableLandmark(scene, row, col) ? `<button class="insp-action-btn" type="button" onclick="turnInspectedLandmark()">${t('landmark.turn')}</button>` : ''}
         ${bData.type === 'stock_exchange' ? `<button class="insp-action-btn" type="button" onclick="openStockExchangeWindow()">${t('building.stockExchange')}</button>` : ''}
       </div>`;
     // 貨櫃碼頭 (port-freight.js)

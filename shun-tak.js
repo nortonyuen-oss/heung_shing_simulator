@@ -68,8 +68,10 @@ function getShunTakSeaShare(row, col, facing) {
   return sea / all;
 }
 
-// The lot the centre would take at a tile: { facing, footprintCols, footprintRows }.
+// The lot the centre would take at a tile: { facing, footprintCols, footprintRows }. (Unless the player has turned it: landmark-facing.js.)
 function getShunTakPlan(row, col) {
+  const chosen = typeof getLandmarkFacingChoice === 'function' ? getLandmarkFacingChoice('shun_tak_centre') : null;
+  if (chosen) return { facing: chosen, ...getShunTakFootprint(chosen) };
   const dirs = Object.keys(SHUN_TAK_DIRS);
   let facing = dirs.find((dir) => getShunTakView(dir) === 'a') || 'n';
   if (Number.isInteger(row) && Number.isInteger(col)) {

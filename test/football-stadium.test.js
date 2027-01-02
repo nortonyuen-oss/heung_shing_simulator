@@ -29,20 +29,20 @@ function setup({ rotation = 0, minute = 12 * 60, day = 5, month = 5, act = false
     ${fnSource('council-effects.js', 'isDroneShowCancelledByTyphoon')}
     ${fnSource('main.js', 'isoToScreen')}
   `, c);
-  vm.runInContext(source('football-stadium.js'), c);
+  ['shun-tak.js', 'landmark-lots.js', 'landmark-facing.js', 'football-stadium.js'].forEach((file) => vm.runInContext(source(file), c));
   return c;
 }
 const run = (c, code) => vm.runInContext(code, c);
 const at = (c, day, minute) => { c.city.environmentMinutes = day * 1440 + minute - 360; };      // (a sky-day starts at 06:00)
 
-test('a new stadium is always put up as view a shows it, and turning the map changes a for b and back', () => {
+test('a new stadium is put up as view a shows it, and turning the map takes it round with it', () => {
   for (let rotation = 0; rotation < 4; rotation++) {
     const c = setup({ rotation });
-    const lot = run(c, 'getFootballStadiumFootprint()');
+    const lot = run(c, "getLandmarkFacingPlan('football_stadium')");
     assert.equal(lot.footprintCols * lot.footprintRows, 130);
     c.record = { type: 'football_stadium', ...lot };
     const views = [0, 1, 2, 3].map((turn) => { c.mapRotation = (rotation + turn) % 4; return run(c, 'getFootballStadiumArtKey(record, false)'); });
-    assert.deepEqual(views, ['a', 'b', 'a', 'b'].map((v) => `football_stadium_10x13_${v}`), `put up at turn ${rotation}`);
+    assert.deepEqual(views, ['a', 'd', 'c', 'b'].map((v) => `football_stadium_10x13_${v}`), `put up at turn ${rotation}`);
     // and the picture's long side runs where the lot's does on screen
     c.mapRotation = rotation;
     const p = (col, row) => c.isoToScreen(col, row);
@@ -149,14 +149,14 @@ test('the act is registered wherever a policy has to be, and the match day survi
   assert.match(s, /footballLeagueMonthIndex: Math\.floor/);
 });
 
-test('the four pictures, their lots and ground corners agree; the 4x4 is for old saves only', () => {
+test('the eight pictures, their lots and ground corners agree; the 4x4 is for old saves only', () => {
   const c = vm.createContext({});
   vm.runInContext(source('constants.js'), c);
   const models = run(c, "getAllSpecialBuildingModels('football_stadium')");
-  assert.deepEqual([...models].map((m) => m.spriteKey).sort(), ['football_stadium_10x13_a', 'football_stadium_10x13_a_match', 'football_stadium_10x13_b', 'football_stadium_10x13_b_match', 'football_stadium_4x4']);
+  assert.deepEqual([...models].map((m) => m.spriteKey).sort(), [...['a', 'b', 'c', 'd'].flatMap((view) => [`football_stadium_10x13_${view}`, `football_stadium_10x13_${view}_match`]), 'football_stadium_4x4']);
   assert.equal(models.find((m) => m.spriteKey === 'football_stadium_4x4').legacy, true);
   // only the plain view is loaded at the start
-  assert.deepEqual([...models].filter((m) => m.onDemand).length, 3);
+  assert.deepEqual([...models].filter((m) => m.onDemand).length, 7);
   assert.match(source('main.js'), /if \(model\.onDemand\) return;/);
   models.filter((m) => !m.legacy).forEach((m) => {
     c.path = m.path;

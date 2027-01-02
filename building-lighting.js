@@ -1988,6 +1988,9 @@ const BUILDING_LIGHT_KEY_ALIASES = Object.freeze({
   space_museum_3x3: 'space_museum_2x2',
   cultural_center_6x6: 'cultural_center_4x4',
   indoor_coliseum_5x5: 'indoor_coliseum_3x3',
+  // the landmarks that can be turned, from their other sides (landmark-facing.js)
+  ...Object.fromEntries(['grand_temple_4x4', 'exhibition_center_10x10', 'hospital_6x6', 'university_6x6', 'university_6x6_alt']
+    .flatMap((key) => ['b', 'c', 'd'].map((view) => [`${key}_${view}`, key]))),
 });
 
 function resolveBuildingLightProfile(record, spriteKey, slug) {

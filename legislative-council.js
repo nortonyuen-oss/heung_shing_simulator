@@ -1,7 +1,7 @@
 // 立法局大樓 (Norton 2027-01-02): the old Supreme Court at true size, a lot of four tiles by three in one picture.
 //
-// The art (building-models-draft/legco) is one 3D model in two views, for the lot's long side running up-right on
-// screen (b, the pediment facing down-right, as a new one is put up) or up-left (a, the pediment facing down-left).
+// The art (building-models-draft/legco) is one 3D model in four views, a to d by where its pediment looks on screen
+// (landmark-facing.js: its record's facing; a new one is put up as in b unless a road or the player turns it).
 // The 2x2 ones of older saves keep their lot and picture.
 
 const LEGISLATIVE_COUNCIL_LOT = Object.freeze({ short: 3, long: 4 });
@@ -12,15 +12,8 @@ function isNewLegislativeCouncil(record) {
   return record?.type === 'legislative_council' && Number(record.footprintCols) !== Number(record.footprintRows);
 }
 
-// The lot a new one takes at this turn of the map: as in view b.
-function getLegislativeCouncilFootprint() {
-  const { short, long } = LEGISLATIVE_COUNCIL_LOT;
-  return isFootballStadiumColsUpRight() ? { footprintCols: long, footprintRows: short } : { footprintCols: short, footprintRows: long };
-}
-
 function getLegislativeCouncilArtKey(record) {
-  const upRight = isFootballStadiumColsUpRight() === (Number(record.footprintCols) > Number(record.footprintRows));
-  return `legislative_council_4x3_${upRight ? 'b' : 'a'}`;
+  return getLandmarkViewKey('legislative_council', '', getLandmarkRecordFacing(record));
 }
 
 // Each frame: its picture, when the map turns.

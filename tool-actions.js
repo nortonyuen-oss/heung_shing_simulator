@@ -385,7 +385,11 @@ function previewTouchToolAction(scene, draft) {
     identity = [draft.options.turn, ...plan.tiles.filter((tile) => isInsideMap(tile.row, tile.col)).map((tile) => touchTileIdentity(scene, tile.row, tile.col))];
   } else if (TOUCH_BUILDING_TYPES[draft.tool]) {
     const type = TOUCH_BUILDING_TYPES[draft.tool];
-    Object.assign(plan, getInfraPlacementQuote(row, col, type, draft.options.model));
+    // one that stands, pressed with its own tool, is turned; else the lot it would take (landmark-facing.js)
+    const turnable = typeof getTurnableToolType === 'function' && getTurnableToolType(draft.tool);
+    const standing = turnable ? getStandingLandmarkTurnPlan(scene, row, col, type) : null;
+    Object.assign(plan, standing ?? getInfraPlacementQuote(row, col, type, draft.options.model));
+    if (turnable && !standing) plan.front = { row, col, ...getTurnableLandmarkPlan(type, row, col) };
     // (the 港澳碼頭 fits itself round the press: plan.site; 海港城's know their own tiles)
     plan.tiles = plan.site?.tiles?.map(([r, c]) => ({ row: r, col: c })) ?? getFootprintTiles(plan.site?.row ?? row, plan.site?.col ?? col, plan.footprintCols || 1, plan.footprintRows || 1).map(([r, c]) => ({ row: r, col: c }));
     identity = plan.tiles.map((tile) => touchTileIdentity(scene, tile.row, tile.col));
@@ -541,7 +545,7 @@ function commitTouchToolAction(scene, draft, plan) {
     ok = placeTyphoonShelterFloatingRestaurant(scene, draft.start.row, draft.start.col);
   } else if (TOUCH_BUILDING_TYPES[draft.tool]) {
     const { row, col } = draft.start;
-    ok = placeInfraBuilding(scene, row, col, TOUCH_BUILDING_TYPES[draft.tool], draft.options.model);
+    ok = plan.turns ? turnStandingLandmark(scene, plan.turns) : placeInfraBuilding(scene, row, col, TOUCH_BUILDING_TYPES[draft.tool], draft.options.model);
   } else if (draft.tool === 'road') {
     commitRoadDrag(scene, draft.start, draft.end, draft.options?.bridge || 'ground');
   } else if (draft.tool.startsWith('zone-')) {

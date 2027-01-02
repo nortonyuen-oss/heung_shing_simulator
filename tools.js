@@ -87,6 +87,8 @@ const LANDMARK_TOOL_BUILDING_TYPES = {
 
 function handleNewTool(scene, tile) {
   const { row, col } = tile;
+  // a landmark that stands, pressed with its own tool, is turned (landmark-facing.js)
+  if (typeof turnPressedLandmark === 'function' && turnPressedLandmark(scene, row, col)) return true;
 
   if (selectedTool === 'zone-res')      return placeZone(scene, row, col, ZONE_RES, selectedZoneDensity.res, getSelectedHousingType());
   if (selectedTool === 'zone-com')      return placeZone(scene, row, col, ZONE_COM, selectedZoneDensity.com);
@@ -492,6 +494,7 @@ function getInfraPlacementQuote(row, col, buildingType, buildingModel, options =
   const marine = typeof isTyphoonShelterBuildingType === 'function' && isTyphoonShelterBuildingType(buildingType);
   let reason = '';
   let site = null;      // where it goes, when that is not the tile pressed
+  let facing = null;      // the way its front looks, for those that can be turned in one picture
   if (buildingType === HARBOR_BUILDING_TYPE) {
     if (!canPlaceHarborFootprint(row, col)) reason = t('toast.harborNeedsCoastline');
   } else if (marine) {
@@ -512,13 +515,9 @@ function getInfraPlacementQuote(row, col, buildingType, buildingModel, options =
     // its 6x12 lot (racecourse.js), quoted whole so the touch preview shows all of it
     ({ footprintCols, footprintRows } = getRacecourseFootprint());
     reason = whyNotRacecourse(row, col) || '';
-  } else if (buildingType === 'football_stadium' && typeof getFootballStadiumFootprint === 'function') {
-    // 香城大球場: its 10x13 lot, the long side as drawn at this turn of the map (football-stadium.js)
-    ({ footprintCols, footprintRows } = getFootballStadiumFootprint());
-    if (!canPlaceBuildingFootprint(row, col, footprintCols, footprintRows)) reason = t('mobile.blocked');
-  } else if (buildingType === 'legislative_council' && typeof getLegislativeCouncilFootprint === 'function') {
-    // 立法局大樓: its 4x3 lot, the long side as drawn at this turn of the map (legislative-council.js)
-    ({ footprintCols, footprintRows } = getLegislativeCouncilFootprint());
+  } else if (typeof isLandmarkFacingType === 'function' && isLandmarkFacingType(buildingType)) {
+    // 大型寺廟, 會展, 醫院, 大學, 立法局大樓, 大球場: their lots the way their fronts look (landmark-facing.js)
+    ({ facing, footprintCols, footprintRows } = getLandmarkFacingPlan(buildingType, row, col));
     if (!canPlaceBuildingFootprint(row, col, footprintCols, footprintRows)) reason = t('mobile.blocked');
   } else if (buildingType === 'shun_tak_centre' && typeof getShunTakPlan === 'function') {
     // its 12x4 lot, turned to the sea when that is near (shun-tak.js)
@@ -538,12 +537,13 @@ function getInfraPlacementQuote(row, col, buildingType, buildingModel, options =
     ({ footprintCols, footprintRows, reason } = site);
   } else if (!canPlaceBuildingFootprint(row, col, footprintCols, footprintRows)) reason = t('mobile.blocked');
   if (!reason && buildingType === 'gold_coast_hotel') reason = whyNotGoldCoastHotel(row, col, footprintCols, footprintRows) || '';
-  return { ok: !reason, reason, cost: INFRA_COSTS[buildingType], footprintCols, footprintRows, ...(site ? { site } : {}) };
+  return { ok: !reason, reason, cost: INFRA_COSTS[buildingType], footprintCols, footprintRows, ...(site ? { site } : {}), ...(facing ? { facing } : {}) };
 }
 
 function placeInfraBuilding(scene, row, col, buildingType, placementModel = null, options = {}) {
   if (!isInsideMap(row, col)) return false;
-  const buildingModel = placementModel || selectInfraPlacementModel(buildingType);
+  // (the one its ghost has shown: placement-ghost.js)
+  const buildingModel = placementModel || (!options.estate && typeof getPlacementGhostModel === 'function' ? getPlacementGhostModel(buildingType) : selectInfraPlacementModel(buildingType));
   const quote = getInfraPlacementQuote(row, col, buildingType, buildingModel, options);
   if (!quote.ok) {
     if (quote.reason && !options.estate && typeof showToast === 'function') showToast(quote.reason, 'warning');
@@ -556,6 +556,7 @@ function placeInfraBuilding(scene, row, col, buildingType, placementModel = null
     showToast(t('toast.notEnoughFunds'), 'warning');
     return false;
   }
+  if (!placementModel && !options.estate && typeof takePlacementGhostModel === 'function') takePlacementGhostModel(buildingType);      // (the next is another)
   // 沙田馬場: two 6x6 halves on its 6x12 lot (racecourse.js)
   if (buildingType === 'racecourse') {
     placeRacecourse(scene, row, col);
@@ -588,7 +589,7 @@ function placeInfraBuilding(scene, row, col, buildingType, placementModel = null
     return true;
   }
 
-  const key = buildingModel.spriteKey;
+  const key = quote.facing ? getLandmarkViewKey(buildingType, buildingModel.spriteKey, quote.facing) : buildingModel.spriteKey;
   let opts = POWER_PLANT_MODELS[buildingType]
     ? (powerPlantModelMetadata[buildingType] ?? buildingModel)
     : SERVICE_BUILDING_MODELS[buildingType]
@@ -596,7 +597,7 @@ function placeInfraBuilding(scene, row, col, buildingType, placementModel = null
       : SPECIAL_BUILDING_MODELS[buildingType]
         ? (specialBuildingModelMetadata[key] ?? buildingModel)
         : {};
-  if (buildingType === 'football_stadium' || buildingType === 'legislative_council') opts = { ...opts, footprintCols, footprintRows };      // (its lot lies either way)
+  if (quote.facing) opts = { ...opts, footprintCols, footprintRows };      // (an oblong lot lies either way)
   placeSpriteBuilding(scene, row, col, key, opts);
 
   const id = getTileId(row, col);
@@ -606,9 +607,10 @@ function placeInfraBuilding(scene, row, col, buildingType, placementModel = null
     population: 0,
     age: 0,
     spriteKey:    key,
-    assetId: buildingModel.path,
+    assetId: quote.facing ? getShunTakRecordArt(key).model.path : buildingModel.path,
     footprintCols,
     footprintRows,
+    ...(quote.facing ? { facing: quote.facing } : {}),
     originX: opts.originX,
     originY: opts.originY,
     scale: opts.scale,

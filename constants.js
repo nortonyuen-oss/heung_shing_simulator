@@ -818,11 +818,11 @@ const BUILDING_GROUND_CORNERS = {
     [`Models/specialSites/6x5/oceanCentre6-${view}1.png`, turn % 2
       ? { left: [0, 783.3], front: [465.5, 1016], right: [1024, 736.7], oblong: true } : { left: [0, 736.7], front: [558.5, 1016], right: [1024, 783.3], oblong: true }],
   ])),
-  // 香城大球場 (building-models-draft/stadium): its oblong lot, the long side on the right in view a and on the left in b
-  ...Object.fromEntries(['', '-match'].flatMap((day) => [
-    [`Models/specialSites/10x13/footballStadium10-a${day}.png`, { left: [0, 1594.78], front: [890.43, 2040], right: [2048, 1461.22], oblong: true }],
-    [`Models/specialSites/10x13/footballStadium10-b${day}.png`, { left: [0, 1461.22], front: [1157.57, 2040], right: [2048, 1594.78], oblong: true }],
-  ])),
+  // 香城大球場 (building-models-draft/stadium): its oblong lot, the long side on the right in views a and c and on the left in b and d
+  ...Object.fromEntries(['', '-match'].flatMap((day) => [['a', 'b'], ['c', 'd']].flatMap(([right, left]) => [
+    [`Models/specialSites/10x13/footballStadium10-${right}${day}.png`, { left: [0, 1594.78], front: [890.43, 2040], right: [2048, 1461.22], oblong: true }],
+    [`Models/specialSites/10x13/footballStadium10-${left}${day}.png`, { left: [0, 1461.22], front: [1157.57, 2040], right: [2048, 1594.78], oblong: true }],
+  ]))),
   // the container port's (building-models-draft/port/port_game.py): a module's lot is 1024 across whichever way it lies, a half one's 512;
   // the taller canvases are the offices' and the cranes', whose boom reaches past the lot
   ...Object.fromEntries(['a', 'b', 'c', 'd'].flatMap((view, turn) => {
@@ -841,13 +841,14 @@ const BUILDING_GROUND_CORNERS = {
       [`Models/containerPort/estate/portEstate-lane-g-${view}.png`, { left: [0, 184], front: [128, 248], right: [256, 184] }],
     ];
   })),
-  'Models/specialSites/4x4/grandTemple4-01.png': { left: [0, 760], front: [512, 1016], right: [1024, 760] },   // 大型寺廟 (building-models-draft/temple)
+  // (from all four sides, as the next ones: getLandmarkViewModels)
+  ...Object.fromEntries(['', '-b', '-c', '-d'].map((view) => [`Models/specialSites/4x4/grandTemple4-01${view}.png`, { left: [0, 760], front: [512, 1016], right: [1024, 760] }])),   // 大型寺廟 (building-models-draft/temple)
   // 香城醫院, 香城大學, 香城理工大學 and 香城會議展覽中心 (building-models-draft/hospital, university, expo)
-  ...Object.fromEntries(['hospital6-01', 'university6-01', 'university6-02'].map((name) => [`Models/government/6x6/${name}.png`, { left: [0, 760], front: [512, 1016], right: [1024, 760] }])),
-  'Models/specialSites/10x10/exhibitionCentre10-01.png': { left: [0, 1528], front: [1024, 2040], right: [2048, 1528] },
-  // 立法局大樓 (building-models-draft/legco): its lot of four by three, the long side on the left in view a and on the right in b
-  'Models/government/4x3/legislativeCouncil4-a.png': { left: [0, 723.43], front: [585.14, 1016], right: [1024, 796.57], oblong: true },
-  'Models/government/4x3/legislativeCouncil4-b.png': { left: [0, 796.57], front: [438.86, 1016], right: [1024, 723.43], oblong: true },
+  ...Object.fromEntries(['hospital6-01', 'university6-01', 'university6-02'].flatMap((name) => ['', '-b', '-c', '-d'].map((view) => `${name}${view}`)).map((name) => [`Models/government/6x6/${name}.png`, { left: [0, 760], front: [512, 1016], right: [1024, 760] }])),
+  ...Object.fromEntries(['', '-b', '-c', '-d'].map((view) => [`Models/specialSites/10x10/exhibitionCentre10-01${view}.png`, { left: [0, 1528], front: [1024, 2040], right: [2048, 1528] }])),
+  // 立法局大樓 (building-models-draft/legco): its lot of four by three, the long side on the left in views a and c and on the right in b and d
+  ...Object.fromEntries(['a', 'c'].map((view) => [`Models/government/4x3/legislativeCouncil4-${view}.png`, { left: [0, 723.43], front: [585.14, 1016], right: [1024, 796.57], oblong: true }])),
+  ...Object.fromEntries(['b', 'd'].map((view) => [`Models/government/4x3/legislativeCouncil4-${view}.png`, { left: [0, 796.57], front: [438.86, 1016], right: [1024, 723.43], oblong: true }])),
   // The parks and sports grounds, drawn true to scale (building-models-draft/parks)
   ...Object.fromEntries(['park1-01', 'park1-02', 'park1-03', 'park1-04'].map((name) => [
     `Models/parks/park1x1/${name}.png`, { left: [32, 392], front: [256, 504], right: [480, 392] },
@@ -1042,7 +1043,7 @@ const SERVICE_BUILDING_MODELS = {
     footprintCols: 6,
     footprintRows: 6,
   },
-  // 立法局大樓 (legislative-council.js): LEGISLATIVE_COUNCIL_VIEW_MODEL is its picture with the map turned a quarter
+  // 立法局大樓 (legislative-council.js): LEGISLATIVE_COUNCIL_VIEW_MODELS are its pictures from the other sides
   legislative_council: {
     spriteKey: 'legislative_council_4x3_b',
     path: 'Models/government/4x3/legislativeCouncil4-b.png',
@@ -1173,14 +1174,29 @@ const LEGACY_SERVICE_BUILDING_MODELS = {
     { spriteKey: 'legislative_council_2x2_alt', path: 'Models/government/2x2/legislativeCouncil2-01.png', footprintCols: 2, footprintRows: 2, legacy: true },
   ],
 };
-// 立法局大樓 with the map turned a quarter: fetched when first shown, on the desktop too (main.js preload)
-const LEGISLATIVE_COUNCIL_VIEW_MODEL = Object.freeze({ spriteKey: 'legislative_council_4x3_a', path: 'Models/government/4x3/legislativeCouncil4-a.png', footprintCols: 4, footprintRows: 3, onDemand: true });
+// 立法局大樓 from its other sides: fetched when first shown, on the desktop too (main.js preload)
+const LEGISLATIVE_COUNCIL_VIEW_MODELS = Object.freeze([['a', 4, 3], ['c', 4, 3], ['d', 3, 4]].map(([view, footprintCols, footprintRows]) => Object.freeze({
+  spriteKey: `legislative_council_4x3_${view}`, path: `Models/government/4x3/legislativeCouncil4-${view}.png`, footprintCols, footprintRows, onDemand: true })));
 
 // Every model a service building of this type may be drawn with, legacy lots included: for
 // resolving saved sprite keys and loading their art.
 function getServiceBuildingModelsWithLegacy(buildingType) {
   const models = [...getServiceBuildingModels(buildingType), ...(LEGACY_SERVICE_BUILDING_MODELS[buildingType] ?? [])];
-  return buildingType === 'legislative_council' ? [...models, LEGISLATIVE_COUNCIL_VIEW_MODEL] : models;
+  if (buildingType === 'legislative_council') return [...models, ...LEGISLATIVE_COUNCIL_VIEW_MODELS];
+  return buildingType === 'hospital' || buildingType === 'university'
+    ? [...models, ...getServiceBuildingModels(buildingType).flatMap(getLandmarkViewModels)] : models;
+}
+
+// The landmarks in one picture that can be turned (landmark-facing.js): the same 3D model with its front to the viewer's lower
+// right (b), upper right (c) and upper left (d), fetched when first shown. The model itself is view a, to the lower left.
+function getLandmarkViewModels(model) {
+  return ['b', 'c', 'd'].map((view) => ({
+    spriteKey: `${model.spriteKey}_${view}`,
+    path: model.path.replace(/\.png$/, `-${view}.png`),
+    footprintCols: model.footprintCols,
+    footprintRows: model.footprintRows,
+    onDemand: true,
+  }));
 }
 
 // These frequently repeated civic buildings use every visual variant in a
@@ -1542,12 +1558,12 @@ SPECIAL_BUILDING_MODELS.ocean_centre = HARBOUR_CITY_MODELS.ocean_centre[0];
 SPECIAL_BUILDING_MODELS.ocean_terminal = HARBOUR_CITY_MODELS.ocean_terminal[0];
 // 香城大球場's pictures: two views of a 10x13 lot, empty and on a match day (football-stadium.js).
 // `onDemand`: fetched when first shown, on the desktop too (main.js preload).
-const FOOTBALL_STADIUM_MODELS = Object.freeze(['', '_match'].flatMap((day) => [['a', 10, 13], ['b', 13, 10]].map(([view, footprintCols, footprintRows]) => Object.freeze({
+const FOOTBALL_STADIUM_MODELS = Object.freeze(['', '_match'].flatMap((day) => [['a', 10, 13], ['b', 13, 10], ['c', 10, 13], ['d', 13, 10]].map(([view, footprintCols, footprintRows]) => Object.freeze({
   spriteKey: `football_stadium_10x13_${view}${day}`,
   path: `Models/specialSites/10x13/footballStadium10-${view}${day.replace('_', '-')}.png`,
   footprintCols,
   footprintRows,
-  onDemand: view === 'b' || day !== '',
+  onDemand: view !== 'a' || day !== '',
 }))));
 const RACECOURSE_HALF_MODELS = Object.freeze([
   ['racecourse_6x6b', 'Models/specialSites/6x6/racecourse6-01b.png'],
@@ -1688,6 +1704,7 @@ function getAllSpecialBuildingModels(buildingType) {
   if (buildingType === 'ocean_park') return [...models, LEGACY_OCEAN_PARK_MODEL];
   if (buildingType === 'cruise_terminal') return [...models, ...CRUISE_TERMINAL_FACING_MODELS];
   if (buildingType === 'racecourse') return [...models, ...RACECOURSE_HALF_MODELS];
+  if (buildingType === 'grand_temple' || buildingType === 'exhibition_center') return [...models, ...plain.flatMap(getLandmarkViewModels)];
   if (buildingType === 'football_stadium') return [...models, ...FOOTBALL_STADIUM_MODELS.slice(1)];
   if (buildingType === 'shun_tak_centre') return [...SHUN_TAK_MODELS];
   if (buildingType === 'macau_terminal') return [...MACAU_TERMINAL_MODELS];

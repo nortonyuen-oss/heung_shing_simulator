@@ -134,6 +134,11 @@ function drawZoneSelectionPreview(scene, start, end) {
 }
 
 function updateBuildingPlacementGuide(scene, pointer) {
+  drawBuildingPlacementGuide(scene, pointer);
+  if (typeof syncPlacementGhost === 'function') syncPlacementGhost(scene, pointerToTile(scene, pointer));      // (placement-ghost.js)
+}
+
+function drawBuildingPlacementGuide(scene, pointer) {
   const g = scene.buildingGuideGraphic;
   if (!g) return;
   g.clear();
@@ -200,6 +205,12 @@ function updateBuildingPlacementGuide(scene, pointer) {
     const { site } = getTyphoonShelterFloatingRestaurantPlacement(tile.row, tile.col);
     if (site) drawFootprintGuide(scene, site.row, site.col, site.cols, site.rows, true);
     else drawFootprintGuide(scene, tile.row - Math.floor(footprintRows / 2), tile.col - Math.floor(footprintCols / 2), footprintCols, footprintRows, false);
+    return;
+  }
+  // the landmarks that can be turned: an arrow on the side of their front (landmark-facing.js)
+  const turnable = typeof getTurnableToolType === 'function' ? getTurnableToolType() : null;
+  if (turnable) {
+    drawLandmarkFacingGuide(scene, turnable, tile);
     return;
   }
   const canPlace = selectedTool === 'bus-depot'
@@ -475,6 +486,8 @@ function drawTouchPlacementPreview(scene, draft) {
     g.closePath().fillPath().strokePath();
   });
   if (draft.tool === 'bus-stop' || draft.tool === 'bus-depot') drawTouchBusPlacementPreview(scene, draft);
+  if (typeof syncTouchPlacementGhost === 'function') syncTouchPlacementGhost(scene, draft);      // (placement-ghost.js)
+  if (plan.front) drawLandmarkFrontArrow(scene, g, plan.front, color);      // (landmark-facing.js)
   // 機場區: its runways, taxiways, aprons and buildings' lots over the land (airport-estate.js)
   if (draft.tool === 'airfield-estate' && draft.end && typeof drawAirportEstatePlan === 'function') {
     drawAirportEstatePlan(scene, g, getAirportEstateDrag(draft.start, draft.end));

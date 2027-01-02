@@ -1,7 +1,7 @@
 'use strict';
 
 // 立法局大樓 at true size (legislative-council.js, Norton 2027-01-02): the 4x3 lot at every turn of the map, its
-// two pictures, and the 2x2 ones of older saves.
+// four pictures, and the 2x2 ones of older saves.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -17,20 +17,24 @@ function fnSource(file, name) {
 }
 function setup(rotation = 0) {
   const c = vm.createContext({ console, MAP_WIDTH: 64, MAP_HEIGHT: 64, ORIGIN_X: 0, TILE_WIDTH: 100, TILE_HEIGHT: 50, mapRotation: rotation });
-  vm.runInContext(`${fnSource('main.js', 'isoToScreen')}\n${fnSource('football-stadium.js', 'isFootballStadiumColsUpRight')}`, c);
-  vm.runInContext(source('legislative-council.js'), c);
+  vm.runInContext([fnSource('main.js', 'isoToScreen'), ...['shun-tak.js', 'landmark-lots.js', 'landmark-facing.js', 'legislative-council.js'].map(source)].join('\n;\n'), c);
   return c;
 }
 const run = (c, code) => vm.runInContext(code, c);
 
-test('a new one is put up with its pediment facing down-right, and turning the map changes the picture and back', () => {
+test('a new one is put up with its pediment facing down-right, and turning the map takes it round with it', () => {
   for (let rotation = 0; rotation < 4; rotation++) {
     const c = setup(rotation);
-    const lot = run(c, 'getLegislativeCouncilFootprint()');
+    const lot = run(c, "getLandmarkFacingPlan('legislative_council')");
     assert.equal(lot.footprintCols * lot.footprintRows, 12);
     c.record = { type: 'legislative_council', ...lot };
     const views = [0, 1, 2, 3].map((turn) => { c.mapRotation = (rotation + turn) % 4; return run(c, 'getLegislativeCouncilArtKey(record)'); });
-    assert.deepEqual(views, ['b', 'a', 'b', 'a'].map((v) => `legislative_council_4x3_${v}`), `put up at turn ${rotation}`);
+    assert.deepEqual(views, ['b', 'a', 'd', 'c'].map((v) => `legislative_council_4x3_${v}`), `put up at turn ${rotation}`);
+    // one saved before it could be turned takes the way it was drawn
+    c.mapRotation = rotation;
+    delete c.record.facing;
+    assert.equal(run(c, 'getLegislativeCouncilArtKey(record)'), 'legislative_council_4x3_b');
+    assert.equal(c.record.facing, lot.facing);
   }
 });
 
@@ -44,7 +48,7 @@ test('the picture changes once the new one is in; a 2x2 one of an older save is 
     setShunTakPieceArt: (scene, id, record, key) => { record.spriteKey = key; set.push([id, key]); },
     requestZoneModelTexture: (scene, model, callback) => asked.push([model.key, callback]),
     buildingData: {
-      '5:5': { type: 'legislative_council', spriteKey: 'legislative_council_4x3_b', ...run(c, 'getLegislativeCouncilFootprint()') },
+      '5:5': { type: 'legislative_council', spriteKey: 'legislative_council_4x3_b', ...run(c, "getLandmarkFacingPlan('legislative_council')") },
       '30:30': { type: 'legislative_council', spriteKey: 'legislative_council_2x2_alt', footprintCols: 2, footprintRows: 2 },
     },
     scene: { buildingSprites: new Map([['5:5', { active: true }], ['30:30', { active: true }]]), textures: { exists: (key) => ready.has(key) } },
@@ -66,7 +70,8 @@ test('the models, their lots, ground corners and night art agree; the 2x2 ones a
   assert.deepEqual([...run(c, "getServiceBuildingModels('legislative_council')")].map((m) => m.spriteKey), ['legislative_council_4x3_b'], 'what a new one may be');
   const models = [...run(c, "getServiceBuildingModelsWithLegacy('legislative_council')")];
   assert.deepEqual(models.map((m) => [m.spriteKey, !!m.legacy, !!m.onDemand]), [
-    ['legislative_council_4x3_b', false, false], ['legislative_council_2x2', true, false], ['legislative_council_2x2_alt', true, false], ['legislative_council_4x3_a', false, true],
+    ['legislative_council_4x3_b', false, false], ['legislative_council_2x2', true, false], ['legislative_council_2x2_alt', true, false],
+    ...['a', 'c', 'd'].map((view) => [`legislative_council_4x3_${view}`, false, true]),
   ]);
   models.forEach((m) => assert.ok(fs.existsSync(path.join(ROOT, m.path)), m.path));
   models.filter((m) => !m.legacy).forEach((m) => {

@@ -15,14 +15,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const PAINTED_NIGHT_DIRS = Object.freeze(['scripts/source-art/nathanRoad/night', 'scripts/source-art/shunTak/night', 'scripts/source-art/macauTerminal/night', 'scripts/source-art/harbourCity/night', 'scripts/source-art/bankOfChina/night', 'scripts/source-art/heungShingBank/night', 'scripts/source-art/ifcTower/night', 'scripts/source-art/connaughtTower/night', 'scripts/source-art/footballStadium/night', 'scripts/source-art/parks/night', 'scripts/source-art/legislativeCouncil/night', 'scripts/source-art/grandTemple/night', 'scripts/source-art/landmarks/night', 'scripts/source-art/civicLandmarks/night', 'scripts/source-art/containerPort/night']);
-// 香城大球場's four (football-stadium.js): its roofs, stands and pitch lie under the floodlights.
-const STADIUM = ['footballStadium10-a', 'footballStadium10-b', 'footballStadium10-a-match', 'footballStadium10-b-match'];
+// 香城大球場's eight (football-stadium.js): its roofs, stands and pitch lie under the floodlights.
+const STADIUM = ['a', 'b', 'c', 'd'].flatMap((view) => [`footballStadium10-${view}`, `footballStadium10-${view}-match`]);
 // The parks and sports grounds (building-models-draft/parks): lamps and floodlights over open ground, lit till morning.
 const PARKS = ['park1-01', 'park1-02', 'park1-03', 'park1-04', 'park2-02', 'park2-03-highScore', 'park3-01', 'sportField3-01', 'sportField3-02', 'swimmingPool3-01',
   'victoriaPark4-01', ...[1, 2, 3, 4, 5, 6].map((n) => `victoriaPark4-module0${n}`)];
 // 立法局大樓 (legislative-council.js), its arcades and dome, and 大型寺廟, its roofs and lanterns: floodlit till morning.
 // And 香城醫院, 香城大學, 香城理工大學 and 香城會議展覽中心.
-const CIVIC = ['legislativeCouncil4-a', 'legislativeCouncil4-b', 'grandTemple4-01', 'hospital6-01', 'university6-01', 'university6-02', 'exhibitionCentre10-01'];
+// (and from their other sides, now that they can be turned: landmark-facing.js)
+const CIVIC = [...['a', 'b', 'c', 'd'].map((view) => `legislativeCouncil4-${view}`),
+  ...['grandTemple4-01', 'hospital6-01', 'university6-01', 'university6-02', 'exhibitionCentre10-01'].flatMap((name) => ['', '-b', '-c', '-d'].map((view) => `${name}${view}`))];
 // A building known by its lights (中銀大廈's braces, 香城銀行's trusses, 二期國金款's crown, 康樂大廈款's rings, Norton 2027-01-01) keeps every light of
 // its painting: the spill of its lamps down the walls, their halo reaching out past them, and its large lights, the
 // frame itself, burning in every variant. All of it is laid over the bake's own night facade, as bright as every other

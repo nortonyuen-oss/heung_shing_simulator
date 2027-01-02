@@ -221,7 +221,8 @@ function mobileRenderDraft(draft) {
     funding.textContent = mobileText(account.payer === 'company' ? 'companyFunding' : 'cityFunding', { balance: formatMoney(account.balance) });
   }
   document.getElementById('mobile-stop-options').hidden = draft.tool !== 'bus-stop';
-  document.getElementById('mobile-depot-options').hidden = draft.tool !== 'bus-depot';
+  const turnable = typeof getTurnableToolType === 'function' ? getTurnableToolType(draft.tool) : null;      // (landmark-facing.js)
+  document.getElementById('mobile-depot-options').hidden = draft.tool !== 'bus-depot' && !turnable;
   document.getElementById('mobile-district-options').hidden = draft.tool !== 'district-sign';
   document.getElementById('mobile-metro-height-options').hidden = draft.tool !== 'metro-track';
   document.getElementById('mobile-lrt-height-options').hidden = draft.tool !== 'light-rail-track';
@@ -268,6 +269,7 @@ function mobileRenderDraft(draft) {
     const side = plan?.eligibleSides?.[index];
     button.textContent = index === 2 ? mobileText('bothSides') : `${index ? 'B' : 'A'} ${side ? { ul: '↖', ur: '↗', ll: '↙', lr: '↘' }[getBusStopAnchorCorner(side)] : ''}`;
   });
+  if (turnable) document.getElementById('mobile-depot-rotate').textContent = `↻ ${t('landmark.turn')} ${getLandmarkFacingArrow(draft.options.facing ?? getTurnableLandmarkPlan(turnable, draft.start?.row, draft.start?.col).facing)}`;
   if (draft.tool === 'bus-depot') document.getElementById('mobile-depot-rotate').textContent = `${mobileText('rotateEntrance')} ${ { ul: '↖', ur: '↗', ll: '↙', lr: '↘' }[getBusDepotVisualCorner(draft.options.depotSide)] }`;
   const confirm = document.getElementById('mobile-confirm');
   confirm.textContent = mobileText(draft.tool === 'bulldoze' ? 'demolish' : draft.tool === 'dezone' ? 'confirmDezone'
@@ -713,6 +715,11 @@ function setupMobileUi() {
     else if (button.dataset.mobileStopSide) mobileBuildSession.setOptions({ stopSide: button.dataset.mobileStopSide });
     else if (button.id === 'mobile-depot-rotate') {
       const draft = mobileBuildSession.getState();
+      const turnable = typeof getTurnableToolType === 'function' ? getTurnableToolType(draft.tool) : null;
+      if (turnable) {
+        mobileBuildSession.setOptions({ facing: turnLandmarkInHand(turnable, draft.start?.row, draft.start?.col) });
+        return;
+      }
       const corner = getBusDepotVisualCorner(draft.options.depotSide);
       const next = BUS_DEPOT_CORNER_CYCLE_ORDER[(BUS_DEPOT_CORNER_CYCLE_ORDER.indexOf(corner) + 1) % BUS_DEPOT_CORNER_CYCLE_ORDER.length];
       mobileBuildSession.setOptions({ depotSide: getBusDepotRawSideForCorner(next) });

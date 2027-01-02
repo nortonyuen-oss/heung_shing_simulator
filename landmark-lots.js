@@ -50,9 +50,12 @@ function getLandmarkLotPieces(type, row, col, facing) {
 
 // The share of the tiles just outside the front that are road.
 function getLandmarkLotRoadShare(type, row, col, facing) {
-  const { footprintCols: cols, footprintRows: rows } = getLandmarkLotFootprint(type, facing);
+  return getLandmarkFrontRoadShare(row, col, facing, getLandmarkLotFootprint(type, facing));
+}
+
+function getLandmarkFrontRoadShare(row, col, facing, { footprintCols: cols, footprintRows: rows }) {
   const [dr, dc] = SHUN_TAK_DIRS[facing];
-  const { across } = LANDMARK_LOTS[type];
+  const across = dr ? cols : rows;
   let road = 0;
   for (let i = 0; i < across; i++) {
     const r = dr ? (dr < 0 ? row - 1 : row + rows) : row + i;
@@ -63,7 +66,10 @@ function getLandmarkLotRoadShare(type, row, col, facing) {
 }
 
 // The lot a landmark would take at a tile: { facing, footprintCols, footprintRows }. Ties go to the sides the viewer sees.
+// (Unless the player has turned it: landmark-facing.js.)
 function getLandmarkLotPlan(type, row, col) {
+  const chosen = typeof getLandmarkFacingChoice === 'function' ? getLandmarkFacingChoice(type) : null;
+  if (chosen) return { facing: chosen, ...getLandmarkLotFootprint(type, chosen) };
   const order = ['a', 'b', 'd', 'c'];
   const dirs = Object.keys(SHUN_TAK_DIRS).sort((p, q) => order.indexOf(getShunTakView(p)) - order.indexOf(getShunTakView(q)));
   let facing = dirs[0];

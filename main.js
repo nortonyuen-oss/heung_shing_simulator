@@ -269,6 +269,9 @@ function updateGameFrame(time, delta) {
   if (typeof updateLegislativeCouncil === 'function') updateLegislativeCouncil(this);
   // 聖約翰座堂, 美利樓 and the 海濱大酒店: their pieces' art the same way (landmark-lots.js)
   if (typeof updateLandmarkLots === 'function') updateLandmarkLots(this);
+  // 大型寺廟, 會展, 醫院 and 大學: theirs, and the button that turns the one in hand (landmark-facing.js)
+  if (typeof updateLandmarkFacings === 'function') updateLandmarkFacings(this);
+  if (typeof updatePlacementGhost === 'function') updatePlacementGhost(this);
   // 貨櫃碼頭: its modules' layers, by the map's turn and the ships alongside (port-estate-city.js)
   if (typeof updatePortEstates === 'function') updatePortEstates(this);
   // 地鐵 lines, stations and trains drawn over the map in Transport Mode (metro.js)
@@ -1749,6 +1752,12 @@ function setupMapKeyboardNavigation() {
   mapKeyboardNavigationReady = true;
   const arrowKeys = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
   document.addEventListener('keydown', (event) => {
+    // R: a quarter turn of the landmark in hand (landmark-facing.js)
+    if ((event.key === 'r' || event.key === 'R') && !event.altKey && !event.ctrlKey && !event.metaKey && !event.repeat
+      && typeof turnLandmarkInHandAtPointer === 'function' && !isMapKeyboardNavigationBlocked(event.target) && turnLandmarkInHandAtPointer(activeScene)) {
+      event.preventDefault();
+      return;
+    }
     if (!arrowKeys.has(event.key) || event.altKey || event.ctrlKey || event.metaKey) return;
     if (isMapKeyboardNavigationBlocked(event.target)) return;
     event.preventDefault();
@@ -2145,8 +2154,8 @@ function getSelectedPlacementFootprint(row, col) {
     'stock-exchange': 'stock_exchange',
   };
   const infraType = infraTypeByTool[selectedTool];
-  // 立法局大樓: its 4x3 lot, the long side as drawn at this turn of the map (legislative-council.js)
-  if (infraType === 'legislative_council' && typeof getLegislativeCouncilFootprint === 'function') return getLegislativeCouncilFootprint();
+  // 醫院, 大學 and 立法局大樓: their lots the way their fronts look (landmark-facing.js)
+  if (infraType && typeof isLandmarkFacingType === 'function' && isLandmarkFacingType(infraType)) return getLandmarkFacingPlan(infraType, row, col);
   if (infraType) {
     const model = POWER_PLANT_MODELS[infraType] ?? SERVICE_BUILDING_MODELS[infraType];
     return {
@@ -2163,7 +2172,8 @@ function getSelectedPlacementFootprint(row, col) {
   }
   // 沙田馬場: its 6x12 lot, the long side as drawn at this turn of the map (racecourse.js)
   if (landmarkType === 'racecourse' && typeof getRacecourseFootprint === 'function') return getRacecourseFootprint();
-  if (landmarkType === 'football_stadium' && typeof getFootballStadiumFootprint === 'function') return getFootballStadiumFootprint();
+  // 大型寺廟, 會展 and 大球場: theirs (landmark-facing.js)
+  if (landmarkType && typeof isLandmarkFacingType === 'function' && isLandmarkFacingType(landmarkType)) return getLandmarkFacingPlan(landmarkType, row, col);
   // 信德中心: its 12x4 lot, the sea side to the sea when that is near (shun-tak.js)
   if (landmarkType === 'shun_tak_centre' && typeof getShunTakPlan === 'function') return getShunTakPlan(row, col);
   // the landmarks on lots that are not square, their front to a road when there is one (landmark-lots.js)

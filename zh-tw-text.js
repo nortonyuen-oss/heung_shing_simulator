@@ -3,6 +3,7 @@
 // Taiwan dubbed Hong Kong films (香蕉你個芭樂). test/zh-tw.test.js keeps every fixed string with Cantonese in it
 // translated here; edit the Taiwan text freely.
 registerTaiwanChinese({
+  "呢度唔夠位轉身。": "這裡空間不夠，無法轉向。",
   "遊戲行得慢，畫質轉咗做「{level}」。喺「檢視」選單嘅「畫質」可以揀返。": "遊戲跑得慢，畫質已改為「{level}」。可在「檢視」選單的「畫質」改回。",
   "上次遊戲自己閃退咗，畫質轉咗做「{level}」。喺「檢視」選單嘅「畫質」可以揀返。": "上次遊戲自己閃退了，畫質已改為「{level}」。可在「檢視」選單的「畫質」改回。",
   "呢個地盤：{odds}": "這個地段：{odds}",

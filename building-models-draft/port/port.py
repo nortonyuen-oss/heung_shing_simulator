@@ -143,15 +143,16 @@ def handler(a):
 
 
 def gate(b, rnd):
-    """the lorries' way in: eight lanes under a white folded canopy, a booth to each; the glass office with its round corner; the road side is y = 60."""
-    paving(b, 0, 0, LX, LY); cx0, cx1, y0, y1 = 25.5, 70.5, 25.0, 39.0; n, pitch = 8, 5.4
-    b.box('asphalt', (cx0 - .6, 8, 0), (cx1 + .6, LY, .006))
+    """the lorries' way in: eight lanes under a white folded canopy, a booth to each; the glass office with its round corner; the road side is y = 60.
+    The lanes draw in to one mouth, as wide as the city road's carriageway and in the middle of a tile (MOUTH), so the road outside can fork into it."""
+    paving(b, 0, 0, LX, LY); cx0, cx1, y0, y1 = 25.5, 70.5, 20.5, 34.5; n, pitch = 8, 5.4
+    b.box('asphalt', (cx0 - .6, 8, 0), (cx1 + .6, y1 + 4.5, .006)); mouth(b, cx0 - .6, cx1 + .6, y1 + 4.5, cx0 + .9 + pitch * 3)
     for k in range(n + 1):
         x = cx0 + .9 + pitch * k
         if k < n: lane(b, x + 1.0, pitch - 2.0, k, n)
         b.box('curb', (x - .9, y0 - 3, 0), (x + .9, y1 + 3, .2)); [b.box('yellow' if i % 2 else 'black', (x - .9, y1 + 3 - .5 * (i + 1), .2), (x + .9, y1 + 3 - .5 * i, .235)) for i in range(4)]; [b.box('yellow' if i % 2 else 'black', (x - .9, y0 - 3 + .5 * i, .2), (x + .9, y0 - 3 + .5 * (i + 1), .235)) for i in range(4)]
         for y in (y0 + 2, y1 - 2): b.box('whiteroof', (x - .2, y - .2, .2), (x + .2, y + .2, 8.2))
-        if 0 < k: booth(b, x, 33.5); barrier(b, x, 29.5, -1)
+        if 0 < k: booth(b, x, y0 + 8.5); barrier(b, x, y0 + 4.5, -1)
     z = 8.2                                                                                                  # the canopy, folded like paper, a ridge to a lane
     for k in range(n):
         x = cx0 + .9 + pitch * k; m = x + pitch / 2; ya, yb = y0 - 1.2, y1 + 1.2
@@ -163,12 +164,28 @@ def gate(b, rnd):
     b.box('wall', (4.6, 57.6, 0), (23.4, 58.1, 3.3)); b.box('wall2', (4.3, 57.45, 0), (23.7, 58.25, .5)); P.SIGNS.append(('wall', (14.0, 58.12, 2.15), (-1, 0, 0), (0, 1, 0))); P.GLOWS.append(((5, 59.3, .3), (23, 59.3, .3), (0, -1, 1.1), 26, WHITE))
     for y in (y0 + 3, (y0 + y1) / 2, y1 - 3): b.box('tube', (cx0 + 1.4, y - .09, 8.2 - .62), (cx1 - 1.4, y + .09, 8.2 - .5)); P.GLOWS.append(((cx0 + 1.4, y, 8.2 - .7), (cx1 - 1.4, y, 8.2 - .7), (0, 0, -1), 95, WHITE))
     P.GLOWS.append(((cx0, y0 - 6, .8), (cx1, y0 - 6, .8), (0, .8, 1), 20, WHITE)); P.GLOWS.append(((cx0, y1 + 6, .8), (cx1, y1 + 6, .8), (0, -.8, 1), 20, WHITE))
-    for k, (x, y) in enumerate(((6, 42), (4, 20), (1, 46))): lorry(At(b, cx0 + .9 + pitch * (x + .5), y, 0, 1 if x < 3 else 3), rnd.choice(LADEN), rnd.choice(CABS))
-    fence(b, 0, cx0 - 1, LY - .5); fence(b, cx1 + 1, LX, LY - .5); ends(b, LX, 2, 54); mast(At(b, 73.6, 13)); bed(b, 9, 46, 22, 57, rnd, 2)
+    for k, (x, y) in enumerate(((6, 37.5), (4, 20), (1, 41.5))): lorry(At(b, cx0 + .9 + pitch * (x + .5), y, 0, 1 if x < 3 else 3), rnd.choice(LADEN), rnd.choice(CABS))
+    fence(b, 0, MOUTH - 5.9, LY - .5); fence(b, MOUTH + 5.9, LX, LY - .5); ends(b, LX, 2, 54); mast(At(b, 73.6, 13)); bed(b, 9, 46, 22, 57, rnd, 2); bed(b, 63.5, 51, 75.5, 57.4, rnd, 2)
 
 
 def lane(b, x, w, k, n):
-    d = 1 if k < 3 else -1; arrow(b, x + w / 2, 52, d); arrow(b, x + w / 2, 14, d); [dashes(b, 'line', x - 1.0, y, x - 1.0, y + e) for y, e in ((43, 16), (8.5, 13))] if k else None
+    d = 1 if k < 3 else -1; arrow(b, x + w / 2, 11.5, d); dashes(b, 'line', x - 1.0, 8.5, x - 1.0, 17.0) if k else None
+
+
+MOUTH = 50.0                                                                                                 # the middle of the gate's third tile
+
+
+def mouth(b, xa, xb, y0, split):
+    """from eight lanes to the two of the road: kerbs bending in on both sides, the yellow edge lines of the city's roads, out on the left and in on the right of a white line."""
+    half, y1 = 5.0, LY; ease = lambda t: t * t * (3 - 2 * t); N = 14; ys = [y0 + (y1 - 3.5 - y0) * k / N for k in range(N + 1)] + [y1]
+    edge = lambda a, c: [(a + (c - a) * ease(min(1, k / N)), y) for k, y in enumerate(ys)]
+    L, R, C = edge(xa, MOUTH - half), edge(xb, MOUTH + half), edge(split, MOUTH)
+    for k in range(len(ys) - 1):
+        b.plate('asphalt', [(*L[k], 0), (*R[k], 0), (*R[k + 1], 0), (*L[k + 1], 0)], (0, 0, .006))
+        for E, s in ((L, 1), (R, -1)): b.plate('curb', [(E[k][0] - s * .45, E[k][1], 0), (E[k][0], E[k][1], 0), (E[k + 1][0], E[k + 1][1], 0), (E[k + 1][0] - s * .45, E[k + 1][1], 0)][::s], (0, 0, .18)); solid(b, 'lineyellow', E[k][0] + s * .5, E[k][1], E[k + 1][0] + s * .5, E[k + 1][1], .16)
+        solid(b, 'line', *C[k], *C[k + 1], .16)
+    for x, d in ((MOUTH - 2.5, 1), (MOUTH + 2.5, -1)): arrow(b, x, LY - 5.5, d)
+    for s in (-1, 1): b.box('whiteroof', (MOUTH + s * 5.75 - .22, LY - .75, 0), (MOUTH + s * 5.75 + .22, LY - .3, 2.3))
 
 
 def booth(b, x, y):

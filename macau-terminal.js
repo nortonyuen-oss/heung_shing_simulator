@@ -1,6 +1,7 @@
 // 港澳碼頭 (Norton 2027-01-01: 試埋將港澳碼頭配水翼船既設計。直接點去澳門): the Macau Ferry Terminal, and the jetfoils that
 // sail from it. One press builds the terminal and opens the 澳門 line with a jetfoil on it; the boats lie in the
-// channel between its two piers.
+// channel between its two piers. From its window jetfoils can be sent to the other ports of the Greater Bay Area too
+// (Norton 2027-01-02: 港澳碼頭加埋其他大灣區航線可以選擇; region-connections.js REGION_SEA_DESTINATIONS).
 //
 // It is two things at once. To the city it is a building: six 4x4 pieces of a 12x8 lot of sea, drawn as the 信德中心's
 // are (shun-tak.js: shunTakLot, shunTakFacing, shunTakPart), part 1 to 3 the outer pier and 4 to 6 the terminal's. To the
@@ -23,11 +24,15 @@ const MACAU_TERMINAL = Object.freeze({
   roadReach: 3,
   catchmentRadius: 10,                // a terminal draws from further than a ferry pier
   snap: 6,                            // tiles from a 信德中心's own place for it at which it takes that
-  // where a jetfoil lies, and the end of the channel she leaves by ('right': the right-hand one)
+  // where a jetfoil lies, at one of the gangways in the channel, one for each of FERRY_JETFOIL_DESTINATIONS (ferry.js) in turn;
+  // the end of the channel she leaves by ('right': the right-hand one), and how far out she is by then, to clear the others
   berths: Object.freeze([
     Object.freeze({ along: 1.385, out: 2.95, end: 'right' }),
     Object.freeze({ along: 10.685, out: 2.95, end: 'left' }),
     Object.freeze({ along: 9.085, out: 4.85, end: 'left' }),
+    Object.freeze({ along: 2.885, out: 4.85, end: 'right' }),
+    Object.freeze({ along: 6.435, out: 2.95, end: 'right', lane: 4.1 }),
+    Object.freeze({ along: 6.91, out: 4.85, end: 'right', lane: 3.4 }),
   ]),
   // the two piers, for which of them a boat is in front of: [out from, out to] of the pieces' rows
   piers: Object.freeze({ inner: Object.freeze([0, 2.66]), outer: Object.freeze([5.14, 7.12]) }),
@@ -84,7 +89,7 @@ function getMacauTerminalBerths(pier) {
   return MACAU_TERMINAL.berths.map((b, k) => {
     const leave = b.end === 'right' ? right : FERRY_OPPOSITE[right];
     const berth = { ...getMacauTerminalPoint(pier.row, pier.col, facing, b.along, b.out), dir: leave };
-    const point = getMacauTerminalPoint(pier.row, pier.col, facing, b.end === 'right' ? -1.5 : MACAU_TERMINAL.long + 1.5, b.out);
+    const point = getMacauTerminalPoint(pier.row, pier.col, facing, b.end === 'right' ? -1.5 : MACAU_TERMINAL.long + 1.5, b.lane ?? b.out);
     return { side: `berth${k + 1}`, leave, berth, point, tile: [Math.round(point.r), Math.round(point.c)] };
   });
 }
@@ -193,7 +198,7 @@ const MACAU_TERMINAL_REFUSALS = Object.freeze({
   notShore: ['macauTerminal.place.shore', '港澳碼頭要近岸：佢條行人橋伸返上岸。'],
   occupied: ['ferry.pier.occupied', '呢度已經有嘢（避風塘、橋、碼頭或者建築物）。'],
   noRoad: ['macauTerminal.place.road', '行人橋落腳嗰邊 3 格內要有馬路。'],
-  noWay: ['macauTerminal.place.way', '呢度冇水路出到地圖邊，水翼船去唔到澳門。'],
+  noWay: ['macauTerminal.place.way', '呢度冇水路出到地圖邊，水翼船開唔出去。'],
 });
 
 // Where a jetfoil from here leaves the map: the nearest water on its edge, or null.
@@ -232,19 +237,19 @@ function placeMacauTerminal(scene, { row, col, facing }) {
   return true;
 }
 
-// 直接去澳門: the line from a terminal, with a jetfoil on it, in one press (as built, or from its window).
-function openMacauSailing(pierId) {
+// The line from a terminal to a port - 澳門 as it is built, any of them from its window - with a jetfoil on it, in one press.
+function openMacauSailing(pierId, destination = FERRY_JETFOIL_DESTINATION) {
   const pier = getFerryState().piers.find((p) => p.id === pierId);
   const exit = pier && getMacauTerminalExit(pier);
   if (!exit) {
     if (pier && typeof showToast === 'function') showToast(ferryT(...MACAU_TERMINAL_REFUSALS.noWay), 'warning');
     return false;
   }
-  return startFerryOffMapRoute(pier, exit, FERRY_JETFOIL_DESTINATION);
+  return startFerryOffMapRoute(pier, exit, destination);
 }
 
-function getMacauSailingRoute(pierId) {
-  return getFerryState().routes.find((r) => r.offMap?.destination === FERRY_JETFOIL_DESTINATION && r.pierIds[0] === pierId) || null;
+function getMacauSailingRoute(pierId, destination = FERRY_JETFOIL_DESTINATION) {
+  return getFerryState().routes.find((r) => r.offMap?.destination === destination && r.pierIds[0] === pierId) || null;
 }
 
 // The terminal's pieces are gone: its pier goes, and its lines (building-placement.js removeBuilding).
@@ -314,30 +319,39 @@ function orderBoatByMacauTerminal(scene, sprite, point, pier) {
   return true;
 }
 
-// The terminal's own lines in the inspector: where its jetfoils go, and the press that sends them.
+// The ports to choose from: a row each, with its boats and last month's riders once the line is open, and the press that
+// opens it or adds a boat. In the building's window and the pier's (ferry-ui.js).
+function renderMacauTerminalPorts(pier) {
+  const esc = (text) => String(text).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+  const price = { price: FERRY_JETFOIL.vesselPrice.toLocaleString() };
+  const rows = getRegionSeaDestinations(true).map(({ id, km }) => {
+    const route = getMacauSailingRoute(pier.id, id);
+    const fleet = route ? getFerryRouteVessels(route).length : 0;
+    const full = fleet >= FERRY.maxVesselsPerRoute;
+    const note = route
+      ? `🚤 ${fleet} · ${ferryT('macauTerminal.lastMonth', '上月乘客')} ${(route.history?.at(-1)?.passengers || 0).toLocaleString()}`
+      : `${Math.round(km)} km`;
+    return `<div class="macau-port${route ? ' is-open' : ''}"><span><b>${esc(getRegionDestinationName(id))}</b><small>${esc(note)}</small></span>
+      <button class="insp-action-btn" type="button" data-macau-terminal="${esc(pier.id)}" data-destination="${id}"${full ? ' disabled' : ''}>${esc(route
+      ? ferryT('macauTerminal.addBoat', '加船（${price}）', price) : ferryT('macauTerminal.go', '開航（${price}）', price))}</button></div>`;
+  });
+  return `<div class="macau-ports">${rows.join('')}</div>`;
+}
+
 function buildMacauTerminalInspectHtml(lotId) {
   const pier = getFerryState().piers.find((p) => isMacauTerminalPier(p) && getTileId(p.row, p.col) === lotId);
   if (!pier) return '';
-  const route = getMacauSailingRoute(pier.id);
-  const fleet = route ? getFerryRouteVessels(route).length : 0;
-  const last = route?.history?.at(-1);
-  const row = (label, value) => `<div class="insp-row">${label} · ${value}</div>`;
-  return `<div class="insp-section"><div class="insp-section-title">🚤 ${ferryT('macauTerminal.line', '水翼船去澳門')}</div>
-    ${route ? row(ferryT('macauTerminal.fleet', '行走緊'), ferryT('macauTerminal.boats', '{n} 艘水翼船', { n: fleet }))
-      + row(ferryT('macauTerminal.waiting', '候船'), `👤 ${Math.floor(pier.waiting || 0)}`)
-      + row(ferryT('macauTerminal.lastMonth', '上月乘客'), (last?.passengers || 0).toLocaleString()) : ''}
-    <button class="transport-btn" type="button" data-macau-terminal="${pier.id}">${route
-    ? ferryT('macauTerminal.addBoat', '加一艘水翼船（${price}）', { price: FERRY_JETFOIL.vesselPrice.toLocaleString() })
-    : ferryT('macauTerminal.go', '直接去澳門（${price}）', { price: FERRY_JETFOIL.vesselPrice.toLocaleString() })}</button></div>`;
+  return `<div class="insp-section"><div class="insp-section-title">🚤 ${ferryT('macauTerminal.line', '水翼船航線')}</div>
+    <div class="insp-row">${ferryT('macauTerminal.waiting', '候船')} · 👤 ${Math.floor(pier.waiting || 0)}</div>${renderMacauTerminalPorts(pier)}</div>`;
 }
 
 // That press: the line opened when there is none, else another boat for it.
-function pressMacauTerminal(pierId) {
-  const route = getMacauSailingRoute(pierId);
-  if (!route) return openMacauSailing(pierId);
+function pressMacauTerminal(pierId, destination = FERRY_JETFOIL_DESTINATION) {
+  const route = getMacauSailingRoute(pierId, destination);
+  if (!route) return openMacauSailing(pierId, destination);
   const bought = buyFerry(route.id);
   if (typeof showToast === 'function') {
-    if (bought.ok) showToast(ferryT('macauTerminal.boatBought', '買咗一艘水翼船，即刻開去澳門。'), 'success');
+    if (bought.ok) showToast(ferryT('macauTerminal.boatBought', '買咗一艘水翼船，即刻開去{place}。', { place: getRegionDestinationName(destination) }), 'success');
     else if (bought.code === 'full') showToast(ferryT('macauTerminal.full', '呢條航線最多 {n} 艘船。', { n: FERRY.maxVesselsPerRoute }), 'warning');
     else showToast(ferryT('macauTerminal.funds', '公司資金唔夠買水翼船（${price}）。', { price: FERRY_JETFOIL.vesselPrice.toLocaleString() }), 'warning');
   }
@@ -349,7 +363,7 @@ if (typeof document !== 'undefined' && document.addEventListener) {
     const button = event.target.closest?.('[data-macau-terminal]');
     if (!button) return;
     event.stopPropagation();
-    pressMacauTerminal(button.dataset.macauTerminal);
+    pressMacauTerminal(button.dataset.macauTerminal, button.dataset.destination);
     if (typeof refreshInspectPanelLanguage === 'function') refreshInspectPanelLanguage();
     if (typeof refreshFerryUi === 'function') refreshFerryUi();
   });

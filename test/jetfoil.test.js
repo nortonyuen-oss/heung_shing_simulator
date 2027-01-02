@@ -70,6 +70,19 @@ test('澳門 is offered to ferries from any side, and to no bus or train', () =>
   assert.equal(ev(`getRegionDestinationName('macau', 'en')`), 'Macau');
 });
 
+test('the other ports of the Greater Bay Area are the 港澳碼頭\'s alone; the far ones take longer and cost more', () => {
+  const ev = world();
+  const ports = ev(`getFerryDestinations('s', { kind: 'macau' }).map((d) => d.id)`);
+  assert.deepEqual([...ports].slice(-6), [...ferry.FERRY_JETFOIL_DESTINATIONS].sort((a, b) => ports.indexOf(a) - ports.indexOf(b)));
+  assert.equal(ev(`getFerryDestinations('s').filter((d) => FERRY_JETFOIL_DESTINATIONS.includes(d.id)).length`), 1);
+  for (const id of ferry.FERRY_JETFOIL_DESTINATIONS) {
+    assert.equal(ev(`getFerryRouteClass({ offMap: { destination: '${id}' } }).id`), 'jetfoil');
+    assert.notEqual(ev(`getRegionDestinationName('${id}', 'en')`), id);
+  }
+  const factor = (id) => ev(`getFerryRouteFareFactor({ offMap: { side: 's', destination: '${id}' } })`);
+  assert.ok(factor('shekou') < factor('zhuhai') && factor('zhuhai') < factor('macau') && factor('macau') < factor('shunde'));
+});
+
 test('a route to 澳門 is sailed by a jetfoil: her price, load and fare', () => {
   const ev = world();
   assert.ok(ev(`openFerryOffMapRoute(getFerryState().piers[0], getFerrySeaExitNear(29, 4), 'macau').ok`));

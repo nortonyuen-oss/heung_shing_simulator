@@ -33,8 +33,8 @@ function ferryClassName(vesselClass) {
 // 區外航線: the district it sails to, from those off that side of the map, and the leg out there.
 function renderFerryOffMapPicker(route) {
   if (!route.offMap || typeof getRegionDestinations !== 'function') return '';
-  const options = getFerryDestinations(route.offMap.side).map((destination) => `
-    <option value="${ferryUiEscape(destination.id)}" ${destination.id === route.offMap.destination ? 'selected' : ''}>${ferryUiEscape(getRegionDestinationName(destination.id))}${destination.km > 0 ? ` · ${destination.km} km` : ''}</option>`).join('');
+  const options = getFerryDestinations(route.offMap.side, getFerryPierById(route.pierIds[0])).map((destination) => `
+    <option value="${ferryUiEscape(destination.id)}" ${destination.id === route.offMap.destination ? 'selected' : isFerryPortTaken(route, destination.id) ? 'disabled' : ''}>${ferryUiEscape(getRegionDestinationName(destination.id))}${destination.km > 0 ? ` · ${destination.km} km` : ''}</option>`).join('');
   const tiles = typeof getFerryOffMapLegTiles === 'function' ? getFerryOffMapLegTiles(route.offMap) : 0;
   return `
       <div class="transport-offmap-picker">
@@ -50,7 +50,7 @@ function handleFerryUiChange(event) {
   const route = getFerryState().routes.find((r) => r.id === select.dataset.ferryOffmapRoute);
   const next = route && getFerryRouteClass({ offMap: { destination: select.value } });
   if (route?.offMap && next !== getFerryRouteClass(route)) {
-    // to or from 澳門: another kind of vessel, so the fleet is exchanged
+    // to or from a jetfoil's port: another kind of vessel, so the fleet is exchanged
     const fleet = getFerryRouteVessels(route).length;
     const vars = { place: getRegionDestinationName(select.value), vessel: ferryClassName(next), n: fleet, price: next.vesselPrice.toLocaleString() };
     if (fleet && typeof window !== 'undefined' && !window.confirm(ferryT('ferry.confirmExchange', '去「{place}」要用{vessel}：原有 {n} 艘船會即刻賣出，再買一艘新船（${price}）。繼續？', vars))) return true;
@@ -332,8 +332,7 @@ function refreshFerryInspectorBody(root, kind, id) {
       [ferryT('ferry.pier.catchment', '範圍內居民'), Math.round(catchment?.residents || 0).toLocaleString()],
       [ferryT('ferry.pier.destinations', '範圍內職位及目的地'), Math.round(catchment?.destinationUnits || 0).toLocaleString()],
       [ferryT('ferry.pier.upkeep', '每月維修'), ferryUiMoney(FERRY.pierMonthlyUpkeep)],
-    ]) + chips + `<div class="transport-inspector-actions">${pier.kind === 'macau' && !routes.some((r) => r.offMap?.destination === FERRY_JETFOIL_DESTINATION)
-      ? `<button class="transport-btn" type="button" data-macau-terminal="${ferryUiEscape(pier.id)}">${ferryUiEscape(ferryT('macauTerminal.go', '直接去澳門（${price}）', { price: FERRY_JETFOIL.vesselPrice.toLocaleString() }))}</button>` : ''}
+    ]) + chips + (pier.kind === 'macau' && typeof renderMacauTerminalPorts === 'function' ? renderMacauTerminalPorts(pier) : '') + `<div class="transport-inspector-actions">
       <button class="transport-btn" type="button" data-transport-action="ferry-locate-pier" data-pier-id="${ferryUiEscape(pier.id)}">${ferryUiEscape(ferryT('ferry.locate', '睇位置'))}</button>
       <button class="transport-btn" type="button" data-transport-action="ferry-pier-rename" data-pier-id="${ferryUiEscape(pier.id)}">${ferryUiEscape(ferryT('ferry.pier.rename', '改名'))}</button>
     </div>`;

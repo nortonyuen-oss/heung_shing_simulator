@@ -2847,6 +2847,7 @@
     /* ── 出海口: where a ferry route being drawn can leave the map (ferry-sea-exits.js) - a small coloured box a destination ── */
     #ferry-sea-exits { position:fixed; inset:0; z-index:9; overflow:hidden; pointer-events:none; }
     .ferry-sea-exit { position:absolute; top:0; left:0; display:flex; flex-direction:column; gap:3px; padding:4px; border:2px solid #ffd54f; border-radius:8px; background:#10222bcc; box-shadow:0 2px 8px #0008; pointer-events:auto; }
+    .ferry-sea-exit.is-many { display:grid; grid-template-columns:1fr 1fr; }
     .ferry-sea-exit::after { content:""; position:absolute; left:50%; bottom:-9px; margin-left:-7px; border:7px solid transparent; border-top-color:#ffd54f; border-bottom:0; }
     .ferry-sea-exit.is-away::after { display:none; }
     .ferry-sea-exit.is-away { border-style:dashed; }
@@ -4714,6 +4715,14 @@
     .insp-zone-name { font-weight: bold; margin-bottom: 2px; }
     .insp-divider   { border-top: 1px solid #2a2f3a; margin: 5px 0; }
     .insp-row { line-height: 1.6; }
+    /* the 港澳碼頭's ports to choose from (macau-terminal.js) */
+    .macau-ports { display: grid; gap: 4px; margin: 6px 0; }
+    .macau-port { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .macau-port span { min-width: 0; }
+    .macau-port small { display: block; opacity: .75; }
+    .macau-port button { flex: none; width: auto; margin: 0; padding: 4px 8px; white-space: nowrap; }
+    .macau-port button:disabled { opacity: .5; cursor: default; }
+    [data-ui-profile="touch"] .macau-port button { min-height: 40px; }
     .insp-action-btn {
       width: 100%;
       background: #297764;

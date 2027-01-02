@@ -140,18 +140,32 @@ const REGION_TRANSIT_PLACE_NAMES = Object.freeze({
   lantau: { zhHant: '東涌', en: 'Tung Chung', ja: '東涌' },
   'chek-lap-kok': { zhHant: '機場', en: 'Airport', ja: '空港' },
   macau: { zhHant: '澳門', en: 'Macau', ja: 'マカオ' },
+  shekou: { zhHant: '深圳蛇口', en: 'Shekou, Shenzhen', ja: '深圳・蛇口' },
+  zhuhai: { zhHant: '珠海九洲', en: 'Jiuzhou, Zhuhai', ja: '珠海・九洲' },
+  zhongshan: { zhHant: '中山', en: 'Zhongshan', ja: '中山' },
+  nansha: { zhHant: '廣州南沙', en: 'Nansha, Guangzhou', ja: '広州・南沙' },
+  shunde: { zhHant: '佛山順德', en: 'Shunde, Foshan', ja: '仏山・順徳' },
 });
 
 // Places over the sea, for the ferries alone (ferry.js getFerryDestinations): no bus or train is offered
-// one. `e`, `n`: 澳門外港客運碼頭 on the Hong Kong 1980 grid; km: from a map that is not Hong Kong's.
+// one. `e`, `n`: 澳門外港客運碼頭 on the Hong Kong 1980 grid; km: from a map that is not Hong Kong's. The other
+// ports of the Greater Bay Area (`terminal`) are for the jetfoils of the 港澳碼頭 alone (Norton 2027-01-02:
+// 港澳碼頭加埋其他大灣區航線可以選擇): those the Marine Department lists for the cross-boundary ferries, each
+// city once, their places to about a kilometre, the km in a straight line from the middle of the harbour.
 const REGION_SEA_DESTINATIONS = Object.freeze([
   Object.freeze({ id: 'macau', e: 772790, n: 806350, km: 60, pull: Object.freeze({ jobs: 1.1, residents: 1.5, tourism: 1.6 }) }),
+  Object.freeze({ id: 'shekou', e: 809200, n: 836900, km: 32, terminal: true, pull: Object.freeze({ jobs: 1.5, residents: 1.4, tourism: 0.9 }) }),
+  Object.freeze({ id: 'zhuhai', e: 775900, n: 811200, km: 58, terminal: true, pull: Object.freeze({ jobs: 1, residents: 1.2, tourism: 1.2 }) }),
+  Object.freeze({ id: 'zhongshan', e: 766100, n: 847200, km: 75, terminal: true, pull: Object.freeze({ jobs: 0.9, residents: 1.1, tourism: 0.9 }) }),
+  Object.freeze({ id: 'nansha', e: 777800, n: 870200, km: 78, terminal: true, pull: Object.freeze({ jobs: 1.1, residents: 1.2, tourism: 0.9 }) }),
+  Object.freeze({ id: 'shunde', e: 744500, n: 873100, km: 106, terminal: true, pull: Object.freeze({ jobs: 1, residents: 1, tourism: 1 }) }),
 ]);
 
-function getRegionSeaDestinations() {
+// `terminal`: as the 港澳碼頭 has them, with the Greater Bay Area's; any other pier sails to 澳門 alone.
+function getRegionSeaDestinations(terminal = false) {
   const districtId = typeof city !== 'undefined' ? city?.districtProfileId : '';
   const frame = districtId ? getRegionMapFrame({ districtId }) : null;
-  return REGION_SEA_DESTINATIONS.map(({ id, e, n, km }) => ({
+  return REGION_SEA_DESTINATIONS.filter((entry) => terminal || !entry.terminal).map(({ id, e, n, km }) => ({
     id, km: frame ? Math.round(Math.hypot(e - frame.centre.e, n - frame.centre.n) / 100) / 10 : km,
   }));
 }
@@ -216,6 +230,11 @@ function getRegionDestinationName(destinationId, language = typeof currentLangua
 function getRegionTransitLegTiles(km) {
   const tiles = Math.round((Math.max(0, Number(km) || 0)) * REGION_TRANSIT_TUNING.tilesPerKm);
   return Math.max(REGION_TRANSIT_TUNING.minTiles, Math.min(REGION_TRANSIT_TUNING.maxTiles, tiles));
+}
+
+// The same for a port over the sea: a tile a km, so that the far ones take longer and cost more.
+function getRegionSeaLegTiles(km) {
+  return Math.max(24, Math.min(110, Math.round(Number(km) || 0)));
 }
 
 // How strongly one district pulls workers and sends people and visitors, from its 地區特色

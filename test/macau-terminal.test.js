@@ -23,7 +23,7 @@ function setup({ rotation = 0, land = (r) => r >= 40, road = (r) => r === 41 } =
     isInsideMap: (r, k) => r >= 0 && k >= 0 && r < MAP && k < MAP, getTileId: (r, k) => `${r}:${k}`, removeTree() {},
     isBridgeTile: () => false, canPlaceBuildingFootprint: () => true, toasts: [], city: {},
     transport: { company: { cash: 1e6 }, ferry: null },
-    getRegionSeaDestinations: () => [{ id: 'macau', km: 60 }], getRegionDestinations: () => ({}), getRegionDestinationName: (id) => id,
+    getRegionSeaDestinations: (terminal) => ['macau', ...(terminal ? ['shekou', 'zhuhai', 'zhongshan', 'nansha', 'shunde'] : [])].map((id) => ({ id, km: 60 })), getRegionDestinations: () => ({}), getRegionDestinationName: (id) => id,
     getRegionTransitLegTiles: () => 60, getSpecialBuildingModelBySpriteKey: (key) => ({ spriteKey: key, path: `${key}.png` }),
   });
   c.getTransportExpansionState = () => c.transport;
@@ -113,6 +113,38 @@ test('one press: the terminal up, the line to 澳門 open, a jetfoil on it out o
   }
 });
 
+test('the Greater Bay Area\'s ports from its window: a line each, at its own berth, clear of the boats at the others', () => {
+  const c = setup();
+  c.transport.company.cash = 1e6;
+  c.run('placeMacauTerminal(scene, getMacauTerminalPlan(34, 32))');
+  const ports = c.run('FERRY_JETFOIL_DESTINATIONS');
+  assert.equal(ports.length, c.run('MACAU_TERMINAL.berths.length'));
+  const pierId = c.run('getFerryState().piers[0].id');
+  ports.slice(1).forEach((id) => assert.equal(c.run(`pressMacauTerminal('${pierId}', '${id}')`), true, id));
+  const state = c.run('getFerryState()');
+  assert.deepEqual([...state.routes.map((r) => r.offMap.destination)], [...ports]);
+  assert.equal(state.vessels.length, 6);
+  assert.equal(c.transport.company.cash, 1e6 - 6 * 2400);
+  const legs = state.routes.map((_, i) => c.run(`getFerryRouteLegs(getFerryState().routes[${i}])`));
+  // (the lot looks north: the channel runs along the map's columns) a jetfoil is 1.37 tiles long and 0.45 across
+  const clear = (a, b) => Math.abs(a.c - b.c) >= 1.37 || Math.abs(a.r - b.r) >= 0.45;
+  legs.forEach((leg, i) => {
+    legs.forEach((other, j) => {
+      if (i === j) return;
+      const last = leg.out.lengths[1];
+      for (let d = 0; d <= last; d += 0.05) assert.ok(clear(c.run(`ferryPointAlong(getFerryRouteLegs(getFerryState().routes[${i}]).out, ${d})`), other.out.from), `${ports[i]} passes the ${ports[j]} boat at ${d.toFixed(2)}`);
+    });
+    // on her hull all along the channel
+    const at = c.run(`ferrySailingPoint(getFerryRouteLegs(getFerryState().routes[${i}]).out, ${leg.out.lengths[1]} / FERRY.speedTilesPerMinute)`);
+    assert.equal(at.foil, undefined, ports[i]);
+  });
+  // a line cannot be turned to a port that has one; every port more brings riders, but fewer to each line
+  assert.equal(c.run(`setFerryRouteOffMapDestination(getFerryState().routes[1].id, 'macau')`), false);
+  assert.equal(c.run('ferryPierDraw(getFerryState().piers[0])'), 2.25);
+  const html = c.run(`buildMacauTerminalInspectHtml(getTileId(getFerryState().piers[0].row, getFerryState().piers[0].col))`);
+  ports.forEach((id) => assert.ok(html.includes(`data-destination="${id}"`), id));
+});
+
 test('the bulldozer on its pier takes the building too; a landlocked sea has no way to 澳門', () => {
   const c = setup();
   c.run('placeMacauTerminal(scene, getMacauTerminalPlan(34, 32))');
@@ -160,7 +192,7 @@ test('a jetfoil in the channel is drawn between the two piers at every turn of t
       c.boat = { depth, setDepth(d) { this.depth = d; } };
       c.point = b.berth; c.pier = pier;
       assert.equal(c.run('orderBoatByMacauTerminal(scene, boat, point, pier)'), true);
-      const col = k === 0 ? 0 : 2;
+      const col = Math.floor(c.run(`MACAU_TERMINAL.berths[${k}].along`) / 4);
       const [outer, inner] = [col, col + 3].map((i) => c.scene.buildingSprites.get(pieces[i].join(':')).depth);
       assert.ok(c.boat.depth > Math.min(outer, inner) && c.boat.depth < Math.max(outer, inner), `facing ${dir}, turn ${rotation}, berth ${k + 1}`);
     }));

@@ -197,7 +197,7 @@ def office(b):
 # twelve by eight tiles of sea, two out from the podium's lot (the glazed way crosses those two); the cut between its two
 # rows of pieces runs down the middle of the channel, so that a jetfoil in it stands between them
 LOT = T.LOT[0], T.LOT[1] - 200, T.LOT[2], T.LOT[1] - 40
-ACROSS, EDGE, DROP, TALL, BASE = 640, 200, 110, 45, 0.0
+ACROSS, EDGE, DROP, TALL, BASE, WIDE, HIGH = 1024, 320, 176, 45, 0.0, 2048, 2048
 
 
 def town(b):

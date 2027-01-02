@@ -3,7 +3,7 @@
 //
 // The 渡輪航線 tool with its first pier picked: the sea along each map edge that pier can sail to is
 // framed in colour, and over each stretch stand small boxes, one a destination - green for a Star
-// Ferry, red for the jetfoil to 澳門. A click on one opens that route (startFerryOffMapRoute, ferry.js);
+// Ferry, red for the jetfoil to 澳門 (and, from the 港澳碼頭, the Greater Bay Area's other ports). A click on one opens that route (startFerryOffMapRoute, ferry.js);
 // a click on the framed sea itself still opens one to the nearest district. A stretch off the screen
 // keeps its boxes at the screen's edge on its side, so none has to be looked for.
 
@@ -61,11 +61,11 @@ function listFerrySeaExits(pier, state = getFerryState()) {
     if (!held || exit.tiles.length > held.tiles.length) bySide.set(exit.side, exit);
   });
   const open = new Set(state.routes.filter((r) => r.offMap && r.pierIds[0] === pier.id).map((r) => r.offMap.destination));
-  const overSea = new Set((typeof getRegionSeaDestinations === 'function' ? getRegionSeaDestinations() : []).map((d) => d.id));
+  const overSea = new Set((typeof getRegionSeaDestinations === 'function' ? getRegionSeaDestinations(pier.kind === 'macau') : []).map((d) => d.id));
   return {
     tiles: found.flatMap((exit) => exit.tiles),
     sites: [...bySide.values()].map((exit) => {
-      const all = getFerryDestinations(exit.side);
+      const all = getFerryDestinations(exit.side, pier);
       const shown = [...all.filter((d) => !overSea.has(d.id)).slice(0, FERRY_SEA_EXIT.districts), ...all.filter((d) => overSea.has(d.id))];
       return {
         key: `${exit.side}:${exit.spot.join(',')}`, side: exit.side, row: exit.spot[0], col: exit.spot[1],
@@ -178,7 +178,7 @@ function updateFerrySeaExits(scene) {
     let entry = held.entries.get(site.key);
     if (!entry) {
       const element = document.createElement('div');
-      element.className = 'ferry-sea-exit';
+      element.className = `ferry-sea-exit${site.boxes.length > 5 ? ' is-many' : ''}`;
       element.dataset.site = site.key;
       element.innerHTML = site.boxes.map((box) => `<button type="button" data-destination="${ferryUiEscape(box.destination)}" style="--exit-color:${box.color}" title="${ferryUiEscape(box.title)}" aria-label="${ferryUiEscape(box.title)}"${box.open ? ' aria-disabled="true"' : ''}><span aria-hidden="true">${box.open ? '✓' : box.icon}</span>${ferryUiEscape(box.place)}</button>`).join('');
       held.root.appendChild(element);

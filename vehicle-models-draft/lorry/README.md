@@ -1,0 +1,26 @@
+# 貨櫃車：3D 模型
+
+兩軸平頭拖頭加骨架拖架，真比例，單位米，原點喺全車中間。四款載貨：40 呎高櫃（`box40`）、兩個 20 呎櫃（`twin20`）、單個 20 呎櫃（`box20`）、空拖架（`bare`）。
+
+```
+python build_lorry.py --livery greyBox40 [--bend 45] [--samples N] [--only a_front_off,a_rear_near] [--no-save]
+python turns.py greyBox40 OUT.png      # 8 個方向 × 直行、拗左、拗右
+```
+
+| 嘢 | 米 | 出處 |
+|---|---|---|
+| 全長 | 約 15.7 | 計出嚟 |
+| 拖頭軸距、闊 | 3.30、2.49 | [Hino SH1EESA](https://truckdeal.com.ph/trucks/hino/700-series/sh1eesa-tractor-head) |
+| 車廂頂、導風罩頂 | 約 2.7、3.5 | 相片 |
+| 拖架承托面 | 1.39 | 相片 |
+| 雙軸位置（由櫃頭計） | 8.34、9.58 | 相片 |
+| 40 呎拖架長、軸距參考 | 12.4、1.31 | [程力拖架](https://www.slideshare.net/slideshow/3-axle-40-feet-container-semi-trailer/237132079) |
+| 貨櫃 | 12.192 / 6.058 × 2.438 × 2.591（高櫃 2.896） | ISO 標準 |
+
+相片解法：用一張相入面 40 呎櫃嘅角位反推鏡頭，誤差約半個像素。
+
+## 轉彎
+
+拖頭同拖架喺大王銷（`PIN`，後軸前 0.3 米）連住。`--bend` 轉拖頭，正數係向左。遊戲圖每款 8 個方向，每個方向有直行、拗左 45 度、拗右 45 度，即 24 張。
+
+冇車廠標誌，車牌同車身名都係虛構。相片冇放入 repo。

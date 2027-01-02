@@ -1,4 +1,4 @@
-# 模組化貨櫃碼頭（設計稿，2027-01-02，等 Norton 確認）
+# 模組化貨櫃碼頭（設計稿，2027-01-02，Norton 已確認）
 
 一句講晒：**好似公屋咁，沿海岸劃一塊地，遊戲一次過排好岸線、堆場、閘口同大樓，之後跟貨量一期一期起。** 取代而家一張圖過嘅 6×6 碼頭。
 
@@ -15,11 +15,12 @@
 | 嘢 | 真實 | 一格 20 米計 |
 |---|---|---|
 | 葵青一個泊位 | 24 個泊位共 7,794 米，平均 325 米；堆場連碼頭 279 公頃，平均深 358 米 | 16 × 18 格 |
-| 岸吊 | 路軌相距 100 呎（30.5 米），伸臂 46 至 73 米 | 岸線深 3 格，臂伸出海約 3 格 |
+| 岸吊 | 相片量到：路軌相距 24.4 米，伸出海 63 米，塔頂約 68 米（參考資料寫軌距 30.5 米、伸臂 46 至 73 米；相片入面嘅吊機窄啲，跟相片） | 岸線深 3 格，臂伸出海約 3 格 |
 | 堆場龍門吊（RTG） | 跨度 23.6 米：六行櫃加一條車路；疊五個高 | 兩條龍門吊路 = 3 格深 |
-| 40 呎櫃 | 12.19 米 | 4 格長 = 六個櫃加車位 |
+| 40 呎櫃 | 12.19 米 | 4 格長 = 五個櫃，加兩端 17 米闊嘅車路 |
+| 貨櫃車 | 約 15.7 米長、2.5 米闊 | 0.8 格長 |
 
-來源：[海事處 Hong Kong: The Facts](https://www.mardep.gov.hk/filemanager/en/share/fact/pdf/thefacts_e.pdf)、[Liebherr 岸吊](https://www-assets.liebherr.com/media/bu-media/lhbu-mcc/downloads-and-brochures/brochures/lcc/liebherr-sts-cranes-technical-description.pdf)、[Liftech 岸吊軌距](https://www.liftech.net/wp-content/uploads/1995/03/Dockside-Container-Cranes.pdf)、[Liebherr RTG](https://www-assets.liebherr.com/media/bu-media/lhbu-mcc/downloads-and-brochures/brochures/lcc/liebherr-rtg-cranes-technical-description.pdf)。岸吊總高未有可靠數，畫線稿嗰陣由相片量。
+來源：[海事處 Hong Kong: The Facts](https://www.mardep.gov.hk/filemanager/en/share/fact/pdf/thefacts_e.pdf)、[Liebherr 岸吊](https://www-assets.liebherr.com/media/bu-media/lhbu-mcc/downloads-and-brochures/brochures/lcc/liebherr-sts-cranes-technical-description.pdf)、[Liftech 岸吊軌距](https://www.liftech.net/wp-content/uploads/1995/03/Dockside-Container-Cranes.pdf)、[Liebherr RTG](https://www-assets.liebherr.com/media/bu-media/lhbu-mcc/downloads-and-brochures/brochures/lcc/liebherr-rtg-cranes-technical-description.pdf)。岸吊高度由相片量，係估算。
 
 ## 3. 積木
 
@@ -36,6 +37,10 @@
 | 車場 | 拖頭同櫃架 |
 | 半塊（2 × 3） | 岸線、堆場、車場各一，填窄位 |
 | 車路（1 格闊） | 再剩低嗰格 |
+
+**貨櫃車路**：每塊兩端留 8.5 米，拼埋係 17 米闊嘅直路，由閘口通到岸線；每部龍門吊下面有一條車道。全部靠左行，跨模組對得返，之後貨櫃車可以喺入面行。
+
+**貨櫃車**：40 呎櫃、兩個 20 呎櫃、單個 20 呎櫃、空拖架。每款出 8 個方向，每個方向有直行、拗左、拗右（拖頭同拖架成 45 度），轉彎唔會成架車好似一條直棍。
 
 ## 4. 排位（同公屋嘅對照）
 

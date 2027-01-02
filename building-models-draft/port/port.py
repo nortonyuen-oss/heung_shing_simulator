@@ -1,6 +1,6 @@
 """The container terminal in modules, true to scale in metres: one lot of the game's map is 20 m, a whole module 80 x 60.
 
-python port.py MODULE [--look grey|day|night] [--pose down|up] [--out DIR] [--only view,view] [--samples 40] [--scale 1]
+python port.py MODULE [--look grey|day|night] [--pose down|up] [--crane red|navy] [--out DIR] [--only view,view] [--samples 40] [--scale 1]
 MODULE: quay, yard, yardb, yardc, empty, gate, office, cfs, park, quayhalf, yardhalf, parkhalf, lane, crane, rtg, mast, terminal
 
 x runs along the quay, y inland from the water's edge (y = 0), z up from the paving. Lorries have a way everywhere: every
@@ -30,13 +30,15 @@ CLEAR = 8.5                                                  # left free at each
 RAIL = 3.5                                                   # the water-side crane rail from the quay's edge
 LAND = RAIL + GAUGE
 
+COOL, WARM, WHITE = (.82, .92, 1.0), (1.0, .72, .38), (1.0, .93, .82)                                     # washes of light
+
 boxes = {'rust': (.20, .045, .030), 'rust2': (.30, .085, .045), 'blue': (.022, .10, .27), 'navy': (.012, .03, .10), 'sky': (.06, .36, .55), 'grey': (.36, .39, .41), 'white': (.66, .65, .60), 'green': (.012, .12, .065), 'teal': (.06, .30, .24), 'orange': (.62, .17, .025), 'red': (.45, .022, .025)}
 DAY = {**{'c_' + n: (c, .55) for n, c in boxes.items()}, 'c_bar': ((.50, .50, .48), .5), 'c_gap': ((.03, .03, .03), .8),
        'crane': ((.33, .018, .035), .5), 'house': ((.74, .74, .71), .5), 'houseback': ((.33, .018, .035), .5), 'houseroof': ((.78, .78, .75), .55), 'louvre': ((.30, .31, .31), .6), 'machine': ((.16, .17, .17), .6), 'stay': ((.20, .03, .04), .5), 'rope': ((.03, .03, .03), .6), 'wheel': ((.07, .07, .07), .5), 'warn': ((.6, .6, .58), .5), 'warnlamp': ((.6, .03, .02), .4),
        'rtg': ((.62, .12, .025), .5), 'genset': ((.55, .10, .025), .5), 'yellow': ((.72, .44, .03), .5), 'black': ((.03, .03, .03), .6), 'mast': ((.74, .75, .73), .5), 'floodbox': ((.50, .52, .52), .5), 'flood': ((.80, .82, .80), .2),
        'concrete': ((.34, .325, .29), .95), 'concrete2': ((.30, .29, .26), .95), 'joint': ((.20, .19, .17), .95), 'asphalt': ((.115, .115, .11), .95), 'line': ((.68, .67, .60), .8), 'lineyellow': ((.62, .42, .05), .8), 'curb': ((.42, .41, .38), .9), 'cope': ((.46, .45, .41), .9), 'fender': ((.02, .02, .02), .8), 'quayface': ((.25, .24, .215), .95), 'rail': ((.09, .085, .08), .5), 'iron': ((.05, .05, .05), .6),
        'wall': ((.70, .70, .66), .6), 'wall2': ((.58, .58, .55), .6), 'glass': ((.02, .04, .05), .1), 'pane': ((.03, .055, .065), .1), 'greenglass': ((.03, .14, .12), .1), 'deck': ((.33, .32, .29), .95), 'whiteroof': ((.74, .75, .73), .5), 'steel': ((.55, .57, .57), .4), 'white': ((.74, .74, .71), .5), 'dark': ((.03, .032, .035), .7), 'shutter': ((.13, .25, .36), .55), 'fence': ((.42, .44, .44), .5), 'inner': ((.05, .05, .05), .9),
-       'cabred': ((.42, .02, .02), .35), 'cabwhite': ((.72, .72, .70), .35), 'cabblue': ((.02, .12, .36), .35), 'cabgreen': ((.02, .20, .07), .35), 'chassis': ((.05, .05, .05), .6), 'trailerblue': ((.02, .16, .42), .5), 'traileryellow': ((.68, .36, .02), .5), 'trailerred': ((.40, .03, .02), .5), 'tyre': ((.02, .02, .02), .9), 'hub': ((.30, .30, .29), .5), 'tank': ((.42, .43, .43), .4), 'lampglass': ((.8, .8, .75), .2),
+       'cabred': ((.42, .02, .02), .35), 'cabwhite': ((.72, .72, .70), .35), 'cabblue': ((.02, .12, .36), .35), 'cabgreen': ((.02, .20, .07), .35), 'chassis': ((.05, .05, .05), .6), 'trailerblue': ((.02, .16, .42), .5), 'traileryellow': ((.68, .36, .02), .5), 'trailerred': ((.40, .03, .02), .5), 'tyre': ((.02, .02, .02), .9), 'hub': ((.30, .30, .29), .5), 'tank': ((.42, .43, .43), .4), 'amber': ((.85, .62, .30), .3), 'tube': ((.85, .88, .86), .3), 'lampglass': ((.8, .8, .75), .2),
        'hatch': ((.10, .20, .17), .7), 'mark': ((.74, .74, .70), .6)}
 DAY.update({f'{n}_{k}': DAY[n] for n in ('pane', 'greenglass') for k in looks.LIT})
 CABS = ('cabred', 'cabred', 'cabred', 'cabwhite', 'cabwhite', 'cabblue', 'cabgreen'); TRAILERS = ('traileryellow', 'traileryellow', 'trailerblue', 'trailerblue', 'trailerred', 'chassis')
@@ -158,6 +160,9 @@ def gate(b, rnd):
         b.box('wall2', (m - 1.7, y1 - .4, 5.9), (m + 1.7, y1 - .15, 7.0)); b.box('lampglass', (m - .35, y1 - .16, 6.15), (m + .35, y1 - .1, 6.75)); [b.tube('steel', [(m + e, y1 - .28, 7.0), (m + e, y1 - .28, z + .6)], .05, 4) for e in (-1.3, 1.3)]
     for y in (y0 + 2, y1 - 2): b.box('whiteroof', (cx0 + .7, y - .2, z - .55), (cx0 + 1.1 + pitch * n, y + .2, z - .1))
     office_glass(b, 8.9, 24.0, 21.5, 39.5, rnd)
+    b.box('wall', (4.6, 57.6, 0), (23.4, 58.1, 3.3)); b.box('wall2', (4.3, 57.45, 0), (23.7, 58.25, .5)); P.SIGNS.append(('wall', (14.0, 58.12, 2.15), (-1, 0, 0), (0, 1, 0))); P.GLOWS.append(((5, 59.3, .3), (23, 59.3, .3), (0, -1, 1.1), 26, WHITE))
+    for y in (y0 + 3, (y0 + y1) / 2, y1 - 3): b.box('tube', (cx0 + 1.4, y - .09, 8.2 - .62), (cx1 - 1.4, y + .09, 8.2 - .5)); P.GLOWS.append(((cx0 + 1.4, y, 8.2 - .7), (cx1 - 1.4, y, 8.2 - .7), (0, 0, -1), 95, WHITE))
+    P.GLOWS.append(((cx0, y0 - 6, .8), (cx1, y0 - 6, .8), (0, .8, 1), 20, WHITE)); P.GLOWS.append(((cx0, y1 + 6, .8), (cx1, y1 + 6, .8), (0, -.8, 1), 20, WHITE))
     for k, (x, y) in enumerate(((6, 42), (4, 20), (1, 46))): lorry(At(b, cx0 + .9 + pitch * (x + .5), y, 0, 1 if x < 3 else 3), rnd.choice(LADEN), rnd.choice(CABS))
     fence(b, 0, cx0 - 1, LY - .5); fence(b, cx1 + 1, LX, LY - .5); ends(b, LX, 2, 54); mast(At(b, 73.6, 13)); bed(b, 9, 46, 22, 57, rnd, 2)
 
@@ -179,9 +184,10 @@ def office_glass(b, x0, y0, x1, y1, rnd):
     r = 5.0; c = (x1 - r, y1 - r); O = [(x0, y0), (x1, y0), (x1, y1 - r)] + [(c[0] + r * math.cos(t), c[1] + r * math.sin(t)) for t in [math.pi / 2 * k / 8 for k in range(1, 8)]] + [(x1 - r, y1), (x0, y1)]
     def ring(m, g, z0, z1): Z = [((x - (x0 + x1) / 2) * g + (x0 + x1) / 2, (y - (y0 + y1) / 2) * g + (y0 + y1) / 2, z0) for x, y in O]; b.plate(m, Z, (0, 0, z1 - z0))
     ring('wall2', 1.0, 0, .5); ring('greenglass', .985, .5, 3.9); ring('wall', 1.015, 3.9, 4.5); ring('greenglass', .985, 4.5, 7.9); ring('wall', 1.06, 7.9, 8.5); ring('deck', 1.0, 8.5, 8.56)
+    late = random.Random(12)
     for (xa, ya), (xb, yb) in zip(O, O[1:] + O[:1]):
         L = math.hypot(xb - xa, yb - ya); n = max(1, round(L / 1.9))
-        for k in range(n): x, y = xa + (xb - xa) * k / n, ya + (yb - ya) * k / n; [b.box('steel', (x - .05, y - .05, z), (x + .05, y + .05, z + 3.4)) for z in (.5, 4.5)]
+        for k in range(n): x, y = xa + (xb - xa) * k / n, ya + (yb - ya) * k / n; [b.box('steel', (x - .05, y - .05, z), (x + .05, y + .05, z + 3.4)) for z in (.5, 4.5)]; q, w = (x + (xb - xa) / n, y + (yb - ya) / n), V((yb - ya, xa - xb)) / L * -.02; [b.mesh('greenglass_' + late.choice(('warm', 'cool', 'cool', 'dim')), [(x - w.x, y - w.y, z), (q[0] - w.x, q[1] - w.y, z), (q[0] - w.x, q[1] - w.y, z + 3.2), (x - w.x, y - w.y, z + 3.2)], [(0, 1, 2, 3)]) for z in (.6, 4.55) if late.random() < .62]
     C.chiller(b, x0 + 4, y0 + 4, 8.56, 4, 2.4, 1.7); C.hut(b, x0 + 9, y0 + 4, 8.56, 3.4, 3, 2.4); C.vent(b, x0 + 3, y0 + 9, 8.56)
 
 
@@ -208,13 +214,15 @@ def office(b, rnd):
     """the white control tower, twelve storeys, and the long low building at its foot with the lorries' arched bays."""
     late = random.Random(5); paving(b, 0, 0, LX, LY); x0, y0, x1, y1 = 11.0, 12.0, 32.0, 30.0; H, n = 3.8, 12; top = H * n
     b.box('wall', (x0, y0, 0), (x1, y1, top)); b.box('wall', (x0 - .35, y0 - .35, top - 3.4), (x1 + .35, y1 + .35, top + 1.3)); b.box('deck', (x0 + .3, y0 + .3, top + .3), (x1 - .3, y1 - .3, top + .36)); b.box('inner', (x0 + .2, y0 + .2, top + .36), (x1 - .2, y1 - .2, top + .361))
-    for f, W in faces(b, x0, y0, x1, y1): rows(f, W, 4.4, n - 2, H, 5 if W > 20 else 4, late, 1.15, .75, 1.4, .9); f.box('pane', 1.2, W - 1.2, 1.0, 3.6, -.05, .03); [f.box('wall', 1.2 + (W - 2.4) * k / 6 - .1, 1.2 + (W - 2.4) * k / 6 + .1, 0, 4, 0, .15) for k in range(7)]; f.box('pane', 1.6, W - 1.6, top - 2.4, top - .5, .33, .39); [f.box('wall2', u, u + .7, 4.4, top - 3.4, 0, .28) for u in (0, W - .7)]
+    for f, W in faces(b, x0, y0, x1, y1): P.SIGNS.append(('tower', f.p(W - 4.9, top - 1.05, .35), f.r, f.n)); P.GLOWS.append((f.p(1, 1.2, 5.0), f.p(W - 1, 1.2, 5.0), -f.n * .55 + V((0, 0, 1)), 62, COOL)); P.GLOWS.append((f.p(1, top - 9, 3.0), f.p(W - 1, top - 9, 3.0), -f.n * .6 + V((0, 0, 1)), 26, COOL))
+    for f, W in faces(b, x0, y0, x1, y1): rows(f, W, 4.4, n - 2, H, 5 if W > 20 else 4, late, 1.15, .75, 1.4, .9); f.box('pane', 1.2, W - 1.2, 1.0, 3.6, -.05, .03); [f.box('wall', 1.2 + (W - 2.4) * k / 6 - .1, 1.2 + (W - 2.4) * k / 6 + .1, 0, 4, 0, .15) for k in range(7)]; f.box('pane', 1.6, W - 9.0, top - 2.4, top - .5, .33, .39); [f.box('wall2', u, u + .7, 4.4, top - 3.4, 0, .28) for u in (0, W - .7)]
     C.hut(b, x0 + 6, y0 + 6, top + .36, 7, 6, 4.2); C.chiller(b, x0 + 15, y0 + 5, top + .36); C.chiller(b, x0 + 15, y0 + 9, top + .36); C.tank(b, x0 + 5, y0 + 13, top + .36); C.aerial(b, x0 + 8, y0 + 5, top + 4.6, 8); C.aerial(b, x0 + 17, y0 + 14, top + .36, 6); C.vent(b, x0 + 11, y0 + 14, top + .36)
     ax0, ay0, ax1, ay1, h = 32.0, 12.5, 71.0, 31.5, 9.2; b.box('wall', (ax0, ay0, 0), (ax1, ay1, h)); b.mesh('whiteroof', [(ax0, ay0 - .4, h), (ax0, ay1 + .4, h), (ax1 + .3, ay1 + .4, h), (ax1 + .3, ay0 - .4, h), (ax0, (ay0 + ay1) / 2, h + 1.7), (ax1 + .3, (ay0 + ay1) / 2, h + 1.7)], [(0, 3, 5, 4), (1, 4, 5, 2), (3, 2, 5), (0, 4, 1)])
     for k in range(1, 14): x = ax0 + (ax1 - ax0) * k / 14; b.beam if False else [At(b).beam('wall2', (x, ay0 - .3, h + .05), (x, (ay0 + ay1) / 2, h + 1.75), .12) , At(b).beam('wall2', (x, ay1 + .3, h + .05), (x, (ay0 + ay1) / 2, h + 1.75), .12)]
     f, W = faces(b, ax0, ay0, ax1, ay1)[2]
     for k in range(8):                                                                                       # the bays, arched, a shutter half down here and there
         u = 1.0 + (W - 2.0) * (k + .5) / 8; w = 3.7; A = [(u - w / 2, .05), (u + w / 2, .05), (u + w / 2, 4.2)] + [(u + w / 2 * math.cos(t), 4.2 + 1.5 * math.sin(t)) for t in [math.pi * j / 10 for j in range(1, 10)]] + [(u - w / 2, 4.2)]; f.plate('inner', A, 0, .04); f.box('curb', u - w / 2, u + w / 2, 0, 1.15, 0, .5); f.box('shutter', u - w / 2 + .05, u + w / 2 - .05, rnd.choice((1.2, 3.4, 4.0, 4.4)), 4.8, .05, .1); [f.box('wall2', u + s * (w / 2 + .32) - .14, u + s * (w / 2 + .32) + .14, 0, h, 0, .22) for s in (-1, 1)]
+    P.GLOWS.append((f.p(1, 6.1, 1.6), f.p(W - 1, 6.1, 1.6), -f.n * .5 - V((0, 0, 1)), 60, WARM))
     f.box('wall2', 0, W, 6.3, 6.6, 0, .3); rows(f, W, 5.9, 1, 3.3, 8, late, 1.1, .6, 1.4, 1.3, each=2); g, W = faces(b, ax0, ay0, ax1, ay1)[0]; rows(g, W, 0, 2, 4.4, 9, late, 1.4, .8, 1.4, 1.3, each=2); g, W = faces(b, ax0, ay0, ax1, ay1)[1]; rows(g, W, 0, 2, 4.4, 4, late, 1.4, .8, 1.4, 1.3, each=2)
     for x, c in ((37.5, 'rust'), (52, 'sky'), (66.4, None)): lorry(At(b, x, 49.0, 0, 1), c, rnd.choice(CABS))
     cars(b, 11.0, 34.0, 8, rnd); cars(b, 11.0, 44.5, 8, rnd); ends(b, LX); solid(b, 'line', 0, .12, LX, .12, .12); fence(b, 0, LX, LY - .5); bed(b, 11, 53.5, 33, 58.5, rnd, 3); mast(At(b, 73.4, 46)); bed(b, 11, 5.5, 46, 9.5, rnd, 4)
@@ -239,7 +247,8 @@ def cfs(b, rnd):
         if k in (0, 2): rows(f, W, 6.0, 4, 4.2, 10, late, 1.5, 1.0, 2.0, 1.1, each=4); [f.box('wall2', u - .35, u + .35, 0, top - 6.2, 0, .2) for u in [2.0 - .55 + (W - 4 + 1.1) / 10 * j for j in range(11)]]
         else: rows(f, W, 6.0, 4, 4.2, 3, late, 1.5, 1.2, 3.0, 4.0, each=2)
         if k != 2: [f.box('shutter', u - 2, u + 2, 0, 4.6, 0, .06) for u in ((8, 23, 38, 53) if k == 0 else (7, 21))]
-    f, W = faces(b, x0, y0, x1, y1)[2]
+    for k, (f, W) in enumerate(faces(b, x0, y0, x1, y1)): P.SIGNS.append(('cfs' if k in (0, 2) else 'cfsend', f.p(W / 2, top - 2.85, .18), f.r, f.n)); P.GLOWS.append((f.p(2, top - 8.0, 4.2), f.p(W - 2, top - 8.0, 4.2), -f.n * .62 + V((0, 0, 1)), 62, WHITE)); P.GLOWS.append((f.p(2, 6.4 if k == 2 else 1.0, 5.2), f.p(W - 2, 6.4 if k == 2 else 1.0, 5.2), -f.n * .55 + V((0, 0, 1)), 40, COOL))
+    f, W = faces(b, x0, y0, x1, y1)[2]; P.GLOWS.append((f.p(1, 5.5, 2.4), f.p(W - 1, 5.5, 2.4), V((0, 0, -1)), 130, WHITE)); b.box('tube', (x0 + 2, y1 + 2.2, 5.52), (x1 - 2, y1 + 2.5, 5.6))
     for j in range(10): u = 2.0 + (W - 2.9) / 10 * (j + .42); f.box('inner', u - 1.9, u + 1.9, 1.25, 5.2, -.02, .03); f.box('shutter', u - 1.9, u + 1.9, rnd.choice((4.4, 3.6, 4.6, 1.3)), 5.2, .03, .08)
     b.box('curb', (x0 + 1, y1, 0), (x1 - 1, y1 + 2.6, 1.25)); [b.box('dark', (x0 + 2 + 2.6 * k, y1 + 2.6, .3), (x0 + 2.5 + 2.6 * k, y1 + 2.8, 1.2)) for k in range(23)]; b.box('wall2', (x0 + .6, y1, 5.6), (x1 - .6, y1 + 4.4, 5.85)); [b.box('steel', (x0 + .6, y1 + 4.2, 5.85), (x1 - .6, y1 + 4.4, 6.2))]
     for x, y, w, d, h in ((x0 + 6, y0 + 7, 9, 10, 4.0), (x1 - 6, y0 + 7, 9, 10, 4.0)): C.hut(b, x, y, top - .5, w, d, h)
@@ -276,7 +285,7 @@ MODULES = {'quay': (quay, 80, 60), 'yard': (yard, 80, 60), 'yardb': (yardb, 80, 
 SEED = {'quay': 1, 'yard': 21, 'yardb': 22, 'yardc': 23, 'empty': 31, 'gate': 41, 'office': 51, 'cfs': 61, 'park': 73, 'quayhalf': 3, 'yardhalf': 24, 'parkhalf': 74}
 POSE = 'down'
 GREY = {**{'c_' + n: g for n, g in zip(boxes, (.34, .40, .36, .26, .50, .52, .66, .30, .44, .48, .36))}, 'c_bar': .5, 'c_gap': .1, 'crane': .44, 'house': .72, 'houseback': .44, 'houseroof': .74, 'louvre': .3, 'machine': .26, 'stay': .32, 'rope': .1, 'wheel': .12, 'warn': .5, 'warnlamp': .3, 'rtg': .50, 'genset': .44, 'yellow': .62, 'black': .1, 'mast': .74, 'floodbox': .5, 'flood': .7, 'concrete': .50, 'concrete2': .46, 'joint': .40, 'asphalt': .34, 'line': .70, 'lineyellow': .64, 'curb': .56,
-        'cope': .60, 'fender': .08, 'quayface': .40, 'rail': .14, 'iron': .12, 'wall': .72, 'wall2': .60, 'glass': .12, 'pane': .15, 'greenglass': .2, 'deck': .42, 'whiteroof': .74, 'steel': .55, 'white': .72, 'dark': .1, 'shutter': .36, 'fence': .5, 'inner': .08, 'cabred': .42, 'cabwhite': .70, 'cabblue': .34, 'cabgreen': .38, 'chassis': .14, 'trailerblue': .36, 'traileryellow': .56, 'trailerred': .32, 'tyre': .05, 'hub': .4, 'tank': .5, 'lampglass': .7, 'hatch': .36, 'mark': .7}
+        'cope': .60, 'fender': .08, 'quayface': .40, 'rail': .14, 'iron': .12, 'wall': .72, 'wall2': .60, 'glass': .12, 'pane': .15, 'greenglass': .2, 'deck': .42, 'whiteroof': .74, 'steel': .55, 'white': .72, 'dark': .1, 'shutter': .36, 'fence': .5, 'inner': .08, 'cabred': .42, 'cabwhite': .70, 'cabblue': .34, 'cabgreen': .38, 'chassis': .14, 'trailerblue': .36, 'traileryellow': .56, 'trailerred': .32, 'tyre': .05, 'hub': .4, 'tank': .5, 'lampglass': .7, 'amber': .6, 'tube': .7, 'hatch': .36, 'mark': .7}
 GREY.update({n: GREY[n.split('_')[0]] for n in DAY if n.split('_')[0] in ('pane', 'greenglass')})
 
 
@@ -294,21 +303,24 @@ def terminal(b):
 
 def shifted(b, x, y, make, rnd):
     """what `make` builds, moved by x, y."""
-    t = Batch(); make(t, rnd); b.soft |= t.soft
+    was = [len(q) for q in P.EXTRA]; t = Batch(); make(t, rnd); b.soft |= t.soft; o = V((x, y, 0)); masts, rtgs, cranes, signs, glows = (q[n:] for q, n in zip(P.EXTRA, was))
+    for q, n, new in zip(P.EXTRA, was, ([p + o for p in masts], [(V(p) + o, d) for p, d in rtgs], [(V(p) + o, d) for p, d in cranes], [(g[0], V(g[1]) + o, *g[2:]) for g in signs], [(V(g[0]) + o, V(g[1]) + o, *g[2:]) for g in glows])): q[n:] = new
     for m, (vs, fs) in t.m.items(): b.mesh(m, [(p[0] + x, p[1] + y, p[2]) for p in vs], fs)
 
 
 def build(look='grey', pose='port', name=None):
     import bpy
     global POSE
-    name = name or NAME; POSE = pose if pose in ('up', 'down') else 'down'; K.reset_scene(40); coll = bpy.data.collections.new('Port'); bpy.context.scene.collection.children.link(coll); b = Batch(); C.LAMPS.clear(); Q.LAMPS.clear()
+    name = name or NAME; POSE = pose if pose in ('up', 'down') else 'down'; K.reset_scene(40); coll = bpy.data.collections.new('Port'); bpy.context.scene.collection.children.link(coll); b = Batch(); C.LAMPS.clear(); Q.LAMPS.clear(); [q.clear() for q in P.EXTRA]
     terminal(b) if name == 'terminal' else MODULES[name][0](b, random.Random(SEED.get(name, 1)))
     B.GREY = GREY; M = B.materials({**parks.DAY, **C.MATS, **DAY}, look); obs = b.write(M, coll)
     if look != 'grey':
-        import port_paint; port_paint.dress(M, obs, coll, look, sys.modules[__name__], name)
+        import port_paint; P.CRANE = CRANE; port_paint.dress(M, obs, coll, look, P, name)
     return coll
 
 
+CRANE = sys.argv[sys.argv.index('--crane') + 1] if '--crane' in sys.argv else 'red'                          # one colour to a port: red or navy
+if '--crane' in sys.argv: del sys.argv[sys.argv.index('--crane'):sys.argv.index('--crane') + 2]
 NAME = next((a for a in sys.argv[1:] if a in MODULES or a == 'terminal'), 'yard')
 if __name__ == '__main__':
     sys.argv.remove(NAME) if NAME in sys.argv else None

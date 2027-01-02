@@ -13,6 +13,10 @@ LADEN = ('rust',) * 7 + ('rust2',) * 5 + ('blue',) * 4 + ('navy',) * 3 + ('sky',
 EMPTY = ('white',) * 7 + ('sky',) * 6 + ('teal',) * 4 + ('green',) * 5 + ('grey',) * 3 + ('rust',) * 3 + ('navy',) * 2
 
 
+MASTS, RTGS, CRANES, SIGNS, GLOWS = [], [], [], [], []       # where the lamps, the names and the washes of light go: for port_paint
+EXTRA = (MASTS, RTGS, CRANES, SIGNS, GLOWS)
+
+
 class At:
     """a place to build at: x, y, z and a quarter turn; what is put there is written into the batch where it stands."""
 
@@ -68,6 +72,7 @@ def container(a, x, y, z, colour, n=BOX40, doors=1):
     """a box with its corner at (x, y, z), lying along x; doors: which end they are at."""
     if n not in SHELL: SHELL[n] = _shell(n)
     P, F = SHELL[n]; a.mesh('c_' + colour, [(x + p, y + q, z + r) for p, q, r in P], F); e = x + n if doors > 0 else x; s = .03 if doors > 0 else -.03
+    if colour == 'green' and n > 8: [SIGNS.append(('line', a.p((x + n * .5, y + (WIDE if q > 0 else 0), z + TIER / 2)), a.v((-q, 0, 0)), a.v((0, q, 0)))) for q in (-1, 1)]
     for k in (.42, .86, 1.58, 2.02): a.tube('c_bar', [(e + s * .2, y + k, z + .2), (e + s * .2, y + k, z + TIER - .18)], .035, 4)
     a.box('c_gap', (e - .01, y + WIDE / 2 - .015, z + .15), (e + s * .3, y + WIDE / 2 + .015, z + TIER - .13))
 
@@ -112,7 +117,7 @@ def lorry(a, load=None, cab='cabred', rnd=None):
 # ── the lamp mast ──
 def mast(a, h=39.5, foot=4.0, top=2.5, lit=True):
     """a white lattice mast: its feet striped yellow and black, a platform and rings of floodlights at the top."""
-    half = lambda z: (foot + (top - foot) * min(1, z / h)) / 2; C = ((-1, -1), (1, -1), (1, 1), (-1, 1)); n = 13
+    MASTS.append(a.p((0, 0, h))); half = lambda z: (foot + (top - foot) * min(1, z / h)) / 2; C = ((-1, -1), (1, -1), (1, 1), (-1, 1)); n = 13
     for i, j in C:
         for k in range(8): z0, z1 = .5 + .75 * k, .5 + .75 * (k + 1); a.beam('yellow' if k % 2 else 'black', (i * half(z0), j * half(z0), z0), (i * half(z1), j * half(z1), z1), .34)
         a.beam('mast', (i * half(6.5), j * half(6.5), 6.5), (i * half(h), j * half(h), h), .28); a.box('yellow', (i * half(0) - .55, j * half(0) - .55, 0), (i * half(0) + .55, j * half(0) + .55, .5))
@@ -137,7 +142,8 @@ SPAN, RTG_TOP = 23.6, 24.6
 
 def rtg(a, trolley=.35, hook=14.0, load=None):
     """a rubber-tyred gantry crane over six rows and a lorry lane. It spans y from 0 to 23.6, straddling x = 0; trolley: how far along the span, hook: the spreader's height."""
-    X = 3.7
+    X = 3.7; RTGS.append((a.p((0, 0, 22.9)), a.v((0, SPAN, 0))))
+    for s in (-1, 1): [a.box('amber', (s * (X - .62) - .2, y - .45, 22.66), (s * (X - .62) + .2, y + .45, 22.88)) for y in (2.8, 7.3, 11.8, 16.3, 20.8)]; [a.box('amber', (s * (X + 1.3) - .06, y - .35, 23.9), (s * (X + 1.3) + .06, y + .35, 24.2)) for y in (1.5, 8.4, 15.2, 22.1)]
     for y in (0, SPAN):
         o = 1 if y else -1
         for x in (-5.0, -3.4, 3.4, 5.0): a.tube('tyre', [(x, y - .3, .78), (x, y + .3, .78)], .78, 14); a.tube('hub', [(x, y - .32, .78), (x, y + .32, .78)], .4, 10)
@@ -181,7 +187,8 @@ GX, HINGE, RAISE = 4.2, (-2.6, 42.9), 80                                        
 
 def crane(a, pose='down', trolley=-34.0, hook=22.0, load=None, number=3):
     """a ship-to-shore crane. The water-side rail is y = 0, the land-side rail y = 24.4, the sea towards -y; it stands across x = 0."""
-    X = LEGS / 2; f = 'crane'
+    X = LEGS / 2; f = 'crane'; CRANES.append((a.p((0, 0, 0)), pose))
+    for s in (-1, 1): [a.box('amber', (s * GX - .3, y - .5, HINGE[1] - 1.32), (s * GX + .3, y + .5, HINGE[1] - 1.12)) for y in (4.5, 12, 19.5)]; [a.box('amber', (s * (X + .62) - .12, y - .35, 13.6), (s * (X + .62) + .12, y + .35, 14.0)) for y in (5, 12, 19)]
     for y in (0, GAUGE):
         for s in (-1, 1):                                                                                     # eight wheels to a corner, under their balancing beams
             for k in range(8): x = s * X + (k - 3.5) * 1.12; a.tube('wheel', [(x, y - .17, .36), (x, y + .17, .36)], .36, 12)
@@ -206,6 +213,7 @@ def crane(a, pose='down', trolley=-34.0, hook=22.0, load=None, number=3):
     a.box('machine', (-2.4, y - 2.9, HINGE[1] - .2), (2.4, y - 1.2, HINGE[1] + 1.5)); a.box(f, (-GX, GAUGE + 9, HINGE[1] - .6), (GX, GAUGE + 10, HINGE[1] + .5))
     for k in range(7): a.tube('dark', [(-GX - 1.0, y - 1 - 2.1 * k - 1.05 + 1.05 * math.cos(t), HINGE[1] - .9 - 2.3 * math.sin(t)) for t in (0, .5, 1.1, 1.57, 2.0, 2.6, math.pi)], .07, 4)
     house(a, number); stairs(a, X); reel(a, X)
+    for s in (-1, 1): [a.box('flood', (s * (GX + 1.65) - .24, y - .24, HINGE[1] + 2.0), (s * (GX + 1.65) + .24, y + .24, HINGE[1] + 2.45)) for y in (GAUGE + 4, GAUGE + 13, GAUGE + 22)]; a.box('flood', (s * 5.6 - .3, -1.3, APEX + 1.9), (s * 5.6 + .3, -.9, APEX + 2.5))
     boom(a, pose)
     ty = trolley if pose == 'down' else GAUGE + 13.0; z = HINGE[1] - 1.1                                     # the trolley under the girders
     for s in (-1, 1): a.box('machine', (s * GX - .55, ty - 3.0, z - .75), (s * GX + .2, ty + 3.0, z - .05))
@@ -217,6 +225,7 @@ def house(a, number):
     """the machinery house between the legs of the tall frame: white, its landward wall in the crane's own colour."""
     x, y0, y1, z0, z1 = 4.9, 9.2, 22.3, DECK + 2.6, DECK + 8.3; a.box('crane', (-x - .9, y0 - .8, z0 - .35), (x + .9, y1 + 1.6, z0)); a.box('house', (-x, y0, z0), (x, y1, z1)); a.box('houseback', (-x + .02, y1, z0), (x - .02, y1 + .12, z1 - .25)); a.box('houseroof', (-x - .15, y0 - .15, z1), (x + .15, y1 + .3, z1 + .18))
     a.rail('house', [(-x, y0, z1 + .18), (x, y0, z1 + .18), (x, y1, z1 + .18), (-x, y1, z1 + .18), (-x, y0, z1 + .18)], gap=1.9); a.rail('crane', [(-x - .85, y0 - .7, z0), (-x - .85, y1 + 1.5, z0), (x + .85, y1 + 1.5, z0), (x + .85, y0 - .7, z0)]); a.box('dark', (-1.4, y1 + .12, z0 + .1), (-.2, y1 + .17, z0 + 2.3))
+    for s in (-1, 1): SIGNS.append(('house', a.p((s * x, (y0 + y1) / 2, (z0 + z1) / 2)), a.v((0, s, 0)), a.v((s, 0, 0)), number))
     for s in (-1, 1): a.box('crane', (s * GX - .4, y0, HINGE[1] + 1.0), (s * GX + .4, y1, z0 - .3)); [a.box('louvre', (s * x - .03, y0 + 1.2 + 9.6 * k, z0 + 3.6), (s * x + .03, y0 + 2.6 + 9.6 * k, z0 + 4.8)) for k in (0, 1)]
     for k in (-1, 1): a.box('houseroof', (2.2 * k - .7, y0 + 3.2, z1 + .18), (2.2 * k + .7, y0 + 4.6, z1 + .75))
 
@@ -251,6 +260,7 @@ def boom(a, pose):
     bx(f, -GX - .6, GX + .6, L - 1.3, L, -.5, 1.0); bx(f, -6.2, 6.2, L - 4.6, L + .5, 1.0, 1.1); [a.tube(f, [R(-6.2, L + .5, 1.1 + k), R(6.2, L + .5, 1.1 + k)], .045, 4) for k in (.55, 1.1)]; [a.tube(f, [R(-6.2 + 1.55 * k, L + .5, 1.1), R(-6.2 + 1.55 * k, L + .5, 2.2)], .045, 4) for k in range(9)]
     for x in (-2.4, 2.4): a.tube('machine', [R(x - .3, L - 2, 1.9), R(x + .3, L - 2, 1.9)], .75, 12)
     for k in range(6): [a.mesh('floodbox', [R(s * (GX + 1.0) + i * .3, L * (.1 + .15 * k) + j * .3, e) for e in (-.2, .1) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(0, 1, 2, 3), (4, 7, 6, 5), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)]) or a.mesh('flood', [R(s * (GX + 1.0) + i * .26, L * (.1 + .15 * k) + j * .26, -.22) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(0, 1, 2, 3)]) for s in (-1, 1)]
+    for k in range(7): [bx('flood', s * (GX + 1.65) - .24, s * (GX + 1.65) + .24, 3 + 9.2 * k - .24, 3 + 9.2 * k + .24, 2.05, 2.5) for s in (-1, 1)]            # lamps along the walkways
     for s in (-1, 1):                                                                                        # the stays: straight when it is down, folded when it is up
         for u, e in ((.40, 4.9), (.80, 5.3)):
             p, q = V((s * e, -.2, APEX + .3)), V(R(s * GX, L * u, 2.0))

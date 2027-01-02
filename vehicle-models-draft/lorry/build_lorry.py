@@ -25,10 +25,12 @@ coat = lambda color, rough=0.30, c=0.6: dict(color=color, rough=rough, coat=c)
 flat = lambda color, rough=0.5: dict(color=color, rough=rough)
 G = dict(paint=dict(color=(0.42, 0.43, 0.44), rough=0.34, coat=0.22), number=None, trailer=flat((0.26, 0.27, 0.28)), guard=flat((0.50, 0.51, 0.52)), boxes=(flat((0.40, 0.41, 0.42)), flat((0.50, 0.51, 0.52))))
 YELLOW, BLUE, RED = flat((0.78, 0.40, 0.015)), flat((0.012, 0.16, 0.42)), flat((0.46, 0.05, 0.03))
-LIVERIES = {'box40': dict(load='40', paint=coat((0.48, 0.008, 0.012)), trailer=BLUE, guard=YELLOW, boxes=(flat((0.34, 0.075, 0.035), 0.6),), number='HS 4020', axles=2, name=None),
-            'box20': dict(load='20', paint=coat((0.80, 0.80, 0.79)), trailer=YELLOW, guard=YELLOW, boxes=(flat((0.07, 0.34, 0.44), 0.6),), number='TN 2061', axles=2, name=None),
-            'twin20': dict(load='2x20', paint=coat((0.012, 0.16, 0.46)), trailer=RED, guard=RED, boxes=(flat((0.012, 0.13, 0.065), 0.6), flat((0.62, 0.60, 0.54), 0.6)), number='LX 3318', axles=3, name=None),
-            'bare': dict(load='', paint=coat((0.012, 0.19, 0.055)), trailer=YELLOW, guard=YELLOW, boxes=(), number='MP 7045', axles=3, name=None),
+RUST, GREEN, NAVY, GREY_ = flat((0.27, 0.062, 0.036), 0.62), flat((0.012, 0.125, 0.066), 0.6), flat((0.020, 0.085, 0.24), 0.6), flat((0.40, 0.42, 0.43), 0.6)
+LIVERIES = {'box40': dict(load='40', paint=coat((0.48, 0.008, 0.012)), trailer=BLUE, guard=YELLOW, boxes=(RUST,), number='HS 4020', axles=2, name=None),
+            'hsl40': dict(load='40', paint=coat((0.012, 0.17, 0.075)), trailer=YELLOW, guard=flat((0.60, 0.60, 0.58)), boxes=(GREEN,), number='HS 2338', axles=3, name=True),
+            'box20': dict(load='20', paint=coat((0.80, 0.80, 0.79)), trailer=YELLOW, guard=YELLOW, boxes=(NAVY,), number='TN 2061', axles=2, name=None),
+            'twin20': dict(load='2x20', paint=coat((0.012, 0.16, 0.46)), trailer=RED, guard=RED, boxes=(GREY_, RUST), number='LX 3318', axles=3, name=None),
+            'bare': dict(load='', paint=coat((0.80, 0.80, 0.79)), trailer=YELLOW, guard=YELLOW, boxes=(), number='MP 7045', axles=3, name=None),
             'greyBox40': dict(G, load='40', axles=2), 'greyBox20': dict(G, load='20', axles=2), 'greyTwin20': dict(G, load='2x20', axles=3), 'greyBare': dict(G, load='', axles=3)}
 
 nose_z = curve([(0.66, 1.330), (0.95, 1.325), (1.20, 1.318), (1.45, 1.305), (1.62, 1.285), (1.72, 1.260), (1.80, 1.235), (2.10, 1.140), (2.40, 1.038), (2.55, 0.980), (2.64, 0.930), (2.72, 0.845), (2.76, 0.78)])
@@ -265,7 +267,26 @@ def build(livery, C, bend=None):
     if LV['load'] == '40': container('Box', BOX, L40, 2.896, M['box0'], M, C, LV)
     elif LV['load'] == '20': container('Box', BOX - 1.25, L20, 2.591, M['box0'], M, C, LV)
     elif LV['load']: [container(f'Box {k}', BOX - (L20 + GAP) * k, L20, 2.591, M[f'box{k}'], M, C, LV) for k in (0, 1)]
+    if LV['name']: names(M, C)
+    if LV['boxes'] and LV['number']: worn()
     return C
+
+
+def names(M, C):
+    """香城海運's own box and lorry: the line's name along both sides, across the doors and on the cab's doors."""
+    ink = K.material('Line white', (0.72, 0.76, 0.70), 0.6); mid, z = BOX - L40 / 2, DECK + 2.896 / 2
+    for sg, sn in SIDES:
+        on = lambda x, v, d: K.on_plane(at(x, sg * (W2 + d), v), (-sg, 0, 0), (0, 0, 1))
+        K.letters('香城海運', 'zh', 1.02, on(mid, z + 0.42, 0.004), ink, C, f'Line name {sn}', weight=0.012); K.letters('HEUNG SHING LINE', 'sans', 0.50, on(mid, z - 0.62, 0.004), ink, C, f'Line name en {sn}')
+    K.letters('香城海運', 'zh', 0.34, K.on_plane(at(BOX - L40 - 0.045, 0.60, DECK + 2.25), (0, -1, 0), (0, 0, 1)), ink, C, 'Line name door', weight=0.006)
+
+
+def worn():
+    """boxes that have been round the world a few times; the lorries are washed."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('ship_age', os.path.join(HERE, '..', 'jumbo', 'ship_age.py')); S = importlib.util.module_from_spec(spec); spec.loader.exec_module(S)
+    import bpy
+    S.age({m.name: m for m in bpy.data.materials}, 0.8, {m.name: (0.25, 0.30, 0.34, 0.04) for m in bpy.data.materials if m.name.startswith('Box ')}, ())
 
 
 if __name__ == '__main__':

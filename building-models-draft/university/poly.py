@@ -24,6 +24,7 @@ from ship_kit import Batch, Face
 LX = LY = 120.0
 H, POD = 4.2, 5.0                                            # a floor; the podium the campus stands on
 NAME, LATIN = '香城理工大學', ('THE', 'HEUNG SHING', 'POLYTECHNIC', 'UNIVERSITY')
+TALL_BLOCK = (34.0, 78.0, 66.0, 104.0, 13)                   # 李超人樓, after the campaign's tycoon
 RND = (100.0, 20.0, 6.0, 35.0)                               # the round tower: x, y, radius, top
 
 DAY = {'brick': ((.36, .125, .065), .85), 'brick2': ((.31, .10, .055), .85), 'plum': ((.19, .048, .038), .75), 'seam': ((.23, .075, .045), .9), 'seam2': ((.12, .035, .03), .9), 'glass': ((.03, .05, .06), .12), 'sky': ((.03, .17, .22), .10), 'sky2': ((.05, .23, .28), .12), 'mull': ((.07, .06, .055), .5), 'louvre': ((.085, .06, .045), .6), 'coping': ((.44, .36, .29), .8), 'concrete': ((.44, .42, .38), .85),
@@ -96,14 +97,16 @@ def podium(b, x0, y0, x1, y1, late):
 
 def tall(b, late, rnd):
     """the tall block at the back: brick and blue glass in bands, a green terrace, a drum of glass over it on columns."""
-    x0, y0, x1, y1, n = 34, 78, 66, 104, 13; z0 = POD + 4.6; h = 3.9; top = z0 + n * h
+    x0, y0, x1, y1, n = TALL_BLOCK; z0 = POD + 4.6; h = 3.9; top = z0 + n * h
     for x in (x0 + 2, (x0 + x1) / 2, x1 - 2): [b.tube('concrete', [(x, y, 0), (x, y, z0)], 1.1, 14) for y in (y0 + 2, y1 - 2)]
     b.box('inner', (x0 + 6, y0 + 5, 0), (x1 - 6, y1 - 5, z0)); b.box('concrete', (x0, y0, z0 - .6), (x1, y1, z0)); b.box('inner', (x0 + .7, y0 + .7, z0), (x1 - .7, y1 - .7, top - .2))
     for s, (f, L) in Q.sides((x0, y0, x1, y1)).items():
         f.b = b; cut = L * .36 if s in 'fr' else 0
         strips(b, f, L, z0, n, late, (0.45 if s in 'lr' else 0, 0.45 if s in 'lr' else 0), 'brick', h, 1.55, 3.45, ('sky', 'sky2', 'sky'), 1.7, .45 if s in 'lr' else 0); [f.box('white', -.3, L + .3, z0 + h * k + 1.42, z0 + h * k + 1.56, 0, .55) for k in range(n)]
         if cut: a, c = (L * .30, L * .44) if s == 'f' else (L * .56, L * .70); f.box('inner', a, c, z0, top, 0, .03); [f.box('sky' + (f'_{late.choice(looks.LIT)}' if late.random() < .4 else ''), a + .1, c - .1, z0 + h * k + .35, z0 + h * (k + 1) - .1, .03, .10) for k in range(n)]; [f.box('plum', a, c, z0 + h * k - .1, z0 + h * k + .35, .03, .3) for k in range(n + 1)]
-    rim(b, x0, y0, x1, y1, top, 1.2, top='turf'); [C.bed(b, a, c, d, e, top, rnd) for a, c, d, e in ((36, 80, 43, 83), (57, 80, 64, 82.5), (36, 98, 40, 102))]
+    rim(b, x0, y0, x1, y1, top, 1.2, top='turf')
+    for s in 'fr': f, L = Q.sides((x0, y0, x1, y1))[s]; f.b = b; f.box('plum', -.02, L + .02, top - .45, top + 3.3, -.5, .22); f.box('coping', -.1, L + .1, top + 3.3, top + 3.5, -.6, .32)          # the band that carries the name
+    [C.bed(b, a, c, d, e, top, rnd) for a, c, d, e in ((36, 80, 43, 83), (57, 80, 64, 82.5), (36, 98, 40, 102))]
     cx, cy, r = 52, 90, 12.6; zc = top + 5.0; zt = zc + 15.5; N = 44; ring = lambda m, q, a, c: b.tube(m, [(cx, cy, a), (cx, cy, c)], q, N); at = lambda q, a, z: (cx + q * math.cos(a), cy + q * math.sin(a), z)
     ring('glass', 9.0, top, zc); [b.tube('concrete', [at(r - 1.6, math.pi * 2 * k / 10, top), at(r - 1.6, math.pi * 2 * k / 10, zc)], .55, 10) for k in range(10)]; ring('concrete', r - .1, zc - .4, zc); ring('inner', r - .6, zc, zt)
     for z, e, m in ((0, 1.5, 'plum'), (5.0, 6.4, 'plum'), (9.9, 11.2, 'plum'), (12.3, 13.0, 'louvre'), (15.0, 16.2, 'plum')): ring(m, r, zc + z, zc + e); ring('coping', r + .08, zc + e, zc + e + .14)
@@ -191,6 +194,7 @@ def signs(b, coll, mats):
     f = Face(b, (x + r * q, y - r * q, 0), (q, q, 0), (q, -q, 0))
     def put(text, font, h, f, u, v, m, bend=False, w=0): n[0] += 1; K.letters(text, font, h, lambda a, c: f.p(u + a, v + c, (on(u + a, 0) if bend else 0) + .06), mats[m], coll, f'Sign {n[0]}', weight=w, solid=w > 0)
     knot(f, 0, top - 4.0, 2.1); [put(t, Y.ZH, 1.35, f, 0, top - 8.1 - 1.75 * k, 'white', True, .03) for k, t in enumerate(NAME)]; [put(t, looks.SONG, 1.05, f, 0, top - 19.4 - 1.65 * k, 'white', True, .02) for k, t in enumerate(LATIN)]
+    for s in 'fr': f, L = Q.sides(TALL_BLOCK[:4])[s]; f.b = b; t = POD + 4.6 + 13 * 3.9; put('李超人樓', Y.ZH, 2.3, f.__class__(b, f.o + f.n * .22, f.r, f.n), L * .25, t + 1.5, 'white', w=.02); put('SUPERMAN LI TOWER', looks.SONG, 1.25, f.__class__(b, f.o + f.n * .22, f.r, f.n), L * .71, t + 1.5, 'white', w=.01)
     g = Face(b, (5, 8.5, 0), (1, 0, 0), (0, -1, 0)); put(NAME, Y.ZH, 1.5, g, 13.4, 3.6, 'white', w=.02); put(' '.join(LATIN), looks.SANS, .62, g, 11.5, 1.9, 'white')
 
 

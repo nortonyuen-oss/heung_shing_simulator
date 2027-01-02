@@ -47,3 +47,16 @@ test('a tile refreshed marks the squares its picture can reach, only once there 
   assert.deepEqual([...scene.groundChunks.dirty].sort(), ['0:0', '0:1', '1:0', '1:1'].filter((id) => scene.groundChunks.dirty.has(id)).sort());
   assert.ok(scene.groundChunks.dirty.has('0:1') && scene.groundChunks.dirty.has('1:1'));
 });
+
+test('a turned or newly loaded map lets go of every far picture at once, and turns about the middle of the screen', () => {
+  const main = require('node:fs').readFileSync(require('node:path').join(__dirname, '../main.js'), 'utf8');
+  const body = (name) => main.slice(main.indexOf(`function ${name}(`)).split(/\n}\n/)[0];
+  const refresh = body('refreshAllTiles');
+  assert.match(refresh, /dropGroundChunks\(scene\)/);
+  assert.match(refresh, /terrainViewportCacheKey = null/, 'and the next frame draws them, a still camera too');
+  assert.ok(refresh.indexOf('dropGroundChunks(scene)') > refresh.indexOf('sprite.setPosition('));
+  const turn = body('rotateMap');
+  assert.match(turn, /refreshAllTiles\(scene\)/);
+  assert.match(turn, /camera\.centerOn\(/);
+  assert.doesNotMatch(body('getCameraCenterWorld'), /camera\.zoom/);
+});

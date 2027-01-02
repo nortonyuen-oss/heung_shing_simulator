@@ -2829,8 +2829,9 @@ function pointInConvexPolygon(x, y, vertices) {
 function getCameraCenterWorld(scene) {
   const camera = scene.cameras.main;
   return {
-    x: camera.scrollX + camera.width / (2 * camera.zoom),
-    y: camera.scrollY + camera.height / (2 * camera.zoom),
+    // (Phaser zooms about the camera's middle: the same point whatever the zoom)
+    x: camera.scrollX + camera.width / 2,
+    y: camera.scrollY + camera.height / 2,
   };
 }
 
@@ -3279,6 +3280,10 @@ function refreshAllTiles(scene) {
     applyRoadLineVariantForTile(scene, sprite, row, col, key, baseTextureKey);
     applyTileTextureDisplayScale(sprite);
   });
+  // The far view's large ground pictures (ground-chunks.js) all go at once: looked over one a frame, they leave the
+  // buildings of a turned map standing on roads still drawn where they were.
+  if (typeof dropGroundChunks === 'function') dropGroundChunks(scene);
+  scene.terrainViewportCacheKey = null;
   refreshAllBridgeSprites(scene);
   if (typeof rebuildTrafficSignalSprites === 'function') rebuildTrafficSignalSprites(scene);
   if (typeof rebuildStreetLampSprites === 'function') rebuildStreetLampSprites(scene);
@@ -3744,8 +3749,7 @@ function rotateMap(scene, steps = 1) {
   // Keep the same logical map area under the center of the screen after the
   // coordinate system rotates.
   const centerAfter = logicalPointToWorld(scene, logicalCenter);
-  camera.scrollX = centerAfter.x - camera.width / (2 * camera.zoom);
-  camera.scrollY = centerAfter.y - camera.height / (2 * camera.zoom);
+  camera.centerOn(centerAfter.x, centerAfter.y);
 
   // Show a brief indicator of the new view direction
   const COMPASS = ['↑ North', '← West', '↓ South', '→ East'];

@@ -92,7 +92,7 @@ test('saved viewpoints preserve logical map position, zoom and rotation', () => 
   const context = createSaveVm();
   Object.assign(context, {
     mapRotation: 3,
-    worldToLogicalPoint: (_scene, x, y) => ({ x: x / 20, y: y / 20 }),
+    worldToLogicalPoint: (_scene, x, y) => ({ x: x / 50, y: y / 50 }),
     logicalPointToWorld: (_scene, logical) => ({ x: logical.x * 10, y: logical.y * 10 }),
   });
   const camera = {
@@ -108,7 +108,7 @@ test('saved viewpoints preserve logical map position, zoom and rotation', () => 
   vm.runInContext('capturedViewpoint = captureCurrentViewpoint(scene)', context);
   assert.deepEqual(
     JSON.parse(JSON.stringify(context.capturedViewpoint)),
-    { centerCol: 2, centerRow: 2, zoom: 2, rotation: 3 },
+    { centerCol: 1.3, centerRow: 1.2, zoom: 2, rotation: 3, trueCenter: true },   // (the camera's own middle, whatever the zoom)
   );
 
   vm.runInContext(`
@@ -124,6 +124,10 @@ test('saved viewpoints preserve logical map position, zoom and rotation', () => 
   assert.ok(Math.abs(camera.scrollX - (25 - 100 / 3)) < 1e-9);
   assert.ok(Math.abs(camera.scrollY - (15 - 80 / 3)) < 1e-9);
   assert.equal(context.mapRotation, 1);
+
+  // (above: a save from before, whose centre was written a zoom's worth off; now the true middle)
+  vm.runInContext('restoreSavedViewpoint(scene, { centerCol: 2.5, centerRow: 1.5, zoom: 0.5, rotation: 1, trueCenter: true })', context);
+  assert.deepEqual([camera.scrollX, camera.scrollY], [25 - 50, 15 - 40]);
 });
 
 test('saved viewpoint normalization clamps corrupt camera values and supports old saves', () => {
@@ -187,7 +191,7 @@ test('save requests serialize an immutable snapshot before entering the queue', 
   assert.equal(bodies[0].save_data.buildingData['1:1'].nested.value, 'A');
   assert.deepEqual(
     bodies[0].save_data.viewpoint,
-    { centerCol: 1.5, centerRow: 1, zoom: 1, rotation: 0 },
+    { centerCol: 1.5, centerRow: 1, zoom: 1, rotation: 0, trueCenter: true },
   );
 });
 

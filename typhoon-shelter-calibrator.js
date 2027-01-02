@@ -47,8 +47,8 @@ const TYPHOON_SHELTER_CALIBRATION_SCENE = Object.freeze([
 
 function typhoonShelterCalibrationCenterTile(scene) {
   const cam = scene.cameras.main;
-  const wx = cam.scrollX + cam.width / (2 * cam.zoom) - scene.offsetX;
-  const wy = cam.scrollY + cam.height / (2 * cam.zoom) - scene.offsetY + BUILDING_SURFACE_Y_OFFSET + TILE_HEIGHT / 2;
+  const wx = cam.scrollX + cam.width / 2 - scene.offsetX;
+  const wy = cam.scrollY + cam.height / 2 - scene.offsetY + BUILDING_SURFACE_Y_OFFSET + TILE_HEIGHT / 2;
   const iso = screenToIso(wx, wy);
   return { row: Math.round(iso.y), col: Math.round(iso.x) };
 }

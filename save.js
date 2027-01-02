@@ -677,6 +677,8 @@ function normalizeSavedViewpoint(rawViewpoint) {
     rotation: Number.isFinite(rotation)
       ? ((Math.round(rotation) % 4) + 4) % 4
       : 0,
+    // The centre is the camera's true middle. A save from before has it a zoom's worth off, and is read the same way.
+    ...(rawViewpoint.trueCenter ? { trueCenter: true } : {}),
   };
 }
 
@@ -686,6 +688,7 @@ function getDefaultSavedViewpoint() {
     centerRow: (MAP_HEIGHT - 1) / 2,
     zoom: MAP_ZOOM_BASE,
     rotation: 0,
+    trueCenter: true,
   };
 }
 
@@ -694,8 +697,8 @@ function captureCurrentViewpoint(scene) {
   if (!camera || typeof worldToLogicalPoint !== 'function') return null;
   const zoom = Math.max(0.0001, Number(camera.zoom) || 1);
   const worldCenter = {
-    x: (Number(camera.scrollX) || 0) + (Number(camera.width) || 0) / (2 * zoom),
-    y: (Number(camera.scrollY) || 0) + (Number(camera.height) || 0) / (2 * zoom),
+    x: (Number(camera.scrollX) || 0) + (Number(camera.width) || 0) / 2,
+    y: (Number(camera.scrollY) || 0) + (Number(camera.height) || 0) / 2,
   };
   const logical = worldToLogicalPoint(scene, worldCenter.x, worldCenter.y);
   return normalizeSavedViewpoint({
@@ -703,6 +706,7 @@ function captureCurrentViewpoint(scene) {
     centerRow: logical.y,
     zoom,
     rotation: typeof mapRotation === 'undefined' ? 0 : mapRotation,
+    trueCenter: true,
   });
 }
 
@@ -716,8 +720,9 @@ function restoreSavedViewpoint(scene, rawViewpoint) {
     x: viewpoint.centerCol,
     y: viewpoint.centerRow,
   });
-  camera.scrollX = worldCenter.x - camera.width / (2 * viewpoint.zoom);
-  camera.scrollY = worldCenter.y - camera.height / (2 * viewpoint.zoom);
+  const half = viewpoint.trueCenter ? 2 : 2 * viewpoint.zoom;
+  camera.scrollX = worldCenter.x - camera.width / half;
+  camera.scrollY = worldCenter.y - camera.height / half;
   if (typeof updateTerrainViewportCulling === 'function') {
     updateTerrainViewportCulling(scene, true);
   }

@@ -1074,17 +1074,6 @@ const BUILDING_LIGHT_HERO_PROFILES = {
     lamps: [{ x: 0.487, y: 0.856, r: 0.1 }, { x: 0.668, y: 0.75, r: 0.09 }, { x: 0.451, y: 0.713, r: 0.09 }, { x: 0.247, y: 0.629, r: 0.09 }, { x: 0.803, y: 0.679, r: 0.09 }],
     christmasWalls: [{"asset":"Models/festivals/Christmas/buildingDeco/BuildingDeco23.png","c":[[0.144,0.1458],[0.5934,0.3519],[0.5939,0.6564],[0.1451,0.4582]]},{"asset":"Models/festivals/Christmas/buildingDeco/BuildingDeco27.png","c":[[0.6555,0.2917],[0.8294,0.2037],[0.8315,0.5854],[0.6543,0.6736]]}],
   }),
-  "commercialBuilding3-13-H": makeBuildingLightProfile({
-    class: 'off',
-    panels: [
-      { c: [[0.103, 0.562], [0.23, 0.621], [0.228, 0.745], [0.1, 0.683]], rows: 4, cols: 7 },
-      { c: [[0.365, 0.61], [0.639, 0.613], [0.636, 0.738], [0.361, 0.739]], rows: 4, cols: 6 },
-      { c: [[0.763, 0.628], [0.897, 0.563], [0.898, 0.684], [0.764, 0.747]], rows: 4, cols: 6 },
-      { c: [[0.454, 0.498], [0.548, 0.499], [0.544, 0.56], [0.456, 0.561]], rows: 2, cols: 3 },
-    ],
-    lamps: [{ x: 0.596, y: 0.817, r: 0.05 }, { x: 0.412, y: 0.818, r: 0.05 }, { x: 0.278, y: 0.821, r: 0.05 }, { x: 0.188, y: 0.786, r: 0.05 }, { x: 0.103, y: 0.747, r: 0.05 }, { x: 0.703, y: 0.831, r: 0.05 }, { x: 0.808, y: 0.786, r: 0.05 }, { x: 0.892, y: 0.743, r: 0.05 }, { x: 0.548, y: 0.896, r: 0.05 }, { x: 0.45, y: 0.897, r: 0.05 }],
-    christmasWalls: [{"asset":"Models/festivals/Christmas/buildingDeco/BuildingDeco16.png","c":[[0.3536,0.532],[0.66,0.5303],[0.6584,0.7581],[0.3491,0.7554]]},{"asset":"Models/festivals/Christmas/buildingDeco/BuildingDeco27.png","c":[[0.0725,0.5416],[0.26,0.6196],[0.2603,0.7999],[0.0702,0.7112]]},{"asset":"Models/festivals/Christmas/buildingDeco/BuildingDeco31.png","c":[[0.7365,0.6256],[0.9396,0.5363],[0.9328,0.7058],[0.735,0.7993]]}],
-  }),
   "commercialBuilding3-08-H": makeBuildingLightProfile({
     class: 'off',
     panels: [

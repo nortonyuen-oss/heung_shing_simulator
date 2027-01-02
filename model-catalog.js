@@ -419,6 +419,9 @@ const COMMERCIAL_BUILDING_MODEL_SETS = [
       // Nathan Road (scripts/source-art/nathanRoad)
       'commercialBuilding3-20-H.png',
     ],
+    // the grand hotel is The Waterfront, a landmark on its own 4x5 lot (landmark-lots.js, Norton 2027-01-02): none grow
+    // now. Those already standing show the same hotel, drawn to their 3x3 lot, until 都市更新 rebuilds them.
+    legacyFiles: ['commercialBuilding3-13-H.png'],
     footprintCols: 3,
     footprintRows: 3,
   },

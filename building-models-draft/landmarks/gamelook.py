@@ -1,5 +1,5 @@
 """The game's pictures of a landmark on a lot that is not square, cut into the square pieces the map sorts.
-python gamelook.py stjohn|murray|waterfront OUT [views] [day,night] [--ss 2]"""
+python gamelook.py stjohn|murray|waterfront|waterfront3 OUT [views] [day,night] [--ss 2]"""
 import sys,os,json,math,importlib,time,zlib
 import numpy as np,cv2,rt
 from numba import njit,prange
@@ -9,7 +9,9 @@ T=20.;DIAG=T*math.sqrt(2);BASE=-.5
 # lot: x0,y0, tiles along the front, tiles deep; turn: the model's front is turned to -y; pieces: (x,y,size) in tiles from the lot's low corner; PX: pixels a metre
 CFG={'stjohn':dict(lot=(-9.85,-20,4,2),flip=True,px=1024/(2*DIAG),pieces=[(0,0,2),(2,0,2)],name='stJohnsCathedral2'),
 'murray':dict(lot=(-8.8,-15.5,4,2),flip=False,px=1024/(2*DIAG),pieces=[(0,0,2),(2,0,2)],name='murrayHouse2r'),
-'waterfront':dict(lot=(-40,-7.7,4,5),flip=False,px=1024/(4*DIAG),pieces=[(0,0,1),(1,0,1),(2,0,1),(3,0,1),(0,1,4)],name='waterfrontHotel')}
+'waterfront':dict(lot=(-40,-7.7,4,5),flip=False,px=1024/(4*DIAG),pieces=[(0,0,1),(1,0,1),(2,0,1),(3,0,1),(0,1,4)],name='waterfrontHotel'),
+# the same hotel with planting down both sides, 100 m square, for the 3x3 commercial lots that had another hotel's picture
+'waterfront3':dict(model='waterfront',lot=(-50,-7.7,5,5),flip=False,px=1024/(5*DIAG),pieces=[(0,0,5)],name='commercialBuilding3-13-H',crop=True)}
 VIEWS={'a':(1,-1),'b':(-1,-1),'c':(-1,1),'d':(1,1)}
 @njit(fastmath=True)
 def h3(a,b,c): q=math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return q-math.floor(q)
@@ -104,7 +106,7 @@ def grade(rgb,mask,amount=1.):
     m=mask[...,None].astype(np.float32);rgb=rgb.astype(np.float32);blur=cv2.GaussianBlur(rgb*m,(0,0),5)/np.maximum(cv2.GaussianBlur(mask.astype(np.float32),(0,0),5),.05)[...,None];o=rgb+(rgb-blur)*.45*amount;f=cv2.GaussianBlur(o,(0,0),.9);o=np.clip(o+(o-f)*.6*amount,0,1)
     o=o*(1-.55*amount)+(o*o*(3-2*o))*.55*amount;L=o.mean(-1,keepdims=True);o=L+(o-L)*(1+.12*amount);return np.clip(o*(1+np.array([.03,.005,-.035])*amount),0,1)
 def main(name,out,views='abcd',looks=('day','night'),SS=2,parts=True):
-    cfg=CFG[name];M=importlib.import_module(name);dress.LAMPS.clear();b=M.build();getattr(dress,name)(b);mats,Tr,Mi,No=b.done();paint={**dress.MATS,**M.PAINT}
+    cfg=CFG[name];full=name;M=importlib.import_module(cfg.get('model',name));dress.LAMPS.clear();b=M.build();getattr(dress,name)(b);name=cfg.get('model',name);mats,Tr,Mi,No=b.done();paint={**dress.MATS,**M.PAINT}
     x0,y0,nx,ny=cfg['lot'];lamps=np.array(dress.LAMPS+getattr(M,'GLOW',[]),float).reshape(-1,3)
     if cfg['flip']:
         cx,cy=2*x0+nx*T,2*y0+ny*T;f=np.array([-1,-1,1.]);Tr=Tr*f+[cx,cy,0];No=No*f;lamps=lamps*f+[cx,cy,0]
@@ -138,18 +140,18 @@ def main(name,out,views='abcd',looks=('day','night'),SS=2,parts=True):
             A_=cv2.resize(al,(w,h),interpolation=cv2.INTER_AREA);C=cv2.resize(X*al[...,None],(w,h),interpolation=cv2.INTER_AREA)/np.maximum(A_,1e-3)[...,None];C=np.clip(rt.srgb(np.clip(C,0,1)),0,1)
             g=lambda Q,k=None:Q.reshape(h*SS,w*SS,*( [3] if k else []))[::SS,::SS];zz=np.where(g(z)<1e8,g(z),5000);C=ink(C,zz,g(N,3),g(m),mats,px,1.0 if px<10 else 1.45)
             if look=='day': C=grade(C,A_>.5,.72)
-            whole=(np.dstack([C,A_])*255+.5).clip(0,255).astype(np.uint8);Image.fromarray(whole).save(f"{out}/{name}-{v}-{look}.png")
+            whole=(np.dstack([C,A_])*255+.5).clip(0,255).astype(np.uint8);Image.fromarray(whole).save(f"{out}/{full}-{v}-{look}.png")
             if parts:
                 PP=g(P,3);tx=np.clip((PP[...,0]-x0)/T,0,nx-1e-6);ty=np.clip((PP[...,1]-y0)/T,0,ny-1e-6);part=np.full((h,w),-1)
                 for i,(a0,b0,sz) in enumerate(cfg['pieces']): part[(tx>=a0)&(tx<a0+sz)&(ty>=b0)&(ty<b0+sz)]=i
                 part[g(m)<0]=-1
                 for i,(a0,b0,sz) in enumerate(cfg['pieces']):
                     mk=cv2.dilate((part==i).astype(np.uint8),np.ones((5,5),np.uint8)).astype(np.float32);cc=[pix(np.array([x0+(a0+j*sz)*T,y0+(b0+k*sz)*T,BASE])) for j,k in((0,0),(1,0),(1,1),(0,1))];lf,rg,fr=min(cc),max(cc),max(cc,key=lambda c:c[1])
-                    cw=1024 if sz>1 else 512;ys=np.where((A_*mk).max(1)>0)[0];tall=fr[1]+8-ys[0];ch=next(k for k in(256,512,1024,2048,4096) if k>=tall+2)
+                    cw=1024 if sz>1 else 512;ys=np.where((A_*mk).max(1)>0)[0];tall=fr[1]+8-ys[0];ch=int(tall+4) if cfg.get('crop') else next(k for k in(256,512,1024,2048,4096) if k>=tall+2)
                     Xo,Yo=round((lf[0]+rg[0])/2-cw/2),round(fr[1]+8-ch);o=np.zeros((ch,cw,4),np.float32);sy,sx=max(0,Yo),max(0,Xo);ey,ex=min(h,Yo+ch),min(w,Xo+cw);o[sy-Yo:ey-Yo,sx-Xo:ex-Xo]=np.dstack([C,A_*mk])[sy:ey,sx:ex]
-                    fn=f"{cfg['name']}-{v}{i+1}";meta[fn]=dict(left=[round(lf[0]-Xo,2),round(lf[1]-Yo,2)],front=[round(fr[0]-Xo,2),round(fr[1]-Yo,2)],right=[round(rg[0]-Xo,2),round(rg[1]-Yo,2)],size=[cw,ch])
+                    fn=cfg['name'] if cfg.get('crop') else f"{cfg['name']}-{v}{i+1}";meta[fn]=dict(left=[round(lf[0]-Xo,2),round(lf[1]-Yo,2)],front=[round(fr[0]-Xo,2),round(fr[1]-Yo,2)],right=[round(rg[0]-Xo,2),round(rg[1]-Yo,2)],size=[cw,ch])
                     Image.fromarray((o*255+.5).clip(0,255).astype(np.uint8)).save(f"{out}/{'night/' if look=='night' else ''}{fn}.png",optimize=True)
-            print(name,v,look,(w,h),round(time.time()-t),'s',flush=True)
-    f=f'{out}/{name}.json';old=json.load(open(f)) if os.path.exists(f) else {};json.dump({**old,**meta},open(f,'w'),indent=1)
+            print(full,v,look,(w,h),round(time.time()-t),'s',flush=True)
+    f=f'{out}/{full}.json';old=json.load(open(f)) if os.path.exists(f) else {};json.dump({**old,**meta},open(f,'w'),indent=1)
 if __name__=='__main__':
     a=sys.argv;main(a[1],a[2],a[3] if len(a)>3 else 'abcd',a[4].split(',') if len(a)>4 else ('day','night'),int(a[5]) if len(a)>5 else 2)

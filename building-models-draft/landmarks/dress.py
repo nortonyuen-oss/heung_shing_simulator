@@ -98,8 +98,13 @@ def murray(b):
     for z in(.35,.65,.95): b.fbox('mark',f,0,79.2,z,z+.05,-.03,.03)
     for x in np.arange(0,79.3,2.2): b.fbox('unit',f,x-.06,x+.06,0,1.0,-.06,.06)
     fence(b,(70.8,24.1),(-8.4,24.1),step=4.4)
-def waterfront(b):
-    lot(b,-40,40,-7.7,92.3)
+def waterfront3(b):
+    waterfront(b,50)
+    for s in(-1,1):
+        for k in range(5): y0=-5.6+k*19.6;bed(b,min(s*43.2,s*48.6),max(s*43.2,s*48.6),y0,y0+13.5,60+k+5*(s>0),flowers=.22);tree(b,s*45.9,y0+3.6,8.6,70+k+5*(s>0));tree(b,s*45.9,y0+10,7.8,80+k+5*(s>0))
+        for k in range(4): lamp(b,s*45.9,11+k*19.6,4.8)
+def waterfront(b,half=40):
+    lot(b,-half,half,-7.7,92.3)
     for s in(-1,1):
         for k,x in enumerate((17.5,21.5,35.0)): X=s*x;leafy(b,(X,-4.9,1.9),.85,70,random.Random(k+9),1.25,s=.22)
         for y in(4,8.6,13.2,17.8): X=s*13.3;b.box('curb',X-.4,X+.4,y-.4,y+.4,0,.6);leafy(b,(X,y,1.15),.62,46,random.Random(int(y)),1.,s=.19)

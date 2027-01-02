@@ -812,6 +812,7 @@ const BUILDING_GROUND_CORNERS = {
   'Models/commercial/3x3/commercialBuilding3-07-M.png': { left: [-47.2, 612.5], front: [558.7, 930.4], right: [1062.1, 656.9] },
   'Models/commercial/3x3/commercialBuilding3-10-M.png': { left: [11, 771.3], front: [539.3, 1019.7], right: [1013, 785.2] },
   'Models/commercial/3x3/commercialBuilding3-11-H.png': { left: [-32.4, 732.5], front: [547.2, 1037.8], right: [1066.9, 756.8] },
+  'Models/commercial/3x3/commercialBuilding3-13-H.png': { left: [0, 936.44], front: [512, 1192.44], right: [1024, 936.44] },
   'Models/commercial/4x4/commercialBuilding4-02-H.png': { left: [16, 739], front: [531, 996.4], right: [1014.3, 749.6] },
   'Models/commercial/4x4/commercialBuilding4-03-L.png': { left: [17, 709.7], front: [531.6, 967], right: [1007, 729.3] },
   'Models/commercial/4x4/commercialBuilding4-04-L.png': { left: [14, 710.8], front: [526.6, 967.1], right: [1017, 721.9] },

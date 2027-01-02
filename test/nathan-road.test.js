@@ -87,7 +87,9 @@ test('every painted night is found by the bake, named as its day art', () => {
   const pieces = (name, count) => ['a', 'b', 'c', 'd'].flatMap((view) => Array.from({ length: count }, (_, i) => `${name}4-${view}${i + 1}`));
   const expected = [...Object.values(ASSETS).map((spec) => spec.name), ...pieces('shunTak', 3), ...pieces('macauTerminal', 6),
     // and the landmarks on lots that are not square (landmark-lots.js)
-    ...[['stJohnsCathedral2', 2], ['murrayHouse2r', 2], ['waterfrontHotel', 5]].flatMap(([name, count]) => ['a', 'b', 'c', 'd'].flatMap((view) => Array.from({ length: count }, (_, i) => `${name}-${view}${i + 1}`)))];
+    ...[['stJohnsCathedral2', 2], ['murrayHouse2r', 2], ['waterfrontHotel', 5]].flatMap(([name, count]) => ['a', 'b', 'c', 'd'].flatMap((view) => Array.from({ length: count }, (_, i) => `${name}-${view}${i + 1}`))),
+    // and the same hotel on the 3x3 lots that had another's picture
+    'commercialBuilding3-13-H'];
   assert.deepEqual([...found.keys()].sort(), expected.sort());
   const bake = source('scripts/bake-night-textures.js');
   assert.match(bake, /require\('\.\/painted-night\.js'\)/);

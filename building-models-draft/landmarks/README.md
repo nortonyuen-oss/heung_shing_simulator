@@ -8,6 +8,8 @@
 | 美利樓 | `murray.py` | 約 62 × 19 米，連煙囪高約 19 米 | 4×2 | 2×2 兩件 |
 | 海濱大酒店 | `waterfront.py` | 闊約 75 米，進深約 94 米，塔樓 117.7 米 | 4×5 | 前庭 1×1 四件，後面 4×4 一件 |
 
+`waterfront3` 係同一間酒店，兩邊加樹，成個地盤 100 米見方，畀舊存檔入面 `commercialBuilding3-13-H` 嗰啲 3×3 地盤用（縮細到約一格 33 米）。商業區唔會再起新嘅。
+
 ## 點量度
 
 由用戶提供嘅相片計返相機位置，再逐點量，模型線條疊返上相對得上。酒店用公開嘅塔樓高度（117.7 米，半島酒店）定比例；座堂同美利樓只可以用相入面嘅人定，誤差大約一成。
@@ -20,7 +22,7 @@
 
 ```
 python export.py OUT [stjohn murray waterfront]                       # 冇景物嘅模型，.glb
-python gamelook.py stjohn|murray|waterfront OUT [abcd] [day,night] [2] # 遊戲圖：四個方向，連切件
+python gamelook.py stjohn|murray|waterfront|waterfront3 OUT [abcd] [day,night] [2] # 遊戲圖：四個方向，連切件
 ```
 
 `gamelook.py` 寫出：切件（放 `Models/specialSites/lots/`）、`night/` 夜晚切件（放 `scripts/source-art/landmarks/night/`）、同 `<name>.json`，入面係每件嘅地腳位（放 `constants.js` 嘅 `BUILDING_GROUND_CORNERS`）。

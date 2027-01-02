@@ -188,7 +188,7 @@
     const records = typeof buildingData !== 'undefined' && buildingData ? Object.values(buildingData) : [];
     const districtDensity = 1 + (typeof getDistrictProfileEffect === 'function' ? getDistrictProfileEffect('density') : 0);
     records.forEach((record) => {
-      if (!record?.type) return;
+      if (!record?.type || record.landmarkWing) return;
       buildings[record.type] = (buildings[record.type] || 0) + 1;
       if (record.type === 'residential' && typeof DENSITY_HIGH !== 'undefined' && record.density === DENSITY_HIGH) {
         const level = typeof POP_PER_LEVEL !== 'undefined' ? POP_PER_LEVEL[record.level] : 0;

@@ -14,7 +14,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const PAINTED_NIGHT_DIRS = Object.freeze(['scripts/source-art/nathanRoad/night', 'scripts/source-art/shunTak/night', 'scripts/source-art/macauTerminal/night', 'scripts/source-art/harbourCity/night', 'scripts/source-art/bankOfChina/night', 'scripts/source-art/heungShingBank/night', 'scripts/source-art/ifcTower/night', 'scripts/source-art/connaughtTower/night', 'scripts/source-art/footballStadium/night', 'scripts/source-art/parks/night', 'scripts/source-art/legislativeCouncil/night', 'scripts/source-art/grandTemple/night']);
+const PAINTED_NIGHT_DIRS = Object.freeze(['scripts/source-art/nathanRoad/night', 'scripts/source-art/shunTak/night', 'scripts/source-art/macauTerminal/night', 'scripts/source-art/harbourCity/night', 'scripts/source-art/bankOfChina/night', 'scripts/source-art/heungShingBank/night', 'scripts/source-art/ifcTower/night', 'scripts/source-art/connaughtTower/night', 'scripts/source-art/footballStadium/night', 'scripts/source-art/parks/night', 'scripts/source-art/legislativeCouncil/night', 'scripts/source-art/grandTemple/night', 'scripts/source-art/landmarks/night']);
 // 香城大球場's four (football-stadium.js): its roofs, stands and pitch lie under the floodlights.
 const STADIUM = ['footballStadium10-a', 'footballStadium10-b', 'footballStadium10-a-match', 'footballStadium10-b-match'];
 // The parks and sports grounds (building-models-draft/parks): lamps and floodlights over open ground, lit till morning.

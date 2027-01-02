@@ -104,7 +104,11 @@ test('every painted night is found by the bake, named as its day art', () => {
     'grandTemple4-01',
     // the parks and sports grounds (building-models-draft/parks)
     'park1-01', 'park1-02', 'park1-03', 'park1-04', 'park2-02', 'park2-03-highScore', 'park3-01', 'sportField3-01', 'sportField3-02', 'swimmingPool3-01',
-    'victoriaPark4-01', ...[1, 2, 3, 4, 5, 6].map((n) => `victoriaPark4-module0${n}`)];
+    'victoriaPark4-01', ...[1, 2, 3, 4, 5, 6].map((n) => `victoriaPark4-module0${n}`),
+    // and the landmarks on lots that are not square (landmark-lots.js)
+    ...[['stJohnsCathedral2', 2], ['murrayHouse2r', 2], ['waterfrontHotel', 5]].flatMap(([name, count]) => ['a', 'b', 'c', 'd'].flatMap((view) => Array.from({ length: count }, (_, i) => `${name}-${view}${i + 1}`))),
+    // and the same hotel on the 3x3 lots that had another's picture
+    'commercialBuilding3-13-H'];
   assert.deepEqual([...found.keys()].sort(), expected.sort());
   const bake = source('scripts/bake-night-textures.js');
   assert.match(bake, /require\('\.\/painted-night\.js'\)/);

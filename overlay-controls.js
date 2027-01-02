@@ -917,6 +917,7 @@ function computeLandValueInfluenceMaps() {
   Object.entries(buildingData).forEach(([id, rec]) => {
     // Market premiums are operational, capped and wealth-sensitive below.
     if (rec.type === 'public_market') return;
+    if (rec.landmarkWing) return;          // a landmark in pieces counts once (landmark-lots.js)
     const stats = POWER_PLANT_STATS[rec.type];
     const landmarkEffects = SPECIAL_BUILDING_EFFECTS[rec.type];
     if (!stats && !landmarkEffects) return;

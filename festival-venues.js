@@ -89,7 +89,7 @@ const FESTIVAL_BUILDING_SPOTS = Object.freeze({
     ['3x3', 'commercialBuilding3-10-M.png', [470, 860], 'christmasGiftArch'],
     ['3x3', 'commercialBuilding3-11-H.png', [430, 860], 'christmasGiftArch'],
     ['3x3', 'commercialBuilding3-12-M.png', [384, 870], 'christmasTree'],      // the department store
-    ['3x3', 'commercialBuilding3-13-H.png', [397, 883], 'christmasTree'],      // the grand hotel's fountain court
+    ['3x3', 'commercialBuilding3-13-H.png', [240, 985], 'christmasTree'],      // The Waterfront's fountain court
     ['4x4', 'commercialBuilding4-01-H.png', [422, 832], 'christmasTree'],      // the atrium mall's plaza
     ['4x4', 'commercialBuilding4-02-H.png', [320, 768], 'christmasTree'],
     ['4x4', 'commercialBuilding4-09-UH.png', [278, 3949], 'christmasGiftArch'],   // 二期國金款: before the canopy

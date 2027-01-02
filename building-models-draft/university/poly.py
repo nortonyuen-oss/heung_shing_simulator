@@ -91,7 +91,7 @@ def podium(b, x0, y0, x1, y1, late):
     b.box('inner', (x0 + 2, y0 + 2, 0), (x1 - 2, y1 - 2, POD - .4)); b.box('concrete', (x0 - .25, y0 - .25, POD - .7), (x1 + .25, y1 + .25, POD))
     for s, (f, L) in Q.sides((x0, y0, x1, y1)).items():
         f.b = b; n = max(2, round(L / 6.2)); q = L / n
-        for k in range(n + 1): u = min(max(q * k, .6), L - .6); f.box('brick2', u - .6, u + .6, 0, POD - .7, -1.2, 0); courses(f, u - .6, u + .6, 0, POD - .7)
+        for k in range(n + 1): u = min(max(q * k, .6), L - .6); (s in 'lr' and k in (0, n)) or f.box('brick2', u - .6, u + .6, 0, POD - .7, -1.2, 0); courses(f, u - .6, u + .6, 0, POD - .7)
         for k in range(n): f.box('glass' + ('_warm' if late.random() < .55 else ''), q * k + .6, q * (k + 1) - .6, .9, POD - .7, -1.6, -1.5); f.box('brick2', q * k + .6, q * (k + 1) - .6, 0, .9, -1.6, -1.2); [f.box('mull', q * k + .6 + (q - 1.2) * i / 3 - .05, q * k + .6 + (q - 1.2) * i / 3 + .05, .9, POD - .7, -1.5, -1.38) for i in (1, 2)]
 
 
@@ -194,7 +194,7 @@ def signs(b, coll, mats):
     f = Face(b, (x + r * q, y - r * q, 0), (q, q, 0), (q, -q, 0))
     def put(text, font, h, f, u, v, m, bend=False, w=0): n[0] += 1; K.letters(text, font, h, lambda a, c: f.p(u + a, v + c, (on(u + a, 0) if bend else 0) + .06), mats[m], coll, f'Sign {n[0]}', weight=w, solid=w > 0)
     knot(f, 0, top - 4.0, 2.1); [put(t, Y.ZH, 1.35, f, 0, top - 8.1 - 1.75 * k, 'white', True, .03) for k, t in enumerate(NAME)]; [put(t, looks.SONG, 1.05, f, 0, top - 19.4 - 1.65 * k, 'white', True, .02) for k, t in enumerate(LATIN)]
-    for s in 'fr': f, L = Q.sides(TALL_BLOCK[:4])[s]; f.b = b; t = POD + 4.6 + 13 * 3.9; put('李超人樓', Y.ZH, 2.3, f.__class__(b, f.o + f.n * .22, f.r, f.n), L * .25, t + 1.5, 'white', w=.02); put('SUPERMAN LI TOWER', looks.SONG, 1.25, f.__class__(b, f.o + f.n * .22, f.r, f.n), L * .71, t + 1.5, 'white', w=.01)
+    for s in 'fr': f, L = Q.sides(TALL_BLOCK[:4])[s]; k = L / 32; f = f.__class__(b, f.o + f.n * .22, f.r, f.n); put('李超人樓', Y.ZH, 2.2 * k, f, L * .22, POD + 4.6 + 13 * 3.9 + 1.5, 'white', w=.02); put('SUPERMAN LI TOWER', looks.SONG, 1.05 * k, f, L * .67, POD + 4.6 + 13 * 3.9 + 1.5, 'white', w=.01)
     g = Face(b, (5, 8.5, 0), (1, 0, 0), (0, -1, 0)); put(NAME, Y.ZH, 1.5, g, 13.4, 3.6, 'white', w=.02); put(' '.join(LATIN), looks.SANS, .62, g, 11.5, 1.9, 'white')
 
 

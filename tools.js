@@ -48,6 +48,7 @@ const LANDMARK_TOOL_BUILDING_TYPES = {
   'wetland-park':      'wetland_park',
   'racecourse':        'racecourse',
   'shun-tak-centre':   'shun_tak_centre',
+  'waterfront-hotel':  'waterfront_hotel',
   'macau-terminal':    'macau_terminal',
   'gateway-towers':    'gateway_towers',
   'ocean-centre':      'ocean_centre',
@@ -522,6 +523,10 @@ function getInfraPlacementQuote(row, col, buildingType, buildingModel, options =
     // its 12x4 lot, turned to the sea when that is near (shun-tak.js)
     ({ footprintCols, footprintRows } = getShunTakPlan(row, col));
     reason = whyNotShunTak(row, col) || '';
+  } else if (typeof isLandmarkLotType === 'function' && isLandmarkLotType(buildingType)) {
+    // 聖約翰座堂, 美利樓, 海濱大酒店: their own lots, the front to a road when there is one (landmark-lots.js)
+    ({ footprintCols, footprintRows } = getLandmarkLotPlan(buildingType, row, col));
+    reason = whyNotLandmarkLot(buildingType, row, col) || '';
   } else if (buildingType === 'macau_terminal' && typeof getMacauTerminalQuote === 'function') {
     // 12x8 of sea off the nearest shore, wherever in it the press was (macau-terminal.js)
     site = getMacauTerminalQuote(row, col);
@@ -559,6 +564,12 @@ function placeInfraBuilding(scene, row, col, buildingType, placementModel = null
   // 信德中心: three 4x4 pieces on its 12x4 lot (shun-tak.js)
   if (buildingType === 'shun_tak_centre') {
     placeShunTak(scene, row, col);
+    refreshInfrastructureEffects(scene);
+    return true;
+  }
+  // 聖約翰座堂, 美利樓, 海濱大酒店: the pieces of their lots (landmark-lots.js)
+  if (typeof isLandmarkLotType === 'function' && isLandmarkLotType(buildingType)) {
+    placeLandmarkLot(scene, buildingType, row, col);
     refreshInfrastructureEffects(scene);
     return true;
   }

@@ -611,6 +611,7 @@ const TRANSPORT_DESTINATION_UNITS = Object.freeze({
   wetland_park: 90,
   racecourse: 200,
   shun_tak_centre: 110,
+  waterfront_hotel: 180,
   macau_terminal: 20,
   gateway_towers: 110,
   ocean_centre: 160,
@@ -2608,7 +2609,7 @@ function markTransportDemandDirty() {
 }
 
 function getTransportDestinationUnits(record) {
-  if (!record) return 0;
+  if (!record || record.landmarkWing) return 0;      // (a landmark in pieces counts once: landmark-lots.js)
   if (record.type === 'commercial' || record.type === 'industrial') {
     return typeof getBuildingJobCapacity === 'function' ? getBuildingJobCapacity(record) : 0;
   }

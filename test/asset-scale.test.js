@@ -45,6 +45,8 @@ const TO_BE_REDRAWN = new Set([
   'Models/commercial/9x9/commercialBuilding9-01-UH.png',
 ]);
 
+const GROUND_CORNERS = vm.runInNewContext(`${read('constants.js')}\nBUILDING_GROUND_CORNERS`);
+
 test('every building picture stands on a known lot, and its art is sharp enough for M', async () => {
   const lots = lodArt.getBuildingPictureLots();
   assert.ok(lots.size >= 360, String(lots.size));
@@ -54,7 +56,10 @@ test('every building picture stands on a known lot, and its art is sharp enough 
     assert.ok(fs.existsSync(source), file);
     const { info } = await sharp(source).trim({ background: { r: 0, g: 0, b: 0, alpha: 0 }, threshold: 1 }).toBuffer({ resolveWithObject: true });
     const { mid } = scale.getLodPictureWidths(lot.cols, lot.rows, lot.scale);
-    const small = info.width < mid * 0.9;
+    // a slice of a landmark (landmark-lots.js) may show only a corner of its tile: its tile's own width is what counts
+    const corners = file.startsWith('Models/specialSites/lots/') && GROUND_CORNERS[file];
+    const width = corners ? Math.max(info.width, corners.right[0] - corners.left[0]) : info.width;
+    const small = width < mid * 0.9;
     if (small && !TO_BE_REDRAWN.has(file)) thin.push(`${file}: ${info.width} px wide for a ${lot.cols}x${lot.rows} lot, which needs ${mid}`);
     if (!small && TO_BE_REDRAWN.has(file)) thin.push(`${file} is big enough now: take it off the list`);
   }));

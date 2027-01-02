@@ -485,6 +485,7 @@ function getToolCategoryForTool(tool) {
     || tool === 'buddha-statue'
     || tool === 'walled-city-park'
     || tool === 'murray-house'
+    || tool === 'waterfront-hotel'
     || tool === 'ocean-park'
     || tool === 'wetland-park'
   ) return 'landmarks';

@@ -72,6 +72,8 @@ test('every renamed commercial model is catalogued with its grade', () => {
   assert.ok(!twoByTwo.includes('commercialBuilding2-08-M.png'));
   assert.ok(threeByThree.includes('commercialBuilding3-12-M.png'));
   assert.ok(threeByThree.includes('commercialBuilding3-13-H.png'));
+  // the grand hotel is a landmark now (landmark-lots.js): kept for those already standing, none grow
+  assert.deepEqual([...vm.runInContext('COMMERCIAL_BUILDING_MODEL_SETS.find((config) => config.footprintCols === 3).legacyFiles', context)], ['commercialBuilding3-05-UH.png', 'commercialBuilding3-13-H.png']);
 });
 
 test('commercial quality combines land, scenery, environment, economy and catalysts', () => {

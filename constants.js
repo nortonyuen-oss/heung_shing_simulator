@@ -354,7 +354,7 @@ const WEALTH_DISTRICT_ULTRA_RICH_LANDMARK_TYPES = Object.freeze([
   'exhibition_center', 'cultural_center', 'space_museum', 'buddha_statue',
   'heritage_temple', 'grand_temple', 'heritage_church', 'indoor_coliseum',
   'murray_house', 'ocean_park', 'football_stadium', 'yacht_club', 'walled_city_park',
-  'wetland_park', 'racecourse',
+  'wetland_park', 'racecourse', 'waterfront_hotel',
 ]);
 // The flip side of the amenity requirement above: a cell within reach of a
 // noxious facility - industrial buildings, any power plant, the container
@@ -846,6 +846,7 @@ const BUILDING_GROUND_CORNERS = {
   'Models/commercial/3x3/commercialBuilding3-07-M.png': { left: [-47.2, 612.5], front: [558.7, 930.4], right: [1062.1, 656.9] },
   'Models/commercial/3x3/commercialBuilding3-10-M.png': { left: [11, 771.3], front: [539.3, 1019.7], right: [1013, 785.2] },
   'Models/commercial/3x3/commercialBuilding3-11-H.png': { left: [-32.4, 732.5], front: [547.2, 1037.8], right: [1066.9, 756.8] },
+  'Models/commercial/3x3/commercialBuilding3-13-H.png': { left: [0, 936.44], front: [512, 1192.44], right: [1024, 936.44] },
   'Models/commercial/4x4/commercialBuilding4-02-H.png': { left: [16, 739], front: [531, 996.4], right: [1014.3, 749.6] },
   'Models/commercial/4x4/commercialBuilding4-03-L.png': { left: [17, 709.7], front: [531.6, 967], right: [1007, 729.3] },
   'Models/commercial/4x4/commercialBuilding4-04-L.png': { left: [14, 710.8], front: [526.6, 967.1], right: [1017, 721.9] },
@@ -880,6 +881,44 @@ const BUILDING_GROUND_CORNERS = {
   'Models/specialSites/3x3/hungHomColiseum3-01_fixed.png': { left: [18, 720.6], front: [519.8, 971.4], right: [1006, 728.3] },
   'Models/specialSites/3x3/tample3-01.png': { left: [9, 699.6], front: [563.6, 971.4], right: [1012, 753.9] },
   'Models/specialSites/4x4/culturalCentre4-01.png': { left: [5, 905.8], front: [524.7, 1165.7], right: [1014, 921] },
+  // 聖約翰座堂, 美利樓 and The Waterfront (landmark-lots.js): one scale, 256 pixels a tile, each piece's corners where the model
+  // has them (building-models-draft/landmarks/gamelook.py)
+  'Models/specialSites/lots/stJohnsCathedral2-a1.png': { left: [0, 760.29], front: [512, 1016.29], right: [1024, 760.29] },
+  'Models/specialSites/lots/stJohnsCathedral2-a2.png': { left: [0, 760.29], front: [512, 1016.29], right: [1024, 760.29] },
+  'Models/specialSites/lots/stJohnsCathedral2-b1.png': { left: [0, 759.83], front: [512, 1015.83], right: [1024, 759.83] },
+  'Models/specialSites/lots/stJohnsCathedral2-b2.png': { left: [0, 1783.83], front: [512, 2039.83], right: [1024, 1783.83] },
+  'Models/specialSites/lots/stJohnsCathedral2-c1.png': { left: [0, 759.83], front: [512, 1015.83], right: [1024, 759.83] },
+  'Models/specialSites/lots/stJohnsCathedral2-c2.png': { left: [0, 1783.83], front: [512, 2039.83], right: [1024, 1783.83] },
+  'Models/specialSites/lots/stJohnsCathedral2-d1.png': { left: [0, 760.29], front: [512, 1016.29], right: [1024, 760.29] },
+  'Models/specialSites/lots/stJohnsCathedral2-d2.png': { left: [0, 760.29], front: [512, 1016.29], right: [1024, 760.29] },
+  'Models/specialSites/lots/murrayHouse2r-a1.png': { left: [0, 760.34], front: [512, 1016.34], right: [1024, 760.34] },
+  'Models/specialSites/lots/murrayHouse2r-a2.png': { left: [0, 760.34], front: [512, 1016.34], right: [1024, 760.34] },
+  'Models/specialSites/lots/murrayHouse2r-b1.png': { left: [0, 760.5], front: [512, 1016.5], right: [1024, 760.5] },
+  'Models/specialSites/lots/murrayHouse2r-b2.png': { left: [0, 760.5], front: [512, 1016.5], right: [1024, 760.5] },
+  'Models/specialSites/lots/murrayHouse2r-c1.png': { left: [0, 759.52], front: [512, 1015.52], right: [1024, 759.52] },
+  'Models/specialSites/lots/murrayHouse2r-c2.png': { left: [0, 759.52], front: [512, 1015.52], right: [1024, 759.52] },
+  'Models/specialSites/lots/murrayHouse2r-d1.png': { left: [0, 759.74], front: [512, 1015.74], right: [1024, 759.74] },
+  'Models/specialSites/lots/murrayHouse2r-d2.png': { left: [0, 759.74], front: [512, 1015.74], right: [1024, 759.74] },
+  'Models/specialSites/lots/waterfrontHotel-a1.png': { left: [128, 439.55], front: [256, 503.55], right: [384, 439.55] },
+  'Models/specialSites/lots/waterfrontHotel-a2.png': { left: [128, 439.55], front: [256, 503.55], right: [384, 439.55] },
+  'Models/specialSites/lots/waterfrontHotel-a3.png': { left: [128, 439.55], front: [256, 503.55], right: [384, 439.55] },
+  'Models/specialSites/lots/waterfrontHotel-a4.png': { left: [128, 439.55], front: [256, 503.55], right: [384, 439.55] },
+  'Models/specialSites/lots/waterfrontHotel-a5.png': { left: [0, 1783.55], front: [512, 2039.55], right: [1024, 1783.55] },
+  'Models/specialSites/lots/waterfrontHotel-b1.png': { left: [128, 439.55], front: [256, 503.55], right: [384, 439.55] },
+  'Models/specialSites/lots/waterfrontHotel-b2.png': { left: [128, 439.55], front: [256, 503.55], right: [384, 439.55] },
+  'Models/specialSites/lots/waterfrontHotel-b3.png': { left: [128, 439.55], front: [256, 503.55], right: [384, 439.55] },
+  'Models/specialSites/lots/waterfrontHotel-b4.png': { left: [128, 439.55], front: [256, 503.55], right: [384, 439.55] },
+  'Models/specialSites/lots/waterfrontHotel-b5.png': { left: [0, 1783.55], front: [512, 2039.55], right: [1024, 1783.55] },
+  'Models/specialSites/lots/waterfrontHotel-c1.png': { left: [128, 440.31], front: [256, 504.31], right: [384, 440.31] },
+  'Models/specialSites/lots/waterfrontHotel-c2.png': { left: [128, 440.31], front: [256, 504.31], right: [384, 440.31] },
+  'Models/specialSites/lots/waterfrontHotel-c3.png': { left: [128, 440.31], front: [256, 504.31], right: [384, 440.31] },
+  'Models/specialSites/lots/waterfrontHotel-c4.png': { left: [128, 440.31], front: [256, 504.31], right: [384, 440.31] },
+  'Models/specialSites/lots/waterfrontHotel-c5.png': { left: [0, 1784.31], front: [512, 2040.31], right: [1024, 1784.31] },
+  'Models/specialSites/lots/waterfrontHotel-d1.png': { left: [128, 440.31], front: [256, 504.31], right: [384, 440.31] },
+  'Models/specialSites/lots/waterfrontHotel-d2.png': { left: [128, 440.31], front: [256, 504.31], right: [384, 440.31] },
+  'Models/specialSites/lots/waterfrontHotel-d3.png': { left: [128, 440.31], front: [256, 504.31], right: [384, 440.31] },
+  'Models/specialSites/lots/waterfrontHotel-d4.png': { left: [128, 440.31], front: [256, 504.31], right: [384, 440.31] },
+  'Models/specialSites/lots/waterfrontHotel-d5.png': { left: [0, 1784.31], front: [512, 2040.31], right: [1024, 1784.31] },
 };
 
 const POWER_PLANT_MODELS = {
@@ -1195,12 +1234,6 @@ const SPECIAL_BUILDING_MODELS = {
     footprintCols: 4,
     footprintRows: 4,
   },
-  heritage_church: {
-    spriteKey: 'heritage_church_3x3',
-    path: 'Models/specialSites/3x3/church3-01.png',
-    footprintCols: 3,
-    footprintRows: 3,
-  },
   indoor_coliseum: {
     // 5x5 since 2026-10-17: its roof (an estimated 80-90 m square round a 40 m arena) measured
     // about 34-38 m a tile at 3x3
@@ -1208,12 +1241,6 @@ const SPECIAL_BUILDING_MODELS = {
     path: 'Models/specialSites/3x3/hungHomColiseum3-01_fixed.png',
     footprintCols: 5,
     footprintRows: 5,
-  },
-  murray_house: {
-    spriteKey: 'murray_house_2x2',
-    path: 'Models/specialSites/2x2/murrayHouse2-01.png',
-    footprintCols: 2,
-    footprintRows: 2,
   },
   ocean_park: {
     spriteKey: 'ocean_park_8x8',
@@ -1418,6 +1445,21 @@ const SHUN_TAK_MODELS = Object.freeze(['a', 'b', 'c', 'd'].flatMap((view) => [1,
   footprintRows: 4,
 }))));
 SPECIAL_BUILDING_MODELS.shun_tak_centre = SHUN_TAK_MODELS[2];
+// 聖約翰座堂, 美利樓 and The Waterfront 海濱大酒店 at true size (landmark-lots.js): the pieces of their lots, each in the map's four
+// views (one 3D model each, building-models-draft/landmarks). A type's model is its last piece, the building itself, as first seen.
+const LANDMARK_LOT_MODELS = Object.freeze(Object.fromEntries([
+  ['heritage_church', 'st_johns', 'stJohnsCathedral2', [2, 2]],
+  ['murray_house', 'murray_house_lot', 'murrayHouse2r', [2, 2]],
+  ['waterfront_hotel', 'waterfront_hotel', 'waterfrontHotel', [1, 1, 1, 1, 4]],
+].map(([type, key, file, sizes]) => [type, Object.freeze(['a', 'b', 'c', 'd'].flatMap((view) => sizes.map((size, i) => Object.freeze({
+  spriteKey: `${key}_${view}${i + 1}`,
+  path: `Models/specialSites/lots/${file}-${view}${i + 1}.png`,
+  footprintCols: size,
+  footprintRows: size,
+}))))])));
+Object.entries(LANDMARK_LOT_MODELS).forEach(([type, models]) => {
+  SPECIAL_BUILDING_MODELS[type] = models[models.length / 4 - 1];
+});
 // 港澳碼頭 (macau-terminal.js): six 4x4 pieces of a 12x8 lot of sea, the same way; the model is the piece with the helipad's sign.
 const MACAU_TERMINAL_MODELS = Object.freeze(['a', 'b', 'c', 'd'].flatMap((view) => [1, 2, 3, 4, 5, 6].map((part) => Object.freeze({
   spriteKey: `macau_terminal_4x4_${view}${part}`,
@@ -1525,6 +1567,9 @@ const LEGACY_SPECIAL_BUILDING_MODELS = {
   // (the stadium's and the temple's with their own pictures)
   football_stadium: [{ spriteKey: 'football_stadium_4x4', path: 'Models/specialSites/4x4/footballStadium4-02.png', footprintCols: 4, footprintRows: 4, legacy: true }],
   grand_temple: [{ spriteKey: 'grand_temple_3x3', path: 'Models/specialSites/3x3/tample3-01.png', cacheVersion: '20260808-temple3-v1', footprintCols: 3, footprintRows: 3, legacy: true }],
+  // churches and Murray Houses built before their true-size lots (2027-01-02, landmark-lots.js) keep their pictures
+  heritage_church: [{ spriteKey: 'heritage_church_3x3', path: 'Models/specialSites/3x3/church3-01.png', footprintCols: 3, footprintRows: 3, legacy: true }],
+  murray_house: [{ spriteKey: 'murray_house_2x2', path: 'Models/specialSites/2x2/murrayHouse2-01.png', footprintCols: 2, footprintRows: 2, legacy: true }],
   // 城寨 parks built 2026-11-20 on the stand-in's 6x6 lot: the same picture over their old ground
   walled_city_park: [{ spriteKey: 'walled_city_park_6x6', textureKey: 'walled_city_park_4x4', path: 'Models/specialSites/4x4/walledCityPark4-01.png', footprintCols: 6, footprintRows: 6, legacy: true }],
 };
@@ -1588,6 +1633,7 @@ function getAllSpecialBuildingModels(buildingType) {
   if (buildingType === 'shun_tak_centre') return [...SHUN_TAK_MODELS];
   if (buildingType === 'macau_terminal') return [...MACAU_TERMINAL_MODELS];
   if (HARBOUR_CITY_MODELS[buildingType]) return [...HARBOUR_CITY_MODELS[buildingType]];
+  if (LANDMARK_LOT_MODELS[buildingType]) return [...LANDMARK_LOT_MODELS[buildingType], ...(LEGACY_SPECIAL_BUILDING_MODELS[buildingType] ?? [])];
   return models;
 }
 
@@ -1849,6 +1895,7 @@ const SPECIAL_BUILDING_UNLOCKS = {
   gateway_towers:     { unlockPopulation: 40000, maxCount: 1 },
   ocean_centre:       { unlockPopulation: 20000, maxCount: 1 },
   ocean_terminal:     { unlockPopulation: 15000, maxCount: 1 },
+  waterfront_hotel:   { unlockPopulation: 25000, maxCount: 1 },
   football_stadium:   { unlockPopulation: 40000, maxCount: 1 },
   airport:            { requiresResolution: 'roseGardenAirportProject', hideUntilApproved: true, maxCount: 1 },
   // 機場客運大樓: only beside a built airport (airport-routes.js: each lifts the routes' daily cap)
@@ -1891,6 +1938,8 @@ const SPECIAL_BUILDING_EFFECTS = {
   racecourse:         { attractivenessBonus: 4, landValueBonus: 0.05, landValueRadius: 8, happinessBonus: 0.006, revenue: 450, upkeep: 400 },
   // each of its three pieces (shun-tak.js): offices, shops and a car park, the whole is three times this
   shun_tak_centre:    { attractivenessBonus: 2, landValueBonus: 0.05, landValueRadius: 8, revenue: 420, upkeep: 260 },
+  // The Waterfront 海濱大酒店 (landmark-lots.js): the grand hotel on the harbour front; its rooms and shops pay well
+  waterfront_hotel:   { attractivenessBonus: 4, landValueBonus: 0.07, landValueRadius: 9, revenue: 900, upkeep: 560 },
   // each of its six pieces (macau-terminal.js); what it earns is its jetfoils' fares
   macau_terminal:     { attractivenessBonus: 0.5, landValueBonus: 0.005, landValueRadius: 6, upkeep: 60 },
   // 海港城 (harbour-city.js): offices over shops, each of its three pieces; offices over a mall, one piece; and the mall on
@@ -1958,6 +2007,7 @@ const SPECIAL_BUILDING_COSTS = {
   wetland_park:       8000,
   racecourse:         24000,
   shun_tak_centre:    36000,
+  waterfront_hotel:   20000,
   macau_terminal:     28000,
   gateway_towers:     40000,
   ocean_centre:       22000,
@@ -2083,6 +2133,7 @@ const BUILDING_POWER_DEMAND = {
   wetland_park: 4,
   racecourse: 12,
   shun_tak_centre: 14,
+  waterfront_hotel: 18,
   macau_terminal: 3,
   gateway_towers: 15,
   ocean_centre: 24,

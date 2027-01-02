@@ -605,6 +605,10 @@ function removeBuilding(scene, row, col, options = {}) {
   if (record?.type === 'shun_tak_centre' && record.shunTakLot && typeof removeShunTakPieces === 'function') {
     removeShunTakPieces(scene, record.shunTakLot, options);
   }
+  // 聖約翰座堂, 美利樓, 海濱大酒店: the rest of the lot (landmark-lots.js)
+  if (record?.landmarkLot && typeof removeLandmarkLotPieces === 'function') {
+    removeLandmarkLotPieces(scene, record.type, record.landmarkLot, options);
+  }
   // 港澳碼頭: its other pieces, its pier and its lines (macau-terminal.js)
   if (record?.type === 'macau_terminal' && record.shunTakLot && typeof removeMacauTerminalPier === 'function') {
     removeShunTakPieces(scene, record.shunTakLot, options, 'macau_terminal');

@@ -326,6 +326,8 @@ function updateGameFrame(time, delta) {
   if (typeof updateFootballStadium === 'function') updateFootballStadium(this);
   // 立法局大樓: its picture, by the map's turn (legislative-council.js)
   if (typeof updateLegislativeCouncil === 'function') updateLegislativeCouncil(this);
+  // 聖約翰座堂, 美利樓 and the 海濱大酒店: their pieces' art the same way (landmark-lots.js)
+  if (typeof updateLandmarkLots === 'function') updateLandmarkLots(this);
   // 地鐵 lines, stations and trains drawn over the map in Transport Mode (metro.js)
   if (typeof updateMetroOverlay === 'function') updateMetroOverlay(this);
   // and the trains on the surface track (metro-surface-lines.js)
@@ -696,6 +698,7 @@ function getBuildingTypeLabel(type) {
     wetland_park: 'building.wetlandPark',
     racecourse: 'building.racecourse',
     shun_tak_centre: 'building.shunTakCentre',
+    waterfront_hotel: 'building.waterfrontHotel',
     macau_terminal: 'building.macauTerminal',
     gateway_towers: 'building.gatewayTowers',
     ocean_centre: 'building.oceanCentre',
@@ -2211,6 +2214,8 @@ function getSelectedPlacementFootprint(row, col) {
   if (landmarkType === 'football_stadium' && typeof getFootballStadiumFootprint === 'function') return getFootballStadiumFootprint();
   // 信德中心: its 12x4 lot, the sea side to the sea when that is near (shun-tak.js)
   if (landmarkType === 'shun_tak_centre' && typeof getShunTakPlan === 'function') return getShunTakPlan(row, col);
+  // the landmarks on lots that are not square, their front to a road when there is one (landmark-lots.js)
+  if (landmarkType && typeof isLandmarkLotType === 'function' && isLandmarkLotType(landmarkType)) return getLandmarkLotPlan(landmarkType, row, col);
   // 港澳碼頭: 12x8 of sea off the nearest shore (macau-terminal.js)
   if (landmarkType === 'macau_terminal' && typeof getMacauTerminalPlan === 'function' && Number.isInteger(row)) return getMacauTerminalPlan(row, col);
   if (landmarkType === 'macau_terminal') return { footprintCols: 12, footprintRows: 8 };

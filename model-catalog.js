@@ -422,8 +422,10 @@ const COMMERCIAL_BUILDING_MODEL_SETS = [
     ],
     // 滙豐總行 as first drawn, a third of its height: new ones are 4x4 (commercialBuilding4-10-UH). The ones
     // already standing are kept as they are: nothing true to scale fits the lot (keptFiles)
-    legacyFiles: ['commercialBuilding3-05-UH.png'],
+    legacyFiles: ['commercialBuilding3-05-UH.png', 'commercialBuilding3-13-H.png'],
     keptFiles: ['commercialBuilding3-05-UH.png'],
+    // the grand hotel is The Waterfront, a landmark on its own 4x5 lot (landmark-lots.js, Norton 2027-01-02): none grow
+    // now. Those already standing show the same hotel, drawn to their 3x3 lot, until 都市更新 rebuilds them.
     footprintCols: 3,
     footprintRows: 3,
   },

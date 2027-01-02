@@ -181,6 +181,7 @@ function refreshShunTakSprites(scene) {
   pieces.forEach(({ id, record, key }) => setShunTakPieceArt(scene, id, record, key));
 }
 
+// (landmark-lots.js and harbour-city.js turn their pieces with this too)
 function setShunTakPieceArt(scene, id, record, key) {
   const { model, opts } = getShunTakRecordArt(key);
   if (!model) return;
